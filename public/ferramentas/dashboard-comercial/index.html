@@ -759,7 +759,7 @@ var DRILL = {
   conv:   { tab:'ven', label:'Taxa de Conversão · ganhas + perdidas',
             rows:function(k){ return k._closeRows.filter(function(r){
               return VEN.cols.fase[r] === C.venGanha || VEN.cols.fase[r] === C.venPerdida; }); } },
-  noshow: { tab:'ven', label:'Taxa de No-Show · No-Shows da coorte',
+  noshow: { tab:'ven', label:'Taxa de No-Show · Sales descartadas por No-Show',
             rows:function(k){ return k._noshowRows; } }
 };
 
@@ -913,10 +913,15 @@ function computeKPIs(from, to){
     if (fase[r] === C.venGanha){ ganhas++; total += valor[r]; }
     else if (fase[r] === C.venPerdida) perdidas++;
   }
-  // No-Show na mesma coorte do denominador: oportunidades CRIADAS no período.
-  // Antes o numerador vinha da data de fechamento e o denominador da criação —
-  // bases diferentes, o que fazia a taxa passar de 100% (172% em jul/2026).
-  var noshowRows = sqlRows.filter(function(r){ return motivo[r] === C.venNoShow; });
+  // No-Show: só oportunidades de funil Sales, com fase Descartada e motivo
+  // "No-Show", entre as CRIADAS no período (mesma coorte do denominador).
+  // O motivo de descarte fica gravado em oportunidades que depois foram ganhas
+  // ou reabertas, e a aba VENDA também traz os funis de Onboarding e CS; contar
+  // só o motivo inflava a taxa (set/2026: 18 No-Shows contados, nenhum de fato).
+  var funil = VEN.cols.funil;
+  var salesRows  = sqlRows.filter(function(r){ return C.venFunilSales[funil[r]]; });
+  var noshowRows = salesRows.filter(function(r){
+    return motivo[r] === C.venNoShow && fase[r] === C.venDescartada; });
 
   return {
     mql: mqlRows.length,
@@ -924,7 +929,7 @@ function computeKPIs(from, to){
     clientes: ganhas,
     valor: total,
     conv:   (ganhas + perdidas) ? ganhas / (ganhas + perdidas) * 100 : null,
-    noshow: sqlRows.length ? noshowRows.length / sqlRows.length * 100 : null,
+    noshow: salesRows.length ? noshowRows.length / salesRows.length * 100 : null,
     // Taxa de conversão MQL -> SQL: oportunidades criadas ÷ leads criados
     mqlSql: (desalinhado || !mqlRows.length) ? null : sqlRows.length / mqlRows.length * 100,
     mqlSqlBloqueado: desalinhado,
@@ -1017,7 +1022,7 @@ function renderKPIs(cur, prev, period){
       h:'Ganhas ÷ (ganhas + perdidas)' },
     { k:'noshow', l:'Taxa de No-Show', v:pct(cur.noshow), i:ICONS.ns,
       d:deltaHTML(cur.noshow, prev && prev.noshow, true, pct),
-      h:'No-Shows ÷ SQLs — ambos entre as oportunidades criadas no período' }
+      h:'Oportunidades de Sales descartadas por No-Show ÷ oportunidades de Sales — ambas criadas no período' }
   ];
 
   document.getElementById('kpis').innerHTML = cards.map(function(c){
@@ -1435,9 +1440,9 @@ function render(){
   document.getElementById('footer').innerHTML =
     'Fonte: <strong>' + esc(META.fonte) + '</strong> — abas PRÉ-VENDA (' + nfInt.format(PRE.n) +
     ' linhas) e VENDA (' + nfInt.format(VEN.n) + ' linhas). Dados de ' + br(DMIN) + ' a ' + br(DMAX) +
-    '.<br>MQL e SQL usam a <em>data de criação</em>; Novos Clientes, Valor Fechado, Conversão e No-Show usam a ' +
-    '<em>data de fechamento</em>. A Taxa de No-Show é medida por coorte: No-Shows entre as ' +
-    'oportunidades <em>criadas</em> no período, sobre os SQLs do mesmo período. ' +
+    '.<br>MQL e SQL usam a <em>data de criação</em>; Novos Clientes, Valor Fechado e Conversão usam a ' +
+    '<em>data de fechamento</em>. A Taxa de No-Show é medida por coorte, só no funil Sales: oportunidades ' +
+    '<em>criadas</em> no período com fase Descartada e motivo No-Show, sobre as oportunidades de Sales criadas no mesmo período. ' +
     'O filtro de funil de leadboard atinge apenas a pré-venda; o de funil de ' +
     'oportunidade, apenas a venda (cada campo só existe na sua aba).<br>Comparativo: ' +
     (p.pFrom ? br(p.pFrom) + ' → ' + br(p.pTo) : 'indisponível para “todo o período”') +
@@ -1638,6 +1643,8 @@ function applyData(pre, ven, meta){
   C.venGanha       = code(VEN,'fase','Ganha');
   C.venPerdida     = code(VEN,'fase','Perdida');
   C.venNoShow      = code(VEN,'motivo','No-Show');
+  C.venDescartada  = code(VEN,'fase','Descartada');
+  C.venFunilSales  = VEN.dicts.funil.map(function(f){ return /^sales\b/i.test(String(f||'').trim()); });
   recomputeBounds();
   var fFrom = document.getElementById('fFrom'), fTo = document.getElementById('fTo');
   fFrom.min = fTo.min = DMIN; fFrom.max = fTo.max = DMAX;
