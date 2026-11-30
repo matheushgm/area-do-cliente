@@ -78,30 +78,145 @@ export function DepartamentoCampo({ valor = [], onChange, compacto = false, rend
   )
 }
 
-export function Descricao({ valor, onSalvar }) {
-  const { t } = useI18n()
-  const [editando, setEditando] = useState(false)
-  const [txt, setTxt] = useState('')
-  const abrir = () => { setTxt(valor || ''); setEditando(true) }
-  function salvar() {
-    setEditando(false)
-    if ((txt || '') !== (valor || '')) onSalvar(txt.trim() || null)
+// Rascunho da descrição no navegador: se a aba fecha ou o navegador trava no
+// meio da edição, o texto volta na próxima vez que a tarefa abrir.
+const RASCUNHO_PREFIXO = 'vt.descricao.rascunho:'
+const RASCUNHO_VALIDADE_MS = 14 * 24 * 60 * 60 * 1000
+const normDesc = (s) => (s || '').trim()
+function lerRascunho(id) {
+  if (!id) return null
+  try {
+    const r = JSON.parse(localStorage.getItem(RASCUNHO_PREFIXO + id) || 'null')
+    if (!r || typeof r.txt !== 'string' || Date.now() - (r.em || 0) > RASCUNHO_VALIDADE_MS) return null
+    return r.txt
+  } catch {
+    return null
   }
+}
+function gravarRascunho(id, txt) {
+  if (!id) return
+  try { localStorage.setItem(RASCUNHO_PREFIXO + id, JSON.stringify({ txt, em: Date.now() })) } catch { /* sem localStorage: segue sem rascunho */ }
+}
+function apagarRascunho(id) {
+  if (!id) return
+  try { localStorage.removeItem(RASCUNHO_PREFIXO + id) } catch { /* sem localStorage */ }
+}
+
+// Envia a descrição se mudou desde o valor salvo e desde o último envio (`enviado`
+// é um ref). Gravou: o rascunho local deste texto sai na hora (senão sobraria até a
+// tarefa abrir de novo e poderia voltar por cima de uma edição de outra pessoa).
+function enviarDescricao({ texto, valor, onSalvar, enviado, rascunhoId }) {
+  const novo = normDesc(texto)
+  if (novo === normDesc(valor) || novo === enviado.current) return false
+  enviado.current = novo
+  Promise.resolve(onSalvar(novo || null)).then((r) => {
+    if (!r?.error && normDesc(lerRascunho(rascunhoId)) === novo) apagarRascunho(rascunhoId)
+  }, () => {})
+  return true
+}
+
+// A descrição salva no botão, no ⌘/Ctrl+Enter, no Esc, ao sair do campo e ao
+// fechar/trocar de tarefa. Antes só salvava no botão, e quem fechava o painel
+// perdia o texto sem aviso. `rascunhoId` (id da tarefa) liga o rascunho local.
+export function Descricao({ valor, onSalvar, rascunhoId = null }) {
+  const { t } = useI18n()
+  const [inicial] = useState(() => {
+    const r = lerRascunho(rascunhoId)
+    if (r == null) return null
+    if (normDesc(r) === normDesc(valor)) { apagarRascunho(rascunhoId); return null }
+    return r
+  })
+  const [editando, setEditando] = useState(inicial != null)
+  const [txt, setTxt] = useState(inicial ?? '')
+  const [recuperado, setRecuperado] = useState(inicial != null)
+  const atual = useRef({})
+  const encerrou = useRef(false) // salvar/cancelar já fecharam o editor: o blur da remoção não salva de novo
+  useEffect(() => { atual.current = { editando, texto: txt, valor, onSalvar, rascunhoId } }) // último estado, para a saída da tela
+
+  // último texto enviado: Esc e Cmd+Enter também tiram o foco do editor, e o
+  // blur + o atalho no mesmo evento mandariam o mesmo texto duas vezes
+  const enviado = useRef(null)
+  useEffect(() => { enviado.current = null }, [valor])
+  // grava o que mudou; devolve false se não havia nada novo
+  const persistir = () => enviarDescricao({ texto: txt, valor, onSalvar, enviado, rascunhoId })
+
+  // o rascunho sai quando o valor salvo já é o texto dele
+  useEffect(() => {
+    const r = lerRascunho(rascunhoId)
+    if (r != null && normDesc(r) === normDesc(valor)) apagarRascunho(rascunhoId)
+  }, [valor, rascunhoId])
+
+  // fechou o painel ou trocou de tarefa no meio da edição: salva. O salvar vai
+  // num setTimeout que a remontagem cancela (o StrictMode desmonta e remonta de
+  // mentira no dev), então só dispara quando a descrição sai da tela de verdade.
+  const saidaPendente = useRef(null)
+  useEffect(() => {
+    clearTimeout(saidaPendente.current)
+    return () => {
+      const a = atual.current
+      if (!a.editando) return
+      saidaPendente.current = setTimeout(() => enviarDescricao({ ...a, enviado }), 0)
+    }
+  }, [])
+
+  // recarregar/fechar a aba com texto pendente: tenta salvar e o navegador avisa
+  useEffect(() => {
+    if (!editando) return undefined
+    const aoSair = (e) => {
+      const a = atual.current
+      if (normDesc(a.texto) === normDesc(a.valor)) return
+      enviarDescricao({ ...a, enviado })
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', aoSair)
+    return () => window.removeEventListener('beforeunload', aoSair)
+  }, [editando])
+
+  const abrir = () => { encerrou.current = false; setTxt(valor || ''); setEditando(true) }
+  function mudar(v) {
+    setTxt(v)
+    gravarRascunho(rascunhoId, v)
+  }
+  function salvar() {
+    encerrou.current = true
+    setEditando(false)
+    setRecuperado(false)
+    if (normDesc(txt) === normDesc(valor)) apagarRascunho(rascunhoId) // nada pendente
+    else persistir() // o rascunho só sai quando o valor salvo chegar (efeito acima)
+  }
+  function cancelar() {
+    encerrou.current = true
+    setEditando(false)
+    setRecuperado(false)
+    apagarRascunho(rascunhoId)
+  }
+  const semRoubarFoco = (e) => e.preventDefault() // o clique não tira o foco do editor (não dispara o salvar do onBlur)
+
   if (editando) {
     return (
-      <div onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setEditando(false) } if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); salvar() } }}>
+      <div
+        onBlur={(e) => { if (encerrou.current || e.currentTarget.contains(e.relatedTarget)) return; if (persistir()) setRecuperado(false) }}
+        onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); salvar() } if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); salvar() } }}
+      >
+        {recuperado && (
+          <p className="mb-2 text-[12px] text-ln-t3 flex items-center gap-2">
+            <span>{t('tarefaPainel.rascunhoRecuperado')}</span>
+            <button type="button" onMouseDown={semRoubarFoco} onClick={cancelar} className="underline underline-offset-2 hover:text-ln-t2">{t('tarefaPainel.descartarRascunho')}</button>
+          </p>
+        )}
         <MarkdownEditor
           value={txt}
-          onChange={setTxt}
+          onChange={mudar}
           minHeight={140}
           autoFocus
           placeholder={t('tarefaPainel.descricaoPlaceholder')}
           className="md-editor--13 text-ln-t2"
         />
         <div className="flex items-center gap-2 mt-2">
-          <button type="button" onClick={salvar} className="ln-primary">{t('comum.salvar')}</button>
-          <button type="button" onClick={() => setEditando(false)} className="ln-pill">{t('comum.cancelar')}</button>
-          <span className="text-[11px] text-ln-t4 ml-auto flex items-center gap-1"><kbd className="ln-kbd">⌘</kbd><span>/</span><kbd className="ln-kbd">Ctrl</kbd>+<kbd className="ln-kbd">Enter</kbd> {t('tarefaPainel.atalhoSalva')}</span>
+          <button type="button" onMouseDown={semRoubarFoco} onClick={salvar} className="ln-primary">{t('comum.salvar')}</button>
+          <button type="button" onMouseDown={semRoubarFoco} onClick={cancelar} className="ln-pill">{t('comum.cancelar')}</button>
+          <span className="text-[11px] text-ln-t4 ml-auto flex items-center gap-1"><kbd className="ln-kbd">⌘</kbd><span>/</span><kbd className="ln-kbd">Ctrl</kbd>+<kbd className="ln-kbd">Enter</kbd> {t('tarefaPainel.atalhoSalva')} · {t('tarefaPainel.salvaAoSair')}</span>
         </div>
       </div>
     )
@@ -470,7 +585,7 @@ export default function TarefaPanel({
       </section>
 
       <Secao titulo={t('tarefaPainel.secao.descricao')}>
-        <Descricao valor={item.descricao} onSalvar={(v) => onAtualizar(item.id, { descricao: v })} />
+        <Descricao valor={item.descricao} rascunhoId={item.id} onSalvar={(v) => onAtualizar(item.id, { descricao: v })} />
       </Secao>
 
       <Secao

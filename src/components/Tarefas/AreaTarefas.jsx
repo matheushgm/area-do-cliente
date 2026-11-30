@@ -436,7 +436,7 @@ export default function AreaTarefas({
     if (!CHAVES_DATA.some((k) => k in patch)) {
       const r = await atualizarComCascata(id, patch)
       if (r?.error) showToast(r.error, 'error')
-      return
+      return r // a descrição usa o resultado para apagar o rascunho local só depois de gravado
     }
     const antes = t.itens[id]
     registroDatas.current = []
