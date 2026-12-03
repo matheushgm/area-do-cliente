@@ -248,6 +248,9 @@ export default {
       total: 'total',
       nenhumRodando: 'Nenhum conjunto rodando agora.',
       semVerba: 'Sem verba configurada.',
+      totalConta: 'Verba da conta',
+      nAtivas: { one: '{count} campanha ativa', other: '{count} campanhas ativas' },
+      totalDica: 'Soma da verba de agora das campanhas ativas desta tabela. Campanha pausada ou encerrada fica de fora. Orçamento vitalício aparece à parte, como "total".',
     },
   },
   en: {
@@ -498,6 +501,9 @@ export default {
       total: 'total',
       nenhumRodando: 'No ad set running right now.',
       semVerba: 'No budget set.',
+      totalConta: 'Account budget',
+      nAtivas: { one: '{count} active campaign', other: '{count} active campaigns' },
+      totalDica: 'Sum of the current budget of the active campaigns in this table. Paused or ended campaigns are left out. Lifetime budgets show separately, as "total".',
     },
   },
 }

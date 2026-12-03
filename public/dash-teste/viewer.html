@@ -1075,6 +1075,7 @@ async function ensureRawRows(ch, client, fresco) {
 // /api/dash-data?channel=<canal>&account=<conta>; em dev (sem sessão) cai no CSV
 // local completo e o chamador filtra a conta.
 const LOCAL_LAZY = {
+  meta_status:  LOCAL.meta_status,
   google_terms: `${DIR_LOCAL}/google_terms.csv`,
   google_ads:   `${DIR_LOCAL}/google_ads.csv`,
   google_pages: `${DIR_LOCAL}/google_pages.csv`,
@@ -4334,6 +4335,32 @@ function verbaCell(e, lvl) {
   return `<span class="fl" title="${esc(tt(lvl === 'campanha' && e.orc === 'ABO' ? 'v2.orc.nenhumRodando' : 'v2.orc.semVerba'))}">—</span>`
 }
 const orcRank = e => e && e.orc ? (e.orc === 'CBO' ? 'CBO' : 'ABO') : null
+// Soma da verba diária das campanhas da tabela que estão rodando agora (a verba
+// de campanha pausada não é gasta). Vitalício soma à parte, como na célula.
+// null = nenhuma campanha com orçamento lido: a linha de total nem aparece.
+function verbaTotal(items) {
+  const lidas = items.filter(it => it.orc && it.orc.orc)
+  if (!lidas.length) return null
+  const ativas = lidas.filter(it => isActiveStatus(it.orc.status))
+  return { n: ativas.length,
+    dia: ativas.reduce((a, it) => a + (it.orc.orcDia || 0), 0),
+    vit: ativas.reduce((a, it) => a + (it.orc.orcDia ? 0 : (it.orc.orcTotal || 0)), 0) }
+}
+const verbaTotalValor = v => !v.dia && !v.vit ? '—'
+  : `${v.dia ? fmtMoney(v.dia) : ''}${v.vit ? `${v.dia ? ' + ' : ''}${fmtMoney(v.vit)} <span class="res-type">${tt('v2.orc.total')}</span>` : ''}`
+// Linha de total no fim da tabela: só o nome e a verba, as outras colunas vazias
+// (uma célula por coluna, senão o esconder colunas por nth-child desalinha).
+function verbaTotalRow(cols, v) {
+  if (!v) return ''
+  return `<tr class="total-row" title="${esc(tt('v2.orc.totalDica'))}">${cols.map(c =>
+    c[1] === 'nome' ? `<td><span class="total-label">Σ ${tt('v2.orc.totalConta')}<span class="total-badge">${tt('v2.orc.nAtivas', { count: v.n })}</span></span></td>`
+    : c[1] === 'verba' ? `<td>${verbaTotalValor(v)}</td>` : '<td></td>').join('')}</tr>`
+}
+function verbaTotalCard(v) {
+  if (!v) return ''
+  return `<div class="m-card total-card" title="${esc(tt('v2.orc.totalDica'))}"><div class="m-card-top"><span class="m-card-name">Σ ${tt('v2.orc.totalConta')}</span></div>
+    <div class="m-grid"><div class="m-cell"><div class="m-cell-l">${tt('v2.col.verbaDiaria')}</div><div class="m-cell-v">${verbaTotalValor(v)}</div><div class="m-cell-d">${tt('v2.orc.nAtivas', { count: v.n })}</div></div></div></div>`
+}
 const META_CAMP_COLS = [
   colT('v2.col.campanha','nome',it=>it.nome,'text'), colT('v2.col.orcamento','orc',it=>orcRank(it.orc),'text'), colT('v2.col.verbaDiaria','verba',it=>it.orc&&(it.orc.orcDia||it.orc.orcTotal)),
   colT('v2.col.resultado','result',it=>it.x.result), ['Status','st',it=>stRank(it.st)],
@@ -4368,8 +4395,9 @@ function tblMetaCampaigns(rows, prevRows){
       hero:[[tt('v2.col.resultado'),`${fmtNum(x.result)}`,`${varMini(x.result, pv[x.key])} ${esc(rl)}`],[tt('v2.col.gasto'),fmtMoney(x.spend)],['CPL',cpl!=null?fmtMoney(cpl):'—']],
       chips:mChips([it.orc&&it.orc.orc&&[tt('v2.col.orcamento'),`${it.orc.orc} · ${verbaCell(it.orc,'campanha')}`],...mqlChips(it),x.conv!==x.result&&[tt('v2.col.conv'),fmtNum(x.conv)],[tt('v2.col.txConvChip'),txCell(x.conv,x.clicks)],[tt('v2.col.impr'),fmtNum(x.impr)],[tt('v2.col.cliques'),fmtNum(x.clicks)]]) })
   })
-  return flagRow(flags,'red')+`${tblColsCSS('meta-camp', cols)}<div class="dt-wrap has-m"><table data-tbl="meta-camp"><thead><tr>${tblThead('meta-camp', cols)}</tr></thead><tbody>${body}</tbody></table></div>`
-    + mList('meta-camp', [[tt('v2.col.resultado'),'result'],[tt('v2.col.gasto'),'spend'],['CPL','cpl','asc'],[tt('v2.col.nome'),'nome','asc']], cards)
+  const vTot = verbaTotal(items)
+  return flagRow(flags,'red')+`${tblColsCSS('meta-camp', cols)}<div class="dt-wrap has-m"><table data-tbl="meta-camp"><thead><tr>${tblThead('meta-camp', cols)}</tr></thead><tbody>${body}${verbaTotalRow(cols, vTot)}</tbody></table></div>`
+    + mList('meta-camp', [[tt('v2.col.resultado'),'result'],[tt('v2.col.gasto'),'spend'],['CPL','cpl','asc'],[tt('v2.col.nome'),'nome','asc']], [...cards, verbaTotalCard(vTot)])
 }
 const META_ADSET_COLS = [
   colT('v2.col.conjunto','nome',it=>it.nome,'text'), ['Status','st',it=>stRank(it.st)],
