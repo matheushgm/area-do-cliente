@@ -13,8 +13,8 @@ import { idiomaDoLocale, montarCard, respostaChat, respostaDocs } from './_gwork
 // deploy). Ver _gworkspace_auth.js.
 //
 // Lê com a chave de serviço: a tarefa da lista pessoal (`privada_de`) nunca sai, porque o card
-// aparece para o espaço inteiro. Card completo só em espaço do Chat sem convidados de fora;
-// no resto (inclusive Docs e evento sem o campo), só título e status.
+// aparece para o espaço inteiro. Card completo só em espaço do Chat sem convidados de fora
+// (`cardResumido`); no Docs e em evento sem o espaço, só título e status.
 // Ainda não confere QUEM colou o link (exige o escopo userinfo.email, fase 2): a proteção da v1 é
 // o add-on instalado só no domínio, o id da tarefa ser um uuid e o card resumido fora do time.
 
@@ -33,6 +33,22 @@ export function tarefaDoLink(url) {
     const id = u.searchParams.get('tarefa') || ''
     return UUID_RE.test(id) ? id : null
   } catch { return null }
+}
+
+function espacoDoEvento(evento) {
+  return evento?.chat?.messagePayload?.space || evento?.chat?.messagePayload?.message?.space || null
+}
+
+// Card completo só no Chat, num espaço que veio no evento e não aceita gente de fora. O Google manda o
+// evento no JSON do proto3, que OMITE booleano falso: `externalUserAllowed` só aparece quando é true
+// (conferido em 03/12/2026 numa DM com o app: o card saía resumido com a regra `=== false`). Então:
+// espaço presente e sem `externalUserAllowed: true` = só gente do domínio. Sem o espaço no evento (não dá
+// para saber quem vê) e no Docs (o arquivo pode estar compartilhado fora) = só título, status e botão.
+export function cardResumido(evento) {
+  if (!evento?.chat?.messagePayload?.message) return true
+  const espaco = espacoDoEvento(evento)
+  if (!espaco || !(espaco.name || espaco.spaceType || espaco.type)) return true
+  return espaco.externalUserAllowed === true
 }
 
 async function primeira(path) {
@@ -106,11 +122,9 @@ export default async function handler(req) {
 
   try {
     const dados = await dadosDaTarefa(id)
-    // Card completo só onde o Google diz que não entra ninguém de fora (externalUserAllowed === false).
-    // Sem o campo, e no Docs (o arquivo pode estar compartilhado fora), só título, status e botão.
-    const espaco = evento.chat?.messagePayload?.space || doChat?.space
-    const resumido = !(doChat && espaco?.externalUserAllowed === false)
-    const pronto = montarCard(dados, { url, idioma, resumido })
+    const espaco = espacoDoEvento(evento)
+    if (doChat) console.log('[gworkspace] chat:', JSON.stringify({ tipo: espaco?.spaceType || espaco?.type || null, externo: espaco?.externalUserAllowed ?? null }))
+    const pronto = montarCard(dados, { url, idioma, resumido: cardResumido(evento) })
     return json(doChat ? respostaChat(pronto, id) : respostaDocs(pronto))
   } catch (e) {
     console.error('[gworkspace]', e)

@@ -1778,25 +1778,36 @@ Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
   sem as duas variáveis recusa tudo com 401) e `api/_gworkspace_card.js` (puro: `montarCard`, `respostaChat`,
   `respostaDocs`; textos pt/en no próprio arquivo, idioma pelo `commonEventObject.userLocale`).
 - **Exposição:** a função lê com a chave de serviço e o card aparece para o espaço inteiro, não só para quem colou.
-  Tarefa da lista pessoal (`privada_de`) = card "Tarefa privada" sem título. **Card completo só em espaço do Chat
-  com `space.externalUserAllowed === false`**; sem o campo, com convidados de fora ou no Docs (o arquivo pode estar
-  compartilhado fora) = só título, status e botão (falha fechada; se o Google não mandar o campo, todo card do Chat
-  sai resumido até ajustarmos). Link sem tarefa ou de outra rota = `{}`; erro de leitura também devolve `{}`. A cor do
+  Tarefa da lista pessoal (`privada_de`) = card "Tarefa privada" sem título. **Card completo só no Chat, com o espaço
+  no evento e sem `externalUserAllowed: true`** (`cardResumido`): o Google manda o evento em JSON do proto3, que
+  omite booleano falso, então o campo só aparece quando o espaço aceita gente de fora (com a regra `=== false` o card
+  da DM saía sempre resumido, 03/12/2026). Sem o espaço no evento, com convidados de fora ou no Docs (o arquivo pode
+  estar compartilhado fora) = só título, status e botão. Cada preview do Chat loga `[gworkspace] chat: {tipo, externo}`
+  para conferir. Link sem tarefa ou de outra rota = `{}`; erro de leitura também devolve `{}`. A cor do
   status passa por `corSegura` (só hex) porque vai num atributo do HTML do card. **A v1 não confere quem colou o
   link** (exige o escopo `userinfo.email`): a proteção é o add-on instalado só no domínio, o id ser uuid e o card
   resumido fora do time. Conferir a pessoa (perfil ativo, não restrito ao VertaTask) entra na fase 2.
-- **Configuração no Google (manual):** projeto no Google Cloud com Chat API e Google Workspace Marketplace SDK. No
-  Marketplace SDK, *HTTP Deployments → Create* com o manifesto `docs/gworkspace-addon.json` (escopo
-  `workspace.linkpreview`, gatilho do Docs) e *Install* para testar. Na Chat API: marcar "Build this Chat app as a
-  Google Workspace add-on", endpoint `https://app.revenuelab.com.br/api/gworkspace`, *Link previews* com host
-  `app.revenuelab.com.br` e prefixo `tarefas` (no Chat os padrões ficam nessa tela, não no manifesto; máx. 5).
-  Na Vercel: `GWORKSPACE_AUDIENCE` = o URL do endpoint e `GWORKSPACE_SA_EMAIL` = a conta de serviço de *HTTP
-  Deployments → Authorization Resource*.
-- **Testado em 03/12/2026 só local:** verificação do token com chaves geradas (válido; audience, e-mail, emissor,
+- **Configuração no Google (feita em 03/12/2026 pela conta matheus.assis@revenuelab.com.br):** projeto
+  **`vertatask-workspace`** (número 685674325820) na organização revenuelab.com.br, com Google Chat API, Google
+  Workspace Marketplace SDK e **Google Workspace Add-ons API** (exigida pelos deploys HTTP). Tela de permissão OAuth
+  **Interna** (app "VertaTask"; sem ela o deploy não ganha cliente OAuth e não instala). Marketplace SDK → *Implantações
+  HTTP*: deploy **`vertatask-preview`** com o manifesto `docs/gworkspace-addon.json` (escopo `workspace.linkpreview`,
+  gatilho do Docs), instalado na conta. Chat API → *Configuração*: "Criar este app do Chat como um complemento do
+  Workspace" marcado, nome/avatar/descrição, participar de espaços, **um endpoint comum para todos os gatilhos**
+  (`https://app.revenuelab.com.br/api/gworkspace`), *Visualizações de links* com host `app.revenuelab.com.br` e
+  **prefixo vazio** (o Chat exige prefixo terminado em `/`, e `tarefas/` não casa com `/tarefas?tarefa=`; a função
+  devolve `{}` para link que não é de tarefa), visível só para as contas listadas lá (teste). Na Vercel (Production,
+  tipo Config): `GWORKSPACE_AUDIENCE` = `https://app.revenuelab.com.br/api/gworkspace` e `GWORKSPACE_SA_EMAIL` =
+  `service-685674325820@gcp-sa-gsuiteaddons.iam.gserviceaccount.com` (*Implantações HTTP → Recurso de autorização*).
+- **Cada pessoa precisa ter o app instalado no Chat** (Novo chat → buscar "VertaTask" → Instalar aplicativo), senão o
+  Chat nem chama a função: o *Install* do Marketplace SDK vale para o Docs, não para o Chat. Para o time todo: tirar a
+  restrição de visibilidade e o admin instalar para o domínio.
+- **Testado em 03/12/2026:** local, verificação do token com chaves geradas (válido; audience, e-mail, emissor,
   assinatura, kid e validade errados; sem env) e leitura das chaves reais do Google; a função devolve 405/401/400 nos
   casos certos; card montado com tarefas reais (atrasada, concluída com subtarefas, privada, inexistente) em pt e en.
-  **Não testado com o Google:** formato aceito pelo Chat e pelo Docs, preview em espaço sem o app e em DM, e se um
-  deploy só atende Chat e Docs.
+  **Com o Google:** na DM com o app o card apareceu (token aceito, formato aceito). Falta conferir o card completo
+  depois do ajuste do `cardResumido`, um espaço com outras pessoas e o smart chip do Docs (o prefixo `tarefas` do
+  manifesto do Docs não foi testado).
 - **Para gravar pelo app (próximas fases):** a escrita com a chave de serviço não passa pela `tarefas_outbox` nem pelo
   histórico (os triggers exigem `auth.uid()`), então ação feita pelo Chat precisa gravar como a pessoa (JWT do perfil,
   identificado pelo `authorizationEventObject.userIdToken`, que exige o escopo `userinfo.email`).
