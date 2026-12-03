@@ -424,6 +424,9 @@
 .md-prose h1, .md-h1 { font-size: 1.25em; }
 .md-prose h2, .md-h2 { font-size: 1.12em; }
 .md-prose h3, .md-h3 { font-size: 1.04em; }
+/* Páginas de privacidade, termos e suporte do VertaTask (src/pages/VertaTaskLegal.jsx): leitura longa */
+.vt-legal .md-prose { font-size: 1rem; line-height: 1.7; }
+.vt-legal .md-prose h2 { margin-top: 2em; }
 .md-prose h4, .md-h4, .md-h5, .md-h6 { font-size: 1em; }
 .md-prose ul, .md-ul { list-style: disc; padding-left: 1.4em; margin: 0.3em 0 0.6em; }
 .md-prose ol, .md-ol { list-style: decimal; padding-left: 1.4em; margin: 0.3em 0 0.6em; }

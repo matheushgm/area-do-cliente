@@ -1800,6 +1800,11 @@ Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
   devolve `{}` para link que não é de tarefa), visível só para as contas listadas lá (teste). Na Vercel (Production,
   tipo Config): `GWORKSPACE_AUDIENCE` = `https://app.revenuelab.com.br/api/gworkspace` e `GWORKSPACE_SA_EMAIL` =
   `service-685674325820@gcp-sa-gsuiteaddons.iam.gserviceaccount.com` (*Implantações HTTP → Recurso de autorização*).
+- **Páginas públicas exigidas pelo Marketplace** (2026-12-03): `/vertatask/privacidade`, `/vertatask/termos` e
+  `/vertatask/suporte` (`src/pages/VertaTaskLegal.jsx`, rotas públicas: não renomear, os links estão na ficha do app).
+  Texto em markdown no dicionário `vertataskLegal` (pt/en), adaptado da Política de Privacidade e dos Termos de Uso da
+  Verta (Drive, pasta de políticas); razão social, CNPJ, endereço, encarregado e e-mails em `src/lib/empresa.js`.
+  Mudou o texto: atualize `EMPRESA.atualizado`.
 - **Cada pessoa precisa ter o app instalado no Chat** (Novo chat → buscar "VertaTask" → Instalar aplicativo), senão o
   Chat nem chama a função: o *Install* do Marketplace SDK vale para o Docs, não para o Chat. Para o time todo: tirar a
   restrição de visibilidade e o admin instalar para o domínio.

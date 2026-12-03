@@ -17,6 +17,8 @@ const Portal = lazy(() => import('../pages/Portal'))
 const PedidoPublico = lazy(() => import('../pages/PedidoPublico'))
 const ListaPublica = lazy(() => import('../pages/ListaPublica'))
 const VagaPublica = lazy(() => import('../pages/VagaPublica'))
+// Privacidade, termos e suporte do add-on do Google Workspace (links gravados no Marketplace)
+const VertaTaskLegal = lazy(() => import('../pages/VertaTaskLegal'))
 
 // ── Formulários e documentos por token do projeto ──────────
 const ClientForm = lazy(() => import('../pages/ClientForm'))
@@ -67,6 +69,9 @@ export const publicRoutes = [
   <Route key="pedido" path="/pedido/:token" element={<PaginaPublica><PedidoPublico /></PaginaPublica>} />,
   <Route key="lista-publica" path="/lista/:token" element={<PaginaPublica><ListaPublica /></PaginaPublica>} />,
   <Route key="vaga" path="/vaga/:cargo" element={<PaginaPublica><VagaPublica /></PaginaPublica>} />,
+  <Route key="vt-privacidade" path="/vertatask/privacidade" element={<PaginaPublica><VertaTaskLegal doc="privacidade" /></PaginaPublica>} />,
+  <Route key="vt-termos" path="/vertatask/termos" element={<PaginaPublica><VertaTaskLegal doc="termos" /></PaginaPublica>} />,
+  <Route key="vt-suporte" path="/vertatask/suporte" element={<PaginaPublica><VertaTaskLegal doc="suporte" /></PaginaPublica>} />,
   <Route key="aprovacao-copy" path="/aprovacao-copy/:token" element={<PaginaPublica><AprovacaoCopyPublico /></PaginaPublica>} />,
   <Route key="criativos" path="/criativos/:projectId/:token" element={<PaginaPublica><CriativosPublico /></PaginaPublica>} />,
 
