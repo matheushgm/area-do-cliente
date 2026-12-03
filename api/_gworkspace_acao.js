@@ -129,7 +129,10 @@ export function pastaPeloNome(nomeEspaco, candidatos) {
 }
 
 // Itens da lista suspensa: as listas da pasta sugerida (Geral primeiro), a lista pessoal de quem
-// clicou e o resto por cliente. listas: [{ id, nome, pastaId, cliente, pessoal, semClickup }].
+// clicou e, de cada outro cliente, só a lista principal (a Geral, ou a que vier primeiro na mesma
+// ordem). O Chat recusa a lista suspensa com mais de MAX_ITENS opções ("erro no servidor"; com todas
+// as listas eram 167). listas: [{ id, nome, pastaId, cliente, pessoal, semClickup }].
+export const MAX_ITENS = 100
 export function itensDeLista(listas, { pastaSugerida, idioma }) {
   const T = textos(idioma)
   // "Geral" primeiro, depois as que têm "geral" no nome, o resto e, no fim, as que não existem no ClickUp
@@ -141,10 +144,15 @@ export function itensDeLista(listas, { pastaSugerida, idioma }) {
   const geralPrimeiro = (a, b) => peso(a) - peso(b) || a.nome.localeCompare(b.nome, 'pt-BR')
   const daPasta = listas.filter((l) => !l.pessoal && pastaSugerida && l.pastaId === pastaSugerida).sort(geralPrimeiro)
   const pessoal = listas.filter((l) => l.pessoal)
-  const resto = listas.filter((l) => !l.pessoal && !(pastaSugerida && l.pastaId === pastaSugerida))
-    .sort((a, b) => a.cliente.localeCompare(b.cliente, 'pt-BR') || geralPrimeiro(a, b))
+  const principal = new Map()
+  for (const l of listas) {
+    if (l.pessoal || (pastaSugerida && l.pastaId === pastaSugerida)) continue
+    const atual = principal.get(l.pastaId)
+    if (!atual || geralPrimeiro(l, atual) < 0) principal.set(l.pastaId, l)
+  }
+  const resto = [...principal.values()].sort((a, b) => a.cliente.localeCompare(b.cliente, 'pt-BR'))
   const rotulo = (l) => (l.pessoal ? T.minhaLista : `${l.cliente} › ${l.nome}`)
-  return [...daPasta, ...pessoal, ...resto].map((l, i) => ({
+  return [...daPasta, ...pessoal, ...resto].slice(0, MAX_ITENS).map((l, i) => ({
     text: rotulo(l), value: l.id, selected: i === 0 && daPasta.length > 0,
   }))
 }
@@ -183,9 +191,9 @@ export function dialogoCriar({ idioma, endpoint, titulo, descricao, itensLista, 
     { textInput: { name: 'descricao', label: T.descricao, type: 'MULTIPLE_LINE', value: descricao || '' } },
     {
       buttonList: {
+        // sem `type`: o campo não existe para add-on ("unavailable for Google Workspace add-ons")
         buttons: [{
           text: T.criar,
-          type: 'FILLED',
           onClick: {
             action: {
               function: endpoint,
