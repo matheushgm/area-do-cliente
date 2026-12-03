@@ -1778,9 +1778,13 @@ Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
   sem as duas variáveis recusa tudo com 401) e `api/_gworkspace_card.js` (puro: `montarCard`, `respostaChat`,
   `respostaDocs`; textos pt/en no próprio arquivo, idioma pelo `commonEventObject.userLocale`).
 - **Exposição:** a função lê com a chave de serviço e o card aparece para o espaço inteiro, não só para quem colou.
-  Tarefa da lista pessoal (`privada_de`) = card "Tarefa privada" sem título; espaço do Chat com convidados de fora
-  (`space.externalUserAllowed`) = só título, status e botão; link sem tarefa ou de outra rota = `{}` (sem preview).
-  Erro de leitura também devolve `{}` (nunca um card quebrado).
+  Tarefa da lista pessoal (`privada_de`) = card "Tarefa privada" sem título. **Card completo só em espaço do Chat
+  com `space.externalUserAllowed === false`**; sem o campo, com convidados de fora ou no Docs (o arquivo pode estar
+  compartilhado fora) = só título, status e botão (falha fechada; se o Google não mandar o campo, todo card do Chat
+  sai resumido até ajustarmos). Link sem tarefa ou de outra rota = `{}`; erro de leitura também devolve `{}`. A cor do
+  status passa por `corSegura` (só hex) porque vai num atributo do HTML do card. **A v1 não confere quem colou o
+  link** (exige o escopo `userinfo.email`): a proteção é o add-on instalado só no domínio, o id ser uuid e o card
+  resumido fora do time. Conferir a pessoa (perfil ativo, não restrito ao VertaTask) entra na fase 2.
 - **Configuração no Google (manual):** projeto no Google Cloud com Chat API e Google Workspace Marketplace SDK. No
   Marketplace SDK, *HTTP Deployments → Create* com o manifesto `docs/gworkspace-addon.json` (escopo
   `workspace.linkpreview`, gatilho do Docs) e *Install* para testar. Na Chat API: marcar "Build this Chat app as a

@@ -13,7 +13,10 @@ import { idiomaDoLocale, montarCard, respostaChat, respostaDocs } from './_gwork
 // deploy). Ver _gworkspace_auth.js.
 //
 // Lê com a chave de serviço: a tarefa da lista pessoal (`privada_de`) nunca sai, porque o card
-// aparece para o espaço inteiro. Em espaço do Chat com convidados de fora, só título e status.
+// aparece para o espaço inteiro. Card completo só em espaço do Chat sem convidados de fora;
+// no resto (inclusive Docs e evento sem o campo), só título e status.
+// Ainda não confere QUEM colou o link (exige o escopo userinfo.email, fase 2): a proteção da v1 é
+// o add-on instalado só no domínio, o id da tarefa ser um uuid e o card resumido fora do time.
 
 export const config = { runtime: 'edge', regions: ['iad1'] }
 
@@ -103,8 +106,10 @@ export default async function handler(req) {
 
   try {
     const dados = await dadosDaTarefa(id)
+    // Card completo só onde o Google diz que não entra ninguém de fora (externalUserAllowed === false).
+    // Sem o campo, e no Docs (o arquivo pode estar compartilhado fora), só título, status e botão.
     const espaco = evento.chat?.messagePayload?.space || doChat?.space
-    const resumido = !!(doChat && espaco?.externalUserAllowed)
+    const resumido = !(doChat && espaco?.externalUserAllowed === false)
     const pronto = montarCard(dados, { url, idioma, resumido })
     return json(doChat ? respostaChat(pronto, id) : respostaDocs(pronto))
   } catch (e) {

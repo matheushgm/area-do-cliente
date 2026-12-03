@@ -44,7 +44,13 @@ const preencher = (s, vars) => String(s).replace(/\{(\w+)\}/g, (_, k) => vars[k]
 
 // O texto do card aceita um HTML mínimo (<b>, <font color>): escapar o que vem do banco.
 export function esc(s) {
-  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
+// A cor vai num atributo (<font color="...">): só hex, senão a cinza padrão.
+const COR_PADRAO = '#80868b'
+export function corSegura(cor) {
+  return /^#[0-9a-f]{3,8}$/i.test(String(cor || '')) ? cor : COR_PADRAO
 }
 
 // 'yyyy-mm-dd' do instante no fuso de São Paulo
@@ -116,7 +122,7 @@ export function montarCard(dados, { url, idioma = 'pt', resumido = false, agora 
   const widgets = []
 
   let status = dados.status?.label || t.status || '—'
-  status = `<font color="${dados.status?.cor || '#80868b'}">●</font> <b>${esc(String(status).toUpperCase())}</b>`
+  status = `<font color="${corSegura(dados.status?.cor)}">●</font> <b>${esc(String(status).toUpperCase())}</b>`
   if (t.arquivada) status += ` · ${esc(T.arquivada)}`
   else if (t.status_tipo === 'closed' && t.data_conclusao) {
     status += ` · ${esc(preencher(T.concluidaEm, { data: formatarData(t.data_conclusao, { comHora: false, idioma }) }))}`
