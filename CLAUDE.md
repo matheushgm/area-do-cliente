@@ -1820,9 +1820,21 @@ Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
   **Com o Google:** na DM com o app o card completo apareceu (responsável, vencimento, prioridade, subtarefas) e o
   log trouxe `{"tipo":"DIRECT_MESSAGE","externo":null}`. Falta conferir um espaço com outras pessoas e o smart chip
   do Docs (o prefixo `tarefas` do manifesto do Docs não foi testado).
-- **Para gravar pelo app (próximas fases):** a escrita com a chave de serviço não passa pela `tarefas_outbox` nem pelo
-  histórico (os triggers exigem `auth.uid()`), então ação feita pelo Chat precisa gravar como a pessoa (JWT do perfil,
-  identificado pelo `authorizationEventObject.userIdToken`, que exige o escopo `userinfo.email`).
+- **Gravar pelo app:** a escrita com a chave de serviço não passa pela `tarefas_outbox` nem pelo histórico (os triggers
+  exigem `auth.uid()`). Ação feita pelo Chat grava por uma RPC só da chave de serviço que põe o `sub` da pessoa em
+  `request.jwt.claims` antes do insert (`set_config(..., true)`), como a `gworkspace_criar_tarefa` (migration 151): os
+  triggers veem a pessoa, a tarefa entra na outbox e vai ao ClickUp. A RPC confere o perfil ativo e recusa o restrito.
+- **Ação "Criar tarefa no VertaTask" no menu (⋮) da mensagem (2026-12-03, pedido do Matheus):** comando id `1`
+  (`COMANDO_CRIAR_TAREFA`), tipo "Ação de mensagem" com "Abrir uma caixa de diálogo", em Chat API → Configuração →
+  Comandos. Abre um formulário (título = 1ª linha da mensagem, lista, responsável = quem clicou, vencimento, descrição =
+  texto da mensagem); "Criar tarefa" volta com `acao=criarTarefa` e os dados da mensagem nos `parameters` do botão. A
+  descrição ganha a origem e o link da mensagem; o app responde na conversa (mesma thread) com o card da tarefa
+  (resumido em espaço com gente de fora). Quem clicou = `chat.user.email` entre os perfis ativos (`gworkspace_usuario`).
+  **Lista sugerida:** a pasta escolhida da última vez nesse espaço (`gworkspace_espacos`, gravada a cada criação), senão
+  a pasta cujo nome (pasta, projeto ou canal do chat ligado ao projeto) é igual ao nome do espaço ou aparece inteiro nele
+  (`pastaPeloNome`, o mais longo vence, empate não sugere). Envio repetido pelo Google em 30 min devolve a mesma tarefa
+  (`gworkspace_tarefas.chave`). Depois de criar, chama `/api/tarefas-push` com o `CRON_SECRET`. Código puro em
+  `api/_gworkspace_acao.js`.
 
 ### Chat (módulo do VertaTask, `/tarefas?aba=chat`): réplica do ClickUp Chat
 
