@@ -179,13 +179,15 @@ async function abrirDialogo(evento, { idioma, endpoint }) {
   const espaco = payload.space || msg.space || evento.chat.space || {}
   const tipoEspaco = espaco.spaceType || espaco.type || ''
   const { opcoes, sugerida, pessoas } = await opcoesDoDialogo({ usuarioId: usuario.id, espaco: espaco.name, espacoNome: espaco.displayName })
+  const itensLista = itensDeLista(opcoes, { pastaSugerida: sugerida, idioma })
+  console.log('[gworkspace] diálogo:', JSON.stringify({ tipo: tipoEspaco || null, sugerida: !!sugerida, listas: itensLista.length, pessoas: pessoas.length }))
 
   return dialogoCriar({
     idioma,
     endpoint,
     titulo: tituloDaMensagem(msg.text),
     descricao: msg.text || '',
-    itensLista: itensDeLista(opcoes, { pastaSugerida: sugerida, idioma }),
+    itensLista,
     sugerida: !!sugerida,
     pessoas,
     usuarioId: usuario.id,
@@ -275,6 +277,13 @@ export default async function handler(req, ctx) {
   // Menu da mensagem → abre o formulário; "Criar tarefa" do formulário → cria.
   const comando = comandoDoEvento(evento)
   if (comando) {
+    console.log('[gworkspace] comando:', JSON.stringify({
+      id: comando,
+      tipo: evento.chat?.appCommandPayload?.appCommandMetadata?.appCommandType || null,
+      dialogo: evento.chat?.appCommandPayload?.dialogEventType || null,
+      usuario: Object.keys(evento.chat?.user || {}),
+      email: !!emailDoEvento(evento),
+    }))
     if (comando !== COMANDO_CRIAR_TAREFA) return json({})
     try { return json(await abrirDialogo(evento, { idioma, endpoint: endpointDe(req) })) } catch (e) {
       console.error('[gworkspace] diálogo', e)
@@ -282,6 +291,7 @@ export default async function handler(req, ctx) {
     }
   }
   if (evento.commonEventObject?.parameters?.acao === ACAO_CRIAR) {
+    console.log('[gworkspace] envio do formulário:', JSON.stringify({ campos: Object.keys(evento.commonEventObject?.formInputs || {}), email: !!emailDoEvento(evento) }))
     try { return json(await criarDoDialogo(evento, { idioma, req, ctx })) } catch (e) {
       console.error('[gworkspace] criar', e)
       return json(avisoRapido(textos(idioma).erro))
