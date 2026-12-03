@@ -1835,6 +1835,22 @@ Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
   (`pastaPeloNome`, o mais longo vence, empate não sugere). Envio repetido pelo Google em 30 min devolve a mesma tarefa
   (`gworkspace_tarefas.chave`). Depois de criar, chama `/api/tarefas-push` com o `CRON_SECRET`. Código puro em
   `api/_gworkspace_acao.js`.
+  **Limites do Chat (achados no teste):** lista suspensa com mais de 100 opções e `type` no botão fazem o Chat recusar o
+  formulário com "Ocorreu um erro no servidor" (a função responde 200 e não registra nada): a lista mostra as listas do
+  cliente sugerido e só a principal de cada outro cliente (`MAX_ITENS`, 73 a 74 opções em 03/12). O app usa Markdown
+  padrão no Chat (Configuração → Sintaxe de marcação), então negrito é `**x**`.
+  **Primeira vez num espaço sem o app = erro do Google:** o Chat adiciona o app ao espaço e a ação falha na mesma hora
+  (às vezes nem chama a função); a segunda tentativa funciona. Não há resposta nossa que evite. Por isso o VertaTask foi
+  adicionado em 03/12/2026 aos 60 espaços existentes (Apps e integrações → Adicionar apps; conferido um a um). **Espaço
+  novo:** adicionar o app ao criar; se esquecerem, a primeira tentativa dá erro e o app entra sozinho. Cada entrada do app
+  num espaço gera um evento `addedToSpacePayload`, registrado no log `[gworkspace] outro evento`.
+  **Testado em 03/12/2026 no Google Chat** (grupo multichat360): formulário com lista sugerida, tarefa criada como quem
+  clicou (Matheus De Assis), resposta com o card na conversa, reenvio sem duplicar e envio ao ClickUp; a tarefa de teste
+  foi arquivada. O e-mail de quem clicou vem em `chat.user.email` (o evento traz `name`, `displayName`, `avatarUrl`,
+  `email`, `type`, `domainId`) e `appCommandType` chega como `MESSAGE_ACTION`.
+- **`CRON_SECRET` (criado na Vercel em 03/12/2026):** não existia, e por isso as rotinas diárias do `vercel.json`
+  (sincronização com o ClickUp, Clarity e preenchimento automático dos Resultados) eram recusadas com 401. É segredo:
+  não dá para ler o valor depois; para trocar, `vercel env add CRON_SECRET production --force`.
 
 ### Chat (módulo do VertaTask, `/tarefas?aba=chat`): réplica do ClickUp Chat
 
