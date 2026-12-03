@@ -300,6 +300,16 @@ export default async function handler(req, ctx) {
 
   const doChat = evento.chat?.messagePayload?.message
   const url = doChat?.matchedUrl?.url || evento.docs?.matchedUrl?.url
+  // Diagnóstico: na 1ª vez num espaço sem o app, o Chat adiciona o app e mostra "erro no servidor"
+  // (03/12/2026). Registra os eventos que não são preview, comando nem envio do formulário.
+  if (!url) {
+    console.log('[gworkspace] outro evento:', JSON.stringify({
+      chat: Object.keys(evento.chat || {}),
+      tipo: evento.chat?.messagePayload?.space?.spaceType || evento.chat?.addedToSpacePayload?.space?.spaceType || null,
+      dialogo: evento.chat?.buttonClickedPayload?.dialogEventType || null,
+      parametros: Object.keys(evento.commonEventObject?.parameters || {}),
+    }))
+  }
   const id = url ? tarefaDoLink(url) : null
   // Evento sem link de tarefa (app adicionado ao espaço, link de outra tela): nada a mostrar.
   if (!id) return json({})
