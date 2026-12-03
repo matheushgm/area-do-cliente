@@ -42,12 +42,14 @@ function espacoDoEvento(evento) {
 // Card completo só no Chat, num espaço que veio no evento e não aceita gente de fora. O Google manda o
 // evento no JSON do proto3, que OMITE booleano falso: `externalUserAllowed` só aparece quando é true
 // (conferido em 03/12/2026 numa DM com o app: o card saía resumido com a regra `=== false`). Então:
-// espaço presente e sem `externalUserAllowed: true` = só gente do domínio. Sem o espaço no evento (não dá
-// para saber quem vê) e no Docs (o arquivo pode estar compartilhado fora) = só título, status e botão.
+// espaço presente e sem `externalUserAllowed: true` = só gente do domínio. O espaço precisa vir inteiro
+// (com `spaceType`, que o log de 03/12 mostrou chegar): um espaço só com o nome não diz nada sobre quem
+// está lá, e a falta do campo não pode valer como "interno". Sem o espaço completo no evento e no Docs (o
+// arquivo pode estar compartilhado fora) = só título, status e botão.
 export function cardResumido(evento) {
   if (!evento?.chat?.messagePayload?.message) return true
   const espaco = espacoDoEvento(evento)
-  if (!espaco || !(espaco.name || espaco.spaceType || espaco.type)) return true
+  if (!espaco?.name || !(espaco.spaceType || espaco.type)) return true
   return espaco.externalUserAllowed === true
 }
 
