@@ -1,6 +1,10 @@
 import { json, sb } from './_http.js'
 import { tokenDoEvento, verificarTokenGoogle } from './_gworkspace_auth.js'
 import { idiomaDoLocale, montarCard, respostaChat, respostaDocs } from './_gworkspace_card.js'
+import {
+  ACAO_CRIAR, COMANDO_CRIAR_TAREFA, avisoRapido, comandoDoEvento, dialogoAviso, dialogoCriar, emailDoEvento,
+  itensDeLista, lerFormulario, linkDaMensagem, pastaPeloNome, respostaCriada, rodapeDeOrigem, textos, tituloDaMensagem,
+} from './_gworkspace_acao.js'
 
 // Add-on do Google Workspace (runtime HTTP) do VertaTask, v1: preview de link de tarefa.
 // Quem cola `https://<área>/tarefas?tarefa=<uuid>` no Google Chat vê um card com status,
@@ -17,6 +21,12 @@ import { idiomaDoLocale, montarCard, respostaChat, respostaDocs } from './_gwork
 // (`cardResumido`); no Docs e em evento sem o espaço, só título e status.
 // Ainda não confere QUEM colou o link (exige o escopo userinfo.email, fase 2): a proteção da v1 é
 // o add-on instalado só no domínio, o id da tarefa ser um uuid e o card resumido fora do time.
+//
+// Ação "Criar tarefa no VertaTask" no menu da mensagem (comando COMANDO_CRIAR_TAREFA, configurado
+// em Chat API → Configuração → Comandos, tipo "Ação de mensagem", com "Abrir uma caixa de diálogo"):
+// ver _gworkspace_acao.js. Quem clicou é achado pelo e-mail do evento (`chat.user.email`) entre os
+// perfis ativos; a tarefa é gravada como essa pessoa pela RPC gworkspace_criar_tarefa (migration 151),
+// e por isso segue para o ClickUp pela outbox.
 
 export const config = { runtime: 'edge', regions: ['iad1'] }
 
@@ -48,9 +58,13 @@ function espacoDoEvento(evento) {
 // arquivo pode estar compartilhado fora) = só título, status e botão.
 export function cardResumido(evento) {
   if (!evento?.chat?.messagePayload?.message) return true
-  const espaco = espacoDoEvento(evento)
-  if (!espaco?.name || !(espaco.spaceType || espaco.type)) return true
-  return espaco.externalUserAllowed === true
+  return !espacoInterno(espacoDoEvento(evento))
+}
+
+// Espaço completo no evento e sem convidados de fora (ver cardResumido).
+export function espacoInterno(espaco) {
+  if (!espaco?.name || !(espaco.spaceType || espaco.type)) return false
+  return espaco.externalUserAllowed !== true
 }
 
 async function primeira(path) {
@@ -99,7 +113,150 @@ export async function dadosDaTarefa(id) {
   }
 }
 
-export default async function handler(req) {
+// ─── Ação "Criar tarefa" ──────────────────────────────────────────────────────
+
+// URL que o Google chama de volta no botão do formulário: a mesma do deploy (é a audience do token).
+const endpointDe = (req) => process.env.GWORKSPACE_AUDIENCE || new URL(req.url).href
+
+const linhas = async (path) => {
+  const r = await sb(path, { prefer: null })
+  if (!r.ok) throw new Error(`leitura falhou: ${path.split('?')[0]}`)
+  return Array.isArray(r.data) ? r.data : []
+}
+
+async function usuarioPorEmail(email) {
+  const r = await sb('/rpc/gworkspace_usuario', { method: 'POST', prefer: null, body: JSON.stringify({ p_email: email }) })
+  if (!r.ok) throw new Error(`gworkspace_usuario ${r.status}`)
+  return Array.isArray(r.data) ? r.data[0] || null : null
+}
+
+// Listas que a pessoa pode escolher (as do time + a pessoal dela) e a pasta sugerida para o espaço.
+export async function opcoesDoDialogo({ usuarioId, espaco, espacoNome }) {
+  const [pastas, listas, canais, pessoas, salvo] = await Promise.all([
+    linhas('/tarefas_pastas?arquivada=eq.false&select=id,nome,project_id'),
+    linhas(`/tarefas_listas?arquivada=eq.false&or=(dono_id.is.null,dono_id.eq.${usuarioId})&select=id,nome,pasta_id,dono_id,clickup_list_id`),
+    linhas('/chat_channels?project_id=not.is.null&select=name,project_id'),
+    linhas('/profiles?or=(disabled.is.null,disabled.eq.false)&select=id,name&order=name.asc'),
+    espaco ? linhas(`/gworkspace_espacos?espaco=eq.${encodeURIComponent(espaco)}&select=pasta_id`) : [],
+  ])
+  const idsProjetos = [...new Set(pastas.map((p) => p.project_id).filter(Boolean))]
+  const projetos = idsProjetos.length ? await linhas(`/projects_v2?id=in.(${idsProjetos.join(',')})&select=id,company_name`) : []
+  const empresa = Object.fromEntries(projetos.map((p) => [p.id, p.company_name]))
+  const pastaPorId = Object.fromEntries(pastas.map((p) => [p.id, p]))
+
+  const opcoes = listas
+    .filter((l) => (l.dono_id ? l.dono_id === usuarioId : pastaPorId[l.pasta_id]))
+    .map((l) => {
+      const pasta = pastaPorId[l.pasta_id]
+      return { id: l.id, nome: l.nome || '—', pastaId: l.pasta_id || null, pessoal: !!l.dono_id, semClickup: !l.dono_id && !l.clickup_list_id, cliente: empresa[pasta?.project_id] || pasta?.nome || '—' }
+    })
+
+  let sugerida = salvo[0]?.pasta_id && pastaPorId[salvo[0].pasta_id] ? salvo[0].pasta_id : null
+  if (!sugerida && espacoNome) {
+    const candidatos = pastas.map((p) => ({
+      pastaId: p.id,
+      nomes: [p.nome, empresa[p.project_id], ...canais.filter((c) => c.project_id && c.project_id === p.project_id).map((c) => c.name)].filter(Boolean),
+    }))
+    sugerida = pastaPeloNome(espacoNome, candidatos)
+  }
+  if (sugerida && !opcoes.some((o) => o.pastaId === sugerida)) sugerida = null
+  return { opcoes, sugerida, pessoas: pessoas.map((p) => ({ id: p.id, nome: p.name || '—' })) }
+}
+
+async function abrirDialogo(evento, { idioma, endpoint }) {
+  const T = textos(idioma)
+  const email = emailDoEvento(evento)
+  if (!email) {
+    console.warn('[gworkspace] comando sem e-mail; chaves do usuário:', Object.keys(evento?.chat?.user || {}).join(','))
+    return dialogoAviso({ titulo: T.semUsuarioTitulo, texto: T.semEmail })
+  }
+  const usuario = await usuarioPorEmail(email)
+  if (!usuario) return dialogoAviso({ titulo: T.semUsuarioTitulo, texto: T.semUsuario.replace('{email}', email) })
+  if (usuario.restrito) return dialogoAviso({ titulo: T.semUsuarioTitulo, texto: T.restrito })
+
+  const payload = evento.chat.appCommandPayload || {}
+  const msg = payload.message || {}
+  const espaco = payload.space || msg.space || evento.chat.space || {}
+  const tipoEspaco = espaco.spaceType || espaco.type || ''
+  const { opcoes, sugerida, pessoas } = await opcoesDoDialogo({ usuarioId: usuario.id, espaco: espaco.name, espacoNome: espaco.displayName })
+
+  return dialogoCriar({
+    idioma,
+    endpoint,
+    titulo: tituloDaMensagem(msg.text),
+    descricao: msg.text || '',
+    itensLista: itensDeLista(opcoes, { pastaSugerida: sugerida, idioma }),
+    sugerida: !!sugerida,
+    pessoas,
+    usuarioId: usuario.id,
+    parametros: {
+      espaco: espaco.name,
+      espacoNome: espaco.displayName,
+      interno: espacoInterno(espaco) ? '1' : '',
+      dm: /DIRECT_MESSAGE|^DM$/.test(tipoEspaco) ? '1' : '',
+      mensagem: msg.name,
+      thread: msg.thread?.name,
+      autor: msg.sender?.displayName,
+      quando: msg.createTime,
+    },
+  })
+}
+
+const ERROS_RPC = { titulo_vazio: 'tituloVazio', lista_invalida: 'listaInvalida', usuario_restrito: 'restrito' }
+
+async function criarDoDialogo(evento, { idioma, req, ctx }) {
+  const T = textos(idioma)
+  const p = evento.commonEventObject?.parameters || {}
+  const form = lerFormulario(evento)
+  if (!form.titulo) return avisoRapido(T.tituloVazio)
+  if (!form.lista) return avisoRapido(T.listaVazia)
+  const email = emailDoEvento(evento)
+  if (!email) return avisoRapido(T.semEmail)
+
+  const link = linkDaMensagem({ mensagem: p.mensagem, thread: p.thread, dm: p.dm === '1' })
+  const descricao = [form.descricao, rodapeDeOrigem({ idioma, autor: p.autor, espaco: p.dm === '1' ? null : p.espacoNome, quando: p.quando, link })]
+    .filter(Boolean).join('\n\n')
+
+  const r = await sb('/rpc/gworkspace_criar_tarefa', {
+    method: 'POST',
+    prefer: null,
+    body: JSON.stringify({
+      p_email: email,
+      p_lista: form.lista,
+      p_titulo: form.titulo,
+      p_descricao: descricao,
+      p_responsaveis: form.responsavel ? [form.responsavel] : [],
+      p_vencimento: form.vencimento,
+      p_chave: [p.mensagem, email, form.lista, form.titulo].join('|'),
+      p_espaco: p.espaco || null,
+      p_espaco_nome: p.espacoNome || null,
+      p_mensagem: p.mensagem || null,
+    }),
+  })
+  if (!r.ok) {
+    const codigo = String(r.data?.message || '')
+    console.warn('[gworkspace] criar recusado:', codigo || r.status)
+    if (codigo === 'usuario_nao_encontrado') return avisoRapido(T.semUsuario.replace('{email}', email))
+    return avisoRapido(T[ERROS_RPC[codigo]] || T.erro)
+  }
+  const tarefaId = r.data
+
+  // A tarefa está na outbox; o push leva ao ClickUp (como o debounce do front faz).
+  const cron = String(process.env.CRON_SECRET || '').trim()
+  if (cron) {
+    const push = fetch(new URL('/api/tarefas-push', req.url), { method: 'POST', headers: { Authorization: `Bearer ${cron}` } })
+      .catch((e) => console.warn('[gworkspace] push', e.message))
+    if (ctx?.waitUntil) ctx.waitUntil(push)
+  }
+
+  const usuario = await usuarioPorEmail(email).catch(() => null)
+  const url = `${new URL(endpointDe(req)).origin}/tarefas?tarefa=${tarefaId}`
+  const dados = await dadosDaTarefa(tarefaId)
+  const { card } = montarCard(dados, { url, idioma, resumido: p.interno !== '1' })
+  return respostaCriada({ idioma, nome: usuario?.nome, card, tarefaId, thread: p.thread })
+}
+
+export default async function handler(req, ctx) {
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405)
   const evento = await req.json().catch(() => null)
   if (!evento) return json({ error: 'invalid body' }, 400)
@@ -114,6 +271,23 @@ export default async function handler(req) {
   }
 
   const idioma = idiomaDoLocale(evento.commonEventObject?.userLocale)
+
+  // Menu da mensagem → abre o formulário; "Criar tarefa" do formulário → cria.
+  const comando = comandoDoEvento(evento)
+  if (comando) {
+    if (comando !== COMANDO_CRIAR_TAREFA) return json({})
+    try { return json(await abrirDialogo(evento, { idioma, endpoint: endpointDe(req) })) } catch (e) {
+      console.error('[gworkspace] diálogo', e)
+      return json(avisoRapido(textos(idioma).erro))
+    }
+  }
+  if (evento.commonEventObject?.parameters?.acao === ACAO_CRIAR) {
+    try { return json(await criarDoDialogo(evento, { idioma, req, ctx })) } catch (e) {
+      console.error('[gworkspace] criar', e)
+      return json(avisoRapido(textos(idioma).erro))
+    }
+  }
+
   const doChat = evento.chat?.messagePayload?.message
   const url = doChat?.matchedUrl?.url || evento.docs?.matchedUrl?.url
   const id = url ? tarefaDoLink(url) : null
