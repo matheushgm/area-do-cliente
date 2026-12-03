@@ -4342,9 +4342,14 @@ function verbaTotal(items) {
   const lidas = items.filter(it => it.orc && it.orc.orc)
   if (!lidas.length) return null
   const ativas = lidas.filter(it => isActiveStatus(it.orc.status))
+  // Orçamento compartilhado do Google: várias campanhas, um orçamento só. Soma
+  // cada ID uma vez (o Meta não tem ID aqui, então cada campanha conta).
+  const vistos = new Set()
+  const soma = ativas.filter(it => { const id = it.orc.budgetId; if (!id) return true
+    if (vistos.has(id)) return false; vistos.add(id); return true })
   return { n: ativas.length,
-    dia: ativas.reduce((a, it) => a + (it.orc.orcDia || 0), 0),
-    vit: ativas.reduce((a, it) => a + (it.orc.orcDia ? 0 : (it.orc.orcTotal || 0)), 0) }
+    dia: soma.reduce((a, it) => a + (it.orc.orcDia || 0), 0),
+    vit: soma.reduce((a, it) => a + (it.orc.orcDia ? 0 : (it.orc.orcTotal || 0)), 0) }
 }
 const verbaTotalValor = v => !v.dia && !v.vit ? '—'
   : `${v.dia ? fmtMoney(v.dia) : ''}${v.vit ? `${v.dia ? ' + ' : ''}${fmtMoney(v.vit)} <span class="res-type">${tt('v2.orc.total')}</span>` : ''}`
@@ -4355,6 +4360,16 @@ function verbaTotalRow(cols, v) {
   return `<tr class="total-row" title="${esc(tt('v2.orc.totalDica'))}">${cols.map(c =>
     c[1] === 'nome' ? `<td><span class="total-label">Σ ${tt('v2.orc.totalConta')}<span class="total-badge">${tt('v2.orc.nAtivas', { count: v.n })}</span></span></td>`
     : c[1] === 'verba' ? `<td>${verbaTotalValor(v)}</td>` : '<td></td>').join('')}</tr>`
+}
+// Célula de verba do Google: valor de agora; campanha que não está rodando fica
+// apagada (a verba dela não entra no total), com o motivo no title.
+function gVerbaCell(e) {
+  if (!e) return `<span class="fl" title="${esc(tt('v2.orc.gSemLeitura'))}">—</span>`
+  const ativa = isActiveStatus(e.status)
+  const info = statusTagInfo(e.status)
+  const dica = ativa ? tt('v2.orc.verbaAgora') : tt('v2.orc.gForaDoTotal', { status: info ? info.label : e.status })
+  const val = e.orcDia ? fmtMoney(e.orcDia) : e.orcTotal ? `${fmtMoney(e.orcTotal)} <span class="res-type">${tt('v2.orc.total')}</span>` : '—'
+  return `<span${ativa ? '' : ' class="fl"'} title="${esc(dica)}">${val}</span>`
 }
 function verbaTotalCard(v) {
   if (!v) return ''
@@ -4539,8 +4554,33 @@ function tblMetaAds(rows, prevRows, todas = rows){
   return flagRow(flags,'red')+`${tblColsCSS('meta-ad', cols)}<div class="dt-wrap has-m"><table data-tbl="meta-ad"><thead><tr>${tblThead('meta-ad', cols)}</tr></thead><tbody>${body}${bodySem}</tbody></table></div>`
     + mList('meta-ad', [[tt('v2.col.conversoes'),'conv'],[tt('v2.col.gasto'),'spend'],['CPL','cpl','asc'],['Hook 3s','hook'],[tt('v2.col.ctrLink'),'ctr'],[tt('v2.col.nome'),'nome','asc']], [...cards, ...cardsSem])
 }
+// Orçamento de AGORA de cada campanha do Google: o coletor grava a verba e a
+// veiculação de hoje em todas as linhas da janela que ele reescreve (8 dias), então
+// vale a linha mais nova da campanha, olhando a conta inteira e não só o período.
+// Campanha sem linha nesses 8 dias não veiculou: verba desconhecida, fica "—".
+const G_JANELA_ORC_DIAS = 8
+function googleOrcamentos(acct) {
+  const rows = rawRows('google', acct)
+  const max = rows.reduce((m, r) => (r['Data'] || '') > m ? r['Data'] : m, '')
+  if (!max) return {}
+  const d = new Date(max + 'T12:00:00'); d.setDate(d.getDate() - (G_JANELA_ORC_DIAS - 1))
+  const corte = d.toISOString().slice(0, 10)
+  const ult = {}
+  for (const r of rows) {
+    const c = r['Campanha'], dia = r['Data'] || ''
+    if (c && dia >= corte && (!ult[c] || dia > ult[c]['Data'])) ult[c] = r
+  }
+  const out = {}
+  for (const [c, r] of Object.entries(ult)) {
+    if (!r['Veiculação da campanha']) continue  // linha de antes do coletor gravar o orçamento
+    out[c] = { orc: 'GOOGLE', status: r['Veiculação da campanha'], budgetId: r['ID do orçamento'] || '',
+      orcDia: num(r['Orçamento diário']) || null, orcTotal: num(r['Orçamento total']) || null }
+  }
+  return out
+}
 const G_CAMP_COLS = [
-  colT('v2.col.campanha','nome',it=>it.nome,'text'), colT('v2.col.conv','conv',it=>it.x.conv), colT('v2.col.gasto','spend',it=>it.x.spend), ['CPA','cpa',it=>it.cpa],
+  colT('v2.col.campanha','nome',it=>it.nome,'text'), colT('v2.col.verbaDiaria','verba',it=>it.orc&&(it.orc.orcDia||it.orc.orcTotal)),
+  colT('v2.col.conv','conv',it=>it.x.conv), colT('v2.col.gasto','spend',it=>it.x.spend), ['CPA','cpa',it=>it.cpa],
   colT('v2.col.cliques','clicks',it=>it.x.clicks), ['CTR','ctr',it=>it.ctr], colT('v2.col.txConv','tx',it=>it.tx), colT('v2.col.perdaOrcamento','loss',it=>it.avg) ]
 function tblGoogleCampaigns(rows, prevRows){
   const g = groupBy(rows, r=>r['Campanha'], {
@@ -4549,19 +4589,21 @@ function tblGoogleCampaigns(rows, prevRows){
   if(!g.length) return tblEmpty(tt('v3.semCampanhas'))
   const pv = prevMapOf(prevRows, r=>r['Campanha'], r=>M(r,'Conversões'))
   const flags = g.filter(x=>x.spend>0&&x.conv===0).map(x=>`🚨 ${esc(x.key)} — ${tt('v3.semConversoes')}`)
-  const items = g.map((x,i)=>({ x, top:i===0&&x.conv>0, nome:x.key, cpa:x.conv>0?x.spend/x.conv:null,
+  const orcs = googleOrcamentos(acctOf(rows))
+  const items = g.map((x,i)=>({ x, top:i===0&&x.conv>0, nome:x.key, cpa:x.conv>0?x.spend/x.conv:null, orc:orcs[x.key]||null,
     avg:x._rows.length?x.loss/x._rows.length:0, ctr:x.impr>0?x.clicks/x.impr*100:null, tx:x.clicks>0?x.conv/x.clicks:null }))
-  const body = tblSorted('g-camp', items, G_CAMP_COLS).map(({x,top,cpa,avg,ctr})=>{
+  const body = tblSorted('g-camp', items, G_CAMP_COLS).map(({x,top,cpa,avg,ctr,orc})=>{
     return `<tr><td class="ad-name" title="${esc(x.key)}"><span class="drill-link" data-camp="${esc(x.key)}">${top?'🏆 ':''}${esc(x.key)}</span></td>
-      <td>${convCell(x.conv,x.spend)}${varMini(x.conv, pv[x.key])}</td><td>${fmtMoney(x.spend)}</td><td>${cpa!=null?fmtMoney(cpa):'—'}</td><td>${fmtNum(x.clicks)}</td><td>${ctrCell(ctr)}</td><td>${txCell(x.conv,x.clicks)}</td>
+      <td>${gVerbaCell(orc)}</td><td>${convCell(x.conv,x.spend)}${varMini(x.conv, pv[x.key])}</td><td>${fmtMoney(x.spend)}</td><td>${cpa!=null?fmtMoney(cpa):'—'}</td><td>${fmtNum(x.clicks)}</td><td>${ctrCell(ctr)}</td><td>${txCell(x.conv,x.clicks)}</td>
       <td>${avg>10?`<span class="crit">${avg.toFixed(1)}% 🚨</span>`:avg>0?`<span class="warn">${avg.toFixed(1)}%</span>`:'—'}</td></tr>` }).join('')
-  const cards = tblSorted('g-camp', items, G_CAMP_COLS).map(({x,top,cpa,avg,ctr})=>
+  const cards = tblSorted('g-camp', items, G_CAMP_COLS).map(({x,top,cpa,avg,ctr,orc})=>
     mRowCard({ attr:`data-camp="${esc(x.key)}"`, nome:x.key, top, alert:(x.spend>0&&x.conv===0)?tt('v3.semConversoes'):'',
       hero:[[tt('v3.col.conv'),fmtNum(x.conv),varMini(x.conv, pv[x.key])],[tt('v3.col.gasto'),fmtMoney(x.spend)],['CPA',cpa!=null?fmtMoney(cpa):'—']],
-      chips:mChips([[tt('v3.col.cliques'),fmtNum(x.clicks)],['CTR',ctrCell(ctr)],[tt('v3.col.txConv'),txCell(x.conv,x.clicks)],
+      chips:mChips([orc&&[tt('v2.col.verbaDiaria'),gVerbaCell(orc)],[tt('v3.col.cliques'),fmtNum(x.clicks)],['CTR',ctrCell(ctr)],[tt('v3.col.txConv'),txCell(x.conv,x.clicks)],
         avg>0&&[tt('v3.col.perdaOrcamento'),avg>10?`<span class="crit">${avg.toFixed(1)}%</span>`:`<span class="warn">${avg.toFixed(1)}%</span>`]]) }))
-  return flagRow(flags,'red')+`<div class="dt-wrap has-m"><table><thead><tr>${tblThead('g-camp', G_CAMP_COLS)}</tr></thead><tbody>${body}</tbody></table></div>`
-    + mList('g-camp', [[tt('v3.col.conversoes'),'conv'],[tt('v3.col.gasto'),'spend'],['CPA','cpa','asc'],[tt('v3.col.nome'),'nome','asc']], cards)
+  const vTot = verbaTotal(items)
+  return flagRow(flags,'red')+`<div class="dt-wrap has-m"><table><thead><tr>${tblThead('g-camp', G_CAMP_COLS)}</tr></thead><tbody>${body}${verbaTotalRow(G_CAMP_COLS, vTot)}</tbody></table></div>`
+    + mList('g-camp', [[tt('v3.col.conversoes'),'conv'],[tt('v3.col.gasto'),'spend'],['CPA','cpa','asc'],[tt('v3.col.nome'),'nome','asc']], [...cards, verbaTotalCard(vTot)])
 }
 const G_GROUP_COLS = () => [
   [tt('v3.col.grupo'),'nome',it=>it.nome,'text'], [tt('v3.col.conv'),'conv',it=>it.x.conv], [tt('v3.col.gasto'),'spend',it=>it.x.spend],
