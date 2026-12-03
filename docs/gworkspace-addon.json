@@ -1,0 +1,24 @@
+{
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/workspace.linkpreview"
+  ],
+  "addOns": {
+    "common": {
+      "name": "VertaTask",
+      "logoUrl": "https://app.revenuelab.com.br/vertatask-simbolo.png"
+    },
+    "docs": {
+      "linkPreviewTriggers": [
+        {
+          "runFunction": "https://app.revenuelab.com.br/api/gworkspace",
+          "patterns": [
+            { "hostPattern": "app.revenuelab.com.br", "pathPrefix": "tarefas" }
+          ],
+          "labelText": "Tarefa do VertaTask",
+          "localizedLabelText": { "en": "VertaTask task" },
+          "logoUrl": "https://app.revenuelab.com.br/vertatask-simbolo.png"
+        }
+      ]
+    }
+  }
+}
