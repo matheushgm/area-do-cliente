@@ -500,6 +500,7 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/pages/NPSClientForm.jsx`
 - [x] `src/lib/npsOpcoes.js` (novo: opções das perguntas 3 a 5 e `rotuloOpcaoNps`, para o formulário e o portal)
 - [x] `src/pages/PedidoPublico.jsx`
+- [x] `src/pages/VertaTaskLegal.jsx` (nova: privacidade, termos e suporte do add-on do Google Workspace; texto em markdown no dicionário `vertataskLegal`)
 - [x] `src/pages/VagaPublica.jsx` (nova; as perguntas da vaga, em `src/lib/triagemVaga.js`, ficam em pt) — ~32
 - [x] `src/lib/pedidoTipos.js` — ~221 (o arquivo não muda: o servidor monta a tarefa em pt com ele; o inglês fica em `locales/en/pedidoTipos.js`, lido só pela página)
 - [x] `src/lib/printDoc.js` (data, "Gerado em", botão e `lang` do documento)
