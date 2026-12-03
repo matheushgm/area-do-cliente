@@ -1763,6 +1763,40 @@ cada meta é explodida em atividades e o % sai delas**. Na pasta Sprint do Click
   - O tempo não vai para o time tracking do ClickUp.
   - Sem login: `/dev/horas` (DEV) roda o timer e o dashboard com um banco em memória.
 
+#### Add-on do Google Workspace: preview de tarefa no Google Chat e smart chip no Docs (2026-12-03)
+
+Pedido do Matheus. Quem cola `https://app.revenuelab.com.br/tarefas?tarefa=<uuid>` no Google Chat vê um card com
+status (na cor da lista), responsáveis, vencimento (atrasada em vermelho, hoje, amanhã), prioridade, subtarefas e o
+botão "Abrir no VertaTask"; no Google Docs o link vira smart chip com o mesmo card. **É um Workspace add-on com
+runtime HTTP** (decisão de 03/12/2026: o roadmap segue para notificações e ações no Chat, Gmail, Calendar, Meet e
+Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
+`hostAppDataAction.chatDataAction.updateInlinePreviewAction.cardsV2`, não `actionResponse: UPDATE_USER_MESSAGE_CARDS`.
+
+- **Código:** `api/gworkspace.js` (edge, `iad1`; atende Chat e Docs pelo tipo de evento: `chat.messagePayload.message.matchedUrl`
+  ou `docs.matchedUrl`), `api/_gworkspace_auth.js` (confere o ID token RS256 do Google só com WebCrypto: chaves de
+  `oauth2/v3/certs`, emissor accounts.google.com, `aud` = `GWORKSPACE_AUDIENCE`, `email` = `GWORKSPACE_SA_EMAIL`;
+  sem as duas variáveis recusa tudo com 401) e `api/_gworkspace_card.js` (puro: `montarCard`, `respostaChat`,
+  `respostaDocs`; textos pt/en no próprio arquivo, idioma pelo `commonEventObject.userLocale`).
+- **Exposição:** a função lê com a chave de serviço e o card aparece para o espaço inteiro, não só para quem colou.
+  Tarefa da lista pessoal (`privada_de`) = card "Tarefa privada" sem título; espaço do Chat com convidados de fora
+  (`space.externalUserAllowed`) = só título, status e botão; link sem tarefa ou de outra rota = `{}` (sem preview).
+  Erro de leitura também devolve `{}` (nunca um card quebrado).
+- **Configuração no Google (manual):** projeto no Google Cloud com Chat API e Google Workspace Marketplace SDK. No
+  Marketplace SDK, *HTTP Deployments → Create* com o manifesto `docs/gworkspace-addon.json` (escopo
+  `workspace.linkpreview`, gatilho do Docs) e *Install* para testar. Na Chat API: marcar "Build this Chat app as a
+  Google Workspace add-on", endpoint `https://app.revenuelab.com.br/api/gworkspace`, *Link previews* com host
+  `app.revenuelab.com.br` e prefixo `tarefas` (no Chat os padrões ficam nessa tela, não no manifesto; máx. 5).
+  Na Vercel: `GWORKSPACE_AUDIENCE` = o URL do endpoint e `GWORKSPACE_SA_EMAIL` = a conta de serviço de *HTTP
+  Deployments → Authorization Resource*.
+- **Testado em 03/12/2026 só local:** verificação do token com chaves geradas (válido; audience, e-mail, emissor,
+  assinatura, kid e validade errados; sem env) e leitura das chaves reais do Google; a função devolve 405/401/400 nos
+  casos certos; card montado com tarefas reais (atrasada, concluída com subtarefas, privada, inexistente) em pt e en.
+  **Não testado com o Google:** formato aceito pelo Chat e pelo Docs, preview em espaço sem o app e em DM, e se um
+  deploy só atende Chat e Docs.
+- **Para gravar pelo app (próximas fases):** a escrita com a chave de serviço não passa pela `tarefas_outbox` nem pelo
+  histórico (os triggers exigem `auth.uid()`), então ação feita pelo Chat precisa gravar como a pessoa (JWT do perfil,
+  identificado pelo `authorizationEventObject.userIdToken`, que exige o escopo `userinfo.email`).
+
 ### Chat (módulo do VertaTask, `/tarefas?aba=chat`): réplica do ClickUp Chat
 
 > **Desde 2026-10-16 o Chat é uma seção do VertaTask**, no item "Chat" da coluna esquerda (com
