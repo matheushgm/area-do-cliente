@@ -1812,8 +1812,8 @@ Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
   Chat independente": o Chat vem pela Chat API marcada como add-on) e escopo `workspace.linkpreview`; *Detalhes do app*
   com os três links acima. Instalação do administrador feita pela conta **matheus@revenuelab.com.br** (a
   matheus.assis@ não é admin do Workspace) para a unidade organizacional raiz: Admin Console → Apps → Apps do Google
-  Workspace Marketplace → VertaTask. Gente nova no domínio recebe o app sozinha. A lista de contas da *Visibilidade*
-  da Chat API (de antes da publicação) continua marcada: se alguém do time não vir o card, é o primeiro suspeito.
+  Workspace Marketplace → VertaTask. Gente nova no domínio recebe o app sozinha. A restrição da *Visibilidade* da Chat API
+  (só as contas de teste, de antes da publicação) foi desmarcada no mesmo dia; o card seguiu aparecendo na DM com o app.
 - **Testado em 03/12/2026:** local, verificação do token com chaves geradas (válido; audience, e-mail, emissor,
   assinatura, kid e validade errados; sem env) e leitura das chaves reais do Google; a função devolve 405/401/400 nos
   casos certos; card montado com tarefas reais (atrasada, concluída com subtarefas, privada, inexistente) em pt e en.
