@@ -1779,9 +1779,10 @@ Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
   `respostaDocs`; textos pt/en no próprio arquivo, idioma pelo `commonEventObject.userLocale`).
 - **Exposição:** a função lê com a chave de serviço e o card aparece para o espaço inteiro, não só para quem colou.
   Tarefa da lista pessoal (`privada_de`) = card "Tarefa privada" sem título. **Card completo só no Chat, com o espaço
-  no evento e sem `externalUserAllowed: true`** (`cardResumido`): o Google manda o evento em JSON do proto3, que
-  omite booleano falso, então o campo só aparece quando o espaço aceita gente de fora (com a regra `=== false` o card
-  da DM saía sempre resumido, 03/12/2026). Sem o espaço no evento, com convidados de fora ou no Docs (o arquivo pode
+  inteiro no evento (`name` + `spaceType`) e sem `externalUserAllowed: true`** (`cardResumido`): o Google manda o
+  evento em JSON do proto3, que omite booleano falso, então o campo só aparece quando o espaço aceita gente de fora
+  (com a regra `=== false` o card da DM saía sempre resumido, 03/12/2026). Exigir o `spaceType` impede que um espaço
+  incompleto (só o nome) passe por interno. Sem o espaço completo, com convidados de fora ou no Docs (o arquivo pode
   estar compartilhado fora) = só título, status e botão. Cada preview do Chat loga `[gworkspace] chat: {tipo, externo}`
   para conferir. Link sem tarefa ou de outra rota = `{}`; erro de leitura também devolve `{}`. A cor do
   status passa por `corSegura` (só hex) porque vai num atributo do HTML do card. **A v1 não confere quem colou o
@@ -1805,9 +1806,9 @@ Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
 - **Testado em 03/12/2026:** local, verificação do token com chaves geradas (válido; audience, e-mail, emissor,
   assinatura, kid e validade errados; sem env) e leitura das chaves reais do Google; a função devolve 405/401/400 nos
   casos certos; card montado com tarefas reais (atrasada, concluída com subtarefas, privada, inexistente) em pt e en.
-  **Com o Google:** na DM com o app o card apareceu (token aceito, formato aceito). Falta conferir o card completo
-  depois do ajuste do `cardResumido`, um espaço com outras pessoas e o smart chip do Docs (o prefixo `tarefas` do
-  manifesto do Docs não foi testado).
+  **Com o Google:** na DM com o app o card completo apareceu (responsável, vencimento, prioridade, subtarefas) e o
+  log trouxe `{"tipo":"DIRECT_MESSAGE","externo":null}`. Falta conferir um espaço com outras pessoas e o smart chip
+  do Docs (o prefixo `tarefas` do manifesto do Docs não foi testado).
 - **Para gravar pelo app (próximas fases):** a escrita com a chave de serviço não passa pela `tarefas_outbox` nem pelo
   histórico (os triggers exigem `auth.uid()`), então ação feita pelo Chat precisa gravar como a pessoa (JWT do perfil,
   identificado pelo `authorizationEventObject.userIdToken`, que exige o escopo `userinfo.email`).
