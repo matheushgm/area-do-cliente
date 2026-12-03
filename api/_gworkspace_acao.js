@@ -31,7 +31,7 @@ const TEXTOS = {
     listaVazia: 'Escolha a lista.',
     listaInvalida: 'Essa lista não está mais disponível. Escolha outra.',
     erro: 'Não consegui criar a tarefa. Tente de novo.',
-    criada: '*{nome}* criou uma tarefa no VertaTask a partir desta mensagem.',
+    criada: '**{nome}** criou uma tarefa no VertaTask a partir desta mensagem.',
     criadaSemNome: 'Tarefa criada no VertaTask a partir desta mensagem.',
     origem: 'Criada no Google Chat a partir da mensagem de {autor} em {espaco}, {data}.',
     origemSemEspaco: 'Criada no Google Chat a partir da mensagem de {autor}, {data}.',
@@ -52,7 +52,7 @@ const TEXTOS = {
     listaVazia: 'Choose the list.',
     listaInvalida: 'That list is no longer available. Choose another one.',
     erro: 'Could not create the task. Please try again.',
-    criada: '*{nome}* created a VertaTask task from this message.',
+    criada: '**{nome}** created a VertaTask task from this message.',
     criadaSemNome: 'VertaTask task created from this message.',
     origem: 'Created in Google Chat from a message by {autor} in {espaco}, {data}.',
     origemSemEspaco: 'Created in Google Chat from a message by {autor}, {data}.',
@@ -206,7 +206,7 @@ export function dialogoCriar({ idioma, endpoint, titulo, descricao, itensLista, 
       },
     },
   )
-  return { action: { navigations: [{ pushCard: { header: { title: T.tituloDialogo, subtitle: 'VertaTask' }, sections: [{ widgets }] } }] } }
+  return { action: { navigations: [{ pushCard: { header: { title: T.tituloDialogo }, sections: [{ widgets }] } }] } }
 }
 
 // Diálogo só com um aviso (usuário não encontrado etc.).
@@ -214,7 +214,7 @@ export function dialogoAviso({ titulo, texto }) {
   return {
     action: {
       navigations: [{
-        pushCard: { header: { title: titulo, subtitle: 'VertaTask' }, sections: [{ widgets: [{ textParagraph: { text: texto } }] }] },
+        pushCard: { header: { title: titulo }, sections: [{ widgets: [{ textParagraph: { text: texto } }] }] },
       }],
     },
   }
@@ -244,6 +244,7 @@ export function rodapeDeOrigem({ idioma, autor, espaco, quando, link }) {
 }
 
 // Mensagem do app na conversa com o card da tarefa criada (DataActions createMessageAction).
+// O app usa Markdown padrão no Chat (Chat API → Configuração → Sintaxe de marcação): negrito é **x**.
 export function respostaCriada({ idioma, nome, card, tarefaId, thread }) {
   const T = textos(idioma)
   const message = {
