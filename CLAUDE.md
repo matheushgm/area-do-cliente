@@ -1797,7 +1797,7 @@ Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
   Workspace" marcado, nome/avatar/descrição, participar de espaços, **um endpoint comum para todos os gatilhos**
   (`https://app.revenuelab.com.br/api/gworkspace`), *Visualizações de links* com host `app.revenuelab.com.br` e
   **prefixo vazio** (o Chat exige prefixo terminado em `/`, e `tarefas/` não casa com `/tarefas?tarefa=`; a função
-  devolve `{}` para link que não é de tarefa), visível só para as contas listadas lá (teste). Na Vercel (Production,
+  devolve `{}` para link que não é de tarefa). Na Vercel (Production,
   tipo Config): `GWORKSPACE_AUDIENCE` = `https://app.revenuelab.com.br/api/gworkspace` e `GWORKSPACE_SA_EMAIL` =
   `service-685674325820@gcp-sa-gsuiteaddons.iam.gserviceaccount.com` (*Implantações HTTP → Recurso de autorização*).
 - **Páginas públicas exigidas pelo Marketplace** (2026-12-03): `/vertatask/privacidade`, `/vertatask/termos` e
@@ -1805,9 +1805,15 @@ Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
   Texto em markdown no dicionário `vertataskLegal` (pt/en), adaptado da Política de Privacidade e dos Termos de Uso da
   Verta (Drive, pasta de políticas); razão social, CNPJ, endereço, encarregado e e-mails em `src/lib/empresa.js`.
   Mudou o texto: atualize `EMPRESA.atualizado`.
-- **Cada pessoa precisa ter o app instalado no Chat** (Novo chat → buscar "VertaTask" → Instalar aplicativo), senão o
-  Chat nem chama a função: o *Install* do Marketplace SDK vale para o Docs, não para o Chat. Para o time todo: tirar a
-  restrição de visibilidade e o admin instalar para o domínio.
+- **Quem não tem o app instalado no Chat não gera preview** (o Chat nem chama a função; o *Install* do Marketplace SDK
+  vale só para o Docs do desenvolvedor). **Publicado e instalado para todos em 03/12/2026:** Marketplace SDK →
+  *Configuração do app* com visibilidade **Particular** (só o domínio; não muda depois de salva), instalação por
+  usuário ou administrador, integração "HTTP ou outras implantações" com o deploy `vertatask-preview` (sem "App do
+  Chat independente": o Chat vem pela Chat API marcada como add-on) e escopo `workspace.linkpreview`; *Detalhes do app*
+  com os três links acima. Instalação do administrador feita pela conta **matheus@revenuelab.com.br** (a
+  matheus.assis@ não é admin do Workspace) para a unidade organizacional raiz: Admin Console → Apps → Apps do Google
+  Workspace Marketplace → VertaTask. Gente nova no domínio recebe o app sozinha. A lista de contas da *Visibilidade*
+  da Chat API (de antes da publicação) continua marcada: se alguém do time não vir o card, é o primeiro suspeito.
 - **Testado em 03/12/2026:** local, verificação do token com chaves geradas (válido; audience, e-mail, emissor,
   assinatura, kid e validade errados; sem env) e leitura das chaves reais do Google; a função devolve 405/401/400 nos
   casos certos; card montado com tarefas reais (atrasada, concluída com subtarefas, privada, inexistente) em pt e en.
