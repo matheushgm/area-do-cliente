@@ -1,7 +1,7 @@
 // Extras do painel da tarefa no VertaTask: etiquetas, relações entre tarefas,
 // histórico de atividade e seguir/deixar de seguir.
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
-import { Plus, X, Check, Bell, BellOff, Loader2, MoreHorizontal, LayoutTemplate, Trash2, History, Archive, Link2, ExternalLink, Pencil, Copy, FolderInput, ChevronLeft } from 'lucide-react'
+import { Plus, X, Check, Bell, BellOff, Loader2, MoreHorizontal, LayoutTemplate, Trash2, History, Archive, ArchiveRestore, Link2, ExternalLink, Pencil, Copy, FolderInput, ChevronLeft } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { fmtDataHora, fmtDataNumerica, rotuloStatus, rotuloPrioridade } from '../../lib/tarefas'
 import { useI18n } from '../../i18n'
@@ -253,8 +253,10 @@ function ItensMenuTarefa({ item, user, acoes, fechar }) {
       {acoes.duplicar && <ItemMenu onClick={rodar(acoes.duplicar)}><Copy className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.duplicar')}</ItemMenu>}
       {acoes.salvarTemplate && <ItemMenu onClick={rodar(acoes.salvarTemplate)}><LayoutTemplate className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.salvarTemplate')}</ItemMenu>}
       {acoes.historico && <ItemMenu onClick={rodar(acoes.historico)}><History className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.historicoSync')}</ItemMenu>}
-      {(acoes.arquivar || acoes.excluir) && sep}
-      {acoes.arquivar && <ItemMenu onClick={rodar(acoes.arquivar)}><Archive className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.arquivar')}</ItemMenu>}
+      {(acoes.arquivar || acoes.desarquivar || acoes.excluir) && sep}
+      {item.arquivada
+        ? acoes.desarquivar && <ItemMenu onClick={rodar(acoes.desarquivar)}><ArchiveRestore className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.desarquivar')}</ItemMenu>
+        : acoes.arquivar && <ItemMenu onClick={rodar(acoes.arquivar)}><Archive className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.arquivar')}</ItemMenu>}
       {acoes.excluir && <ItemMenu onClick={rodar(acoes.excluir)} className="!text-ln-red"><Trash2 className="w-3.5 h-3.5" /> {t('comum.excluir')}</ItemMenu>}
     </div>
   )

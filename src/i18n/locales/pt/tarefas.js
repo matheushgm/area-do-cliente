@@ -1,6 +1,24 @@
 // VertaTask: moldura (/tarefas), coluna esquerda, barra e abas das visualizações, Lista, Quadro, Calendário, Gantt e seleção em massa.
 export default {
   semTitulo: 'Sem título',
+  // tarefas arquivadas: "Arquivadas" da barra, selo e Desarquivar no painel
+  arquivadas: {
+    lendo: 'Lendo as tarefas arquivadas…',
+    faixa: {
+      zero: 'Nenhuma tarefa arquivada aqui.',
+      one: '{count} tarefa arquivada. Elas não aparecem nas listas nem nas outras telas.',
+      other: '{count} tarefas arquivadas. Elas não aparecem nas listas nem nas outras telas.',
+    },
+    voltar: 'Voltar às tarefas',
+    selo: 'Arquivada',
+    seloTexto: 'Esta tarefa não aparece nas listas nem nas outras telas.',
+    desarquivar: 'Desarquivar',
+    desarquivada: 'Tarefa desarquivada: {titulo}',
+    desarquivadaComSub: {
+      one: 'Tarefa desarquivada: {titulo} (e {count} subtarefa)',
+      other: 'Tarefa desarquivada: {titulo} (e {count} subtarefas)',
+    },
+  },
   // aviso de 10 s com "Desfazer" (Desfazer.jsx)
   desfazer: {
     botao: 'Desfazer',
@@ -100,6 +118,8 @@ export default {
     },
     filtros: 'Filtros',
     esconderConcluidas: 'Esconder concluídas',
+    verArquivadas: 'Ver as tarefas arquivadas',
+    esconderArquivadas: 'Voltar às tarefas não arquivadas',
     mostrarConcluidas: 'Mostrar concluídas',
     configuracoesVisualizacao: 'Configurações da visualização',
     novaTarefaAtalho: 'Nova tarefa (C)',
@@ -389,6 +409,8 @@ export default {
     voltarPainelEsc: 'Voltar ao painel lateral (Esc)',
     expandirTelaCheia: 'Expandir em tela cheia',
     fecharPainel: 'Fechar painel',
+    naoEncontrada: 'Tarefa não encontrada',
+    naoEncontradaTexto: 'Ela pode ter sido excluída, ou o link está errado.',
     fecharEsc: 'Fechar (Esc)',
   },
   lista: {

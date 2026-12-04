@@ -150,6 +150,7 @@ export default {
     salvarTemplate: 'Salvar como template',
     historicoSync: 'Histórico de sincronização',
     arquivar: 'Arquivar',
+    desarquivar: 'Desarquivar',
   },
   // tarefa nova
   nova: {

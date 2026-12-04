@@ -7,7 +7,7 @@
 import { createElement, useRef, useState } from 'react'
 import {
   List, KanbanSquare, CalendarDays, GanttChart, Plus, EyeOff, Check, X, Search, Layers, User, Users, CircleCheck,
-  Settings, ChevronDown, ChevronUp, Undo2, CopyPlus, ListTree, ListFilter,
+  Settings, ChevronDown, ChevronUp, Undo2, CopyPlus, ListTree, ListFilter, Archive,
 } from 'lucide-react'
 import { Popover, Avatar, FOCO } from './Campos'
 import ModelosMenu from './ModelosMenu'
@@ -258,6 +258,7 @@ export function FerramentasView({
   config, onEditar, alterada, podeEditar, persistente, onSalvar, onSalvarNova, onReverter,
   busca, onBusca, membros, respBloqueado, nFiltros, filtrosAlterados, painel, onPainel,
   modelos, onUsarModelo, onGerenciarModelos, onNovaTarefa,
+  arquivadas = null, onArquivadas,
 }) {
   const { t } = useI18n()
   return (
@@ -275,6 +276,9 @@ export function FerramentasView({
         </IconeBtn>
         <MenuResponsaveis valor={config.responsaveis} membros={membros} bloqueado={respBloqueado} onChange={(responsaveis) => onEditar({ responsaveis })} />
         <IconeBtn ativo={config.concluidas} onClick={() => onEditar({ concluidas: !config.concluidas })} titulo={config.concluidas ? t('tarefas.barra.esconderConcluidas') : t('tarefas.barra.mostrarConcluidas')}><CircleCheck className="w-4 h-4" /></IconeBtn>
+        {arquivadas !== null && (
+          <IconeBtn ativo={arquivadas} onClick={onArquivadas} titulo={arquivadas ? t('tarefas.barra.esconderArquivadas') : t('tarefas.barra.verArquivadas')}><Archive className="w-4 h-4" /></IconeBtn>
+        )}
         {persistente && (<>
           <span className="w-px h-5 bg-ln-line mx-1" />
           <IconeBtn ativo={painel === 'config'} onClick={() => onPainel(painel === 'config' ? null : 'config')} titulo={t('tarefas.barra.configuracoesVisualizacao')}><Settings className="w-4 h-4" /></IconeBtn>
