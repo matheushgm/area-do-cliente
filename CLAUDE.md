@@ -1372,7 +1372,7 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
     no resto foca o título do painel), Seguir, Duplicar, Salvar como template (abre o construtor com um rascunho da tarefa),
     Histórico de sincronização, Arquivar, Excluir; arquivar = `arquivarTarefa` do
     `useTarefas`, que marca `arquivada` na tarefa e em todas as subtarefas e vai ao ClickUp como `archived` pela outbox;
-    ainda não há tela de arquivadas). Confirmação de arquivar/excluir: `useConfirmar()` de `Confirmacao.jsx`
+    as arquivadas aparecem pelo botão "Arquivadas" da barra, ver "Tarefas arquivadas" abaixo). Confirmação de arquivar/excluir: `useConfirmar()` de `Confirmacao.jsx`
     (`await confirmar({ titulo, texto, rotuloItens, itens, acao, perigo })`), diálogo centrado no formato dos alertas de
     "Excluir cliente" e "Ocultar conta" do Dashboard de Tráfego, sem palavra para digitar; no lugar de `window.confirm`.
     É a exceção à regra de não ter modal centralizado no módulo. `perigo` põe o foco no Cancelar
@@ -1497,6 +1497,19 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
     na prévia do template: a data que a pessoa mexeu fica, a outra acompanha (o toast da edição em
     massa diz quantas). A comparação usa o instante que o push manda (sem hora = 04:00 de São
     Paulo, `dataClickUp`); mudou um, mude o outro.
+- **Tarefas arquivadas (2026-12-04, pedido do Matheus):** as cargas, o realtime e a recuperação descartam toda
+  tarefa com `arquivada = true`; a exceção são as **fixadas** (`fixadas` em `useTarefas`): a tarefa aberta pelo link
+  (`carregarTarefa`) e as pedidas pelo botão "Arquivadas", que ficam na memória e recebem as atualizações. Antes disso o
+  link de uma arquivada abria e, na primeira mudança em tempo real (o próprio envio ao ClickUp), o painel virava um
+  carregando sem fim. O painel relê a tarefa se ela sair da memória e, se não existir, diz "Tarefa não encontrada".
+  - **Selo:** a arquivada mostra a faixa "Arquivada" no topo do painel, com **Desarquivar** (também no menu ⋯ e no
+    clique direito, no lugar de Arquivar). `desarquivarTarefa` devolve a tarefa e as subtarefas arquivadas (todos os
+    níveis) e vai ao ClickUp como `archived: false` pela outbox.
+  - **Botão "Arquivadas"** (ícone de arquivo ao lado de "Mostrar concluídas"): na pasta, na lista e em Minhas tarefas,
+    a área passa a mostrar só as arquivadas daquele lugar, concluídas incluídas, com a faixa "N tarefas arquivadas" e
+    "Voltar às tarefas" (`carregarArquivadas`). É da tela, não da view, e desliga ao trocar de pasta ou lista. Fora do
+    modo, a área nunca mostra arquivadas, nem a aberta pelo link.
+  - Testado em 04/12/2026 no app local com as tarefas de teste do `/tarefa` na lista ONBOARDING da Multichat360.
 - **Mover para lista (2026-11-24, pedido do Matheus):** tarefa criada no lugar errado muda de lista pelo menu ⋯ (painel e
   clique direito na Lista, Quadro e Calendário: "Mover para lista") ou pela propriedade **Lista** no topo do painel. A busca é a
   mesma da tarefa nova (`ListasBusca` em `Campos.jsx`, cliente ou lista, sem acento) e mostra todas as pastas, então dá para
