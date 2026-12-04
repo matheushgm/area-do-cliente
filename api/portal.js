@@ -32,9 +32,11 @@ const NO_STORE   = { 'Cache-Control': 'no-store' }
 const WINDOW_MIN = 15
 const MAX_FAILS_IP = 8
 const MAX_FAILS_PROJECT = 60
-// Com o projeto sob ataque (MAX_FAILS_PROJECT falhas), só fica de fora quem já errou isto no
-// IP: sem isso, 60 senhas erradas a cada 15 min deixavam o cliente de verdade em 429 o tempo todo.
-const MAX_FAILS_IP_SOB_ATAQUE = 3
+// Com o projeto sob ataque (MAX_FAILS_PROJECT falhas), só entra o IP que já fez login certo nas
+// últimas 24 h, e até um teto absoluto (TETO_PROJETO) ninguém entra: sem a exceção, 60 senhas
+// erradas a cada 15 min deixavam o cliente de verdade em 429 o tempo todo. Liberar qualquer IP
+// com poucas falhas daria 3 palpites por IP a quem tem muitos IPs.
+const TETO_PROJETO = MAX_FAILS_PROJECT * 5
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const ok  = (body, status = 200) => json(body, status, NO_STORE)
@@ -82,11 +84,15 @@ async function tooManyAttempts(projectId, ip) {
   const base = `/portal_login_attempts?project_id=eq.${enc(projectId)}&ok=is.false&at=gte.${enc(since)}&select=id`
   const [{ data: a }, { data: b }] = await Promise.all([
     sb(`${base}&ip=eq.${enc(ip)}&limit=${MAX_FAILS_IP + 1}`),
-    sb(`${base}&limit=${MAX_FAILS_PROJECT + 1}`),
+    sb(`${base}&limit=${TETO_PROJETO + 1}`),
   ])
   const doIp = Array.isArray(a) ? a.length : 0
   const doProjeto = Array.isArray(b) ? b.length : 0
-  return doIp > MAX_FAILS_IP || (doProjeto > MAX_FAILS_PROJECT && doIp > MAX_FAILS_IP_SOB_ATAQUE)
+  if (doIp > MAX_FAILS_IP || doProjeto > TETO_PROJETO) return true
+  if (doProjeto <= MAX_FAILS_PROJECT) return false
+  const dia = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+  const { data: conhecido } = await sb(`/portal_login_attempts?project_id=eq.${enc(projectId)}&ip=eq.${enc(ip)}&ok=is.true&at=gte.${enc(dia)}&select=id&limit=1`)
+  return !(Array.isArray(conhecido) && conhecido.length)
 }
 async function recordAttempt(projectId, ip) {
   const { data } = await sb('/portal_login_attempts?select=id', { method: 'POST', body: JSON.stringify({ project_id: projectId, ip, ok: false }) })

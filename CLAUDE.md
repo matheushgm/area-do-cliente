@@ -497,8 +497,8 @@ mas o portal ainda só renderiza leitura, o botão fica desabilitado "em breve")
   `LOADERS`; `dados` usa a whitelist `DADOS_COLS`, sem contrato/risco/observações internas) e
   `file` (URL assinada de 1 h para `attachments`/`project-docs`/`brand-logos`, exigindo o
   módulo correspondente). Senha: `v1$<salt>$<hmac(SERVICE_KEY)>`. Força bruta: 8 falhas por
-  projeto+IP em 15 min → 429; com 60+ falhas no projeto, o IP que já errou 3 também fica de fora (o cliente que
-  acerta de primeira continua entrando). A tentativa é gravada como falha antes de contar (vira `ok` se a senha bater):
+  projeto+IP em 15 min → 429; com 60+ falhas no projeto, só entra o IP que fez login certo nas últimas 24 h, e com
+  300+ ninguém entra. A tentativa é gravada como falha antes de contar (vira `ok` se a senha bater):
   contar antes de gravar deixava pedidos em paralelo passarem todos.
 - **Módulos disponíveis:** `src/lib/portalModules.js` (`PORTAL_MODULES`, ids iguais às seções
   do ClientProfile; importado também pela API — por isso fica em `src/`, já que sob `vercel dev`
