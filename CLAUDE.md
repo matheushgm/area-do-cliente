@@ -1545,6 +1545,34 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
   aviso no ✕, sair do VertaTask ou fechar a aba gravam na hora o que estava pendente (fechar a aba é melhor esforço: se o
   navegador cortar a chamada, a tarefa só não é apagada). Concluir/datas desfeitos passam duas vezes pela outbox (vai e volta
   no ClickUp). Sprints e templates não têm o aviso.
+- **Tarefas recorrentes (2026-12-04, pedido do Matheus, migration 152):** no modelo do ClickUp. A regra fica no calendário
+  do vencimento (botão **Repetir** no rodapé, em Lista, Quadro, painel da tarefa e tarefa nova), que troca o calendário pelo
+  editor no mesmo popover (`src/components/Tarefas/Recorrencia.jsx`): vencimento, agenda (Diária, Semanal no dia do
+  vencimento, Mensal no mesmo dia / 1º dia / último dia / "Nª terça do mês", Anual, N dias depois de concluir, Personalizada
+  a cada N dias/semanas com dias da semana/meses/anos), **Recorrer** ao concluir ou no cronograma, Criar nova tarefa (padrão;
+  desmarcado reabre a mesma com as datas novas), pular fins de semana, repetir sempre / N vezes / até uma data, status da
+  próxima e o que levar (descrição, responsáveis, checklists com ou sem os itens marcados, subtarefas com as datas andando
+  junto, etiquetas e tags, campos, seguidores, relações, anexos; comentários, histórico e tempo ficam na concluída), com a
+  prévia das próximas 3 datas. A tarefa viva mostra o ↻ ao lado da data (`IconeRecorrencia`).
+  - **Quem recorre é o banco:** `tarefas_itens.recorrencia` (jsonb, formato no cabeçalho da 152) e o trigger
+    `trg_tarefas_itens_recorrencia` (BEFORE UPDATE OF status_tipo, ao ir para concluída) chamam `tarefas_rec_aplicar`, então
+    vale para todo caminho que conclui (lista, quadro, em massa, Google Chat, MCP, sincronização do ClickUp). A nova nasce
+    por `tarefas_rec_copiar` (checklists com ids novos, subtarefas recursivas no status inicial) e a concluída guarda o id em
+    `recorrencia_gerou`: cada instância recorre uma vez só (reabrir e concluir de novo não duplica). Próxima data =
+    um passo depois do vencimento; concluída com atraso segue a agenda até hoje ou depois (nunca no passado); sem
+    vencimento, conta da conclusão; datas no dia de São Paulo, a hora é mantida e o início anda os mesmos dias.
+    **`src/lib/recorrencia.js` é o espelho do cálculo** (`tarefas_rec_passo`/`tarefas_rec_proxima`) para a prévia: mudou
+    um, mude o outro (em 04/12 os dois deram o mesmo resultado em 204 casos).
+  - **No cronograma:** `tarefas_recorrencia_agendada()` (RPC) recorre o que venceu (às 23 h do dia do vencimento) e ainda
+    está aberto; roda no começo do cron diário de `api/tarefas-sync.js` (antes do push) e ao abrir o VertaTask (no máximo a
+    cada 30 min por aba, `useTarefas`). O cron é diário (Hobby): sem ninguém abrir o VertaTask, a próxima nasce às 06 h.
+  - **ClickUp:** a nova entra na outbox como `criar` (pelo trigger, com pessoa logada; à mão, quando quem concluiu foi a
+    sincronização). A regra não vai para o ClickUp (lá a tarefa é comum) e tarefa recorrente do próprio ClickUp não é lida.
+  - **Desfazer:** concluir uma recorrente mostra "Próxima criada para …" (ou "Reaberta para …"); desfazer apaga a nova (e as
+    subtarefas dela) e regrava status, datas e regra da concluída (`voltaConclusao`, `apagarGeradas` no `AreaTarefas`;
+    vale também no concluir em massa).
+  - Testado em 04/12/2026 no banco (transações desfeitas: semanal criando nova com subtarefa e checklist, diária reabrindo,
+    fim por vezes, no cronograma, como pessoa logada e como sincronização) e o editor no `/dev/lista`; não visto logado.
 - **Replanejamento em cascata (2026-10-30):** mudar a data de uma tarefa pela tela (linha, painel)
   desloca, na mesma quantidade de **dias úteis**, as tarefas que ela bloqueia (`tarefas_relacoes` `bloqueia`, em
   cadeia) e, se ela tem subtarefas, as subtarefas abertas; depois cada pai acima de quem mudou é recalculado pelas

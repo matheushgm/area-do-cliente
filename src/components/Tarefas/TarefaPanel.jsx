@@ -15,7 +15,7 @@ import {
 } from '../../lib/tarefas'
 import { useI18n } from '../../i18n'
 import {
-  StatusCampo, StatusIcon, ResponsavelCampo, DataCampo, limitesInicio, limitesVencimento, PrioridadeCampo, TipoTarefaCampo, DificuldadeCampo, EstimativaCampo, AdicionarInline,
+  StatusCampo, StatusIcon, ResponsavelCampo, DataCampo, limitesInicio, limitesVencimento, propsRecorrencia, PrioridadeCampo, TipoTarefaCampo, DificuldadeCampo, EstimativaCampo, AdicionarInline,
   Avatar, Avatares, Popover, ListasBusca, FOCO,
 } from './Campos'
 import RelacaoCampo from './RelacaoCampo'
@@ -558,7 +558,7 @@ export default function TarefaPanel({
           </Propriedade>
           <Propriedade label={t('tarefaPainel.prop.prioridade')}><PrioridadeCampo valor={item.prioridade} onChange={(v) => onAtualizar(item.id, { prioridade: v })} /></Propriedade>
           <Propriedade label={t('tarefaPainel.prop.inicio')}><DataCampo valor={item.data_inicio} placeholder={t('tarefaPainel.definir')} {...limitesInicio(item)} onChange={(v) => onAtualizar(item.id, { data_inicio: v })} /></Propriedade>
-          <Propriedade label={t('tarefaPainel.prop.vencimento')}><DataCampo valor={item.data_vencimento} item={item} carga membrosMap={membrosMap} placeholder={t('tarefaPainel.definir')} {...limitesVencimento(item)} onChange={(v) => onAtualizar(item.id, { data_vencimento: v })} /></Propriedade>
+          <Propriedade label={t('tarefaPainel.prop.vencimento')}><DataCampo valor={item.data_vencimento} item={item} carga membrosMap={membrosMap} placeholder={t('tarefaPainel.definir')} {...limitesVencimento(item)} {...propsRecorrencia(item, onAtualizar, statuses)} onChange={(v) => onAtualizar(item.id, { data_vencimento: v })} /></Propriedade>
           <Propriedade label={t('tarefaPainel.prop.cycle')}>
             <RelacaoCampo
               valor={item.ciclo_id} cor="#2A25F0" vazio={t('tarefaPainel.nenhumCycle')}

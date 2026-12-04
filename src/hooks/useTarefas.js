@@ -234,6 +234,19 @@ export function useTarefas(user) {
     }, atraso)
   }, [])
   useEffect(() => () => clearTimeout(pushTimer.current), [])
+  // tarefas recorrentes "no cronograma" (migration 152): o cron diário cuida delas, mas ao abrir o
+  // VertaTask (no máximo a cada 30 min por aba) a que venceu ontem às 23h já recorre
+  useEffect(() => {
+    if (!supabase) return
+    const k = 'tarefas.recorrenciaAgendada'
+    const ultima = Number(sessionStorage.getItem(k)) || 0
+    if (Date.now() - ultima < 30 * 60_000) return
+    sessionStorage.setItem(k, String(Date.now()))
+    supabase.rpc('tarefas_recorrencia_agendada').then(({ data, error }) => {
+      if (error) console.warn('[VertaTask] recorrência agendada:', error.message)
+      else if (data > 0) agendarPush()
+    })
+  }, [agendarPush])
 
   const criarTarefa = useCallback(async (payload) => {
     const lista = listasMap.get(payload.lista_id)
@@ -260,6 +273,8 @@ export function useTarefas(user) {
       etiquetas: payload.etiquetas || [],
       checklists: payload.checklists || [],
       ciclo_id: payload.ciclo_id || null,
+      // tarefa recorrente (migration 152): a regra; quem recorre é o banco ao concluir
+      recorrencia: payload.recorrencia || null,
       posicao: payload.posicao ?? Date.now(),
       criado_por: user?.id || null,
       criador_nome: user?.name || null,

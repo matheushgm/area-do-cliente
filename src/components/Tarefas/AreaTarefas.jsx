@@ -25,7 +25,8 @@ import { PainelConfigView, PainelNovaView } from './PainelView'
 import PainelFiltros from './PainelFiltros'
 import { escopoDaSelecao, chaveEscopo, viewsDoEscopo, igualConfig, passaResponsaveis, nomeResponsavelFiltro, patchColunas, normalizarLarguraNome } from '../../lib/viewsTarefas'
 import { passaFiltros, contarRegras } from '../../lib/filtrosTarefas'
-import { statusDaLista, statusDasListas, agruparItens, filtrarItens, STATUSES_PADRAO, novoId, rotuloStatus } from '../../lib/tarefas'
+import { statusDaLista, statusDasListas, agruparItens, filtrarItens, STATUSES_PADRAO, novoId, rotuloStatus, paraInputDate } from '../../lib/tarefas'
+import { fmtCurto } from './Calendario'
 import { useI18n } from '../../i18n'
 import ListaView from './ListaView'
 import QuadroView from './QuadroView'
@@ -122,6 +123,17 @@ const SEM_FILHOS = new Map() // subtarefas "Separar": cada uma vira linha própr
 // ── Desfazer (Desfazer.jsx) ──
 const CHAVES_DATA = ['data_inicio', 'data_vencimento']
 const statusDe = (it) => ({ status: it.status, status_tipo: it.status_tipo, data_conclusao: it.data_conclusao ?? null })
+// concluir uma recorrente cria a próxima ou reabre esta com datas novas (trigger da migration 152): o Desfazer
+// volta também as datas e a regra (a próxima criada é apagada à parte, `apagarGeradas`)
+const voltaConclusao = (it) => (it.recorrencia ? {
+  ...statusDe(it), data_inicio: it.data_inicio ?? null, data_vencimento: it.data_vencimento ?? null,
+  recorrencia: it.recorrencia, recorrencia_gerou: it.recorrencia_gerou ?? null,
+} : statusDe(it))
+/** A tarefa que o trigger criou ao concluir `antes` (resposta da gravação em `r.data`), ou null. */
+const geradaAoConcluir = (antes, r) => {
+  const g = r?.data?.recorrencia_gerou
+  return g && g !== antes?.recorrencia_gerou ? g : null
+}
 const soData = (patch) => Object.fromEntries(CHAVES_DATA.map((k) => [k, patch[k] ?? null]))
 /** "Vencimento removido: Título", "Início alterado: Título" ou "Datas de 4 tarefas alteradas". */
 function mensagemData(tr, antes, patch, n) {
@@ -450,17 +462,42 @@ export default function AreaTarefas({
     if (igual) return
     oferecerDesfazer({ mensagem: mensagemData(tr, antes, patch, gravadas.length), desfazer: () => regravar(gravadas) })
   }, [atualizarComCascata, showToast, t.itens, oferecerDesfazer, regravar, tr])
+  // Desfazer de uma conclusão recorrente: apaga a próxima que o banco criou (e as subtarefas dela, em cascata);
+  // a exclusão segue para o ClickUp pela outbox (ou só cancela a criação que ainda não foi)
+  const { carregarPorIds } = t
+  const apagarGeradas = useCallback(async (ids) => {
+    if (!ids.length) return {}
+    const { error } = await supabase.from('tarefas_itens').delete().in('id', ids)
+    if (error) return { error: error.message }
+    t.agendarPush()
+    return {}
+  }, [t])
   const onMudarStatus = useCallback(async (item, s) => {
     const antes = t.itens[item.id] || item
     const r = await t.mudarStatus(item, s)
     if (r.error) { showToast(r.error, 'error'); return }
     if (s.tipo === 'closed' && antes.status_tipo !== 'closed') {
+      const gerada = geradaAoConcluir(antes, r)
+      const reabriu = !gerada && antes.recorrencia && r.data && r.data.status_tipo !== 'closed'
+      let mensagem = tr('tarefas.desfazer.concluida', { titulo: antes.titulo })
+      if (gerada) {
+        // a próxima já aparece (o realtime também traria, mas só se ela couber no que está carregado)
+        await carregarPorIds([gerada])
+        const { data: prox } = await supabase.from('tarefas_itens').select('data_vencimento').eq('id', gerada).maybeSingle()
+        mensagem = tr('tarefas.desfazer.concluidaProxima', { titulo: antes.titulo, data: (prox?.data_vencimento ? fmtCurto(paraInputDate(prox.data_vencimento)) : '') })
+      } else if (reabriu) {
+        mensagem = tr('tarefas.desfazer.recorreu', { titulo: antes.titulo, data: (r.data.data_vencimento ? fmtCurto(paraInputDate(r.data.data_vencimento)) : '') })
+      }
       oferecerDesfazer({
-        mensagem: tr('tarefas.desfazer.concluida', { titulo: antes.titulo }),
-        desfazer: () => regravar([{ id: item.id, patch: statusDe(antes) }]),
+        mensagem,
+        desfazer: async () => {
+          const x = gerada ? await apagarGeradas([gerada]) : {}
+          const y = await regravar([{ id: item.id, patch: voltaConclusao(antes) }])
+          return x.error ? x : y
+        },
       })
     }
-  }, [t, showToast, oferecerDesfazer, regravar, tr])
+  }, [t, showToast, oferecerDesfazer, regravar, tr, carregarPorIds, apagarGeradas])
   // "+ Tarefa" / C abrem o rascunho; a tarefa só é criada no "Criar tarefa". Em Minhas/Todas
   // a lista é escolhida no rascunho (a última visitada vem marcada) e, em Minhas, o responsável é você.
   const novaTarefa = useCallback(() => {
@@ -659,7 +696,7 @@ export default function AreaTarefas({
 
   /** Roda fn em cada selecionada, uma de cada vez; fn devolve null para "pulada". campo = chave em tarefas.area.campo.
    *  `desfazer(it)` (opcional): o patch que volta a tarefa ao que era antes; com ele o resumo vira o aviso com Desfazer. */
-  const emLote = useCallback(async (fn, campo, desfazer = null) => {
+  const emLote = useCallback(async (fn, campo, desfazer = null, depoisDesfazer = null) => {
     const rotulo = tr(`tarefas.area.campo.${campo}`)
     setEmMassa(true)
     let ok = 0, puladas = 0, falhas = 0, ajustadas = 0
@@ -679,7 +716,7 @@ export default function AreaTarefas({
     const resumo = tr('tarefas.area.loteResumo', { rotulo, count: ok })
     const texto = extra ? tr('tarefas.area.loteResumoExtra', { resumo, extra }) : resumo
     if (antes.length) {
-      oferecerDesfazer({ mensagem: texto, desfazer: () => regravar(antes) })
+      oferecerDesfazer({ mensagem: texto, desfazer: async () => { const r = await regravar(antes); if (depoisDesfazer) await depoisDesfazer(); return r } })
       if (falhas) showToast(texto, 'error')
     } else showToast(texto, falhas ? 'error' : undefined)
   }, [itensSel, showToast, tr, oferecerDesfazer, regravar])
@@ -895,12 +932,23 @@ export default function AreaTarefas({
           <BarraSelecao n={itensSel.length} onLimpar={() => setSelecionadas(new Set())} onDuplicar={duplicarSel} onArquivar={arquivarSel} onExcluir={excluirSel} ocupado={emMassa}>
             <StatusCampo
               item={{ status: statusComum }} statuses={statuses}
-              onChange={(s) => emLote(
-                (it) => { const st = statusDaLista(t.listasMap.get(it.lista_id)).find((x) => x.key === s.key); return st ? t.mudarStatus(it, st) : null },
-                'status',
-                // concluir em massa ganha o Desfazer (as que já estavam concluídas ficam como estão)
-                s.tipo === 'closed' ? (it) => (it.status_tipo !== 'closed' ? statusDe(it) : null) : null,
-              )}
+              onChange={(s) => {
+                const geradas = [] // próximas criadas por tarefas recorrentes concluídas aqui (o Desfazer apaga)
+                emLote(
+                  async (it) => {
+                    const st = statusDaLista(t.listasMap.get(it.lista_id)).find((x) => x.key === s.key)
+                    if (!st) return null
+                    const r = await t.mudarStatus(it, st)
+                    const g = geradaAoConcluir(it, r)
+                    if (g) geradas.push(g)
+                    return r
+                  },
+                  'status',
+                  // concluir em massa ganha o Desfazer (as que já estavam concluídas ficam como estão)
+                  s.tipo === 'closed' ? (it) => (it.status_tipo !== 'closed' ? voltaConclusao(it) : null) : null,
+                  () => apagarGeradas(geradas),
+                ).then(() => { if (geradas.length) carregarPorIds(geradas) })
+              }}
               render={<BotaoBarra icon={CircleDot}>{tr('tarefas.area.campo.status')}</BotaoBarra>}
             />
             <ResponsaveisEmMassa listas={itensSel.map((i) => i.responsaveis)} membros={teamMembers || []} membrosMap={membrosMap} icon={Users}

@@ -96,6 +96,11 @@ async function rodada(req, res, sb, { auth, TOKEN, TEAM, spaces }) {
   try {
     // primeiro a mão de volta (o que foi escrito no VertaTask vai para o ClickUp),
     // depois a leitura; assim a leitura já enxerga o que acabou de subir
+    // tarefas recorrentes "no cronograma" que venceram (migration 152) recorrem antes do push, para a
+    // próxima (ou as datas novas) já subirem nesta rodada
+    let recorrentes = null
+    try { const { data, error } = await sb.rpc('tarefas_recorrencia_agendada'); recorrentes = error ? { erro: error.message } : data } catch (e) { recorrentes = { erro: e.message } }
+    if (recorrentes) resumo.recorrentes = recorrentes
     let push = null
     try { push = await empurrar({ sb, token: TOKEN, orcamentoMs: PUSH_MS }) } catch (e) { push = { erro: e.message } }
     const webhook = doCron ? await conferirWebhook({ token: TOKEN, team: TEAM, webhookId: envClean('CLICKUP_WEBHOOK_ID'), prazo: inicio + PUSH_MS + 8_000 }) : null

@@ -10,6 +10,7 @@ import {
   fmtDataNumerica, fmtDataCurta, paraInputDate, deInputDate, fmtEstimativa, parseEstimativa, paraData, inicioDoDia,
 } from '../../lib/tarefas'
 import { PopoverCalendario } from './Calendario'
+import { IconeRecorrencia } from './Recorrencia'
 import { useCapacidadeResponsaveis } from '../../hooks/useCapacidadeResponsaveis'
 import { useApp } from '../../context/AppContext'
 import { useI18n, t as tAgora } from '../../i18n'
@@ -43,6 +44,10 @@ export function Popover({ anchorRef, open, onClose, children, width = 240, align
     const onDown = (e) => {
       if (ref.current?.contains(e.target)) return
       if (anchorRef.current?.contains(e.target)) return
+      // clique num popover aberto de dentro deste (ex.: o calendário do editor de recorrência, que entra
+      // no body depois dele) não fecha este; o de dentro continua fechando ao clicar neste
+      const outro = e.target.closest?.('[data-popover]')
+      if (outro && ref.current && (ref.current.compareDocumentPosition(outro) & Node.DOCUMENT_POSITION_FOLLOWING)) return
       onClose?.()
     }
     const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose?.() } }
@@ -320,7 +325,9 @@ function PopoverCalendarioComCarga({ item, membrosMap, ...props }) {
  *  início depois do vencimento; `motivoMin`/`motivoMax` dizem por quê. `capacidade` pinta os dias
  *  pela carga dos responsáveis (ver `CalendarioPrazo`); `carga` faz o mesmo sozinho para a tarefa
  *  `item` (responsáveis, horas), lendo a carga só quando o calendário abre. */
-export function DataCampo({ valor, onChange, item, formato = 'numerica', placeholder: placeholderPedido, render = null, limpavel = true, className = '', min = null, max = null, motivoMin = '', motivoMax = '', capacidade = null, carga = false, membrosMap = null }) {
+// `recorrencia` + `onRecorrencia(regra | null, vencYmd)` (só no vencimento): "Repetir" no calendário e o ↻ ao lado da
+// data (ver `propsRecorrencia`); `statuses` = os da lista, para o "Status da próxima".
+export function DataCampo({ valor, onChange, item, formato = 'numerica', placeholder: placeholderPedido, render = null, limpavel = true, className = '', min = null, max = null, motivoMin = '', motivoMax = '', capacidade = null, carga = false, membrosMap = null, recorrencia = null, onRecorrencia = null, statuses = [] }) {
   const { t } = useI18n()
   const placeholder = placeholderPedido ?? t('tarefaCampos.semData')
   const ref = useRef(null)
@@ -331,6 +338,7 @@ export function DataCampo({ valor, onChange, item, formato = 'numerica', placeho
   const propsCalendario = {
     anchorRef: ref, open: aberto, onClose: () => setAberto(false), valor: paraInputDate(valor), onEscolher: (v) => onChange(deInputDate(v)),
     min: paraInputDate(min), max: paraInputDate(max), motivoMin, motivoMax,
+    recorrencia, onRecorrencia, statuses,
   }
   return (
     <span className={`relative inline-flex items-center gap-1 group/data min-w-0 ${className}`} onClick={(e) => e.stopPropagation()}>
@@ -343,6 +351,7 @@ export function DataCampo({ valor, onChange, item, formato = 'numerica', placeho
       >
         {render ? render : (texto || placeholder || <span className="inline-block w-8 h-3 rounded bg-ln-ink/[0.04]" aria-hidden="true" />)}
       </button>
+      {recorrencia && onRecorrencia && <IconeRecorrencia item={item || { recorrencia }} />}
       {texto && limpavel && (
         <button type="button" onClick={() => onChange(null)} className="opacity-0 group-hover/data:opacity-100 text-ln-t4 hover:text-ln-red transition" title={t('comum.limpar')} aria-label={t('tarefaCampos.limparData')}>
           <X className="w-3 h-3" />
@@ -361,6 +370,17 @@ export function DataCampo({ valor, onChange, item, formato = 'numerica', placeho
 // motivo traduzido na hora da chamada (no render de quem usa)
 export const limitesInicio = (x) => ({ max: x?.data_vencimento || null, motivoMax: tAgora('tarefaCampos.depoisDoVencimento') })
 export const limitesVencimento = (x) => ({ min: x?.data_inicio || null, motivoMin: tAgora('tarefaCampos.antesDoInicio') })
+/** Props de recorrência do vencimento de uma tarefa gravada: grava a regra (e o vencimento, se mudou no editor).
+ *  Tarefa que já gerou a próxima (concluída) não recorre de novo: lá a regra é só leitura. */
+export const propsRecorrencia = (item, onAtualizar, statuses = []) => ({
+  recorrencia: item?.recorrencia_gerou ? null : item?.recorrencia || null,
+  statuses,
+  onRecorrencia: item?.recorrencia_gerou ? null : (regra, venc) => {
+    const patch = { recorrencia: regra }
+    if (regra && venc && venc !== paraInputDate(item.data_vencimento)) patch.data_vencimento = deInputDate(venc)
+    onAtualizar(item.id, patch)
+  },
+})
 
 // ─── Prioridade (bandeira na cor do ClickUp, o padrão em todo o VertaTask e no Atividades) ───
 

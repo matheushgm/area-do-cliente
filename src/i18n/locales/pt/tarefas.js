@@ -5,6 +5,8 @@ export default {
   desfazer: {
     botao: 'Desfazer',
     concluida: 'Tarefa concluída: {titulo}',
+    concluidaProxima: 'Tarefa concluída: {titulo}. Próxima criada para {data}',
+    recorreu: 'Tarefa concluída: {titulo}. Reaberta para {data}',
     excluida: 'Tarefa excluída: {titulo}',
     arquivada: 'Tarefa arquivada: {titulo}',
     vencimentoAlterado: 'Vencimento alterado: {titulo}',
