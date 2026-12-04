@@ -35,7 +35,9 @@ export function montarMensagem(n, { idioma = 'pt', autor, tarefa, cliente, venci
   const trecho = n.type === 'tarefa_atribuida' ? null : String(n.body || '').trim().slice(0, 280)
   const widgets = [{ decoratedText: { text: `${ICONE[n.type] || '🔔'} <b>${esc(frase)}</b>`, ...(rodape ? { bottomLabel: rodape } : {}), wrapText: true } }]
   if (trecho) widgets.push({ textParagraph: { text: esc(trecho) } })
-  widgets.push({ buttonList: { buttons: [{ text: T.abrir, onClick: { openLink: { url: `${origem()}${n.link || '/tarefas'}` } } }] } })
+  // só caminho do próprio app ("//outro.site" viraria outro host)
+  const caminho = /^\/(?![/\\])/.test(n.link || '') ? n.link : '/tarefas'
+  widgets.push({ buttonList: { buttons: [{ text: T.abrir, onClick: { openLink: { url: `${origem()}${caminho}` } } }] } })
   return { fallbackText: `${frase}${trecho ? `: ${trecho}` : ''}`, cardsV2: [{ cardId: `n-${n.id}`, card: { sections: [{ widgets }] } }] }
 }
 

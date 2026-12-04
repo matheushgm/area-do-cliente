@@ -1949,7 +1949,11 @@ saído a notificação de menção do chat, a de ata nova e o popup de ata sem a
   `profiles.idioma`.
 - **Teste:** `node scripts/testar_gchat.mjs <chave.json> <id-numérico> [--enviar]`. Testado em 04/12/2026: um
   `tarefa_comentario` chegou na DM do Matheus De Assis; a tela de preferências conferida logada (pt, en, escuro).
-  ⚠️ `profiles_upsert` deixa a pessoa trocar o próprio `google_chat_id` (receberia os próprios avisos em outra DM).
+- **Travas (migration 157):** o usuário logado não altera mais `notifications` (só apaga; quem escreve são os
+  gatilhos e a chave de serviço), porque editar `data.tarefa_id` e zerar `chat_status` fazia o Chat mandar o título
+  de uma tarefa que ele não vê; e o `google_chat_id` só muda pela chave de serviço ou SQL direto (o gatilho
+  `trg_profiles_google_chat_id_trava` mantém o valor antigo quando vem com o token do usuário). O botão da mensagem
+  só usa `link` que é caminho do app.
 
 - **Comentário de tarefa:** `tarefas_comentarios.mencionados uuid[]`. No VertaTask o `@` do editor
   (`MencoesPlugin`, `LexicalTypeaheadMenuPlugin`, prop `mencoes` do `MarkdownEditor`, só no modo Visual) insere
