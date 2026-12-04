@@ -1,4 +1,4 @@
--- 152: duas correções na fila de envio ao ClickUp (auditoria de 04/12/2026).
+-- 154: duas correções na fila de envio ao ClickUp (auditoria de 04/12/2026).
 --
 -- 1. Edição feita enquanto a tarefa está sendo criada no ClickUp. Sem `clickup_task_id`, o
 --    gatilho não enfileirava nada se houvesse um 'criar' pendente OU em andamento. Com o

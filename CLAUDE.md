@@ -1429,7 +1429,7 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
   "(Nome, via VertaTask)"); depois grava `clickup_task_id`/`url`/`clickup_updated_at` com
   `clickup_sync_at = updated_at = agora`. Mover de lista é replicado desde 24/11/2026 (ver "Mover para lista" abaixo). Até 5
   tentativas por item; 400/404 desistem na hora. Entre uma tentativa e outra o item espera `tentativas` minutos (até
-  10; `tarefas_outbox_reivindicar`, migration 152): antes 30 s de 502 gastavam as 5. O push devolve `restantes` (itens
+  10; `tarefas_outbox_reivindicar`, migration 154): antes 30 s de 502 gastavam as 5. O push devolve `restantes` (itens
   novos) e `aguardando` (itens esperando a nova tentativa; o front chama de novo em 60 s). Edição feita enquanto a
   tarefa está sendo criada (`criar` em `processando`) entra como `atualizar` e vai depois da criação (152; antes se
   perdia). Evento do webhook ignorado por push em andamento marca os itens (`payload.evento_ignorado`, com os autores);
@@ -1909,7 +1909,7 @@ Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
 O VertaTask teve um Chat (réplica do ClickUp Chat, 2026-09-15 a 2026-12-04; o time conversava pelos
 comentários das tarefas). Saíram o item da coluna, `src/components/Chat/`, `useChat`, `src/lib/chat.js`,
 `api/chat-sync.js` + `api/_chat_sync_core.js` e os scripts de importação/sincronização do ClickUp Chat; a
-notificação de menção do chat já tinha saído na migration 151. `?aba=chat` cai nas tarefas e `/chat` redireciona
+notificação de menção do chat já tinha saído na migration 153. `?aba=chat` cai nas tarefas e `/chat` redireciona
 para `/tarefas`. O que as menções dos comentários usavam ficou em `src/lib/pessoas.js` (`corDe`, `iniciaisDe`,
 `slugDe`, `extrairMencoes`), `src/components/UI/PessoaAvatar.jsx` e `horaRelativa` em `src/lib/mencoes.js`.
 **O banco ficou como estava:** tabelas `chat_channels`, `chat_channel_members`, `chat_messages` (~23 mil
@@ -1919,7 +1919,7 @@ mensagens), `chat_outbox`, `chat_sync`, as RPCs `chat_unread_counts`/`chat_toggl
 
 #### Menções (botão "Menções" da sidebar, 2026-11-25, migration 139)
 
-> **Desde 04/12/2026 (migration 151) o sino é só de comentários de tarefa.** A pedido do Matheus, o chat
+> **Desde 04/12/2026 (migration 153) o sino é só de comentários de tarefa.** A pedido do Matheus, o chat
 > deixou de gerar notificação (`fn_chat_mention_notify` e o gatilho foram apagados, junto com as 714
 > notificações `mention`), a aba Chat do painel saiu e, no mesmo dia, o Chat inteiro. Também saíram, no mesmo pedido, a notificação de ata
 > nova do `MeetingMinutesModule` (o insert nunca passou pela RLS de `notifications`, que não tem policy de

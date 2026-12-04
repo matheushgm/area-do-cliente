@@ -1,7 +1,7 @@
 // Botão de menções da sidebar global: aparece em todas as telas internas (Área do Cliente,
 // VertaTask). Mostra quantas menções você ainda não viu em comentários de tarefa e abre um
 // painel com a lista. Clicar leva à tarefa e marca como lida. O chat não entra mais aqui
-// (migration 151, 04/12/2026).
+// (migration 153, 04/12/2026).
 // Dados: useMencoes (notifications 'tarefa_mencao'; migration 139).
 import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'

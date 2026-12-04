@@ -704,7 +704,7 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
       const tentativas = (item.tentativas || 0) + 1
       const desiste = tentativas >= MAX_TENTATIVAS || e.status === 404 || e.status === 400
       // processed_at = agora (marcar): a reivindicação espera `tentativas` minutos antes de pegar o
-      // item de novo (migration 152); sem isso, 30 s de 502 no ClickUp gastavam as 5 tentativas
+      // item de novo (migration 154); sem isso, 30 s de 502 no ClickUp gastavam as 5 tentativas
       await marcar(u.ids, { status: desiste ? 'erro' : 'pendente', tentativas, erro: e.message, ...(reivindicada ? { reivindicado_em: null } : {}) })
       feitas.add(idx)
       aviso(`${item.operacao} ${item.tarefa_id || item.comentario_id}: ${e.message}${desiste ? ' (desisti)' : ''}`)

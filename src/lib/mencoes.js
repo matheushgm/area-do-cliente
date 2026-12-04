@@ -1,6 +1,6 @@
 // Menções (sino da sidebar): as notificações de quando alguém marca você com @ num comentário
 // de tarefa do VertaTask ou vindo do ClickUp (`notifications.type = 'tarefa_mencao'`, migration 139).
-// O chat gerava 'mention' até a migration 151 (04/12/2026), que desligou isso e apagou as antigas.
+// O chat gerava 'mention' até a migration 153 (04/12/2026), que desligou isso e apagou as antigas.
 import { supabase } from './supabase'
 import { t, localeAtual } from '../i18n'
 

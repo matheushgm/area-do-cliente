@@ -1,4 +1,4 @@
--- 151: o chat deixa de gerar notificação de @menção (pedido do Matheus em 04/12/2026).
+-- 153: o chat deixa de gerar notificação de @menção (pedido do Matheus em 04/12/2026).
 -- O botão Menções da sidebar fica só com as menções em comentários de tarefa ('tarefa_mencao').
 -- As contagens do próprio chat (não lidas e @n por canal, `chat_unread_counts`) continuam:
 -- vêm de `chat_messages.mentioned_user_ids`, não de `notifications`.
