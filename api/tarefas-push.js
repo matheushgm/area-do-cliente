@@ -6,6 +6,7 @@ import { bearer, getUser, msg } from './_http.js'
 // também empurra antes de puxar, como rede de segurança.
 import { createClient } from '@supabase/supabase-js'
 import { empurrar } from './_tarefas_push_core.js'
+import { enviarNotificacoesChat } from './_notificacoes_chat.js'
 
 export const config = { maxDuration: 60 }
 
@@ -38,6 +39,9 @@ export default async function handler(req, res) {
     // os 60 s cobre a chamada em curso e as gravações no Supabase.
     const inicio = Date.now()
     const ORCAMENTO = 45_000
+    // notificações que a escrita gerou (comentário, menção, responsável) vão ao Google Chat junto com o push,
+    // sem esperar a fila do ClickUp
+    const envioChat = enviarNotificacoesChat(sb).catch((e) => ({ erro: e.message }))
     let r = await empurrar({ sb, token: TOKEN, orcamentoMs: ORCAMENTO })
     let devolvidas = r.devolvidas // item devolvido (anexo sem tempo, criação em curso): uma invocação nova resolve
     while (r.restantes > 0 && !devolvidas && Date.now() - inicio < ORCAMENTO - 10_000) {
@@ -45,7 +49,8 @@ export default async function handler(req, res) {
       devolvidas = r2.devolvidas
       r = somar(r, r2)
     }
-    return res.status(200).json({ ok: true, ...r })
+    const notificacoes = await envioChat
+    return res.status(200).json({ ok: true, ...r, notificacoes })
   } catch (e) {
     return res.status(500).json({ ok: false, error: e.message })
   }

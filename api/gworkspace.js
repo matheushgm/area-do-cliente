@@ -131,6 +131,20 @@ async function usuarioPorEmail(email) {
   return Array.isArray(r.data) ? r.data[0] || null : null
 }
 
+// Guarda o id do Google da pessoa (`chat.user.name` = users/<id>) no perfil: como app, a Chat API só
+// acha a conversa direta pelo id, não pelo e-mail, e é por ela que as notificações chegam
+// (api/_notificacoes_chat.js). Todo evento do Chat traz os dois.
+async function lembrarIdDoChat(evento) {
+  const email = emailDoEvento(evento)
+  const id = String(evento?.chat?.user?.name || '').replace(/^users\//, '')
+  if (!email || !/^\d+$/.test(id)) return
+  const u = await usuarioPorEmail(email)
+  if (!u?.id) return
+  await sb(`/profiles?id=eq.${u.id}&or=(google_chat_id.is.null,google_chat_id.neq.${id})`, {
+    method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ google_chat_id: id }),
+  })
+}
+
 // Listas que a pessoa pode escolher (as do time + a pessoal dela) e a pasta sugerida para o espaço.
 export async function opcoesDoDialogo({ usuarioId, espaco, espacoNome }) {
   const [pastas, listas, canais, pessoas, salvo] = await Promise.all([
@@ -279,6 +293,8 @@ export default async function handler(req, ctx) {
   }
 
   const idioma = idiomaDoLocale(evento.commonEventObject?.userLocale)
+  const lembrar = lembrarIdDoChat(evento).catch((e) => console.warn('[gworkspace] id do Chat:', e.message))
+  if (ctx?.waitUntil) ctx.waitUntil(lembrar)
 
   // Menu da mensagem ou /tarefa → abre o formulário; "Criar tarefa" do formulário → cria.
   const comando = comandoDoEvento(evento)

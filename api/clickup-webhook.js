@@ -14,6 +14,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { processarEventoTarefa } from './_tarefas_webhook_core.js'
+import { enviarNotificacoesChat } from './_notificacoes_chat.js'
 import { SPACES_PADRAO, fazClickup } from './_tarefas_sync_core.js'
 import { registrarSyncLog, linhaWebhook } from './_tarefas_sync_log.js'
 
@@ -66,5 +67,8 @@ export async function POST(request) {
   })
   // rastro do evento que não virou escrita (o que virou, o trigger da tarefa já registrou)
   await registrarSyncLog(sb, [linhaWebhook(ev.event, ev.task_id, r)])
+  // menção num comentário feito no ClickUp vira notificação aqui: manda ao Google Chat
+  // poucas por evento: o ClickUp suspende webhook que demora ou falha (o resto vai no próximo evento ou push)
+  await enviarNotificacoesChat(sb, { limite: 5 }).catch(() => null)
   return resposta({ ok: r.acao !== 'erro', ...resumo })
 }

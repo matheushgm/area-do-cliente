@@ -29,6 +29,7 @@ import { sincronizar, SPACES_PADRAO } from './_tarefas_sync_core.js'
 import { empurrar } from './_tarefas_push_core.js'
 import { registrarSyncLog, linhaRodada } from './_tarefas_sync_log.js'
 import { conferirWebhook } from './_tarefas_webhook_saude.js'
+import { enviarNotificacoesChat } from './_notificacoes_chat.js'
 import { atualizarFotos } from './_clickup_fotos.js'
 
 export const config = { maxDuration: 60 }
@@ -114,7 +115,8 @@ async function rodada(req, res, sb, { auth, TOKEN, TEAM, spaces }) {
       reconciliar: qp('reconciliar') === '1' || (doCron && ehDomingo()),
       orcamentoMs: Math.max(10_000, Math.min(PULL_MAX_MS, FIM_MS - (Date.now() - inicio))), eventos,
     })
-    resumo = { ...resumo, ...r, push, ...(webhook ? { webhook } : {}), ...(fotos ? { fotos } : {}) }
+    const notificacoes = await enviarNotificacoesChat(sb).catch((e) => ({ erro: e.message }))
+    resumo = { ...resumo, ...r, push, notificacoes, ...(webhook ? { webhook } : {}), ...(fotos ? { fotos } : {}) }
     if (webhook?.aviso) resumo.avisos = [webhook.aviso, ...(resumo.avisos || [])]
     if (fotos?.aviso) resumo.avisos = [...(resumo.avisos || []), fotos.aviso]
     const fim = new Date().toISOString()

@@ -5,12 +5,12 @@ import { useApp } from '../context/AppContext'
 import { useTheme } from '../hooks/useTheme'
 import { useI18n, IDIOMAS } from '../i18n'
 import { canViewSquadsReport } from '../lib/utils'
-import MencoesSino from './MencoesSino'
+import NotificacoesModal from './NotificacoesModal'
 import { baseProjectsOf, sidebarCounts } from '../lib/dashboardCounts'
 import { Sparkles,
   Layers, Home,
   LogOut, Cloud, Loader2,
-  X, UserCog, BookOpen, Library, ExternalLink, GitFork, CheckSquare, BarChart3, DollarSign,
+  X, UserCog, Bell, BookOpen, Library, ExternalLink, GitFork, CheckSquare, BarChart3, DollarSign,
   Sun, Moon, Clapperboard, Timer, Layout, PanelLeftClose, PanelLeftOpen, Waypoints, Users2,
   ChevronUp, ChevronDown, Wrench, Percent, Globe, Languages, TrendingUp, Briefcase, FlaskConical,
 } from 'lucide-react'
@@ -159,6 +159,9 @@ function UserMenu({ anchorRef, open, onClose, user, logout, loadingProjects, nav
   // Grava também no perfil (profiles.idioma), para valer em qualquer navegador.
   const { mudarIdioma } = useApp()
   const isAdmin = user?.role === 'admin'
+  // fica fora do menu (o menu fecha ao abrir o painel) e no body (dentro da sidebar fica atrás da página)
+  const [notificacoes, setNotificacoes] = useState(false)
+  const painel = notificacoes && createPortal(<NotificacoesModal userId={user.id} onClose={() => setNotificacoes(false)} />, document.body)
 
   useLayoutEffect(() => {
     if (!open || !anchorRef.current) return
@@ -190,11 +193,11 @@ function UserMenu({ anchorRef, open, onClose, user, logout, loadingProjects, nav
     }
   }, [open, onClose, anchorRef])
 
-  if (!open || !pos) return null
+  if (!open || !pos) return painel || null
 
   const item = 'w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-left transition-colors'
 
-  return createPortal(
+  return <>{painel}{createPortal(
     <div
       ref={ref}
       role="menu"
@@ -249,6 +252,15 @@ function UserMenu({ anchorRef, open, onClose, user, logout, loadingProjects, nav
         </div>
       </div>
 
+      <button
+        role="menuitem"
+        onClick={() => { setNotificacoes(true); onClose() }}
+        className={`${item} text-rl-muted hover:bg-rl-bg hover:text-rl-text`}
+      >
+        <Bell className="w-3.5 h-3.5 shrink-0" />
+        <span>{t('notificacoes.menu')}</span>
+      </button>
+
       {isAdmin && (
         <button
           role="menuitem"
@@ -276,7 +288,7 @@ function UserMenu({ anchorRef, open, onClose, user, logout, loadingProjects, nav
       </button>
     </div>,
     document.body,
-  )
+  )}</>
 }
 
 function SidebarContent({
@@ -306,8 +318,6 @@ function SidebarContent({
         <button onClick={onToggleCollapse} aria-label={t('sidebar.expandir')} title={`${t('sidebar.expandir')} ( [ )`} className={iconBtn(false)}>
           <PanelLeftOpen className="w-4 h-4" />
         </button>
-        {/* Menções: em todas as telas internas, também com a sidebar recolhida */}
-        <MencoesSino recolhida onNavegar={onClose} />
         {(user?.restrito ? [] : NAV_ITEMS).map(({ id, label: chave, Icon, type, to }) => {
           const label = t(chave)
           const ativo = type === 'filter'
@@ -421,8 +431,6 @@ function SidebarContent({
 
       {/* ── Navigation ──────────────────────────────────── */}
       <nav className="space-y-0.5 mb-2">
-        {/* Menções (comentários de tarefa e chat): em todas as telas internas */}
-        <MencoesSino onNavegar={onClose} />
         {(user?.restrito ? [] : NAV_ITEMS).map(({ id, label: chave, Icon, type, to, badge }) => {
           const label = t(chave)
           const isFiltro = type === 'filter'

@@ -66,7 +66,7 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/components/AppSidebar.jsx`
 - [x] `src/pages/Login.jsx`
 - [x] `src/components/UI/RouteFallback.jsx`
-- [x] `src/components/NotificationCenter.jsx`
+- [x] `src/components/NotificacoesModal.jsx` (dicionário `notificacoes`; substituiu o `NotificationCenter`, removido em 04/12/2026)
 - [x] `src/components/OtimizacoesBridge.jsx`
 - [x] `src/context/AppContext.jsx`
 
@@ -261,7 +261,7 @@ páginas públicas não têm login e seguem a regra da 4.0.
 
 > O Chat saiu do VertaTask em 04/12/2026 (componentes, `useChat`, `api/chat-sync.js` e scripts apagados).
 > O que sobrou e é usado pelas menções dos comentários foi para `src/lib/pessoas.js` e
-> `src/components/UI/PessoaAvatar.jsx` (sem texto em português) e `horaRelativa` em `src/lib/mencoes.js`.
+> `src/components/UI/PessoaAvatar.jsx` (sem texto em português).
 
 - [x] `src/lib/pessoas.js`
 - [x] `src/components/UI/PessoaAvatar.jsx`

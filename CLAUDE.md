@@ -87,8 +87,8 @@ de chunk único antes do split. `vite.config.js` isola só `react-vendor` e `sup
 em `manualChunks` — forçar um chunk de markdown o puxa para o grafo de entrada.
 
 **Rotas internas** — podem ser renomeadas à vontade, *exceto* as que podem estar
-gravadas na coluna `link` de `notifications` (o `NotificationCenter` navega pra lá sem
-passar por código nosso); essas ganham redirect em `legacyRedirects.jsx`.
+gravadas na coluna `link` de `notifications` (o botão "Abrir tarefa" da notificação no Google Chat
+abre esse link direto); essas ganham redirect em `legacyRedirects.jsx`.
 
 | Rota | Página | Observação |
 |---|---|---|
@@ -1915,35 +1915,42 @@ comentários das tarefas). Saíram o item da coluna, `src/components/Chat/`, `us
 `api/chat-sync.js` + `api/_chat_sync_core.js` e os scripts de importação/sincronização do ClickUp Chat; a
 notificação de menção do chat já tinha saído na migration 153. `?aba=chat` cai nas tarefas e `/chat` redireciona
 para `/tarefas`. O que as menções dos comentários usavam ficou em `src/lib/pessoas.js` (`corDe`, `iniciaisDe`,
-`slugDe`, `extrairMencoes`), `src/components/UI/PessoaAvatar.jsx` e `horaRelativa` em `src/lib/mencoes.js`.
+`slugDe`, `extrairMencoes`) e `src/components/UI/PessoaAvatar.jsx`.
 **O banco ficou como estava:** tabelas `chat_channels`, `chat_channel_members`, `chat_messages` (~23 mil
 mensagens), `chat_outbox`, `chat_sync`, as RPCs `chat_unread_counts`/`chat_toggle_reaction`, o bucket
 `chat-attachments` e as policies da 142. Rotinas de fora deste repositório que ainda gravem em `chat_messages`
 (ex.: `tools/chat_clickup.py`) gravam onde ninguém lê.
 
-#### Menções (botão "Menções" da sidebar, 2026-11-25, migration 139)
+#### Notificações no Google Chat (2026-12-04, migration 156, pedido do Matheus)
 
-> **Desde 04/12/2026 (migration 153) o sino é só de comentários de tarefa.** A pedido do Matheus, o chat
-> deixou de gerar notificação (`fn_chat_mention_notify` e o gatilho foram apagados, junto com as 714
-> notificações `mention`), a aba Chat do painel saiu e, no mesmo dia, o Chat inteiro. Também saíram, no mesmo pedido, a notificação de ata
-> nova do `MeetingMinutesModule` (o insert nunca passou pela RLS de `notifications`, que não tem policy de
-> INSERT; só gatilhos `security definer` gravam ali) e o popup amarelo de ata sem assinatura
-> (`UnsignedAtaPopups`, que ficava na lista de clientes).
+Os avisos das tarefas (`notifications.type` = `tarefa_mencao`, `tarefa_comentario`, `tarefa_atribuida`, gravados
+pelos gatilhos de sempre) chegam como **mensagem direta do app VertaTask no Google Chat**, com o card (quem, tarefa,
+cliente, vencimento, trecho do comentário) e o botão "Abrir tarefa" (`n.link`). Os avisos da mesma tarefa ficam no
+mesmo fio da conversa (`threadKey` = `tarefa-<id>`). Saíram do app o popup (`NotificationCenter`), o botão
+"Menções" da sidebar (`MencoesSino`, `useMencoes`) e a leitura ao abrir a tarefa. Antes (migration 153) já tinham
+saído a notificação de menção do chat, a de ata nova e o popup de ata sem assinatura.
 
-Pedido do Matheus: quem é marcado com `@` precisa achar isso de qualquer tela (o toast do
-`NotificationCenter` some em 8 s e não havia onde reler).
+- **Fila:** a própria `notifications`. `chat_status` nulo = a enviar; `enviando` | `enviada` | `desligada`
+  (preferência) | `sem_chat` (sem id do Chat ou sem conversa com o app) | `expirada` (mais de 2 h na fila) | `erro`
+  | `antiga` (o que existia antes da 156). A RPC `notificacoes_chat_reivindicar` (só chave de serviço, `skip
+  locked`; `enviando` há 5 min volta) entrega os itens a `enviarNotificacoesChat` (`api/_notificacoes_chat.js`),
+  chamada no fim de `/api/tarefas-push` (toda escrita do front), do webhook do ClickUp e da rodada de
+  `/api/tarefas-sync`. Erro do Chat volta para a fila até 30 min, depois `erro`. Conferir:
+  `select chat_status, count(*) from notifications where created_at > now() - interval '1 day' group by 1`.
+- **Google:** conta de serviço `vertatask-chat@vertatask-workspace.iam.gserviceaccount.com` (projeto
+  `vertatask-workspace`, o mesmo do add-on), escopo `chat.bot`, chave em **`GCHAT_SA_KEY`** (o JSON inteiro da
+  chave; sem ela o envio é pulado). Código em `api/_gchat.js` (JWT RS256 com WebCrypto + Buffer: só função Node).
+  Com autenticação de app o `spaces:findDirectMessage` **não aceita e-mail**, só o id numérico da pessoa:
+  `profiles.google_chat_id`, gravado pelo `api/gworkspace.js` a cada evento da pessoa no add-on
+  (`lembrarIdDoChat`) e, para os 7 do time em 04/12/2026, à mão. Quem não tem conta no Workspace (perfis "Cliente"
+  e Marcela) fica `sem_chat`. A conversa com o app existe para todo o domínio porque o app foi instalado pelo admin.
+- **Preferências:** menu do avatar → "Notificações" (`NotificacoesModal`, dicionário `notificacoes`), um liga/desliga
+  por tipo em `profiles.notificacoes` (`false` = desligado; chave ausente = ligado). O idioma da mensagem é o de
+  `profiles.idioma`.
+- **Teste:** `node scripts/testar_gchat.mjs <chave.json> <id-numérico> [--enviar]`. Testado em 04/12/2026: um
+  `tarefa_comentario` chegou na DM do Matheus De Assis; a tela de preferências conferida logada (pt, en, escuro).
+  ⚠️ `profiles_upsert` deixa a pessoa trocar o próprio `google_chat_id` (receberia os próprios avisos em outra DM).
 
-- **Onde:** `MencoesSino` (`src/components/MencoesSino.jsx`) é o primeiro item da `AppSidebar`, nas duas
-  formas (linha "Menções" aberta; ícone `@` recolhida), então aparece em toda página interna, VertaTask
-  incluído. Bolinha vermelha com as não lidas. O painel abre ao lado da sidebar (portal, `rl-*`) com as menções
-  em comentários (`notifications.type = 'tarefa_mencao'`), "Só não lidas", "Marcar todas como lidas" e o ✓ por
-  item. Clicar marca como lida e navega pelo `link`.
-- **Dados:** `useMencoes` (as 40 mais recentes + contagem de não lidas; realtime de `notifications` da pessoa, com nome
-  de canal único por instância; relê ao reconectar, ao voltar para a aba e no evento `mencoes-mudaram`).
-  Regras puras em `src/lib/mencoes.js` (`marcarMencoesLidas({ ids | categoria | tarefaId })`,
-  `resumoDaMencao`, `horaRelativa`, `destacarMencoes`).
-- **Ler sem clicar no sino:** abrir a tarefa com comentário que marca você (`Comentarios` do `TarefaPanel`)
-  marca as menções dela como lidas.
 - **Comentário de tarefa:** `tarefas_comentarios.mencionados uuid[]`. No VertaTask o `@` do editor
   (`MencoesPlugin`, `LexicalTypeaheadMenuPlugin`, prop `mencoes` do `MarkdownEditor`, só no modo Visual) insere
   `@Nome_Sobrenome` (o formato do chat antigo), e `criarComentario(tarefaId, texto, mencionados)` grava os ids

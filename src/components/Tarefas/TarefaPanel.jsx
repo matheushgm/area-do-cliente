@@ -24,7 +24,7 @@ import { Secao, ListaSubtarefas } from './SecoesTarefa'
 import { EtiquetasCampo, RelacoesSecao, HistoricoSecao } from './TarefaExtras'
 import { faseDoCiclo, fmtDiaMes } from '../../lib/vertatask'
 import { extrairMencoes } from '../../lib/pessoas'
-import { destacarMencoes, marcarMencoesLidas } from '../../lib/mencoes'
+import { destacarMencoes } from '../../lib/mencoes'
 
 const BUCKET = 'task-attachments'
 
@@ -346,13 +346,6 @@ function Comentarios({ item, comentarios, user, membrosMap, onComentar, onExclui
   // Pessoas para o `@` (time ativo, menos você) e para destacar as menções no texto.
   const pessoas = useMemo(() => [...membrosMap.values()].filter((m) => m?.name && !m.disabled), [membrosMap])
   const paraMencao = useMemo(() => pessoas.filter((m) => m.id !== user?.id), [pessoas, user?.id])
-  // Abrir a tarefa = ver os comentários: as menções a você nela saem do sino. Também quando
-  // chega, com o painel aberto, um comentário novo que marca você.
-  const meMarcaram = (comentarios || []).some((c) => user?.id && c.mencionados?.includes(user.id))
-  const nComentarios = comentarios?.length || 0
-  useEffect(() => {
-    if (item?.id && meMarcaram) marcarMencoesLidas({ tarefaId: item.id })
-  }, [item?.id, meMarcaram, nComentarios])
   async function enviar() {
     if (!txt.trim()) return
     setEnviando(true)
