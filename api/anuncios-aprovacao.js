@@ -1,4 +1,4 @@
-import { NO_STORE, jsonCors, msg, preflight, sb } from './_http.js'
+import { NO_STORE, jsonCors, msg, patchProjetoNaVersao, preflight, sb } from './_http.js'
 import { hasPortalBearer, readPortalSession } from './_portal_auth.js'
 import { registrarIntake } from './_intake.js'
 import { centralNivel } from '../src/lib/portalModules.js'
@@ -74,7 +74,7 @@ async function sanitizeArquivos(item) {
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const PROJECT_COLS = 'id,company_name,debriefing,lp_central'
+const PROJECT_COLS = 'id,company_name,debriefing,lp_central,updated_at'
 
 async function findProject(token) {
   if (!UUID_RE.test(token || '')) return null
@@ -196,7 +196,7 @@ export default async function handler(req) {
 
     const r = await resolveProject(req, str(body?.token, 60), str(body?.projectId, 60), true)
     if (r.error) return json({ error: r.error }, r.status)
-    const project = r.project
+    let project = r.project
 
     const adId     = str(body?.adId, 60)
     const kind     = str(body?.kind, 10) || 'ad' // 'ad' (criativo) | 'lp' (landing page)
@@ -211,53 +211,60 @@ export default async function handler(req) {
       return json({ error: msg(req, { pt: 'Pra reprovar, preencha o motivo e como deveria estar.', en: 'To reject, fill in the reason and how it should be.' }) }, 400)
     }
 
-    // Mesmo ciclo pros dois tipos — muda só a coluna e a chave da lista.
-    const column  = kind === 'lp' ? 'lp_central' : 'debriefing'
-    const listKey = kind === 'lp' ? 'lps' : 'ads'
-    const store = project[column] || {}
-    const list = Array.isArray(store[listKey]) ? store[listKey] : []
-    const target = list.find((it) => it?.id === adId && it?.aprovacao)
-    if (!target) return json({ error: msg(req, { pt: 'Item não encontrado.', en: 'Item not found.' }) }, 404)
-    if (target.aprovacao.status !== 'pendente') {
-      return json({ error: msg(req, { pt: 'Esse item já foi avaliado.', en: 'This item has already been reviewed.' }) }, 409)
+    for (let tentativa = 0; ; tentativa++) {
+      // Mesmo ciclo pros dois tipos — muda só a coluna e a chave da lista.
+      const column  = kind === 'lp' ? 'lp_central' : 'debriefing'
+      const listKey = kind === 'lp' ? 'lps' : 'ads'
+      const store = project[column] || {}
+      const list = Array.isArray(store[listKey]) ? store[listKey] : []
+      const target = list.find((it) => it?.id === adId && it?.aprovacao)
+      if (!target) return json({ error: msg(req, { pt: 'Item não encontrado.', en: 'Item not found.' }) }, 404)
+      if (target.aprovacao.status !== 'pendente') {
+        return json({ error: msg(req, { pt: 'Esse item já foi avaliado.', en: 'This item has already been reviewed.' }) }, 409)
+      }
+
+      const now = new Date().toISOString()
+      const next = {
+        ...store,
+        [listKey]: list.map((it) => (it?.id !== adId ? it : {
+          ...it,
+          updatedAt: now,
+          aprovacao: {
+            status:     decision,
+            motivo:     decision === 'reprovado' ? motivo   : null,
+            sugestao:   decision === 'reprovado' ? sugestao : null,
+            enviadoEm:  it.aprovacao.enviadoEm || null,
+            decididoEm: now,
+          },
+        })),
+      }
+
+      const gravou = await patchProjetoNaVersao(project, { [column]: next })
+      if (gravou === 'erro') return json({ error: msg(req, { pt: 'Erro ao salvar a decisão.', en: 'Error saving the decision.' }) }, 500)
+      if (gravou === 'conflito') {
+        // Alguém gravou o projeto entre a leitura e a escrita: relê e decide de novo.
+        if (tentativa >= 3) return json({ error: msg(req, { pt: 'O projeto mudou enquanto salvávamos. Tente de novo.', en: 'The project changed while saving. Please try again.' }) }, 409)
+        const { data: fresco } = await sb(`/projects_v2?id=eq.${encodeURIComponent(project.id)}&select=${PROJECT_COLS}`)
+        if (!Array.isArray(fresco) || !fresco[0]) return json({ error: msg(req, { pt: 'Projeto não encontrado.', en: 'Project not found.' }) }, 404)
+        project = fresco[0]
+        continue
+      }
+
+      // Reprovação vira pedido na fila do Intake do VertaTask, para o time decidir quem refaz.
+      if (decision === 'reprovado') {
+        const nome = str(target.nome || target.titulo || target.name || target.headline, 120)
+        await registrarIntake({
+          project_id: project.id,
+          titulo: `${kind === 'lp' ? 'Landing page' : 'Anúncio'} reprovado pelo cliente${nome ? `: ${nome}` : ''}`,
+          descricao: `Motivo: ${motivo}\n\nComo deveria estar: ${sugestao}`,
+          origem: kind === 'lp' ? 'Aprovação de LP' : 'Aprovação de anúncios',
+          origem_ref: `aprovacao:${kind}:${adId}:${now}`,
+          prioridade: 'high',
+        })
+      }
+
+      return json({ success: true })
     }
-
-    const now = new Date().toISOString()
-    const next = {
-      ...store,
-      [listKey]: list.map((it) => (it?.id !== adId ? it : {
-        ...it,
-        updatedAt: now,
-        aprovacao: {
-          status:     decision,
-          motivo:     decision === 'reprovado' ? motivo   : null,
-          sugestao:   decision === 'reprovado' ? sugestao : null,
-          enviadoEm:  it.aprovacao.enviadoEm || null,
-          decididoEm: now,
-        },
-      })),
-    }
-
-    const { status } = await sb(
-      `/projects_v2?id=eq.${encodeURIComponent(project.id)}`,
-      { method: 'PATCH', body: JSON.stringify({ [column]: next }), headers: { Prefer: 'return=minimal' } }
-    )
-    if (status >= 400) return json({ error: msg(req, { pt: 'Erro ao salvar a decisão.', en: 'Error saving the decision.' }) }, 500)
-
-    // Reprovação vira pedido na fila do Intake do VertaTask, para o time decidir quem refaz.
-    if (decision === 'reprovado') {
-      const nome = str(target.nome || target.titulo || target.name || target.headline, 120)
-      await registrarIntake({
-        project_id: project.id,
-        titulo: `${kind === 'lp' ? 'Landing page' : 'Anúncio'} reprovado pelo cliente${nome ? `: ${nome}` : ''}`,
-        descricao: `Motivo: ${motivo}\n\nComo deveria estar: ${sugestao}`,
-        origem: kind === 'lp' ? 'Aprovação de LP' : 'Aprovação de anúncios',
-        origem_ref: `aprovacao:${kind}:${adId}:${now}`,
-        prioridade: 'high',
-      })
-    }
-
-    return json({ success: true })
   }
 
   return json({ error: msg(req, { pt: 'Método não permitido.', en: 'Method not allowed.' }) }, 405)

@@ -15,7 +15,7 @@ function somar(a, b) {
   const out = { ...a }
   for (const [k, v] of Object.entries(b)) {
     if (k === 'avisos') out.avisos = [...(a.avisos || []), ...v].slice(0, 50)
-    else if (k === 'restantes') out.restantes = v
+    else if (k === 'restantes' || k === 'aguardando') out[k] = v
     else if (typeof v === 'number') out[k] = (a[k] || 0) + v
   }
   return out

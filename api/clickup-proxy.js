@@ -10,13 +10,19 @@
  * A API key fica apenas server-side. Reusa a env var CLICKUP_API_TOKEN já
  * configurada na AC (com fallback para CLICKUP_API_KEY, nome usado no projeto
  * dashboard-trafego original).
+ *
+ * Exige o login do time (a aba Atividades não existe no link compartilhado) e só aceita
+ * `folder|list|space/<id>[/recurso]`: até 04/12/2026 bastava o prefixo, e `folder/../team`
+ * chegava a `/api/v2/team` sem login nenhum.
  */
-const ALLOWED_PREFIXES = ['folder/', 'list/', 'space/'];
+import { getUser } from './_http.js';
+
+const CAMINHO = /^(folder|list|space)\/\d+(\/[a-z_]+)?$/;
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Idioma');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
 
@@ -26,8 +32,10 @@ export default async function handler(req, res) {
   const { path, ...queryParams } = req.query;
   if (!path) return res.status(400).json({ error: 'Missing path parameter' });
 
-  const isAllowed = ALLOWED_PREFIXES.some(p => path.startsWith(p));
-  if (!isAllowed) return res.status(403).json({ error: 'Path not allowed' });
+  if (!CAMINHO.test(path)) return res.status(403).json({ error: 'Path not allowed' });
+
+  const auth = await getUser(req);
+  if (!auth.ok) return res.status(401).json({ error: auth.message });
 
   const qs = new URLSearchParams(queryParams).toString();
   const url = `https://api.clickup.com/api/v2/${path}${qs ? '?' + qs : ''}`;
@@ -37,7 +45,7 @@ export default async function handler(req, res) {
       headers: { 'Authorization': apiKey, 'Content-Type': 'application/json' },
     });
     const data = await response.json();
-    res.setHeader('Cache-Control', 's-maxage=120, stale-while-revalidate=60');
+    res.setHeader('Cache-Control', 'private, no-store');
     return res.status(response.status).json(data);
   } catch (error) {
     return res.status(500).json({ error: 'ClickUp API request failed', details: error.message });

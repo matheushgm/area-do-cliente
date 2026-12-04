@@ -35,4 +35,6 @@ export default {
   dias: { one: '{count} day', other: '{count} days' },
   sessaoExpirada: 'Session expired. Please sign in again.',
   apiSemJson: 'The API did not return JSON (run with `vercel dev`: `npm run dev` does not serve the /api routes).',
+  gravacaoErro: 'Some changes were not saved. Reload the page to see what was stored.',
+  gravacaoConflito: 'The client or someone else changed the Central at the same time. I kept their version: redo your last change in the Central.',
 }

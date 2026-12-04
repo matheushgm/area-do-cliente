@@ -24,6 +24,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { mapStatuses, mapChecklists, mapAnexos, comAnexosDoClickup } from './_tarefas_clickup_map.js'
 import { chamadaRelacao, chavePar, vaiProClickup } from './_tarefas_relacoes.js'
 import { LIMITE_ANEXO_BYTES, LIMITE_ANEXO_MB } from '../src/lib/anexosLimite.js'
+import { processarEventoTarefa } from './_tarefas_webhook_core.js'
 
 const CLICKUP_BASE = 'https://api.clickup.com/api/v2'
 const CLICKUP_V3 = 'https://api.clickup.com/api/v3'
@@ -192,7 +193,11 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
     fila = data || []
   } else fila = (reiv.data || []).sort((a, b) => a.id - b.id)
   resumo.restantes = 0
-  if (!fila.length) return resumo
+  if (!fila.length) {
+    const { count: aguardando } = await sb.from('tarefas_outbox').select('id', { count: 'exact', head: true }).eq('status', 'pendente').gt('tentativas', 0)
+    resumo.aguardando = aguardando ?? 0
+    return resumo
+  }
 
   const [{ data: perfis }, { data: listas }, { data: pastas }, { data: projetos }] = await Promise.all([
     sb.from('profiles').select('id, name, clickup_user_id'),
@@ -240,6 +245,25 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
     aviso(`tarefa ${cuId}: o webhook criou uma cópia antes do vínculo; cópia absorvida pela original`)
     return true
   }
+  // O webhook ignora os eventos de uma tarefa enquanto ela está sendo enviada e marca os itens
+  // (payload.evento_ignorado). Uma mudança feita no ClickUp durante o envio só voltaria na rodada
+  // periódica: o espelho guarda o date_updated do nosso PUT e a trata como a mesma versão. Então,
+  // terminado o envio, relê a tarefa uma vez. Falha aqui não desfaz o envio.
+  async function relerSeIgnorouEvento(u) {
+    const cuId = u.item.clickup_task_id
+    const { data: marcados } = await sb.from('tarefas_outbox').select('id, clickup_task_id, payload').in('id', u.ids).not('payload->evento_ignorado', 'is', null)
+    const alvo = cuId || marcados?.find((m) => m.clickup_task_id)?.clickup_task_id
+    if (!marcados?.length || !alvo) return
+    try {
+      // só o eco do próprio envio (todos os eventos são do dono do token): nada a reler
+      const ev = marcados.map((m) => m.payload.evento_ignorado)
+      if (!ev.some((x) => x === true || x?.desconhecido)) {
+        const dono = await idDonoDoToken()
+        if (dono && ev.every((x) => (x.autores || []).every((a) => a === dono))) return
+      }
+      await processarEventoTarefa({ sb, evento: 'taskUpdated', taskId: alvo, clickup: (path) => cu('GET', path) })
+    } catch (e) { if (!e.semTempo) aviso(`tarefa ${alvo}: não consegui reler depois do envio (${e.message}); a rodada periódica traz`) }
+  }
   const ehUnique = (e) => !!e && (e.code === '23505' || /duplicate key|unique/i.test(e.message || ''))
   async function gravarEspelho(tarefaId, task, extra = {}) {
     const patch = {
@@ -258,9 +282,13 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
   // pedido) e que nenhuma outra tarefa do VertaTask usa; a linha-cópia do webhook é absorvida no
   // gravarEspelho.
   let donoDoToken = null
+  async function idDonoDoToken() {
+    if (donoDoToken == null) donoDoToken = String((await cu('GET', '/user').catch(ignora(null)))?.user?.id || '')
+    return donoDoToken
+  }
   async function acharCriadaAntes(row, listId, desdeIso) {
     const desde = (ms(desdeIso) || Date.now()) - 60_000
-    if (donoDoToken == null) donoDoToken = String((await cu('GET', '/user').catch(ignora(null)))?.user?.id || '')
+    await idDonoDoToken()
     const r = await cu('GET', `/list/${listId}/task?include_closed=true&subtasks=true&date_created_gt=${desde}`).catch(ignora(null))
     const nome = row.titulo || '(sem título)'
     // só o que o próprio push cria: mesmo nome, criada pelo dono do token, depois do pedido
@@ -506,7 +534,13 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
           const { data: row } = await sb.from('tarefas_itens').select('clickup_task_id').eq('id', item.tarefa_id).maybeSingle()
           if (!c) throw new Error('comentário não existe mais')
           if (!c.clickup_comment_id) {
-            if (!row?.clickup_task_id) throw new Error('tarefa ainda não existe no ClickUp (criação pendente); tento de novo depois')
+            if (!row?.clickup_task_id) {
+              // criação ainda na fila: espera por ela sem gastar tentativa (antes as 5 iam embora
+              // em segundos e o comentário ficava em erro)
+              const { data: criando } = await sb.from('tarefas_outbox').select('id').eq('tarefa_id', item.tarefa_id).eq('operacao', 'criar').in('status', ['pendente', 'processando']).limit(1)
+              if (criando?.length) { await devolver(u.ids); resumo.devolvidas++; return 'devolvida' }
+              throw new Error('tarefa ainda não existe no ClickUp')
+            }
             const autor = perfil.get(c.autor_id)?.name
             const texto = autor ? `${c.texto}\n\n(${autor}, via VertaTask)` : c.texto
             // @Nome_Sobrenome vira menção de verdade no ClickUp (bloco `tag`), para a pessoa
@@ -588,7 +622,10 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
               const atual = await cu('GET', `/task/${row.clickup_task_id}`)
               const tem = new Set((atual.assignees || []).map((a) => Number(a.id)))
               const quer = new Set(assigneesDe(row))
-              body.assignees = { add: [...quer].filter((x) => !tem.has(x)), rem: [...tem].filter((x) => !quer.has(x)) }
+              // quem está no ClickUp sem perfil ativo aqui (convidado, perfil desativado) fica em
+              // responsaveis_extra e não em responsaveis: não é tirado da tarefa por isso
+              const extras = new Set((row.responsaveis_extra || []).map((x) => Number(x?.clickup_id)).filter((n) => n > 0))
+              body.assignees = { add: [...quer].filter((x) => !tem.has(x)), rem: [...tem].filter((x) => !quer.has(x) && !extras.has(x)) }
             }
             // Mover de lista (24/11/2026): a tarefa de topo vai pela API v3 (home_list) e as
             // subtarefas vão junto com ela no ClickUp (conferido com uma tarefa de teste). Lá a tarefa
@@ -636,7 +673,10 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
     }
     try {
       const r = await corpo()
-      if (r !== 'marcada' && r !== 'devolvida') await marcar(u.ids, { status: 'ok', erro: null })
+      if (r !== 'marcada' && r !== 'devolvida') {
+        await marcar(u.ids, { status: 'ok', erro: null })
+        await relerSeIgnorouEvento(u)
+      }
       feitas.add(idx)
     } catch (e) {
       if (e.semTempo) {
@@ -663,7 +703,9 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
       resumo.erros++
       const tentativas = (item.tentativas || 0) + 1
       const desiste = tentativas >= MAX_TENTATIVAS || e.status === 404 || e.status === 400
-      await marcar(u.ids, { status: desiste ? 'erro' : 'pendente', tentativas, erro: e.message, ...(desiste ? {} : { processed_at: null }), ...(reivindicada ? { reivindicado_em: null } : {}) })
+      // processed_at = agora (marcar): a reivindicação espera `tentativas` minutos antes de pegar o
+      // item de novo (migration 152); sem isso, 30 s de 502 no ClickUp gastavam as 5 tentativas
+      await marcar(u.ids, { status: desiste ? 'erro' : 'pendente', tentativas, erro: e.message, ...(reivindicada ? { reivindicado_em: null } : {}) })
       feitas.add(idx)
       aviso(`${item.operacao} ${item.tarefa_id || item.comentario_id}: ${e.message}${desiste ? ' (desisti)' : ''}`)
     }
@@ -712,8 +754,14 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
   resumo.duracao_s = Math.round((Date.now() - inicio) / 100) / 10
   // o que ficou na fila (tempo esgotado, devolvidos, enfileirado durante a rodada): quem
   // chamou continua enquanto houver, em vez de esperar a próxima escrita ou o cron
-  const { count } = await sb.from('tarefas_outbox').select('id', { count: 'exact', head: true }).eq('status', 'pendente')
+  // Item que já falhou espera alguns minutos (ver a reivindicação): entra em `aguardando`, não
+  // em `restantes`, senão quem chamou ficaria chamando sem nada para fazer.
+  const [{ count }, { count: aguardando }] = await Promise.all([
+    sb.from('tarefas_outbox').select('id', { count: 'exact', head: true }).eq('status', 'pendente').eq('tentativas', 0),
+    sb.from('tarefas_outbox').select('id', { count: 'exact', head: true }).eq('status', 'pendente').gt('tentativas', 0),
+  ])
   resumo.restantes = count ?? 0
+  resumo.aguardando = aguardando ?? 0
   log(`push: ${resumo.agrupadas} itens juntados, ${resumo.criadas} criadas, ${resumo.atualizadas} atualizadas, ${resumo.excluidas} excluídas, ${resumo.comentadas} comentários, ${resumo.relacoes} relações, ${resumo.anexos} anexos, ${resumo.erros} erros, ${resumo.devolvidas} devolvidas, ${resumo.copias_absorvidas} cópias absorvidas`)
   return resumo
 }

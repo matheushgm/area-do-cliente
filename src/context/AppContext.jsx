@@ -10,6 +10,7 @@ import { supabase } from "../lib/supabase";
 import { limparCacheDash } from "../lib/dashCache";
 import { t, definirIdioma, idiomaSalvoLocal } from "../i18n";
 import { sincronizarOrcamento } from "../lib/orcamentoSync";
+import { useToast } from "../hooks/useToast";
 
 const AppContext = createContext();
 export { AppContext };
@@ -413,18 +414,18 @@ async function sbFetchDetalhe(id) {
   ] = await Promise.all([
     supabase.from("projects_v2").select("*").eq("id", id).maybeSingle(),
     filhas("roi_calculators"),
-    filhas("personas"),
+    filhas("personas").order("created_at", { ascending: true }),
     filhas("ofertas"),
     filhas("campaign_plans").order("created_at", { ascending: false }),
-    filhas("criativos"),
-    filhas("google_ads"),
-    filhas("landing_pages"),
+    filhas("criativos").order("created_at", { ascending: true }),
+    filhas("google_ads").order("created_at", { ascending: true }),
+    filhas("landing_pages").order("created_at", { ascending: true }),
     filhas("banco_midia"),
     filhas("estrategia"),
     filhas("estrategia_v2"),
-    filhas("attachments"),
+    filhas("attachments").order("created_at", { ascending: true }),
     filhas("resultados"),
-    filhas("produtos"),
+    filhas("produtos").order("created_at", { ascending: true }),
     // As respostas vêm aninhadas no marco — uma query em vez de duas
     filhas("nps_marcos", "*, nps_respostas(*)").order("ordem", { ascending: true }),
   ]);
@@ -562,8 +563,58 @@ const EMPTY_TO_NULL_COLS = new Set([
 const normalizeCol = (col, val) =>
   EMPTY_TO_NULL_COLS.has(col) && val === "" ? null : val;
 
+// Colunas JSONB que o link do cliente também grava (aprovação de anúncio, LP e copy, pelas
+// funções /api). Um patch com uma delas só grava se a linha ainda estiver na versão
+// (`updated_at`) que esta aba conhece; senão a aprovação do cliente voltaria a "pendente".
+const JSONB_CONCORRENTES = ["debriefing", "lp_central", "copy_aprovacoes"];
+
+// Tabelas filhas em lista: o patch traz o array inteiro.
+const LISTAS_FILHAS = ["personas", "ofertas", "creatives", "googleAds", "landingPages", "produtos", "attachments"];
+
+// Item novo sem id ganha um aqui, antes de entrar no estado: a tela e o banco ficam com o
+// mesmo id e o próximo save atualiza a linha em vez de criar outra.
+function comIds(patch) {
+  let novo = patch;
+  for (const k of LISTAS_FILHAS) {
+    const lista = patch[k];
+    if (!Array.isArray(lista) || lista.every((x) => x?.id)) continue;
+    if (novo === patch) novo = { ...patch };
+    novo[k] = lista.map((x) => (x && !x.id ? { ...x, id: crypto.randomUUID() } : x));
+  }
+  return novo;
+}
+
+// Grava a lista de uma tabela filha sem apagar o que outra aba criou: upsert por id e
+// apaga só os ids que estavam na versão de onde esta edição partiu (`antes`) e saíram
+// da lista. Até 04/12/2026 era delete de tudo + insert da cópia local, que apagava o
+// que um colega tinha criado depois de esta aba abrir e, se o insert falhasse, deixava
+// o projeto sem nada. `created_at` segue a ordem do array, que é a ordem da leitura.
+async function gravarLista(tabela, id, rows, antes, erros) {
+  const t0 = Date.now();
+  const comOrdem = rows.map((r, i) => ({ ...r, created_at: new Date(t0 + i).toISOString() }));
+  if (comOrdem.length) {
+    const { error } = await supabase.from(tabela).upsert(comOrdem, { onConflict: "id" });
+    if (error) { erros.push(`${tabela}: ${error.message}`); return; }
+  }
+  const ficam = new Set(rows.map((r) => r.id));
+  const sairam = (Array.isArray(antes) ? antes : []).map((x) => x?.id).filter((x) => x && !ficam.has(x));
+  if (sairam.length) {
+    const { error } = await supabase.from(tabela).delete().eq("project_id", id).in("id", sairam);
+    if (error) erros.push(`${tabela}: ${error.message}`);
+  }
+}
+
+// O updated_at mais recente de dois (o da última gravação desta aba e o do estado, que o
+// realtime e a carga do detalhe atualizam). Devolve a string original: o filtro é exato.
+const maisNova = (a, b) => (!a ? b : !b ? a : Date.parse(a) >= Date.parse(b) ? a : b);
+
 // ─── Supabase: update roteado por tabela ──────────────────────────────────────
-async function sbUpdateProjectV2(id, patch) {
+// `antes` = o projeto de onde esta leva de edições partiu; `versao` = o updated_at da
+// linha que esta aba conhece. Devolve { blocked } ou { versao, conflito, erros }.
+async function sbUpdateProjectV2(id, patch, antes = {}, versao = null) {
+  const erros = [];
+  let conflito = null;
+  let versaoNova = null;
 
   // ── 1. Campos da tabela projects_v2 ────────────────────────────────────────
   const projectCols = {};
@@ -574,14 +625,34 @@ async function sbUpdateProjectV2(id, patch) {
   }
   // progress é derivado — não persiste
   if (Object.keys(projectCols).length > 0) {
-    const { data, error } = await supabase.from("projects_v2").update(projectCols).eq("id", id).select("id");
+    const guardar = !!versao && JSONB_CONCORRENTES.some((c) => c in projectCols);
+    let q = supabase.from("projects_v2").update(projectCols).eq("id", id);
+    if (guardar) q = q.eq("updated_at", versao);
+    const { data, error } = await q.select("id, updated_at");
     if (error) {
       // Erro no banco (ex.: dado inválido) — reverte o estado local em vez de
       // manter uma alteração que não foi persistida (o "save fantasma").
       console.error("[Supabase] update projects_v2:", error.message);
       return { blocked: true };
     }
-    if (data && data.length === 0) return { blocked: true };
+    if (data && data.length === 0) {
+      if (!guardar) return { blocked: true };
+      // Alguém (o cliente pelo link, ou outra aba) mudou a linha depois da versão que esta
+      // aba conhece. Grava o resto do patch e fica com o JSONB do banco.
+      const { data: atual } = await supabase
+        .from("projects_v2").select(`updated_at, ${JSONB_CONCORRENTES.join(", ")}`).eq("id", id).maybeSingle();
+      if (!atual) return { blocked: true };
+      const resto = Object.fromEntries(Object.entries(projectCols).filter(([c]) => !JSONB_CONCORRENTES.includes(c)));
+      versaoNova = atual.updated_at;
+      if (Object.keys(resto).length) {
+        const r2 = await supabase.from("projects_v2").update(resto).eq("id", id).select("updated_at");
+        if (r2.error || !r2.data?.length) return { blocked: true };
+        versaoNova = r2.data[0].updated_at;
+      }
+      conflito = atual;
+    } else {
+      versaoNova = data?.[0]?.updated_at ?? null;
+    }
   }
 
   // ── 2. ROI Calculator ────────────────────────────────────────────────────
@@ -616,25 +687,20 @@ async function sbUpdateProjectV2(id, patch) {
       benchmark_type: roi.benchmarkType   ?? roi.benchmark_type   ?? null,
       result:         patch.roiResult     ?? roi.result           ?? null,
     }, { onConflict: "id" });
-    if (error) console.error("[Supabase] upsert roi_calculators:", error.message);
+    if (error) erros.push(`roi_calculators: ${error.message}`);
   }
 
   // ── 3. Personas ─────────────────────────────────────────────────────────
   if (patch.personas !== undefined) {
-    await supabase.from("personas").delete().eq("project_id", id);
-    if (Array.isArray(patch.personas) && patch.personas.length > 0) {
-      const { error } = await supabase.from("personas").insert(
-        patch.personas.map((p) => ({
-          id:               p.id || crypto.randomUUID(),
-          project_id:       id,
-          name:             p.name             || "Persona",
-          answers:          p.answers          || {},
-          generated_content:p.generatedProfile  ?? p.generatedContent ?? p.generated_content ?? null,
-          generated_at:     p.generatedAt      ?? p.generated_at      ?? null,
-        })),
-      );
-      if (error) console.error("[Supabase] insert personas:", error.message);
-    }
+    const lista = Array.isArray(patch.personas) ? patch.personas : [];
+    await gravarLista("personas", id, lista.map((p) => ({
+      id:               p.id,
+      project_id:       id,
+      name:             p.name             || "Persona",
+      answers:          p.answers          || {},
+      generated_content:p.generatedProfile  ?? p.generatedContent ?? p.generated_content ?? null,
+      generated_at:     p.generatedAt      ?? p.generated_at      ?? null,
+    })), antes.personas, erros);
   }
 
   // ── 4. Ofertas ───────────────────────────────────────────────────────────
@@ -659,15 +725,19 @@ async function sbUpdateProjectV2(id, patch) {
       };
     });
 
-    const keep = rows.map((r) => r.id);
-    let del = supabase.from("ofertas").delete().eq("project_id", id);
-    if (keep.length) del = del.not("id", "in", `(${keep.join(",")})`);
-    const { error: delErr } = await del;
-    if (delErr) console.error("[Supabase] delete ofertas:", delErr.message);
-
-    if (rows.length) {
-      const { error } = await supabase.from("ofertas").upsert(rows, { onConflict: "id" });
-      if (error) console.error("[Supabase] upsert ofertas:", error.message);
+    // Upsert antes; depois apaga só as que saíram da lista desta aba (não as que outra
+    // aba criou depois). Se o upsert falhar, nada é apagado.
+    const { error } = rows.length
+      ? await supabase.from("ofertas").upsert(rows, { onConflict: "id" })
+      : { error: null };
+    if (error) erros.push(`ofertas: ${error.message}`);
+    else {
+      const ficam = new Set(rows.map((r) => r.id));
+      const sairam = (antes.ofertas || []).map((o) => o?.id).filter((x) => x && !ficam.has(x));
+      if (sairam.length) {
+        const { error: delErr } = await supabase.from("ofertas").delete().eq("project_id", id).in("id", sairam);
+        if (delErr) erros.push(`ofertas: ${delErr.message}`);
+      }
     }
   }
 
@@ -692,32 +762,44 @@ async function sbUpdateProjectV2(id, patch) {
       generated_content:oferta.generatedOffer ?? oferta.generatedContent ?? oferta.generated_content ?? null,
       generated_at:     oferta.generatedAt    ?? oferta.generated_at    ?? null,
     }, { onConflict: "id" });
-    if (error) console.error("[Supabase] upsert ofertas:", error.message);
+    if (error) erros.push(`ofertas: ${error.message}`);
   }
 
   // ── 5. Campaign plan ─────────────────────────────────────────────────────
+  // Uma linha por projeto: regrava a mais recente e só depois apaga as outras (antes o
+  // delete vinha primeiro e um insert que falhasse deixava o projeto sem plano).
   if (patch.campaignPlan !== undefined) {
-    await supabase.from("campaign_plans").delete().eq("project_id", id);
     const plan = patch.campaignPlan || {};
     const hasContent = (plan.orcamentoTotal > 0) || (plan.totalBudget > 0) || (Array.isArray(plan.channels) && plan.channels.length > 0) || (Array.isArray(plan.accounts) && plan.accounts.length > 0);
-    if (plan && hasContent) {
+    const { data: atuais } = await supabase
+      .from("campaign_plans").select("id").eq("project_id", id).order("created_at", { ascending: false });
+    const planId = atuais?.[0]?.id || crypto.randomUUID();
+    let manter = null;
+    if (hasContent) {
       const { id: _planId, ...answers } = plan;
-      const { error } = await supabase.from("campaign_plans").insert({
-        id:         crypto.randomUUID(),
+      const { error } = await supabase.from("campaign_plans").upsert({
+        id:         planId,
         project_id: id,
         name:       plan.name || "Principal",
         answers,
-      });
-      if (error) console.error("[Supabase] insert campaign_plans:", error.message);
+      }, { onConflict: "id" });
+      if (error) erros.push(`campaign_plans: ${error.message}`);
+      else manter = planId;
+    }
+    if (!hasContent || manter) {
+      let del = supabase.from("campaign_plans").delete().eq("project_id", id);
+      if (manter) del = del.neq("id", manter);
+      const { error } = await del;
+      if (error) erros.push(`campaign_plans: ${error.message}`);
     }
   }
 
   // ── 6. Criativos ─────────────────────────────────────────────────────────
   if (patch.creatives !== undefined) {
-    await supabase.from("criativos").delete().eq("project_id", id);
-    if (Array.isArray(patch.creatives) && patch.creatives.length > 0) {
-      const { error } = await supabase.from("criativos").insert(
-        patch.creatives.map((c) => {
+    const lista = Array.isArray(patch.creatives) ? patch.creatives : [];
+    {
+      await gravarLista("criativos", id,
+        lista.map((c) => {
           // answers é JSONB: guarda tudo que descreve a geração menos o conteúdo
           // (que vai em generated_content) e os campos que têm coluna própria.
           // Antes só 6 campos eram gravados — type, mode, createdAt, nível e
@@ -727,7 +809,7 @@ async function sbUpdateProjectV2(id, patch) {
           // spread da leitura sobrescreveria o id da linha.
           const { id: _id, content: _content, rating: _rating, ...answers } = c
           return {
-            id:               c.id || crypto.randomUUID(),
+            id:               c.id,
             project_id:       id,
             answers,
             generated_content:c.content       ?? null,
@@ -735,36 +817,36 @@ async function sbUpdateProjectV2(id, patch) {
             generated_at:     c.createdAt     ?? null,
           }
         }),
+        antes.creatives, erros,
       );
-      if (error) console.error("[Supabase] insert criativos:", error.message);
     }
   }
 
   // ── 7. Google Ads ────────────────────────────────────────────────────────
   if (patch.googleAds !== undefined) {
-    await supabase.from("google_ads").delete().eq("project_id", id);
-    if (Array.isArray(patch.googleAds) && patch.googleAds.length > 0) {
-      const { error } = await supabase.from("google_ads").insert(
-        patch.googleAds.map((g) => ({
-          id:               g.id || crypto.randomUUID(),
+    const lista = Array.isArray(patch.googleAds) ? patch.googleAds : [];
+    {
+      await gravarLista("google_ads", id,
+        lista.map((g) => ({
+          id:               g.id,
           project_id:       id,
           answers:          { campaignTypes: g.campaignTypes, keywordGroups: g.keywordGroups ?? [], isDraft: g.isDraft ?? false, customNote: g.customNote ?? '' },
           generated_content:g.content    ?? null,
           rating:           g.rating     ?? null,
           generated_at:     g.createdAt  ?? null,
         })),
+        antes.googleAds, erros,
       );
-      if (error) console.error("[Supabase] insert google_ads:", error.message);
     }
   }
 
   // ── 8. Landing Pages ─────────────────────────────────────────────────────
   if (patch.landingPages !== undefined) {
-    await supabase.from("landing_pages").delete().eq("project_id", id);
-    if (Array.isArray(patch.landingPages) && patch.landingPages.length > 0) {
-      const { error } = await supabase.from("landing_pages").insert(
-        patch.landingPages.map((lp) => ({
-          id:               lp.id || crypto.randomUUID(),
+    const lista = Array.isArray(patch.landingPages) ? patch.landingPages : [];
+    {
+      await gravarLista("landing_pages", id,
+        lista.map((lp) => ({
+          id:               lp.id,
           project_id:       id,
           answers:          {
             name:             lp.name             ?? null,
@@ -782,8 +864,8 @@ async function sbUpdateProjectV2(id, patch) {
           rating:           lp.rating      ?? null,
           generated_at:     lp.createdAt   ?? lp.generated_at     ?? null,
         })),
+        antes.landingPages, erros,
       );
-      if (error) console.error("[Supabase] insert landing_pages:", error.message);
     }
   }
 
@@ -805,7 +887,7 @@ async function sbUpdateProjectV2(id, patch) {
       { project_id: id, ...bmFields },
       { onConflict: "project_id" },
     );
-    if (error) console.error("[Supabase] upsert banco_midia:", error.message);
+    if (error) erros.push(`banco_midia: ${error.message}`);
   }
 
   // ── 10. Estratégia ───────────────────────────────────────────────────────
@@ -817,7 +899,7 @@ async function sbUpdateProjectV2(id, patch) {
       { project_id: id, narrativa, generated_at: new Date().toISOString() },
       { onConflict: "project_id" },
     );
-    if (error) console.error("[Supabase] upsert estrategia:", error.message);
+    if (error) erros.push(`estrategia: ${error.message}`);
   }
 
   // ── 11. Estratégia V2 ────────────────────────────────────────────────────
@@ -836,7 +918,7 @@ async function sbUpdateProjectV2(id, patch) {
       },
       { onConflict: "project_id" },
     );
-    if (error) console.error("[Supabase] upsert estrategia_v2:", error.message);
+    if (error) erros.push(`estrategia_v2: ${error.message}`);
   }
 
   // ── 12. Resultados ───────────────────────────────────────────────────────────
@@ -845,54 +927,46 @@ async function sbUpdateProjectV2(id, patch) {
       { project_id: id, period: "1900-01-01", data: patch.resultados },
       { onConflict: "project_id,period" },
     );
-    if (error) console.error("[Supabase] upsert resultados:", error.message);
+    if (error) erros.push(`resultados: ${error.message}`);
   }
 
   // ── 13. Produtos / Serviços ───────────────────────────────────────────────
+  // O id é o do produto (antes era um UUID novo a cada save, e LPs e criativos que
+  // guardam o productId perdiam o produto ao recarregar).
   if (patch.produtos !== undefined) {
-    await supabase.from("produtos").delete().eq("project_id", id);
-    if (Array.isArray(patch.produtos) && patch.produtos.length > 0) {
-      const { error } = await supabase.from("produtos").insert(
-        patch.produtos.map((p) => ({
-          id:         crypto.randomUUID(), // always fresh UUID — delete+insert pattern
-          project_id: id,
-          nome:       p.nome    || '',
-          tipo:       p.tipo    || 'produto',
-          answers:    p.answers || {},
-          summary:    p.summary || null,
-        })),
-      );
-      if (error) console.error("[Supabase] insert produtos:", error.message);
-    }
+    const lista = Array.isArray(patch.produtos) ? patch.produtos : [];
+    await gravarLista("produtos", id, lista.map((p) => ({
+      id:         p.id,
+      project_id: id,
+      nome:       p.nome    || '',
+      tipo:       p.tipo    || 'produto',
+      answers:    p.answers || {},
+      summary:    p.summary || null,
+    })), antes.produtos, erros);
   }
 
   // ── 14. Attachments (base64 por enquanto; storage_path nullable até Phase 5) ──
   if (patch.attachments !== undefined) {
-    await supabase.from("attachments").delete().eq("project_id", id);
-    if (Array.isArray(patch.attachments) && patch.attachments.length > 0) {
-      const rows = patch.attachments
-        .filter((a) => a.name && a.size && a.type)
-        .map((a) => ({
-          id:           a.id || crypto.randomUUID(),
-          project_id:   id,
-          name:         a.name,
-          size:         a.size,
-          type:         a.type,
-          storage_path: a.storage_path ?? null,
-          uploaded_at:  a.uploadedAt ?? a.uploaded_at ?? null,
-        }));
-      if (rows.length > 0) {
-        const { error } = await supabase.from("attachments").insert(rows);
-        if (error) console.error("[Supabase] insert attachments:", error.message);
-      }
-    }
+    const rows = (Array.isArray(patch.attachments) ? patch.attachments : [])
+      .filter((a) => a.name && a.size && a.type)
+      .map((a) => ({
+        id:           a.id,
+        project_id:   id,
+        name:         a.name,
+        size:         a.size,
+        type:         a.type,
+        storage_path: a.storage_path ?? null,
+        uploaded_at:  a.uploadedAt ?? a.uploaded_at ?? null,
+      }));
+    await gravarLista("attachments", id, rows, antes.attachments, erros);
   }
 
   // ── 13. Resultados (TODO Phase 5: ResultadosModule devolverá array de rows) ──
   // Por enquanto não persiste: a estrutura legada (nested object) não mapeia
   // diretamente para a tabela normalizada. Será tratado em Phase 5.
 
-  return { blocked: false };
+  for (const e of erros) console.error("[Supabase]", e);
+  return { blocked: false, versao: versaoNova, conflito, erros };
 }
 
 async function sbDeleteProject(id) {
@@ -933,6 +1007,14 @@ export function AppProvider({ children }) {
   const pendingWrites    = useRef(0);
   const upsertTimers     = useRef({});
   const saveStatusTimer  = useRef(null);
+  // Gravação por projeto: patches acumulados durante o debounce (antes só o último ia
+  // para o banco), o projeto de onde a leva partiu, a fila (uma gravação por vez, na
+  // ordem) e o updated_at mais recente que esta aba conhece.
+  const patchesPendentes = useRef({});
+  const basePendente     = useRef({});
+  const filaGravacao     = useRef({});
+  const versoes          = useRef({});
+  const { toast: avisoGravacao, showToast: avisarGravacao } = useToast();
 
   // ── Team members ──────────────────────────────────────────────────────────
   const [teamMembers, setTeamMembers] = useState([]);
@@ -1195,7 +1277,7 @@ export function AppProvider({ children }) {
     setProjects((prev) => {
       const before = prev.find((p) => p.id === id);
       // Orçamento do mês: Planejamento de Campanhas e Calculadora de ROI andam juntos.
-      const patch = sincronizarOrcamento(before, patchOriginal);
+      const patch = comIds(sincronizarOrcamento(before, patchOriginal));
       const updated = prev.map((p) => {
         if (p.id !== id) return p;
         const merged = { ...p, ...patch };
@@ -1208,21 +1290,49 @@ export function AppProvider({ children }) {
 
       const merged = updated.find((p) => p.id === id);
       if (merged) {
+        if (!patchesPendentes.current[id]) basePendente.current[id] = before || {};
+        patchesPendentes.current[id] = { ...patchesPendentes.current[id], ...patch };
         clearTimeout(upsertTimers.current[id]);
         upsertTimers.current[id] = setTimeout(() => {
+          const leva = patchesPendentes.current[id];
+          const base = basePendente.current[id];
+          delete patchesPendentes.current[id];
+          delete basePendente.current[id];
           pendingWrites.current += 1;
           setSaveStatus('saving');
-          sbUpdateProjectV2(id, patch)
-            .then(({ blocked }) => {
-              if (blocked && before) {
+          // Uma gravação por projeto de cada vez: duas em paralelo intercalavam os
+          // upserts e a versão (updated_at) de uma não chegava à outra.
+          filaGravacao.current[id] = (filaGravacao.current[id] || Promise.resolve())
+            .then(() => sbUpdateProjectV2(id, leva, base, maisNova(versoes.current[id], base?.updated_at)))
+            .then(({ blocked, versao, conflito, erros }) => {
+              if (versao) versoes.current[id] = versao;
+              if (blocked) {
                 setProjects((cur) => {
-                  const reverted = cur.map((p) => p.id === id ? before : p);
+                  const reverted = cur.map((p) => p.id === id ? { ...p, ...base } : p);
                   saveToStorage(reverted);
                   return reverted;
                 });
+                avisarGravacao(t('comum.gravacaoErro'), 'error', 6000);
+                return;
+              }
+              if (conflito) {
+                setProjects((cur) => {
+                  const atual = cur.map((p) => p.id !== id ? p : {
+                    ...p,
+                    debriefing: conflito.debriefing ?? null,
+                    lp_central: conflito.lp_central ?? null, lpCentral: conflito.lp_central ?? null,
+                    copy_aprovacoes: conflito.copy_aprovacoes ?? null, copyAprovacoes: conflito.copy_aprovacoes ?? null,
+                    updated_at: versao ?? p.updated_at,
+                  });
+                  saveToStorage(atual);
+                  return atual;
+                });
+                avisarGravacao(t('comum.gravacaoConflito'), 'error', 8000);
+              } else if (erros?.length) {
+                avisarGravacao(t('comum.gravacaoErro'), 'error', 6000);
               }
             })
-            .catch((err) => console.error("Erro ao atualizar:", err))
+            .catch((err) => { console.error("Erro ao atualizar:", err); avisarGravacao(t('comum.gravacaoErro'), 'error', 6000); })
             .finally(() => {
               pendingWrites.current -= 1;
               if (pendingWrites.current === 0) {
@@ -1237,7 +1347,7 @@ export function AppProvider({ children }) {
       saveToStorage(updated);
       return updated;
     });
-  }, []);
+  }, [avisarGravacao]);
 
   // Completa um projeto da lista com as colunas pesadas e as tabelas filhas.
   // Quem chama só precisa chamar enquanto o projeto não tem `_completo`; duas
@@ -1473,6 +1583,7 @@ export function AppProvider({ children }) {
     projects,
     loadingProjects,
     saveStatus,
+    avisoGravacao,
     login,
     logout,
     loginWithGoogle,

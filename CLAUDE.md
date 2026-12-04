@@ -199,7 +199,20 @@ Todo o estado da aplicação vive em `src/context/AppContext.jsx`. Ele expõe:
 - **Cache local:** só a lista leve fica em `localStorage` (`rl_projects_lista_v1`, `aliviar()` tira as chaves de
   `CHAVES_DETALHE`); a home desenha o cache enquanto a nuvem responde. A chave antiga `rl_projects_v2` (o projeto
   inteiro, que passava da cota do navegador e não gravava) é apagada ao carregar.
-- **Debounce:** `updateProject` tem debounce de 1s por `id` antes de escrever no Supabase (via `upsertTimers` ref)
+- **Debounce:** `updateProject` tem debounce de 1s por `id` antes de escrever no Supabase (via `upsertTimers` ref).
+  Desde 04/12/2026 (auditoria) os patches do intervalo são **acumulados** (`patchesPendentes`; antes só o último ia
+  para o banco), as gravações de um projeto vão **uma de cada vez** (`filaGravacao`) e item novo de lista filha
+  ganha id antes de entrar no estado (`comIds`). Falha ou conflito ao gravar aparece num aviso vermelho em qualquer
+  tela (`avisoGravacao`, desenhado no `AppLayout`; textos `comum.gravacaoErro`/`gravacaoConflito`).
+- **Tabelas filhas em lista** (personas, ofertas, criativos, google_ads, landing_pages, produtos, attachments): `gravarLista`
+  faz upsert por id e apaga **só os ids que saíram da lista desde a versão de onde a edição partiu** (`basePendente`).
+  Era delete de tudo + insert da cópia local, que apagava o que um colega criou depois de esta aba abrir e, com o
+  insert falhando, deixava o projeto sem nada. `created_at` segue a ordem do array e a leitura ordena por ele.
+  `campaign_plans` regrava a linha mais recente e só depois apaga as outras.
+- **Central x link do cliente:** patch com `debriefing`, `lp_central` ou `copy_aprovacoes` (`JSONB_CONCORRENTES`) só
+  grava se a linha ainda estiver no `updated_at` que a aba conhece (`maisNova(versoes, base)`); senão grava o resto do
+  patch, fica com o JSONB do banco e avisa para refazer. As funções de aprovação (`anuncios-aprovacao`,
+  `copy-aprovacao`) fazem o mesmo com `patchProjetoNaVersao` de `api/_http.js` e, no conflito, releem e decidem de novo.
 - **Race condition:** `pendingWrites` ref contador — o listener de realtime ignora eventos enquanto há escritas locais pendentes
 - **Realtime granular:** listener em `projects_v2` usa handlers separados por evento (`INSERT`/`UPDATE`/`DELETE`), atualizando apenas o registro afetado no state local. No `UPDATE` as chaves montadas das tabelas filhas (`CHAVES_RELACAO`) e o `_completo` ficam como estavam. Mudanças em tabelas filhas (personas, criativos, etc.) **não** disparam realtime — são refletidas apenas via escrita local imediata.
 - **Aliases camelCase:** `assembleProject()` em AppContext expõe tanto os campos snake_case do DB quanto aliases camelCase (ex: `company_name` + `companyName`) para compatibilidade com os componentes existentes.
@@ -228,7 +241,9 @@ Toda função importa de `./_http.js` em vez de redefinir: `json`/`jsonCors`/`js
 JSON; `jsonCors` para endpoints públicos, `NO_STORE` quando não pode ir pra CDN), `preflight()`
 (OPTIONS), `getUser(req, apikey?)` (valida o JWT do Supabase e devolve `{ ok, jwt, user }` ou
 `{ ok: false, message }`), `bearer(req)`, `sb(path, opts)` (PostgREST com a chave de serviço —
-`prefer` padrão `return=representation`, `range`, `headers`) e `hmacHex`. Funciona no runtime
+`prefer` padrão `return=representation`, `range`, `headers`), `patchProjetoNaVersao(projeto, patch)` (PATCH em
+`projects_v2` só se o `updated_at` lido não mudou: `'ok' | 'conflito' | 'erro'`; quem lê um JSONB inteiro, muda
+um item e regrava usa este) e `hmacHex`. Funciona no runtime
 edge e no Node. No front, `src/lib/api.js` (`apiFetch`, `sessionToken`) é o único lugar que
 monta o `Authorization: Bearer` das chamadas a `/api/*`.
 
@@ -261,17 +276,17 @@ monta o `Authorization: Bearer` das chamadas a `/api/*`.
 | Tabela | Cardinalidade | Chave patch no AppContext |
 |---|---|---|
 | `roi_calculators` | N por projeto | `roiCalc` + `roiResult` |
-| `personas` | N por projeto | `personas` (array — delete+insert) |
+| `personas` | N por projeto | `personas` (array — upsert por id, `gravarLista`) |
 | `ofertas` | 1 por projeto | `ofertaData` |
-| `campaign_plans` | 1 por projeto (DELETE+INSERT) | `campaignPlan` |
+| `campaign_plans` | 1 por projeto (upsert da mais recente, apaga as outras) | `campaignPlan` |
 | `resultados` | N por projeto | `resultados[0]?.data ?? {}` — coluna JSONB `data` adicionada na migration `017`; formato legado `{modelo, b2b, b2c}` preservado; colunas flat (leads, mql…) reservadas para Phase 5 |
-| `criativos` | N por projeto | `creatives` (array — delete+insert) |
-| `google_ads` | N por projeto | `googleAds` (array — delete+insert); entrada com `isDraft=true` persiste rascunho de configuração |
-| `landing_pages` | N por projeto | `landingPages` (array — delete+insert) |
+| `criativos` | N por projeto | `creatives` (array — upsert por id, `gravarLista`) |
+| `google_ads` | N por projeto | `googleAds` (array — upsert por id, `gravarLista`); entrada com `isDraft=true` persiste rascunho de configuração |
+| `landing_pages` | N por projeto | `landingPages` (array — upsert por id, `gravarLista`) |
 | `banco_midia` | 1:1 com projeto | `brandFotos` / `brandVideos` / `brandKit` |
 | `estrategia` | 1:1 com projeto | `estrategia` |
 | `estrategia_v2` | 1:1 com projeto | `estrategiaV2` |
-| `attachments` | N por projeto | `attachments` (array — delete+insert) |
+| `attachments` | N por projeto | `attachments` (array — upsert por id, `gravarLista`) |
 | `produtos` | N por projeto | `produtos` (array — `{ id, nome, tipo, answers }`) — tabela gerenciada pelo `ProdutoServicoModule` |
 
 **Orçamento do mês sincronizado (2026-11-14, `src/lib/orcamentoSync.js`):** o "Orçamento Total do Mês" da 1ª conta
@@ -482,7 +497,9 @@ mas o portal ainda só renderiza leitura, o botão fica desabilitado "em breve")
   `LOADERS`; `dados` usa a whitelist `DADOS_COLS`, sem contrato/risco/observações internas) e
   `file` (URL assinada de 1 h para `attachments`/`project-docs`/`brand-logos`, exigindo o
   módulo correspondente). Senha: `v1$<salt>$<hmac(SERVICE_KEY)>`. Força bruta: 8 falhas por
-  projeto+IP ou 60 por projeto em 15 min → 429.
+  projeto+IP em 15 min → 429; com 60+ falhas no projeto, o IP que já errou 3 também fica de fora (o cliente que
+  acerta de primeira continua entrando). A tentativa é gravada como falha antes de contar (vira `ok` se a senha bater):
+  contar antes de gravar deixava pedidos em paralelo passarem todos.
 - **Módulos disponíveis:** `src/lib/portalModules.js` (`PORTAL_MODULES`, ids iguais às seções
   do ClientProfile; importado também pela API — por isso fica em `src/`, já que sob `vercel dev`
   tudo em `/api/` vira rota). Front: `src/lib/portal.js` (chamadas + sessão em `sessionStorage`
@@ -758,8 +775,9 @@ campos de funil preenchidos à mão (MQL, SQL, vendas, receita são preservados)
   do usuário (`src/lib/autofillResultados.js`), preenche o mês exibido — incluindo a semana em
   curso até hoje (dia parcial) — e devolve o JSONB mesclado, que o componente aplica via `onUpdate` para não
   depender de reload.
-- **Env:** `CRON_SECRET` na Vercel autentica o cron (sem ela, o fallback aceita o header
-  `x-vercel-cron`). A chave de serviço é lida de `SUPABASE_SECRET_KEY` com fallback para
+- **Env:** `CRON_SECRET` na Vercel autentica o cron, lido sem o `\n` colado das envs da Vercel (até 04/12/2026 era
+  comparado cru e o cron respondia 401: nenhuma gravação automática desde novembro). Não há fallback pelo header
+  `x-vercel-cron`. A chave de serviço é lida de `SUPABASE_SECRET_KEY` com fallback para
   `SUPABASE_SERVICE_ROLE_KEY`.
 
 ### Atividades (módulo do VertaTask, `/tarefas?aba=atividades`): capacidade do time + planejador, visual do Linear
@@ -1410,7 +1428,13 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
   da linha e o do ClickUp, criando/renomeando/marcando/apagando listas e itens, e a linha recebe os ids do ClickUp), exclui e comenta (assinatura
   "(Nome, via VertaTask)"); depois grava `clickup_task_id`/`url`/`clickup_updated_at` com
   `clickup_sync_at = updated_at = agora`. Mover de lista é replicado desde 24/11/2026 (ver "Mover para lista" abaixo). Até 5
-  tentativas por item; 400/404 desistem na hora. Exceção (2026-11-03): 404 "Task not found" num
+  tentativas por item; 400/404 desistem na hora. Entre uma tentativa e outra o item espera `tentativas` minutos (até
+  10; `tarefas_outbox_reivindicar`, migration 152): antes 30 s de 502 gastavam as 5. O push devolve `restantes` (itens
+  novos) e `aguardando` (itens esperando a nova tentativa; o front chama de novo em 60 s). Edição feita enquanto a
+  tarefa está sendo criada (`criar` em `processando`) entra como `atualizar` e vai depois da criação (152; antes se
+  perdia). Evento do webhook ignorado por push em andamento marca os itens (`payload.evento_ignorado`, com os autores);
+  se alguém além do dono do token mexeu, o push relê a tarefa ao terminar (`relerSeIgnorouEvento`). Responsável do
+  ClickUp sem perfil aqui (`responsaveis_extra`) não é tirado da tarefa quando alguém muda os responsáveis. Exceção (2026-11-03): 404 "Task not found" num
   item que não é `criar` = a tarefa foi apagada lá enquanto a edição esperava; o item vira
   `cancelado` ("tarefa apagada no ClickUp") e a linha é arquivada com `clickup_removida_at`.
   No webhook, "You do not have access to this List" (tarefa na lista privada de alguém) é

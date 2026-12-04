@@ -37,4 +37,6 @@ export default {
   dias: { one: '{count} dia', other: '{count} dias' },
   sessaoExpirada: 'Sessão expirada. Faça login de novo.',
   apiSemJson: 'A API não respondeu JSON (rode com `vercel dev`: `npm run dev` não serve as rotas /api).',
+  gravacaoErro: 'Não consegui salvar tudo. Recarregue a página para ver o que ficou gravado.',
+  gravacaoConflito: 'O cliente ou outra pessoa mudou a Central ao mesmo tempo. Mantive a versão deles: refaça sua última alteração na Central.',
 }

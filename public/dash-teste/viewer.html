@@ -5973,7 +5973,7 @@ async function renderGoogleTerms(container, client, period, campanha, grupo) {
 
 // ─── Aba ATIVIDADES (ClickUp via /api/clickup-proxy) ──────────────────────────
 async function fetchClickupJson(url) {
-  const res = await fetch(url, { headers: { 'X-Idioma': idiomaAtual() } })
+  const res = await fetch(url, { headers: { 'X-Idioma': idiomaAtual(), Authorization: `Bearer ${supabaseToken() || ''}` } })
   const text = await res.text()
   let data
   try { data = JSON.parse(text) } catch {

@@ -3,6 +3,8 @@ import { Outlet, useLocation } from 'react-router-dom'
 import AppSidebar, { lerRecolhida, definirRecolhida } from '../components/AppSidebar'
 import RouteFallback from '../components/UI/RouteFallback'
 import OtimizacoesBridge from '../components/OtimizacoesBridge'
+import Toast from '../components/UI/Toast'
+import { useApp } from '../context/AppContext'
 
 // Rotas que usam o tema Fynix. `useMatches`/`handle` seria mais elegante, mas
 // exige o data router (createBrowserRouter) — este app usa <BrowserRouter>.
@@ -20,6 +22,8 @@ const usaFx = (pathname) => pathname === '/clientes' || pathname.startsWith('/cl
 export default function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const { pathname } = useLocation()
+  // Falha ou conflito ao gravar um projeto (AppContext.updateProject), em qualquer tela.
+  const { avisoGravacao } = useApp()
   const fx = usaFx(pathname)
   const emCliente = pathname.startsWith('/cliente/')
   // VertaTask (lista/quadro/calendário) também pede a largura toda.
@@ -50,6 +54,7 @@ export default function AppLayout() {
       <AppSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       {/* O dashboard (iframe) aceita/recusa otimizações por aqui: ver o componente */}
       <OtimizacoesBridge />
+      <Toast toast={avisoGravacao} />
       <Suspense fallback={<RouteFallback />}>
         <Outlet context={outletContext} />
       </Suspense>

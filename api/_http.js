@@ -92,6 +92,20 @@ export async function sb(path, opts = {}) {
   return { data, status: res.status, ok: res.ok }
 }
 
+// PATCH em projects_v2 que só vale se a linha ainda estiver no `updated_at` lido. As funções
+// de aprovação leem o JSONB inteiro (debriefing, lp_central, copy_aprovacoes), mudam um item e
+// regravam: sem a conferência, o que outra pessoa gravou no meio se perdia (04/12/2026).
+// Devolve 'ok' | 'conflito' | 'erro'; no conflito, quem chamou relê e refaz.
+export async function patchProjetoNaVersao(projeto, patch) {
+  if (!projeto?.updated_at) return 'erro'
+  const { status, data } = await sb(
+    `/projects_v2?id=eq.${encodeURIComponent(projeto.id)}&updated_at=eq.${encodeURIComponent(projeto.updated_at)}&select=id`,
+    { method: 'PATCH', body: JSON.stringify(patch) },
+  )
+  if (status >= 400) return 'erro'
+  return Array.isArray(data) && data.length ? 'ok' : 'conflito'
+}
+
 // HMAC-SHA256(secret, msg) em hex (Web Crypto).
 export async function hmacHex(secret, msg) {
   const enc = new TextEncoder()

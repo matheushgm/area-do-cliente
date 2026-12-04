@@ -229,6 +229,8 @@ export function useTarefas(user) {
         // ficou fila (uma invocação não deu conta): chama de novo até esvaziar, em vez de
         // esperar a próxima escrita, o botão "ClickUp há X min" ou o cron
         if (r?.restantes > 0) agendarPush(1000)
+        // item que falhou espera alguns minutos no servidor antes da nova tentativa
+        else if (r?.aguardando > 0) agendarPush(60_000)
       } catch {
         // falha (504, rede): tenta de novo com espera crescente em vez de largar a fila
         // parada até a próxima escrita; depois de 5 seguidas, o cron e o botão assumem

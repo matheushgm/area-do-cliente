@@ -141,13 +141,15 @@ export default async function handler(req) {
     if (mod === 'oferta') {
       // O cliente edita UMA oferta — a que o GET devolveu (data.ofertaId). Sem
       // id, resolve pela principal para não criar linha nova a cada digitada.
-      let ofertaId = data.ofertaId
-      if (!ofertaId) {
-        const { data: existing } = await sb(
-          `/ofertas?project_id=eq.${pid}&select=id,answers,created_at&order=created_at.asc`
-        )
-        ofertaId = ofertaPrincipal(existing)?.id || crypto.randomUUID()
-      }
+      // O id do corpo só vale se a oferta for deste projeto: o upsert é pela chave
+      // primária e, sem essa conferência, o link de um cliente sobrescrevia a oferta de outro.
+      const { data: existing } = await sb(
+        `/ofertas?project_id=eq.${pid}&select=id,answers,created_at&order=created_at.asc`
+      )
+      const doProjeto = Array.isArray(existing) ? existing : []
+      const ofertaId = doProjeto.some((o) => o.id === data.ofertaId)
+        ? data.ofertaId
+        : ofertaPrincipal(doProjeto)?.id || crypto.randomUUID()
 
       const { status, data: res } = await sb('/ofertas', {
         method:       'POST',

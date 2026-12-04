@@ -28,7 +28,9 @@ const SUPABASE_URL = process.env.SUPABASE_URL
 // ambiente que ainda não tenha sido renomeado.
 const SERVICE_KEY  = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
 const ANON_KEY     = process.env.SUPABASE_ANON_KEY
-const CRON_SECRET  = process.env.CRON_SECRET
+// Limpa o `\n` que vem colado nas envs da Vercel (as outras funções usam envClean): com ele
+// o Bearer do cron nunca batia e o cron respondia 401 em silêncio (sem gravar desde nov/2026).
+const CRON_SECRET  = String(process.env.CRON_SECRET || '').replace(/\\n/g, '').trim()
 
 // Semanas do mês — mesmos limites de getWeekRanges() em resultadosHelpers.js.
 const WEEK_BOUNDS = [[1, 7], [8, 14], [15, 21], [22, null]]

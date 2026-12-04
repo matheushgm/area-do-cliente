@@ -32,6 +32,9 @@ const NO_STORE   = { 'Cache-Control': 'no-store' }
 const WINDOW_MIN = 15
 const MAX_FAILS_IP = 8
 const MAX_FAILS_PROJECT = 60
+// Com o projeto sob ataque (MAX_FAILS_PROJECT falhas), só fica de fora quem já errou isto no
+// IP: sem isso, 60 senhas erradas a cada 15 min deixavam o cliente de verdade em 429 o tempo todo.
+const MAX_FAILS_IP_SOB_ATAQUE = 3
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const ok  = (body, status = 200) => json(body, status, NO_STORE)
@@ -71,23 +74,28 @@ async function canManage(user, projectId) {
 }
 
 // ─── limite de tentativas ───────────────────────────────────────────────────
+// A tentativa é gravada como falha ANTES de contar e de conferir a senha (vira ok se a senha
+// bater). Contar antes de gravar deixava 500 pedidos simultâneos passarem todos pelo limite.
+// As contagens já incluem a tentativa atual, por isso o `>`.
 async function tooManyAttempts(projectId, ip) {
   const since = new Date(Date.now() - WINDOW_MIN * 60 * 1000).toISOString()
   const base = `/portal_login_attempts?project_id=eq.${enc(projectId)}&ok=is.false&at=gte.${enc(since)}&select=id`
-  // Busca até o limite: se vierem `MAX` linhas, estourou.
   const [{ data: a }, { data: b }] = await Promise.all([
-    sb(`${base}&ip=eq.${enc(ip)}&limit=${MAX_FAILS_IP}`),
-    sb(`${base}&limit=${MAX_FAILS_PROJECT}`),
+    sb(`${base}&ip=eq.${enc(ip)}&limit=${MAX_FAILS_IP + 1}`),
+    sb(`${base}&limit=${MAX_FAILS_PROJECT + 1}`),
   ])
-  return (Array.isArray(a) && a.length >= MAX_FAILS_IP) || (Array.isArray(b) && b.length >= MAX_FAILS_PROJECT)
+  const doIp = Array.isArray(a) ? a.length : 0
+  const doProjeto = Array.isArray(b) ? b.length : 0
+  return doIp > MAX_FAILS_IP || (doProjeto > MAX_FAILS_PROJECT && doIp > MAX_FAILS_IP_SOB_ATAQUE)
 }
-async function recordAttempt(projectId, ip, okFlag) {
-  await sb('/portal_login_attempts', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify({ project_id: projectId, ip, ok: okFlag }) })
+async function recordAttempt(projectId, ip) {
+  const { data } = await sb('/portal_login_attempts?select=id', { method: 'POST', body: JSON.stringify({ project_id: projectId, ip, ok: false }) })
   // Limpeza oportunista (1 em ~20 chamadas): apaga registros com mais de 1 dia.
   if (Math.random() < 0.05) {
     const old = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
     await sb(`/portal_login_attempts?at=lt.${enc(old)}`, { method: 'DELETE', prefer: 'return=minimal' })
   }
+  return Array.isArray(data) ? data[0]?.id : null
 }
 
 // ─── carregadores por módulo (só os liberados) ──────────────────────────────
@@ -339,7 +347,12 @@ export default async function handler(req) {
     const password = String(body.password || '')
     const ip = clientIp(req)
     if (!password) return err(msg(req, { pt: 'Senha obrigatória.', en: 'A password is required.' }), 400)
-    if (await tooManyAttempts(projectId, ip)) return err(msg(req, { pt: 'Muitas tentativas. Tente mais tarde.', en: 'Too many attempts. Please try again later.' }), 429)
+    const tentativaId = await recordAttempt(projectId, ip)
+    if (await tooManyAttempts(projectId, ip)) {
+      // a recusada não conta como falha (como antes), senão quem insiste nunca sai do bloqueio
+      if (tentativaId) await sb(`/portal_login_attempts?id=eq.${enc(tentativaId)}`, { method: 'DELETE', prefer: 'return=minimal' })
+      return err(msg(req, { pt: 'Muitas tentativas. Tente mais tarde.', en: 'Too many attempts. Please try again later.' }), 429)
+    }
 
     const { data } = await sb(`/project_shares?project_id=eq.${enc(projectId)}&enabled=is.true&select=*`)
     const candidates = (Array.isArray(data) ? data : []).filter((s) => !isExpired(s))
@@ -347,7 +360,7 @@ export default async function handler(req) {
     for (const s of candidates) {
       if (await verifyPassword(SECRET, s.password_hash, password)) { match = s; break }
     }
-    await recordAttempt(projectId, ip, !!match)
+    if (match && tentativaId) await sb(`/portal_login_attempts?id=eq.${enc(tentativaId)}`, { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ ok: true }) })
     // 404 genérico quando não há chave nenhuma; 401 quando a senha não bate.
     if (!match) return err(candidates.length ? msg(req, { pt: 'Senha incorreta.', en: 'Wrong password.' }) : msg(req, { pt: 'Portal indisponível.', en: 'Portal unavailable.' }), candidates.length ? 401 : 404)
 

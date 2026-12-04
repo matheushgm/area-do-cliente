@@ -46,6 +46,23 @@ async function pushEmCurso(sb, cuId, agora) {
   return (fila || []).find((o) => o.status === 'processando' || new Date(o.created_at).getTime() > limiar) || null
 }
 
+// Evento ignorado porque o push está enviando esta tarefa: marca os itens da fila dela, e o
+// push relê a tarefa no ClickUp quando terminar (ver relerSeIgnorouEvento). Sem isso, uma
+// mudança feita lá durante o envio se perdia (o espelho ficava com a versão do nosso PUT).
+// Guarda quem fez a mudança (history_items[].user.id): o push só relê se alguém além do dono do
+// token mexeu (o eco do próprio envio chega sempre nessa janela). Sem autor, relê.
+async function marcarEventoIgnorado(sb, cuId, historico = null) {
+  const autores = [...new Set((historico || []).map((h) => h?.user?.id).filter(Boolean).map(String))]
+  const { data } = await sb.from('tarefas_outbox').select('id, payload')
+    .eq('clickup_task_id', String(cuId)).in('status', ['pendente', 'processando'])
+  for (const o of data || []) {
+    const antes = o.payload?.evento_ignorado
+    const desconhecido = !autores.length || antes?.desconhecido
+    const todos = [...new Set([...(antes?.autores || []), ...autores])]
+    await sb.from('tarefas_outbox').update({ payload: { ...(o.payload || {}), evento_ignorado: { autores: todos, desconhecido: !!desconhecido } } }).eq('id', o.id)
+  }
+}
+
 // Campo do histórico que fala de dependência/link: a data dele não se compara com o date_updated
 // (que essas mudanças não alteram), então o evento é sempre lido. Os nomes não são documentados
 // pelo ClickUp; sem esse campo, a data do evento já é mais nova que o date_updated e cai na leitura.
@@ -67,7 +84,10 @@ export async function processarEventoTarefa({ sb, token, evento, taskId, histori
   // um envio daqui ainda precisa ser lido.
   if (!EVENTOS_COMENTARIO.has(evento)) {
     const emCurso = await pushEmCurso(sb, taskId, agora)
-    if (emCurso) return { acao: 'ignorado', motivo: 'push em andamento para esta tarefa', id: emCurso.tarefa_id || undefined, semLeitura: true }
+    if (emCurso) {
+      await marcarEventoIgnorado(sb, taskId, historico)
+      return { acao: 'ignorado', motivo: 'push em andamento para esta tarefa', id: emCurso.tarefa_id || undefined, semLeitura: true }
+    }
     // O push grava na linha o date_updated que o ClickUp devolveu; se a mudança do evento não é
     // mais nova que isso, o espelho já tem essa versão (é o eco, que chegou depois de o push
     // terminar). Sem data no evento, ou com data mais nova, lê a tarefa como sempre.
@@ -129,7 +149,10 @@ async function gravarTarefa(t, ctx, profundidade) {
   let { data: ex } = await sb.from('tarefas_itens').select(COLS).eq('clickup_task_id', String(t.id)).maybeSingle()
   // Push em andamento para esta tarefa (vale também para o pai buscado aqui): quem grava é ele.
   const emCurso = await pushEmCurso(sb, t.id, agora)
-  if (emCurso) return { acao: 'ignorado', motivo: 'push em andamento para esta tarefa', id: emCurso.tarefa_id || ex?.id }
+  if (emCurso) {
+    await marcarEventoIgnorado(sb, t.id)
+    return { acao: 'ignorado', motivo: 'push em andamento para esta tarefa', id: emCurso.tarefa_id || ex?.id }
+  }
   if (!ex) {
     // criada pelo push, mas a linha ficou sem o vínculo: liga à original em vez de inserir cópia
     const { data: criada } = await sb.from('tarefas_outbox').select('tarefa_id')

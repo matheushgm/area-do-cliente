@@ -23,7 +23,9 @@ async function candidatoPorRef(cargo, ref) {
 async function candidatoPorContato(cargo, email, telefone) {
   const c = encodeURIComponent(cargo)
   if (email) {
-    const { data } = await sb(`/contratacao_candidatos?cargo=eq.${c}&email=ilike.${encodeURIComponent(email.replace(/[\\%_]/g, '\\$&'))}&select=${CAMPOS}&order=created_at.asc&limit=1`)
+    // Igualdade exata (o e-mail chega em minúsculas): com `ilike`, um `*` no e-mail virava
+    // curinga no PostgREST e `*@*.*` achava o candidato de outra pessoa.
+    const { data } = await sb(`/contratacao_candidatos?cargo=eq.${c}&email=eq.${encodeURIComponent(email.toLowerCase())}&select=${CAMPOS}&order=created_at.asc&limit=1`)
     if (Array.isArray(data) && data[0]) return data[0]
   }
   const fim = (telefone || '').replace(/\D/g, '').slice(-8)
