@@ -428,7 +428,7 @@ export default function Tarefas() {
         <div className="flex-1 min-h-0">
           <div className="relative h-full min-h-0 flex bg-ln-panel overflow-hidden">
             <TarefasSidebar
-              pastas={t.pastas} listas={t.listas} projetos={projects} sel={sel} onSel={setSel}
+              pastas={t.pastas} listas={t.listas} projetos={projects} squads={squads || []} sel={sel} onSel={setSel}
               onCriarPasta={(nome) => t.criarPasta({ nome })}
               onAtualizarPasta={t.atualizarPasta}
               onAtualizarLista={t.atualizarLista}

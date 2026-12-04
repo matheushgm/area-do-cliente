@@ -1187,6 +1187,8 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
   árvore Clientes (pasta → listas, com bolinha colorida e abertas carregadas). O cabeçalho é só o
   título da seção (Sora 20px) com o breadcrumb da pasta/lista; as seções não ficam mais em abas no
   topo. "Todas as tarefas" = `?todas=1` (`carregarAbertas`: tudo que não está concluído).
+  Abaixo da busca de Clientes há o filtro por squad (2026-12-04; pasta → `projects_v2.squad`, mais "Sem squad"),
+  lembrado em `localStorage['tarefas.squadFiltro']`; só filtra a seção Clientes, os outros spaces ficam como estão.
 - **Visualizações (views) dentro da pasta (2026-10-26, migration 112; o arquivo nasceu como 110 e foi renumerado ao juntar com a 110 do outbox):** abas no modelo do ClickUp, sem
   a antiga seção "Views salvas" da coluna esquerda. Desenho aprovado no protótipo `/dev/prototipo-views`
   (branch `prototipo-views-na-pasta`, já apagado).

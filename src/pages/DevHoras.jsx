@@ -18,7 +18,10 @@ const membros = [
   { id: 'p3', name: 'Bárbara Luiza', avatar: 'BL' },
   { id: 'p4', name: 'André Tenório', avatar: 'AT' },
 ]
-const pastas = ['Nomus', 'Grupo AJ', 'Cical Honda', 'TudoMed'].map((nome, i) => ({ id: `pa${i}`, nome }))
+const pastas = ['Nomus', 'Grupo AJ', 'Cical Honda', 'TudoMed'].map((nome, i) => ({ id: `pa${i}`, nome, project_id: `pr${i}` }))
+// para conferir o filtro por squad da coluna: TudoMed fica sem squad
+const squadsDev = [{ id: 'sq1', name: 'Squad Alfa', emoji: '🚀' }, { id: 'sq2', name: 'Squad Beta', emoji: '⚡' }]
+const projetosDev = pastas.map((p, i) => ({ id: p.project_id, squad: i === 3 ? null : squadsDev[i % 2].id }))
 const listas = [
   ...pastas.map((p) => ({ id: `li-${p.id}`, nome: 'Geral', pasta_id: p.id, statuses: STATUSES_PADRAO })),
   { id: 'li-pessoal', nome: 'Lista pessoal', pasta_id: null, dono_id: EU, statuses: STATUSES_PADRAO },
@@ -145,7 +148,7 @@ export default function DevHoras() {
     <div className="ln vt flex h-screen bg-ln-bg">
       <div className="relative h-full flex bg-ln-panel overflow-hidden flex-1">
         <TarefasSidebar
-          pastas={pastas} listas={listas} projetos={[]} sel={sel} onSel={setSel}
+          pastas={pastas} listas={listas} projetos={projetosDev} squads={squadsDev} sel={sel} onSel={setSel}
           onCriarPasta={() => {}} onAtualizarPasta={() => {}} onAtualizarLista={() => {}}
           nav={{ aba: 'horas', onAba: () => {}, intake: 0, onPessoal: () => setSel({ tipo: 'lista', id: 'li-pessoal' }), pessoalAtiva: sel.id === 'li-pessoal' }}
         />

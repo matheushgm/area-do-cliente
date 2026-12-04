@@ -60,13 +60,16 @@ function NavItem({ icon: Icon, ativo, onClick, children, badge }) {
 const SECAO = 'px-2.5 pt-4 pb-1.5 text-[11px] tracking-[0.14em] uppercase font-bold text-ln-t4'
 
 export default function TarefasSidebar({
-  pastas, listas, projetos, sel, onSel,
+  pastas, listas, projetos, squads = [], sel, onSel,
   onCriarPasta, onAtualizarPasta, onAtualizarLista,
   aberta, onFechar, recolhida = false,
   nav = { aba: 'tarefas', onAba: () => {}, intake: 0 }, contagem = {},
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const [busca, setBusca] = useState('')
+  // '' = todos, 'sem' = cliente sem squad, senão o id do squad; lembrado por navegador
+  const [squadFiltro, setSquadFiltro] = useState(() => { try { return localStorage.getItem('tarefas.squadFiltro') || '' } catch { return '' } })
+  const mudarSquad = (v) => { setSquadFiltro(v); try { localStorage.setItem('tarefas.squadFiltro', v) } catch { /* noop */ } }
   const [expandidas, setExpandidas] = useState(() => {
     try { return new Set(JSON.parse(localStorage.getItem('tarefas.expandidas') || '[]')) } catch { return new Set() }
   })
@@ -95,7 +98,13 @@ export default function TarefasSidebar({
 
   // Pastas do space Clientes ficam na seção de sempre; as dos outros spaces do
   // ClickUp (Operações, PROMPTS…) ganham uma seção própria com o nome do space.
-  const pastasClientes = useMemo(() => pastasVisiveis.filter((p) => !p.espaco || p.espaco === 'Clientes'), [pastasVisiveis])
+  const squadValido = squadFiltro === 'sem' || squads.some((s) => s.id === squadFiltro) ? squadFiltro : ''
+  const pastasClientes = useMemo(() => pastasVisiveis.filter((p) => {
+    if (p.espaco && p.espaco !== 'Clientes') return false
+    if (!squadValido) return true
+    const squad = (p.project_id && projetosMap.get(p.project_id)?.squad) || null
+    return squadValido === 'sem' ? !squad : squad === squadValido
+  }), [pastasVisiveis, squadValido, projetosMap])
   const outrosEspacos = useMemo(() => {
     const m = new Map()
     for (const p of pastasVisiveis) { if (!p.espaco || p.espaco === 'Clientes') continue; if (!m.has(p.espaco)) m.set(p.espaco, []); m.get(p.espaco).push(p) }
@@ -202,6 +211,13 @@ export default function TarefasSidebar({
           <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder={t('tarefas.sidebar.buscarClienteLista')} className="flex-1 min-w-0 bg-transparent outline-none text-xs text-ln-t1 placeholder:text-ln-t4" />
           {busca && <button type="button" onClick={() => setBusca('')} className="text-ln-t4 hover:text-ln-t2" aria-label={t('tarefas.sidebar.limparBusca')}><X className="w-3 h-3" /></button>}
         </div>
+        {!nav.restrito && squads.length > 0 && (
+          <select value={squadValido} onChange={(e) => mudarSquad(e.target.value)} aria-label={t('tarefas.sidebar.filtrarSquad')} className={`ln-input !h-8 w-full mb-1.5 text-xs ${squadValido ? 'text-ln-accent font-semibold' : 'text-ln-t2'}`}>
+            <option value="">{t('tarefas.sidebar.todosSquads')}</option>
+            {[...squads].sort((a, b) => a.name.localeCompare(b.name, locale)).map((s) => <option key={s.id} value={s.id}>{s.emoji ? `${s.emoji} ` : ''}{s.name}</option>)}
+            <option value="sem">{t('tarefas.sidebar.semSquad')}</option>
+          </select>
+        )}
 
         {novaPasta && (
           <div className="px-1 py-1">
