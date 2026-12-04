@@ -1913,9 +1913,10 @@ Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
   nome; o app já entra no espaço) e põe quem cadastrou (tenta como administradora do espaço) e os membros do squad
   que têm `profiles.google_chat_id`. Quem ficou de fora aparece no console. O espaço nasce **só para o domínio**
   (sem `externalUserAllowed`). Usa os escopos `chat.app.spaces.create` e `chat.app.memberships`
-  (`ESCOPOS_ESPACO` em `api/_gchat.js`), que **o administrador do Workspace (matheus@) precisa aprovar uma vez**
-  no Admin Console para o app; sem isso o Google recusa e o onboarding segue sem o espaço (fail-soft). Ainda não
-  testado contra o Google.
+  (`ESCOPOS_ESPACO` em `api/_gchat.js`), declarados no Marketplace SDK (Configuração do app → Escopos do OAuth) e
+  aprovados pelo admin do Workspace (matheus@) em Admin Console → Apps → Marketplace → VertaTask → Acesso aos dados
+  em 04/12/2026. Escopo novo no app passa pelos mesmos dois passos; sem a aprovação o Google recusa e o onboarding
+  segue sem o espaço (fail-soft). Ainda não testado criando um espaço de verdade.
 - **`CRON_SECRET` (criado na Vercel em 03/12/2026):** não existia, e por isso as rotinas diárias do `vercel.json`
   (sincronização com o ClickUp, Clarity e preenchimento automático dos Resultados) eram recusadas com 401. É segredo:
   não dá para ler o valor depois; para trocar, `vercel env add CRON_SECRET production --force`.
