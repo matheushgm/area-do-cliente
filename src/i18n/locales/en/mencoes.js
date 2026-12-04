@@ -8,6 +8,8 @@ export default {
   marcarLida: 'Mark as read',
   alguem: 'Someone',
   tarefa: 'Task',
+  ontemAs: 'Yesterday at {hora}',
+  diaAs: '{dia} at {hora}',
   vazioComentarios: 'When someone tags you with @ in a task comment, it shows up here.',
   vazioNaoLidas: 'Nothing pending. You have read every mention.',
   carregando: 'Loading mentions…',

@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { corDe, iniciaisDe } from '../../lib/chat'
+import { corDe, iniciaisDe } from '../../lib/pessoas'
 
 // Avatar redondo: a foto do ClickUp (profiles.foto_url) quando houver; sem ela, ou se a
 // imagem não carregar, as iniciais na cor da pessoa (mesma cor sempre, por id).
-export default function ChatAvatar({ pessoa, id, nome, size = 28, className = '', ring = false }) {
+export default function PessoaAvatar({ pessoa, id, nome, size = 28, className = '', ring = false }) {
   const uid = pessoa?.id || id || ''
   const n = pessoa?.name || nome || '?'
   const fonte = Math.max(8, Math.round(size * 0.4))
@@ -36,7 +36,7 @@ export function AvatarStack({ ids = [], membrosMap, size = 18, max = 3 }) {
   return (
     <span className="inline-flex items-center">
       {mostrar.map((id, i) => (
-        <ChatAvatar key={id} pessoa={membrosMap.get(id)} id={id} size={size} ring className={i > 0 ? '-ml-1.5' : ''} />
+        <PessoaAvatar key={id} pessoa={membrosMap.get(id)} id={id} size={size} ring className={i > 0 ? '-ml-1.5' : ''} />
       ))}
       {resto > 0 && (
         <span className="-ml-1.5 inline-flex items-center justify-center rounded-full bg-ln-level3 text-ln-t3 font-semibold ring-2 ring-ln-bg" style={{ width: size, height: size, fontSize: Math.max(8, size * 0.45) }}>+{resto}</span>

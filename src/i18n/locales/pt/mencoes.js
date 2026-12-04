@@ -8,6 +8,8 @@ export default {
   marcarLida: 'Marcar como lida',
   alguem: 'Alguém',
   tarefa: 'Tarefa',
+  ontemAs: 'Ontem às {hora}',
+  diaAs: '{dia} às {hora}',
   vazioComentarios: 'Quando alguém marcar você com @ num comentário de tarefa, aparece aqui.',
   vazioNaoLidas: 'Nada pendente. Você leu todas as menções.',
   carregando: 'Carregando menções…',

@@ -292,7 +292,6 @@ export default {
       ignorados: 'Enquanto uma tarefa está sendo enviada daqui, os eventos dela vindos do ClickUp são **ignorados**: quem grava a versão final é o envio. É o que evita tarefa duplicada.',
       conflito: '**Conflito:** se a tarefa foi editada aqui depois da última sincronização e o ClickUp não é mais novo, vale a edição daqui.',
       naoVem: 'Não vêm do ClickUp: tempo rastreado, dependências e tarefas arquivadas lá.',
-      chat: 'O **Chat** não sincroniza mais com o ClickUp (desde 29/10): as mensagens ficam só no VertaTask.',
     },
   },
 }

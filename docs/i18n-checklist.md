@@ -257,19 +257,14 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/hooks/useCargaTime.js`
 - [x] `src/hooks/useConcluidas.js`
 
-### 2.5 VertaTask: Chat — fora do escopo
+### 2.5 VertaTask: Chat — removido
 
-> O Chat vai ser removido (decisão de 09/11/2026): não traduzir. Só o rótulo "Chat" da coluna esquerda é traduzido.
+> O Chat saiu do VertaTask em 04/12/2026 (componentes, `useChat`, `api/chat-sync.js` e scripts apagados).
+> O que sobrou e é usado pelas menções dos comentários foi para `src/lib/pessoas.js` e
+> `src/components/UI/PessoaAvatar.jsx` (sem texto em português) e `horaRelativa` em `src/lib/mencoes.js`.
 
-- [–] `src/components/Chat/ChatMarkdown.jsx`
-- [–] `src/components/Chat/ChatModulo.jsx`
-- [–] `src/components/Chat/ChatSidebar.jsx`
-- [–] `src/components/Chat/Composer.jsx`
-- [–] `src/components/Chat/MessageList.jsx`
-- [–] `src/components/Chat/NovoDialogs.jsx`
-- [–] `src/components/Chat/ThreadPanel.jsx`
-- [–] `src/lib/chat.js`
-- [–] `src/hooks/useChat.js`
+- [x] `src/lib/pessoas.js`
+- [x] `src/components/UI/PessoaAvatar.jsx`
 
 ## Onda 3 — Página do cliente
 
@@ -582,7 +577,6 @@ páginas públicas não têm login e seguem a regra da 4.0.
 
 - [x] `api/_atividades_engine.js` — ~24
 - [x] `api/_atividades_fonte.js` — ~5
-- [x] `api/_chat_sync_core.js` — ~13
 - [x] `api/_clickup_fotos.js` — ~3
 - [x] `api/_crm.js` — ~4
 - [x] `api/_http.js` — ~3
@@ -609,7 +603,6 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `api/banco-dados-public.js` — ~5
 - [x] `api/campaign-budgets.js` — ~5
 - [x] `api/campanhas-public.js` — ~4
-- [x] `api/chat-sync.js` — ~4
 - [x] `api/clarity.js` — ~12
 - [–] `api/clickup-webhook.js` — ~3
 - [x] `api/clickup.js` — ~11

@@ -4,7 +4,7 @@ import { apiFetch } from '../lib/api'
 //
 // Esta página é a moldura: coluna de pastas (uma por cliente) → listas, cabeçalho com
 // breadcrumb e ações, e as seções próprias do VertaTask (Intake, Cycles, Templates, Pages,
-// Analytics, Sincronização, Chat, Atividades). A área de tarefas em si (views, Lista/Quadro/Calendário/Gantt,
+// Analytics, Sincronização, Atividades). A área de tarefas em si (views, Lista/Quadro/Calendário/Gantt,
 // filtros, seleção em massa, painel da tarefa) é o componente AreaTarefas, o mesmo do módulo
 // Tarefas da página do cliente.
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
@@ -17,8 +17,6 @@ import Toast from '../components/UI/Toast'
 import { useToast } from '../hooks/useToast'
 import { useTarefas } from '../hooks/useTarefas'
 import { useVertaTask } from '../hooks/useVertaTask'
-import { useChatNaoLidas } from '../hooks/useChat'
-import ChatModulo from '../components/Chat/ChatModulo'
 import AtividadesModulo from '../components/Atividades/AtividadesModulo'
 import PaginasView from '../components/Tarefas/PaginasView'
 import AnalyticsView from '../components/Tarefas/AnalyticsView'
@@ -149,8 +147,8 @@ export default function Tarefas() {
   const conteudoRef = useRef(null)
   const largura = useLarguraDoConteudo(conteudoRef)
   const [arvoreAberta, setArvoreAberta] = useState(false)
-  // coluna esquerda do VertaTask recolhida no desktop (botão ao lado do título); Chat e Atividades
-  // não têm esse cabeçalho, então lá ela aparece sempre (senão não haveria como voltar às seções)
+  // coluna esquerda do VertaTask recolhida no desktop (botão ao lado do título); Atividades
+  // não tem esse cabeçalho, então lá ela aparece sempre (senão não haveria como voltar às seções)
   const [colunaRecolhida, setColunaRecolhida] = useState(() => lerPref('colunaRecolhida', false))
   const [recarregarTick, setRecarregarTick] = useState(0)
   const [unidadeBurn, setUnidadeBurn] = useState(() => lerPref('burn', 'tarefas'))
@@ -170,18 +168,20 @@ export default function Tarefas() {
   // ── Seleção (pasta / lista / minhas) via URL ─────────────────────────────
   // usuário só VertaTask (terceiro): só as tarefas dos clientes dele, sem as outras seções
   const restrito = !!user?.restrito
-  const aba = restrito ? null : params.get('aba') // null = tarefas | 'intake' | 'sprints' | 'ciclos' | 'templates' | 'paginas' | 'analytics' | 'horas' | 'sincronizacao' | 'chat' | 'atividades'
+  // null = tarefas | 'intake' | 'sprints' | 'ciclos' | 'templates' | 'paginas' | 'analytics' | 'horas' | 'sincronizacao' | 'atividades'
+  // ('chat' saiu em 04/12/2026: link antigo com ?aba=chat cai nas tarefas)
+  const abaUrl = params.get('aba')
+  const aba = restrito || abaUrl === 'chat' ? null : abaUrl
   const sprints = useSprints(user, { ativo: aba === 'sprints' })
   const sel = useMemo(() => {
     if (aba === 'ciclos') return { tipo: 'ciclo', id: params.get('ciclo') || cicloPadrao(vt.ciclos)?.id || null }
-    if (aba === 'sprints' || aba === 'templates' || aba === 'intake' || aba === 'chat' || aba === 'atividades' || aba === 'paginas' || aba === 'analytics' || aba === 'horas' || aba === 'sincronizacao') return { tipo: 'nenhum' }
+    if (aba === 'sprints' || aba === 'templates' || aba === 'intake' || aba === 'atividades' || aba === 'paginas' || aba === 'analytics' || aba === 'horas' || aba === 'sincronizacao') return { tipo: 'nenhum' }
     if (params.get('lista')) return { tipo: 'lista', id: params.get('lista') }
     if (params.get('pasta')) return { tipo: 'pasta', id: params.get('pasta') }
     if (params.get('minhas') === '1') return { tipo: 'minhas' }
     if (params.get('todas') === '1') return { tipo: 'todas' }
     return lerPref('sel', null) || { tipo: 'minhas' }
   }, [params, aba, vt.ciclos])
-  const chatNaoLidas = useChatNaoLidas(restrito ? null : user?.id, aba)
   const syncErros = useErrosSync()
 
   const setSel = useCallback((s) => {
@@ -433,13 +433,13 @@ export default function Tarefas() {
               onAtualizarPasta={t.atualizarPasta}
               onAtualizarLista={t.atualizarLista}
               aberta={arvoreAberta} onFechar={() => setArvoreAberta(false)}
-              recolhida={colunaRecolhida && aba !== 'chat' && aba !== 'atividades'}
-              nav={{ restrito, aba: aba || 'tarefas', onAba: irAba, intake: vt.intakePendentes.length, chat: chatNaoLidas, syncErros, onPessoal: abrirPessoal, pessoalAtiva: listaPessoalAberta }}
+              recolhida={colunaRecolhida && aba !== 'atividades'}
+              nav={{ restrito, aba: aba || 'tarefas', onAba: irAba, intake: vt.intakePendentes.length, syncErros, onPessoal: abrirPessoal, pessoalAtiva: listaPessoalAberta }}
               contagem={contagemPorPasta}
             />
 
-            {/* ── Área principal: Chat e Atividades têm tela própria; o resto é a área de tarefas ── */}
-            {aba === 'chat' ? <ChatModulo onAbrirMenu={openSidebar} /> : aba === 'atividades' ? <AtividadesModulo onAbrirMenu={openSidebar} /> : (
+            {/* ── Área principal: Atividades tem tela própria; o resto é a área de tarefas ── */}
+            {aba === 'atividades' ? <AtividadesModulo onAbrirMenu={openSidebar} /> : (
               <AreaTarefas
                 t={t} vt={vt} sel={sel} user={user} projects={projects} teamMembers={teamMembers} squads={squads} showToast={showToast}
                 largura={largura} recarregarTick={recarregarTick}

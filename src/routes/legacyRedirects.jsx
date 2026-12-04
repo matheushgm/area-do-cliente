@@ -15,13 +15,10 @@ export function RedirectProjetoLegado() {
   return <Navigate to={`${cliente(id, secao)}${search}${hash}`} replace />
 }
 
-// `/chat?channel=&thread=&msg=` → `/tarefas?aba=chat&...`: o Chat virou módulo do
-// VertaTask. Os links antigos (notificações, mensagens, favoritos) continuam valendo.
+// `/chat?...` (link antigo de notificação, mensagem ou favorito) → `/tarefas`: o Chat virou módulo
+// do VertaTask em 2026-10-16 e saiu de vez em 2026-12-04.
 export function RedirectChat() {
-  const { search, hash } = useLocation()
-  const p = new URLSearchParams(search)
-  p.set('aba', 'chat')
-  return <Navigate to={`/tarefas?${p.toString()}${hash}`} replace />
+  return <Navigate to="/tarefas" replace />
 }
 
 // `/atividades` → `/tarefas?aba=atividades`: o planejador de capacidade virou seção do VertaTask.

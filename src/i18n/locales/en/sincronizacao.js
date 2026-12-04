@@ -291,7 +291,6 @@ export default {
       ignorados: 'While a task is being sent from here, its events coming from ClickUp are **ignored**: the send writes the final version. That’s what prevents duplicate tasks.',
       conflito: '**Conflict:** if the task was edited here after the last sync and ClickUp isn’t newer, the edit made here wins.',
       naoVem: 'Not brought over from ClickUp: tracked time, dependencies and tasks archived there.',
-      chat: '**Chat** no longer syncs with ClickUp (since 10/29): messages stay in VertaTask only.',
     },
   },
 }

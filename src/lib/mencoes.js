@@ -2,6 +2,7 @@
 // de tarefa do VertaTask ou vindo do ClickUp (`notifications.type = 'tarefa_mencao'`, migration 139).
 // O chat gerava 'mention' até a migration 151 (04/12/2026), que desligou isso e apagou as antigas.
 import { supabase } from './supabase'
+import { t, localeAtual } from '../i18n'
 
 export const CATEGORIAS = {
   comentarios: { tipos: ['tarefa_mencao'] },
@@ -46,6 +47,24 @@ export function resumoDaMencao(texto = '') {
     .replace(/^\s*(#{1,6}|[-+>]|\d+\.)\s+/gm, '')
     .replace(/\s+/g, ' ')
     .trim()
+}
+
+// Hora da menção na lista: "9:04" hoje, "Ontem às 10:49", "sexta-feira às 7:00", "12 de ago. às 9:30"
+// (no locale de quem lê).
+export function horaRelativa(iso) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (isNaN(d.getTime())) return ''
+  const loc = localeAtual()
+  const dia = (x) => { const y = new Date(x); y.setHours(0, 0, 0, 0); return y }
+  const diff = Math.round((dia(new Date()) - dia(d)) / 86400000)
+  const hora = d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })
+  if (diff === 0) return hora
+  if (diff === 1) return t('mencoes.ontemAs', { hora })
+  const quando = diff > 1 && diff < 7
+    ? d.toLocaleDateString(loc, { weekday: 'long' })
+    : d.toLocaleDateString(loc, { day: 'numeric', month: 'short' })
+  return t('mencoes.diaAs', { dia: quando, hora })
 }
 
 // Destaque das menções num texto markdown que vai para o MarkdownView (comentário de tarefa):

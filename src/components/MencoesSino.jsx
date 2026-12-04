@@ -10,9 +10,8 @@ import { AtSign, CheckCheck, Check, X, ListTodo, Loader2 } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { useI18n } from '../i18n'
 import { useMencoes } from '../hooks/useMencoes'
-import { marcarMencoesLidas, resumoDaMencao } from '../lib/mencoes'
-import { horaRelativa } from '../lib/chat'
-import ChatAvatar from './Chat/ChatAvatar'
+import { marcarMencoesLidas, resumoDaMencao, horaRelativa } from '../lib/mencoes'
+import PessoaAvatar from './UI/PessoaAvatar'
 
 const LARGURA = 400
 const ABA = 'comentarios' // única categoria desde que o chat saiu
@@ -201,7 +200,7 @@ function ItemMencao({ n, membrosMap, t, onAbrir, onLida }) {
         naoLida ? 'bg-rl-purple/[0.06] hover:bg-rl-purple/10' : 'hover:bg-rl-surface'
       }`}
     >
-      <ChatAvatar pessoa={remetente} id={d.sender_id} nome={nome} size={32} className="mt-0.5" />
+      <PessoaAvatar pessoa={remetente} id={d.sender_id} nome={nome} size={32} className="mt-0.5" />
       <div className="flex-1 min-w-0">
         <p className="text-[13px] leading-snug">
           <span className={naoLida ? 'font-semibold text-rl-text' : 'font-medium text-rl-subtle'}>{nome}</span>

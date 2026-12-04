@@ -23,7 +23,7 @@ import { TimerTarefa } from './TimerTarefa'
 import { Secao, ListaSubtarefas } from './SecoesTarefa'
 import { EtiquetasCampo, RelacoesSecao, HistoricoSecao } from './TarefaExtras'
 import { faseDoCiclo, fmtDiaMes } from '../../lib/vertatask'
-import { extrairMencoes } from '../../lib/chat'
+import { extrairMencoes } from '../../lib/pessoas'
 import { destacarMencoes, marcarMencoesLidas } from '../../lib/mencoes'
 
 const BUCKET = 'task-attachments'

@@ -114,7 +114,6 @@ async function rodada(req, res, sb, { auth, TOKEN, TEAM, spaces }) {
       reconciliar: qp('reconciliar') === '1' || (doCron && ehDomingo()),
       orcamentoMs: Math.max(10_000, Math.min(PULL_MAX_MS, FIM_MS - (Date.now() - inicio))), eventos,
     })
-    // o chat não sincroniza mais com o ClickUp (2026-10-29, plano item 6)
     resumo = { ...resumo, ...r, push, ...(webhook ? { webhook } : {}), ...(fotos ? { fotos } : {}) }
     if (webhook?.aviso) resumo.avisos = [webhook.aviso, ...(resumo.avisos || [])]
     if (fotos?.aviso) resumo.avisos = [...(resumo.avisos || []), fotos.aviso]

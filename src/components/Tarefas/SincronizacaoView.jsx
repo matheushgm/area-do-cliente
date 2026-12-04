@@ -271,7 +271,7 @@ function Rodada({ l }) {
 // texto do dicionário com **negrito** marcado
 const negrito = (txt) => String(txt).split(/\*\*(.+?)\*\*/).map((p, i) => (i % 2 ? <b key={i}>{p}</b> : p))
 const ITENS_IDA = ['fila', 'lote', 'mesmaTarefa', 'tentativas', 'moverLista']
-const ITENS_VOLTA = ['webhook', 'rodada', 'leve', 'incompleta', 'ignorados', 'conflito', 'naoVem', 'chat']
+const ITENS_VOLTA = ['webhook', 'rodada', 'leve', 'incompleta', 'ignorados', 'conflito', 'naoVem']
 
 function ComoFunciona() {
   const { t } = useI18n()

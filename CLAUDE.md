@@ -63,8 +63,7 @@ mais abaixo; o resumo:
   dentro de `<PaginaPublica>` em `publicRoutes.jsx`. Saída de IA: `instrucaoDeIdioma()` só se nada lê rótulos dela por regex.
 - Antes de terminar: `node scripts/i18n_inventario.mjs <arquivos alterados>` deve voltar 0 (ou só falsos positivos), e
   a tela tem que ser conferida nos dois idiomas (PT | EN no menu do avatar). Arquivo novo entra em `docs/i18n-checklist.md`.
-- Exceções: o Chat (vai ser removido) e o que ainda está pendente no checklist (onda 7).
-  Se mexer num desses, traduza o trecho que tocou.
+- Exceção: o que ainda está pendente no checklist (onda 7). Se mexer num desses, traduza o trecho que tocou.
 
 ## Arquitetura
 
@@ -97,7 +96,7 @@ passar por código nosso); essas ganham redirect em `legacyRedirects.jsx`.
 | `/clientes` | `Dashboard` | lista de clientes; o filtro mora na URL (`/clientes?lista=novos\|churn`); `/clientes?visao=crescimento[&mes=yyyy-mm&aba=novos\|churn]` troca a lista pela tela de crescimento da base (`CrescimentoView`) |
 | `/cliente/novo` | `NewOnboarding` | criação de projeto |
 | `/cliente/:id/:secao?` | `ProjectDetail` → `ClientProfile` | sem seção = hub |
-| `/tarefas` `/atividades` `/atividades-15min` `/chat` | — | operação |
+| `/tarefas` `/atividades` `/atividades-15min` | — | operação (`/chat` só redireciona para `/tarefas`) |
 | `/banco-de-anuncios` `/banco-de-lps` `/roteiros-express` | — | biblioteca |
 | `/dashboard` `/funil` `/ads-roadmap` `/relatorio-squads` | — | dados; `/relatorio-squads` é allowlist |
 | `/usuarios` | `UserManagement` | admin only |
@@ -251,7 +250,7 @@ monta o `Authorization: Bearer` das chamadas a `/api/*`.
   - `foto_url` (migration 123): foto do ClickUp (`profilePicture` de `GET /team`, cruzada por `clickup_user_id`),
     regravada pela rodada diária do cron (`api/_clickup_fotos.js`; na hora: `node scripts/atualizar_fotos_clickup.mjs`).
     `avatar` continua sendo as iniciais. O `Avatar` do VertaTask (`pessoaDoPerfil`/`pessoaExtra` em `src/lib/tarefas.js`),
-    o `ChatAvatar` e os do Atividades mostram a foto e voltam às iniciais sem ela ou se a imagem falhar;
+    o `PessoaAvatar` (`src/components/UI/`) e os do Atividades mostram a foto e voltam às iniciais sem ela ou se a imagem falhar;
     `responsaveis_extra[].foto` vem da tarefa na sincronização.
   - RLS: leitura para qualquer autenticado (`profiles_select`); admins (`app_metadata.role = 'admin'`, migration 131) escrevem qualquer perfil (`profiles_admin_write`, `profiles_admin_insert`); cada usuário só escreve o próprio (`profiles_upsert`). Testado em 09/11/2026 com membro que pôs `role: 'admin'` no `user_metadata`: edita o próprio perfil, não edita o de mais ninguém e só vê os projetos dos seus squads. ⚠️ `profiles_upsert` ainda deixa a pessoa trocar `role`/`disabled` da própria linha; hoje nenhuma policy nem a API confia em `profiles.role` para autorizar, então não confie nela
 - **`squads`** — entidades de equipe gerenciáveis; `members` é JSONB array `[{ profile_id, role }]`; `projects_v2.squad` referencia por UUID com `ON DELETE SET NULL`
@@ -447,7 +446,7 @@ de clientes (busca, várias escolhas, só clientes com pasta no VertaTask), grav
   tarefa fica sem as cores de capacidade).
 - **Tela:** `user.restrito` (AppContext). `RequireAuth` manda toda rota interna para `/tarefas`; a
   `AppSidebar` mostra só o VertaTask; no VertaTask somem Intake, Sprints, Cycles, Templates, Pages,
-  Analytics, Sincronização, Atividades, Chat, "+ pasta", Compartilhar e, no menu da tarefa, "Salvar como
+  Analytics, Sincronização, Atividades, "+ pasta", Compartilhar e, no menu da tarefa, "Salvar como
   template" e "Histórico de sincronização" (`?aba=` é ignorado).
 - Testado em 25/11/2026 só no banco, simulando o JWT dentro de uma transação desfeita: com acesso à Revenue Lab
   o restrito viu 1 pasta, 10 listas, 1.549 tarefas e 0 linhas de projetos, chat, dashboard, squads e Storage;
@@ -934,7 +933,7 @@ textos em português restam por arquivo; ao traduzir um arquivo, marque no check
   `import.meta.glob`: os dicionários ficam vazios e `t()` devolve a própria chave, sem quebrar o teste.
 - VertaTask: valor que vem do ClickUp nunca se traduz; a tela usa `rotuloStatus`/`rotuloPrioridade`/
   `rotuloTipoTarefa`/`rotuloDificuldade`/`rotuloDepartamento` (`src/lib/tarefas.js`), que em pt devolvem o valor
-  como veio. O Chat não é traduzido (vai ser removido).
+  como veio.
 
 ### Estilo
 
@@ -963,7 +962,7 @@ com tokens `ln-*`, barra superior e barra de views de 44px, `ln-tab`/`ln-pill`/`
 redimensionável) que fica **sempre por cima** da lista (desde 2026-10-27; antes empurrava a partir de 1200px), com fundo
 escuro só abaixo de 1200px e botão de expandir; acima disso a lista segue clicável e clicar em outra linha troca a tarefa).
 A coluna esquerda do VertaTask (`TarefasSidebar`) recolhe no desktop pelo botão ao lado do título "Tarefas" do cabeçalho
-(`localStorage['tarefas.colunaRecolhida']`); em Chat e Atividades, que não têm esse cabeçalho, ela aparece sempre. Nada de modal centralizado nem tokens `rl-*` dentro do módulo. Hierarquia idêntica: **Pasta** (uma por cliente, ligada a
+(`localStorage['tarefas.colunaRecolhida']`); em Atividades, que não tem esse cabeçalho, ela aparece sempre. Nada de modal centralizado nem tokens `rl-*` dentro do módulo. Hierarquia idêntica: **Pasta** (uma por cliente, ligada a
 `projects_v2` por `project_id`) → **Lista** (com seus próprios statuses em `statuses` jsonb)
 → **Tarefa** (com subtarefas via `parent_id`) → **Comentários**. Tabelas `tarefas_pastas`,
 `tarefas_listas`, `tarefas_itens`, `tarefas_comentarios` (migration 084; RLS liberada para
@@ -996,7 +995,7 @@ todo `authenticated`; as quatro estão na publicação realtime).
   dela contariam duas vezes) e as horas dela (estimativa > tipo > dificuldade). Concluída ou sem responsável fica sem cor.
   Com o vencimento vazio ou já passado, o calendário pula para o mês da data sugerida.
 - **Área compartilhada (2026-10-26):** a página é só a moldura (coluna de pastas, cabeçalho, sincronização,
-  Intake, Cycles, Templates, Pages, Analytics, Chat, Atividades). A área de tarefas inteira (abas de views,
+  Intake, Cycles, Templates, Pages, Analytics, Atividades). A área de tarefas inteira (abas de views,
   barra, Lista/Quadro/Calendário/Gantt, sidebars da view, seleção em massa, "Aplicar template", painel da
   tarefa, atalhos C/Esc/Ctrl+Enter) é `src/components/Tarefas/AreaTarefas.jsx`, usada também pelo módulo
   **aba Tarefas do hub da página do cliente** (`TarefasDoCliente.jsx` dentro do `HubCentro`, como a aba Resultados;
@@ -1654,10 +1653,7 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
     (registrado no plano).
 - **Anexos (2026-10-18):** `src/lib/anexos.js` (tipo, tamanho, URL assinada) e
   `src/components/UI/AnexoPreview.jsx` (pré-visualização em tela cheia: imagem, vídeo, áudio, PDF em
-  iframe, texto; o resto cartão com Baixar; ← → navegam, Esc fecha). No **chat**, o Composer tem o
-  clipe/"+" e aceita colar imagem (até 25 MB, 10 por mensagem); os arquivos vão para o bucket
-  privado `chat-attachments/<canal>/…` e a lista fica em `chat_messages.attachments`
-  (`[{path,name,type,size}]`); `Chat/Anexos.jsx` mostra miniaturas e cartões. Nas **tarefas**, o
+  iframe, texto; o resto cartão com Baixar; ← → navegam, Esc fecha). Nas **tarefas**, o
   painel abre o mesmo preview e mostra também os anexos vindos do ClickUp (`anexos[]` com
   `source:'clickup'`, `url`, `thumbnail`, não removíveis aqui): a sincronização relê
   `GET /task/{id}` das abertas que mudaram (`maxAnexos`, 40 por rodada no endpoint) e o script
@@ -1675,23 +1671,8 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
     excluídos** (conferido minutos após a exclusão): PDF e texto de lá abrem em iframe com `?view=open`
     (`urlParaExibir`), que responde `inline`. Excluir no ClickUp não gera evento nem muda o `date_updated`: o anexo só
     some daqui quando a tarefa é relida por outro motivo (decisão de 04/11/2026: não gastar requisições com isso). Carga dos anexos antigos: `node scripts/enviar_anexos_clickup.mjs [--dry]`.
-- **Chat ↔ ClickUp Chat: DESLIGADO desde 2026-10-29** (plano, item 6; era o único consumo da API que nunca
-  parava). O chat interno segue entre as pessoas; o `useChat` não chama mais `/api/chat-sync`, que responde
-  503 (`CHAT_SYNC_DESLIGADO`), a rodada diária não roda o chat e a migration 122 desliga (`disable trigger`)
-  os triggers de `chat_outbox` e cancela o que estava na fila. Tarja "offline" no item Chat da coluna e no
-  topo da conversa (`CHAT_OFFLINE` em `src/lib/chat.js`). Para religar: o inverso de cada passo (o
-  comentário em `src/lib/chat.js` lista). O que vem abaixo descreve como funcionava.
-- **Chat ↔ ClickUp Chat (2026-10-18, migration 102):** `api/_chat_sync_core.js` com `puxar()`
-  (canais novos/atualizados + vínculo com o cliente, membros dos canais novos, mensagens dos canais
-  com `latest_comment_at` desde `desde`, respostas das threads cuja contagem mudou; idempotente por
-  `clickup_message_id`) e `empurrar()` (fila `chat_outbox` por trigger em `chat_messages`
-  insert/delete e `chat_channels` insert de canal: envia mensagem/resposta, apaga, cria canal; o
-  autor no ClickUp é o dono do token, as outras pessoas vão assinadas "(Nome, via VertaTask)";
-  anexos viram links; DM criada aqui não é replicada). Endpoint `api/chat-sync.js`
-  (`?push=0|?pull=0|?since|?completo=1`); o `useChat` empurra com debounce ao enviar/apagar e puxa
-  ao abrir e a cada 2 min; o cron diário de `tarefas-sync` também roda a rodada do chat. Estado em
-  `chat_sync`. Em 18/10 o pull trouxe 3.993 mensagens e 546 respostas desde a importação de
-  setembro (19 canais novos). Reações não cruzam.
+- **Chat:** a sincronização com o ClickUp Chat foi desligada em 2026-10-29 e o Chat inteiro saiu do VertaTask em
+  2026-12-04 (ver "Chat (removido)").
 - **Atividades / Capacidade do time lê o espelho (2026-10-18):** `api/atividades.js` deixou de
   chamar a API do ClickUp para `carga`, `sugerir`, `concluidas` e `listas`; lê `tarefas_*` via
   `api/_atividades_fonte.js`, que converte cada linha para o formato de tarefa do ClickUp que o
@@ -1899,100 +1880,45 @@ Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
   (sincronização com o ClickUp, Clarity e preenchimento automático dos Resultados) eram recusadas com 401. É segredo:
   não dá para ler o valor depois; para trocar, `vercel env add CRON_SECRET production --force`.
 
-### Chat (módulo do VertaTask, `/tarefas?aba=chat`): réplica do ClickUp Chat
+### Chat (removido em 2026-12-04, pedido do Matheus)
 
-> **Desde 2026-10-16 o Chat é uma seção do VertaTask**, no item "Chat" da coluna esquerda (com
-> contador de não lidas, `useChatNaoLidas`, RPC `chat_unread_counts` a cada 45 s). O componente
-> é `src/components/Chat/ChatModulo.jsx` (era `src/pages/Chat.jsx`) e mantém `?aba=chat` ao trocar
-> `channel`/`thread`/`msg`. `/chat?...` virou redirect (`RedirectChat` em `legacyRedirects.jsx`)
-> porque há links gravados em notificações e mensagens; o item "Chat" saiu da sidebar global.
-> O resto desta seção continua valendo.
-
-
-Visual e comportamento copiados do ClickUp Chat, no mesmo frame claro `.ln` dos módulos
-Tarefas/Atividades: coluna de 260px com "Chat", busca, botão de nova mensagem, filtros
-**Não lida · DMs · Canais**, seções Favoritos / Canais / Mensagens diretas (negrito + badge
-quando há não lidas, `@n` vermelho quando há menção); conversa com cabeçalho de boas-vindas,
-separadores de dia ("Hoje", "Ontem", "sexta-feira, setembro 11º"), mensagens agrupadas por
-autor (janela de 5 min), toolbar de hover (👍 ❤️ 😂, mais reações, responder, excluir a
-própria), chips de reação, resumo de thread (avatares + "N respostas · Última resposta …")
-e **thread num painel lateral de 400/440px** com "Enviar também para #canal". Composer com
-borda arredondada, barra de ações (+, "Mensagem", negrito/itálico/lista, @, emoji) e envio
-com Enter; `@` abre a lista de menções (formato salvo: `@Nome_Sobrenome`).
-
-- **Tabelas** (migrations 041/043 + **086/087**): `chat_channels` ganhou `visibility`
-  (público = todo o time vê e lê, mesmo sem ser membro; DMs sempre privadas),
-  `description`, `archived`, `project_id` (cliente), `last_message_at`,
-  `clickup_channel_id`; `chat_channel_members.favorite`; `chat_messages` ganhou
-  `parent_id` (thread), `replies_count`/`last_reply_at` (trigger
-  `fn_chat_message_counters`), `reactions` jsonb `{emoji: [user_id]}` (RPC
-  `chat_toggle_reaction`), `attachments`, `clickup_message_id`. Não lidas vêm da RPC
-  `chat_unread_counts()` (mensagens de outros depois do `last_read_at` da minha associação).
-  Menção no chat não gera mais notificação desde a migration 151 (04/12/2026, pedido do Matheus); o `@n`
-  por canal na coluna do chat continua (vem de `mentioned_user_ids`).
-- **Código:** `src/pages/Chat.jsx` (shell + URL `?channel=&thread=&msg=`),
-  `src/hooks/useChat.js` (dados, uma assinatura realtime para tudo, ações),
-  `src/components/Chat/` (`ChatSidebar`, `MessageList`, `Composer`, `ThreadPanel`,
-  `ChatMarkdown`, `ChatAvatar`, `NovoDialogs`), `src/lib/chat.js` (datas no formato do
-  ClickUp, menções, cores). Conteúdo é markdown renderizado com `react-markdown`
-  (`urlTransform` liberando `mention:` e links relativos); links `/tarefas?tarefa=` viram
-  chip de tarefa.
-- **Importação do ClickUp Chat:** `scripts/baixar_clickup_chat.mjs <saida.json> [dias]`
-  (API v3, canais + membros + mensagens + threads) e `scripts/importar_clickup_chat.mjs
-  <dump.json> [--dry]` (idempotente pelos ids do ClickUp; converte
-  `[@Nome](#user_mention#id)` em `@Nome_Do_Perfil` + `mentioned_user_ids`, e links
-  `app.clickup.com/t/<id>` em `/tarefas?tarefa=<uuid>` quando a tarefa existe; DMs só
-  quando os dois têm perfil e há mensagem). Feito em 2026-09-15 com os últimos 7 dias:
-  98 canais/DMs, 834 mensagens + 218 respostas. A sincronização contínua com o ClickUp Chat
-  existiu de 18/10 a 29/10/2026 e está desligada (ver "Chat ↔ ClickUp Chat" em Tarefas).
-
-#### Migração do ClickUp Chat (2026-11-25, pedido do Matheus: sair do ClickUp e usar só o VertaChat)
-
-- `node scripts/sincronizar_chat_clickup.mjs [--completo] [--since=ISO] [--membros] [--threads] [--lido]`
-  roda o `puxar` de `api/_chat_sync_core.js` local, sem limite de tempo, só ClickUp → VertaTask e
-  idempotente pelos ids do ClickUp (rodar de novo só traz o que é novo ou foi editado lá). Sem flag = 7 dias.
-- Rodado em 25/11/2026 com `--completo --membros` e depois `--completo --threads --lido`: 125 canais (4 criados
-  no ClickUp depois de 29/10), **23.386 mensagens** desde 20/06/2025, ~1.900 respostas de thread, 32 membros
-  acrescentados. `--lido` pôs `last_read_at = agora` em todas as associações (o que veio do ClickUp já tinha sido
-  lido lá; sem isso cada canal abria com centenas de não lidas).
-- `chat_messages.autor_nome` (migration 140): nome de quem escreveu quando não tem perfil aqui (ex-colaborador,
-  cliente convidado), tirado dos membros do workspace (`GET /api/v2/team`); quem já saiu do workspace fica
-  "Ex-membro do ClickUp" (1.908 mensagens de 5 ids; o próprio ClickUp os mostra como "Unknown" e a API de usuário
-  exige plano Enterprise, então o nome não é recuperável) e o `user_id` -1 é "ClickBot" (avisos de entrada no canal). O `useChat` também carrega os perfis desligados, para Vinícius, Luan, Luiz Felipe etc.
-  continuarem com nome. O agrupamento de mensagens compara `user_id || autor_nome`.
-- `puxar` ganhou: membros de todos os canais (`membros`), mensagens do tipo `post`, respostas paginadas e
-  `threads` (relê toda thread com resposta).
-- **Limites da API (token do Matheus):** vêm os canais públicos, os privados em que ele está e as DMs dele; DM entre
-  outras pessoas não sai pela API. Reações e anexos não vêm no payload da v3 (anexo aparece como link).
-- Enquanto alguém ainda escrever no ClickUp, rodar de novo sem `--completo` (ou `--since=`) antes de desligar de vez.
+O VertaTask teve um Chat (réplica do ClickUp Chat, 2026-09-15 a 2026-12-04; o time conversava pelos
+comentários das tarefas). Saíram o item da coluna, `src/components/Chat/`, `useChat`, `src/lib/chat.js`,
+`api/chat-sync.js` + `api/_chat_sync_core.js` e os scripts de importação/sincronização do ClickUp Chat; a
+notificação de menção do chat já tinha saído na migration 151. `?aba=chat` cai nas tarefas e `/chat` redireciona
+para `/tarefas`. O que as menções dos comentários usavam ficou em `src/lib/pessoas.js` (`corDe`, `iniciaisDe`,
+`slugDe`, `extrairMencoes`), `src/components/UI/PessoaAvatar.jsx` e `horaRelativa` em `src/lib/mencoes.js`.
+**O banco ficou como estava:** tabelas `chat_channels`, `chat_channel_members`, `chat_messages` (~23 mil
+mensagens), `chat_outbox`, `chat_sync`, as RPCs `chat_unread_counts`/`chat_toggle_reaction`, o bucket
+`chat-attachments` e as policies da 142. Rotinas de fora deste repositório que ainda gravem em `chat_messages`
+(ex.: `tools/chat_clickup.py`) gravam onde ninguém lê.
 
 #### Menções (botão "Menções" da sidebar, 2026-11-25, migration 139)
 
 > **Desde 04/12/2026 (migration 151) o sino é só de comentários de tarefa.** A pedido do Matheus, o chat
 > deixou de gerar notificação (`fn_chat_mention_notify` e o gatilho foram apagados, junto com as 714
-> notificações `mention`) e a aba Chat do painel saiu. Também saíram, no mesmo pedido, a notificação de ata
+> notificações `mention`), a aba Chat do painel saiu e, no mesmo dia, o Chat inteiro. Também saíram, no mesmo pedido, a notificação de ata
 > nova do `MeetingMinutesModule` (o insert nunca passou pela RLS de `notifications`, que não tem policy de
 > INSERT; só gatilhos `security definer` gravam ali) e o popup amarelo de ata sem assinatura
-> (`UnsignedAtaPopups`, que ficava na lista de clientes). O que segue sobre o chat é histórico.
+> (`UnsignedAtaPopups`, que ficava na lista de clientes).
 
 Pedido do Matheus: quem é marcado com `@` precisa achar isso de qualquer tela (o toast do
-`NotificationCenter` some em 8 s e não havia onde reler; em 25/11 havia 541 menções do chat e só 1 lida).
+`NotificationCenter` some em 8 s e não havia onde reler).
 
 - **Onde:** `MencoesSino` (`src/components/MencoesSino.jsx`) é o primeiro item da `AppSidebar`, nas duas
-  formas (linha "Menções" aberta; ícone `@` recolhida), então aparece em toda página interna, VertaTask e
-  chat incluídos. Bolinha vermelha com as não lidas. O painel abre ao lado da sidebar (portal, `rl-*`) com
-  duas abas: **Comentários** (`notifications.type = 'tarefa_mencao'`) e **Chat** (`'mention'`), "Só não
-  lidas", "Marcar todas como lidas" (da aba) e o ✓ por item. Clicar marca como lida e navega pelo `link`.
-- **Dados:** `useMencoes` (40 por aba + contagem de não lidas; realtime de `notifications` da pessoa, com nome
+  formas (linha "Menções" aberta; ícone `@` recolhida), então aparece em toda página interna, VertaTask
+  incluído. Bolinha vermelha com as não lidas. O painel abre ao lado da sidebar (portal, `rl-*`) com as menções
+  em comentários (`notifications.type = 'tarefa_mencao'`), "Só não lidas", "Marcar todas como lidas" e o ✓ por
+  item. Clicar marca como lida e navega pelo `link`.
+- **Dados:** `useMencoes` (as 40 mais recentes + contagem de não lidas; realtime de `notifications` da pessoa, com nome
   de canal único por instância; relê ao reconectar, ao voltar para a aba e no evento `mencoes-mudaram`).
-  Regras puras em `src/lib/mencoes.js` (`marcarMencoesLidas({ ids | categoria | canalId | tarefaId })`,
-  `resumoDaMencao`, `destacarMencoes`).
-- **Ler sem clicar no sino:** abrir o canal (`ChatModulo`) ou a tarefa com comentário que marca você
-  (`Comentarios` do `TarefaPanel`) marca as menções dela como lidas; mensagem que marca você chegando no
-  canal aberto e visível também.
+  Regras puras em `src/lib/mencoes.js` (`marcarMencoesLidas({ ids | categoria | tarefaId })`,
+  `resumoDaMencao`, `horaRelativa`, `destacarMencoes`).
+- **Ler sem clicar no sino:** abrir a tarefa com comentário que marca você (`Comentarios` do `TarefaPanel`)
+  marca as menções dela como lidas.
 - **Comentário de tarefa:** `tarefas_comentarios.mencionados uuid[]`. No VertaTask o `@` do editor
   (`MencoesPlugin`, `LexicalTypeaheadMenuPlugin`, prop `mencoes` do `MarkdownEditor`, só no modo Visual) insere
-  `@Nome_Sobrenome`, o formato do chat, e `criarComentario(tarefaId, texto, mencionados)` grava os ids
+  `@Nome_Sobrenome` (o formato do chat antigo), e `criarComentario(tarefaId, texto, mencionados)` grava os ids
   (`extrairMencoes`). Do ClickUp vêm dos blocos `{ type: 'tag', user: { id } }` do comentário
   (`mencionadosDoComentario` em `_tarefas_clickup_map.js`, usado pela rodada e pelo webhook). No push, o
   `@Nome_Sobrenome` vira bloco `tag` (`blocosComMencoes` em `_tarefas_push_core.js`), então a pessoa é avisada
@@ -2000,27 +1926,7 @@ Pedido do Matheus: quem é marcado com `@` precisa achar isso de qualquer tela (
   `**@Nome Sobrenome**`.
 - **Triggers:** `tarefas_comentario_mencao_notifica` (insert ou update de `mencionados`; só os ids novos;
   ignora comentário com mais de 3 dias, porque o ClickUp chega com a data de lá) e
-  `tarefas_comentario_notifica` não manda o "comentou" genérico para quem já foi marcado. `fn_chat_mention_notify`
-  grava o link direto `/tarefas?aba=chat&channel=&thread=&msg=` (o `/chat?` antigo continua no redirect) e
-  `data` com remetente e canal; em canal privado/DM só notifica membro. A migration marcou como lidas as menções
-  do chat com mais de 14 dias.
-
-**Revisão do chat (25/11/2026), o que foi corrigido junto:**
-- **Criar DM ou canal privado estava quebrado**: o `insert(...).select()` batia na policy de leitura (o criador
-  ainda não é membro). `chat_channels_select` passou a aceitar `created_by = auth.uid()`.
-- **`chat_members_insert` deixava qualquer pessoa se pôr numa DM alheia** e ler. Agora: entrar sozinho em canal
-  público, ou ser membro, ou ser o criador do canal.
-- **Link com `&thread=` de outro canal perdia a thread** (a troca de canal zerava a thread depois de o link
-  abri-la). `setCanalAtivo(id, thread)` no `useChat` guarda a thread e aplica depois da limpeza. Thread cuja
-  raiz é mais antiga que as 300 carregadas abre mesmo assim (`raizAvulsa`), e `?msg=` de resposta abre a thread;
-  de mensagem antiga, carrega até ela.
-- **"Carregar mensagens anteriores"** no topo da conversa quando o canal tem mais de 300 raízes (só 1 em 25/11),
-  mantendo a posição da rolagem.
-- **Reconexão:** o realtime não reenvia o que passou com a conexão fora. A cada reconexão do canal `chat-feed`, ao
-  voltar online ou depois de 1 min com a aba escondida, relê canais, não lidas, a conversa aberta (juntando com as
-  antigas já carregadas) e a thread.
-- Uso em 25/11: 62 mensagens em 14 dias, quase todas das rotinas (`tools/chat_clickup.py`); o time conversa
-  pelos comentários das tarefas (330 em 14 dias, 180 com `@`), por isso a aba Comentários importa mais.
+  `tarefas_comentario_notifica` não manda o "comentou" genérico para quem já foi marcado.
 
 ### Otimizações (`/otimizacoes`): sugestões do playbook de todos os clientes
 

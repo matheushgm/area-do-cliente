@@ -1,5 +1,5 @@
 // `@` no editor rico: abre a lista de pessoas do time e insere `@Nome_Sobrenome`, o mesmo
-// formato do chat (src/lib/chat.js, `slugDe`). Quem salva extrai os ids com `extrairMencoes`.
+// formato do chat antigo (src/lib/pessoas.js, `slugDe`). Quem salva extrai os ids com `extrairMencoes`.
 // Ligado pelo prop `mencoes` do MarkdownEditor (comentários da tarefa).
 import { useMemo, useState, useCallback } from 'react'
 import { createPortal } from 'react-dom'
@@ -10,8 +10,8 @@ import {
   MenuOption,
   useBasicTypeaheadTriggerMatch,
 } from '@lexical/react/LexicalTypeaheadMenuPlugin'
-import ChatAvatar from '../Chat/ChatAvatar'
-import { slugDe } from '../../lib/chat'
+import PessoaAvatar from '../UI/PessoaAvatar'
+import { slugDe } from '../../lib/pessoas'
 
 class Pessoa extends MenuOption {
   constructor(p) {
@@ -71,7 +71,7 @@ export default function MencoesPlugin({ pessoas = [] }) {
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => { setHighlightedIndex(i); selectOptionAndCleanUp(o) }}
                 >
-                  <ChatAvatar pessoa={o.pessoa} size={20} />
+                  <PessoaAvatar pessoa={o.pessoa} size={20} />
                   <span>{o.pessoa.name}</span>
                 </button>
               ))}
