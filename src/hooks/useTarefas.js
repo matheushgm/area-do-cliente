@@ -82,6 +82,9 @@ export function useTarefas(user) {
   // Excluir/arquivar com "Desfazer" (AreaTarefas): a tarefa some da tela na hora e só é gravada
   // depois do prazo. Enquanto isso nenhuma carga, recuperação ou evento a traz de volta.
   const ocultas = useRef(new Set())
+  // Arquivadas que a tela pediu de propósito (link da tarefa ou "Arquivadas" da barra). As cargas
+  // e o realtime descartam toda arquivada; estas continuam na memória e recebem as atualizações.
+  const fixadas = useRef(new Set())
   const mesclar = useCallback((rows) => {
     if (!rows?.length) return
     setItens((prev) => {
@@ -190,6 +193,7 @@ export function useTarefas(user) {
     if (!supabase || !id) return null
     const { data, error } = await supabase.from('tarefas_itens').select('*').eq('id', id).maybeSingle()
     if (error || !data) return null
+    if (data.arquivada) fixadas.current.add(data.id)
     const extras = [data]
     const { data: subs } = await supabase.from('tarefas_itens').select('*').eq('parent_id', id).eq('arquivada', false)
     if (subs) extras.push(...subs)
@@ -360,6 +364,7 @@ export function useTarefas(user) {
     const { error } = await supabase.from('tarefas_itens').update({ arquivada: true }).in('id', ids)
     if (!error) agendarPush()
     if (error) return { error: error.message }
+    for (const x of ids) fixadas.current.delete(x)
     setItens((prev) => {
       const next = { ...prev }
       for (const x of ids) delete next[x]
@@ -367,6 +372,38 @@ export function useTarefas(user) {
     })
     return { n: ids.length }
   }, [agendarPush])
+
+  // Desarquivar: a tarefa e as subtarefas que estavam arquivadas (todos os níveis) voltam às
+  // listas; cada linha segue para o ClickUp como `archived: false` pela outbox.
+  const desarquivarTarefa = useCallback(async (id) => {
+    const ids = [id]
+    for (let frente = [id]; frente.length;) {
+      const { data, error } = await supabase.from('tarefas_itens').select('id').in('parent_id', frente).eq('arquivada', true)
+      if (error) return { error: error.message }
+      frente = (data || []).map((r) => r.id).filter((x) => !ids.includes(x))
+      ids.push(...frente)
+    }
+    const { data, error } = await supabase.from('tarefas_itens').update({ arquivada: false }).in('id', ids).select('*')
+    if (error) return { error: error.message }
+    agendarPush()
+    mesclar(data || [])
+    return { n: ids.length }
+  }, [agendarPush, mesclar])
+
+  /** Arquivadas das listas (pasta/lista aberta) ou da pessoa ("Minhas"), para o "Arquivadas" da barra. */
+  const carregarArquivadas = useCallback(async ({ listaIds = null, responsavel = null } = {}) => {
+    if (!supabase || (!listaIds?.length && !responsavel)) return { n: 0 }
+    try {
+      let q = supabase.from('tarefas_itens').select('*').eq('arquivada', true)
+      q = listaIds?.length ? q.in('lista_id', listaIds) : q.contains('responsaveis', [responsavel])
+      const rows = await selectPaginado(q.order('updated_at', { ascending: false }).order('id'))
+      for (const r of rows) fixadas.current.add(r.id)
+      mesclar(rows)
+      return { n: rows.length }
+    } catch (e) {
+      return { error: e.message || String(e) }
+    }
+  }, [mesclar])
 
   // Mover de lista (tarefa criada no lugar errado) e trocar o pai de uma subtarefa (arrastar na
   // Lista). A tarefa e todas as subtarefas vão para a lista nova, cada uma com um status que exista
@@ -523,8 +560,9 @@ export function useTarefas(user) {
         const editavel = () => { if (n === prev) n = { ...prev } }
         for (const { eventType, row, old, recuperada } of lote) {
           if (eventType === 'DELETE') { if (n[old.id]) { editavel(); delete n[old.id] } continue }
-          if (row.arquivada) { if (n[row.id]) { editavel(); delete n[row.id] } continue }
           if (ocultas.current.has(row.id)) continue // excluída/arquivada esperando o prazo do Desfazer
+          if (fixadas.current.has(row.id)) { editavel(); n[row.id] = row; continue }
+          if (row.arquivada) { if (n[row.id]) { editavel(); delete n[row.id] } continue }
           // linha da recuperação pode ser mais velha que um evento que chegou enquanto ela era lida
           const atual = n[row.id]
           if (recuperada && atual && new Date(atual.updated_at) >= new Date(row.updated_at)) continue
@@ -625,7 +663,7 @@ export function useTarefas(user) {
     pastas, listas, pastasMap, listasMap, loadingEstrutura, carregando, erro,
     itens, comentarios,
     carregarEstrutura, carregarListas, carregarMinhas, carregarAbertas, carregarPorCampo, carregarPorIds, carregarTarefa, aplicarLocal,
-    criarTarefa, atualizarTarefa, mudarStatus, excluirTarefa, arquivarTarefa, moverTarefa,
+    criarTarefa, atualizarTarefa, mudarStatus, excluirTarefa, arquivarTarefa, desarquivarTarefa, carregarArquivadas, moverTarefa,
     ocultarLocal, reexibirLocal, soltarOcultas,
     criarPasta, atualizarPasta, atualizarLista, listaPessoal, garantirListaPessoal,
     carregarComentarios, criarComentario, excluirComentario,

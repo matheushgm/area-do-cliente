@@ -1,5 +1,23 @@
 export default {
   semTitulo: 'Untitled',
+  // archived tasks: "Archived" button in the bar, badge and Unarchive in the panel
+  arquivadas: {
+    lendo: 'Loading archived tasks…',
+    faixa: {
+      zero: 'No archived tasks here.',
+      one: '{count} archived task. Archived tasks don’t show up in lists or other screens.',
+      other: '{count} archived tasks. Archived tasks don’t show up in lists or other screens.',
+    },
+    voltar: 'Back to tasks',
+    selo: 'Archived',
+    seloTexto: 'This task doesn’t show up in lists or other screens.',
+    desarquivar: 'Unarchive',
+    desarquivada: 'Task unarchived: {titulo}',
+    desarquivadaComSub: {
+      one: 'Task unarchived: {titulo} (and {count} subtask)',
+      other: 'Task unarchived: {titulo} (and {count} subtasks)',
+    },
+  },
   desfazer: {
     botao: 'Undo',
     concluida: 'Task completed: {titulo}',
@@ -96,6 +114,8 @@ export default {
     },
     filtros: 'Filters',
     esconderConcluidas: 'Hide completed',
+    verArquivadas: 'Show archived tasks',
+    esconderArquivadas: 'Back to tasks that are not archived',
     mostrarConcluidas: 'Show completed',
     configuracoesVisualizacao: 'View settings',
     novaTarefaAtalho: 'New task (C)',
@@ -385,6 +405,8 @@ export default {
     voltarPainelEsc: 'Back to side panel (Esc)',
     expandirTelaCheia: 'Expand to full screen',
     fecharPainel: 'Close panel',
+    naoEncontrada: 'Task not found',
+    naoEncontradaTexto: 'It may have been deleted, or the link is wrong.',
     fecharEsc: 'Close (Esc)',
   },
   lista: {

@@ -145,6 +145,7 @@ export default {
     salvarTemplate: 'Save as template',
     historicoSync: 'Sync history',
     arquivar: 'Archive',
+    desarquivar: 'Unarchive',
   },
   nova: {
     maisFactivel: 'most feasible: {data}',

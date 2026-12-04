@@ -17,7 +17,7 @@ import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } fro
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import {
   ChevronRight, X, Loader2, Maximize2, Minimize2, CalendarDays, CircleDot, Users, Flag, Hourglass,
-  Shapes, CalendarClock, CornerDownRight, CloudUpload,
+  Shapes, CalendarClock, CornerDownRight, CloudUpload, Archive, ArchiveRestore,
 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { AbasViews, FerramentasView } from './BarraViews'
@@ -200,7 +200,14 @@ export default function AreaTarefas({
   const podeEditarView = persistente && (viewAtiva.padrao || souDonoView || viewAtiva.acesso === 'publica')
   const view = config.tipo
   const agrupar = config.agrupar
-  const mostrarConcluidas = config.concluidas
+  // "Arquivadas" da barra (pasta, lista ou Minhas): a área passa a mostrar só as arquivadas do
+  // escopo, concluídas incluídas. É da tela, não da view, e volta ao normal ao trocar de escopo.
+  const podeVerArquivadas = sel.tipo === 'lista' || sel.tipo === 'pasta' || sel.tipo === 'minhas'
+  const [verArquivadasEm, setVerArquivadasEm] = useState(null)
+  const chaveSel = `${sel.tipo}:${sel.id || ''}`
+  const verArquivadas = podeVerArquivadas && verArquivadasEm === chaveSel
+  const [lendoArquivadas, setLendoArquivadas] = useState(false)
+  const mostrarConcluidas = config.concluidas || verArquivadas
   // em "Minhas tarefas" o responsável é sempre a pessoa logada: o filtro da barra fica travado
   const respBloqueado = sel.tipo === 'minhas'
   const respFiltro = useMemo(() => (respBloqueado ? [] : config.responsaveis), [respBloqueado, config.responsaveis])
@@ -295,13 +302,38 @@ export default function AreaTarefas({
 
   // Tarefa aberta (uma vez por tarefa): carregarTarefa traz a tarefa, as subtarefas, os pais até
   // a raiz e as irmãs. O escopo não basta: "Minhas" só carrega o que é da pessoa e "Todas" só as
-  // abertas, então o painel mostraria parte das subtarefas e da Hierarquia.
+  // abertas, então o painel mostraria parte das subtarefas e da Hierarquia. Se a tarefa sair da
+  // memória com o painel aberto (excluída por outra pessoa, por exemplo), lê de novo; se não
+  // existir mais, o painel diz isso em vez de ficar carregando.
   const hierarquiaLida = useRef(new Set())
+  const [naoAchadas, setNaoAchadas] = useState(() => new Set())
+  const abertaPresente = !!(tarefaAbertaId && t.itens[tarefaAbertaId])
   useEffect(() => {
-    if (!tarefaAbertaId || hierarquiaLida.current.has(tarefaAbertaId)) return
+    if (!tarefaAbertaId) return
+    if (abertaPresente && hierarquiaLida.current.has(tarefaAbertaId)) return
     hierarquiaLida.current.add(tarefaAbertaId)
-    t.carregarTarefa(tarefaAbertaId)
-  }, [tarefaAbertaId]) // eslint-disable-line react-hooks/exhaustive-deps
+    const id = tarefaAbertaId
+    t.carregarTarefa(id).then((row) => {
+      setNaoAchadas((prev) => {
+        if (!row === prev.has(id)) return prev
+        const n = new Set(prev)
+        if (row) n.delete(id); else n.add(id)
+        return n
+      })
+    })
+  }, [tarefaAbertaId, abertaPresente]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!verArquivadas) return
+    let vivo = true
+    setLendoArquivadas(true)
+    t.carregarArquivadas(sel.tipo === 'minhas' ? { responsavel: user?.id } : { listaIds: listasEscopo.map((l) => l.id) }).then((r) => {
+      if (!vivo) return
+      setLendoArquivadas(false)
+      if (r.error) showToast(r.error, 'error')
+    })
+    return () => { vivo = false }
+  }, [verArquivadas, sel.tipo, listasEscopo, user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const recarregar = useCallback(() => {
     if (listasEscopo.length) t.carregarListas(listasEscopo.map((l) => l.id), { force: true })
@@ -319,7 +351,9 @@ export default function AreaTarefas({
   const membrosMap = useMemo(() => new Map((teamMembers || []).map((m) => [m.id, m])), [teamMembers])
 
   // ── Itens do escopo ──────────────────────────────────────────────────────
-  const todos = useMemo(() => Object.values(t.itens), [t.itens])
+  // Arquivadas ficam na memória só quando abertas pelo link ou pedidas pelo "Arquivadas": a área
+  // mostra ou só as arquivadas ou só as que não estão.
+  const todos = useMemo(() => Object.values(t.itens).filter((it) => !!it.arquivada === verArquivadas), [t.itens, verArquivadas])
   const itensEscopo = useMemo(() => {
     if (sel.tipo === 'minhas') return todos.filter((it) => (it.responsaveis || []).includes(user?.id))
     if (sel.tipo === 'todas') return todos
@@ -778,6 +812,11 @@ export default function AreaTarefas({
     }
     requestAnimationFrame(passo)
   }, [])
+  const desarquivar = useCallback(async (it) => {
+    const r = await t.desarquivarTarefa(it.id)
+    if (r.error) showToast(r.error, 'error')
+    else showToast(r.n > 1 ? tr('tarefas.arquivadas.desarquivadaComSub', { titulo: it.titulo, count: r.n - 1 }) : tr('tarefas.arquivadas.desarquivada', { titulo: it.titulo }))
+  }, [t, showToast, tr])
   const tirarDaTela = useCallback((it) => {
     if (tarefaAbertaId === it.id) fecharPainel()
     setSelecionadas((p) => { if (!p.has(it.id)) return p; const n = new Set(p); n.delete(it.id); return n })
@@ -799,6 +838,7 @@ export default function AreaTarefas({
     // usuário só VertaTask não tem Templates nem o painel Sincronização
     salvarTemplate: user?.restrito ? null : (it) => salvarComoModelo(it, filhosDe.get(it.id) || []),
     historico: user?.restrito ? null : (it) => navigate(`/tarefas?aba=sincronizacao&sync_tarefa=${it.id}`),
+    desarquivar: (it) => desarquivar(it),
     arquivar: async (it) => {
       if (!(await pedirConfirmacao('arquivar', [it]))) return
       tirarDaTela(it)
@@ -863,7 +903,17 @@ export default function AreaTarefas({
             nFiltros={contarRegras(config.filtros)} filtrosAlterados={persistente && JSON.stringify(config.filtros) !== JSON.stringify(viewAtiva.config.filtros)}
             painel={painelView} onPainel={abrirPainelView}
             modelos={vt.modelos} onUsarModelo={usarModelo} onGerenciarModelos={() => abrirTemplate(null)} onNovaTarefa={novaTarefa}
+            arquivadas={podeVerArquivadas ? verArquivadas : null} onArquivadas={() => setVerArquivadasEm(verArquivadas ? null : chaveSel)}
           />
+          {verArquivadas && (
+            <div className="h-9 shrink-0 flex items-center gap-2 px-4 border-b border-ln-ink/5 bg-ln-yellow/10 text-xs text-ln-t2">
+              <Archive className="w-3.5 h-3.5 text-ln-t3 shrink-0" />
+              <span className="truncate">
+                {lendoArquivadas ? tr('tarefas.arquivadas.lendo') : tr('tarefas.arquivadas.faixa', { count: topo.length })}
+              </span>
+              <button type="button" onClick={() => setVerArquivadasEm(null)} className={`ml-auto shrink-0 text-ln-accent hover:underline rounded ${FOCO}`}>{tr('tarefas.arquivadas.voltar')}</button>
+            </div>
+          )}
         </>)}
 
         {/* Conteúdo rolável */}
@@ -892,7 +942,7 @@ export default function AreaTarefas({
         </div>
 
         {mostrarViews && view === 'lista' && (
-          <BarraSelecao n={itensSel.length} onLimpar={() => setSelecionadas(new Set())} onDuplicar={duplicarSel} onArquivar={arquivarSel} onExcluir={excluirSel} ocupado={emMassa}>
+          <BarraSelecao n={itensSel.length} onLimpar={() => setSelecionadas(new Set())} onDuplicar={duplicarSel} onArquivar={verArquivadas ? null : arquivarSel} onExcluir={excluirSel} ocupado={emMassa}>
             <StatusCampo
               item={{ status: statusComum }} statuses={statuses}
               onChange={(s) => emLote(
@@ -1024,6 +1074,15 @@ export default function AreaTarefas({
               </div>
             </div>
             <div className={`flex-1 min-h-0 overflow-y-auto ${painelExpandido ? '[&>*]:max-w-4xl [&>*]:mx-auto [&>*]:w-full' : ''}`}>
+              {tarefaAberta?.arquivada && (
+                <div className="flex items-center gap-2 mx-4 mt-3 px-3 py-2 rounded-lg border border-ln-yellow/30 bg-ln-yellow/10 text-xs text-ln-t2">
+                  <Archive className="w-3.5 h-3.5 text-ln-t3 shrink-0" />
+                  <span className="flex-1 min-w-0"><b className="font-semibold text-ln-t1">{tr('tarefas.arquivadas.selo')}</b> · {tr('tarefas.arquivadas.seloTexto')}</span>
+                  <button type="button" onClick={() => desarquivar(tarefaAberta)} className={`shrink-0 inline-flex items-center gap-1 h-7 px-2 rounded-md border border-ln-ink/10 bg-ln-panel text-ln-t1 hover:bg-ln-ink/[0.04] ${FOCO}`}>
+                    <ArchiveRestore className="w-3.5 h-3.5" /> {tr('tarefas.arquivadas.desarquivar')}
+                  </button>
+                </div>
+              )}
               {tarefaAberta ? (
                 <TarefaPanel
                   key={tarefaAberta.id}
@@ -1055,6 +1114,12 @@ export default function AreaTarefas({
                   onAviso={showToast}
                   entrega={<EntregaPainel item={tarefaAberta} carregarGrafo={carregarGrafo} gravar={gravarCascata} confirmar={confirmar} avisar={showToast} />}
                 />
+              ) : naoAchadas.has(tarefaAbertaId) ? (
+                <div className="flex flex-col items-center justify-center gap-2 py-20 px-6 text-center">
+                  <p className="text-sm font-medium text-ln-t1">{tr('tarefas.area.naoEncontrada')}</p>
+                  <p className="text-xs text-ln-t3 max-w-xs">{tr('tarefas.area.naoEncontradaTexto')}</p>
+                  <button type="button" onClick={fecharPainel} className={`mt-2 ln-pill ${FOCO}`}>{tr('tarefas.area.fecharPainel')}</button>
+                </div>
               ) : (
                 <div className="flex items-center justify-center py-20 text-ln-t4"><Loader2 className="w-4 h-4 animate-spin" /></div>
               )}
