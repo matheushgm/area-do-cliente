@@ -1848,6 +1848,12 @@ Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
   clicou (Matheus De Assis), resposta com o card na conversa, reenvio sem duplicar e envio ao ClickUp; a tarefa de teste
   foi arquivada. O e-mail de quem clicou vem em `chat.user.email` (o evento traz `name`, `displayName`, `avatarUrl`,
   `email`, `type`, `domainId`) e `appCommandType` chega como `MESSAGE_ACTION`.
+- **Comando `/tarefa` (2026-12-04, pedido do Matheus):** comando id `2` (`COMANDO_NOVA_TAREFA`), tipo "Comando de barra"
+  com "Abrir uma caixa de diálogo". Abre o mesmo formulário da ação de mensagem, com o título = o texto depois do comando
+  (`message.argumentText`), descrição vazia e a mesma lista sugerida pelo espaço. A mensagem do comando não é publicada,
+  então não há link de origem: a descrição ganha só "Criada no Google Chat com o comando /tarefa em {espaço}". A
+  resposta ("**Nome** criou uma tarefa no VertaTask.") vai na thread só se o comando foi digitado numa thread que já
+  existe (`threadReply`). O reenvio do Google não duplica: a chave usa um id gerado ao abrir o formulário (`pedido`).
 - **`CRON_SECRET` (criado na Vercel em 03/12/2026):** não existia, e por isso as rotinas diárias do `vercel.json`
   (sincronização com o ClickUp, Clarity e preenchimento automático dos Resultados) eram recusadas com 401. É segredo:
   não dá para ler o valor depois; para trocar, `vercel env add CRON_SECRET production --force`.
