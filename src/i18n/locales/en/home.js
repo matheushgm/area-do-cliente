@@ -135,10 +135,4 @@ export default {
     clientes: { one: '{count} client', other: '{count} clients' },
     urgentes: { one: '{count} urgent', other: '{count} urgent' },
   },
-
-  atas: {
-    cliente: 'Client',
-    titulo: 'New meeting minutes',
-    texto: 'There are new meeting minutes for you to sign.',
-  },
 }

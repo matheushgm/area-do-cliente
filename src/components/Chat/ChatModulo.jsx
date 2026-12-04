@@ -19,7 +19,6 @@ import ThreadPanel from './ThreadPanel'
 import ChatAvatar, { AvatarStack } from './ChatAvatar'
 import { NovoCanalDialog, NovaDMDialog } from './NovoDialogs'
 import { CHAT_OFFLINE, CHAT_OFFLINE_TEXTO } from '../../lib/chat'
-import { marcarMencoesLidas } from '../../lib/mencoes'
 import { Hash, Lock, Star, Menu, PanelLeft, Loader2, MessageSquare, ArrowLeft, Users, LogIn } from 'lucide-react'
 
 // `?aba=chat` mantém o VertaTask na seção Chat quando a URL do canal muda.
@@ -88,12 +87,7 @@ export default function ChatModulo({ onAbrirMenu }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chat.threadId, dialogo, canalAtivo?.id])
 
-  // Abrir a conversa = ver as menções dela: saem do sino de menções.
-  useEffect(() => {
-    if (chat.canalAtivo) marcarMencoesLidas({ canalId: chat.canalAtivo })
-  }, [chat.canalAtivo])
-
-  // Link para uma mensagem (`?msg=`, vindo do sino ou de uma notificação) que não está entre as
+  // Link para uma mensagem (`?msg=`, vindo de um link) que não está entre as
   // carregadas: se for resposta, abre a thread dela; se for antiga, carrega até ela.
   const [destaqueBuscado, setDestaqueBuscado] = useState(null)
   useEffect(() => {

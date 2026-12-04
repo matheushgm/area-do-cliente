@@ -1,4 +1,4 @@
-// Home `/` (src/pages/Dashboard.jsx): lista de clientes, filtros, indicadores, atalho de Otimizações e popups de atas.
+// Home `/` (src/pages/Dashboard.jsx): lista de clientes, filtros, indicadores, atalho de Otimizações.
 export default {
   verta: 'Verta',
   abrirMenu: 'Abrir menu de navegação',
@@ -135,11 +135,5 @@ export default {
     otimizacoes: { one: '{count} otimização do playbook', other: '{count} otimizações do playbook' },
     clientes: { one: '{count} cliente', other: '{count} clientes' },
     urgentes: { one: '{count} urgente', other: '{count} urgentes' },
-  },
-
-  atas: {
-    cliente: 'Cliente',
-    titulo: 'Nova ata de reunião',
-    texto: 'Existe uma nova ata de reunião pra você assinar.',
   },
 }

@@ -94,7 +94,6 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/pages/Dashboard.jsx`
 - [x] `src/components/Dashboard/Crescimento.jsx`
 - [x] `src/components/Dashboard/OtimizacoesBanner.jsx`
-- [x] `src/components/Dashboard/UnsignedAtaPopups.jsx`
 - [x] `src/lib/dashboardCounts.js`
 - [x] `src/lib/growth.js`
 - [x] `src/lib/constants.js`

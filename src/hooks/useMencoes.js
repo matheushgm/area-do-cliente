@@ -6,11 +6,12 @@ import { supabase } from '../lib/supabase'
 import { CATEGORIAS, TIPOS_MENCAO, EVENTO_MENCOES } from '../lib/mencoes'
 
 const LIMITE = 40
-const VAZIO = { comentarios: [], chat: [] }
+const VAZIO = Object.fromEntries(Object.keys(CATEGORIAS).map((k) => [k, []]))
+const ZERO = Object.fromEntries(Object.keys(CATEGORIAS).map((k) => [k, 0]))
 
 export function useMencoes(userId) {
   const [itens, setItens] = useState(VAZIO)
-  const [naoLidas, setNaoLidas] = useState({ comentarios: 0, chat: 0 })
+  const [naoLidas, setNaoLidas] = useState(ZERO)
   const [carregando, setCarregando] = useState(true)
   const timer = useRef(null)
   const vivo = useRef(true)
@@ -93,5 +94,5 @@ export function useMencoes(userId) {
     })
   }, [itens])
 
-  return { itens, naoLidas, total: naoLidas.comentarios + naoLidas.chat, carregando, recarregar: ler, marcarLocal }
+  return { itens, naoLidas, total: Object.values(naoLidas).reduce((a, b) => a + b, 0), carregando, recarregar: ler, marcarLocal }
 }

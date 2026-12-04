@@ -1,12 +1,10 @@
-// Menções (sino da sidebar): as notificações de quando alguém marca você com @.
-// Duas categorias, cada uma com o seu `type` em `notifications` (migrations 043 e 139):
-//   comentarios → 'tarefa_mencao' (comentário de tarefa do VertaTask ou vindo do ClickUp)
-//   chat        → 'mention'       (mensagem ou resposta de thread no chat do VertaTask)
+// Menções (sino da sidebar): as notificações de quando alguém marca você com @ num comentário
+// de tarefa do VertaTask ou vindo do ClickUp (`notifications.type = 'tarefa_mencao'`, migration 139).
+// O chat gerava 'mention' até a migration 151 (04/12/2026), que desligou isso e apagou as antigas.
 import { supabase } from './supabase'
 
 export const CATEGORIAS = {
   comentarios: { tipos: ['tarefa_mencao'] },
-  chat: { tipos: ['mention'] },
 }
 export const TIPOS_MENCAO = Object.values(CATEGORIAS).flatMap((c) => c.tipos)
 
@@ -23,16 +21,14 @@ export function avisarMencoes() {
  * Marca menções como lidas. Uma das chaves:
  *   { ids }       as notificações clicadas
  *   { categoria } todas as não lidas da categoria ("Marcar todas como lidas")
- *   { canalId }   as do chat daquele canal (abrir o canal = ver as menções)
  *   { tarefaId }  as dos comentários daquela tarefa (abrir a tarefa = ver os comentários)
  * A RLS de `notifications` só deixa mexer nas da própria pessoa.
  */
-export async function marcarMencoesLidas({ ids, categoria, canalId, tarefaId } = {}) {
+export async function marcarMencoesLidas({ ids, categoria, tarefaId } = {}) {
   if (!supabase) return
   let q = supabase.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null)
   if (ids?.length) q = q.in('id', ids)
   else if (categoria) q = q.in('type', CATEGORIAS[categoria].tipos)
-  else if (canalId) q = q.eq('type', 'mention').eq('data->>channel_id', canalId)
   else if (tarefaId) q = q.eq('type', 'tarefa_mencao').eq('data->>tarefa_id', tarefaId)
   else return
   const { error } = await q

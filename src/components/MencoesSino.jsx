@@ -1,12 +1,12 @@
 // Botão de menções da sidebar global: aparece em todas as telas internas (Área do Cliente,
-// VertaTask, chat). Mostra quantas menções você ainda não viu e abre um painel com duas
-// abas: Comentários (marcaram você num comentário de tarefa) e Chat (marcaram você numa
-// mensagem). Clicar leva ao comentário/mensagem e marca como lida.
-// Dados: useMencoes (notifications 'tarefa_mencao' e 'mention'; migration 139).
+// VertaTask). Mostra quantas menções você ainda não viu em comentários de tarefa e abre um
+// painel com a lista. Clicar leva à tarefa e marca como lida. O chat não entra mais aqui
+// (migration 151, 04/12/2026).
+// Dados: useMencoes (notifications 'tarefa_mencao'; migration 139).
 import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { AtSign, CheckCheck, Check, X, MessageSquare, ListTodo, Loader2 } from 'lucide-react'
+import { AtSign, CheckCheck, Check, X, ListTodo, Loader2 } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { useI18n } from '../i18n'
 import { useMencoes } from '../hooks/useMencoes'
@@ -15,6 +15,7 @@ import { horaRelativa } from '../lib/chat'
 import ChatAvatar from './Chat/ChatAvatar'
 
 const LARGURA = 400
+const ABA = 'comentarios' // única categoria desde que o chat saiu
 
 function Badge({ n, className = '' }) {
   if (!n) return null
@@ -31,18 +32,13 @@ export default function MencoesSino({ recolhida = false, onNavegar }) {
   const navigate = useNavigate()
   const m = useMencoes(user?.id)
   const [aberto, setAberto] = useState(false)
-  const [aba, setAba] = useState('comentarios')
   const [soNaoLidas, setSoNaoLidas] = useState(false)
   const botaoRef = useRef(null)
   const painelRef = useRef(null)
   const [pos, setPos] = useState(null)
 
-  // Abre na aba que tem coisa nova.
   function alternar() {
-    if (!aberto) {
-      if (!m.naoLidas[aba] && m.naoLidas[aba === 'chat' ? 'comentarios' : 'chat']) setAba(aba === 'chat' ? 'comentarios' : 'chat')
-      m.recarregar()
-    }
+    if (!aberto) m.recarregar()
     setAberto((v) => !v)
   }
 
@@ -73,7 +69,7 @@ export default function MencoesSino({ recolhida = false, onNavegar }) {
   }, [aberto])
 
   const membrosMap = new Map((teamMembers || []).map((p) => [p.id, p]))
-  const lista = (m.itens[aba] || []).filter((n) => !soNaoLidas || !n.read_at)
+  const lista = (m.itens[ABA] || []).filter((n) => !soNaoLidas || !n.read_at)
 
   async function abrir(n) {
     setAberto(false)
@@ -87,8 +83,8 @@ export default function MencoesSino({ recolhida = false, onNavegar }) {
     marcarMencoesLidas({ ids: [n.id] })
   }
   function todas() {
-    m.marcarLocal({ categoria: aba })
-    marcarMencoesLidas({ categoria: aba })
+    m.marcarLocal({ categoria: ABA })
+    marcarMencoesLidas({ categoria: ABA })
   }
 
   const rotulo = `${t('mencoes.titulo')}${m.total ? ` · ${t('mencoes.naoLidasAria', { count: m.total })}` : ''}`
@@ -144,7 +140,7 @@ export default function MencoesSino({ recolhida = false, onNavegar }) {
             <h2 className="text-[15px] font-semibold flex-1">{t('mencoes.titulo')}</h2>
             <button
               onClick={todas}
-              disabled={!m.naoLidas[aba]}
+              disabled={!m.naoLidas[ABA]}
               className="inline-flex items-center gap-1 h-7 px-2 rounded-lg text-[12px] font-medium text-rl-purple hover:bg-rl-purple/10 disabled:text-rl-muted/60 disabled:hover:bg-transparent transition-colors"
             >
               <CheckCheck className="w-3.5 h-3.5" /> {t('mencoes.marcarTodas')}
@@ -154,27 +150,12 @@ export default function MencoesSino({ recolhida = false, onNavegar }) {
             </button>
           </div>
 
-          {/* Abas */}
-          <div className="flex items-center gap-1 px-3 border-b border-rl-border" role="tablist">
-            {[
-              { id: 'comentarios', Icon: ListTodo, label: t('mencoes.comentarios') },
-              { id: 'chat', Icon: MessageSquare, label: t('mencoes.chat') },
-            ].map(({ id, Icon, label }) => (
-              <button
-                key={id}
-                role="tab"
-                aria-selected={aba === id}
-                onClick={() => setAba(id)}
-                className={`relative inline-flex items-center gap-1.5 h-9 px-2.5 text-[13px] font-medium transition-colors ${
-                  aba === id ? 'text-rl-text' : 'text-rl-muted hover:text-rl-text'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                {label}
-                <Badge n={m.naoLidas[id]} />
-                {aba === id && <span className="absolute left-1.5 right-1.5 -bottom-px h-0.5 rounded-full bg-rl-purple" />}
-              </button>
-            ))}
+          {/* Filtro */}
+          <div className="flex items-center gap-1 h-9 px-3 border-b border-rl-border">
+            <span className="inline-flex items-center gap-1.5 px-1 text-[13px] font-medium text-rl-text">
+              <ListTodo className="w-3.5 h-3.5" />
+              {t('mencoes.comentarios')}
+            </span>
             <label className="ml-auto inline-flex items-center gap-1.5 text-[12px] text-rl-muted cursor-pointer select-none pr-1">
               <input type="checkbox" checked={soNaoLidas} onChange={(e) => setSoNaoLidas(e.target.checked)} className="accent-[rgb(var(--rl-purple))]" />
               {t('mencoes.soNaoLidas')}
@@ -182,18 +163,18 @@ export default function MencoesSino({ recolhida = false, onNavegar }) {
           </div>
 
           {/* Lista */}
-          <div className="flex-1 min-h-0 overflow-y-auto py-1" role="tabpanel">
+          <div className="flex-1 min-h-0 overflow-y-auto py-1">
             {m.carregando && !lista.length ? (
               <p className="flex items-center justify-center gap-2 py-10 text-[13px] text-rl-muted"><Loader2 className="w-4 h-4 animate-spin" /> {t('mencoes.carregando')}</p>
             ) : !lista.length ? (
               <div className="px-8 py-10 text-center">
                 <AtSign className="w-7 h-7 mx-auto mb-2 text-rl-muted/50" />
                 <p className="text-[13px] text-rl-muted">
-                  {soNaoLidas && (m.itens[aba] || []).length ? t('mencoes.vazioNaoLidas') : t(aba === 'chat' ? 'mencoes.vazioChat' : 'mencoes.vazioComentarios')}
+                  {soNaoLidas && (m.itens[ABA] || []).length ? t('mencoes.vazioNaoLidas') : t('mencoes.vazioComentarios')}
                 </p>
               </div>
             ) : lista.map((n) => (
-              <ItemMencao key={n.id} n={n} aba={aba} membrosMap={membrosMap} t={t} onAbrir={() => abrir(n)} onLida={(e) => lida(e, n)} />
+              <ItemMencao key={n.id} n={n} membrosMap={membrosMap} t={t} onAbrir={() => abrir(n)} onLida={(e) => lida(e, n)} />
             ))}
           </div>
 
@@ -205,17 +186,11 @@ export default function MencoesSino({ recolhida = false, onNavegar }) {
   )
 }
 
-function ItemMencao({ n, aba, membrosMap, t, onAbrir, onLida }) {
+function ItemMencao({ n, membrosMap, t, onAbrir, onLida }) {
   const d = n.data || {}
   const remetente = membrosMap.get(d.sender_id)
   const nome = remetente?.name || d.sender_nome || n.title?.split(' mencionou')[0] || t('mencoes.alguem')
   const naoLida = !n.read_at
-  let onde = null
-  if (aba === 'chat') {
-    const canal = d.canal_nome || n.title?.match(/#(.+)$/)?.[1]
-    onde = canal && d.canal_tipo !== 'dm' ? t('mencoes.emCanal', { canal }) : t('mencoes.emDm')
-    if (d.parent_id) onde += ` · ${t('mencoes.naThread')}`
-  }
   return (
     <div
       role="button"
@@ -230,10 +205,9 @@ function ItemMencao({ n, aba, membrosMap, t, onAbrir, onLida }) {
       <div className="flex-1 min-w-0">
         <p className="text-[13px] leading-snug">
           <span className={naoLida ? 'font-semibold text-rl-text' : 'font-medium text-rl-subtle'}>{nome}</span>
-          {onde && <span className="text-rl-muted"> {onde}</span>}
           <span className="text-rl-muted"> · {horaRelativa(n.created_at)}</span>
         </p>
-        {aba === 'comentarios' && (d.tarefa_titulo || d.pasta) && (
+        {(d.tarefa_titulo || d.pasta) && (
           <p className="mt-0.5 flex items-center gap-1.5 min-w-0 text-[12px] text-rl-subtle">
             <ListTodo className="w-3 h-3 shrink-0 text-rl-muted" />
             <span className="truncate">{d.tarefa_titulo || t('mencoes.tarefa')}</span>

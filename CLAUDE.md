@@ -1928,7 +1928,8 @@ com Enter; `@` abre a lista de menções (formato salvo: `@Nome_Sobrenome`).
   `fn_chat_message_counters`), `reactions` jsonb `{emoji: [user_id]}` (RPC
   `chat_toggle_reaction`), `attachments`, `clickup_message_id`. Não lidas vêm da RPC
   `chat_unread_counts()` (mensagens de outros depois do `last_read_at` da minha associação).
-  O trigger de menção não notifica mensagens com mais de 1 h (importação).
+  Menção no chat não gera mais notificação desde a migration 151 (04/12/2026, pedido do Matheus); o `@n`
+  por canal na coluna do chat continua (vem de `mentioned_user_ids`).
 - **Código:** `src/pages/Chat.jsx` (shell + URL `?channel=&thread=&msg=`),
   `src/hooks/useChat.js` (dados, uma assinatura realtime para tudo, ações),
   `src/components/Chat/` (`ChatSidebar`, `MessageList`, `Composer`, `ThreadPanel`,
@@ -1966,6 +1967,13 @@ com Enter; `@` abre a lista de menções (formato salvo: `@Nome_Sobrenome`).
 - Enquanto alguém ainda escrever no ClickUp, rodar de novo sem `--completo` (ou `--since=`) antes de desligar de vez.
 
 #### Menções (botão "Menções" da sidebar, 2026-11-25, migration 139)
+
+> **Desde 04/12/2026 (migration 151) o sino é só de comentários de tarefa.** A pedido do Matheus, o chat
+> deixou de gerar notificação (`fn_chat_mention_notify` e o gatilho foram apagados, junto com as 714
+> notificações `mention`) e a aba Chat do painel saiu. Também saíram, no mesmo pedido, a notificação de ata
+> nova do `MeetingMinutesModule` (o insert nunca passou pela RLS de `notifications`, que não tem policy de
+> INSERT; só gatilhos `security definer` gravam ali) e o popup amarelo de ata sem assinatura
+> (`UnsignedAtaPopups`, que ficava na lista de clientes). O que segue sobre o chat é histórico.
 
 Pedido do Matheus: quem é marcado com `@` precisa achar isso de qualquer tela (o toast do
 `NotificationCenter` some em 8 s e não havia onde reler; em 25/11 havia 541 menções do chat e só 1 lida).

@@ -1,7 +1,6 @@
 import { fmtDate, todayISO } from '../lib/utils'
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
-import { cliente } from '../routes/paths'
 import { useApp } from '../context/AppContext'
 import Modal from './UI/Modal'
 import Toast from './UI/Toast'
@@ -798,9 +797,6 @@ export default function MeetingMinutesModule({ project }) {
     })
     setView({ mode: 'view', minute: saved })
     showToast(t('atas.salva'))
-
-    // Notifica os participantes marcados SÓ na criação (não em edição)
-    if (!exists) notifyParticipantsAboutNewMinute(saved)
   }
 
   // Quando o usuário assina (AM/GT) atualiza o state com a linha completa
@@ -808,31 +804,6 @@ export default function MeetingMinutesModule({ project }) {
     setMinutes((prev) => prev.map((m) => (m.id === updated.id ? updated : m)))
     if (view.mode === 'view' && view.minute?.id === updated.id) {
       setView({ mode: 'view', minute: updated })
-    }
-  }
-
-  // Cria uma notificação por participante marcado na ata — o realtime do
-  // NotificationCenter exibe um popup quando o usuário está logado. Quem está
-  // offline vê quando entrar. Apenas os usuários marcados são notificados.
-  async function notifyParticipantsAboutNewMinute(saved) {
-    try {
-      const memberIds = (Array.isArray(saved.participant_ids) ? saved.participant_ids : [])
-        .filter(Boolean)
-        .filter((id) => id !== user?.id) // não notifica o criador
-      if (!memberIds.length) return
-      const senderName = user?.name || user?.email || 'Alguém'
-      const companyName = project.companyName || project.company_name || 'Cliente'
-      const rows = memberIds.map((uid) => ({
-        user_id: uid,
-        type:    'meeting_minute_created',
-        title:   'Nova ata de reunião',
-        body:    `${senderName} criou "${saved.title}" em ${companyName}`,
-        link:    cliente(project.id),
-        data:    { project_id: project.id, meeting_minute_id: saved.id },
-      }))
-      await supabase.from('notifications').insert(rows)
-    } catch (e) {
-      console.warn('[MeetingMinutes] erro ao notificar participantes:', e?.message)
     }
   }
 

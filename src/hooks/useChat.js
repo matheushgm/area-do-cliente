@@ -4,7 +4,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 import { extrairMencoes } from '../lib/chat'
-import { marcarMencoesLidas } from '../lib/mencoes'
 
 const LIMITE_MSGS = 300
 
@@ -237,8 +236,6 @@ export function useChat({ user, teamMembers }) {
           }
           if (row.user_id !== userId && document.visibilityState === 'visible') {
             marcarLido(canalId)
-            // A notificação nasce na mesma transação da mensagem; a pessoa já está vendo.
-            if ((row.mentioned_user_ids || []).includes(userId)) marcarMencoesLidas({ canalId })
           } else if (row.user_id !== userId) bump(canalId, row)
         } else if (row.user_id !== userId) {
           bump(canalId, row)

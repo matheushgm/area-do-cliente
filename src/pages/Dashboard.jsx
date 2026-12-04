@@ -20,7 +20,6 @@ import { fmtCurrency, hashId, mrrValue, calcLTV, activeMonths, canViewSquadsRepo
 import { useLogosAssinados } from '../hooks/useLogosAssinados'
 import { NEW_CLIENT_WINDOW_DAYS, isNewClient, baseProjectsOf } from '../lib/dashboardCounts'
 import Modal from '../components/UI/Modal'
-import UnsignedAtaPopups from '../components/Dashboard/UnsignedAtaPopups'
 import { CrescimentoView, fmtNet, PctNet } from '../components/Dashboard/Crescimento'
 import { netStats, monthName } from '../lib/growth'
 import OtimizacoesBanner from '../components/Dashboard/OtimizacoesBanner'
@@ -1150,9 +1149,6 @@ const _now      = new Date()
           onCancel={() => setDeleteTarget(null)}
         />
       )}
-
-      {/* Popup amarelo de atas pendentes (canto inferior direito, a cada 1h) */}
-      <UnsignedAtaPopups projects={projects} />
     </>
   )
 }
