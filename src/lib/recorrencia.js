@@ -9,8 +9,8 @@ export const MENSAL = ['mesmo_dia', 'primeiro_dia', 'ultimo_dia', 'dia_semana']
 export const UNIDADES = ['dia', 'semana', 'mes', 'ano']
 // o que vai para a tarefa nova (ClickUp: "Task fields"); manter_marcados e remapear_subtarefas são
 // detalhes de checklists e subtarefas
-export const LEVAR = ['descricao', 'responsaveis', 'checklists', 'manter_marcados', 'subtarefas', 'remapear_subtarefas', 'etiquetas', 'campos', 'seguidores', 'relacoes', 'anexos']
-export const LEVAR_PADRAO = { descricao: true, responsaveis: true, checklists: true, manter_marcados: false, subtarefas: true, remapear_subtarefas: true, etiquetas: true, campos: true, seguidores: true, relacoes: true, anexos: true }
+export const LEVAR = ['descricao', 'responsaveis', 'checklists', 'manter_marcados', 'subtarefas', 'remapear_subtarefas', 'etiquetas', 'campos', 'seguidores', 'relacoes']
+export const LEVAR_PADRAO = { descricao: true, responsaveis: true, checklists: true, manter_marcados: false, subtarefas: true, remapear_subtarefas: true, etiquetas: true, campos: true, seguidores: true, relacoes: true }
 
 const pad = (n) => String(n).padStart(2, '0')
 const ymd = (d) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`

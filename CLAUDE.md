@@ -1588,7 +1588,8 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
   a cada N dias/semanas com dias da semana/meses/anos), **Recorrer** ao concluir ou no cronograma, Criar nova tarefa (padrão;
   desmarcado reabre a mesma com as datas novas), pular fins de semana, repetir sempre / N vezes / até uma data, status da
   próxima e o que levar (descrição, responsáveis, checklists com ou sem os itens marcados, subtarefas com as datas andando
-  junto, etiquetas e tags, campos, seguidores, relações, anexos; comentários, histórico e tempo ficam na concluída), com a
+  junto, etiquetas e tags, campos, seguidores, relações; comentários, histórico, tempo e anexos ficam na concluída: os anexos
+  saíram na migration 155, porque os do ClickUp sumiam da nova na 1ª leitura e os locais apontavam para arquivo apagado), com a
   prévia das próximas 3 datas. A tarefa viva mostra o ↻ ao lado da data (`IconeRecorrencia`).
   - **Quem recorre é o banco:** `tarefas_itens.recorrencia` (jsonb, formato no cabeçalho da 152) e o trigger
     `trg_tarefas_itens_recorrencia` (BEFORE UPDATE OF status_tipo, ao ir para concluída) chamam `tarefas_rec_aplicar`, então
@@ -1598,15 +1599,18 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
     um passo depois do vencimento; concluída com atraso segue a agenda até hoje ou depois (nunca no passado); sem
     vencimento, conta da conclusão; datas no dia de São Paulo, a hora é mantida e o início anda os mesmos dias.
     **`src/lib/recorrencia.js` é o espelho do cálculo** (`tarefas_rec_passo`/`tarefas_rec_proxima`) para a prévia: mudou
-    um, mude o outro (em 04/12 os dois deram o mesmo resultado em 204 casos).
+    um, mude o outro e rode `node scripts/testar_recorrencia.mjs` (compara os dois em 540 casos; 0 diferentes em 04/12).
   - **No cronograma:** `tarefas_recorrencia_agendada()` (RPC) recorre o que venceu (às 23 h do dia do vencimento) e ainda
     está aberto; roda no começo do cron diário de `api/tarefas-sync.js` (antes do push) e ao abrir o VertaTask (no máximo a
     cada 30 min por aba, `useTarefas`). O cron é diário (Hobby): sem ninguém abrir o VertaTask, a próxima nasce às 06 h.
   - **ClickUp:** a nova entra na outbox como `criar` (pelo trigger, com pessoa logada; à mão, quando quem concluiu foi a
-    sincronização). A regra não vai para o ClickUp (lá a tarefa é comum) e tarefa recorrente do próprio ClickUp não é lida.
+    sincronização). As relações copiadas, idem: sem pessoa logada a cópia põe `relacionar` na fila ela mesma (migration
+    155); antes a reconciliação as apagava na 1ª leitura, por não estarem no ClickUp. A regra não vai para o ClickUp (lá a tarefa é comum) e tarefa recorrente do próprio ClickUp não é lida.
   - **Desfazer:** concluir uma recorrente mostra "Próxima criada para …" (ou "Reaberta para …"); desfazer apaga a nova (e as
     subtarefas dela) e regrava status, datas e regra da concluída (`voltaConclusao`, `apagarGeradas` no `AreaTarefas`;
-    vale também no concluir em massa).
+    vale também no concluir em massa). Desfazer logo depois cai, quase sempre, com o `criar` da nova em andamento: o
+    push vê que a linha sumiu ao gravar o vínculo e apaga a tarefa no ClickUp (`gravarEspelho` devolve se a linha existia),
+    senão ela ficaria solta lá e a sincronização a traria de volta. Vale para qualquer tarefa apagada durante a criação.
   - Testado em 04/12/2026 no banco (transações desfeitas: semanal criando nova com subtarefa e checklist, diária reabrindo,
     fim por vezes, no cronograma, como pessoa logada e como sincronização) e o editor no `/dev/lista`; não visto logado.
 - **Replanejamento em cascata (2026-10-30):** mudar a data de uma tarefa pela tela (linha, painel)

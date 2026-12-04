@@ -270,9 +270,11 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
       clickup_task_id: String(task.id), clickup_url: task.url || `https://app.clickup.com/t/${task.id}`,
       clickup_updated_at: isoDe(task.date_updated) || agora(), clickup_sync_at: agora(), updated_at: agora(), ...extra,
     }
-    let { error } = await sb.from('tarefas_itens').update(patch).eq('id', tarefaId)
-    if (ehUnique(error) && await absorverCopia(tarefaId, String(task.id))) ({ error } = await sb.from('tarefas_itens').update(patch).eq('id', tarefaId))
+    const gravar = () => sb.from('tarefas_itens').update(patch).eq('id', tarefaId).select('id')
+    let { data, error } = await gravar()
+    if (ehUnique(error) && await absorverCopia(tarefaId, String(task.id))) ({ data, error } = await gravar())
     if (error) throw new Error(`gravar vínculo ${task.id} na tarefa ${tarefaId}: ${error.message}`)
+    return !!data?.length // false = a linha foi apagada enquanto o push trabalhava
   }
 
   // Criação que já falhou antes e não tem o id do ClickUp: o ClickUp pode ter criado a tarefa e
@@ -600,12 +602,20 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
               await sb.from('tarefas_outbox').update({ clickup_task_id: String(task.id) }).eq('id', item.id)
               if (row.status_tipo === 'closed' && !st) aviso(`tarefa ${row.titulo}: status "${row.status}" não existe na lista do ClickUp`)
             }
+            let existe
             if (row.checklists?.length) {
               await sincronizarChecklists(task.id, row.checklists, task.checklists, null)
               task = await cu('GET', `/task/${task.id}`).catch(ignora(task))
-              await gravarEspelho(row.id, task, { checklists: mapChecklists(task.checklists) })
-            } else await gravarEspelho(row.id, task)
-            resumo.criadas++
+              existe = await gravarEspelho(row.id, task, { checklists: mapChecklists(task.checklists) })
+            } else existe = await gravarEspelho(row.id, task)
+            if (!existe) {
+              // apagada aqui durante o POST (ex.: Desfazer de uma recorrente logo depois de concluir): o
+              // gatilho só cancela pedido pendente, e sem a linha a tarefa ficaria solta no ClickUp e a
+              // sincronização a traria de volta
+              await cu('DELETE', `/task/${task.id}`).catch((e) => { if (e.status !== 404) throw e })
+              aviso(`tarefa ${row.titulo}: apagada aqui enquanto era criada no ClickUp; apagada lá também`)
+              resumo.excluidas++
+            } else resumo.criadas++
           } else {
             const quais = new Set(item.campos || [])
             const body = {}

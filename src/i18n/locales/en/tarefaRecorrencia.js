@@ -61,7 +61,6 @@ export default {
     campos: 'Priority, type, estimate and fields',
     seguidores: 'Followers',
     relacoes: 'Relationships',
-    anexos: 'Attachments',
   },
   levarNota: 'Comments, history and tracked time stay on the completed task.',
   proximas: 'Next',

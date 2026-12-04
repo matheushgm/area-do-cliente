@@ -61,7 +61,6 @@ export default {
     campos: 'Prioridade, tipo, estimativa e campos',
     seguidores: 'Seguidores',
     relacoes: 'Relações',
-    anexos: 'Anexos',
   },
   levarNota: 'Comentários, histórico e tempo rastreado ficam na tarefa concluída.',
   proximas: 'Próximas',
