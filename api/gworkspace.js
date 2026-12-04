@@ -2,7 +2,7 @@ import { json, sb } from './_http.js'
 import { tokenDoEvento, verificarTokenGoogle } from './_gworkspace_auth.js'
 import { idiomaDoLocale, montarCard, respostaChat, respostaDocs } from './_gworkspace_card.js'
 import {
-  ACAO_CRIAR, COMANDO_CRIAR_TAREFA, avisoRapido, comandoDoEvento, dialogoAviso, dialogoCriar, emailDoEvento,
+  ACAO_CRIAR, COMANDOS_TAREFA, COMANDO_NOVA_TAREFA, avisoRapido, comandoDoEvento, dialogoAviso, dialogoCriar, emailDoEvento,
   itensDeLista, lerFormulario, linkDaMensagem, pastaPeloNome, respostaCriada, rodapeDeOrigem, textos, tituloDaMensagem,
 } from './_gworkspace_acao.js'
 
@@ -26,7 +26,8 @@ import {
 // em Chat API → Configuração → Comandos, tipo "Ação de mensagem", com "Abrir uma caixa de diálogo"):
 // ver _gworkspace_acao.js. Quem clicou é achado pelo e-mail do evento (`chat.user.email`) entre os
 // perfis ativos; a tarefa é gravada como essa pessoa pela RPC gworkspace_criar_tarefa (migration 151),
-// e por isso segue para o ClickUp pela outbox.
+// e por isso segue para o ClickUp pela outbox. O comando de barra /tarefa (COMANDO_NOVA_TAREFA, tipo
+// "Comando de barra", também com "Abrir uma caixa de diálogo") abre o mesmo formulário.
 
 export const config = { runtime: 'edge', regions: ['iad1'] }
 
@@ -163,7 +164,7 @@ export async function opcoesDoDialogo({ usuarioId, espaco, espacoNome }) {
   return { opcoes, sugerida, pessoas: pessoas.map((p) => ({ id: p.id, nome: p.name || '—' })) }
 }
 
-async function abrirDialogo(evento, { idioma, endpoint }) {
+async function abrirDialogo(evento, { idioma, endpoint, comando }) {
   const T = textos(idioma)
   const email = emailDoEvento(evento)
   if (!email) {
@@ -178,6 +179,9 @@ async function abrirDialogo(evento, { idioma, endpoint }) {
   const msg = payload.message || {}
   const espaco = payload.space || msg.space || evento.chat.space || {}
   const tipoEspaco = espaco.spaceType || espaco.type || ''
+  // /tarefa: a mensagem do comando não é publicada (o comando abre o diálogo). Título = o texto
+  // depois do comando; responde na thread só quando o comando foi digitado numa thread que já existe.
+  const barra = comando === COMANDO_NOVA_TAREFA
   const { opcoes, sugerida, pessoas } = await opcoesDoDialogo({ usuarioId: usuario.id, espaco: espaco.name, espacoNome: espaco.displayName })
   const itensLista = itensDeLista(opcoes, { pastaSugerida: sugerida, idioma })
   console.log('[gworkspace] diálogo:', JSON.stringify({ tipo: tipoEspaco || null, sugerida: !!sugerida, listas: itensLista.length, pessoas: pessoas.length }))
@@ -185,8 +189,8 @@ async function abrirDialogo(evento, { idioma, endpoint }) {
   return dialogoCriar({
     idioma,
     endpoint,
-    titulo: tituloDaMensagem(msg.text),
-    descricao: msg.text || '',
+    titulo: tituloDaMensagem(barra ? msg.argumentText : msg.text),
+    descricao: barra ? '' : msg.text || '',
     itensLista,
     sugerida: !!sugerida,
     pessoas,
@@ -196,10 +200,9 @@ async function abrirDialogo(evento, { idioma, endpoint }) {
       espacoNome: espaco.displayName,
       interno: espacoInterno(espaco) ? '1' : '',
       dm: /DIRECT_MESSAGE|^DM$/.test(tipoEspaco) ? '1' : '',
-      mensagem: msg.name,
-      thread: msg.thread?.name,
-      autor: msg.sender?.displayName,
-      quando: msg.createTime,
+      ...(barra
+        ? { barra: '1', pedido: crypto.randomUUID(), thread: msg.threadReply ? msg.thread?.name : undefined }
+        : { mensagem: msg.name, thread: msg.thread?.name, autor: msg.sender?.displayName, quando: msg.createTime }),
     },
   })
 }
@@ -215,8 +218,9 @@ async function criarDoDialogo(evento, { idioma, req, ctx }) {
   const email = emailDoEvento(evento)
   if (!email) return avisoRapido(T.semEmail)
 
-  const link = linkDaMensagem({ mensagem: p.mensagem, thread: p.thread, dm: p.dm === '1' })
-  const descricao = [form.descricao, rodapeDeOrigem({ idioma, autor: p.autor, espaco: p.dm === '1' ? null : p.espacoNome, quando: p.quando, link })]
+  const barra = p.barra === '1'
+  const link = barra ? null : linkDaMensagem({ mensagem: p.mensagem, thread: p.thread, dm: p.dm === '1' })
+  const descricao = [form.descricao, rodapeDeOrigem({ idioma, autor: p.autor, espaco: p.dm === '1' ? null : p.espacoNome, quando: p.quando, link, barra })]
     .filter(Boolean).join('\n\n')
 
   const r = await sb('/rpc/gworkspace_criar_tarefa', {
@@ -229,7 +233,9 @@ async function criarDoDialogo(evento, { idioma, req, ctx }) {
       p_descricao: descricao,
       p_responsaveis: form.responsavel ? [form.responsavel] : [],
       p_vencimento: form.vencimento,
-      p_chave: [p.mensagem, email, form.lista, form.titulo].join('|'),
+      // Reenvio do mesmo formulário pelo Google = mesma chave. No /tarefa não há mensagem: vale o
+      // id gerado ao abrir o diálogo.
+      p_chave: [barra ? `barra:${p.pedido}` : p.mensagem, email, form.lista, form.titulo].join('|'),
       p_espaco: p.espaco || null,
       p_espaco_nome: p.espacoNome || null,
       p_mensagem: p.mensagem || null,
@@ -255,7 +261,7 @@ async function criarDoDialogo(evento, { idioma, req, ctx }) {
   const url = `${new URL(endpointDe(req)).origin}/tarefas?tarefa=${tarefaId}`
   const dados = await dadosDaTarefa(tarefaId)
   const { card } = montarCard(dados, { url, idioma, resumido: p.interno !== '1' })
-  return respostaCriada({ idioma, nome: usuario?.nome, card, tarefaId, thread: p.thread })
+  return respostaCriada({ idioma, nome: usuario?.nome, card, tarefaId, thread: p.thread, barra })
 }
 
 export default async function handler(req, ctx) {
@@ -274,7 +280,7 @@ export default async function handler(req, ctx) {
 
   const idioma = idiomaDoLocale(evento.commonEventObject?.userLocale)
 
-  // Menu da mensagem → abre o formulário; "Criar tarefa" do formulário → cria.
+  // Menu da mensagem ou /tarefa → abre o formulário; "Criar tarefa" do formulário → cria.
   const comando = comandoDoEvento(evento)
   if (comando) {
     console.log('[gworkspace] comando:', JSON.stringify({
@@ -283,9 +289,11 @@ export default async function handler(req, ctx) {
       dialogo: evento.chat?.appCommandPayload?.dialogEventType || null,
       usuario: Object.keys(evento.chat?.user || {}),
       email: !!emailDoEvento(evento),
+      argumento: !!evento.chat?.appCommandPayload?.message?.argumentText,
+      threadReply: evento.chat?.appCommandPayload?.message?.threadReply ?? null,
     }))
-    if (comando !== COMANDO_CRIAR_TAREFA) return json({})
-    try { return json(await abrirDialogo(evento, { idioma, endpoint: endpointDe(req) })) } catch (e) {
+    if (!COMANDOS_TAREFA.includes(comando)) return json({})
+    try { return json(await abrirDialogo(evento, { idioma, endpoint: endpointDe(req), comando })) } catch (e) {
       console.error('[gworkspace] diálogo', e)
       return json(avisoRapido(textos(idioma).erro))
     }

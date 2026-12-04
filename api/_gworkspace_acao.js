@@ -7,11 +7,16 @@
 // acao=criarTarefa, com o espaço e a mensagem) → a tarefa é criada como a pessoa e o app responde
 // na conversa com o card dela.
 //
+// O comando de barra /tarefa (COMANDO_NOVA_TAREFA) abre o mesmo formulário, com o título = o texto
+// depois do comando e sem mensagem de origem.
+//
 // Lista sugerida, nesta ordem: a pasta que o time escolheu da última vez nesse espaço
 // (gworkspace_espacos), a pasta cujo nome bate com o nome do espaço (nome da pasta, do projeto ou
 // de um canal do chat ligado ao projeto) e, sem nada, nenhuma.
 
 export const COMANDO_CRIAR_TAREFA = '1'
+export const COMANDO_NOVA_TAREFA = '2'
+export const COMANDOS_TAREFA = [COMANDO_CRIAR_TAREFA, COMANDO_NOVA_TAREFA]
 export const ACAO_CRIAR = 'criarTarefa'
 const MAX_TITULO = 120
 const FUSO = 'America/Sao_Paulo'
@@ -35,6 +40,10 @@ const TEXTOS = {
     criadaSemNome: 'Tarefa criada no VertaTask a partir desta mensagem.',
     origem: 'Criada no Google Chat a partir da mensagem de {autor} em {espaco}, {data}.',
     origemSemEspaco: 'Criada no Google Chat a partir da mensagem de {autor}, {data}.',
+    criadaBarra: '**{nome}** criou uma tarefa no VertaTask.',
+    criadaBarraSemNome: 'Tarefa criada no VertaTask.',
+    origemBarra: 'Criada no Google Chat com o comando /tarefa em {espaco}, {data}.',
+    origemBarraSemEspaco: 'Criada no Google Chat com o comando /tarefa, {data}.',
     abrirMensagem: 'Abrir a mensagem',
     alguem: 'alguém',
   },
@@ -56,6 +65,10 @@ const TEXTOS = {
     criadaSemNome: 'VertaTask task created from this message.',
     origem: 'Created in Google Chat from a message by {autor} in {espaco}, {data}.',
     origemSemEspaco: 'Created in Google Chat from a message by {autor}, {data}.',
+    criadaBarra: '**{nome}** created a VertaTask task.',
+    criadaBarraSemNome: 'VertaTask task created.',
+    origemBarra: 'Created in Google Chat with the /tarefa command in {espaco}, {data}.',
+    origemBarraSemEspaco: 'Created in Google Chat with the /tarefa command, {data}.',
     abrirMensagem: 'Open the message',
     alguem: 'someone',
   },
@@ -233,22 +246,26 @@ export function linkDaMensagem({ mensagem, thread, dm }) {
   return `https://chat.google.com/${dm ? 'dm' : 'room'}/${m[1]}/${t}/${m[2]}`
 }
 
-export function rodapeDeOrigem({ idioma, autor, espaco, quando, link }) {
+export function rodapeDeOrigem({ idioma, autor, espaco, quando, link, barra = false }) {
   const T = textos(idioma)
   const data = new Intl.DateTimeFormat(idioma === 'en' ? 'en-US' : 'pt-BR', {
     timeZone: FUSO, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
   }).format(quando ? new Date(quando) : new Date())
   const vars = { autor: autor || T.alguem, espaco, data }
-  const frase = preencher(espaco ? T.origem : T.origemSemEspaco, vars)
+  const frase = barra
+    ? preencher(espaco ? T.origemBarra : T.origemBarraSemEspaco, vars)
+    : preencher(espaco ? T.origem : T.origemSemEspaco, vars)
   return `---\n_${frase}_${link ? ` [${T.abrirMensagem}](${link})` : ''}`
 }
 
 // Mensagem do app na conversa com o card da tarefa criada (DataActions createMessageAction).
 // O app usa Markdown padrão no Chat (Chat API → Configuração → Sintaxe de marcação): negrito é **x**.
-export function respostaCriada({ idioma, nome, card, tarefaId, thread }) {
+export function respostaCriada({ idioma, nome, card, tarefaId, thread, barra = false }) {
   const T = textos(idioma)
   const message = {
-    text: nome ? preencher(T.criada, { nome }) : T.criadaSemNome,
+    text: barra
+      ? (nome ? preencher(T.criadaBarra, { nome }) : T.criadaBarraSemNome)
+      : (nome ? preencher(T.criada, { nome }) : T.criadaSemNome),
     cardsV2: [{ cardId: `vertatask-criada-${tarefaId}`, card }],
   }
   if (thread) message.thread = { name: thread }
