@@ -67,7 +67,7 @@ export default function NovaTarefaPanel({ grupos, listasMap, inicial, membros, m
   const { t } = useI18n()
   const [f, setF] = useState(() => ({
     titulo: '', descricao: '', prioridade: null, data_inicio: null, data_vencimento: null, estimativa_min: null,
-    tipo_tarefa: null, departamento: [], responsaveis: [], status: null, subtarefas: [], relacoes: [], checklists: [], ...inicial,
+    tipo_tarefa: null, departamento: [], responsaveis: [], status: null, subtarefas: [], relacoes: [], checklists: [], recorrencia: null, ...inicial,
   }))
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
@@ -130,7 +130,11 @@ export default function NovaTarefaPanel({ grupos, listasMap, inicial, membros, m
             <Propriedade label={t('tarefaPainel.prop.prioridade')}><PrioridadeCampo valor={f.prioridade} onChange={(v) => mudar({ prioridade: v })} /></Propriedade>
             <Propriedade label={t('tarefaPainel.prop.inicio')}><DataCampo valor={f.data_inicio} placeholder={t('tarefaPainel.definir')} {...limitesInicio(f)} onChange={(v) => mudar({ data_inicio: v })} /></Propriedade>
             <Propriedade label={t('tarefaPainel.prop.vencimento')}>
-              <DataCampo valor={f.data_vencimento} placeholder={t('tarefaPainel.definir')} {...limitesVencimento(f)} capacidade={capacidade} onChange={(v) => mudar({ data_vencimento: v })} />
+              <DataCampo
+                valor={f.data_vencimento} placeholder={t('tarefaPainel.definir')} {...limitesVencimento(f)} capacidade={capacidade} onChange={(v) => mudar({ data_vencimento: v })}
+                recorrencia={f.recorrencia} statuses={statuses}
+                onRecorrencia={(regra, venc) => mudar(regra && venc ? { recorrencia: regra, data_vencimento: deInputDate(venc) } : { recorrencia: regra })}
+              />
               <SugestaoVencimento capacidade={capacidade} valor={f.data_vencimento} min={f.data_inicio} onUsar={(d) => mudar({ data_vencimento: deInputDate(d) })} />
             </Propriedade>
             <Propriedade label={t('tarefaPainel.prop.estimativa')}><EstimativaCampo valor={f.estimativa_min} onChange={(v) => mudar({ estimativa_min: v })} /></Propriedade>

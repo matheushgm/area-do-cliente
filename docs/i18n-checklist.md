@@ -181,6 +181,7 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/components/Tarefas/ListaView.jsx`
 - [x] `src/components/Tarefas/QuadroView.jsx`
 - [x] `src/components/Tarefas/Calendario.jsx`
+- [x] `src/components/Tarefas/Recorrencia.jsx`
 - [x] `src/components/Tarefas/CalendarioView.jsx`
 - [x] `src/components/Tarefas/GanttLista.jsx`
 - [x] `src/components/Tarefas/GanttView.jsx`

@@ -3,6 +3,8 @@ export default {
   desfazer: {
     botao: 'Undo',
     concluida: 'Task completed: {titulo}',
+    concluidaProxima: 'Task completed: {titulo}. Next one created for {data}',
+    recorreu: 'Task completed: {titulo}. Reopened for {data}',
     excluida: 'Task deleted: {titulo}',
     arquivada: 'Task archived: {titulo}',
     vencimentoAlterado: 'Due date changed: {titulo}',

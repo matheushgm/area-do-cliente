@@ -10,9 +10,10 @@
 // (verde livre, amarelo cheio mas cabe algo, vermelho sem tempo), marca a data mais factível e
 // põe o atalho "Mais factível" no topo. Regra em src/lib/capacidadeCalendario.js.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, Repeat, X } from 'lucide-react'
 import { Popover, FOCO } from './Campos'
 import { useI18n, idiomaAtual, localeAtual } from '../../i18n'
+import { EditorRecorrencia, resumoRegra } from './Recorrencia'
 
 // Em português os nomes são os de sempre (cravados); nos outros idiomas saem do Intl.
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
@@ -79,7 +80,8 @@ function lerDigitada(txt, hoje) {
 }
 
 /** valor: 'yyyy-mm-dd' ou ''; onEscolher('yyyy-mm-dd' | '') — '' = sem data. */
-export function CalendarioPrazo({ valor, onEscolher, min = '', max = '', motivoMin = '', motivoMax = '', capacidade = null }) {
+// `onAbrirRecorrencia` (opcional) põe no rodapé o botão "Repetir" (ou o resumo da regra, `recorrencia`).
+export function CalendarioPrazo({ valor, onEscolher, min = '', max = '', motivoMin = '', motivoMax = '', capacidade = null, recorrencia = null, onAbrirRecorrencia = null }) {
   const { t } = useI18n()
   const hoje = useMemo(() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d }, [])
   const hojeS = ymd(hoje)
@@ -212,6 +214,17 @@ export function CalendarioPrazo({ valor, onEscolher, min = '', max = '', motivoM
             <button type="button" onClick={() => { setMes(hojeS.slice(0, 7)); setFoco(hojeS) }} className={`h-7 px-2 rounded-md text-[12px] font-medium text-ln-t3 hover:text-ln-accent hover:bg-ln-accent/[0.07] ${FOCO}`}>{t('tarefas.calendario.hoje')}</button>
           )}
         </div>
+        {onAbrirRecorrencia && (
+          <div className="px-3 pb-2.5 -mt-1">
+            <button
+              type="button" onClick={onAbrirRecorrencia}
+              className={`w-full h-7 px-2 rounded-md inline-flex items-center gap-1.5 text-[12px] font-medium transition-colors ${recorrencia ? 'bg-ln-accent/10 text-ln-accent hover:bg-ln-accent/15' : 'text-ln-t3 hover:text-ln-accent hover:bg-ln-accent/[0.07]'} ${FOCO}`}
+            >
+              <Repeat className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">{recorrencia ? resumoRegra(recorrencia, t) : t('tarefaRecorrencia.repetir')}</span>
+            </button>
+          </div>
+        )}
         {capacidade && <LegendaCapacidade capacidade={capacidade} />}
         {(min || max) && (
           <p className="px-3 pb-2.5 -mt-1 text-[11px] leading-snug text-ln-t4">
@@ -244,13 +257,29 @@ function LegendaCapacidade({ capacidade }) {
   )
 }
 
-/** Gatilho + Popover do calendário (largura cabe no celular). */
-export function PopoverCalendario({ anchorRef, open, onClose, valor, onEscolher, ...limites }) {
+/** Gatilho + Popover do calendário (largura cabe no celular).
+ *  Com `onRecorrencia(regra | null, vencYmd)` o rodapé ganha "Repetir", que troca o calendário pelo
+ *  editor de recorrência no mesmo popover (`recorrencia` = regra atual, `statuses` = da lista). */
+export function PopoverCalendario({ anchorRef, open, onClose, valor, onEscolher, recorrencia = null, onRecorrencia = null, statuses = [], ...limites }) {
   const vw = typeof window === 'undefined' ? 1024 : window.innerWidth
+  const [editando, setEditando] = useState(false)
+  const fechar = () => { setEditando(false); onClose() }
   // no celular os atalhos viram uma faixa em cima do mês e o conjunto fica mais alto
+  const altura = editando ? 600 : vw < 640 ? 520 : (limites.capacidade ? 400 : 340) + (onRecorrencia ? 36 : 0)
   return (
-    <Popover anchorRef={anchorRef} open={open} onClose={onClose} width={Math.min(446, vw - 16)} alturaMax={vw < 640 ? 520 : limites.capacidade ? 400 : 340}>
-      <CalendarioPrazo valor={valor} onEscolher={(v) => { onEscolher(v); onClose() }} {...limites} />
+    <Popover anchorRef={anchorRef} open={open} onClose={fechar} width={Math.min(446, vw - 16)} alturaMax={altura}>
+      {editando ? (
+        <EditorRecorrencia
+          regra={recorrencia} venc={valor} statuses={statuses} onVoltar={() => setEditando(false)}
+          onSalvar={(regra, venc) => { onRecorrencia(regra, venc); fechar() }}
+          onRemover={() => { onRecorrencia(null, valor); fechar() }}
+        />
+      ) : (
+        <CalendarioPrazo
+          valor={valor} onEscolher={(v) => { onEscolher(v); fechar() }} {...limites}
+          recorrencia={recorrencia} onAbrirRecorrencia={onRecorrencia ? () => setEditando(true) : null}
+        />
+      )}
     </Popover>
   )
 }
