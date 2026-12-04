@@ -1906,6 +1906,16 @@ Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
   então não há link de origem: a descrição ganha só "Criada no Google Chat com o comando /tarefa em {espaço}". A
   resposta ("**Nome** criou uma tarefa no VertaTask.") vai na thread só se o comando foi digitado numa thread que já
   existe (`threadReply`). O reenvio do Google não duplica: a chave usa um id gerado ao abrir o formulário (`pedido`).
+- **Espaço do cliente novo (2026-12-04, pedido do Matheus):** o onboarding (`/cliente/novo`) chama
+  `api/gchat-espaco.js` (Node) junto com a pasta do ClickUp, no lugar do antigo canal do ClickUp Chat (o
+  `/api/clickup` não cria mais canal; a coluna `clickup_chat_channel_id` ficou, sem uso). A conta de serviço do
+  `GCHAT_SA_KEY` cria o espaço com o nome do cliente (igual ao da pasta, então o `/tarefa` sugere a pasta pelo
+  nome; o app já entra no espaço) e põe quem cadastrou (tenta como administradora do espaço) e os membros do squad
+  que têm `profiles.google_chat_id`. Quem ficou de fora aparece no console. O espaço nasce **só para o domínio**
+  (sem `externalUserAllowed`). Usa os escopos `chat.app.spaces.create` e `chat.app.memberships`
+  (`ESCOPOS_ESPACO` em `api/_gchat.js`), que **o administrador do Workspace (matheus@) precisa aprovar uma vez**
+  no Admin Console para o app; sem isso o Google recusa e o onboarding segue sem o espaço (fail-soft). Ainda não
+  testado contra o Google.
 - **`CRON_SECRET` (criado na Vercel em 03/12/2026):** não existia, e por isso as rotinas diárias do `vercel.json`
   (sincronização com o ClickUp, Clarity e preenchimento automático dos Resultados) eram recusadas com 401. É segredo:
   não dá para ler o valor depois; para trocar, `vercel env add CRON_SECRET production --force`.

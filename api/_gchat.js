@@ -7,7 +7,11 @@
 // WebCrypto, fetch e Buffer: roda nas funções Node (não no edge).
 
 const API = 'https://chat.googleapis.com/v1'
-let cacheToken = { valor: null, ate: 0 }
+const ESCOPO_BOT = 'https://www.googleapis.com/auth/chat.bot'
+// Criar espaço e pôr gente nele: escopos "chat.app.*", que o administrador do Workspace aprova uma
+// vez para o app no Admin Console. Sem a aprovação o Google recusa o token.
+export const ESCOPOS_ESPACO = ['https://www.googleapis.com/auth/chat.app.spaces.create', 'https://www.googleapis.com/auth/chat.app.memberships']
+const cacheToken = new Map() // escopos → { valor, ate }
 
 export function credencialChat(bruto = process.env.GCHAT_SA_KEY) {
   if (!bruto) return null
@@ -18,30 +22,32 @@ export function credencialChat(bruto = process.env.GCHAT_SA_KEY) {
 
 const b64url = (bytes) => Buffer.from(bytes).toString('base64url')
 
-async function assinar(cred) {
+async function assinar(cred, escopo) {
   const pem = cred.private_key.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')
   const chave = await crypto.subtle.importKey('pkcs8', Buffer.from(pem, 'base64'),
     { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign'])
   const agora = Math.floor(Date.now() / 1000)
   const cab = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))
   const corpo = b64url(JSON.stringify({
-    iss: cred.client_email, scope: 'https://www.googleapis.com/auth/chat.bot',
+    iss: cred.client_email, scope: escopo,
     aud: 'https://oauth2.googleapis.com/token', iat: agora, exp: agora + 3600,
   }))
   const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', chave, new TextEncoder().encode(`${cab}.${corpo}`))
   return `${cab}.${corpo}.${b64url(new Uint8Array(sig))}`
 }
 
-export async function tokenChat(cred = credencialChat()) {
+export async function tokenChat(cred = credencialChat(), escopos = [ESCOPO_BOT]) {
   if (!cred) throw new Error('GCHAT_SA_KEY não configurada')
-  if (cacheToken.valor && cacheToken.ate > Date.now() + 60_000) return cacheToken.valor
+  const escopo = escopos.join(' ')
+  const cache = cacheToken.get(escopo)
+  if (cache && cache.ate > Date.now() + 60_000) return cache.valor
   const r = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: await assinar(cred) }),
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: await assinar(cred, escopo) }),
   })
   const j = await r.json().catch(() => ({}))
   if (!r.ok || !j.access_token) throw new Error(`token do Google ${r.status}: ${j.error_description || j.error || ''}`)
-  cacheToken = { valor: j.access_token, ate: Date.now() + (j.expires_in || 3600) * 1000 }
+  cacheToken.set(escopo, { valor: j.access_token, ate: Date.now() + (j.expires_in || 3600) * 1000 })
   return j.access_token
 }
 
@@ -66,4 +72,22 @@ export async function dmDe(token, id) {
 export function enviarMensagem(token, espaco, mensagem, fio = null) {
   const q = fio ? `?messageReplyOption=REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD&threadKey=${encodeURIComponent(fio)}` : ''
   return chamar(token, `${espaco}/messages${q}`, { method: 'POST', body: JSON.stringify(fio ? { ...mensagem, thread: { threadKey: fio } } : mensagem) })
+}
+
+/** Cria um espaço com nome (o app já entra nele). Token com ESCOPOS_ESPACO. Devolve `spaces/…`. */
+export async function criarEspaco(token, nome) {
+  // customer é obrigatório para espaço criado com autenticação de app
+  const r = await chamar(token, 'spaces', { method: 'POST', body: JSON.stringify({ spaceType: 'SPACE', displayName: nome, customer: 'customers/my_customer' }) })
+  return r.name
+}
+
+/** Põe a pessoa (id numérico do Chat) no espaço; `gestor` tenta como administradora do espaço. */
+export async function adicionarMembro(token, espaco, id, gestor = false) {
+  const membro = { member: { name: `users/${id}`, type: 'HUMAN' } }
+  const criar = (corpo) => chamar(token, `${espaco}/members`, { method: 'POST', body: JSON.stringify(corpo) })
+  if (!gestor) return criar(membro)
+  try { return await criar({ ...membro, role: 'ROLE_MANAGER' }) } catch (e) {
+    if (e.status !== 400) throw e
+    return criar(membro) // sem permissão para o papel: entra como membro comum
+  }
 }

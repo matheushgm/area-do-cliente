@@ -633,6 +633,7 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `api/roteiros-validados.js` — ~9
 - [x] `api/slack.js` — ~13
 - [x] `api/tarefas-push.js` — ~3
+- [x] `api/gchat-espaco.js` — mensagens com `msg(req, { pt, en })`
 - [x] `api/tarefas-sync.js` — ~3
 - [x] `api/transcribe-ad.js` — ~14
 - [x] `api/trigger-sync.js` — ~3

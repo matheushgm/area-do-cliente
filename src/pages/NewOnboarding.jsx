@@ -10,6 +10,7 @@ import {
 import { fmtCurrency, mrrValue } from '../lib/utils'
 import { createClickUpClientFolder } from '../lib/clickup'
 import { notifyNewClient } from '../lib/slack'
+import { apiFetch } from '../lib/api'
 import { useI18n, localeAtual } from '../i18n'
 import {
   ArrowLeft, ArrowRight, Check, Zap, Building2, FileText,
@@ -490,7 +491,6 @@ export default function NewOnboarding() {
               clickup_folder_id: res.folderId,
               clickup_list_id:   res.listId,
               clickup_list_url:  res.listUrl,
-              clickup_chat_channel_id: res.chatChannelId,
             })
             return res
           } else {
@@ -499,6 +499,12 @@ export default function NewOnboarding() {
           }
         })
         .catch((e) => { console.warn('[ClickUp] erro inesperado:', e); return null })
+
+      // Espaço do cliente no Google Chat, com o mesmo nome da pasta (o /tarefa sugere a pasta
+      // pelo nome) e o squad dentro. Fail-soft, como o ClickUp.
+      apiFetch('/api/gchat-espaco', { body: { nome: form.companyName, squadId: form.squad || null } })
+        .then((r) => { if (r?.semChat?.length) console.warn('[Google Chat] fora do espaço (sem id do Chat):', r.semChat) })
+        .catch((e) => console.warn('[Google Chat] espaço não criado:', e?.message))
 
       // Notificação Slack — fail-soft. Espera o ClickUp pra incluir o link
       // direto da lista na mensagem (quando der certo).
