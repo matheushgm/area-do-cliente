@@ -679,6 +679,7 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/pages/Inicial.jsx` (nasceu traduzida, namespace `inicial`, 27/11/2026)
 - [x] `src/pages/Colaboradores.jsx` e `src/components/Colaboradores/` (`pecas`, `VisaoTime`, `PerfilColaborador`; nasceram
       traduzidos, namespace `colaboradores`, 05/12/2026)
+- [x] `src/components/Inicial/VisoesInicial.jsx` (nasceu traduzido, chaves `inicial.visoes.*`, 06/12/2026)
 - [x] `api/_gworkspace_card.js` (nasceu traduzido, 03/12/2026: card do add-on do Google Workspace; dicionário pt/en
       no próprio arquivo, idioma pelo `commonEventObject.userLocale` do evento, porque o Google não manda `X-Idioma`)
 

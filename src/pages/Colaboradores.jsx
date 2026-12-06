@@ -8,11 +8,13 @@ import { PERIODOS } from '../lib/colaboradores'
 import { Esqueleto } from '../components/Colaboradores/pecas'
 import VisaoTime from '../components/Colaboradores/VisaoTime'
 import PerfilColaborador from '../components/Colaboradores/PerfilColaborador'
+import VisoesInicial from '../components/Inicial/VisoesInicial'
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Colaboradores: a carga de cada pessoa e do time, a daily (em atraso, hoje e
-// próximos, por cliente) e a produtividade. `/colaboradores` é a visão do time;
-// `/colaboradores/:id` é o perfil de uma pessoa. Mesmo bento da Inicial.
+// Colaboradores: uma das visualizações da página Inicial (a outra é Resultados, em `/`; o
+// seletor é o VisoesInicial e a sidebar mantém "Inicial" aceso aqui). Mostra a carga de cada
+// pessoa e do time, a daily (em atraso, hoje e próximos, por cliente) e a produtividade.
+// `/colaboradores` é a visão do time; `/colaboradores/:id` é o perfil de uma pessoa.
 // Dados em src/hooks/useColaboradores.js, regras em src/lib/colaboradores.js.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -78,7 +80,7 @@ export default function Colaboradores() {
         <button onClick={openSidebar} aria-label={t('colaboradores.abrirMenu')} className="p-2 rounded-lg text-indigo-100/70 hover:text-white hover:bg-white/10 transition-all">
           <Menu className="w-5 h-5" />
         </button>
-        <span className="font-semibold text-sm truncate">{pessoa ? pessoa.nome : t('colaboradores.titulo')}</span>
+        <span className="font-semibold text-sm truncate">{pessoa ? pessoa.nome : t('inicial.titulo')}</span>
       </div>
 
       <div className="relative flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
@@ -86,9 +88,10 @@ export default function Colaboradores() {
           {!id && (
             <header className="flex flex-wrap items-end justify-between gap-4 mb-6">
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-indigo-200/70">{t('colaboradores.rotulo')}</p>
-                <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white">{t('colaboradores.titulo')}</h1>
-                <p className="mt-1 text-xs text-indigo-100/60">
+                <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-indigo-200/70">{t('inicial.rotulo')}</p>
+                <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white">{t('inicial.titulo')}</h1>
+                <div className="mt-3"><VisoesInicial atual="colaboradores" /></div>
+                <p className="mt-2.5 text-xs text-indigo-100/60">
                   <span className="first-letter:uppercase inline-block">{fmtLonga(hoje)}</span>
                   {hora && <> · {t('colaboradores.atualizadoAs', { hora })}</>}
                 </p>

@@ -1,7 +1,6 @@
 // Painel de Colaboradores (src/pages/Colaboradores.jsx e src/components/Colaboradores/)
 export default {
   abrirMenu: 'Abrir menu de navegação',
-  rotulo: 'Time',
   titulo: 'Colaboradores',
   atualizadoAs: 'atualizado às {hora}',
   atualizar: 'Atualizar',

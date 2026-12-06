@@ -12,7 +12,7 @@ import { Sparkles,
   LogOut, Cloud, Loader2,
   X, UserCog, Bell, BookOpen, Library, ExternalLink, GitFork, CheckSquare, BarChart3, DollarSign,
   Sun, Moon, Clapperboard, Timer, Layout, PanelLeftClose, PanelLeftOpen, Waypoints, Users2,
-  ChevronUp, ChevronDown, Wrench, Percent, Globe, Languages, TrendingUp, Briefcase, FlaskConical, UsersRound,
+  ChevronUp, ChevronDown, Wrench, Percent, Globe, Languages, TrendingUp, Briefcase, FlaskConical,
 } from 'lucide-react'
 
 // Sidebar recolhida (só ícones) para sobrar espaço aos módulos. O estado é
@@ -63,9 +63,8 @@ export function useSidebarCollapsed() {
 // O Dashboard é rota normal e convive no mesmo bloco.
 const NAV_ITEMS = [
   // Inicial: a página de entrada da operação (pendências do dia e alterações nas contas).
-  { id: 'inicial',   label: 'sidebar.inicial', Icon: Home,         type: 'route', to: '/' },
-  // Colaboradores: carga do time, a daily de cada pessoa e a produtividade (2026-12-05).
-  { id: 'colaboradores', label: 'sidebar.colaboradores', Icon: UsersRound, type: 'route', to: '/colaboradores' },
+  // `tambem`: rotas que são visualizações da Inicial (seletor VisoesInicial) e mantêm o item aceso.
+  { id: 'inicial',   label: 'sidebar.inicial', Icon: Home,         type: 'route', to: '/', tambem: ['/colaboradores'] },
   { id: 'all',       label: 'sidebar.clientes', Icon: Layers,       type: 'filter' },
   { id: 'dashboard', label: 'sidebar.dashboard', Icon: BarChart3,    type: 'route', to: '/dashboard', badge: 'API' },
 ]
@@ -139,6 +138,8 @@ const navItemsFor = (user, t) => NAV_SECTIONS.map((sec) => ({
 
 // Rota ativa também nas subpáginas (/contratacao/gestor-trafego/... acende Contratação).
 const rotaAtiva = (pathname, to) => pathname === to || (!!to && pathname.startsWith(`${to}/`))
+// Item do topo: a própria rota ou uma das rotas de `tambem`.
+const itemAtivo = (pathname, { to, tambem }) => rotaAtiva(pathname, to) || (tambem || []).some((r) => rotaAtiva(pathname, r))
 
 // Grupo está "ativo" quando a rota atual é de um dos filhos.
 const grupoAtivo = (item, pathname) => item.children.some((c) => c.to === pathname)
@@ -320,11 +321,11 @@ function SidebarContent({
         <button onClick={onToggleCollapse} aria-label={t('sidebar.expandir')} title={`${t('sidebar.expandir')} ( [ )`} className={iconBtn(false)}>
           <PanelLeftOpen className="w-4 h-4" />
         </button>
-        {(user?.restrito ? [] : NAV_ITEMS).map(({ id, label: chave, Icon, type, to }) => {
+        {(user?.restrito ? [] : NAV_ITEMS).map(({ id, label: chave, Icon, type, to, tambem }) => {
           const label = t(chave)
           const ativo = type === 'filter'
             ? filter === id && location.pathname === '/clientes'
-            : rotaAtiva(location.pathname, to)
+            : itemAtivo(location.pathname, { to, tambem })
           return (
             <button
               key={id}
@@ -433,13 +434,13 @@ function SidebarContent({
 
       {/* ── Navigation ──────────────────────────────────── */}
       <nav className="space-y-0.5 mb-2">
-        {(user?.restrito ? [] : NAV_ITEMS).map(({ id, label: chave, Icon, type, to, badge }) => {
+        {(user?.restrito ? [] : NAV_ITEMS).map(({ id, label: chave, Icon, type, to, badge, tambem }) => {
           const label = t(chave)
           const isFiltro = type === 'filter'
           const count = isFiltro ? (counts?.[id] ?? 0) : 0
           const active = isFiltro
             ? filter === id && location.pathname === '/clientes'
-            : rotaAtiva(location.pathname, to)
+            : itemAtivo(location.pathname, { to, tambem })
           return (
             <button
               key={id}

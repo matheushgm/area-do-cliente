@@ -10,6 +10,7 @@ import { useInicial } from '../hooks/useInicial'
 import { useDashboardData } from '../hooks/useDashboardData'
 import { useSugestoesGlobais } from '../hooks/useSugestoesGlobais'
 import { cliente as pathCliente } from '../routes/paths'
+import VisoesInicial from '../components/Inicial/VisoesInicial'
 import { fmtCurrency } from '../lib/utils'
 import {
   somaDias, mapaDeContas, linhasValidas, fundoSemConversao, janelaCpl, cplPorProjeto,
@@ -308,8 +309,9 @@ export default function Inicial() {
             <div>
               <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-indigo-200/70">{t('inicial.rotulo')}</p>
               <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white">{t('inicial.titulo')}</h1>
+              <div className="mt-3"><VisoesInicial atual="resultados" /></div>
               {dados && (
-                <p className="mt-1 text-xs text-indigo-100/60">
+                <p className="mt-2.5 text-xs text-indigo-100/60">
                   {t('inicial.dadosAte', { data: dataCurta(ontem) })}
                   {atualizadoEm && <> · {t('inicial.atualizadoAs', { hora: atualizadoEm.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) })}</>}
                 </p>
