@@ -93,7 +93,7 @@ abre esse link direto); essas ganham redirect em `legacyRedirects.jsx`.
 | Rota | Página | Observação |
 |---|---|---|
 | `/` | `Inicial` | página inicial de todo mundo desde 2026-11-27 (1º item da sidebar; login cai aqui): pendências do dia num bento escuro, ver "Página Inicial". `/?lista=` e `/?visao=` antigos vão para `/clientes` (`RaizOuClientesLegado`); `/inicial` redireciona para `/` |
-| `/colaboradores` `/colaboradores/:id` | `Colaboradores` | 2º item da sidebar (2026-12-05): carga do time, daily por pessoa e produtividade, ver "Colaboradores" |
+| `/colaboradores` `/colaboradores/:id` | `Colaboradores` | visualização "Colaboradores" da Inicial (seletor `VisoesInicial` no cabeçalho; sem item próprio na sidebar, que mantém "Inicial" aceso): carga do time, daily por pessoa e produtividade, ver "Colaboradores" |
 | `/clientes` | `Dashboard` | lista de clientes; o filtro mora na URL (`/clientes?lista=novos\|churn`); `/clientes?visao=crescimento[&mes=yyyy-mm&aba=novos\|churn]` troca a lista pela tela de crescimento da base (`CrescimentoView`) |
 | `/cliente/novo` | `NewOnboarding` | criação de projeto |
 | `/cliente/:id/:secao?` | `ProjectDetail` → `ClientProfile` | sem seção = hub |
@@ -164,6 +164,14 @@ Toda janela termina **ontem** (o dia de hoje é parcial e faria quase toda conta
   `dados` do hook (`planoDe`/`roiDe` como listas de pares, `projetosDev` e `criativosDev` = sugestões pendentes).
 
 #### Colaboradores (`/colaboradores`, 2026-12-05)
+
+**Desde 2026-12-06 é uma visualização da Inicial**, não um item do menu (pedido do Matheus): o cabeçalho das duas
+telas mostra o seletor `src/components/Inicial/VisoesInicial.jsx` (Resultados em `/`, Colaboradores em
+`/colaboradores`), com o mesmo rótulo e título ("Visão do dia" / "Inicial"). Cada visualização continua sendo uma rota
+com a sua leitura de dados (o `/?visao=` não serve: é dos links antigos de clientes). Na sidebar, o item "Inicial" tem
+`tambem: ['/colaboradores']` e fica aceso nas duas (`itemAtivo` em `AppSidebar.jsx`). Visualização nova da Inicial:
+um item em `VISOES`, a rota em `appRoutes.jsx` e o path em `tambem`. No perfil da pessoa o seletor some; o botão
+"Colaboradores" volta para a visão do time.
 
 Painel do time, no mesmo bento da Inicial (navy da Verta, cartões brancos e coloridos). Serve para três coisas:
 enxergar a carga de cada pessoa e do time, rodar a daily mais rápido e o gestor acompanhar a produtividade.

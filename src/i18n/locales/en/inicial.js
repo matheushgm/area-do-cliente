@@ -3,6 +3,7 @@ export default {
   abrirMenu: 'Open navigation menu',
   rotulo: 'Today at a glance',
   titulo: 'Home',
+  visoes: { rotulo: 'Home view', resultados: 'Results', colaboradores: 'Team' },
   dadosAte: 'Data through yesterday, {data}',
   atualizadoAs: 'updated at {hora}',
   atualizar: 'Refresh',

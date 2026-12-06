@@ -1,7 +1,6 @@
 // Team panel (src/pages/Colaboradores.jsx and src/components/Colaboradores/)
 export default {
   abrirMenu: 'Open navigation menu',
-  rotulo: 'Team',
   titulo: 'Team members',
   atualizadoAs: 'updated at {hora}',
   atualizar: 'Refresh',

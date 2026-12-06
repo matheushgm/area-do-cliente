@@ -3,6 +3,7 @@ export default {
   abrirMenu: 'Abrir menu de navegação',
   rotulo: 'Visão do dia',
   titulo: 'Inicial',
+  visoes: { rotulo: 'Visualização da Inicial', resultados: 'Resultados', colaboradores: 'Colaboradores' },
   dadosAte: 'Dados até ontem, {data}',
   atualizadoAs: 'atualizado às {hora}',
   atualizar: 'Atualizar',
