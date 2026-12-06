@@ -93,6 +93,7 @@ abre esse link direto); essas ganham redirect em `legacyRedirects.jsx`.
 | Rota | Página | Observação |
 |---|---|---|
 | `/` | `Inicial` | página inicial de todo mundo desde 2026-11-27 (1º item da sidebar; login cai aqui): pendências do dia num bento escuro, ver "Página Inicial". `/?lista=` e `/?visao=` antigos vão para `/clientes` (`RaizOuClientesLegado`); `/inicial` redireciona para `/` |
+| `/colaboradores` `/colaboradores/:id` | `Colaboradores` | 2º item da sidebar (2026-12-05): carga do time, daily por pessoa e produtividade, ver "Colaboradores" |
 | `/clientes` | `Dashboard` | lista de clientes; o filtro mora na URL (`/clientes?lista=novos\|churn`); `/clientes?visao=crescimento[&mes=yyyy-mm&aba=novos\|churn]` troca a lista pela tela de crescimento da base (`CrescimentoView`) |
 | `/cliente/novo` | `NewOnboarding` | criação de projeto |
 | `/cliente/:id/:secao?` | `ProjectDetail` → `ClientProfile` | sem seção = hub |
@@ -161,6 +162,49 @@ Toda janela termina **ontem** (o dia de hoje é parcial e faria quase toda conta
 - Conta oculta (`dashboard_accounts.hidden`) e projeto em churn não entram em nenhum quadrante.
 - Sem login: `/dev/inicial` (só em DEV) lê a fixture gitignored `src/dev/fixtures/inicial.json`, no formato de
   `dados` do hook (`planoDe`/`roiDe` como listas de pares, `projetosDev` e `criativosDev` = sugestões pendentes).
+
+#### Colaboradores (`/colaboradores`, 2026-12-05)
+
+Painel do time, no mesmo bento da Inicial (navy da Verta, cartões brancos e coloridos). Serve para três coisas:
+enxergar a carga de cada pessoa e do time, rodar a daily mais rápido e o gestor acompanhar a produtividade.
+Somente leitura: clicar numa tarefa abre ela no VertaTask (`/tarefas?tarefa=`) em outra aba.
+
+- **Arquivos:** tela `src/pages/Colaboradores.jsx` (cabeçalho, erro, esqueleto, teclado), `src/components/Colaboradores/`
+  (`VisaoTime`, `PerfilColaborador`, `pecas`), dados em `src/hooks/useColaboradores.js`, regras puras em
+  `src/lib/colaboradores.js`, textos no namespace `colaboradores`.
+- **Duas fontes, as do VertaTask:** a carga em horas (ocupação de 10 dias úteis, saúde, dia a dia, próximo dia com
+  folga) vem do motor do Atividades (`useCargaTime`, mesma regra e mesma config), então bate com a aba Atividades. As
+  tarefas são lidas direto de `tarefas_itens` com o token de quem está logado, só com responsável, sem arquivada e sem
+  lista pessoal (`privada_de is null`); o cliente da tarefa é lista → pasta → projeto (`mapaDeClientes`), e lista
+  pessoal, lista ou pasta arquivada ficam de fora. Mudança em `tarefas_itens` relê em ~4 s (canal
+  `assinarTarefasItens`), sem indicador.
+- **Leitura em duas partes** (para a tela pintar cedo): `lerAbertas` (abertas + listas + pastas, o que a daily
+  precisa) libera a tela (`pronto`); `lerConcluidas` sai junto e chega depois (`entregasProntas`): as concluídas dos
+  últimos `DIAS_LEITURA` (60) dias vêm sem título (`COLS_CONCLUIDA`, só o que entra na conta) e as do último dia útil
+  para cá vêm inteiras (`recentes`, o bloco "Entregue"). Enquanto a segunda parte não chega, os números de entrega
+  mostram o `Pulso`. Coluna nova na tela de produtividade precisa entrar em `COLS_CONCLUIDA`.
+- **Visão do time:** quatro cartões (ocupação do time com os 10 dias, em atraso, vencem hoje, entregas do período com a
+  variação), um cartão por pessoa (saúde, ocupação, atrasadas / hoje / próximos 7 dias, entregas e % no prazo), a tabela
+  de produtividade (7, 14 ou 30 dias, guardado em `localStorage['colaboradores.dias']`) e a carga por cliente.
+- **Perfil (`/colaboradores/:id`), a tela da daily:** Em atraso, Para hoje e Próximos (7 dias ou tudo) lado a lado,
+  cada coluna agrupada por cliente; chips de cliente filtram tudo; "Entregue" = concluídas desde o último dia útil;
+  "Sem data" fechado por padrão. Setas no topo e as teclas ← → passam para a pessoa anterior / próxima em ordem
+  alfabética (não muda no meio da reunião); Esc volta ao time.
+- **Produtividade** (`produtividade`): entregas = concluídas com a pessoa como responsável (tarefa de duas pessoas conta
+  para as duas; no total do time, uma vez), contra o período anterior de mesmo tamanho; horas pela regra do motor
+  (estimativa > tipo > dificuldade > padrão, `horasDaNova`); no prazo = concluída até o dia do vencimento, só entre as
+  que tinham vencimento; ciclo = mediana de dias entre criar e concluir; 8 janelas de 7 dias terminando hoje.
+- **"Em atraso" aqui é toda tarefa vencida**, inclusive as vencidas há mais de 14 dias que o motor chama de zumbi e tira
+  da conta de horas. Por isso o número é atrasadas + zumbis do Atividades.
+- **Perfil "Cliente"** (`ehExterno`, pelo nome): recebe as tarefas que esperam o cliente. Aparece no fim, abre como
+  perfil, mas não entra nos cartões do topo, no ranking nem na carga por cliente.
+- Visível para todo usuário não restrito, como a aba Atividades. Para limitar a admin, basta `gate` no item da sidebar
+  e `RequireAdmin` nas duas rotas.
+- Sem login: `/dev/colaboradores` (só em DEV) busca por URL duas fixtures gitignored de `src/dev/fixtures/`:
+  `colaboradores.json` (formato de `lerAbertas` mais `config`, `membrosDev`, `squadsDev`, `projetosDev` e `cargaDev` =
+  resposta do motor por pessoa) e `colaboradores-concluidas.json` (`{ concluidas, recentes }`).
+- Velocidade (Lighthouse mobile, build de produção com a rota de teste ligada e os dados reais): ver o commit de
+  05/12/2026. A rota real fica atrás do login, então a medição é sempre pelo harness.
 
 #### Deep-link das seções do cliente
 

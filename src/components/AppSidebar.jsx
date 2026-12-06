@@ -12,7 +12,7 @@ import { Sparkles,
   LogOut, Cloud, Loader2,
   X, UserCog, Bell, BookOpen, Library, ExternalLink, GitFork, CheckSquare, BarChart3, DollarSign,
   Sun, Moon, Clapperboard, Timer, Layout, PanelLeftClose, PanelLeftOpen, Waypoints, Users2,
-  ChevronUp, ChevronDown, Wrench, Percent, Globe, Languages, TrendingUp, Briefcase, FlaskConical,
+  ChevronUp, ChevronDown, Wrench, Percent, Globe, Languages, TrendingUp, Briefcase, FlaskConical, UsersRound,
 } from 'lucide-react'
 
 // Sidebar recolhida (só ícones) para sobrar espaço aos módulos. O estado é
@@ -64,6 +64,8 @@ export function useSidebarCollapsed() {
 const NAV_ITEMS = [
   // Inicial: a página de entrada da operação (pendências do dia e alterações nas contas).
   { id: 'inicial',   label: 'sidebar.inicial', Icon: Home,         type: 'route', to: '/' },
+  // Colaboradores: carga do time, a daily de cada pessoa e a produtividade (2026-12-05).
+  { id: 'colaboradores', label: 'sidebar.colaboradores', Icon: UsersRound, type: 'route', to: '/colaboradores' },
   { id: 'all',       label: 'sidebar.clientes', Icon: Layers,       type: 'filter' },
   { id: 'dashboard', label: 'sidebar.dashboard', Icon: BarChart3,    type: 'route', to: '/dashboard', badge: 'API' },
 ]
@@ -322,7 +324,7 @@ function SidebarContent({
           const label = t(chave)
           const ativo = type === 'filter'
             ? filter === id && location.pathname === '/clientes'
-            : location.pathname === to
+            : rotaAtiva(location.pathname, to)
           return (
             <button
               key={id}
@@ -437,7 +439,7 @@ function SidebarContent({
           const count = isFiltro ? (counts?.[id] ?? 0) : 0
           const active = isFiltro
             ? filter === id && location.pathname === '/clientes'
-            : location.pathname === to
+            : rotaAtiva(location.pathname, to)
           return (
             <button
               key={id}
