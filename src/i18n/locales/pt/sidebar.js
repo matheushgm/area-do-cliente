@@ -1,6 +1,7 @@
 export default {
   internalTool: 'Internal Tool',
   inicial: 'Inicial',
+  colaboradores: 'Colaboradores',
   clientes: 'Clientes',
   dashboard: 'Dashboard',
   secoes: {

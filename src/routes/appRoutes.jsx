@@ -11,6 +11,7 @@ import AppLayout from './AppLayout'
 
 // ── Inicial (página de entrada) ─────────────────────────────
 const Inicial = lazy(() => import('../pages/Inicial'))
+const Colaboradores = lazy(() => import('../pages/Colaboradores'))
 
 // ── Clientes ───────────────────────────────────────────────
 const Dashboard = lazy(() => import('../pages/Dashboard'))
@@ -57,6 +58,7 @@ const DevSprints = lazy(() => import('../pages/DevSprints'))
 const DevTestesAB = lazy(() => import('../pages/DevTestesAB'))
 const DevHoras = lazy(() => import('../pages/DevHoras'))
 const DevInicial = lazy(() => import('../pages/DevInicial'))
+const DevColaboradores = lazy(() => import('../pages/DevColaboradores'))
 
 export const appRoutes = [
   // Páginas com a sidebar global: o AppLayout monta a AppSidebar uma vez e
@@ -68,6 +70,10 @@ export const appRoutes = [
     <Route key="home" path="/" element={<RaizOuClientesLegado><Inicial /></RaizOuClientesLegado>} />
     <Route key="clientes" path="/clientes" element={<Dashboard />} />
     <Route key="inicial" path="/inicial" element={<RedirectComQuery to="/" />} />
+
+    {/* Painel de colaboradores: carga do time, daily por pessoa e produtividade. */}
+    <Route key="colaboradores" path="/colaboradores" element={<Colaboradores />} />
+    <Route key="colaboradores-pessoa" path="/colaboradores/:id" element={<Colaboradores />} />
 
     <Route key="tarefas" path="/tarefas" element={<Tarefas />} />
     <Route key="otimizacoes" path="/otimizacoes" element={<Otimizacoes />} />
@@ -125,6 +131,8 @@ export const appRoutes = [
     ? [
         <Route key="dev-hub" path="/dev/hub" element={<DevHub />} />,
         <Route key="dev-inicial" path="/dev/inicial" element={<DevInicial />} />,
+        <Route key="dev-colaboradores" path="/dev/colaboradores" element={<DevColaboradores />} />,
+        <Route key="dev-colaboradores-pessoa" path="/dev/colaboradores/:id" element={<DevColaboradores />} />,
         <Route key="dev-editor" path="/dev/editor" element={<DevEditor />} />,
         <Route key="dev-lista" path="/dev/lista" element={<DevLista />} />,
         <Route key="dev-templates" path="/dev/templates" element={<DevTemplates />} />,
