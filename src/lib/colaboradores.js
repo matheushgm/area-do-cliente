@@ -55,14 +55,38 @@ export function mapaDeClientes({ listas = [], pastas = [], projetos = [] }) {
     if (pasta?.arquivada) { porLista.set(l.id, null); continue }
     const projeto = pasta?.project_id ? projetoDe.get(pasta.project_id) : null
     if (projeto) {
-      porLista.set(l.id, { chave: projeto.id, nome: projeto.company_name || projeto.companyName || pasta.nome, projectId: projeto.id })
+      porLista.set(l.id, { chave: projeto.id, nome: projeto.company_name || projeto.companyName || pasta.nome, projectId: projeto.id, squad: projeto.squad || null })
     } else if (pasta) {
-      porLista.set(l.id, { chave: `pasta:${pasta.id}`, nome: pasta.nome, projectId: null })
+      porLista.set(l.id, { chave: `pasta:${pasta.id}`, nome: pasta.nome, projectId: null, squad: null })
     } else {
-      porLista.set(l.id, { chave: `lista:${l.id}`, nome: l.nome, projectId: null })
+      porLista.set(l.id, { chave: `lista:${l.id}`, nome: l.nome, projectId: null, squad: null })
     }
   }
   return (listaId) => porLista.get(listaId) || null
+}
+
+// ─── Filtro por squad ───────────────────────────────────────────────────────
+// O squad é do CLIENTE (`projects_v2.squad`). Filtrar por squad = ver só as tarefas dos clientes
+// daquele squad e as pessoas que o atendem. `SEM_SQUAD` = clientes sem squad e listas internas.
+export const SEM_SQUAD = 'sem'
+
+/** Squads da operação (sem os de teste), em ordem alfabética. */
+export function squadsAtivos(squads = []) {
+  return squads.filter((s) => !s.isTest && !s.is_test).sort((a, b) => String(a.name).localeCompare(String(b.name), 'pt-BR'))
+}
+
+/** Tarefas dos clientes do squad. `squad` vazio = todas. */
+export function filtrarPorSquad(tarefas, squad) {
+  if (!squad) return tarefas
+  return tarefas.filter((t) => (squad === SEM_SQUAD ? !t.cliente.squad : t.cliente.squad === squad))
+}
+
+/** Quem atende o squad: os membros dele e os responsáveis por departamento. */
+export function pessoasDoSquad(squad) {
+  const ids = new Set()
+  for (const m of squad?.members || []) if (m?.profile_id) ids.add(m.profile_id)
+  for (const pid of Object.values(squad?.department_assignments || squad?.departmentAssignments || {})) if (pid) ids.add(pid)
+  return ids
 }
 
 // ─── Tarefas ────────────────────────────────────────────────────────────────

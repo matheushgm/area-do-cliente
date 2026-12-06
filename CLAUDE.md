@@ -198,6 +198,15 @@ Somente leitura: clicar numa tarefa abre ela no VertaTask (`/tarefas?tarefa=`) e
   cada coluna agrupada por cliente; chips de cliente filtram tudo; "Entregue" = concluídas desde o último dia útil;
   "Sem data" fechado por padrão. Setas no topo e as teclas ← → passam para a pessoa anterior / próxima em ordem
   alfabética (não muda no meio da reunião); Esc volta ao time.
+- **Filtro por squad** (2026-12-06, `FiltroSquad` no cabeçalho do time e na barra do perfil; lembrado em
+  `localStorage['colaboradores.squad']`): o squad é do CLIENTE (`projects_v2.squad`), então escolher um squad deixa só
+  as tarefas e entregas dos clientes dele (`filtrarPorSquad`, o cliente da tarefa carrega `squad`) e as pessoas que o
+  atendem: membros do squad, responsáveis por departamento (`pessoasDoSquad`) e quem mais tiver tarefa aberta num
+  cliente dele, o perfil "Cliente" inclusive. "Sem squad" (só aparece se houver tarefa assim) = clientes sem squad e
+  listas internas. Squads de teste (`is_test`) não entram. A ocupação e a saúde continuam sendo da pessoa inteira
+  (capacidade não se divide por squad): a linha de aviso abaixo do cabeçalho diz isso. A daily (setas e ← →) anda só
+  pelas pessoas do filtro; abrir alguém de fora dele anda pelo time todo. O filtro é feito no navegador, sem leitura
+  nova: `useColaboradores({ squad })` devolve `pessoas` (filtradas), `todas`, `squads`, `squad` e `temSemSquad`.
 - **Produtividade** (`produtividade`): entregas = concluídas com a pessoa como responsável (tarefa de duas pessoas conta
   para as duas; no total do time, uma vez), contra o período anterior de mesmo tamanho; horas pela regra do motor
   (estimativa > tipo > dificuldade > padrão, `horasDaNova`); no prazo = concluída até o dia do vencimento, só entre as

@@ -12,6 +12,11 @@
 // produtividade), que chegam depois. As concluídas vêm sem título; só as do último dia útil para
 // cá (o bloco "Entregue" do perfil) trazem a linha inteira.
 //
+// Filtro por squad (`squad` = id do squad, 'sem' ou vazio): o squad é do cliente, então o filtro
+// deixa só as tarefas e entregas dos clientes daquele squad e as pessoas que o atendem (membros,
+// responsáveis por departamento e quem mais tiver tarefa aberta num cliente dele). A carga em
+// horas continua sendo a da pessoa inteira: capacidade não se divide por squad.
+//
 // Tempo real: mudança em tarefas_itens relê as tarefas cerca de 4 s depois, sem indicador.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
@@ -22,6 +27,7 @@ import { enriquecerPessoa, departamentosDe, saudeDe } from '../lib/atividadesCar
 import { assinarTarefasItens } from '../lib/tarefasItensRealtime'
 import {
   DIAS_LEITURA, hojeSP, somaDias, diaUtilAnterior, mapaDeClientes, normalizar, abertasPorPessoa, faixasDe, ehExterno,
+  SEM_SQUAD, squadsAtivos, filtrarPorSquad, pessoasDoSquad,
 } from '../lib/colaboradores'
 
 const PAGINA = 1000
@@ -77,7 +83,7 @@ function semRepetir(nomes = []) {
   return nomes.filter((n) => { const k = String(n).trim().toLowerCase(); if (!k || vistos.has(k)) return false; vistos.add(k); return true })
 }
 
-export function useColaboradores() {
+export function useColaboradores({ squad = '' } = {}) {
   const { teamMembers, squads, projects } = useApp()
   const dev = devFixture()
   const [estado, setEstado] = useState({ loading: true, error: null, dados: null, atualizadoEm: null })
@@ -166,18 +172,30 @@ export function useColaboradores() {
   const ctx = useMemo(() => (dados
     ? { clienteDe: mapaDeClientes({ listas: dados.listas, pastas: dados.pastas, projetos: projetos || [] }), config: config || {} }
     : null), [dados, projetos, config])
-  const base = useMemo(() => {
-    if (!dados || !ctx) return null
-    const abertas = dados.abertas.map((r) => normalizar(r, ctx)).filter(Boolean)
-    return { hoje: dados.hoje, abertas, porPessoa: abertasPorPessoa(abertas, dados.hoje) }
-  }, [dados, ctx])
-  const feitas = useMemo(() => {
+  const todasAbertas = useMemo(() => (dados && ctx ? dados.abertas.map((r) => normalizar(r, ctx)).filter(Boolean) : null), [dados, ctx])
+  const todasFeitas = useMemo(() => {
     if (!entregas || !ctx) return null
     const limpar = (rows) => rows.map((r) => normalizar(r, ctx)).filter((t) => t && t.concl)
     return { concluidas: limpar(entregas.concluidas), recentes: limpar(entregas.recentes) }
   }, [entregas, ctx])
 
-  const pessoas = useMemo(() => membros.map((m) => {
+  // ── Filtro por squad ───────────────────────────────────────────────────────
+  const listaSquads = useMemo(() => squadsAtivos(squadsDoTime || []), [squadsDoTime])
+  const temSemSquad = useMemo(() => !!todasAbertas?.some((t) => !t.cliente.squad), [todasAbertas])
+  // squad que não existe mais (ou 'sem' sem nada para mostrar) vale como "todos"
+  const filtro = listaSquads.some((s) => s.id === squad) || (squad === SEM_SQUAD && temSemSquad) ? squad : ''
+  const doSquad = useMemo(() => (filtro && filtro !== SEM_SQUAD ? pessoasDoSquad(listaSquads.find((s) => s.id === filtro)) : null), [filtro, listaSquads])
+
+  const base = useMemo(() => {
+    if (!todasAbertas) return null
+    const abertas = filtrarPorSquad(todasAbertas, filtro)
+    return { hoje: dados.hoje, abertas, porPessoa: abertasPorPessoa(abertas, dados.hoje) }
+  }, [todasAbertas, filtro, dados])
+  const feitas = useMemo(() => (todasFeitas
+    ? { concluidas: filtrarPorSquad(todasFeitas.concluidas, filtro), recentes: filtrarPorSquad(todasFeitas.recentes, filtro) }
+    : null), [todasFeitas, filtro])
+
+  const todas = useMemo(() => membros.map((m) => {
     const c = cargaDe.get(m.id) || null
     // Quem não tem ClickUp mapeado é lido pelo perfil: a saúde vale do mesmo jeito.
     const saude = c?.api && !m.clickupId ? saudeDe(c.api) : c?.saude || saudeDe(null)
@@ -191,6 +209,12 @@ export function useColaboradores() {
       contagem: faixas ? { atrasadas: faixas.atrasadas.length, hoje: faixas.hoje.length, proximos: faixas.proximos.length, depois: faixas.depois.length, semData: faixas.semData.length } : null,
     }
   }), [membros, cargaDe, base, squadsDoTime])
+  // Com filtro: quem atende o squad e quem tem tarefa aberta num cliente dele (o perfil "Cliente" inclusive).
+  const pessoas = useMemo(() => {
+    if (!filtro) return todas
+    const comTarefa = (p) => !!p.contagem && Object.values(p.contagem).some((n) => n > 0)
+    return todas.filter((p) => (!p.externo && doSquad?.has(p.id)) || comTarefa(p))
+  }, [todas, filtro, doSquad])
 
   const recarregar = useCallback(() => {
     if (!devFixture()) carga.recarregar()
@@ -203,6 +227,10 @@ export function useColaboradores() {
     atualizadoEm: estado.atualizadoEm,
     hoje: base?.hoje || hojeSP(),
     pessoas,
+    todas,
+    squad: filtro,
+    squads: listaSquads,
+    temSemSquad,
     abertas: base?.abertas || SEM_TAREFAS,
     concluidas: feitas?.concluidas || SEM_TAREFAS,
     recentes: feitas?.recentes || SEM_TAREFAS,

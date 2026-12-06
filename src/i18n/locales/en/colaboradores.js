@@ -24,6 +24,14 @@ export default {
   tarefas: { one: 'task', other: 'tasks' },
   semanasTitulo: 'Deliveries per week over the last {n} weeks',
 
+  squad: {
+    rotulo: 'Filter by squad',
+    todos: 'All squads',
+    sem: 'No squad',
+    nota: 'Squad {squad}: showing the people who serve the squad and only the tasks and deliveries of its clients. Load is still each person\'s total workload, including other squads.',
+    notaSem: 'No squad: showing only the tasks and deliveries of clients without a squad and of internal lists. Load is still each person\'s total workload.',
+  },
+
   topo: {
     ocupacao: 'Team load',
     ocupacaoSub: '{horas} of {capacidade} over the next 10 business days',
