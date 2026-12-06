@@ -203,8 +203,11 @@ Somente leitura: clicar numa tarefa abre ela no VertaTask (`/tarefas?tarefa=`) e
 - Sem login: `/dev/colaboradores` (só em DEV) busca por URL duas fixtures gitignored de `src/dev/fixtures/`:
   `colaboradores.json` (formato de `lerAbertas` mais `config`, `membrosDev`, `squadsDev`, `projetosDev` e `cargaDev` =
   resposta do motor por pessoa) e `colaboradores-concluidas.json` (`{ concluidas, recentes }`).
-- Velocidade (Lighthouse mobile, build de produção com a rota de teste ligada e os dados reais): ver o commit de
-  05/12/2026. A rota real fica atrás do login, então a medição é sempre pelo harness.
+- Velocidade (Lighthouse mobile com o `psi-config.js`, build de produção com as rotas `/dev/*` ligadas, dados reais e
+  gzip, 06/12/2026): visão do time 76, perfil 76 (LCP ~7 s simulado); sem login a rota cai no `/login`, 95. O teto de
+  qualquer rota interna hoje é ~80: uma rota `/dev/*` que pinta só um parágrafo marca 80 (LCP 5,3 s) porque o pacote
+  de entrada do app tem 1,1 MB (380 kB gzip, os dicionários pt/en inteiros entram nele). Passar de 90 depende de
+  reduzir esse pacote, não desta tela.
 
 #### Deep-link das seções do cliente
 
