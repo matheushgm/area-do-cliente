@@ -13,7 +13,7 @@ export default {
   bruto: 'Gross',
   noPeriodo: 'In the period',
   diario: 'Daily',
-  impostos: '−13% taxes',
+  impostos: '−{pct}% tax',
   semFunilCanal: 'Funnel distribution not defined yet for this channel.',
   semFunilConta: 'Funnel distribution not defined yet for this account.',
   contaAnuncio: 'Ad account',

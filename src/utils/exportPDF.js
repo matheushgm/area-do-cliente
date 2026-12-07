@@ -6,6 +6,7 @@ import {
   rotuloServico, rotuloFunil,
 } from '../lib/constants'
 import { PROPOSTA_SECTIONS } from '../lib/propostaComercial'
+import { impostoMetaDe, midiaMeta } from '../components/CampaignPlanner/campaignHelpers'
 import { webinarNoIdioma } from '../components/Webinar/webinarData'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -571,7 +572,6 @@ export function exportOfertaPDF(oferta, project) {
 
 const stageLabel   = (key) => t(`pdf.campanha.etapa.${key}`)
 const STAGE_KEYS   = ['topo', 'meio', 'fundo']
-const META_TAX     = 0.13
 
 // Calcula dias entre duas datas ISO inclusive, com mínimo 1.
 function daysBetweenISO(startISO, endISO) {
@@ -617,19 +617,20 @@ export function exportCampaignPDF(campaignPlan, project) {
   })()
 
   const { totalBudget, channels = [] } = campaignPlan
+  const impostoMeta = impostoMetaDe(campaignPlan)
 
-  // Soma do investimento líquido (com -13% nos canais Meta) — usado no card de resumo.
+  // Soma do investimento líquido (Meta = orçamento ÷ (1 + imposto do plano)) — usado no card de resumo.
   let netTotal = 0
 
   const rows = channels.map((ch) => {
     const isMeta       = ch.name === 'Meta Ads'
     const chMonBruto   = totalBudget * (ch.percentage / 100)
-    const chMon        = isMeta ? chMonBruto * (1 - META_TAX) : chMonBruto
+    const chMon        = isMeta ? midiaMeta(chMonBruto, impostoMeta) : chMonBruto
     const chDay        = chMon / daysLeft
     netTotal += chMon
 
     const metaInfo = isMeta
-      ? `<span style="display:block;font-size:9px;color:#94A3B8;font-weight:500">${L('campanha.bruto', { valor: fmtBRL(chMonBruto) })}</span>`
+      ? `<span style="display:block;font-size:9px;color:#94A3B8;font-weight:500">${L('campanha.bruto', { valor: fmtBRL(chMonBruto), pct: fmtNum(impostoMeta) })}</span>`
       : ''
 
     const channelRow = `<tr class="channel-header">
@@ -694,7 +695,7 @@ export function exportCampaignPDF(campaignPlan, project) {
     ? `<div class="field"><div class="field-label">${L('campanha.investBruto')}</div><div class="field-value">${fmtBRL(totalBudget)}</div></div>`
     : ''
   const netLine = hasMetaChannel
-    ? `<div class="field"><div class="field-label">${L('campanha.investLiquido')}</div><div class="field-value purple" style="font-size:20px">${fmtBRL(netTotal)}</div></div>`
+    ? `<div class="field"><div class="field-label">${L('campanha.investLiquido', { pct: fmtNum(impostoMeta) })}</div><div class="field-value purple" style="font-size:20px">${fmtBRL(netTotal)}</div></div>`
     : `<div class="field"><div class="field-label">${L('campanha.orcamentoTotal')}</div><div class="field-value purple" style="font-size:20px">${fmtBRL(totalBudget)}</div></div>`
 
   const body = `

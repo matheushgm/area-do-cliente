@@ -4,7 +4,7 @@ import {
   ChevronDown, ChevronUp,
 } from 'lucide-react'
 import { apiFetch } from '../../lib/api'
-import { fmtBRL } from './campaignHelpers'
+import { fmtBRL, cartaoMeta, IMPOSTO_META_PADRAO } from './campaignHelpers'
 import { useI18n } from '../../i18n'
 
 // Acima/abaixo do ideal dentro dessa margem, o ritmo é considerado ok.
@@ -18,7 +18,7 @@ const MODO_CHAVE = { CBO: 'CBO', ABO: 'ABO', 'Diário': 'diario', 'Período': 'p
  * dias restantes) com o orçamento diário CONFIGURADO nas campanhas ativas do
  * Meta (CBO = campanha; ABO = soma dos conjuntos), lido em /api/campaign-budgets.
  */
-export default function PaceCard({ accountNames, idealDaily, daysLeft, orcamentoTotal, valorJaUsado, showToast }) {
+export default function PaceCard({ accountNames, idealDaily, daysLeft, orcamentoTotal, valorJaUsado, impostoMeta = IMPOSTO_META_PADRAO, showToast }) {
   const { t } = useI18n()
   const [loading, setLoading]   = useState(false)
   const [data, setData]         = useState(null)
@@ -45,7 +45,10 @@ export default function PaceCard({ accountNames, idealDaily, daysLeft, orcamento
   }
 
   // ── Veredito ───────────────────────────────────────────────────────────────
-  const configured = data?.daily ?? null
+  // O ideal é valor no cartão (anúncio + imposto). O orçamento configurado no
+  // Meta é só anúncio: leva o imposto por cima antes de comparar.
+  const metaDia    = data?.perChannel?.meta || 0
+  const configured = data?.daily != null ? data.daily - metaDia + cartaoMeta(metaDia, impostoMeta) : null
   const hasEstimate = !!data?.accounts?.some((a) => a.campaigns.some((c) => c.estimated))
   let verdict = null
   if (configured != null && idealDaily > 0) {

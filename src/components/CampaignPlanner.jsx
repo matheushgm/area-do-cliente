@@ -14,6 +14,7 @@ import {
   fmtBRL, makeChannel, makeCampaign, makeAdAccount, deriveStages, stageSum, emptyStages,
   CHANNEL_OPTIONS, channelStyle,
   defaultEndDateISO, todayISO, getDaysBetween, getPeriodLabel,
+  IMPOSTO_META_PADRAO, impostoMetaDe, midiaMeta,
 } from './CampaignPlanner/campaignHelpers'
 import ChannelRow from './CampaignPlanner/ChannelRow'
 import PaceCard from './CampaignPlanner/PaceCard'
@@ -24,10 +25,6 @@ import { normStr } from '../lib/dashboardData'
 import VideoGuide from './VideoGuide'
 import { useI18n, t as tGlobal } from '../i18n'
 import { orcamentoDoRoi } from '../lib/orcamentoSync'
-
-// ─── Constants ────────────────────────────────────────────────────────────────
-
-const META_TAX = 0.13
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -106,6 +103,8 @@ export default function CampaignPlanner({ project, onSave }) {
   const [activeIdx, setActiveIdx] = useState(0)
   const [startDate, setStartDate] = useState(() => project.campaignPlan?.startDate || todayISO())
   const [endDate,   setEndDate]   = useState(() => project.campaignPlan?.endDate   || defaultEndDateISO())
+  // Imposto do Meta em % (por cima do gasto do anúncio). O orçamento é o valor do cartão.
+  const [impostoMeta, setImpostoMeta] = useState(() => impostoMetaDe(project.campaignPlan))
 
   // Conta ativa
   const account = accounts[activeIdx] ?? accounts[0]
@@ -149,7 +148,7 @@ export default function CampaignPlanner({ project, onSave }) {
     return channels.map((ch) => {
       const isMeta        = ch.name === 'Meta Ads'
       const chMonBruto    = budgetDisponivel * (ch.percentage / 100)
-      const chMonEfetivo  = isMeta ? chMonBruto * (1 - META_TAX) : chMonBruto
+      const chMonEfetivo  = isMeta ? midiaMeta(chMonBruto, impostoMeta) : chMonBruto
       const chDay         = chMonEfetivo / daysLeft
       // Canal subdividido por conta de anúncio: a verba do canal passa pela
       // conta antes de chegar no funil. Sem subdivisão, vai direto pro funil.
@@ -172,7 +171,7 @@ export default function CampaignPlanner({ project, onSave }) {
         adAccounts,
       }
     })
-  }, [channels, budgetDisponivel, daysLeft])
+  }, [channels, budgetDisponivel, daysLeft, impostoMeta])
 
   const validation = useMemo(() => {
     const chSum = channels.reduce((s, ch) => s + (ch.percentage || 0), 0)
@@ -352,7 +351,7 @@ export default function CampaignPlanner({ project, onSave }) {
   // Orçamento: gasto do mês → "Já Utilizado"; período → hoje até o fim do mês.
   function handlePullBudget() {
     if (!pullGuard()) return
-    const { total, per } = pullMonthSpend(dash.raw, pullNames)
+    const { total, per } = pullMonthSpend(dash.raw, pullNames, impostoMeta)
     setValorJaUsado(total)
     setStartDate(todayISO())
     setEndDate(defaultEndDateISO())
@@ -379,7 +378,7 @@ export default function CampaignPlanner({ project, onSave }) {
       showToast(t('campanhas.toast.semCampanhaAtiva', { canal: ch.name, escopo: pullScopeLabel }), 'error')
       return
     }
-    const share = pullChannelShare(dash.raw, pullNames, channels.map((c) => c.name), ch.name)
+    const share = pullChannelShare(dash.raw, pullNames, channels.map((c) => c.name), ch.name, 7, impostoMeta)
     // Uma conta com campanha ativa → funil direto no canal. Mais de uma → o
     // canal é subdividido por conta de anúncio, cada uma com sua fatia.
     updateChannel(channelId, plan.mode === 'accounts'
@@ -426,6 +425,7 @@ export default function CampaignPlanner({ project, onSave }) {
         accounts: cleanAccounts,
         startDate,
         endDate,
+        impostoMeta,
         // Backward compat: first account fields at root for older readers
         orcamentoTotal: cleanAccounts[0]?.orcamentoTotal ?? 0,
         valorJaUsado:   cleanAccounts[0]?.valorJaUsado   ?? 0,
@@ -433,7 +433,7 @@ export default function CampaignPlanner({ project, onSave }) {
         channels:       cleanAccounts[0]?.channels ?? [],
       },
     })
-  }, [accounts, startDate, endDate])
+  }, [accounts, startDate, endDate, impostoMeta])
 
   // ── Save ───────────────────────────────────────────────────────────────────
 
@@ -447,6 +447,7 @@ export default function CampaignPlanner({ project, onSave }) {
       accounts: cleanAccounts,
       startDate,
       endDate,
+      impostoMeta,
       orcamentoTotal: cleanAccounts[0]?.orcamentoTotal ?? 0,
       valorJaUsado:   cleanAccounts[0]?.valorJaUsado   ?? 0,
       totalBudget:    Math.max(0, (cleanAccounts[0]?.orcamentoTotal ?? 0) - (cleanAccounts[0]?.valorJaUsado ?? 0)),
@@ -629,6 +630,28 @@ export default function CampaignPlanner({ project, onSave }) {
             </div>
           </div>
 
+          {/* Imposto do Meta: cobrado por cima do anúncio, sai do mesmo orçamento */}
+          <div className="sm:w-[150px] shrink-0">
+            <label className="label-field" title={t('campanhas.impostoMetaTitulo')}>{t('campanhas.impostoMeta')}</label>
+            <div className="relative">
+              <input
+                type="number"
+                min={0}
+                max={50}
+                step={0.1}
+                value={impostoMeta}
+                onChange={(e) => {
+                  const v = parseFloat(e.target.value)
+                  setImpostoMeta(Number.isFinite(v) && v >= 0 ? Math.min(v, 50) : 0)
+                }}
+                className="input-field pr-8 w-full"
+                placeholder={String(IMPOSTO_META_PADRAO)}
+              />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-rl-muted text-sm pointer-events-none">%</span>
+            </div>
+            <p className="text-[10px] text-rl-muted mt-1">{t('campanhas.impostoMetaDica')}</p>
+          </div>
+
           {/* Date info — editável (início + fim) */}
           <div className="flex-1 sm:flex-none sm:min-w-[280px]">
             <label className="label-field flex items-center gap-1.5">
@@ -730,6 +753,7 @@ export default function CampaignPlanner({ project, onSave }) {
           daysLeft={daysLeft}
           orcamentoTotal={orcamentoTotal}
           valorJaUsado={valorJaUsado}
+          impostoMeta={impostoMeta}
           showToast={showToast}
         />
       </div>
@@ -800,6 +824,7 @@ export default function CampaignPlanner({ project, onSave }) {
             key={ch.id}
             channel={channels[idx]}
             derived={ch}
+            impostoMeta={impostoMeta}
             daysLeft={daysLeft}
             validation={validation}
             usedNames={usedChannelNames.filter((n) => n !== ch.name)}

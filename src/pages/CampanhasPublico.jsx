@@ -6,16 +6,12 @@ import {
 import {
   fmtBRL, STAGE_KEYS, STAGE_META,
   getDaysBetween, getPeriodLabel, formatCampaignPeriod,
+  impostoMetaDe, midiaMeta,
 } from '../components/CampaignPlanner/campaignHelpers'
 import { useI18n, idiomaAtual, t as tFora } from '../i18n'
 
-// Mesmo imposto aplicado pelo CampaignPlanner interno ao canal Meta Ads.
-// Precisa bater com o valor de CampaignPlanner.jsx / ChannelRow.jsx, senão o
-// cliente vê um número diferente do que o time vê internamente.
-const META_TAX = 0.13
-
 // Reproduz o cálculo do módulo interno (CampaignPlanner.jsx → `derived`):
-// canal = disponível × %canal (menos 13% se for Meta) → etapa × %etapa →
+// canal = disponível × %canal (no Meta, ÷ (1 + imposto do plano)) → etapa × %etapa →
 // campanha × %campanha.
 function deriveStageList(stages, parentMonthly, daysLeft) {
   return STAGE_KEYS.map((key) => {
@@ -41,11 +37,11 @@ function deriveStageList(stages, parentMonthly, daysLeft) {
   })
 }
 
-function deriveChannels(channels, budgetDisponivel, daysLeft) {
+function deriveChannels(channels, budgetDisponivel, daysLeft, impostoMeta) {
   return channels.map((ch) => {
     const isMeta       = ch.name === 'Meta Ads'
     const chBruto      = budgetDisponivel * (ch.percentage / 100)
-    const chEfetivo    = isMeta ? chBruto * (1 - META_TAX) : chBruto
+    const chEfetivo    = isMeta ? midiaMeta(chBruto, impostoMeta) : chBruto
     // Canal repartido por conta de anúncio: o funil fica dentro de cada conta.
     const adAccounts = (ch.adAccounts || []).map((ac) => {
       const acMon = chEfetivo * ((ac.percentage || 0) / 100)
@@ -59,6 +55,7 @@ function deriveChannels(channels, budgetDisponivel, daysLeft) {
     return {
       ...ch,
       isMeta,
+      impostoMeta,
       monthlyBruto: chBruto,
       monthly:      chEfetivo,
       daily:        chEfetivo / daysLeft,
@@ -195,6 +192,7 @@ export function CampanhasView({ plan }) {
           key={acc.id || i}
           account={acc}
           daysLeft={daysLeft}
+          impostoMeta={impostoMetaDe(plan)}
           showName={accounts.length > 1 || !!acc.name}
         />
       ))}
@@ -203,13 +201,13 @@ export function CampanhasView({ plan }) {
 }
 
 // ─── Conta ───────────────────────────────────────────────────────────────────
-function AccountSection({ account, daysLeft, showName }) {
+function AccountSection({ account, daysLeft, showName, impostoMeta }) {
   const { t, lang } = useI18n()
   const disponivel = Math.max(0, (account.orcamentoTotal || 0) - (account.valorJaUsado || 0))
   const derived    = useMemo(
-    () => deriveChannels(account.channels || [], disponivel, daysLeft),
+    () => deriveChannels(account.channels || [], disponivel, daysLeft, impostoMeta),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `lang`: o período da campanha sai no idioma atual
-    [account.channels, disponivel, daysLeft, lang]
+    [account.channels, disponivel, daysLeft, impostoMeta, lang]
   )
 
   return (
@@ -265,7 +263,7 @@ function BudgetCell({ label, value, highlight, hint }) {
 const visibleStages = (stages) => stages.filter((st) => st.percentage > 0 || st.campaigns.length > 0)
 
 function ChannelCard({ channel }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const adAccounts = channel.adAccounts || []
   const stages     = visibleStages(channel.stages)
 
@@ -292,7 +290,7 @@ function ChannelCard({ channel }) {
           <div className="text-right">
             <p className="text-[10px] text-rl-muted leading-tight">{t('campanhasPublico.noPeriodo')}</p>
             <p className="text-sm font-bold text-rl-text">{fmtBRL(channel.monthly)}</p>
-            {channel.isMeta && <p className="text-[10px] text-rl-gold">{t('campanhasPublico.impostos')}</p>}
+            {channel.isMeta && <p className="text-[10px] text-rl-gold">{t('campanhasPublico.impostos', { pct: Number(channel.impostoMeta || 0).toLocaleString(locale, { maximumFractionDigits: 2 }) })}</p>}
           </div>
           <div className="text-right hidden sm:block">
             <p className="text-[10px] text-rl-muted leading-tight">{t('campanhasPublico.diario')}</p>

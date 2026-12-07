@@ -1,5 +1,5 @@
 import { ChevronDown, Trash2, DownloadCloud, Plus, Building2 } from 'lucide-react'
-import { CHANNEL_OPTIONS, STAGE_KEYS, STAGE_META, fmtBRL, stageSum, channelStyle } from './campaignHelpers'
+import { CHANNEL_OPTIONS, STAGE_KEYS, STAGE_META, fmtBRL, stageSum, channelStyle, IMPOSTO_META_PADRAO } from './campaignHelpers'
 import AdAccountSection from './AdAccountSection'
 import FunnelTable from './FunnelTable'
 import PctInput from './PctInput'
@@ -36,12 +36,15 @@ export function ChannelMark({ name, size = 'w-5 h-5' }) {
   )
 }
 
+// 13.5 → "13,5" no idioma da tela (o número do rótulo do imposto).
+const fmtPctImposto = (v, locale) => Number(v || 0).toLocaleString(locale, { maximumFractionDigits: 2 })
+
 export default function ChannelRow({
-  channel, derived, daysLeft, usedNames, budgetDisponivel, canPull, onPull,
+  channel, derived, daysLeft, usedNames, budgetDisponivel, canPull, onPull, impostoMeta = IMPOSTO_META_PADRAO,
   onUpdate, onDelete, onUpdateStage, onAddCampaign, onUpdateCampaign, onDeleteCampaign,
   onUpdateAdAccount, onAddAdAccount, onDeleteAdAccount,
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   // Canal subdividido por conta de anúncio: o funil fica dentro de cada conta e
   // o que precisa fechar 100% aqui é a divisão entre as contas.
   const adAccounts   = channel.adAccounts || []
@@ -124,7 +127,7 @@ export default function ChannelRow({
             <p className="text-sm font-bold text-rl-text tabular-nums">{fmtBRL(derived.daily)}<span className="text-[10px] font-medium text-rl-muted">{t('campanhas.canal.porDiaSufixo')}</span></p>
             {derived.isMeta && (
               <p className="text-[10px] text-rl-gold" title={t('campanhas.canal.liquidoTitulo', { valor: fmtBRL(derived.monthly) })}>
-                {t('campanhas.canal.liquido')}
+                {t('campanhas.canal.liquido', { pct: fmtPctImposto(impostoMeta, locale) })}
               </p>
             )}
           </div>

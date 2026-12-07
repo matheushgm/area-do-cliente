@@ -175,3 +175,26 @@ export function formatCampaignPeriod(startISO, endISO) {
   }
   return `${fmt(startISO)} → ${fmt(endISO)}`
 }
+
+// ─── Imposto do Meta ─────────────────────────────────────────────────────────
+// O Meta cobra o imposto POR CIMA do que o anúncio gasta: com 13,5%, R$ 100 de
+// anúncio viram R$ 113,50 no cartão. O orçamento do planejador é o que sai do
+// cartão (anúncio + imposto), então a verba de mídia do Meta é
+// orçamento ÷ (1 + imposto). Pedido do Matheus em 07/12/2026: 10 mil de
+// orçamento = 10 mil no cartão, não 10 mil de anúncio. A rotina de Checagem de
+// orçamento (Escritório) lê o mesmo campo `impostoMeta` do plano.
+export const IMPOSTO_META_PADRAO = 13.5
+
+/** % do imposto do Meta gravado no plano (vazio = padrão; 0 é aceito). */
+export function impostoMetaDe(plan) {
+  const bruto = plan?.impostoMeta
+  if (bruto == null || bruto === '') return IMPOSTO_META_PADRAO
+  const v = Number(bruto)
+  return Number.isFinite(v) && v >= 0 ? v : IMPOSTO_META_PADRAO
+}
+
+/** Valor no cartão → verba de anúncio do Meta. */
+export const midiaMeta = (cartao, pct) => cartao / (1 + (pct || 0) / 100)
+
+/** Gasto de anúncio do Meta → valor no cartão. */
+export const cartaoMeta = (midia, pct) => midia * (1 + (pct || 0) / 100)

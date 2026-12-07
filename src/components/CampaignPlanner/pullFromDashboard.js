@@ -14,10 +14,7 @@
 import {
   CFG, num, fmtDate, inRange, addDays, localDateStr, maxDate, classifyFunnel, normStr,
 } from '../../lib/dashboardData'
-import { uid, emptyStages } from './campaignHelpers'
-
-// Mesmo imposto aplicado ao canal Meta em CampaignPlanner.jsx / ChannelRow.jsx.
-const META_TAX = 0.13
+import { uid, emptyStages, cartaoMeta, IMPOSTO_META_PADRAO } from './campaignHelpers'
 
 // Canais do planner que têm dado no dashboard.
 export const CHANNEL_KEY = { 'Meta Ads': 'meta', 'Google Ads': 'google' }
@@ -100,16 +97,17 @@ export function monthToDateRange() {
 
 /**
  * Soma o valor investido no mês corrente nas contas informadas.
- * Espelha o card "Total Investido — Meta + Google" do painel de Resultados
- * (soma crua, sem recompor imposto).
+ * Valor NO CARTÃO: o gasto do Meta leva o imposto por cima (`impostoMeta`, em %),
+ * porque o orçamento do planejador é anúncio + imposto. `per` fica cru (gasto
+ * de anúncio de cada canal), para o aviso mostrar os dois números.
  */
-export function pullMonthSpend(raw, names) {
+export function pullMonthSpend(raw, names, impostoMeta = IMPOSTO_META_PADRAO) {
   const [from, to] = monthToDateRange()
   const per = { meta: 0, google: 0 }
   Object.values(CHANNEL_KEY).forEach((ch) => {
     per[ch] = rowsFor(raw, ch, names, from, to).reduce((a, r) => a + spendOf(r, ch), 0)
   })
-  const total = per.meta + per.google
+  const total = cartaoMeta(per.meta, impostoMeta) + per.google
   return { total: Math.round(total * 100) / 100, per, from, to }
 }
 
@@ -124,26 +122,26 @@ export function recentRange(raw, channel, names, days = 7) {
   return [addDays(max, -(days - 1)), max]
 }
 
-// Gasto BRUTO do canal na janela recente — para Meta recompõe os 13% que o
+// Gasto BRUTO do canal na janela recente — para Meta recompõe o imposto que o
 // planner desconta depois, senão a fatia do Meta sairia subestimada frente ao
 // Google na hora de comparar canais.
-function recentGross(raw, channel, names, days) {
+function recentGross(raw, channel, names, days, impostoMeta = IMPOSTO_META_PADRAO) {
   const range = recentRange(raw, channel, names, days)
   if (!range) return null
   const spend = rowsFor(raw, channel, names, range[0], range[1])
     .reduce((a, r) => a + spendOf(r, channel), 0)
   if (spend <= 0) return null
-  return channel === 'meta' ? spend / (1 - META_TAX) : spend
+  return channel === 'meta' ? cartaoMeta(spend, impostoMeta) : spend
 }
 
 /**
  * Fatia (%) que um canal representa hoje, comparado aos outros canais do
  * planner que têm dado. Canal único com dado → 100%. Sem dado → null.
  */
-export function pullChannelShare(raw, names, plannerChannelNames, channelName, days = 7) {
+export function pullChannelShare(raw, names, plannerChannelNames, channelName, days = 7, impostoMeta = IMPOSTO_META_PADRAO) {
   const parts = [...new Set(plannerChannelNames)]
     .filter((n) => CHANNEL_KEY[n])
-    .map((n) => ({ name: n, gross: recentGross(raw, CHANNEL_KEY[n], names, days) }))
+    .map((n) => ({ name: n, gross: recentGross(raw, CHANNEL_KEY[n], names, days, impostoMeta) }))
     .filter((p) => p.gross != null)
   if (!parts.length) return null
   const idx = parts.findIndex((p) => p.name === channelName)
