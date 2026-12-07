@@ -36,15 +36,12 @@ export function ChannelMark({ name, size = 'w-5 h-5' }) {
   )
 }
 
-// 13.5 → "13,5" no idioma da tela (o número do rótulo do imposto).
-const fmtPctImposto = (v, locale) => Number(v || 0).toLocaleString(locale, { maximumFractionDigits: 2 })
-
 export default function ChannelRow({
-  channel, derived, daysLeft, usedNames, budgetDisponivel, canPull, onPull, impostoMeta = IMPOSTO_META_PADRAO,
+  channel, derived, daysLeft, usedNames, budgetDisponivel, canPull, onPull, impostoMeta = IMPOSTO_META_PADRAO, onImpostoMeta,
   onUpdate, onDelete, onUpdateStage, onAddCampaign, onUpdateCampaign, onDeleteCampaign,
   onUpdateAdAccount, onAddAdAccount, onDeleteAdAccount,
 }) {
-  const { t, locale } = useI18n()
+  const { t } = useI18n()
   // Canal subdividido por conta de anúncio: o funil fica dentro de cada conta e
   // o que precisa fechar 100% aqui é a divisão entre as contas.
   const adAccounts   = channel.adAccounts || []
@@ -123,11 +120,19 @@ export default function ChannelRow({
               onChange={(newPct) => onUpdate({ percentage: newPct })}
             />
           </div>
+          {/* Imposto do Meta: só aqui. O valor do canal é o do cartão; o
+              diário ao lado já é só anúncio (valor ÷ (1 + imposto)). */}
+          {derived.isMeta && onImpostoMeta && (
+            <label className="flex items-center gap-1.5 shrink-0" title={t('campanhas.impostoMetaTitulo')}>
+              <span className="text-[11px] text-rl-muted">{t('campanhas.canal.imposto')}</span>
+              <PctInput size="sm" className="w-[84px]" value={impostoMeta} onChange={(v) => onImpostoMeta(Math.min(v, 50))} />
+            </label>
+          )}
           <div className="hidden sm:block text-right w-[104px] shrink-0">
             <p className="text-sm font-bold text-rl-text tabular-nums">{fmtBRL(derived.daily)}<span className="text-[10px] font-medium text-rl-muted">{t('campanhas.canal.porDiaSufixo')}</span></p>
             {derived.isMeta && (
               <p className="text-[10px] text-rl-gold" title={t('campanhas.canal.liquidoTitulo', { valor: fmtBRL(derived.monthly) })}>
-                {t('campanhas.canal.liquido', { pct: fmtPctImposto(impostoMeta, locale) })}
+                {t('campanhas.canal.liquido')}
               </p>
             )}
           </div>
