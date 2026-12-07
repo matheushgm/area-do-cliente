@@ -88,6 +88,7 @@ export function sanitizePlan(answers) {
   return {
     startDate: dateOrNull(answers.startDate),
     endDate:   dateOrNull(answers.endDate),
+    impostoMeta: answers.impostoMeta == null || answers.impostoMeta === '' ? null : num(answers.impostoMeta),
     accounts:  accounts.slice(0, 20).map(sanitizeAccount),
   }
 }

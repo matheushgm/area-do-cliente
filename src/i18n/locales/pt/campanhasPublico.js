@@ -15,7 +15,7 @@ export default {
   bruto: 'Bruto',
   noPeriodo: 'No período',
   diario: 'Diário',
-  impostos: '−13% impostos',
+  impostos: '−{pct}% de imposto',
   semFunilCanal: 'Distribuição do funil ainda não definida para este canal.',
   semFunilConta: 'Distribuição do funil ainda não definida para esta conta.',
   contaAnuncio: 'Conta de anúncio',
