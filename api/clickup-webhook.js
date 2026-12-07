@@ -15,6 +15,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { processarEventoTarefa } from './_tarefas_webhook_core.js'
 import { enviarNotificacoesChat } from './_notificacoes_chat.js'
+import { atualizarCardsChat } from './_gworkspace_cards.js'
 import { SPACES_PADRAO, fazClickup } from './_tarefas_sync_core.js'
 import { registrarSyncLog, linhaWebhook } from './_tarefas_sync_log.js'
 
@@ -70,5 +71,7 @@ export async function POST(request) {
   // menção num comentário feito no ClickUp vira notificação aqui: manda ao Google Chat
   // poucas por evento: o ClickUp suspende webhook que demora ou falha (o resto vai no próximo evento ou push)
   await enviarNotificacoesChat(sb, { limite: 5 }).catch(() => null)
+  // tarefa mudada no ClickUp (ex.: concluída pelo /registrar-task): o card "criou uma tarefa" do Chat acompanha
+  await atualizarCardsChat().catch(() => null)
   return resposta({ ok: r.acao !== 'erro', ...resumo })
 }

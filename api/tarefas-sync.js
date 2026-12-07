@@ -30,6 +30,7 @@ import { empurrar } from './_tarefas_push_core.js'
 import { registrarSyncLog, linhaRodada } from './_tarefas_sync_log.js'
 import { conferirWebhook } from './_tarefas_webhook_saude.js'
 import { enviarNotificacoesChat } from './_notificacoes_chat.js'
+import { atualizarCardsChat } from './_gworkspace_cards.js'
 import { atualizarFotos } from './_clickup_fotos.js'
 
 export const config = { maxDuration: 60 }
@@ -116,7 +117,8 @@ async function rodada(req, res, sb, { auth, TOKEN, TEAM, spaces }) {
       orcamentoMs: Math.max(10_000, Math.min(PULL_MAX_MS, FIM_MS - (Date.now() - inicio))), eventos,
     })
     const notificacoes = await enviarNotificacoesChat(sb).catch((e) => ({ erro: e.message }))
-    resumo = { ...resumo, ...r, push, notificacoes, ...(webhook ? { webhook } : {}), ...(fotos ? { fotos } : {}) }
+    const cards = await atualizarCardsChat().catch((e) => ({ erro: e.message }))
+    resumo = { ...resumo, ...r, push, notificacoes, cards, ...(webhook ? { webhook } : {}), ...(fotos ? { fotos } : {}) }
     if (webhook?.aviso) resumo.avisos = [webhook.aviso, ...(resumo.avisos || [])]
     if (fotos?.aviso) resumo.avisos = [...(resumo.avisos || []), fotos.aviso]
     const fim = new Date().toISOString()

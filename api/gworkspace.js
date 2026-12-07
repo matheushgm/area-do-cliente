@@ -1,8 +1,9 @@
 import { json, sb } from './_http.js'
 import { tokenDoEvento, verificarTokenGoogle } from './_gworkspace_auth.js'
 import { idiomaDoLocale, montarCard, respostaChat, respostaDocs } from './_gworkspace_card.js'
+import { dadosDaTarefa, publicarCardCriado } from './_gworkspace_cards.js'
 import {
-  ACAO_CRIAR, COMANDOS_TAREFA, COMANDO_NOVA_TAREFA, avisoRapido, comandoDoEvento, dialogoAviso, dialogoCriar, emailDoEvento,
+  ACAO_CRIAR, COMANDOS_TAREFA, COMANDO_NOVA_TAREFA, avisoRapido, comandoDoEvento, dialogoAviso, dialogoCriar, emailDoEvento, fecharDialogo,
   itensDeLista, lerFormulario, linkDaMensagem, pastaPeloNome, respostaCriada, rodapeDeOrigem, textos, tituloDaMensagem,
 } from './_gworkspace_acao.js'
 
@@ -32,9 +33,6 @@ import {
 export const config = { runtime: 'edge', regions: ['iad1'] }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const CAMPOS = 'id,titulo,status,status_tipo,prioridade,data_vencimento,vencimento_com_hora,data_conclusao,responsaveis,responsaveis_extra,arquivada,privada_de,lista_id'
-
-const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase()
 
 // id da tarefa no link; null = link do VertaTask que não é de uma tarefa (sem preview)
 export function tarefaDoLink(url) {
@@ -66,52 +64,6 @@ export function cardResumido(evento) {
 export function espacoInterno(espaco) {
   if (!espaco?.name || !(espaco.spaceType || espaco.type)) return false
   return espaco.externalUserAllowed !== true
-}
-
-async function primeira(path) {
-  const { data, ok } = await sb(path, { prefer: null })
-  if (!ok) throw new Error(`leitura falhou: ${path.split('?')[0]}`)
-  return Array.isArray(data) ? data[0] || null : null
-}
-
-// Monta os dados do card a partir do banco.
-export async function dadosDaTarefa(id) {
-  const t = await primeira(`/tarefas_itens?id=eq.${id}&select=${CAMPOS}`)
-  if (!t) return { tipo: 'nao_encontrada' }
-  if (t.privada_de) return { tipo: 'privada' }
-
-  const lista = t.lista_id ? await primeira(`/tarefas_listas?id=eq.${t.lista_id}&select=nome,statuses,pasta_id`) : null
-  const [pasta, filhas, perfis] = await Promise.all([
-    lista?.pasta_id ? primeira(`/tarefas_pastas?id=eq.${lista.pasta_id}&select=nome,project_id`) : null,
-    sb(`/tarefas_itens?parent_id=eq.${id}&arquivada=eq.false&select=status_tipo`, { prefer: null }).then((r) => (Array.isArray(r.data) ? r.data : [])),
-    (t.responsaveis || []).length
-      ? sb(`/profiles?id=in.(${t.responsaveis.join(',')})&select=id,name`, { prefer: null }).then((r) => (Array.isArray(r.data) ? r.data : []))
-      : [],
-  ])
-
-  let cliente = pasta?.nome || null
-  if (pasta?.project_id) {
-    const p = await primeira(`/projects_v2?id=eq.${pasta.project_id}&select=company_name`).catch(() => null)
-    if (p?.company_name) cliente = p.company_name
-  }
-
-  const statuses = Array.isArray(lista?.statuses) ? lista.statuses : []
-  const st = statuses.find((s) => s.key === t.status) || statuses.find((s) => norm(s.label) === norm(t.status))
-  const nomePorId = Object.fromEntries(perfis.map((p) => [p.id, p.name]))
-  const pessoas = [
-    ...(t.responsaveis || []).map((uid) => nomePorId[uid]).filter(Boolean),
-    ...(t.responsaveis_extra || []).map((e) => e?.nome).filter(Boolean),
-  ]
-
-  return {
-    tipo: 'tarefa',
-    tarefa: t,
-    status: st ? { label: st.label, cor: st.cor } : null,
-    cliente,
-    lista: lista?.nome || null,
-    pessoas,
-    subtarefas: { total: filhas.length, concluidas: filhas.filter((f) => f.status_tipo === 'closed').length },
-  }
 }
 
 // ─── Ação "Criar tarefa" ──────────────────────────────────────────────────────
@@ -273,9 +225,14 @@ async function criarDoDialogo(evento, { idioma, req, ctx }) {
 
   const usuario = await usuarioPorEmail(email).catch(() => null)
   const url = `${new URL(endpointDe(req)).origin}/tarefas?tarefa=${tarefaId}`
-  const dados = await dadosDaTarefa(tarefaId)
-  const { card } = montarCard(dados, { url, idioma, resumido: p.interno !== '1' })
-  return respostaCriada({ idioma, nome: usuario?.nome, card, tarefaId, thread: p.thread, barra })
+  const resumido = p.interno !== '1'
+  const { card } = montarCard(await dadosDaTarefa(tarefaId), { url, idioma, resumido })
+  const resposta = respostaCriada({ idioma, nome: usuario?.nome, card, tarefaId, thread: p.thread, barra })
+  // Publicada pela Chat API, a mensagem tem nome e o card acompanha a tarefa (api/_gworkspace_cards.js).
+  // Sem a chave ou com erro, volta ao createMessageAction: o card sai, mas parado.
+  const { thread, ...mensagem } = resposta.hostAppDataAction.chatDataAction.createMessageAction.message
+  const publicada = await publicarCardCriado({ tarefaId, espaco: p.espaco, thread: thread?.name, mensagem, idioma, resumido })
+  return publicada ? fecharDialogo() : resposta
 }
 
 export default async function handler(req, ctx) {

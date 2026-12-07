@@ -1971,6 +1971,18 @@ Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
   clicou (Matheus De Assis), resposta com o card na conversa, reenvio sem duplicar e envio ao ClickUp; a tarefa de teste
   foi arquivada. O e-mail de quem clicou vem em `chat.user.email` (o evento traz `name`, `displayName`, `avatarUrl`,
   `email`, `type`, `domainId`) e `appCommandType` chega como `MESSAGE_ACTION`.
+- **Card que acompanha a tarefa (2026-12-07, migration 159, pedido do Matheus):** a resposta "X criou uma tarefa" do
+  formulário saía como `createMessageAction`, que não devolve o nome da mensagem, e o card ficava parado (tarefa concluída
+  pelo `/registrar-task` seguia BACKLOG no Chat). Agora `criarDoDialogo` publica a resposta pela Chat API com a conta do
+  `GCHAT_SA_KEY` (`publicarCardCriado` em `api/_gworkspace_cards.js`, na thread da mensagem de origem), guarda o nome em
+  `gworkspace_tarefas.card_mensagem` (com `card_resumido` e `card_idioma`) e fecha o formulário com `CLOSE_DIALOG`; sem a
+  chave ou com erro, volta ao `createMessageAction` (card parado). Os gatilhos `trg_gworkspace_card_*` em `tarefas_itens`
+  marcam `card_pendente` quando muda um campo do card na tarefa ou numa subtarefa dela, e `atualizarCardsChat` edita os
+  cards (`PATCH …?updateMask=cardsV2`) no fim de `/api/tarefas-push`, do webhook do ClickUp e da rodada de
+  `/api/tarefas-sync`. 404 (mensagem apagada) para de tentar; 429/5xx voltam para a fila. `api/_gchat.js` deixou de usar
+  `Buffer` (roda também no edge). `dadosDaTarefa` mudou de `api/gworkspace.js` para `api/_gworkspace_cards.js`. Cards
+  criados antes de 07/12 não têm o nome e seguem parados. Testado só com o Google e o banco simulados
+  (`fecharDialogo`, publicar, reenvio, editar, 503, 404) e o gatilho numa transação desfeita; não visto no Chat.
 - **Comando `/tarefa` (2026-12-04, pedido do Matheus):** comando id `2` (`COMANDO_NOVA_TAREFA`), tipo "Comando de barra"
   com "Abrir uma caixa de diálogo". Abre o mesmo formulário da ação de mensagem, com o título = o texto depois do comando
   (`message.argumentText`), descrição vazia e a mesma lista sugerida pelo espaço. A mensagem do comando não é publicada,

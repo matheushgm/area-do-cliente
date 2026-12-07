@@ -1,10 +1,11 @@
 // Google Chat API como o app VertaTask (autenticação de app, escopo chat.bot): acha a mensagem
-// direta entre o app e uma pessoa e manda mensagem nela. Usado pelas notificações.
+// direta entre o app e uma pessoa e manda mensagem nela (notificações), publica a resposta do
+// "Criar tarefa" e edita o card dela depois (api/_gworkspace_cards.js).
 //
 // Credencial: GCHAT_SA_KEY = o JSON da chave de uma conta de serviço do projeto Google Cloud
 // `vertatask-workspace` (o mesmo onde a Chat API do add-on está configurada). Não é a conta de
 // serviço do add-on (GWORKSPACE_SA_EMAIL): dessa o Google não dá chave.
-// WebCrypto, fetch e Buffer: roda nas funções Node (não no edge).
+// Só WebCrypto, fetch, btoa/atob: roda no edge (api/gworkspace.js) e no Node.
 
 const API = 'https://chat.googleapis.com/v1'
 const ESCOPO_BOT = 'https://www.googleapis.com/auth/chat.bot'
@@ -20,11 +21,14 @@ export function credencialChat(bruto = process.env.GCHAT_SA_KEY) {
   return c.client_email && c.private_key ? c : null
 }
 
-const b64url = (bytes) => Buffer.from(bytes).toString('base64url')
+const b64url = (x) => {
+  const bytes = typeof x === 'string' ? new TextEncoder().encode(x) : x
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
 
 async function assinar(cred, escopo) {
   const pem = cred.private_key.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')
-  const chave = await crypto.subtle.importKey('pkcs8', Buffer.from(pem, 'base64'),
+  const chave = await crypto.subtle.importKey('pkcs8', Uint8Array.from(atob(pem), (c) => c.charCodeAt(0)),
     { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign'])
   const agora = Math.floor(Date.now() / 1000)
   const cab = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))
@@ -72,6 +76,17 @@ export async function dmDe(token, id) {
 export function enviarMensagem(token, espaco, mensagem, fio = null) {
   const q = fio ? `?messageReplyOption=REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD&threadKey=${encodeURIComponent(fio)}` : ''
   return chamar(token, `${espaco}/messages${q}`, { method: 'POST', body: JSON.stringify(fio ? { ...mensagem, thread: { threadKey: fio } } : mensagem) })
+}
+
+/** Publica `mensagem` no espaço, na thread `thread` (spaces/…/threads/…) se houver. Devolve a mensagem criada. */
+export function publicarMensagem(token, espaco, mensagem, thread = null) {
+  const q = thread ? '?messageReplyOption=REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD' : ''
+  return chamar(token, `${espaco}/messages${q}`, { method: 'POST', body: JSON.stringify(thread ? { ...mensagem, thread: { name: thread } } : mensagem) })
+}
+
+/** Troca só os cards de uma mensagem do app (`spaces/…/messages/…`). */
+export function editarCards(token, mensagem, cardsV2) {
+  return chamar(token, `${mensagem}?updateMask=cardsV2`, { method: 'PATCH', body: JSON.stringify({ cardsV2 }) })
 }
 
 /** Cria um espaço com nome (o app já entra nele). Token com ESCOPOS_ESPACO. Devolve `spaces/…`. */

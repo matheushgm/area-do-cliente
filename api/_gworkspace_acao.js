@@ -236,6 +236,9 @@ export function dialogoAviso({ titulo, texto }) {
 // Aviso rápido sem fechar o diálogo (campo faltando, erro).
 export const avisoRapido = (texto) => ({ action: { notification: { text: texto } } })
 
+// Fecha o formulário sem mensagem do Chat: a resposta já foi publicada pela Chat API.
+export const fecharDialogo = () => ({ action: { navigations: [{ endNavigation: { action: 'CLOSE_DIALOG' } }] } })
+
 // ─── Depois de criar ──────────────────────────────────────────────────────────
 
 // Link da mensagem no Google Chat (o mesmo formato do "Copiar link").

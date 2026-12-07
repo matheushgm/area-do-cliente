@@ -7,6 +7,7 @@ import { bearer, getUser, msg } from './_http.js'
 import { createClient } from '@supabase/supabase-js'
 import { empurrar } from './_tarefas_push_core.js'
 import { enviarNotificacoesChat } from './_notificacoes_chat.js'
+import { atualizarCardsChat } from './_gworkspace_cards.js'
 
 export const config = { maxDuration: 60 }
 
@@ -42,6 +43,8 @@ export default async function handler(req, res) {
     // notificações que a escrita gerou (comentário, menção, responsável) vão ao Google Chat junto com o push,
     // sem esperar a fila do ClickUp
     const envioChat = enviarNotificacoesChat(sb).catch((e) => ({ erro: e.message }))
+    // card "criou uma tarefa" do Chat acompanha a tarefa (migration 159)
+    const cardsChat = atualizarCardsChat().catch((e) => ({ erro: e.message }))
     let r = await empurrar({ sb, token: TOKEN, orcamentoMs: ORCAMENTO })
     let devolvidas = r.devolvidas // item devolvido (anexo sem tempo, criação em curso): uma invocação nova resolve
     while (r.restantes > 0 && !devolvidas && Date.now() - inicio < ORCAMENTO - 10_000) {
@@ -49,8 +52,8 @@ export default async function handler(req, res) {
       devolvidas = r2.devolvidas
       r = somar(r, r2)
     }
-    const notificacoes = await envioChat
-    return res.status(200).json({ ok: true, ...r, notificacoes })
+    const [notificacoes, cards] = await Promise.all([envioChat, cardsChat])
+    return res.status(200).json({ ok: true, ...r, notificacoes, cards })
   } catch (e) {
     return res.status(500).json({ ok: false, error: e.message })
   }
