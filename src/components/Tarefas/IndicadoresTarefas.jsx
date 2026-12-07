@@ -1,12 +1,12 @@
 // Faixa de indicadores no topo da área de tarefas (Lista, Quadro, Calendário, Gantt), entre a
-// barra da view e o conteúdo: tarefas de hoje x concluídas, horas x workload da semana e abertas
-// por prioridade. Segue os filtros da view (escopo, busca, responsáveis, filtros avançados),
+// barra da view e o conteúdo: tarefas finalizadas hoje, horas x workload de hoje e abertas por
+// prioridade. Segue os filtros da view (escopo, busca, responsáveis, filtros avançados),
 // sempre com as concluídas. Regras em src/lib/indicadoresTarefas.js.
 //
 // O que é lido aqui, além das tarefas da tela:
 //   - a config do Atividades (horas por tipo, capacidade por pessoa), uma vez por sessão;
-//   - as entradas do timer da semana (tarefas_tempo) das pessoas do escopo;
-//   - em "Todas", as concluídas que venciam hoje (a carga de "Todas" só traz abertas).
+//   - as entradas do timer de hoje (tarefas_tempo) das pessoas do escopo;
+//   - em "Todas", as concluídas hoje (a carga de "Todas" só traz abertas).
 import { useEffect, useMemo, useState, useCallback } from 'react'
 import { CircleCheck, Clock, Flag, AlertCircle, AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
@@ -15,7 +15,7 @@ import { hojeSP, somaDias } from '../../lib/colaboradores'
 import { partesPorDia } from '../../lib/tempo'
 import { rotuloPrioridade } from '../../lib/tarefas'
 import { SEM_RESPONSAVEL } from '../../lib/viewsTarefas'
-import { resumoHoje, resumoPrioridade, workloadAte, capacidadeSemana, barraHoras, semanaDe } from '../../lib/indicadoresTarefas'
+import { resumoConcluidasHoje, resumoPrioridade, workloadHoje, capacidadeHoje, barraHoras } from '../../lib/indicadoresTarefas'
 import { useAoMudarTempo } from '../../hooks/useTimer'
 import { FOCO } from './Campos'
 import { useI18n } from '../../i18n'
@@ -40,8 +40,8 @@ function useConfigAtividades() {
 // instante (ISO) da meia-noite de um dia de São Paulo (o Brasil não tem mais horário de verão)
 const meiaNoiteSP = (dia) => new Date(`${dia}T00:00:00-03:00`)
 
-/** Segundos de timer na semana, das pessoas (e só nas tarefas `idsTarefas`, quando vem). */
-function useHorasRegistradas({ pessoas, ini, fim, idsTarefas }) {
+/** Segundos de timer de hoje, das pessoas (e só nas tarefas `idsTarefas`, quando vem). */
+function useHorasRegistradas({ pessoas, dia, idsTarefas }) {
   const [seg, setSeg] = useState(null)
   const [tick, setTick] = useState(0)
   useAoMudarTempo(useCallback(() => setTick((x) => x + 1), []))
@@ -49,8 +49,8 @@ function useHorasRegistradas({ pessoas, ini, fim, idsTarefas }) {
   useEffect(() => {
     if (!supabase || !pessoas.length) { setSeg(0); return undefined }
     let vivo = true
-    const a = meiaNoiteSP(ini)
-    const b = meiaNoiteSP(somaDias(fim, 1))
+    const a = meiaNoiteSP(dia)
+    const b = meiaNoiteSP(somaDias(dia, 1))
     ;(async () => {
       const linhas = []
       for (let de = 0; ; de += 1000) {
@@ -70,18 +70,18 @@ function useHorasRegistradas({ pessoas, ini, fim, idsTarefas }) {
       if (vivo) setSeg(total)
     })()
     return () => { vivo = false }
-  }, [chave, ini, fim, idsTarefas, tick]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [chave, dia, idsTarefas, tick]) // eslint-disable-line react-hooks/exhaustive-deps
   return seg
 }
 
-/** "Todas" só carrega abertas: as concluídas que venciam hoje vêm à parte, já com os filtros. */
+/** "Todas" só carrega abertas: as concluídas hoje vêm à parte, já com os filtros. */
 function useConcluidasHoje({ ativo, hoje, filtrar }) {
   const [linhas, setLinhas] = useState([])
   useEffect(() => {
     if (!ativo || !supabase) { setLinhas([]); return undefined }
     let vivo = true
     supabase.from('tarefas_itens').select('*').eq('status_tipo', 'closed').eq('arquivada', false)
-      .gte('data_vencimento', meiaNoiteSP(hoje).toISOString()).lt('data_vencimento', meiaNoiteSP(somaDias(hoje, 1)).toISOString())
+      .gte('data_conclusao', meiaNoiteSP(hoje).toISOString()).lt('data_conclusao', meiaNoiteSP(somaDias(hoje, 1)).toISOString())
       .limit(1000)
       .then(({ data }) => { if (vivo) setLinhas(data || []) })
     return () => { vivo = false }
@@ -121,10 +121,9 @@ export default function IndicadoresTarefas({ itens, sel, userId, membros, respFi
   const config = useConfigAtividades()
 
   const hoje = hojeSP()
-  const { ini, fim } = semanaDe(hoje)
 
   // pessoas cuja capacidade entra na conta: filtro de responsáveis > "Minhas" > em "Todas", quem
-  // tem tarefa aberta da semana na tela. Na pasta/lista sem filtro, sem capacidade (a pessoa
+  // tem tarefa aberta na tela. Na pasta/lista sem filtro, sem capacidade (a pessoa
   // atende outros clientes, a capacidade dela não é deste cliente).
   const pessoas = useMemo(() => {
     const filtro = (respFiltro || []).filter((id) => id !== SEM_RESPONSAVEL)
@@ -150,14 +149,14 @@ export default function IndicadoresTarefas({ itens, sel, userId, membros, respFi
     return [...itens, ...extrasHoje.filter((i) => !ids.has(i.id))]
   }, [itens, extrasHoje])
 
-  const hojeR = useMemo(() => resumoHoje(comExtras, hoje), [comExtras, hoje])
+  const hojeR = useMemo(() => resumoConcluidasHoje(comExtras, hoje), [comExtras, hoje])
   const prio = useMemo(() => resumoPrioridade(itens), [itens])
-  const carga = useMemo(() => workloadAte(itens, fim, config), [itens, fim, config])
-  const capacidade = useMemo(() => capacidadeSemana(membrosDasPessoas, config), [membrosDasPessoas, config])
+  const carga = useMemo(() => workloadHoje(itens, hoje, config), [itens, hoje, config])
+  const capacidade = useMemo(() => capacidadeHoje(membrosDasPessoas, config, hoje), [membrosDasPessoas, config, hoje])
 
   // timer: na pasta/lista, só as horas lançadas nas tarefas dela; senão tudo das pessoas
   const pessoasTimer = useMemo(() => (pessoas.length ? pessoas : [...new Set(itens.flatMap((i) => i.responsaveis || []))].sort()), [pessoas, itens])
-  const segFeitos = useHorasRegistradas({ pessoas: aberto ? pessoasTimer : [], ini, fim, idsTarefas: sel.tipo === 'minhas' || sel.tipo === 'todas' ? null : idsEscopo })
+  const segFeitos = useHorasRegistradas({ pessoas: aberto ? pessoasTimer : [], dia: hoje, idsTarefas: sel.tipo === 'minhas' || sel.tipo === 'todas' ? null : idsEscopo })
   const feitas = Math.round(((segFeitos || 0) / 3600) * 10) / 10
   const barra = barraHoras({ feitas, aFazer: carga.horas, capacidade })
 
@@ -180,19 +179,19 @@ export default function IndicadoresTarefas({ itens, sel, userId, membros, respFi
         <ChevronUp className="w-3.5 h-3.5" />
       </button>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 pr-5">
-        {/* Tarefas de hoje x concluídas */}
+        {/* Tarefas finalizadas hoje (de qualquer vencimento) x o que falta do dia */}
         <Cartao icone={CircleCheck} titulo={t('tarefasIndicadores.hoje.titulo')} dica={t('tarefasIndicadores.hoje.dica')}>
           <Numero
             valor={hojeR.concluidas}
-            rotulo={t('tarefasIndicadores.hoje.deN', { n: hojeR.total })}
+            rotulo={t('tarefasIndicadores.hoje.finalizadas', { count: hojeR.concluidas })}
             extra={hojeR.total > 0 ? <span className="ml-auto text-[12px] font-semibold tabular text-ln-green">{hojeR.pct}%</span> : null}
           />
           <div className="h-2 rounded-full bg-ln-ink/[0.06] overflow-hidden">
             <div className="h-full rounded-full bg-ln-green transition-[width]" style={{ width: `${hojeR.pct}%` }} />
           </div>
           <div className="flex justify-between gap-2 text-[11.5px] text-ln-t3 mt-1.5">
-            <span className="inline-flex items-center gap-1"><Ponto cor="rgb(var(--ln-green))" />{t('tarefasIndicadores.hoje.concluidas', { count: hojeR.concluidas })}</span>
-            <span className="inline-flex items-center gap-1"><Ponto vazio />{t('tarefasIndicadores.hoje.pendentes', { count: hojeR.pendentes })}</span>
+            <span className="inline-flex items-center gap-1 min-w-0"><Ponto cor="rgb(var(--ln-green))" /><span className="truncate">{t('tarefasIndicadores.hoje.outrasDatas', { count: hojeR.deOutrasDatas })}</span></span>
+            <span className="inline-flex items-center gap-1 min-w-0"><Ponto vazio /><span className="truncate">{t('tarefasIndicadores.hoje.pendentes', { count: hojeR.pendentes })}</span></span>
           </div>
           {hojeR.atrasadas > 0 && (
             <p className="flex items-center gap-1 text-[11.5px] text-ln-red mt-2 pt-1.5 border-t border-ln-ink/[0.06]">
@@ -205,7 +204,7 @@ export default function IndicadoresTarefas({ itens, sel, userId, membros, respFi
         <Cartao icone={Clock} titulo={t('tarefasIndicadores.horas.titulo')} dica={t('tarefasIndicadores.horas.dica')}>
           <Numero
             valor={fmtH(feitas + carga.horas, locale)}
-            rotulo={capacidade > 0 ? t('tarefasIndicadores.horas.deCapacidade', { h: fmtH(capacidade, locale) }) : t('tarefasIndicadores.horas.semCapacidade')}
+            rotulo={capacidade > 0 ? t('tarefasIndicadores.horas.deCapacidade', { h: fmtH(capacidade, locale) }) : membrosDasPessoas.length ? t('tarefasIndicadores.horas.diaNaoUtil') : t('tarefasIndicadores.horas.semCapacidade')}
             extra={barra.ocupacaoPct != null ? <span className={`ml-auto text-[12px] font-semibold tabular ${barra.ocupacaoPct > 100 ? 'text-ln-red' : barra.ocupacaoPct >= 85 ? 'text-ln-yellow' : 'text-ln-t2'}`}>{barra.ocupacaoPct}%</span> : null}
           />
           <div className="relative h-2 rounded-full bg-ln-ink/[0.06] overflow-hidden">
@@ -219,10 +218,19 @@ export default function IndicadoresTarefas({ itens, sel, userId, membros, respFi
               ? <span className="text-ln-red truncate">{t('tarefasIndicadores.horas.acima', { h: fmtH(barra.excedente, locale) })}</span>
               : <span className="truncate">{t('tarefasIndicadores.horas.livres', { h: fmtH(barra.livres, locale) })}</span>)}
           </div>
-          {carga.semEstimativa > 0 && (
-            <p className="flex items-center gap-1 text-[11.5px] text-ln-yellow mt-2 pt-1.5 border-t border-ln-ink/[0.06]" title={t('tarefasIndicadores.horas.semEstimativaDica')}>
-              <AlertTriangle className="w-3 h-3 shrink-0" /><span className="truncate">{t('tarefasIndicadores.horas.semEstimativa', { count: carga.semEstimativa })}</span>
-            </p>
+          {(carga.semEstimativa > 0 || carga.atrasadas > 0) && (
+            <div className="mt-2 pt-1.5 border-t border-ln-ink/[0.06] space-y-0.5 text-[11.5px]">
+              {carga.semEstimativa > 0 && (
+                <p className="flex items-center gap-1 text-ln-yellow" title={t('tarefasIndicadores.horas.semEstimativaDica')}>
+                  <AlertTriangle className="w-3 h-3 shrink-0" /><span className="truncate">{t('tarefasIndicadores.horas.semEstimativa', { count: carga.semEstimativa })}</span>
+                </p>
+              )}
+              {carga.atrasadas > 0 && (
+                <p className="flex items-center gap-1 text-ln-t3" title={t('tarefasIndicadores.horas.atrasadasDica')}>
+                  <AlertCircle className="w-3 h-3 shrink-0" /><span className="truncate">{t('tarefasIndicadores.horas.atrasadas', { count: carga.atrasadas, h: fmtH(carga.horasAtrasadas, locale) })}</span>
+                </p>
+              )}
+            </div>
           )}
         </Cartao>
 
