@@ -1577,6 +1577,18 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
     na prévia do template: a data que a pessoa mexeu fica, a outra acompanha (o toast da edição em
     massa diz quantas). A comparação usa o instante que o push manda (sem hora = 04:00 de São
     Paulo, `dataClickUp`); mudou um, mude o outro.
+- **Indicadores no topo da área de tarefas (2026-12-07, pedido do Matheus):** entre a barra da view e o conteúdo (Lista,
+  Quadro, Calendário e Gantt; fora de Cycles e do modo Arquivadas) há três cartões, `src/components/Tarefas/IndicadoresTarefas.jsx`
+  com as regras puras em `src/lib/indicadoresTarefas.js` e textos em `tarefasIndicadores`. Seguem os filtros da tela (escopo, busca,
+  responsáveis e filtros avançados), sempre com as concluídas (`itensIndicadores`/`filtrarParaIndicadores` no `AreaTarefas`).
+  **Tarefas de hoje** = vencem hoje (dia de São Paulo) e quantas já estão concluídas, com as abertas em atraso à parte; em "Todas",
+  cuja carga só traz abertas, as concluídas de hoje são lidas à parte. **Horas x workload da semana** (segunda a domingo): feitas =
+  timer (`tarefas_tempo`) das pessoas do escopo, e na pasta/lista só nas tarefas dela; a fazer = abertas que vencem até domingo,
+  atrasadas incluídas, pelas horas do motor (`horasDaNova`: estimativa > tipo > dificuldade > padrão); capacidade = 5 dias úteis ×
+  horas/dia de cada pessoa na config do Atividades (`capacidade_por_pessoa[clickup_user_id]` ou `capacidade_padrao_horas_dia`, sem
+  feriados). As pessoas são as do filtro de responsáveis; sem filtro, você em "Minhas" e quem tem tarefa aberta na tela em "Todas";
+  na pasta/lista sem filtro não há capacidade (a pessoa atende outros clientes). **Tarefas por prioridade** = abertas da tela.
+  Recolhe pelo botão do canto (`localStorage['tarefas.indicadores']`). Sem login: `/dev/lista` mostra a faixa com a fixture.
 - **Tarefas arquivadas (2026-12-04, pedido do Matheus):** as cargas, o realtime e a recuperação descartam toda
   tarefa com `arquivada = true`; a exceção são as **fixadas** (`fixadas` em `useTarefas`): a tarefa aberta pelo link
   (`carregarTarefa`) e as pedidas pelo botão "Arquivadas", que ficam na memória e recebem as atualizações. Antes disso o

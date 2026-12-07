@@ -42,6 +42,7 @@ import { useDesfazer } from './Desfazer'
 import { useCascata, carregarGrafoCascata } from '../../hooks/useCascata'
 import { useBloqueios } from '../../hooks/useBloqueios'
 import EntregaPainel from './EntregaPainel'
+import IndicadoresTarefas from './IndicadoresTarefas'
 import { ID_RASCUNHO_TEMPLATE, guardarRascunhoTemplate } from '../../lib/rascunhoTemplate'
 import { MenuTarefa, MenuContextoTarefa, linhaRelacao } from './TarefaExtras'
 
@@ -407,6 +408,21 @@ export default function AreaTarefas({
       .filter((it) => passaResponsaveis(it, resp))
       .filter((it) => passaFiltros(it, config.filtros, ctxFiltro))
   }, [baseFiltro, busca, mostrarConcluidas, respFiltro, config.filtros, squadDaLista])
+  // Indicadores do topo: os mesmos filtros da tela, sempre com as concluídas (IndicadoresTarefas.jsx)
+  const filtrarParaIndicadores = useCallback((linhas) => {
+    const ctxFiltro = { squadDe: (it) => squadDaLista.get(it.lista_id) }
+    return filtrarItens(linhas, { busca, mostrarConcluidas: true })
+      .filter((it) => separar || !it.parent_id)
+      .filter((it) => passaResponsaveis(it, respFiltro))
+      .filter((it) => passaFiltros(it, config.filtros, ctxFiltro))
+  }, [busca, separar, respFiltro, config.filtros, squadDaLista])
+  const itensIndicadores = useMemo(() => {
+    const ctxFiltro = { squadDe: (it) => squadDaLista.get(it.lista_id) }
+    return filtrarItens(baseFiltro, { busca, mostrarConcluidas: true })
+      .filter((it) => passaResponsaveis(it, respFiltro))
+      .filter((it) => passaFiltros(it, config.filtros, ctxFiltro))
+  }, [baseFiltro, busca, respFiltro, config.filtros, squadDaLista])
+  const idsEscopo = useMemo(() => new Set(itensEscopo.map((i) => i.id)), [itensEscopo])
   // Em "Minhas" a lista só tem as subtarefas da pessoa; o painel recebe filhosDe, com todas
   // (sem isso, abrir uma tarefa traria para a lista as subtarefas dos outros).
   const filhosVisao = useMemo(() => {
@@ -950,6 +966,12 @@ export default function AreaTarefas({
               </span>
               <button type="button" onClick={() => setVerArquivadasEm(null)} className={`ml-auto shrink-0 text-ln-accent hover:underline rounded ${FOCO}`}>{tr('tarefas.arquivadas.voltar')}</button>
             </div>
+          )}
+          {!verArquivadas && sel.tipo !== 'ciclo' && !t.loadingEstrutura && (
+            <IndicadoresTarefas
+              itens={itensIndicadores} sel={sel} userId={user?.id || null} membros={teamMembers || []}
+              respFiltro={respFiltro} idsEscopo={idsEscopo} filtrarLinhas={filtrarParaIndicadores}
+            />
           )}
         </>)}
 

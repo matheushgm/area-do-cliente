@@ -8,6 +8,7 @@ import BarraSelecao from '../components/Tarefas/BarraSelecao'
 import { useConfirmar } from '../components/Tarefas/Confirmacao'
 import { MenuContextoTarefa } from '../components/Tarefas/TarefaExtras'
 import { AlcaPainel, PAINEL_LARGURA } from '../components/Tarefas/AreaTarefas'
+import IndicadoresTarefas from '../components/Tarefas/IndicadoresTarefas'
 import { agruparItens, filtrarItens, statusDasListas, AGRUPAMENTOS } from '../lib/tarefas'
 // Fixture gitignored: via glob para o build da Vercel (clone limpo, sem a pasta) não quebrar.
 const fixtures = import.meta.glob('../dev/fixtures/tarefas.json', { eager: true, import: 'default' })
@@ -30,6 +31,7 @@ const itens = Array.from({ length: fator }, (_, k) => (k ? base.map((i) => ({ ..
 const subEx = itens.find((i) => i.parent_id)
 if (subEx) itens.push({ ...subEx, id: 'dev-neto', parent_id: subEx.id, titulo: 'Neto de exemplo (DEV)', posicao: 0, clickup_task_id: null, clickup_url: null })
 const topo = itens.filter((i) => !i.parent_id)
+const idsEscopoItens = new Set(itens.map((i) => i.id))
 const filhosDe = new Map(); for (const i of itens) if (i.parent_id) { if (!filhosDe.has(i.parent_id)) filhosDe.set(i.parent_id, []); filhosDe.get(i.parent_id).push(i) }
 const membros = fixture.perfis.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar }))
 const membrosMap = new Map(membros.map((m) => [m.id, m]))
@@ -108,6 +110,7 @@ export default function DevLista() {
       <div className="flex h-[calc(100vh-44px)]">
         <div className="relative flex-1 min-w-0 flex">
           <div className="flex-1 min-w-0 overflow-auto" data-dev-rolagem>
+            <IndicadoresTarefas itens={topo} sel={{ tipo: 'pasta', id: pastaRL.id }} userId={membros[0]?.id} membros={membros} respFiltro={[]} idsEscopo={idsEscopoItens} filtrarLinhas={(x) => x} />
             <ListaView grupos={grupos} filhosDe={filhosDe} ctx={ctx} mostrarConcluidas={false} compacto={compacto} />
           </div>
           <BarraSelecao
