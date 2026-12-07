@@ -24,7 +24,8 @@ export default function ROIScenariosModule({ project, onSave }) {
       calc: project.roiCalc || null,
       result: project.roiResult || null,
       createdAt: now,
-      updatedAt: now,
+      // Sem data real: o cálculo antigo (roi_calculators) não guarda quando mudou.
+      updatedAt: null,
     }]
   })
   const [activeId, setActiveId] = useState(() => (
@@ -183,6 +184,7 @@ export default function ROIScenariosModule({ project, onSave }) {
           overrideCalc={active.calc || undefined}
           onPersist={handlePersistActive}
           sincronizaCampanha={active?.id === cenarios[0]?.id}
+          atualizadoEm={active.updatedAt}
         />
       )}
     </div>
