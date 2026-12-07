@@ -14,7 +14,7 @@ import VisoesInicial from '../components/Inicial/VisoesInicial'
 import { fmtCurrency } from '../lib/utils'
 import {
   somaDias, mapaDeContas, linhasValidas, fundoSemConversao, janelaCpl, cplPorProjeto,
-  acimaDoCpl, escalaveis, MIN_CONV_ESCALA, orcamentoVigente, paceDosProjetos,
+  acimaDoCpl, escalaveis, MIN_CONV_ESCALA, orcamentoVigente, paceDosProjetos, DIAS_PARADA,
   abaixoDoPace, acimaDoPace, PACE_MIN, PACE_MAX, alteracoes,
   precisamDeCriativo, MOTIVOS_CRIATIVO, tendencia3d, landingPagesAbaixo, TAXA_LP_MIN, MIN_VISITAS_LP,
 } from '../lib/inicial'
@@ -351,7 +351,7 @@ export default function Inicial() {
                   tom="vermelho"
                   Icon={ZapOff}
                   rotulo={t('inicial.fundo.rotulo')}
-                  info={ajuda('fundo', 'vermelho')}
+                  info={ajuda('fundo', 'vermelho', { dias: DIAS_PARADA })}
                   numero={fundo.length}
                   unidade={t('inicial.fundo.contas', { count: fundo.length })}
                   descricao={diasFundo === 1
@@ -378,7 +378,7 @@ export default function Inicial() {
                             type="button"
                             onClick={() => abrirDash(f.conta, f.canal)}
                             title={t('inicial.fundo.abrirDash')}
-                            className={`w-full text-left flex items-center gap-3 rounded-2xl border px-3 py-2.5 transition ${TONS.vermelho.linha}`}
+                            className={`w-full text-left flex items-center gap-3 rounded-2xl border px-3 py-2.5 transition ${f.parada ? 'bg-black/25 hover:bg-black/35 border-white/60 ring-1 ring-white/40' : TONS.vermelho.linha}`}
                           >
                             <span className="grid place-items-center w-7 h-7 rounded-full bg-white shrink-0"><CanalLogo canal={f.canal} className="w-3.5 h-3.5" /></span>
                             <span className="min-w-0 flex-1">
@@ -390,7 +390,19 @@ export default function Inicial() {
                               </span>
                             </span>
                             <span className="text-right shrink-0 max-w-[42%]">
-                              <span className="block text-sm font-semibold tabular-nums">{brl(f.gasto)}</span>
+                              {f.parada ? (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-white text-[#A4252B] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#DC3F45] animate-pulse" aria-hidden="true" />
+                                  {t('inicial.fundo.parou')}
+                                </span>
+                              ) : (
+                                <span className="block text-sm font-semibold tabular-nums">{brl(f.gasto)}</span>
+                              )}
+                              {f.parada && (
+                                <span className="block text-[10px] text-red-50/90 truncate mt-0.5">
+                                  {t('inicial.fundo.ultimoGasto', { data: dataCurta(f.ultimoGasto) })}
+                                </span>
+                              )}
                               <span className="block text-[10px] text-red-50/75 truncate">
                                 {f.ultimaConversao
                                   ? t('inicial.fundo.ultima', { data: dataCurta(f.ultimaConversao) })

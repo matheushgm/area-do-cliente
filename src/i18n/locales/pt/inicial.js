@@ -43,9 +43,9 @@ export default {
     },
     fundo: {
       titulo: 'Fundo sem conversão',
-      mostra: 'Contas em que as campanhas de fundo de funil (as que pedem o contato: formulário, WhatsApp, compra) gastaram dinheiro e não trouxeram nenhuma conversão.',
-      calculo: 'Olhamos só as campanhas com FUNDO no nome. Entra a conta que gastou e teve zero conversões nos dias escolhidos (3, 2 ou só ontem). O dia de hoje não conta porque ainda não acabou. Outras campanhas da conta podem ter convertido: por isso o Dashboard às vezes mostra conversão.',
-      fazer: 'Abrir a conta e conferir anúncio, página, formulário e o rastreamento (pixel), nessa ordem. Clique na linha para abrir no Dashboard.',
+      mostra: 'Contas em que as campanhas de fundo de funil (as que pedem o contato: formulário, WhatsApp, compra) ficaram sem nenhuma conversão: as que gastaram e não converteram e as que pararam de gastar (marcadas com PAROU, no topo da lista).',
+      calculo: 'Olhamos só as campanhas com FUNDO no nome. Entra a conta com zero conversões nos dias escolhidos (3, 2 ou só ontem) que gastou nesses dias ou que tinha o fundo gastando nos últimos {dias} dias e zerou (menos de R$ 1 nos dias escolhidos conta como parada). O dia de hoje não conta porque ainda não acabou. Outras campanhas da conta podem ter convertido: por isso o Dashboard às vezes mostra conversão.',
+      fazer: 'Conta PAROU: ver no gerenciador se a campanha foi pausada, se acabou o saldo, se o cartão foi recusado ou se o anúncio foi reprovado. Conta gastando: conferir anúncio, página, formulário e o rastreamento (pixel), nessa ordem. Clique na linha para abrir no Dashboard.',
     },
     acimaCpl: {
       titulo: 'Acima do CPL alvo',
@@ -88,9 +88,11 @@ export default {
   fundo: {
     rotulo: 'Fundo sem conversão',
     contas: { one: 'conta', other: 'contas' },
-    descricao: 'Campanhas com FUNDO no nome gastaram e não converteram de {de} a {ate}.',
-    descricao1: 'Campanhas com FUNDO no nome gastaram e não converteram ontem ({ate}).',
+    descricao: 'Campanhas com FUNDO no nome sem nenhuma conversão de {de} a {ate}, gastando ou paradas.',
+    descricao1: 'Campanhas com FUNDO no nome sem nenhuma conversão ontem ({ate}), gastando ou paradas.',
     vazio: 'Todas as contas com fundo no ar converteram no período.',
+    parou: 'Parou',
+    ultimoGasto: 'último gasto {data}',
     ultima: 'última conversão {data}',
     nunca: 'nenhuma conversão no fundo desde {data}',
     maisCampanhas: '+{n}',

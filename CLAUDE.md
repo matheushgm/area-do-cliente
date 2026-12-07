@@ -139,7 +139,10 @@ Toda janela termina **ontem** (o dia de hoje é parcial e faria quase toda conta
   vermelho/verde contra o CPL alvo, tendência e previsão do mês (conversões do mês até ontem + média dos 3 dias ×
   dias que faltam). `tendencia3d` em `src/lib/inicial.js`: mudou a regra no Dashboard, mude aqui.
 - **Fundo sem conversão** (cartão vermelho; 3 dias / 2 dias / ontem): por canal + conta, campanhas com `FUNDO`/`BOFU` no nome
-  (`ehFundo`) que gastaram na janela e somaram 0 conversões. Clique abre a conta no Dashboard.
+  (`ehFundo`) com 0 conversões na janela. Entram as que gastaram e as **paradas** (desde 07/12/2026, pedido do
+  Matheus): fundo com gasto nos últimos `DIAS_PARADA` (14) dias e menos de `GASTO_MIN_NO_AR` (R$ 1) na janela
+  (pausado, sem saldo, cartão, reprovação), com a pílula "Parou" e o último dia de gasto, no topo da lista. Antes a
+  conta parada sumia do quadro e só aparecia no pace. Clique abre a conta no Dashboard.
 - **Acima do CPL alvo / Podem escalar** (7 dias / 14 dias / mês): por projeto, somando as contas vinculadas e
   tirando as campanhas de topo (`classifyFunnel`), contra o `cpl_target` da Calculadora de ROI. Escalar exige
   CPL abaixo da meta e pelo menos `MIN_CONV_ESCALA` (3) conversões; a linha mostra o pace do projeto.

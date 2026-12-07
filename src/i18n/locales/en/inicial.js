@@ -43,9 +43,9 @@ export default {
     },
     fundo: {
       titulo: 'Bottom funnel, no conversions',
-      mostra: 'Accounts where bottom-funnel campaigns (the ones that ask for contact: form, WhatsApp, purchase) spent money and brought no conversion.',
-      calculo: 'We only look at campaigns with FUNDO in the name. An account shows up when it spent and had zero conversions in the chosen days (3, 2 or just yesterday). Today is left out because it is not over yet. Other campaigns in the account may have converted, which is why the Dashboard sometimes shows conversions.',
-      fazer: 'Open the account and check the ad, page, form and tracking (pixel), in that order. Click the row to open it in the Dashboard.',
+      mostra: 'Accounts where bottom-funnel campaigns (the ones that ask for contact: form, WhatsApp, purchase) got no conversion: the ones that spent without converting and the ones that stopped spending (marked STOPPED, at the top of the list).',
+      calculo: 'We only look at campaigns with FUNDO in the name. An account shows up when it had zero conversions in the chosen days (3, 2 or just yesterday) and either spent in those days or had its bottom funnel spending in the last {dias} days and dropped to zero (under R$ 1 in the chosen days counts as stopped). Today is left out because it is not over yet. Other campaigns in the account may have converted, which is why the Dashboard sometimes shows conversions.',
+      fazer: 'STOPPED account: check in Ads Manager whether the campaign was paused, the balance ran out, the card was declined or the ad was rejected. Spending account: check the ad, page, form and tracking (pixel), in that order. Click the row to open it in the Dashboard.',
     },
     acimaCpl: {
       titulo: 'Above target CPL',
@@ -88,9 +88,11 @@ export default {
   fundo: {
     rotulo: 'Bottom funnel, no conversions',
     contas: { one: 'account', other: 'accounts' },
-    descricao: 'Campaigns with FUNDO in the name spent and did not convert from {de} to {ate}.',
-    descricao1: 'Campaigns with FUNDO in the name spent and did not convert yesterday ({ate}).',
+    descricao: 'Campaigns with FUNDO in the name with no conversion from {de} to {ate}, spending or stopped.',
+    descricao1: 'Campaigns with FUNDO in the name with no conversion yesterday ({ate}), spending or stopped.',
     vazio: 'Every account with a live bottom funnel converted in this period.',
+    parou: 'Stopped',
+    ultimoGasto: 'last spend {data}',
     ultima: 'last conversion {data}',
     nunca: 'no bottom-funnel conversion since {data}',
     maisCampanhas: '+{n}',
