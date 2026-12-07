@@ -1581,13 +1581,14 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
   Quadro, Calendário e Gantt; fora de Cycles e do modo Arquivadas) há três cartões, `src/components/Tarefas/IndicadoresTarefas.jsx`
   com as regras puras em `src/lib/indicadoresTarefas.js` e textos em `tarefasIndicadores`. Seguem os filtros da tela (escopo, busca,
   responsáveis e filtros avançados), sempre com as concluídas (`itensIndicadores`/`filtrarParaIndicadores` no `AreaTarefas`).
-  **Tarefas de hoje** = vencem hoje (dia de São Paulo) e quantas já estão concluídas, com as abertas em atraso à parte; em "Todas",
-  cuja carga só traz abertas, as concluídas de hoje são lidas à parte. **Horas x workload da semana** (segunda a domingo): feitas =
-  timer (`tarefas_tempo`) das pessoas do escopo, e na pasta/lista só nas tarefas dela; a fazer = abertas que vencem até domingo,
-  atrasadas incluídas, pelas horas do motor (`horasDaNova`: estimativa > tipo > dificuldade > padrão); capacidade = 5 dias úteis ×
-  horas/dia de cada pessoa na config do Atividades (`capacidade_por_pessoa[clickup_user_id]` ou `capacidade_padrao_horas_dia`, sem
-  feriados). As pessoas são as do filtro de responsáveis; sem filtro, você em "Minhas" e quem tem tarefa aberta na tela em "Todas";
-  na pasta/lista sem filtro não há capacidade (a pessoa atende outros clientes). **Tarefas por prioridade** = abertas da tela.
+  **Tarefas finalizadas hoje** = `data_conclusao` hoje (dia de São Paulo), de qualquer vencimento, contra o que falta do dia (abertas
+  que vencem hoje), com quantas eram de outra data e as atrasadas à parte; em "Todas", cuja carga só traz abertas, as concluídas hoje
+  são lidas à parte. **Horas x workload de hoje** (só o dia, pedido de 07/12): feitas = timer de hoje (`tarefas_tempo`) das pessoas do
+  escopo, e na pasta/lista só nas tarefas dela; a fazer = abertas que vencem hoje, pelas horas do motor (`horasDaNova`: estimativa >
+  tipo > dificuldade > padrão); as atrasadas não entram e aparecem numa linha à parte; capacidade = horas/dia de cada pessoa na config
+  do Atividades (`capacidade_por_pessoa[clickup_user_id]` ou `capacidade_padrao_horas_dia`; sábado e domingo = 0, feriado não). As
+  pessoas são as do filtro de responsáveis; sem filtro, você em "Minhas" e quem tem tarefa aberta na tela em "Todas"; na pasta/lista
+  sem filtro não há capacidade (a pessoa atende outros clientes). **Tarefas por prioridade** = abertas da tela.
   Recolhe pelo botão do canto (`localStorage['tarefas.indicadores']`). Sem login: `/dev/lista` mostra a faixa com a fixture.
 - **Tarefas arquivadas (2026-12-04, pedido do Matheus):** as cargas, o realtime e a recuperação descartam toda
   tarefa com `arquivada = true`; a exceção são as **fixadas** (`fixadas` em `useTarefas`): a tarefa aberta pelo link

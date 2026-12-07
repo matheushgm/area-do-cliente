@@ -1,38 +1,38 @@
 // Indicadores no topo da área de tarefas do VertaTask (pedido do Matheus em 07/12/2026):
-// tarefas de hoje x concluídas, horas x workload da semana e tarefas abertas por prioridade.
+// tarefas finalizadas hoje, horas x workload de hoje e tarefas abertas por prioridade.
 // Regras puras: recebem as tarefas que a tela mostra (mesmos filtros da view, concluídas
 // incluídas) e devolvem os números. As horas de cada tarefa seguem o motor do Atividades
 // (estimativa > tipo > dificuldade > padrão, `horasDaNova`), para bater com a Capacidade do time.
 import { horasDaNova } from './capacidadeCalendario'
-import { diaSP, somaDias, diaDaSemana } from './colaboradores'
+import { diaSP, diaDaSemana } from './colaboradores'
 import { PRIORIDADES } from './tarefas'
 
-export const DIAS_UTEIS_SEMANA = 5
 const CAPACIDADE_PADRAO_DIA = 6 // DEFAULT_CONFIG do motor (api/_atividades_engine.js)
 
 const fechada = (it) => it.status_tipo === 'closed'
 const r1 = (n) => Math.round(n * 10) / 10
 
-/** Semana de segunda a domingo em São Paulo (a mesma do "Esta semana" da aba Horas). */
-export function semanaDe(hoje) {
-  const ini = somaDias(hoje, -((diaDaSemana(hoje) + 6) % 7))
-  return { ini, fim: somaDias(ini, 6) }
-}
-
-/** Tarefas que vencem hoje: quantas, quantas já concluídas, e as abertas em atraso à parte. */
-export function resumoHoje(itens, hoje) {
-  let total = 0
+/**
+ * Tarefas finalizadas hoje (data de conclusão = hoje em São Paulo), qualquer que seja o
+ * vencimento, contra o que ainda falta do dia (abertas que vencem hoje). `deOutrasDatas` = as
+ * concluídas hoje que venciam em outro dia ou não tinham vencimento. Atrasadas ficam à parte.
+ */
+export function resumoConcluidasHoje(itens, hoje) {
   let concluidas = 0
+  let deOutrasDatas = 0
+  let pendentes = 0
   let atrasadas = 0
   for (const it of itens) {
     const venc = diaSP(it.data_vencimento)
-    if (!venc) continue
-    if (venc === hoje) {
-      total += 1
-      if (fechada(it)) concluidas += 1
-    } else if (venc < hoje && !fechada(it)) atrasadas += 1
+    if (fechada(it)) {
+      if (diaSP(it.data_conclusao) !== hoje) continue
+      concluidas += 1
+      if (venc !== hoje) deOutrasDatas += 1
+    } else if (venc === hoje) pendentes += 1
+    else if (venc && venc < hoje) atrasadas += 1
   }
-  return { total, concluidas, pendentes: total - concluidas, atrasadas, pct: total ? Math.round((concluidas / total) * 100) : 0 }
+  const total = concluidas + pendentes
+  return { concluidas, deOutrasDatas, pendentes, atrasadas, total, pct: total ? Math.round((concluidas / total) * 100) : 0 }
 }
 
 /** Abertas por prioridade, na ordem urgente → baixa, mais as sem prioridade. */
@@ -55,23 +55,26 @@ export function resumoPrioridade(itens) {
 }
 
 /**
- * Horas que faltam até o fim da semana: abertas que vencem até domingo, atrasadas incluídas
- * (no Atividades elas caem em hoje). `semEstimativa` = quantas contaram pelo tipo ou pelo padrão.
+ * Workload de hoje: horas das abertas que vencem hoje. As atrasadas não entram na conta e vêm à
+ * parte (`horasAtrasadas`). `semEstimativa` = quantas de hoje contaram pelo tipo ou pelo padrão.
  */
-export function workloadAte(itens, fimSemana, config = {}) {
+export function workloadHoje(itens, hoje, config = {}) {
   let horas = 0
   let tarefas = 0
   let semEstimativa = 0
+  let horasAtrasadas = 0
+  let atrasadas = 0
   for (const it of itens) {
     if (fechada(it)) continue
     const venc = diaSP(it.data_vencimento)
-    if (!venc || venc > fimSemana) continue
+    if (!venc || venc > hoje) continue
     const h = horasDaNova(it, config)
+    if (venc < hoje) { horasAtrasadas += h.horas; atrasadas += 1; continue }
     horas += h.horas
     tarefas += 1
     if (h.origem !== 'estimativa') semEstimativa += 1
   }
-  return { horas: r1(horas), tarefas, semEstimativa }
+  return { horas: r1(horas), tarefas, semEstimativa, horasAtrasadas: r1(horasAtrasadas), atrasadas }
 }
 
 /** Horas por dia de uma pessoa: `capacidade_por_pessoa[clickup_user_id]` ou o padrão da config. */
@@ -83,9 +86,11 @@ export function capacidadeDia(membro, config = {}) {
   return Number.isFinite(p) && p > 0 ? p : CAPACIDADE_PADRAO_DIA
 }
 
-/** Capacidade da semana das pessoas (dias úteis × horas por dia, sem feriados). */
-export function capacidadeSemana(membros, config = {}) {
-  return r1(membros.reduce((s, m) => s + capacidadeDia(m, config) * DIAS_UTEIS_SEMANA, 0))
+/** Capacidade de hoje das pessoas (horas por dia; sábado e domingo = 0, feriado não é visto). */
+export function capacidadeHoje(membros, config = {}, hoje) {
+  const dow = diaDaSemana(hoje)
+  if (dow === 0 || dow === 6) return 0
+  return r1(membros.reduce((s, m) => s + capacidadeDia(m, config), 0))
 }
 
 /**
@@ -95,7 +100,7 @@ export function capacidadeSemana(membros, config = {}) {
 export function barraHoras({ feitas, aFazer, capacidade }) {
   const ocupado = feitas + aFazer
   const base = capacidade > 0 ? Math.max(capacidade, ocupado) : ocupado
-  if (!(base > 0)) return { feitasPct: 0, aFazerPct: 0, livres: capacidade || 0, excedente: 0, ocupacaoPct: 0 }
+  if (!(base > 0)) return { feitasPct: 0, aFazerPct: 0, livres: capacidade > 0 ? capacidade : null, excedente: 0, ocupacaoPct: capacidade > 0 ? 0 : null }
   return {
     feitasPct: (feitas / base) * 100,
     aFazerPct: (aFazer / base) * 100,
