@@ -58,44 +58,64 @@ export function linhasValidas(linhas, contas, projetos) {
   })
 }
 
-// ─── 1. Contas com fundo no ar e sem conversão ──────────────────────────────
-// Por canal + conta: campanhas de FUNDO que gastaram nos últimos `dias` dias (até
-// ontem) e não tiveram nenhuma conversão. Conta cujo fundo não gastou na janela
-// (pausado, sem saldo) não entra: o alerta é para dinheiro indo sem retorno.
+// ─── 1. Contas com fundo sem conversão ──────────────────────────────────────
+// Por canal + conta: campanhas de FUNDO sem nenhuma conversão nos últimos `dias`
+// dias (até ontem). Entram as duas situações (pedido do Matheus em 07/12/2026):
+// - gastando: o fundo gastou na janela e não converteu (dinheiro indo sem retorno);
+// - parada: o fundo gastou nos `DIAS_PARADA` dias antes de ontem e zerou na janela
+//   (pausado, sem saldo, cartão recusado, anúncio reprovado). Antes essa conta
+//   sumia do quadro e só aparecia no pace, como a Casa Morena em 12/2026.
+// Gasto abaixo de GASTO_MIN_NO_AR na janela conta como parada (R$ 0,02 não é rodar).
+export const DIAS_PARADA = 14
+export const GASTO_MIN_NO_AR = 1
+
 export function fundoSemConversao(linhas, { dias, hoje, contas }) {
   const ate = somaDias(hoje, -1)
   const de = somaDias(hoje, -dias)
+  const desdeParada = somaDias(hoje, -DIAS_PARADA)
   const porConta = new Map()
-  const ultimaConv = new Map()
   for (const r of linhas) {
-    if (!ehFundo(r.campaign)) continue
+    if (!ehFundo(r.campaign) || r.day > ate) continue
     const chave = r.channel + '|' + r.account
     const conv = n(r.conv)
-    if (conv > 0 && r.day <= ate) {
-      const ult = ultimaConv.get(chave)
-      if (!ult || r.day > ult) ultimaConv.set(chave, r.day)
+    const gasto = n(r.spend)
+    const a = porConta.get(chave) || {
+      canal: r.channel, conta: r.account, gasto: 0, conv: 0, campanhas: new Map(),
+      ultimaConversao: null, ultimoGasto: null, campanhasRecentes: new Map(),
     }
-    if (r.day < de || r.day > ate) continue
-    const a = porConta.get(chave) || { canal: r.channel, conta: r.account, gasto: 0, conv: 0, campanhas: new Map() }
-    a.gasto += n(r.spend); a.conv += conv
-    const camp = a.campanhas.get(r.campaign) || { nome: r.campaign, gasto: 0 }
-    camp.gasto += n(r.spend); a.campanhas.set(r.campaign, camp)
+    if (conv > 0 && (!a.ultimaConversao || r.day > a.ultimaConversao)) a.ultimaConversao = r.day
+    if (gasto > 0 && r.day >= desdeParada) {
+      if (!a.ultimoGasto || r.day > a.ultimoGasto) a.ultimoGasto = r.day
+      const rec = a.campanhasRecentes.get(r.campaign) || { nome: r.campaign, gasto: 0 }
+      rec.gasto += gasto; a.campanhasRecentes.set(r.campaign, rec)
+    }
+    if (r.day >= de) {
+      a.gasto += gasto; a.conv += conv
+      const camp = a.campanhas.get(r.campaign) || { nome: r.campaign, gasto: 0 }
+      camp.gasto += gasto; a.campanhas.set(r.campaign, camp)
+    }
     porConta.set(chave, a)
   }
   const out = []
   for (const [chave, a] of porConta) {
-    if (a.gasto <= 0 || a.conv > 0) continue
+    if (a.conv > 0 || !a.ultimoGasto) continue // converteu, ou o fundo não roda há DIAS_PARADA dias
+    const parada = a.gasto < GASTO_MIN_NO_AR
+    const campanhas = parada ? a.campanhasRecentes : a.campanhas
     out.push({
       chave,
       canal: a.canal,
       conta: a.conta,
       projectId: contas.get(a.conta?.trim())?.projectId || null,
       gasto: a.gasto,
-      campanhas: [...a.campanhas.values()].filter((c) => c.gasto > 0).sort((x, y) => y.gasto - x.gasto),
-      ultimaConversao: ultimaConv.get(chave) || null,
+      parada,
+      ultimoGasto: a.ultimoGasto,
+      campanhas: [...campanhas.values()].filter((c) => c.gasto > 0).sort((x, y) => y.gasto - x.gasto),
+      ultimaConversao: a.ultimaConversao,
     })
   }
-  return out.sort((x, y) => y.gasto - x.gasto)
+  // Paradas primeiro (a parada mais recente no topo), depois as que gastam, por gasto.
+  return out.sort((x, y) => (y.parada - x.parada)
+    || (x.parada ? (y.ultimoGasto > x.ultimoGasto ? 1 : y.ultimoGasto < x.ultimoGasto ? -1 : 0) : y.gasto - x.gasto))
 }
 
 // ─── 2 e 3. CPL do cliente contra o alvo ────────────────────────────────────
