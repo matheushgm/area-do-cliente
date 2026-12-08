@@ -264,3 +264,22 @@ export function totaisDoTime(abertas, hoje, membros) {
     semData: doTime.filter((t) => !t.venc).length,
   }
 }
+
+/**
+ * Tarefas que cada pessoa finalizou hoje (o bloco "Finalizadas hoje" do cartão).
+ * Recebe as entregas recentes (linha inteira, desde o último dia útil) e devolve Map id → tarefas
+ * concluídas hoje, por cliente e título. Tarefa com dois responsáveis aparece para os dois.
+ */
+export function finalizadasHojePorPessoa(recentes, hoje) {
+  const out = new Map()
+  const deHoje = recentes
+    .filter((t) => t.concl === hoje)
+    .sort((a, b) => a.cliente.nome.localeCompare(b.cliente.nome, 'pt-BR') || a.titulo.localeCompare(b.titulo, 'pt-BR'))
+  for (const t of deHoje) {
+    for (const pid of t.responsaveis) {
+      if (!out.has(pid)) out.set(pid, [])
+      out.get(pid).push(t)
+    }
+  }
+  return out
+}

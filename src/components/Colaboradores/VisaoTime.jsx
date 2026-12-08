@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { AlarmClock, ArrowRight, Building2, CalendarCheck, Gauge, PackageCheck, Trophy, Users } from 'lucide-react'
+import { AlarmClock, ArrowRight, Building2, CalendarCheck, CheckCircle2, Gauge, PackageCheck, Trophy, Users } from 'lucide-react'
 import { useI18n } from '../../i18n'
 import { fmtHoras, kpisDoTime, calorDoTime, primeiroNome } from '../../lib/atividadesCarga'
-import { PERIODOS, SEMANAS, cargaPorCliente, produtividade, totaisDoTime } from '../../lib/colaboradores'
+import { PERIODOS, SEMANAS, cargaPorCliente, finalizadasHojePorPessoa, produtividade, totaisDoTime } from '../../lib/colaboradores'
 import {
   CARTAO, COR, DIVISOR, FRACO, LINHA, Avatar, BarraOcupacao, CargaDias, InfoRegra, PillSaude, Pulso, Segmento, Semanas, Variacao, pct,
 } from './pecas'
@@ -62,7 +62,43 @@ function Mini({ n, rotulo, alerta }) {
   )
 }
 
-function CartaoPessoa({ p, prod, dias, carregando, entregasProntas, onAbrir, t }) {
+// O que a pessoa finalizou hoje: até 3 tarefas com o cliente; o resto fica no perfil.
+const MAX_FINALIZADAS = 3
+function FinalizadasHoje({ tarefas, pronto, t }) {
+  const lista = tarefas || []
+  return (
+    <div className="w-full">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className={`text-[10px] font-medium uppercase tracking-[0.1em] ${FRACO}`}>{t('colaboradores.finalizadasHoje')}</span>
+        {pronto
+          ? <span className={`text-sm font-semibold tabular-nums ${lista.length ? 'text-emerald-600 dark:text-emerald-300' : ''}`}>{lista.length}</span>
+          : <Pulso className="h-4 w-6" />}
+      </div>
+      {!pronto ? (
+        <Pulso className="mt-2 block h-[52px] w-full rounded-xl" />
+      ) : lista.length === 0 ? (
+        <p className={`mt-1.5 text-xs ${FRACO}`}>{t('colaboradores.finalizadasHojeZero')}</p>
+      ) : (
+        <ul className="mt-1.5 space-y-1">
+          {lista.slice(0, MAX_FINALIZADAS).map((x) => (
+            <li key={x.id} className="flex items-start gap-1.5 text-xs leading-snug" title={`${x.titulo} · ${x.cliente.nome}`}>
+              <CheckCircle2 className="w-3.5 h-3.5 mt-px shrink-0 text-emerald-500" />
+              <span className="min-w-0 flex-1 truncate">
+                {x.titulo || t('colaboradores.tarefa.semTitulo')}
+                <span className={FRACO}> · {x.cliente.nome}</span>
+              </span>
+            </li>
+          ))}
+          {lista.length > MAX_FINALIZADAS && (
+            <li className={`pl-5 text-xs ${FRACO}`}>{t('colaboradores.finalizadasHojeMais', { count: lista.length - MAX_FINALIZADAS })}</li>
+          )}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function CartaoPessoa({ p, prod, dias, carregando, entregasProntas, finalizadas, onAbrir, t }) {
   const ocup = ocupacaoDe(p)
   const temCarga = !!p.carga?.api
   return (
@@ -103,7 +139,9 @@ function CartaoPessoa({ p, prod, dias, carregando, entregasProntas, onAbrir, t }
         <Mini n={p.contagem?.proximos} rotulo={t('colaboradores.proximos7')} />
       </div>
 
-      <div className={`flex items-center justify-between gap-2 w-full border-t pt-3 text-xs ${DIVISOR}`}>
+      <FinalizadasHoje tarefas={finalizadas} pronto={entregasProntas} t={t} />
+
+      <div className={`mt-auto flex items-center justify-between gap-2 w-full border-t pt-3 text-xs ${DIVISOR}`}>
         {entregasProntas ? (
           <span className="flex items-center gap-1.5 min-w-0">
             <span className="truncate">
@@ -124,7 +162,7 @@ function CartaoPessoa({ p, prod, dias, carregando, entregasProntas, onAbrir, t }
 
 export default function VisaoTime({ painel, dias, setDias, onAbrir }) {
   const { t } = useI18n()
-  const { pessoas, abertas, concluidas, hoje, cargaCarregando, entregasProntas } = painel
+  const { pessoas, abertas, concluidas, recentes, hoje, cargaCarregando, entregasProntas } = painel
   const [todosClientes, setTodosClientes] = useState(false)
 
   const time = useMemo(() => pessoas.filter((p) => !p.externo), [pessoas])
@@ -135,6 +173,12 @@ export default function VisaoTime({ painel, dias, setDias, onAbrir }) {
   const tot = useMemo(() => totaisDoTime(abertas, hoje, time), [abertas, hoje, time])
   const prod = useMemo(() => produtividade(concluidas, { hoje, dias, membros: pessoas }), [concluidas, hoje, dias, pessoas])
   const prodTime = useMemo(() => produtividade(concluidas, { hoje, dias, membros: time }).time, [concluidas, hoje, dias, time])
+  const finalizadas = useMemo(() => finalizadasHojePorPessoa(recentes, hoje), [recentes, hoje])
+  // total do time conta cada tarefa uma vez e deixa o perfil "Cliente" de fora
+  const finalizadasTime = useMemo(() => {
+    const ids = new Set(time.map((p) => p.id))
+    return recentes.filter((x) => x.concl === hoje && x.responsaveis.some((id) => ids.has(id))).length
+  }, [recentes, hoje, time])
   const clientes = useMemo(() => cargaPorCliente(abertas, hoje, { ignorar: new Set(externos.map((p) => p.id)) }), [abertas, hoje, externos])
 
   const ordenadas = useMemo(() => [
@@ -209,10 +253,16 @@ export default function VisaoTime({ painel, dias, setDias, onAbrir }) {
             <h2 className="text-sm font-semibold">{t('colaboradores.pessoas.titulo')}</h2>
             <span className="text-xs text-indigo-100/60">{t('colaboradores.pessoas.sub')}</span>
           </div>
+          {entregasProntas && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/30 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-100">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
+              {t('colaboradores.finalizadasHojeTime', { count: finalizadasTime })}
+            </span>
+          )}
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[1700px]:grid-cols-4">
           {ordenadas.map((p) => (
-            <CartaoPessoa key={p.id} p={p} prod={prod.porPessoa.get(p.id)} dias={dias} carregando={cargaCarregando} entregasProntas={entregasProntas} onAbrir={onAbrir} t={t} />
+            <CartaoPessoa key={p.id} p={p} prod={prod.porPessoa.get(p.id)} dias={dias} carregando={cargaCarregando} entregasProntas={entregasProntas} finalizadas={finalizadas.get(p.id)} onAbrir={onAbrir} t={t} />
           ))}
         </div>
       </section>

@@ -197,6 +197,9 @@ Somente leitura: clicar numa tarefa abre ela no VertaTask (`/tarefas?tarefa=`) e
 - **Visão do time:** quatro cartões (ocupação do time com os 10 dias, em atraso, vencem hoje, entregas do período com a
   variação), um cartão por pessoa (saúde, ocupação, atrasadas / hoje / próximos 7 dias, entregas e % no prazo), a tabela
   de produtividade (7, 14 ou 30 dias, guardado em `localStorage['colaboradores.dias']`) e a carga por cliente.
+  "Finalizadas hoje" (2026-12-08) no cartão de cada pessoa: as `recentes` com conclusão hoje (dia de São Paulo), até 3
+  com o cliente e "+N tarefas" (`finalizadasHojePorPessoa`); o selo ao lado de "Pessoas" soma o time contando cada
+  tarefa uma vez, sem o perfil "Cliente". Sai da segunda leitura, sem consulta nova.
 - **Perfil (`/colaboradores/:id`), a tela da daily:** Em atraso, Para hoje e Próximos (7 dias ou tudo) lado a lado,
   cada coluna agrupada por cliente; chips de cliente filtram tudo; "Entregue" = concluídas desde o último dia útil;
   "Sem data" fechado por padrão. Setas no topo e as teclas ← → passam para a pessoa anterior / próxima em ordem
