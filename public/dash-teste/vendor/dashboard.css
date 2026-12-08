@@ -451,6 +451,34 @@
 .dt-root .otm-btn.bad{ background:rgb(var(--rl-red) / var(--dt-tint-10)); color:rgb(var(--rl-red)); border-color:rgb(var(--rl-red) / 0.35); }
 .dt-root .otm-btn.ghost{ background:rgb(var(--rl-card)); color:rgb(var(--dt-text-2)); border-color:rgb(var(--rl-border)); }
 .dt-root .otm-btn.ghost:hover:not(:disabled){ color:rgb(var(--rl-text)); border-color:rgb(var(--rl-purple) / 0.4); }
+/* Negativar termo (aba Termos do Google) */
+.dt-root .neg-th, .dt-root .neg-td{ text-align:right; white-space:nowrap; }
+.dt-root .neg-btn{ font:inherit; font-size:11px; font-weight:600; padding:3px 9px; border-radius:7px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;
+  background:rgb(var(--rl-card)); color:rgb(var(--dt-text-2)); border:1px solid rgb(var(--rl-border)); }
+.dt-root .neg-btn .ico{ width:13px; height:13px; }
+.dt-root .neg-btn:hover:not(:disabled), .dt-root .neg-btn.on{ color:rgb(var(--rl-red)); border-color:rgb(var(--rl-red) / 0.45); background:rgb(var(--rl-red) / var(--dt-tint-08)); }
+.dt-root .neg-btn:disabled{ opacity:.45; cursor:not-allowed; }
+.dt-root .neg-tag{ font-size:11px; font-weight:600; padding:2px 8px; border-radius:7px; display:inline-flex; align-items:center; gap:4px; }
+.dt-root .neg-tag .ico{ width:12px; height:12px; }
+.dt-root .neg-tag.ok{ color:rgb(var(--rl-green)); background:rgb(var(--rl-green) / var(--dt-tint-10)); }
+.dt-root .neg-tag.fila{ color:rgb(var(--rl-purple)); background:rgb(var(--rl-purple) / var(--dt-tint-10)); }
+.dt-root .neg-tag.bad{ color:rgb(var(--rl-red)); background:rgb(var(--rl-red) / var(--dt-tint-08)); cursor:help; }
+.dt-root tr.neg-row-on > td{ background:rgb(var(--rl-red) / var(--dt-tint-08)); }
+.dt-root tr.neg-form-row > td{ padding:0 !important; white-space:normal; }
+.dt-root .neg-form{ padding:12px 14px 14px; border-bottom:1px solid rgb(var(--rl-border)); background:rgb(var(--rl-canvas)); text-align:left; }
+.dt-root .neg-tit{ font-size:13px; color:rgb(var(--rl-text)); margin-bottom:8px; overflow-wrap:anywhere; }
+.dt-root .neg-camps{ display:flex; flex-direction:column; gap:4px; margin-bottom:10px; }
+.dt-root .neg-camp{ display:flex; align-items:center; gap:8px; font-size:12px; color:rgb(var(--rl-text)); cursor:pointer; }
+.dt-root .neg-camp.off{ opacity:.6; cursor:default; }
+.dt-root .neg-camp-nome{ overflow-wrap:anywhere; }
+.dt-root .neg-camp-met{ font-size:11px; color:rgb(var(--rl-muted)); margin-left:auto; white-space:nowrap; }
+.dt-root .neg-tipos{ display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:rgb(var(--rl-text)); }
+.dt-root .neg-tipos label{ display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+.dt-root .neg-mono{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:rgb(var(--rl-subtle)); }
+.dt-root .neg-hint{ font-size:11px; color:rgb(var(--rl-muted)); margin-top:6px; }
+.dt-root .neg-aviso{ font-size:12px; padding:8px 12px; border-radius:8px; margin-bottom:10px; }
+.dt-root .neg-aviso.ok{ color:rgb(var(--rl-green)); background:rgb(var(--rl-green) / var(--dt-tint-10)); }
+.dt-root .neg-aviso.bad{ color:rgb(var(--rl-red)); background:rgb(var(--rl-red) / var(--dt-tint-08)); }
 .dt-root .otm-btn:disabled{ opacity:.55; cursor:default; }
 .dt-root .otm-recusa{ margin-top:10px; padding:10px 12px; border-radius:8px; background:rgb(var(--rl-red) / 0.05); border:1px solid rgb(var(--rl-red) / 0.2); }
 .dt-root .otm-recusa label{ display:block; font-size:11px; font-weight:600; color:rgb(var(--rl-text)); margin-bottom:5px; }

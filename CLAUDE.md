@@ -2140,6 +2140,18 @@ Cada cartão diz a **Otimização** (ação em uma frase), o **Onde está** (Cam
   travas da execução (último anúncio do conjunto, +20% de verba no dia, orçamento compartilhado do Google) estão
   em `Escritorio dos Agentes/lib/otimizacoes.mjs`. `reconciliar_fila_otimizacoes` (137) não mexe mais nas regras
   não-anúncio que o agente executa. **Regra nova no motor: classifique em `MODO_POR_REGRA`** (sem entrada = manual).
+- **Negativar termo pelo Dashboard de Tráfego (2026-12-08, migration 161, pedido do Matheus).** Na aba Termos de
+  pesquisa de uma conta Google, a coluna "Negativar" abre um formulário na própria linha: campanhas onde o termo
+  apareceu (com cliques, gasto e conversões; todas marcadas), correspondência **Exata** (padrão, volta a ela a cada
+  abertura) ou Frase, e Enviar. Cada campanha vira uma decisão em `projeto_sugestoes` (`aceita` + `execucao_status =
+  'pendente'`, `origem: 'dashboard'`) com a chave `<conta>|google:negativar_termo:<campaignId>:<termo normalizado>`
+  e `payload.negativa = { termo, correspondencia }`, gravada pela ponte `__rlOtimizacoes.negativar` (sessão do app;
+  sem ponte ou sem projeto o botão fica desabilitado, e no link compartilhado a coluna não aparece). A linha mostra
+  "Na fila", "Negativado" ou "Falhou" pelo `execucao_status`. A regra não vem do motor: `google:negativar_termo` é
+  `auto` em `MODO_POR_REGRA` (manual se faltar termo, conta ou campanha), a reconciliação (161) não mexe nela e o
+  executor do Escritório (`REGRAS_DO_TIME` em `lib/otimizacoes.mjs`) a roda sem conferir se a regra "ainda vale":
+  confere se a negativa já existe (conta como feita), acha a campanha pelo nome se faltar o id, faz o dry-run e
+  aplica com `add-negative`. Conta `5341331280` é recusada.
 - **Conta oculta no dashboard não gera sugestão (2026-11-24, pedido do Matheus):** cliente que saiu ou que não
   operamos mais. `gerarSugestoesProjeto` pula `accounts[conta].hidden` (depois de contar `varias`, então as chaves
   das outras contas do projeto não mudam) e o painel do viewer devolve vazio para conta oculta. Vale para a Central,

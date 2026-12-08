@@ -794,7 +794,7 @@ import {
 } from './vendor/dashboardData.js'
 // Motor de otimizações: o MESMO da Central de Otimizações (cópia gerada de
 // src/lib/playbookSugestoes.js por scripts/sync-playbook-vendor.mjs).
-import { gerarSugestoesConta, metasDaConta, janelaAnalise, pendente, hojeSP, rotuloPrioridade, tituloConta, tituloSemConta, tituloLocal } from './vendor/playbookSugestoes.js'
+import { gerarSugestoesConta, metasDaConta, janelaAnalise, pendente, hojeSP, rotuloPrioridade, tituloConta, tituloSemConta, tituloLocal, linkGerenciador, fmtCid } from './vendor/playbookSugestoes.js'
 // Cache local (IndexedDB) com busca incremental, o mesmo do app (cópia gerada de
 // src/lib/dashCache.js). Mesma origem: o que a home já baixou serve aqui.
 import { lerDash } from './vendor/dashCache.js'
@@ -1273,6 +1273,7 @@ const ICONS = {
   'arrow-right': '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
   'magnet': '<path d="M6 3v8a6 6 0 0 0 12 0V3"/><path d="M6 3h4v8a2 2 0 0 0 4 0V3h4"/><path d="M6 8h4"/><path d="M14 8h4"/>',
   'rocket': '<path d="M5 14c-1.5 2-1.5 4-1.5 6 2 0 4 0 6-1.5"/><path d="M9 15 4 10l3-3 4 1c3-4 7-5 10-5-.2 3-1.2 7-5 10l1 4-3 3-5-5"/><circle cx="14.5" cy="9.5" r="1.5"/>',
+  'ban': '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
   'eye-off': '<path d="m3 3 18 18"/><path d="M10.6 5.2A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4"/><path d="M6.6 6.6A16 16 0 0 0 2 12s3.5 7 10 7c1.6 0 3-.4 4.2-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
 }
 const svgIco = name => ICONS[name] ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>` : ''
@@ -1430,7 +1431,7 @@ const state = { raw:{meta:[],google:[]}, rows:{}, accounts:{}, channel:'', days:
                 acctSort:{key:null,dir:'desc'},
                 // painel de Otimizações da página do cliente: UI (zera ao trocar de conta),
                 // decisões por projeto (projeto_sugestoes) e o último cálculo das sugestões
-                otm:{ k:'' }, otmDec:{}, _otmMemo:null }
+                otm:{ k:'' }, otmDec:{}, _otmMemo:null, neg:null }
 const app = document.getElementById('app')
 const esc = s => (s==null?'':String(s)).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
 
@@ -4999,7 +5000,8 @@ function tblGoogleKeywords(rows, comCampanha, comGrupo, negCarregadas){
 const TERMS_PER_PAGE = 50
 // Rótulo = chave em v3.col (traduzido no render)
 const TERMS_COLS = [['termo','termo'],['impressoes','impr'],['cliques','clicks'],['conv','conv'],['custoConv','cpa'],['cpcMedio','cpc'],['ctr','ctr']]
-function tblGoogleTerms(rows){
+// `neg` (opcional) liga a coluna "Negativar": { estado(termo), aberto, form(termo) }.
+function tblGoogleTerms(rows, neg){
   const g = groupBy(rows, r=>r['Termo de pesquisa'], {
     impr:r=>googleImpr(r), clicks:r=>(M(r,'CLiques')||M(r,'Cliques')),
     conv:r=>M(r,'Conversões'), spend:r=>M(r,'Gasto') })
@@ -5021,19 +5023,31 @@ function tblGoogleTerms(rows){
   const total = items.length, pages = Math.max(1, Math.ceil(total/TERMS_PER_PAGE))
   const page = Math.min(Math.max(0, state.termsPage), pages-1); state.termsPage = page
   const slice = items.slice(page*TERMS_PER_PAGE, page*TERMS_PER_PAGE+TERMS_PER_PAGE)
+  if (neg) neg.slice = slice
 
   const th = TERMS_COLS.map(([label,k])=>{ const a=key===k
     return `<th class="th-sort" data-sortkey="${k}" style="cursor:pointer;user-select:none;white-space:nowrap">${tt('v3.col.'+label)}${a?(dir==='asc'?' ▲':' ▼'):''}</th>` }).join('')
-  const body = slice.map(x=>`<tr><td class="ad-name" title="${esc(x.termo)}">${esc(x.termo)}</td>
+    + (neg ? `<th class="neg-th">${tt('v3.neg.coluna')}</th>` : '')
+  const negCell = (x, i) => {
+    if (!neg) return ''
+    const e = neg.estado(x.termo)
+    if (e.tipo === 'feito') return `<td class="neg-td"><span class="neg-tag ok" title="${esc(e.tip||'')}">${ic('check','✅')} ${tt('v3.neg.feito')}</span></td>`
+    if (e.tipo === 'fila') return `<td class="neg-td"><span class="neg-tag fila" title="${esc(e.tip||'')}">${ic('clock','⏳')} ${tt('v3.neg.naFila')}</span></td>`
+    const aberto = neg.aberto === x.termo
+    return `<td class="neg-td">${e.tipo === 'erro' ? `<span class="neg-tag bad" title="${esc(e.tip||'')}">${tt('v3.neg.erro')}</span> ` : ''}<button class="neg-btn${aberto?' on':''}" data-neg="${i}" title="${esc(neg.tipBotao || tt('v3.neg.botaoTip'))}"${neg.tipBotao?' disabled':''}>${ic('ban','⊘')} ${tt('v3.neg.botao')}</button></td>`
+  }
+  const nCols = TERMS_COLS.length + (neg ? 1 : 0)
+  const body = slice.map((x,i)=>`<tr${neg && neg.aberto===x.termo?' class="neg-row-on"':''}><td class="ad-name" title="${esc(x.termo)}">${esc(x.termo)}</td>
     <td>${fmtNum(x.impr)}</td><td>${fmtNum(x.clicks)}</td><td>${convCell(x.conv,x.spend)}</td>
-    <td>${x.cpa!=null?fmtMoney(x.cpa):'—'}</td><td>${x.cpc!=null?fmtMoney(x.cpc):'—'}</td><td>${ctrCell(x.ctr)}</td></tr>`).join('')
+    <td>${x.cpa!=null?fmtMoney(x.cpa):'—'}</td><td>${x.cpc!=null?fmtMoney(x.cpc):'—'}</td><td>${ctrCell(x.ctr)}</td>${negCell(x,i)}</tr>`
+    + (neg && neg.aberto===x.termo ? `<tr class="neg-form-row"><td colspan="${nCols}">${neg.form(x.termo)}</td></tr>` : '')).join('')
 
   const from = total?page*TERMS_PER_PAGE+1:0, to = Math.min(total, (page+1)*TERMS_PER_PAGE)
   const pgBtn = (d,lbl,dis)=>`<button data-pg="${d}" ${dis?'disabled':''} class="pg-btn">${lbl}</button>`
   const pager = `<div class="terms-pager">
     <span>${tt('v3.paginacaoTermos', { de: from, ate: to, total, count: total })}</span>
     ${pgBtn('prev','‹',page<=0)}<span>${page+1}/${pages}</span>${pgBtn('next','›',page>=pages-1)}</div>`
-  return `<div class="dt-wrap"><table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table></div>${pager}`
+  return `${neg && neg.aviso ? `<div class="neg-aviso ${neg.aviso.tipo}">${esc(neg.aviso.texto)}</div>` : ''}<div class="dt-wrap"><table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table></div>${pager}`
 }
 
 // ─── Métricas agregadas (Custos / Engajamento / Performance) ──────────────────
@@ -5946,6 +5960,50 @@ async function renderGoogleKeywords(container, client, campanha, grupo) {
   draw()
 }
 
+// ─── NEGATIVAR TERMO (aba Termos do Google, 08/12/2026) ────────────────────────
+// O botão não mexe no Google: manda o pedido para a Central de Otimizações
+// (projeto_sugestoes, aceita + execucao_status 'pendente', pela ponte do app) e o
+// gestor de tráfego do Escritório dos Agentes negativa na rodada de hora em hora
+// (add-negative no nível da campanha; execução em Escritorio dos Agentes/lib/otimizacoes.mjs).
+// Uma decisão por termo e campanha; a regra é google:negativar_termo
+// (src/lib/otimizacoesAgente.js). Exata por padrão (preferência do Matheus).
+const NEG_REGRA = 'google:negativar_termo'
+const negNorm = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase()
+const negChave = (client, c, termo) => `${client}|${NEG_REGRA}:${c.campaignId || c.campanha}:${negNorm(termo)}`
+const negDDMM = d => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : ''
+// IDs da campanha e da conta vêm das linhas do canal google (o termo só traz o nome).
+function negIds(client) {
+  const camps = new Map(); let customerId = null
+  for (const r of rawRows('google', client)) {
+    if (!customerId && r['customer_id']) customerId = String(r['customer_id'])
+    const n = (r['Campanha'] || '').trim()
+    if (n && r['campaign_id'] && !camps.has(n)) camps.set(n, String(r['campaign_id']))
+  }
+  return { camps, customerId }
+}
+// Campanhas em que o termo apareceu (no recorte da tela), com as métricas dele em cada uma.
+function negCampanhasDoTermo(client, rows, termo) {
+  const { camps, customerId } = negIds(client)
+  const m = new Map()
+  for (const r of rows) {
+    if (r['Termo de pesquisa'] !== termo) continue
+    const n = (r['Campanha'] || '').trim(); if (!n) continue
+    const o = m.get(n) || { campanha: n, campaignId: camps.get(n) || null, customerId, clicks: 0, spend: 0, conv: 0 }
+    o.clicks += (M(r, 'CLiques') || M(r, 'Cliques')); o.spend += M(r, 'Gasto'); o.conv += M(r, 'Conversões')
+    m.set(n, o)
+  }
+  return [...m.values()].sort((a, b) => b.spend - a.spend)
+}
+// Situação de um pedido: o que aparece na linha do termo.
+function negEstadoDe(d) {
+  if (!d || d.status !== 'aceita') return null
+  if (d.execucao_status === 'executada') return 'feito'
+  if (d.execucao_status === 'pendente') return 'fila'
+  if (['erro', 'manual', 'cancelada', 'bloqueada'].includes(d.execucao_status)) return 'erro'
+  return null
+}
+const negMotivo = d => d?.execucao_log?.agente?.motivo || d?.execucao_log?.erro || ''
+
 // `campanha`/`grupo` vêm preenchidos no drill (Campanhas › campanha › grupo):
 // mostra só os termos que dispararam anúncios daquela campanha/grupo.
 async function renderGoogleTerms(container, client, period, campanha, grupo) {
@@ -5955,9 +6013,111 @@ async function renderGoogleTerms(container, client, period, campanha, grupo) {
   const rows = todas.filter(r =>
     (!campanha || r['Campanha'] === campanha) &&
     (!grupo || googleGroupKey(r) === grupo))
+  // Negativar: só com login no app (ponte) e conta vinculada a um projeto.
+  const pid = SHARED ? null : otmPid(client)
+  if (pid && !state.otmDec[pid]) await otmCarregarDecisoes(client)
+  if (state.neg?.k !== client) state.neg = { k: client, aberto: null, tipo: 'EXACT', marcadas: null, busy: false, aviso: null }
+  const ng = state.neg
+  const negCtx = SHARED ? null : {
+    aberto: ng.aberto,
+    aviso: ng.aviso,
+    tipBotao: !pid ? tt('v3.neg.semProjeto') : !otmBridge()?.negativar ? tt('v3.neg.semPonte') : null,
+    estado(termo) {
+      const dec = otmDecMap(client)
+      const cs = negCampanhasDoTermo(client, rows, termo)
+      const est = cs.map(c => ({ c, d: dec.get(negChave(client, c, termo)) })).map(o => ({ ...o, e: negEstadoDe(o.d) }))
+      if (!est.length) return { tipo: null }
+      const nomes = es => es.map(o => o.c.campanha).join(', ')
+      if (est.every(o => o.e === 'feito')) return { tipo: 'feito', tip: tt('v3.neg.feitoTip', { camps: nomes(est) }) }
+      if (est.every(o => o.e === 'feito' || o.e === 'fila')) return { tipo: 'fila', tip: tt('v3.neg.naFilaTip', { camps: nomes(est.filter(o => o.e === 'fila')) }) }
+      const erros = est.filter(o => o.e === 'erro')
+      if (erros.length) return { tipo: 'erro', tip: erros.map(o => `${o.c.campanha}: ${negMotivo(o.d) || o.d.execucao_status}`).join(' · ') }
+      return { tipo: null }
+    },
+    form(termo) {
+      const dec = otmDecMap(client)
+      const cs = negCampanhasDoTermo(client, rows, termo)
+      const marc = ng.marcadas || new Set(cs.map(c => c.campanha))
+      const itens = cs.map(c => {
+        const e = negEstadoDe(dec.get(negChave(client, c, termo)))
+        const travada = e === 'feito' || e === 'fila'
+        return `<label class="neg-camp${travada ? ' off' : ''}"><input type="checkbox" data-neg-camp="${esc(c.campanha)}"${travada ? ' disabled' : marc.has(c.campanha) ? ' checked' : ''}>
+          <span class="neg-camp-nome">${esc(c.campanha)}</span>
+          <span class="neg-camp-met">${travada ? tt(e === 'feito' ? 'v3.neg.feito' : 'v3.neg.naFila') : tt('v3.neg.metricas', { cliques: fmtNum(c.clicks), gasto: fmtMoney(c.spend), conv: fmtNum(c.conv) })}</span></label>`
+      }).join('')
+      const exata = ng.tipo !== 'PHRASE'
+      return `<div class="neg-form">
+        <div class="neg-tit">${tt('v3.neg.formTitulo', { termo: `<b>${esc(termo)}</b>` })}</div>
+        <div class="neg-camps">${itens}</div>
+        <div class="neg-tipos">
+          <label><input type="radio" name="negTipo" value="EXACT"${exata ? ' checked' : ''}> ${tt('v3.neg.exata')} <span class="neg-mono">[${esc(termo)}]</span></label>
+          <label><input type="radio" name="negTipo" value="PHRASE"${exata ? '' : ' checked'}> ${tt('v3.neg.frase')} <span class="neg-mono">"${esc(termo)}"</span></label>
+        </div>
+        <div class="neg-hint">${tt(exata ? 'v3.neg.exataHint' : 'v3.neg.fraseHint')}</div>
+        <div class="neg-hint">${tt('v3.neg.comoFunciona')}</div>
+        <div class="otm-acoes"><button class="otm-btn ok" data-neg-enviar${ng.busy ? ' disabled' : ''}>${tt(ng.busy ? 'v3.neg.enviando' : 'v3.neg.enviar')}</button>
+          <button class="otm-btn ghost" data-neg-cancelar>${tt('v3.otm.cancelar')}</button></div>
+      </div>`
+    },
+  }
+  async function enviar(termo) {
+    const br = otmBridge()
+    if (!br?.negativar || !pid) return
+    const marc = ng.marcadas || new Set(negCampanhasDoTermo(client, rows, termo).map(c => c.campanha))
+    const dec = otmDecMap(client)
+    const alvo = negCampanhasDoTermo(client, rows, termo)
+      .filter(c => marc.has(c.campanha) && !['feito', 'fila'].includes(negEstadoDe(dec.get(negChave(client, c, termo)))))
+    if (!alvo.length) { ng.aviso = { tipo: 'bad', texto: tt('v3.neg.nenhumaCampanha') }; draw(); return }
+    const tipo = ng.tipo === 'PHRASE' ? 'PHRASE' : 'EXACT'
+    const rotulo = tipo === 'PHRASE' ? `"${termo}"` : `[${termo}]`
+    const de = negDDMM(period.p1s), ate = negDDMM(period.p1e)
+    const sugs = alvo.map(c => {
+      const caminho = { campanha: c.campanha, campaignId: c.campaignId, customerId: c.customerId }
+      return {
+        chave: negChave(client, c, termo), regraId: NEG_REGRA, canal: 'google', conta: client, projectId: pid,
+        prioridade: 'media', origem: 'dashboard',
+        titulo: tt('v3.neg.titulo', { termo, camp: c.campanha }),
+        acao: tt(tipo === 'PHRASE' ? 'v3.neg.acaoFrase' : 'v3.neg.acaoExata', { termo: rotulo }),
+        contexto: tt('v3.neg.contexto', { de, ate, cliques: fmtNum(c.clicks), gasto: fmtMoney(c.spend), conv: fmtNum(c.conv) }),
+        evidencias: [
+          { label: tt('v3.col.cliques'), valor: fmtNum(c.clicks) },
+          { label: tt('v3.neg.gasto'), valor: fmtMoney(c.spend) },
+          { label: tt('v3.col.conv'), valor: fmtNum(c.conv) },
+        ],
+        caminho: { ...caminho, url: linkGerenciador('google', caminho), cid: c.customerId ? fmtCid(c.customerId) : null },
+        negativa: { termo, correspondencia: tipo },
+      }
+    })
+    ng.busy = true; draw()
+    try {
+      const r = await br.negativar(sugs)
+      for (const d of (r?.decisoes || [])) if (d) otmSetDecisao(client, d)
+      ng.aberto = null; ng.marcadas = null; ng.tipo = 'EXACT'
+      ng.aviso = { tipo: 'ok', texto: tt('v3.neg.enviado', { termo, count: sugs.length }) }
+    } catch (e) {
+      ng.aviso = { tipo: 'bad', texto: tt('v3.neg.falhou', { msg: e.message }) }
+    }
+    ng.busy = false; draw()
+  }
   // Re-renderiza do mesmo conjunto filtrado (sem refetch) ao ordenar/paginar.
   const draw = () => {
-    container.innerHTML = tblGoogleTerms(rows)
+    const neg = negCtx ? { ...negCtx, aberto: ng.aberto, aviso: ng.aviso } : null
+    container.innerHTML = tblGoogleTerms(rows, neg)
+    if (neg) {
+      container.querySelectorAll('[data-neg]').forEach(b => b.onclick = () => {
+        const x = neg.slice?.[+b.dataset.neg]; if (!x) return
+        // Todo formulário abre em Exata: frase só por escolha explícita, termo a termo.
+        ng.aviso = null; ng.marcadas = null; ng.tipo = 'EXACT'
+        ng.aberto = ng.aberto === x.termo ? null : x.termo; draw()
+      })
+      container.querySelectorAll('[data-neg-camp]').forEach(cb => cb.onchange = () => {
+        if (!ng.marcadas) ng.marcadas = new Set(negCampanhasDoTermo(client, rows, ng.aberto).map(c => c.campanha))
+        if (cb.checked) ng.marcadas.add(cb.dataset.negCamp); else ng.marcadas.delete(cb.dataset.negCamp)
+      })
+      container.querySelectorAll('input[name="negTipo"]').forEach(r => r.onchange = () => { ng.tipo = r.value; draw() })
+      const env = container.querySelector('[data-neg-enviar]'); if (env) env.onclick = () => enviar(ng.aberto)
+      const can = container.querySelector('[data-neg-cancelar]'); if (can) can.onclick = () => { ng.aberto = null; ng.marcadas = null; draw() }
+    }
     container.querySelectorAll('th.th-sort').forEach(th => th.onclick = () => {
       const k = th.dataset.sortkey
       if (state.termsSort.key === k) state.termsSort = { key:k, dir: state.termsSort.dir==='asc'?'desc':'asc' }
