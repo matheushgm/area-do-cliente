@@ -40,6 +40,11 @@ export default {
     finalDepois: '. Revise o que quiser na trilha acima e, quando estiver pronto, envie para a Revenue Lab: nosso time vai lapidar e gerar a versão final.',
   },
 
+  proposta: {
+    eyebrow: 'Proposta comercial',
+    instrucao: 'Monte o roteiro da sua proposta seção por seção: recepção, pacto, perguntas SPIN, método, produto e preços. Alguns campos já vêm com uma fala-modelo, edite à vontade. Cada bloco vira uma página no PDF, marcada como Momento (fala) ou Slide. Os dados são salvos automaticamente: você pode parar e voltar depois pelo mesmo link.',
+  },
+
   matriz: {
     eyebrow: 'Matriz de objeção',
     instrucao: 'Liste as principais objeções que aparecem nas suas vendas. Pra cada uma, descreva como antecipá-la, a causa provável e a melhor resposta. Os dados são salvos automaticamente.',

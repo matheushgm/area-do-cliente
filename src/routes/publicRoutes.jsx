@@ -28,6 +28,7 @@ const B2CClientForm = lazy(() => import('../pages/B2CClientForm'))
 const B2BClientForm = lazy(() => import('../pages/B2BClientForm'))
 const MeetingMinutePublico = lazy(() => import('../pages/MeetingMinutePublico'))
 const MatrizObjecaoPublico = lazy(() => import('../pages/MatrizObjecaoPublico'))
+const PropostaComercialPublico = lazy(() => import('../pages/PropostaComercialPublico'))
 const PrecificacaoPublico = lazy(() => import('../pages/PrecificacaoPublico'))
 const CampanhasPublico = lazy(() => import('../pages/CampanhasPublico'))
 const NPSClientForm = lazy(() => import('../pages/NPSClientForm'))
@@ -58,6 +59,7 @@ export const publicRoutes = [
   <Route key="b2b" path="/b2b/:token" element={<PaginaPublica canto="topo"><B2BClientForm /></PaginaPublica>} />,
   <Route key="ata" path="/ata/:token" element={<PaginaPublica><MeetingMinutePublico /></PaginaPublica>} />,
   <Route key="objecoes" path="/objecoes/:token" element={<PaginaPublica><MatrizObjecaoPublico /></PaginaPublica>} />,
+  <Route key="proposta" path="/proposta/:token" element={<PaginaPublica><PropostaComercialPublico /></PaginaPublica>} />,
   <Route key="precificacao" path="/precificacao/:token" element={<PaginaPublica><PrecificacaoPublico /></PaginaPublica>} />,
   <Route key="campanhas" path="/campanhas/:token" element={<PaginaPublica><CampanhasPublico /></PaginaPublica>} />,
   <Route key="nps" path="/nps/:token" element={<PaginaPublica><NPSClientForm /></PaginaPublica>} />,

@@ -34,7 +34,7 @@ export default {
     },
     proposta: {
       titulo: 'Sales Proposal',
-      descricao: 'Outline the proposal script (welcome, icebreaker, agreement, SPIN, method, product and pricing) and export it as a PDF to build your deck.',
+      descricao: 'Outline the proposal script (welcome, icebreaker, agreement, SPIN, method, product and pricing) and export it as a PDF to build your deck. Includes a link for the client to build their own.',
     },
   },
 }
