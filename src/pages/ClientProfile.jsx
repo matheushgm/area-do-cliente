@@ -13,6 +13,7 @@ import { useApp } from '../context/AppContext'
 import { supabase, getSignedUrl, deleteFile } from '../lib/supabase'
 import { SQUAD_COLORS, SERVICES_CONFIG, SEGMENTOS, EDIT_BUSINESS_TYPES, EDIT_MATURITY_OPTIONS, PLAN_TYPE_OPTIONS, BILLING_MODE_OPTIONS, rotuloNegocio, rotuloSegmento, rotuloMaturidade, rotuloModeloContrato, rotuloTipoPlano, rotuloCobranca, rotuloPagamento, rotuloServico, rotuloSubServico, rotuloOpcaoServico } from '../lib/constants'
 import { fmtCurrency, initials, calcLTV, activeMonths, ltvStartSource, accelerationMonths } from '../lib/utils'
+import { ehPrograma, sugerirDataFim } from '../lib/programaFim'
 import { useToast } from '../hooks/useToast'
 import { useI18n } from '../i18n'
 import Toast from '../components/UI/Toast'
@@ -123,7 +124,7 @@ function InlineChoice({ value, options, onChange }) {
 }
 
 function OnboardingEditForm({ project, onSave, onCancel }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   // Map stored service labels → IDs for the checkboxes
   const initialServiceIds = (project.services || [])
     .map((label) => SERVICES_CONFIG.find((s) => s.label === label)?.id)
@@ -143,6 +144,7 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
     contractValue:       project.contractValue       ?? '',
     contractDurationMonths: project.contractDurationMonths ?? '',
     contractDate:        project.contractDate        || '',
+    contractEndDate:     project.contractEndDate     || '',
     clientSince:         project.clientSince         || '',
     planType:            project.planType            || '',
     billingMode:         project.billingMode         || '',
@@ -236,6 +238,7 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
       contractValue:       Number(form.contractValue) || null,
       contractDurationMonths: form.contractDurationMonths ? Number(form.contractDurationMonths) : null,
       contractDate:        form.contractDate,
+      contractEndDate:     ehPrograma(form) ? (form.contractEndDate || null) : null,
       clientSince:         form.clientSince,
       planType:            form.planType,
       billingMode:         form.billingMode,
@@ -486,6 +489,40 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
               className="input-field"
             />
           </div>
+          {ehPrograma(form) && (() => {
+            const sugestao = sugerirDataFim(form.contractDate, form.contractDurationMonths)
+            const faltando = !form.contractEndDate
+            return (
+              <div className="sm:col-span-2">
+                <label className="label-field">{t('cliente.dados.dataFim')} <span className="text-rl-red">*</span></label>
+                <input
+                  type="date"
+                  value={form.contractEndDate}
+                  min={form.contractDate || undefined}
+                  onChange={(e) => set('contractEndDate', e.target.value)}
+                  className={`input-field sm:max-w-[50%] ${faltando ? 'border-rl-red' : ''}`}
+                />
+                <p className={`text-[11px] mt-1 ${faltando ? 'text-rl-red' : 'text-rl-muted'}`}>
+                  {faltando ? t('cliente.dados.dataFimFaltando') : t('cliente.dados.dataFimDica')}
+                  {sugestao && sugestao !== form.contractEndDate && (
+                    <>
+                      {' '}
+                      <button
+                        type="button"
+                        onClick={() => set('contractEndDate', sugestao)}
+                        className="text-rl-purple font-semibold hover:underline"
+                      >
+                        {t('cliente.dados.dataFimSugestao', {
+                          data: new Date(sugestao + 'T00:00:00').toLocaleDateString(locale),
+                          meses: Number(form.contractDurationMonths),
+                        })}
+                      </button>
+                    </>
+                  )}
+                </p>
+              </div>
+            )
+          })()}
           <div className="sm:col-span-2">
             <label className="label-field">{t('cliente.dados.clienteDesde')}</label>
             <input
@@ -830,6 +867,14 @@ function OnboardingContent({ project, onSave, showToast }) {
           <Field label={t('cliente.dados.dataContrato')} value={project.contractDate
             ? new Date(project.contractDate + 'T00:00:00').toLocaleDateString(locale)
             : null} />
+          {ehPrograma(project) && (
+            <Field
+              label={t('cliente.dados.dataFim')}
+              value={project.contractEndDate
+                ? new Date(project.contractEndDate + 'T00:00:00').toLocaleDateString(locale)
+                : t('cliente.dados.dataFimSemData')}
+            />
+          )}
           {project.clientSince && project.clientSince !== project.contractDate && (
             <Field label={t('cliente.dados.clienteDesde')} value={new Date(project.clientSince + 'T00:00:00').toLocaleDateString(locale)} />
           )}

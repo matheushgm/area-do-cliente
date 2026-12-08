@@ -166,6 +166,17 @@ Toda janela termina **ontem** (o dia de hoje é parcial e faria quase toda conta
 - Sem login: `/dev/inicial` (só em DEV) lê a fixture gitignored `src/dev/fixtures/inicial.json`, no formato de
   `dados` do hook (`planoDe`/`roiDe` como listas de pares, `projetosDev` e `criativosDev` = sugestões pendentes).
 
+#### Data fim dos programas (2026-12-08, migration 160)
+
+Pedido do Matheus: cliente de programa não passa da data contratada. **Programa** = `contract_model = 'aceleracao'`
+ou `plan_type = 'programa'` (`ehPrograma` em `src/lib/programaFim.js`). `projects_v2.contract_end_date` (date, em
+`LISTA_COLS`, alias `contractEndDate`) é **obrigatória no cadastro** (`NewOnboarding`, depois de assinatura) quando é
+programa e precisa ser depois da assinatura; o botão de sugestão preenche assinatura + duração (`sugerirDataFim`).
+Na edição (`ClientProfile`) o campo aparece com borda vermelha enquanto estiver vazio, sem travar o salvar.
+Na lista de clientes (`/clientes`), o `ProgramasFimBanner` (acima das otimizações, só clientes sem churn) mostra os
+programas que terminam no mês corrente (laranja; vermelho se a data já passou), os que passaram da data fim em meses
+anteriores e seguem ativos e, recolhidos, os que estão sem data fim. Os programas antigos foram preenchidos à mão.
+
 #### Colaboradores (`/colaboradores`, 2026-12-05)
 
 **Desde 2026-12-06 é uma visualização da Inicial**, não um item do menu (pedido do Matheus): o cabeçalho das duas
