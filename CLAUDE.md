@@ -477,6 +477,7 @@ estático segue com o wizard e o `claude-sonnet-4-5`. A ferramenta pública do c
 ### Google Ads (`GoogleAdsModule`)
 
 - Entrada via **grupos de palavras-chave** — cada grupo tem `nome` editável e tabela com colunas: palavra-chave, buscas/mês e concorrência (Baixo/Médio/Alto com badge colorido)
+- **CPC (2026-12-08):** cada palavra tem `cpc` (texto com vírgula decimal, "2,50"). O grupo e o total mostram o CPC médio, ponderado pelas buscas/mês das palavras com CPC (sem buscas, média simples): `cpcMedio` em `src/lib/googleAdsKeywords.js`, usado pela tela, pelo prompt (coluna CPC + "CPC médio do grupo") e pelo PDF. Os campos gravados são `buscas`/`concorrencia`; até 08/12 o PDF lia `searches`/`competition` e saía com as buscas zeradas (os leitores `buscasDe`/`concorrenciaDe` aceitam os dois). O botão Exportar PDF manda o que está na tela, não o rascunho salvo.
 - **Salvar configurações** persiste rascunho (`isDraft: true`) em `google_ads` sem gerar campanha; rascunho é restaurado automaticamente ao reabrir o módulo
 - `AdsHistory` filtra entradas com `isDraft=true` do histórico de gerações
 - A IA recebe os grupos formatados como tabela Markdown por grupo para geração mais precisa

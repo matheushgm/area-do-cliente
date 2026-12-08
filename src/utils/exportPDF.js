@@ -6,6 +6,7 @@ import {
   rotuloServico, rotuloFunil,
 } from '../lib/constants'
 import { PROPOSTA_SECTIONS } from '../lib/propostaComercial'
+import { buscasDe, concorrenciaDe, cpcMedio, fmtCpc, lerCpc } from '../lib/googleAdsKeywords'
 import { impostoMetaDe, midiaMeta } from '../components/CampaignPlanner/campaignHelpers'
 import { webinarNoIdioma } from '../components/Webinar/webinarData'
 
@@ -2229,6 +2230,12 @@ export function exportGoogleAdsPDF(project, entry = null) {
     0
   )
 
+  const cpcGeral = cpcMedio(filledGroups.flatMap((g) => g.keywords || []))
+  const buscasTotal = filledGroups.reduce(
+    (acc, g) => acc + (g.keywords || []).filter((k) => (k.keyword || '').trim()).reduce((a, k) => a + buscasDe(k), 0),
+    0
+  )
+
   const generated = src.content || src.generated_content || src.generatedContent || null
   const generatedHTML = generated ? `
     <section>
@@ -2243,28 +2250,35 @@ export function exportGoogleAdsPDF(project, entry = null) {
         const keywordsRows = (g.keywords || [])
           .filter((k) => (k.keyword || '').trim())
           .map((k) => {
-            const compStyle = GOOGLE_ADS_COMPETITION_BADGE[k.competition] || 'background:#f1f5f9;color:#64748b'
+            // O módulo grava buscas/concorrencia; searches/competition eram lidos aqui por engano e o PDF saía zerado.
+            const comp = concorrenciaDe(k)
+            const buscas = buscasDe(k)
+            const compStyle = GOOGLE_ADS_COMPETITION_BADGE[comp] || 'background:#f1f5f9;color:#64748b'
             return `<tr>
               <td>${esc(k.keyword)}</td>
-              <td style="text-align:right">${fmtNum(Number(k.searches) || 0)}</td>
+              <td style="text-align:right">${buscas ? fmtNum(buscas) : '—'}</td>
+              <td style="text-align:right">${esc(fmtCpc(lerCpc(k.cpc)))}</td>
               <td style="text-align:center">
                 <span style="display:inline-block;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:600;${compStyle}">
-                  ${GOOGLE_ADS_COMPETITION_CHAVE[k.competition] ? esc(t(`googleAds.concorrencia.${GOOGLE_ADS_COMPETITION_CHAVE[k.competition]}`)) : esc(k.competition || '—')}
+                  ${GOOGLE_ADS_COMPETITION_CHAVE[comp] ? esc(t(`googleAds.concorrencia.${GOOGLE_ADS_COMPETITION_CHAVE[comp]}`)) : esc(comp || '—')}
                 </span>
               </td>
             </tr>`
           }).join('')
+        const cpcGrupo = cpcMedio(g.keywords || [])
         return `<section>
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:8px 12px;background:#f8fafe;border:1px solid #d8e0f0;border-radius:10px">
             <span style="font-size:11px;font-weight:700;color:#94a3b8">#${i + 1}</span>
             <strong style="font-size:14px;color:#0f172a">${esc((g.name || '').toUpperCase())}</strong>
             <span style="margin-left:auto;font-size:10px;font-weight:600;color:#94a3b8">${(() => { const n = (g.keywords || []).filter((k) => (k.keyword || '').trim()).length; return L('googleAds.nPalavras', { count: n, n }) })()}</span>
+            ${cpcGrupo.media !== null ? `<span style="font-size:10px;font-weight:700;color:#6d28d9;background:#ede9fe;padding:2px 8px;border-radius:9999px">${L('googleAds.cpcMedioValor', { valor: fmtCpc(cpcGrupo.media) })}</span>` : ''}
           </div>
           <table>
             <thead>
               <tr>
                 <th>${L('googleAds.colPalavra')}</th>
                 <th style="text-align:right">${L('googleAds.colBuscas')}</th>
+                <th style="text-align:right">${L('googleAds.colCpc')}</th>
                 <th style="text-align:center">${L('googleAds.colConcorrencia')}</th>
               </tr>
             </thead>
@@ -2290,6 +2304,8 @@ export function exportGoogleAdsPDF(project, entry = null) {
         <div class="field"><div class="field-label">${L('googleAds.grupos')}</div><div class="field-value purple">${filledGroups.length}</div></div>
         <div class="field"><div class="field-label">${L('googleAds.totalPalavras')}</div><div class="field-value">${fmtNum(totalKeywords)}</div></div>
         <div class="field"><div class="field-label">${L('googleAds.metodologia')}</div><div class="field-value" style="font-size:11px">${L('googleAds.bolo')}</div></div>
+        <div class="field"><div class="field-label">${L('googleAds.buscasTotal')}</div><div class="field-value">${buscasTotal ? fmtNum(buscasTotal) : '—'}</div></div>
+        <div class="field"><div class="field-label">${L('googleAds.cpcMedio')}</div><div class="field-value purple">${esc(fmtCpc(cpcGeral.media))}</div>${cpcGeral.media !== null ? `<div class="field-label" style="margin-top:4px">${L(cpcGeral.ponderada ? 'googleAds.cpcPonderado' : 'googleAds.cpcSimples', { count: cpcGeral.n, n: cpcGeral.n })}</div>` : ''}</div>
       </div>
       <p style="font-size:11px;color:#64748b;margin-top:10px;line-height:1.5">
         ${L('googleAds.nota')}
