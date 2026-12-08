@@ -3,7 +3,6 @@ import { useParams } from 'react-router-dom'
 import { FileSignature, FileDown, Loader2, AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { useI18n, idiomaAtual, t as tSolto } from '../i18n'
 import PropostaSecoes, { propostaInicial } from '../components/PropostaSecoes'
-import { exportPropostaComercialPDF } from '../utils/exportPDF'
 
 // Link do cliente pra montar a própria Proposta Comercial (/proposta/:token).
 // Lê e grava em projects_v2.proposta_comercial por api/proposta-comercial.js,
@@ -89,17 +88,11 @@ export default function PropostaComercialPublico() {
     setData((prev) => ({ ...prev, [id]: val }))
   }, [])
 
-  const handleExport = () => exportPropostaComercialPDF({ companyName: company }, data)
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-rl-bg flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-8 h-8 text-rl-purple animate-spin" />
-          <p className="text-rl-muted text-sm">{t('ferramentasPublicas.carregando')}</p>
-        </div>
-      </div>
-    )
+  // O gerador de PDF (com react-markdown) só baixa no clique: importado no topo,
+  // segurava a primeira pintura do link em ~1,5 s no celular.
+  const handleExport = async () => {
+    const { exportPropostaComercialPDF } = await import('../utils/exportPDF')
+    exportPropostaComercialPDF({ companyName: company }, data)
   }
 
   if (error) {
@@ -125,12 +118,12 @@ export default function PropostaComercialPublico() {
             </div>
             <div className="min-w-0">
               <p className="text-[10px] uppercase tracking-wider text-rl-muted font-bold">{t('ferramentasPublicas.proposta.eyebrow')}</p>
-              <h1 className="text-base font-black text-rl-text leading-tight truncate">{company}</h1>
+              <h1 className="text-base font-black text-rl-text leading-tight truncate min-h-[1.25rem]">{company}</h1>
             </div>
           </div>
           <div className="flex items-center gap-3 shrink-0">
             <SaveBadge status={saveStatus} />
-            <button onClick={handleExport} className="btn-secondary flex items-center gap-2 text-sm">
+            <button onClick={handleExport} disabled={!data} className="btn-secondary flex items-center gap-2 text-sm disabled:opacity-50">
               <FileDown className="w-4 h-4" />
               <span className="hidden sm:inline">{t('proposta.exportarPdf')}</span>
             </button>
@@ -147,12 +140,24 @@ export default function PropostaComercialPublico() {
           </p>
         </div>
 
-        <PropostaSecoes data={data} onChange={set} />
+        {/* Cabeçalho e instrução pintam antes da API responder (é o LCP); só as
+            seções esperam. O espaço reservado empurra o rodapé pra fora da tela,
+            senão ele pula quando as seções chegam (CLS). */}
+        {loading ? (
+          <div className="min-h-screen flex justify-center pt-16">
+            <div className="flex flex-col items-center gap-3">
+              <Loader2 className="w-7 h-7 text-rl-cyan animate-spin" />
+              <p className="text-rl-muted text-sm">{t('ferramentasPublicas.carregando')}</p>
+            </div>
+          </div>
+        ) : (
+          <PropostaSecoes data={data} onChange={set} />
+        )}
 
         {/* Rodapé */}
         <div className="flex items-center justify-end gap-3 pt-1">
           <SaveBadge status={saveStatus} />
-          <button onClick={handleExport} className="btn-primary flex items-center gap-2 text-sm">
+          <button onClick={handleExport} disabled={!data} className="btn-primary flex items-center gap-2 text-sm disabled:opacity-50">
             <FileDown className="w-4 h-4" />
             {t('proposta.exportarPdf')}
           </button>
