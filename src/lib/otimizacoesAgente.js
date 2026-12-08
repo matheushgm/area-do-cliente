@@ -18,6 +18,9 @@ export const MODO_POR_REGRA = {
   'meta:topo_gancho': 'auto',
   'meta:conj_remanejar': 'auto',
   'google:camp_cpl_alto': 'auto',
+  // Pedido do time no Dashboard de Tráfego (botão Negativar na aba Termos, 08/12/2026):
+  // não sai do motor; a pessoa decide e o agente só executa (negativa exata por padrão).
+  'google:negativar_termo': 'auto',
   'meta:conj_desligar': 'critica',
   'meta:escalar': 'critica',
   'google:perda_orcamento': 'critica',
@@ -48,6 +51,7 @@ export function modoDoAgente(sug) {
     if (/^meta:(ad_|topo_)/.test(regra) && !c.adId) return 'manual'
     if (regra === 'meta:conj_remanejar' && !(sug.remanejar?.de?.adsetId && sug.remanejar?.para?.adsetId)) return 'manual'
     if (regra === 'google:camp_cpl_alto' && !(c.campaignId && c.customerId)) return 'manual'
+    if (regra === 'google:negativar_termo' && !(sug.negativa?.termo && c.customerId && (c.campaignId || c.campanha))) return 'manual'
   }
   if (modo === 'critica') {
     if (regra === 'meta:conj_desligar' && !(c.adId && c.adsetId)) return 'manual'

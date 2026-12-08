@@ -68,6 +68,17 @@ export default function OtimizacoesBridge() {
         return { decisao: data, tarefa: resumoTarefa(tarefa, sug.titulo) }
       },
 
+      /**
+       * Pedido de negativa feito na aba Termos do dashboard: uma decisão por termo e
+       * campanha, já aceita e na fila do agente (regra google:negativar_termo, modo auto).
+       * Sem tarefa no ClickUp: quem executa é o gestor de tráfego do Escritório.
+       */
+      async negativar(sugs = []) {
+        const decisoes = []
+        for (const sug of sugs) decisoes.push(await gravar(sug, 'aceita'))
+        return { decisoes }
+      },
+
       /** Apaga a decisão: a sugestão volta a aparecer se a regra ainda valer. */
       async reabrir(decisao) {
         const { error } = await supabase.from('projeto_sugestoes').delete().eq('id', decisao.id)
