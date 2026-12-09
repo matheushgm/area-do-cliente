@@ -31,7 +31,7 @@ import {
 import ROIScenariosModule from '../components/ROIScenariosModule'
 import PersonaCreator from './PersonaCreator'
 import OfertaMatadora from './OfertaMatadora'
-import CampaignPlanner from '../components/CampaignPlanner'
+import PlanejamentoSecao from '../components/PlanejamentoSecao'
 import AnexosModule from '../components/AnexosModule'
 import CriativosModule from '../components/CriativosModule'
 import LandingPageModule from '../components/LandingPageModule'
@@ -1456,7 +1456,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
         </div>
       )
       case 'oferta':       return <OfertaMatadora project={project} onSave={handleSaveOferta} />
-      case 'campaign':     return <CampaignPlanner project={project} onSave={handleSaveCampaign} />
+      case 'campaign':     return <PlanejamentoSecao project={project} onSave={handleSaveCampaign} />
       case 'anexos':       return <AnexosModule project={project} />
       case 'criativos':    return <CriativosModule project={project} />
       case 'landingpage':  return <LandingPageModule project={project} />
