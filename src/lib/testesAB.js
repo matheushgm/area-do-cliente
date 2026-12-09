@@ -195,7 +195,50 @@ export async function listarTestes(supabase) {
   }))
 }
 
-export async function carregarTeste(supabase, id) {
+// ─── Período da análise ──────────────────────────────────────────────────────
+// 'tudo' = desde o início (a view ab_resumo_variantes); o resto passa pela RPC
+// ab_resumo_periodo (migration 163) com dias de São Paulo, os dois inclusive.
+export const PERIODOS_AB = ['tudo', 'hoje', 'ontem', '7d', '14d', '30d', 'custom']
+const DATA_RE = /^\d{4}-\d{2}-\d{2}$/
+
+export function hojeSP(agora = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(agora)
+}
+
+export function somarDias(dia, n) {
+  const d = new Date(`${dia}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+
+// Devolve { de, ate } (yyyy-mm-dd) ou null para "todo o período".
+export function intervaloAB(periodo, custom = {}, hoje = hojeSP()) {
+  switch (periodo) {
+    case 'hoje': return { de: hoje, ate: hoje }
+    case 'ontem': { const o = somarDias(hoje, -1); return { de: o, ate: o } }
+    case '7d': return { de: somarDias(hoje, -6), ate: hoje }
+    case '14d': return { de: somarDias(hoje, -13), ate: hoje }
+    case '30d': return { de: somarDias(hoje, -29), ate: hoje }
+    case 'custom': {
+      let de = DATA_RE.test(custom.de || '') ? custom.de : null
+      let ate = DATA_RE.test(custom.ate || '') ? custom.ate : null
+      if (!de && !ate) return null
+      if (de && ate && de > ate) [de, ate] = [ate, de]
+      return { de, ate }
+    }
+    default: return null
+  }
+}
+
+export async function carregarResumo(supabase, id, intervalo = null) {
+  const r = intervalo
+    ? await supabase.rpc('ab_resumo_periodo', { p_experimento: id, p_de: intervalo.de || null, p_ate: intervalo.ate || null })
+    : await supabase.from('ab_resumo_variantes').select('*').eq('experimento_id', id)
+  if (r.error) throw r.error
+  return r.data || []
+}
+
+export async function carregarTeste(supabase, id, intervalo = null) {
   const { data, error } = await supabase
     .from('ab_experimentos')
     .select('*, ab_variantes!ab_variantes_experimento_id_fkey(*)')
@@ -203,9 +246,8 @@ export async function carregarTeste(supabase, id) {
     .maybeSingle()
   if (error) throw error
   if (!data) return null
-  const r = await supabase.from('ab_resumo_variantes').select('*').eq('experimento_id', id)
-  if (r.error) throw r.error
-  return { ...data, variantes: ordenarVariantes(data.ab_variantes || []), resumo: r.data || [] }
+  const resumo = await carregarResumo(supabase, id, intervalo)
+  return { ...data, variantes: ordenarVariantes(data.ab_variantes || []), resumo }
 }
 
 export function ordenarVariantes(vs) {

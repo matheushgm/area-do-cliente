@@ -2385,7 +2385,16 @@ pausa e vencedor são decididos na tela.
   lift e exibição editável que precisa somar 100%), instalação com o script para copiar. Mínimo para ler:
   100 visitas e 10 conversões em cada variante com tráfego; vencedor = 95%+. Declarar vencedora põe 100%
   nela e encerra. Variação nova nasce com 0%.
-- Sem login: `/dev/testes-ab` (só em DEV, banco em memória via `AmbienteAB`). Testado em 25/11/2026 no
+- **Período da análise (migration 163, 09/12/2026, pedido do Matheus):** seletor ao lado de "Variações" no detalhe
+  (Todo o período, Hoje, Ontem, 7/14/30 dias, Personalizado com De/até), na URL (`?periodo=7d` ou
+  `?periodo=custom&de=yyyy-mm-dd&ate=yyyy-mm-dd`). "Todo o período" lê a view; o resto chama a RPC
+  `ab_resumo_periodo(p_experimento, p_de, p_ate)` (security invoker, mesmas colunas da view, dias de São Paulo, os
+  dois inclusive; data nula = sem limite). Taxa, chance de vencer, relevância e veredito são recalculados só com o
+  período. Visitas = visitantes únicos dentro do período, então somar dias não fecha com o total. Regras puras em
+  `intervaloAB`/`carregarResumo` (`src/lib/testesAB.js`). Conferido em 09/12 no teste da captura de médicos: RPC sem
+  datas = view; hoje + até ontem = total.
+- Sem login: `/dev/testes-ab` (só em DEV, banco em memória via `AmbienteAB`; a RPC do período devolve uma fatia
+  fictícia do total, proporcional aos dias). Testado em 25/11/2026 no
   `vercel dev` com um teste e um banco de leads de teste (apagados): troca de texto com hero desenhado
   depois, impressão com UTM, lead ligado ao registro sem `_ab` no payload, clique do mesmo visitante sem
   contar em dobro, vencedor exibido sem contar.

@@ -1,8 +1,8 @@
-import { useState, useEffect, useMemo, useCallback, createContext, useContext } from 'react'
-import { useOutletContext, useParams, useNavigate } from 'react-router-dom'
+import { useState, useEffect, useMemo, useCallback, useRef, createContext, useContext } from 'react'
+import { useOutletContext, useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   FlaskConical, Plus, Menu, Zap, ArrowLeft, Play, Pause, Square, RotateCcw,
-  Trash2, Pencil, ExternalLink, Copy, Check, Loader2, Trophy, Archive, Info, X,
+  Trash2, Pencil, ExternalLink, Copy, Check, Loader2, Trophy, Archive, Info, X, CalendarDays,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useApp } from '../context/AppContext'
@@ -15,6 +15,7 @@ import {
   analisar, trechoScript, linkPrevia, linkVariacao, normalizarCodigo, CODIGO_RE, PARAM_URL, fmtChance,
   listarTestes, carregarTeste, criarTeste, atualizarTeste, excluirTeste,
   salvarVariante, salvarPesos, arquivarVariante, declararVencedor,
+  PERIODOS_AB, intervaloAB, hojeSP, somarDias,
 } from '../lib/testesAB'
 
 // /testes-ab (lista) e /testes-ab/:id (detalhe). Os dados moram nas tabelas
@@ -308,15 +309,42 @@ function DetalheTeste({ id }) {
   const [ajustesPeso, setAjustesPeso] = useState({}) // rascunho da exibição, por variante
   const [ocupado, setOcupado] = useState(false)
 
+  // Período da análise na URL (?periodo=7d, ?periodo=custom&de=…&ate=…): o link abre no mesmo recorte.
+  const [params, setParams] = useSearchParams()
+  const periodo = PERIODOS_AB.includes(params.get('periodo')) ? params.get('periodo') : 'tudo'
+  const customDe = params.get('de') || ''
+  const customAte = params.get('ate') || ''
+  const intervalo = useMemo(() => intervaloAB(periodo, { de: customDe, ate: customAte }), [periodo, customDe, customAte])
+  const chavePeriodo = intervalo ? `${intervalo.de || ''}|${intervalo.ate || ''}` : ''
+  const chaveAtual = useRef(chavePeriodo)
+  chaveAtual.current = chavePeriodo
+
+  function mudarPeriodo(novo, custom = {}) {
+    setParams((p) => {
+      const n = new URLSearchParams(p)
+      n.delete('periodo'); n.delete('de'); n.delete('ate')
+      if (novo !== 'tudo') n.set('periodo', novo)
+      if (novo === 'custom') {
+        if (custom.de) n.set('de', custom.de)
+        if (custom.ate) n.set('ate', custom.ate)
+      }
+      return n
+    }, { replace: true })
+  }
+
   const recarregar = useCallback(async () => {
+    const chave = chavePeriodo
     try {
-      const d = await carregarTeste(supabase, id)
-      setTeste(d)
+      const d = await carregarTeste(supabase, id, intervalo)
+      if (chaveAtual.current !== chave) return // trocaram o período no meio da leitura
+      setTeste(d && { ...d, _periodo: chave })
       setErro(null)
     } catch (e) {
-      setErro(e.message)
+      if (chaveAtual.current === chave) setErro(e.message)
     }
-  }, [id, supabase])
+    // intervalo muda junto com chavePeriodo
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, supabase, chavePeriodo])
 
   useEffect(() => { recarregar() }, [recarregar])
   useEffect(() => {
@@ -351,6 +379,7 @@ function DetalheTeste({ id }) {
   }
 
   const ativas = teste.variantes.filter((v) => !v.arquivada)
+  const lendoPeriodo = teste._periodo !== chavePeriodo
   const totalPeso = Object.values(pesos).reduce((s, p) => s + (Number(p) || 0), 0)
   const pesosMudaram = ativas.some((v) => Number(pesos[v.id]) !== v.peso)
   const podeIniciar = totalPeso === 100 && ativas.some((v) => !v.original && Number(pesos[v.id]) > 0)
@@ -471,19 +500,29 @@ function DetalheTeste({ id }) {
           </div>
           <p className="text-[11px] text-rl-muted">{t('testesAB.detalhe.relevanciaProgresso', { atual: Math.round(a.progresso * 100) })}</p>
           <p className="text-sm text-rl-subtle">{mensagem}</p>
+          {intervalo && <p className="text-[11px] text-rl-muted">{t('testesAB.periodo.leituraDoPeriodo')}</p>}
           {teste.status === 'rodando' && <p className="text-[11px] text-rl-muted">{t('testesAB.detalhe.atualizado')}</p>}
         </div>
       </div>
 
       {/* Variações */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
           <h2 className="text-lg font-bold text-rl-text">{t('testesAB.detalhe.variacoes')}</h2>
-          {teste.status !== 'encerrado' && (
-            <button onClick={() => setVariacao({})} className="btn-secondary !px-4 !py-2 text-sm flex items-center gap-2"><Plus className="w-4 h-4" />{t('testesAB.detalhe.adicionarVariacao')}</button>
-          )}
+          <div className="ml-auto flex items-center gap-2 flex-wrap">
+            <SeletorPeriodo
+              periodo={periodo}
+              intervalo={intervalo}
+              inicio={teste.iniciado_em}
+              lendo={lendoPeriodo}
+              onMudar={mudarPeriodo}
+            />
+            {teste.status !== 'encerrado' && (
+              <button onClick={() => setVariacao({})} className="btn-secondary !px-4 !py-2 text-sm flex items-center gap-2"><Plus className="w-4 h-4" />{t('testesAB.detalhe.adicionarVariacao')}</button>
+            )}
+          </div>
         </div>
-        <div className="glass-card overflow-x-auto">
+        <div className={`glass-card overflow-x-auto transition-opacity ${lendoPeriodo ? 'opacity-50' : ''}`}>
           <table className="w-full text-sm">
             <thead>
               <tr className="text-[11px] text-rl-muted border-b border-rl-border">
@@ -614,6 +653,60 @@ function DetalheTeste({ id }) {
       )}
       <Toast toast={toast} />
     </>
+  )
+}
+
+// ─── Período ─────────────────────────────────────────────────────────────────
+function SeletorPeriodo({ periodo, intervalo, inicio, lendo, onMudar }) {
+  const { t, locale } = useI18n()
+  const hoje = hojeSP()
+  const fmt = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' })
+  const inicioTeste = inicio ? hojeSP(new Date(inicio)) : null
+
+  function escolher(p) {
+    if (p !== 'custom') return onMudar(p)
+    // Personalizado começa no recorte que estava na tela (ou nos últimos 7 dias).
+    const atual = intervalo || { de: inicioTeste || somarDias(hoje, -6), ate: hoje }
+    onMudar('custom', { de: atual.de || inicioTeste || somarDias(hoje, -6), ate: atual.ate || hoje })
+  }
+
+  let resumo = null
+  if (intervalo?.de && intervalo?.ate) resumo = intervalo.de === intervalo.ate ? fmt(intervalo.de) : t('testesAB.periodo.deAte', { de: fmt(intervalo.de), ate: fmt(intervalo.ate) })
+  else if (intervalo?.de) resumo = t('testesAB.periodo.desde', { de: fmt(intervalo.de) })
+  else if (intervalo?.ate) resumo = t('testesAB.periodo.ateDia', { ate: fmt(intervalo.ate) })
+  else if (inicioTeste) resumo = t('testesAB.periodo.desde', { de: fmt(inicioTeste) })
+
+  const campoData = 'px-2 py-1.5 rounded-lg border border-rl-border bg-rl-card text-sm text-rl-text outline-none focus:border-rl-purple tabular-nums'
+  return (
+    <div className="flex items-center gap-2 flex-wrap">
+      {resumo && periodo !== 'custom' && <span className="text-xs text-rl-muted tabular-nums">{resumo}</span>}
+      {lendo && <Loader2 className="w-4 h-4 animate-spin text-rl-muted" aria-label={t('testesAB.carregando')} />}
+      <label className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-rl-border bg-rl-card text-sm text-rl-text">
+        <CalendarDays className="w-4 h-4 text-rl-muted" />
+        <span className="sr-only">{t('testesAB.periodo.rotulo')}</span>
+        <select value={periodo} onChange={(e) => escolher(e.target.value)} className="bg-transparent outline-none cursor-pointer pr-1">
+          {PERIODOS_AB.map((p) => <option key={p} value={p}>{t(`testesAB.periodo.opcoes.${p}`)}</option>)}
+        </select>
+      </label>
+      {periodo === 'custom' && (
+        <div className="flex items-center gap-1.5 text-xs text-rl-muted">
+          <span>{t('testesAB.periodo.de')}</span>
+          <input
+            type="date" max={hoje} value={intervalo?.de || ''}
+            aria-label={t('testesAB.periodo.de')}
+            onChange={(e) => onMudar('custom', { de: e.target.value, ate: intervalo?.ate || '' })}
+            className={campoData}
+          />
+          <span>{t('testesAB.periodo.ate')}</span>
+          <input
+            type="date" max={hoje} value={intervalo?.ate || ''}
+            aria-label={t('testesAB.periodo.ate')}
+            onChange={(e) => onMudar('custom', { de: intervalo?.de || '', ate: e.target.value })}
+            className={campoData}
+          />
+        </div>
+      )}
+    </div>
   )
 }
 
