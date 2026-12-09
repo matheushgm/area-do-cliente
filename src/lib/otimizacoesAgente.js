@@ -21,6 +21,9 @@ export const MODO_POR_REGRA = {
   // Pedido do time no Dashboard de Tráfego (botão Negativar na aba Termos, 08/12/2026):
   // não sai do motor; a pessoa decide e o agente só executa (negativa exata por padrão).
   'google:negativar_termo': 'auto',
+  // Pedido do time no Dashboard de Tráfego (botão Pausar na tabela de anúncios do Meta,
+  // 09/12/2026): a pessoa decide, o agente só executa (pelo ad_id, com _TESTADO).
+  'meta:ad_pausar': 'auto',
   'meta:conj_desligar': 'critica',
   'meta:escalar': 'critica',
   'google:perda_orcamento': 'critica',

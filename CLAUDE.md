@@ -2155,6 +2155,21 @@ Cada cartão diz a **Otimização** (ação em uma frase), o **Onde está** (Cam
   executor do Escritório (`REGRAS_DO_TIME` em `lib/otimizacoes.mjs`) a roda sem conferir se a regra "ainda vale":
   confere se a negativa já existe (conta como feita), acha a campanha pelo nome se faltar o id, faz o dry-run e
   aplica com `add-negative`. Conta `5341331280` é recusada.
+- **Pausar anúncio pelo Dashboard de Tráfego (2026-12-09, migration 162, pedido do Matheus).** Na tabela de anúncios
+  do Meta, a coluna Status ganha o botão **Pausar** nos anúncios ativos (também nos ativos sem entrega e nos cartões do
+  celular). Ele abre uma janela com campanha, conjunto, ID e gasto/conversões/CPL do período, motivo opcional e, quando
+  o snapshot diz que é o **último anúncio ativo do conjunto**, um aviso com a caixa "Pausar mesmo assim" (sem ela o
+  botão fica travado). Enviar grava pela ponte `__rlOtimizacoes.pausar` uma decisão em `projeto_sugestoes`
+  (`aceita` + `execucao_status = 'pendente'`, `origem: 'dashboard'`) com a chave `<conta>|meta:ad_pausar:<ad_id>`,
+  `caminho` completo (ids de conta, campanha, conjunto e anúncio), `forcarUltimo` e `motivoPessoa`. A linha mostra
+  "Pausando" (fila), "Pausado pelo agente" (executada; a linha fica apagada até o status do Meta mudar) ou "Não
+  pausou" (motivo no title), e relê as decisões a cada 20 s enquanto houver pedido na fila. Sem ponte ou sem projeto a
+  janela explica e não envia; no link compartilhado o botão não aparece. `meta:ad_pausar` é `auto` em
+  `MODO_POR_REGRA`; a reconciliação (162) só tira o pedido da fila quando o anúncio já está pausado (conversão depois
+  do pedido não bloqueia: a pessoa decidiu). No Escritório (`lib/otimizacoes.mjs`) a regra está em `REGRAS_DO_TIME` e
+  em `REGRAS_IMEDIATAS`: o runner chama `executarPedidosImediatos` a cada minuto, então a pausa sai em até ~1 min com
+  o Escritório ligado (sem esperar a rodada de hora em hora), pelo mesmo `pausarAnuncio` do agente (renomeia com
+  `_TESTADO`; trava do último anúncio, salvo `forcarUltimo`), e o agente comenta o resultado na sugestão.
 - **Conta oculta no dashboard não gera sugestão (2026-11-24, pedido do Matheus):** cliente que saiu ou que não
   operamos mais. `gerarSugestoesProjeto` pula `accounts[conta].hidden` (depois de contar `varias`, então as chaves
   das outras contas do projeto não mudam) e o painel do viewer devolve vazio para conta oculta. Vale para a Central,

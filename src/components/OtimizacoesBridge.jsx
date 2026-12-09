@@ -79,6 +79,15 @@ export default function OtimizacoesBridge() {
         return { decisoes }
       },
 
+      /**
+       * Pedido de pausa feito na tabela de anúncios do dashboard (Meta): uma decisão já
+       * aceita e na fila do agente (regra meta:ad_pausar, modo auto). Sem tarefa no
+       * ClickUp: o gestor de tráfego do Escritório pausa no Meta em até ~2 min.
+       */
+      async pausar(sug) {
+        return { decisao: await gravar(sug, 'aceita') }
+      },
+
       /** Apaga a decisão: a sugestão volta a aparecer se a regra ainda valer. */
       async reabrir(decisao) {
         const { error } = await supabase.from('projeto_sugestoes').delete().eq('id', decisao.id)

@@ -394,6 +394,35 @@
     background:rgb(var(--rl-card)); color:rgb(var(--rl-purple)); font:700 11px/1 ui-sans-serif,system-ui; cursor:pointer;
     white-space:nowrap; vertical-align:middle; }
   .ad-prev-btn:hover, .ad-dest-btn:hover { background:rgb(var(--rl-purple)); color:rgb(var(--rl-card)); border-color:rgb(var(--rl-purple)); }
+  /* Pausar anúncio (coluna Status da tabela de anúncios do Meta): vira pedido nas Otimizações */
+  .st-pausa { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+  .ad-pause-btn { flex-shrink:0; padding:2px 8px; border:1px solid rgb(var(--rl-border)); border-radius:7px; display:inline-flex; align-items:center; gap:4px;
+    background:rgb(var(--rl-card)); color:rgb(var(--dt-text-2)); font:700 11px/1 ui-sans-serif,system-ui; cursor:pointer; white-space:nowrap; vertical-align:middle; }
+  .ad-pause-btn .ico { width:12px; height:12px; }
+  .ad-pause-btn:hover { color:rgb(var(--rl-red)); border-color:rgb(var(--rl-red) / .45); background:rgb(var(--rl-red) / var(--dt-tint-08)); }
+  .ad-pause-tag { font:600 11px/1 ui-sans-serif,system-ui; padding:3px 8px; border-radius:7px; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; cursor:help; }
+  .ad-pause-tag .ico { width:12px; height:12px; }
+  .ad-pause-tag.fila { color:rgb(var(--rl-purple)); background:rgb(var(--rl-purple) / var(--dt-tint-10)); }
+  .ad-pause-tag.ok { color:rgb(var(--rl-green)); background:rgb(var(--rl-green) / var(--dt-tint-10)); }
+  .ad-pause-tag.bad { color:rgb(var(--rl-red)); background:rgb(var(--rl-red) / var(--dt-tint-08)); }
+  .pz-body { padding:16px 18px; display:flex; flex-direction:column; gap:12px; overflow:auto; }
+  .pz-linha { display:flex; flex-direction:column; gap:3px; }
+  .pz-k { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:rgb(var(--rl-muted)); }
+  .pz-v { font-size:13px; color:rgb(var(--rl-text)); overflow-wrap:anywhere; }
+  .pz-v small { color:rgb(var(--rl-muted)); font-size:11px; }
+  .pz-met { display:flex; gap:14px; flex-wrap:wrap; font-size:13px; color:rgb(var(--rl-text)); }
+  .pz-met b { font-weight:700; }
+  .pz-alerta { font-size:12px; line-height:1.45; padding:10px 12px; border-radius:9px; color:rgb(var(--rl-red)); background:rgb(var(--rl-red) / var(--dt-tint-08)); }
+  .pz-alerta label { display:flex; gap:8px; align-items:flex-start; margin-top:8px; color:rgb(var(--rl-text)); cursor:pointer; }
+  .pz-motivo { width:100%; box-sizing:border-box; min-height:58px; resize:vertical; font:13px/1.4 ui-sans-serif,system-ui; padding:8px 10px;
+    border:1px solid rgb(var(--rl-border)); border-radius:8px; background:rgb(var(--rl-card)); color:rgb(var(--rl-text)); }
+  .pz-hint { font-size:11.5px; line-height:1.45; color:rgb(var(--rl-muted)); }
+  .pz-erro { font-size:12px; color:rgb(var(--rl-red)); }
+  .pz-acoes { display:flex; gap:8px; justify-content:flex-end; padding:12px 18px; border-top:1px solid rgb(var(--rl-scroll-track)); }
+  .pz-btn { font:700 12px/1 ui-sans-serif,system-ui; padding:9px 14px; border-radius:8px; cursor:pointer; border:1px solid rgb(var(--rl-border));
+    background:rgb(var(--rl-card)); color:rgb(var(--dt-text-2)); }
+  .pz-btn.go { background:rgb(var(--rl-red)); border-color:rgb(var(--rl-red)); color:rgb(var(--dt-on-fill, 255 255 255)); }
+  .pz-btn:disabled { opacity:.5; cursor:not-allowed; }
   /* Modal de destino do anúncio */
   .adp-dest { padding:16px 18px; display:flex; flex-direction:column; gap:12px; }
   .adp-dest-row { display:flex; flex-direction:column; gap:3px; }
@@ -1274,6 +1303,7 @@ const ICONS = {
   'magnet': '<path d="M6 3v8a6 6 0 0 0 12 0V3"/><path d="M6 3h4v8a2 2 0 0 0 4 0V3h4"/><path d="M6 8h4"/><path d="M14 8h4"/>',
   'rocket': '<path d="M5 14c-1.5 2-1.5 4-1.5 6 2 0 4 0 6-1.5"/><path d="M9 15 4 10l3-3 4 1c3-4 7-5 10-5-.2 3-1.2 7-5 10l1 4-3 3-5-5"/><circle cx="14.5" cy="9.5" r="1.5"/>',
   'ban': '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
+  'pause': '<circle cx="12" cy="12" r="9"/><path d="M10 9v6"/><path d="M14 9v6"/>',
   'eye-off': '<path d="m3 3 18 18"/><path d="M10.6 5.2A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4"/><path d="M6.6 6.6A16 16 0 0 0 2 12s3.5 7 10 7c1.6 0 3-.4 4.2-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
 }
 const svgIco = name => ICONS[name] ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>` : ''
@@ -4495,6 +4525,13 @@ function tblMetaAds(rows, prevRows, todas = rows){
       ctr:x.impr>0?x.clicks/x.impr*100:null, cpm:x.impr>0?x.spend/x.impr*1000:null,
       hook:pct(x.h3), p25:pct(x.p25), p50:pct(x.p50), p75:pct(x.p75), p100:pct(x.p100),
       st:adGroupCell(acct,x._rows), paused:!isActiveStatus(adGroupStatus(acct,x._rows).entry.status) } })
+  // Pausar pelo dashboard: guarda o que a janela de confirmação precisa de cada
+  // anúncio e apaga a linha que o agente já pausou (o status só muda aqui quando o
+  // coletor passa de novo).
+  const pzCliente = state.openClient?.client || acct
+  items.forEach(it => { const adId = (it.x._rows.find(r=>r['ad_id'])||{})['ad_id']; if (!adId) return
+    pausaGuardar(adId, it.nome, it.x._rows, { spend: it.x.spend, conv: it.x.conv, clicks: it.x.clicks, impr: it.x.impr })
+    if (pausaEstado(pzCliente, adId).tipo === 'feito') it.paused = true })
   const otmN = otmAdPendentes(state.openClient?.client, 'meta')
   const body = tblSorted('meta-ad', items, cols).map((it)=>{ const {x,top,nome,cpl,ctr,cpm,st:stHtml,paused}=it
     const adId=(x._rows.find(r=>r['ad_id'])||{})['ad_id']||''
@@ -4510,7 +4547,7 @@ function tblMetaAds(rows, prevRows, todas = rows){
     const destBtn=(adId && !SHARED)?` <button class="ad-dest-btn" data-adid="${esc(adId)}" data-adname="${esc(nome)}" data-destino="${esc(destino)}" title="${esc(tt('v2.tbl.mostrarDestino'))}">${ic('external','🔗')} ${tt('v2.destino.titulo')}</button>`:''
     return `<tr${paused?' style="opacity:.55"':''}><td class="ad-name" title="${esc(nome)}${conjunto?` · ${esc(tt('v2.tbl.conjuntoDe', { nome: conjunto }))}`:''}">
       <span class="ad-name-flex"><span class="ad-name-txt">${top?'🏆 ':''}${esc(nome)}${conjunto?`<span class="ad-sub">${esc(conjunto)}</span>`:''}</span>${otmBtn}${prevBtn}${destBtn}</span></td>
-      <td>${stHtml}</td>${mqlCells(it)}<td>${convCell(x.conv,x.spend)}${varMini(x.conv, pv[x.key])}</td><td>${fmtMoney(x.spend)}</td><td>${cpl!=null?fmtMoney(cpl):'—'}</td>
+      <td>${pausaCelula(pzCliente, adId, stHtml, paused)}</td>${mqlCells(it)}<td>${convCell(x.conv,x.spend)}${varMini(x.conv, pv[x.key])}</td><td>${fmtMoney(x.spend)}</td><td>${cpl!=null?fmtMoney(cpl):'—'}</td>
       <td>${txCell(x.conv,x.clicks)}</td><td>${hookCell(x.h3,x.vv)}</td><td>${ctrCell(ctr)}</td><td>${cpm!=null?fmtMoney(cpm):'—'}</td>
       <td>${pctVid(x.p25,x.vv)}</td><td>${pctVid(x.p50,x.vv)}</td><td>${pctVid(x.p75,x.vv)}</td><td>${pctVid(x.p100,x.vv)}</td></tr>` }).join('')
   // Linhas dos ativos sem entrega: zeradas, com a tag de status do snapshot e o
@@ -4527,9 +4564,10 @@ function tblMetaAds(rows, prevRows, todas = rows){
     // "sem entrega" vem ANTES do conjunto: nome de conjunto é longo e o ellipsis
     // da sub-linha engoliria justamente a informação que importa aqui.
     const sub = `${tt('v2.tbl.semEntrega')}${conjunto ? ' · ' + esc(conjunto) : ''}`
+    pausaGuardar(id, nome, [], { spend: 0, conv: 0, clicks: 0, impr: 0 }, { conjunto: (snapA.conjunto[e.pai] || {}).nome || '', adsetId: e.pai || '' })
     return `<tr><td class="ad-name" title="${esc(nome)}${conjunto?` · ${esc(tt('v2.tbl.conjuntoDe', { nome: conjunto }))}`:''} — ${esc(tt('v2.tbl.ativoSemImpressao'))}">
       <span class="ad-name-flex"><span class="ad-name-txt">${esc(nome)}<span class="ad-sub">${sub}</span></span>${prevBtn}${destBtn}</span></td>
-      <td>${stHtml}</td>${state.tblMql ? '<td><span class="fl">0</span></td><td>—</td>' : ''}${state.tblSql ? '<td><span class="fl">0</span></td><td>—</td>' : ''}<td><span class="fl">0</span></td><td><span class="fl">${fmtMoney(0)}</span></td><td>—</td>
+      <td>${pausaCelula(pzCliente, id, stHtml, false)}</td>${state.tblMql ? '<td><span class="fl">0</span></td><td>—</td>' : ''}${state.tblSql ? '<td><span class="fl">0</span></td><td>—</td>' : ''}<td><span class="fl">0</span></td><td><span class="fl">${fmtMoney(0)}</span></td><td>—</td>
       <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`
   }).join('')
   const cards = tblSorted('meta-ad', items, cols).map(it=>{ const {x,top,nome,cpl,ctr,cpm,st:stHtml,paused}=it
@@ -4541,7 +4579,7 @@ function tblMetaAds(rows, prevRows, todas = rows){
       hero:[[tt('v2.col.conv'),fmtNum(x.conv),varMini(x.conv, pv[x.key])],[tt('v2.col.gasto'),fmtMoney(x.spend)],['CPL',cpl!=null?fmtMoney(cpl):'—']],
       chips:mChips([...mqlChips(it),[tt('v2.col.txConvChip'),txCell(x.conv,x.clicks)],['Hook 3s',hookCell(x.h3,x.vv)],[tt('v2.col.ctrLink'),ctrCell(ctr)],['CPM',cpm!=null?fmtMoney(cpm):'—'],
         x.vv>0&&[tt('v2.col.retencao'),`${pctVid(x.p25,x.vv)} · ${pctVid(x.p50,x.vv)} · ${pctVid(x.p75,x.vv)} · ${pctVid(x.p100,x.vv)}`]]),
-      acts:adId?`<button class="ad-prev-btn" data-adid="${esc(adId)}" data-adname="${esc(nome)}">${ic('eye','👁')} ${tt('v2.tbl.verAnuncio')}</button>${SHARED?'':` <button class="ad-dest-btn" data-adid="${esc(adId)}" data-adname="${esc(nome)}" data-destino="${esc(destino)}">${ic('external','🔗')} ${tt('v2.destino.titulo')}</button>`}`:'' })
+      acts:adId?`<button class="ad-prev-btn" data-adid="${esc(adId)}" data-adname="${esc(nome)}">${ic('eye','👁')} ${tt('v2.tbl.verAnuncio')}</button>${SHARED?'':` <button class="ad-dest-btn" data-adid="${esc(adId)}" data-adname="${esc(nome)}" data-destino="${esc(destino)}">${ic('external','🔗')} ${tt('v2.destino.titulo')}</button>`}${pausaCelula(pzCliente, adId, '', paused)}`:'' })
   })
   const cardsSem = semEntrega.map(([id, e]) => {
     const nome = e.nome || id
@@ -5960,6 +5998,156 @@ async function renderGoogleKeywords(container, client, campanha, grupo) {
   draw()
 }
 
+// ─── PAUSAR ANÚNCIO pelo dashboard (Meta, 09/12/2026, pedido do Matheus) ───────
+// O botão não mexe no Meta: grava um pedido na Central de Otimizações
+// (projeto_sugestoes, aceita + execucao_status 'pendente', pela ponte do app) com a
+// regra meta:ad_pausar, e o gestor de tráfego do Escritório dos Agentes pausa no Meta
+// (Escritorio dos Agentes/lib/otimizacoes.mjs: o pedido do time é executado em até
+// ~2 min com o Escritório ligado, sem esperar a rodada de hora em hora). Mesmas
+// travas do agente: pausa pelo ad_id, o nome ganha _TESTADO e o último anúncio ativo
+// do conjunto só sai se a pessoa marcar "pausar mesmo assim".
+const PAUSA_REGRA = 'meta:ad_pausar'
+const pausaChave = (client, adId) => `${client}|${PAUSA_REGRA}:${adId}`
+// O que a janela precisa de cada anúncio da tabela (preenchido no render).
+function pausaGuardar(adId, nome, rows, met, extra = {}) {
+  if (!adId || SHARED) return
+  const id = k => (rows.find(r => r[k]) || {})[k] || ''
+  state.pausaInfo = state.pausaInfo || {}
+  state.pausaInfo[adId] = {
+    adId, nome, met,
+    campanha: (rows[0] || {})['Nome da campanha'] || '',
+    conjunto: extra.conjunto ?? ((rows[0] || {})['Conjunto de Anúncio'] || ''),
+    campaignId: id('campaign_id'), adsetId: extra.adsetId || id('adset_id'), accountId: id('account_id'),
+  }
+}
+// Situação do pedido deste anúncio: null, 'fila', 'feito' ou 'erro'.
+function pausaEstado(client, adId) {
+  const d = adId ? otmDecMap(client).get(pausaChave(client, adId)) : null
+  if (!d || d.status !== 'aceita') return { tipo: null }
+  if (d.execucao_status === 'pendente') return { tipo: 'fila', d }
+  if (d.execucao_status === 'executada') return { tipo: 'feito', d }
+  if (['erro', 'manual', 'cancelada', 'bloqueada'].includes(d.execucao_status))
+    return { tipo: 'erro', d, motivo: d.execucao_log?.agente?.motivo || d.execucao_log?.erro || d.execucao_status }
+  return { tipo: null }
+}
+// Célula de Status: a tag de sempre + botão Pausar (ativo) ou a situação do pedido.
+function pausaCelula(client, adId, stHtml, paused) {
+  if (SHARED || !adId || !client) return stHtml
+  const e = pausaEstado(client, adId)
+  let extra = ''
+  if (e.tipo === 'fila') {
+    pausaAcompanhar(client)
+    extra = `<span class="ad-pause-tag fila" title="${esc(tt('v3.pausa.naFilaTip', { quando: otmDataHora(e.d.decidida_em), quem: e.d.decidida_por || '' }))}">${ic('clock','⏳')} ${tt('v3.pausa.naFila')}</span>`
+  } else if (e.tipo === 'feito') {
+    extra = `<span class="ad-pause-tag ok" title="${esc(tt('v3.pausa.feitoTip', { quando: otmDataHora(e.d.executada_em) }))}">${ic('check','✅')} ${tt('v3.pausa.feito')}</span>`
+  } else if (!paused) {
+    extra = (e.tipo === 'erro' ? `<span class="ad-pause-tag bad" title="${esc(e.motivo)}">${tt('v3.pausa.erro')}</span>` : '')
+      + `<button class="ad-pause-btn" data-adid="${esc(adId)}" title="${esc(tt('v3.pausa.botaoTip'))}">${ic('pause','⏸')} ${tt('v3.pausa.botao')}</button>`
+  }
+  return extra ? `<span class="st-pausa">${stHtml}${extra}</span>` : stHtml
+}
+// Último anúncio ativo do conjunto? true / false / null (sem snapshot, não dá para dizer).
+function pausaUltimoDoConjunto(client, info) {
+  const a = state.statusSnap && state.statusSnap[client]
+  const pai = (a && a.anuncio[info.adId] && a.anuncio[info.adId].pai) || info.adsetId
+  if (!a || !pai) return null
+  const ativos = activeAdsOfScope(client, new Set([pai]))
+  if (!ativos) return null
+  return ativos.filter(([id]) => id !== info.adId).length === 0
+}
+function abrirPausa(adId) {
+  const client = state.openClient?.client
+  const info = state.pausaInfo?.[adId]
+  if (!client || !info) return
+  document.getElementById('adpOverlay')?.remove()
+  const pid = otmPid(client), br = otmBridge()
+  const bloqueio = !pid ? tt('v3.pausa.semProjeto') : !br?.pausar ? tt('v3.pausa.semPonte') : null
+  const ultimo = pausaUltimoDoConjunto(client, info)
+  const p = state.cPeriod || {}
+  const de = negDDMM(p.p1s), ate = negDDMM(p.p1e)
+  const m = info.met || {}
+  const cpl = m.conv > 0 ? fmtMoney(m.spend / m.conv) : '—'
+  const ov = document.createElement('div'); ov.className = 'adp-overlay'; ov.id = 'adpOverlay'
+  ov.innerHTML = `<div class="adp-modal" style="width:min(480px,100%)" role="dialog" aria-modal="true">
+    <div class="adp-head"><h3 title="${esc(info.nome)}">⏸ ${tt('v3.pausa.titulo')}</h3><button class="adp-x" id="pzX">✕</button></div>
+    <div class="pz-body">
+      <div class="pz-linha"><span class="pz-k">${tt('v3.col.anuncio')}</span><span class="pz-v">${esc(info.nome)} <small>ID ${esc(adId)}</small></span></div>
+      ${info.campanha ? `<div class="pz-linha"><span class="pz-k">${tt('v3.pausa.campanha')}</span><span class="pz-v">${esc(info.campanha)}</span></div>` : ''}
+      ${info.conjunto ? `<div class="pz-linha"><span class="pz-k">${tt('v3.pausa.conjunto')}</span><span class="pz-v">${esc(info.conjunto)}</span></div>` : ''}
+      <div class="pz-linha"><span class="pz-k">${tt('v3.pausa.periodo', { de, ate })}</span>
+        <span class="pz-met"><span>${tt('v3.neg.gasto')} <b>${fmtMoney(m.spend || 0)}</b></span><span>${tt('v3.col.conv')} <b>${fmtNum(m.conv || 0)}</b></span><span>CPL <b>${cpl}</b></span></span></div>
+      ${ultimo ? `<div class="pz-alerta">${tt('v3.pausa.ultimo')}
+        <label><input type="checkbox" id="pzForcar"> <span>${tt('v3.pausa.ultimoConfirma')}</span></label></div>` : ''}
+      <div class="pz-linha"><span class="pz-k">${tt('v3.pausa.motivo')}</span>
+        <textarea class="pz-motivo" id="pzMotivo" maxlength="400" placeholder="${esc(tt('v3.pausa.motivoPh'))}"></textarea></div>
+      <div class="pz-hint">${tt('v3.pausa.comoFunciona')}</div>
+      ${bloqueio ? `<div class="pz-erro">${esc(bloqueio)}</div>` : '<div class="pz-erro" id="pzErro" hidden></div>'}
+    </div>
+    <div class="pz-acoes"><button class="pz-btn" id="pzCancelar">${tt('v3.otm.cancelar')}</button>
+      <button class="pz-btn go" id="pzEnviar"${bloqueio || ultimo ? ' disabled' : ''}>${tt('v3.pausa.enviar')}</button></div>
+  </div>`
+  document.body.appendChild(ov)
+  const fechar = () => { ov.remove(); document.removeEventListener('keydown', esc_) }
+  const esc_ = e => { if (e.key === 'Escape') fechar() }
+  document.addEventListener('keydown', esc_)
+  ov.addEventListener('click', e => { if (e.target === ov) fechar() })
+  ov.querySelector('#pzX').onclick = fechar
+  ov.querySelector('#pzCancelar').onclick = fechar
+  const btn = ov.querySelector('#pzEnviar'), forcar = ov.querySelector('#pzForcar')
+  if (forcar) forcar.onchange = () => { btn.disabled = !!bloqueio || !forcar.checked }
+  btn.onclick = async () => {
+    const motivo = ov.querySelector('#pzMotivo').value.trim()
+    const caminho = { campanha: info.campanha, conjunto: info.conjunto, anuncio: info.nome, adId, adsetId: info.adsetId || null,
+      campaignId: info.campaignId || null, accountId: info.accountId || null }
+    const sug = {
+      chave: pausaChave(client, adId), regraId: PAUSA_REGRA, canal: 'meta', conta: client, projectId: pid,
+      prioridade: 'alta', origem: 'dashboard',
+      titulo: tt('v3.pausa.tituloSug', { nome: info.nome }),
+      acao: tt(forcar?.checked ? 'v3.pausa.acaoUltimo' : 'v3.pausa.acao'),
+      contexto: tt('v3.pausa.contexto', { de, ate, gasto: fmtMoney(m.spend || 0), conv: fmtNum(m.conv || 0), cpl })
+        + (motivo ? ' ' + tt('v3.pausa.contextoMotivo', { motivo }) : ''),
+      evidencias: [
+        { label: tt('v3.neg.gasto'), valor: fmtMoney(m.spend || 0) },
+        { label: tt('v3.col.conv'), valor: fmtNum(m.conv || 0) },
+        { label: 'CPL', valor: cpl },
+      ],
+      caminho: { ...caminho, url: linkGerenciador('meta', caminho) },
+      forcarUltimo: !!forcar?.checked,
+      motivoPessoa: motivo || null,
+    }
+    btn.disabled = true; btn.textContent = tt('v3.pausa.enviando')
+    try {
+      const r = await br.pausar(sug)
+      if (r?.decisao) otmSetDecisao(client, r.decisao)
+      fechar()
+      setStatus(`⏸ ${tt('v3.pausa.enviado', { nome: info.nome })}`)
+      setTimeout(() => setStatus(''), 6000)
+      if (state.openClient?.client === client) renderClient()
+      pausaAcompanhar(client)
+    } catch (e) {
+      const el = ov.querySelector('#pzErro'); if (el) { el.hidden = false; el.textContent = tt('v3.pausa.falhou', { msg: e.message }) }
+      btn.disabled = false; btn.textContent = tt('v3.pausa.enviar')
+    }
+  }
+}
+// Enquanto houver pedido de pausa na fila desta conta, relê as decisões a cada 20 s
+// (até 15 min) e redesenha quando alguma muda: a linha passa de "Pausando" para
+// "Pausado pelo agente" (ou "Não pausou", com o motivo) sem recarregar a página.
+const pausaTimers = {}
+function pausaAcompanhar(client) {
+  if (pausaTimers[client] || SHARED) return
+  const ate = Date.now() + 15 * 60 * 1000
+  const assinatura = () => (state.otmDec[otmPid(client)]?.rows || [])
+    .filter(d => String(d.chave).includes(`|${PAUSA_REGRA}:`)).map(d => `${d.chave}=${d.execucao_status}`).sort().join(',')
+  pausaTimers[client] = setInterval(async () => {
+    const antes = assinatura()
+    await otmCarregarDecisoes(client)
+    const depois = assinatura()
+    if (antes !== depois && state.openClient?.client === client) renderClient()
+    if (!depois.includes('=pendente') || Date.now() > ate) { clearInterval(pausaTimers[client]); delete pausaTimers[client] }
+  }, 20000)
+}
+
 // ─── NEGATIVAR TERMO (aba Termos do Google, 08/12/2026) ────────────────────────
 // O botão não mexe no Google: manda o pedido para a Central de Otimizações
 // (projeto_sugestoes, aceita + execucao_status 'pendente', pela ponte do app) e o
@@ -6652,6 +6840,7 @@ function wireClient(client, ch, period, allRows, prevRows, acName, folderId) {
   // Preview do anúncio (botão "👁 Ver" na tabela de anúncios)
   app.querySelectorAll('.ad-prev-btn').forEach(e=>e.onclick=(ev)=>{ ev.stopPropagation(); openAdPreview(e.dataset.adid, e.dataset.adname) })
   app.querySelectorAll('.ad-dest-btn').forEach(e=>e.onclick=(ev)=>{ ev.stopPropagation(); openAdDestination(e.dataset.adid, e.dataset.adname, e.dataset.destino) })
+  app.querySelectorAll('.ad-pause-btn').forEach(e=>e.onclick=(ev)=>{ ev.stopPropagation(); abrirPausa(e.dataset.adid) })
 
   // Weekly modal
   const wkOv=document.getElementById('wkOverlay')
