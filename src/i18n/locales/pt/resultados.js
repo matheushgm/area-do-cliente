@@ -22,6 +22,7 @@ export default {
     vincularContas: 'Vincular contas',
     funilDe: 'Funil de {mes}',
     lancamentosSemanais: ' (lançamentos semanais)',
+    funilAno: 'Funil de {ano}',
   },
 
   modelo: {
@@ -101,9 +102,23 @@ export default {
     diario: 'Diário',
     semanal: 'Semanal',
     porLoja: 'Por loja',
+    anual: 'Anual',
+  },
+
+  anual: {
+    metrica: 'Métrica',
+    totalAno: 'Total {ano}',
+    conversao: 'Conversão',
+    ticket: 'Ticket médio',
+    anoAnterior: 'Ano anterior',
+    proximoAno: 'Próximo ano',
+    abrirMes: 'Abrir {mes}',
+    dica: 'Cada mês usa o lançamento que tem as vendas (semanal ou diário). Clique no mês para abrir.',
+    fonte: { semanal: 'lançado por semana', diario: 'lançado por dia' },
   },
 
   evolucao: {
+    mensal: 'Evolução mensal',
     semanal: 'Evolução semanal',
     diaria: 'Evolução diária',
     resumo: '{investido} investidos · {leads} leads · {receita} de receita',

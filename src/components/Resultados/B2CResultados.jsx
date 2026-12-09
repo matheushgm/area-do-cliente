@@ -9,6 +9,7 @@ import ComparativoCanais from './ComparativoCanais'
 import PlanoVsRealizado from './PlanoVsRealizado'
 import { AutofillButton, AutoBadge } from './AutofillResultados'
 import VendasPorUnidade from './VendasPorUnidade'
+import ResultadosAnuais, { totaisDoAno, totaisDoMes } from './ResultadosAnuais'
 import { getUnidades } from '../../lib/constants'
 import { investimentoPorUnidade } from '../../lib/roasPorUnidade'
 import { exportResultadosB2CPDF } from '../../utils/exportPDF'
@@ -179,7 +180,7 @@ export default function B2CView({ resultados, onUpdate, clientShareToken, getOrC
   const today = new Date()
   const [year, setYear]     = useState(today.getFullYear())
   const [month, setMonth]   = useState(today.getMonth())
-  const [mode, setMode]     = useState('diario') // 'diario' | 'semanal'
+  const [mode, setMode]     = useState('diario') // 'diario' | 'semanal' | 'unidades' | 'anual'
   const [editing, setEditing]     = useState(null)
   const [editingWeek, setEditingWeek] = useState(null)
   const [copied, setCopied] = useState(false)
@@ -306,7 +307,12 @@ export default function B2CView({ resultados, onUpdate, clientShareToken, getOrC
   const dailyTotals  = sum(Object.values(monthData))
   const weeklyTotals = sum(Object.values(weekData))
   // A visão por unidade alimenta os dias, então lê os mesmos totais do Diário.
-  const totals = mode === 'semanal' ? weeklyTotals : dailyTotals
+  // Na Anual, o funil do topo soma o ano; o plano e os canais (embaixo) seguem o mês
+  // selecionado, com o lançamento que tem as vendas (semanal ou diário).
+  const anual = mode === 'anual' ? totaisDoAno(resultados, year) : null
+  const mesAnual = anual ? totaisDoMes(resultados, monthKey) : null
+  const totals = anual ? anual.total : mode === 'semanal' ? weeklyTotals : dailyTotals
+  const totaisMes = mesAnual || totals
 
   const perUnit = qty => (totals.investido > 0 && qty > 0 ? totals.investido / qty : 0)
   const cpl  = perUnit(totals.leads)
@@ -370,7 +376,7 @@ export default function B2CView({ resultados, onUpdate, clientShareToken, getOrC
 
           <button
             onClick={() => exportResultadosB2CPDF({
-              companyName, resultados, year, month, mode,
+              companyName, resultados, year, month, mode: mesAnual ? mesAnual.fonte : mode,
               weekRanges: weeks, unidades, plan, MONTH_NAMES,
             })}
             className="btn-secondary flex items-center gap-2 text-sm whitespace-nowrap"
@@ -384,10 +390,10 @@ export default function B2CView({ resultados, onUpdate, clientShareToken, getOrC
 
       {/* ── Funil do mês: API + lançado ──────────────────────────────────────── */}
       <FunilDoMes
-        titulo={`${t('resultados.funil.funilDe', { mes: nomeMes(month) })}${mode === 'semanal' ? t('resultados.funil.lancamentosSemanais') : ''}`}
+        titulo={anual ? t('resultados.funil.funilAno', { ano: year }) : `${t('resultados.funil.funilDe', { mes: nomeMes(month) })}${mode === 'semanal' ? t('resultados.funil.lancamentosSemanais') : ''}`}
         atualizado={atualizadoApi}
         etapas={[
-          { key: 'inv', label: t('resultados.campos.investido'), valor: fmtMoney(totals.investido), sub: plan ? t('resultados.etapas.plano', { valor: fmtMoney(plan.mediaOrcamento) }) : null, fonte: 'api' },
+          { key: 'inv', label: t('resultados.campos.investido'), valor: fmtMoney(totals.investido), sub: plan && !anual ? t('resultados.etapas.plano', { valor: fmtMoney(plan.mediaOrcamento) }) : null, fonte: 'api' },
           { key: 'leads', label: t('resultados.campos.leads'), valor: fmtInt(totals.leads), sub: cpl ? t('resultados.etapas.porLead', { valor: fmtMoney(cpl) }) : null, fonte: 'api' },
           { key: 'vendas', label: t('resultados.campos.vendas'), valor: fmtInt(totals.vendas), sub: cac ? t('resultados.etapas.cac', { valor: fmtMoney(cac) }) : null, fonte: 'lancado', conversao: totals.vendas ? t('resultados.etapas.dosLeads', { pct: fmtPct(totals.vendas, totals.leads) }) : null },
           { key: 'receita', label: t('resultados.campos.receita'), valor: fmtMoney(totals.valorVendas), sub: roas ? t('resultados.etapas.roas', { valor: roas.toFixed(2) }) : null, fonte: 'lancado', conversao: ticket ? t('resultados.etapas.ticket', { valor: fmtMoney(ticket) }) : null },
@@ -400,6 +406,7 @@ export default function B2CView({ resultados, onUpdate, clientShareToken, getOrC
           {[
             { id: 'diario',   label: t('resultados.modos.diario') },
             { id: 'semanal',  label: t('resultados.modos.semanal') },
+            { id: 'anual',    label: t('resultados.modos.anual') },
             ...(unidades ? [{ id: 'unidades', label: t('resultados.modos.porLoja') }] : []),
           ].map(opt => (
             <button
@@ -447,6 +454,15 @@ export default function B2CView({ resultados, onUpdate, clientShareToken, getOrC
           />
         )}
 
+        {mode === 'anual' && (
+          <ResultadosAnuais
+            resultados={resultados}
+            year={year}
+            setYear={setYear}
+            onAbrirMes={(m, fonte) => { setMonth(m); setMode(fonte) }}
+          />
+        )}
+
         {mode === 'unidades' && unidades && (
           <VendasPorUnidade
             unidades={unidades}
@@ -462,7 +478,14 @@ export default function B2CView({ resultados, onUpdate, clientShareToken, getOrC
       </div>
 
       {/* ── Evolução (diária ou semanal, conforme a aba) ──────────────────────────── */}
-      {mode === 'semanal' ? (
+      {anual ? (
+        <GraficosEvolucao
+          titulo={t('resultados.evolucao.mensal')}
+          labels={anual.meses.map((_, m) => new Date(year, m, 1).toLocaleDateString(locale, { month: 'short' }).replace('.', ''))}
+          nomes={anual.meses.map((_, m) => `${nomeMes(m)} ${year}`)}
+          periodos={anual.meses.map(x => (x.vazio ? null : { investido: x.investido, leads: x.leads, vendas: x.vendas, receita: x.valorVendas }))}
+        />
+      ) : mode === 'semanal' ? (
         <GraficosEvolucao
           titulo={t('resultados.evolucao.semanal')}
           labels={weeks.map((_, i) => t('resultados.semanaCurta', { n: i + 1 }))}
@@ -491,11 +514,11 @@ export default function B2CView({ resultados, onUpdate, clientShareToken, getOrC
           plan={plan}
           showMqlSql={false}
           real={{
-            investido: totals.investido,
-            leads:  totals.leads,
+            investido: totaisMes.investido,
+            leads:  totaisMes.leads,
             mql: 0, sql: 0,
-            vendas: totals.vendas,
-            receita: totals.valorVendas,
+            vendas: totaisMes.vendas,
+            receita: totaisMes.valorVendas,
           }}
         />
         <div className="lg:col-span-2">
