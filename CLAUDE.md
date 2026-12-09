@@ -2322,6 +2322,49 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
 - Testar o motor com Node: copiar `playbookSugestoes.js` e `dashboardData.js` como `.mjs`
   no scratchpad e alimentar com `json_agg(data)` de `dash_insights` de uma conta.
 
+### Orçamento por unidade (Planejamento do cliente, 2026-12-09, migration 164)
+
+Planejamento mensal de conta com várias unidades, copiado da planilha "Projeção de Orçamento" da Nacional Kart
+(pedido do Matheus): mídia por unidade com imposto, disparo e atendimento, histórico de quem alterou e quanto de
+boleto / Pix gerar em cada conta de anúncio no mês.
+
+- **Onde aparece:** seção Planejamento (`campaign`, slug `campanhas`) do cliente. `src/components/PlanejamentoSecao.jsx`
+  confere `temOrcamentoUnidades(project.id)`: sem linha em `orcamento_unidades` a seção é o `CampaignPlanner` de sempre;
+  com linha, ganha as abas "Orçamento por unidade" (padrão) e "Campanhas e funil" (`localStorage['rl_planejamento_aba']`).
+  **Hoje só a Nacional Kart tem linha** e não há botão para ligar em outro cliente: para ligar, insira o primeiro mês
+  na tabela (o JSON de `src/dev/orcamentoUnidadesPlanilha.js` serve de modelo).
+- **Dados:** `orcamento_unidades` (PK `project_id` + `mes` 'YYYY-MM', `dados` jsonb, `atualizado_por`,
+  `atualizado_por_nome`) e `orcamento_unidades_historico` (`antes`, `depois`, `alterado_por`, `alterado_por_nome`).
+  RLS como a de `campaign_plans` (admin por `app_metadata.role`, membro pelo squad do projeto); o histórico é só leitura
+  para a tela. Formato de `dados`: `{ versao, custoWhatsapp, custoToken, contaMeta, unidades: [{ id, nome, meta,
+  metaImposto, metaCpl, google, googleImposto, googleCpl, contaGoogle, disparoQtd, disparoUnit, atendimentoQtd }] }`
+  (`disparoQtd`/`atendimentoQtd` nulos = automático: leads do Meta + do Google).
+- **Histórico é do banco, não da tela:** o gatilho `orcamento_unidades_carimbo` grava quem alterou a partir de
+  `auth.uid()` + `profiles.name` (o nome mandado pelo navegador é ignorado) e o `orcamento_unidades_registrar` escreve
+  o histórico. Edições seguidas da mesma pessoa em até 10 minutos viram uma entrada só (o `antes` da primeira, o
+  `depois` da última; se o valor volta ao `antes`, a entrada some). Usa `clock_timestamp()`: com `now()` duas gravações
+  na mesma transação empatavam. Escrita com a chave de serviço entra como o nome passado ou "Sistema".
+- **Contas (cópia literal da planilha, `src/lib/orcamentoUnidades.js`, puro, roda no Node):** imposto = valor × %;
+  plataforma = valor − imposto; leads = plataforma ÷ CPL; disparo = qtd × valor unitário; atendimentos = qtd × custo
+  WhatsApp + qtd × custo do token; total = Meta + Google + disparo + atendimentos; tráfego mensal = Meta + Google;
+  semanal = mensal ÷ 4. **O imposto aqui é valor × %, por unidade e por canal** (na planilha: Meta 13,5% em Goiânia e
+  13% nas outras, Google 13%), diferente do Planejamento de Campanhas, que usa cartão ÷ 1,135; as duas telas não se
+  falam. A coluna "Total do grupo" é a soma real das unidades (CPL e % ponderados); a da planilha refazia a conta com
+  13% sobre o total e contava disparo de unidade zerada, por isso 4 linhas dela não batem com a planilha.
+- **Boleto / Pix do mês (`boletosDoMes`):** Meta = uma linha só, a soma de todas as unidades (conta única, nome em
+  `contaMeta`); Google = uma linha por `contaGoogle` (unidades com o mesmo nome de conta somam). Disparo, conversa e
+  token ficam em "Fora dos boletos".
+- **Tela** (`src/components/OrcamentoUnidades/`): `OrcamentoUnidades` (cabeçalho, navegador de mês, resumo, parâmetros),
+  `TabelaUnidades` (uma coluna por unidade, primeira coluna e total do grupo presos), `BoletosDoMes`,
+  `HistoricoOrcamento` (restaurar uma versão = gravar o `depois` dela, o que gera entrada nova), `campos`. Dados em
+  `src/hooks/useOrcamentoUnidades.js`: salva sozinho 1,2 s depois da última tecla, uma gravação por vez, e descarrega
+  ao trocar de mês, esconder a aba ou sair. **Mês sem plano** mostra a cópia do mês salvo mais próximo (`mesBase`) e só
+  grava na primeira edição ou em "Salvar como está".
+- **Conferir:** `node scripts/testar_orcamento_unidades.mjs` (as 5 unidades, o grupo, os boletos e o texto do histórico
+  contra a planilha). Sem login: `/dev/orcamento-unidades` (só em DEV, dados em memória com a planilha).
+- **Não ligado ainda:** o total do mês não conversa com o orçamento do Planejamento de Campanhas nem com a Calculadora
+  de ROI (`orcamentoSync.js`), e o pace da Inicial continua lendo os dois antigos.
+
 ### Contratação (`/contratacao`): entrevista pontuada + banco de talentos (2026-11-12)
 
 Só admin (rotas com `RequireAdmin`, item "Contratação" na seção Time da sidebar e RLS por

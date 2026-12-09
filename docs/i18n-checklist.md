@@ -683,6 +683,9 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/components/Inicial/VisoesInicial.jsx` (nasceu traduzido, chaves `inicial.visoes.*`, 06/12/2026)
 - [x] `api/_gworkspace_card.js` (nasceu traduzido, 03/12/2026: card do add-on do Google Workspace; dicionário pt/en
       no próprio arquivo, idioma pelo `commonEventObject.userLocale` do evento, porque o Google não manda `X-Idioma`)
+- [x] `src/components/OrcamentoUnidades/` (`OrcamentoUnidades`, `TabelaUnidades`, `BoletosDoMes`, `HistoricoOrcamento`,
+      `campos`) e `src/components/PlanejamentoSecao.jsx` (nasceram traduzidos, namespace `orcamentoUnidades`, 09/12/2026;
+      nome de unidade, de conta e de quem alterou são dados e não se traduzem)
 
 ## Regras para traduzir
 
