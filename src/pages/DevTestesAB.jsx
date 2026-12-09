@@ -1,7 +1,8 @@
 // Harness DEV (só import.meta.env.DEV): a tela de Testes A/B com um banco em
 // memória, sem login. Reproduz só o pedaço do cliente do Supabase que
 // src/lib/testesAB.js usa (select com embed das variantes, eq, in, order,
-// maybeSingle/single, insert, update, delete) e a view ab_resumo_variantes.
+// maybeSingle/single, insert, update, delete), a view ab_resumo_variantes e a
+// RPC ab_resumo_periodo (fatia fictícia do total).
 import { useMemo } from 'react'
 import { useParams } from 'react-router-dom'
 import TestesAB, { AmbienteAB } from './TestesAB'
@@ -100,7 +101,19 @@ function criarBanco() {
     }
     return q
   }
-  return { from }
+  // RPC ab_resumo_periodo: o banco em memória não tem eventos com data, então
+  // espalha o total por 30 dias e devolve a fatia do período (só para ver a tela).
+  function rpc(nome, args) {
+    if (nome !== 'ab_resumo_periodo') return Promise.resolve({ data: null, error: { message: `rpc ${nome} não existe no harness` } })
+    const dia = (d) => new Date(`${d}T12:00:00Z`).getTime()
+    const dias = args.p_de && args.p_ate ? Math.round((dia(args.p_ate) - dia(args.p_de)) / 864e5) + 1 : 30
+    const f = Math.min(1, Math.max(0, dias) / 30)
+    const data = tabela('ab_resumo_variantes')
+      .filter((r) => r.experimento_id === args.p_experimento)
+      .map((r) => ({ ...r, impressoes: Math.round(r.impressoes * f), visitas: Math.round(r.visitas * f), conversoes: Math.round(r.conversoes * f), conversoes_lead: Math.round(r.conversoes_lead * f), conversoes_clique: Math.round(r.conversoes_clique * f) }))
+    return new Promise((ok) => setTimeout(() => ok({ data, error: null }), 300))
+  }
+  return { from, rpc }
 }
 
 export default function DevTestesAB() {
