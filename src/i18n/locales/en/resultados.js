@@ -21,6 +21,7 @@ export default {
     vincularContas: 'Link accounts',
     funilDe: '{mes} funnel',
     lancamentosSemanais: ' (weekly entries)',
+    funilAno: '{ano} funnel',
   },
 
   modelo: {
@@ -100,9 +101,23 @@ export default {
     diario: 'Daily',
     semanal: 'Weekly',
     porLoja: 'By store',
+    anual: 'Annual',
+  },
+
+  anual: {
+    metrica: 'Metric',
+    totalAno: '{ano} total',
+    conversao: 'Conversion',
+    ticket: 'Average ticket',
+    anoAnterior: 'Previous year',
+    proximoAno: 'Next year',
+    abrirMes: 'Open {mes}',
+    dica: 'Each month uses the entries that hold the sales (weekly or daily). Click a month to open it.',
+    fonte: { semanal: 'entered weekly', diario: 'entered daily' },
   },
 
   evolucao: {
+    mensal: 'Monthly trend',
     semanal: 'Weekly trend',
     diaria: 'Daily trend',
     resumo: '{investido} spent · {leads} leads · {receita} in revenue',
