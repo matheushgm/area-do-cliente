@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { Search, Loader2, Plus, FileText, Sparkles } from 'lucide-react'
 import { cargoPorId, NIVEL_ROTULO, STATUS_CANDIDATO } from '../../lib/contratacao'
 import { abrirCurriculo, atualizarCandidato, listarCandidatos, ultimaEntrevista } from './data'
-import { Pagina, NivelBadge, StatusBadge, TriagemBadge, fmtData } from './ui'
-import { RESULTADOS_TRIAGEM } from '../../lib/triagemVaga'
+import { Pagina, NivelBadge, StatusBadge, TriagemSeletor, fmtData } from './ui'
+import { RESULTADOS_TRIAGEM, resultadoTriagem } from '../../lib/triagemVaga'
 
 const ORDENS = [
   { id: 'pontuacao', rotulo: 'Maior pontuação' },
@@ -20,6 +20,10 @@ const presencialBool = (c) => {
   const t = c.triagem?.respostas?.presencial
   return t === 'sim' ? true : t === 'nao' ? false : undefined
 }
+// Melhor triagem primeiro: Avança > Talvez > Não avança > sem triagem; empate pelos pontos do formulário.
+const PESO_TRIAGEM = { avanca: 3, talvez: 2, nao_avanca: 1 }
+const pesoTriagem = (c) => (PESO_TRIAGEM[resultadoTriagem(c)] || 0) * 1000 + (c.triagem?.pontos ?? -1)
+
 const presencialDe = (c) => {
   const v = presencialBool(c)
   return v === true ? 'Sim' : v === false ? 'Não' : '-'
@@ -50,7 +54,7 @@ export default function BancoTalentos({ cargoId, showToast }) {
       .filter(({ e }) => !nivel || e?.nivel === nivel)
       .filter(({ c }) => disp === 'todos' || (disp === 'disponiveis' ? !c.empregado : c.empregado))
       .filter(({ c }) => !status || c.status === status)
-      .filter(({ c }) => !triagem || (triagem === 'sem' ? !c.triagem : c.triagem?.resultado === triagem))
+      .filter(({ c }) => !triagem || (triagem === 'sem' ? !resultadoTriagem(c) : resultadoTriagem(c) === triagem))
       .filter(({ c }) => {
         if (!presencial) return true
         const v = presencialBool(c)
@@ -58,7 +62,7 @@ export default function BancoTalentos({ cargoId, showToast }) {
       })
     rows.sort((a, b) => {
       if (ordem === 'nome') return a.c.nome.localeCompare(b.c.nome)
-      if (ordem === 'triagem') return (b.c.triagem?.pontos ?? -1) - (a.c.triagem?.pontos ?? -1)
+      if (ordem === 'triagem') return pesoTriagem(b.c) - pesoTriagem(a.c)
       if (ordem === 'recentes') return String(b.e?.data || '').localeCompare(String(a.e?.data || ''))
       return (b.e?.pontuacao ?? -1) - (a.e?.pontuacao ?? -1)
     })
@@ -72,6 +76,18 @@ export default function BancoTalentos({ cargoId, showToast }) {
       await atualizarCandidato(c.id, { empregado, empregado_atualizado_em: new Date().toISOString() })
     } catch (err) {
       setLista((l) => l.map((x) => (x.id === c.id ? { ...x, empregado: !empregado } : x)))
+      showToast(err.message, 'error')
+    }
+  }
+
+  async function classificarTriagem(c, valor) {
+    const antes = { triagem_manual: c.triagem_manual ?? null, triagem_manual_em: c.triagem_manual_em ?? null }
+    const patch = { triagem_manual: valor, triagem_manual_em: valor ? new Date().toISOString() : null }
+    setLista((l) => l.map((x) => (x.id === c.id ? { ...x, ...patch } : x)))
+    try {
+      await atualizarCandidato(c.id, patch)
+    } catch (err) {
+      setLista((l) => l.map((x) => (x.id === c.id ? { ...x, ...antes } : x)))
       showToast(err.message, 'error')
     }
   }
@@ -109,10 +125,10 @@ export default function BancoTalentos({ cargoId, showToast }) {
           <option value="">Todos os status</option>
           {STATUS_CANDIDATO.map((s) => <option key={s.id} value={s.id}>{s.rotulo}</option>)}
         </select>
-        <select className="input-field w-auto text-sm" value={triagem} onChange={(e) => setTriagem(e.target.value)} title="Resultado do formulário da vaga">
+        <select className="input-field w-auto text-sm" value={triagem} onChange={(e) => setTriagem(e.target.value)} title="Triagem manual ou, sem ela, o resultado do formulário da vaga">
           <option value="">Triagem: todas</option>
           {RESULTADOS_TRIAGEM.map((r) => <option key={r.id} value={r.id}>{r.rotulo}</option>)}
-          <option value="sem">Sem formulário</option>
+          <option value="sem">Sem triagem</option>
         </select>
         <select className="input-field w-auto text-sm" value={presencial} onChange={(e) => setPresencial(e.target.value)} title="Resposta do formulário de inscrição">
           <option value="">Presencial: todos</option>
@@ -165,7 +181,7 @@ export default function BancoTalentos({ cargoId, showToast }) {
                   <td className="px-2 py-3 text-right font-black tabular-nums text-rl-text">{e?.pontuacao ?? '-'}</td>
                   <td className="px-2 py-3"><NivelBadge nivel={e?.nivel} />{e && !e.finalizada && <span className="block text-[10px] text-rl-gold mt-0.5">em andamento</span>}</td>
                   <td className="px-2 py-3"><StatusBadge status={c.status} /></td>
-                  <td className="px-2 py-3">{c.triagem ? <TriagemBadge triagem={c.triagem} comPontos /> : <span className="text-xs text-rl-muted">-</span>}</td>
+                  <td className="px-2 py-3"><TriagemSeletor c={c} onChange={(v) => classificarTriagem(c, v)} /></td>
                   <td className="px-2 py-3 text-xs text-rl-subtle">{fmtData(e?.data)}</td>
                   <td className="px-2 py-3 text-xs text-rl-subtle">{presencialDe(c)}</td>
                   <td className="px-2 py-3 text-xs text-rl-subtle">{c.pretensao_salarial ? Number(c.pretensao_salarial).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }) : '-'}</td>
@@ -183,7 +199,7 @@ export default function BancoTalentos({ cargoId, showToast }) {
         </div>
       )}
       <p className="text-[11px] text-rl-muted">
-        {linhas.length} {linhas.length === 1 ? 'candidato' : 'candidatos'}. A chave "Já empregado?" tira a pessoa da lista de disponíveis sem apagar o histórico.
+        {linhas.length} {linhas.length === 1 ? 'candidato' : 'candidatos'}. Na coluna Triagem dá para classificar cada candidato na mão; a classificação manual vale no lugar da do formulário. A chave "Já empregado?" tira a pessoa da lista de disponíveis sem apagar o histórico.
       </p>
     </Pagina>
   )
