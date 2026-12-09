@@ -68,6 +68,11 @@ export default function ResultadosAnuais({ resultados, year, setYear, onAbrirMes
   const grupos = { api: <FonteTag fonte="api" />, lancado: <FonteTag fonte="lancado" />, calc: <span className="text-[11px] font-semibold uppercase tracking-wide text-rl-muted">{t('resultados.calculado')}</span> }
 
   const cel = 'px-3 py-2 text-right tabular-nums whitespace-nowrap'
+  // Colunas listradas (pedido do Matheus, 2026-12-09): uma clara, uma escura, com divisória
+  // entre os meses, para a leitura seguir a coluna. O mês atual fica com a tinta roxa.
+  const fundoMes = m => (m === mesAtual ? 'bg-rl-purple/10' : m % 2 === 1 ? 'bg-rl-bg' : 'bg-rl-card')
+  const colMes = m => `border-l border-rl-border ${fundoMes(m)}`
+  const colTotal = 'border-l-2 border-rl-border bg-rl-bg'
   return (
     <div className="rounded-2xl border border-rl-border overflow-hidden">
       <div className="flex items-center justify-between gap-3 flex-wrap px-4 py-3 bg-rl-surface/60 border-b border-rl-border">
@@ -84,7 +89,7 @@ export default function ResultadosAnuais({ resultados, year, setYear, onAbrirMes
             <tr className="text-xs text-rl-muted border-b border-rl-border">
               <th className="sticky left-0 z-10 bg-rl-card px-3 py-2 text-left font-medium">{t('resultados.anual.metrica')}</th>
               {meses.map((x, m) => (
-                <th key={m} className={`px-3 py-2 text-right font-medium ${m === mesAtual ? 'bg-rl-purple/8 text-rl-text' : ''} ${m > mesAtual ? 'opacity-50' : ''}`}>
+                <th key={m} className={`px-3 py-2 text-right font-medium ${colMes(m)} ${m === mesAtual ? 'text-rl-text' : ''} ${m > mesAtual ? 'opacity-50' : ''}`}>
                   <button
                     onClick={() => onAbrirMes(m, x.fonte)}
                     title={`${t('resultados.anual.abrirMes', { mes: nomeMes(m) })} · ${t(`resultados.anual.fonte.${x.fonte}`)}`}
@@ -94,7 +99,7 @@ export default function ResultadosAnuais({ resultados, year, setYear, onAbrirMes
                   </button>
                 </th>
               ))}
-              <th className="px-3 py-2 text-right font-semibold text-rl-text bg-rl-surface/60 border-l border-rl-border">{t('resultados.anual.totalAno', { ano: year })}</th>
+              <th className={`px-3 py-2 text-right font-semibold text-rl-text ${colTotal}`}>{t('resultados.anual.totalAno', { ano: year })}</th>
             </tr>
           </thead>
           <tbody>
@@ -102,18 +107,20 @@ export default function ResultadosAnuais({ resultados, year, setYear, onAbrirMes
               const iniciaGrupo = i === 0 || linhas[i - 1][3] !== grupo
               return [
                 iniciaGrupo && (
-                  <tr key={grupo} className="bg-rl-surface/30">
-                    <td colSpan={14} className="sticky left-0 px-3 pt-2.5 pb-1">{grupos[grupo]}</td>
+                  <tr key={grupo}>
+                    <td className="sticky left-0 z-10 bg-rl-card px-3 pt-2.5 pb-1">{grupos[grupo]}</td>
+                    {meses.map((_, m) => <td key={m} className={`${colMes(m)} ${m > mesAtual ? 'opacity-40' : ''}`} />)}
+                    <td className={colTotal} />
                   </tr>
                 ),
-                <tr key={k} className="border-b border-rl-border/50 hover:bg-rl-surface/40">
+                <tr key={k} className="border-b border-rl-border/50">
                   <td className="sticky left-0 z-10 bg-rl-card px-3 py-2 font-medium text-rl-text whitespace-nowrap">{rotulo}</td>
                   {meses.map((x, m) => (
-                    <td key={m} className={`${cel} ${grupo === 'calc' ? 'text-rl-subtle' : ''} ${m === mesAtual ? 'bg-rl-purple/5' : ''} ${m > mesAtual ? 'opacity-40' : ''}`}>
+                    <td key={m} className={`${cel} ${colMes(m)} ${grupo === 'calc' ? 'text-rl-subtle' : ''} ${m > mesAtual ? 'opacity-40' : ''}`}>
                       {x.vazio ? '—' : valor(x)}
                     </td>
                   ))}
-                  <td className={`${cel} font-semibold text-rl-text bg-rl-surface/60 border-l border-rl-border`}>{temDado(total) ? valor(total) : '—'}</td>
+                  <td className={`${cel} font-semibold text-rl-text ${colTotal}`}>{temDado(total) ? valor(total) : '—'}</td>
                 </tr>,
               ]
             })}
