@@ -58,8 +58,9 @@ function limpo(t) {
 // exige ROTEIRO ou um número logo no começo do texto do heading.
 const INICIO_ROTEIRO = /^#{1,4}[ \t]+(?:ROTEIRO[ \t]+\d+|\d+[.):\-—])/im
 
-// Qualquer rótulo em negrito e caixa alta, sem depender do nome da seção.
-const TEM_ROTULO = /^\s*\*\*[^*\n]*\p{Lu}{3}[^*\n]*\*\*/mu
+// Qualquer rótulo em negrito, sem depender do nome da seção: em caixa alta
+// ("**GANCHO (0s – 3s):**") ou curto com dois-pontos ("**Gancho:**", roteiros de 17/11).
+const TEM_ROTULO = /^\s*\*\*(?:[^*\n]*\p{Lu}{3}[^*\n]*|[^*\n]{1,40}:)\*\*|^\s*\*\*[^*\n]{1,40}\*\*:/mu
 
 export function splitRoteiros(content) {
   const texto = String(content || '')
@@ -151,8 +152,12 @@ export function parseRoteiro(chunk) {
   for (const linha of texto.split('\n')) {
     const m = linha.match(/^\s*\*\*([^*\n]+?)\*\*:?[ \t]*(.*)$/)
     const nucleo = m ? m[1].replace(/\p{Extended_Pictographic}|️/gu, '').replace(/\([^)]*\)/g, '').replace(/:$/, '').trim() : ''
-    // Caixa alta distingue rótulo de uma frase que apenas começa com negrito.
-    if (m && nucleo && nucleo === nucleo.toUpperCase() && /\p{L}/u.test(nucleo)) {
+    // Caixa alta, ou poucas palavras com dois-pontos ("**Gancho:**"), distingue rótulo
+    // de uma frase que apenas começa com negrito.
+    const comDoisPontos = m && (/:\s*$/.test(m[1]) || /^\s*\*\*[^*\n]+\*\*:/.test(linha))
+    const ehRotulo = nucleo && /\p{L}/u.test(nucleo)
+      && (nucleo === nucleo.toUpperCase() || (comDoisPontos && nucleo.split(/\s+/).length <= 4))
+    if (m && ehRotulo) {
       atual = { rotulo: m[1], nucleo, linhas: m[2] ? [m[2]] : [] }
       secoesBrutas.push(atual)
     } else if (atual) {
@@ -170,7 +175,7 @@ export function parseRoteiro(chunk) {
   const secoes = []
   for (const sc of secoesBrutas) {
     const bruto = sc.linhas.filter((l) => !/^\s*-{3,}\s*$/.test(l)).join('\n').replace(/^[ \t]*\n/, '').trim()
-    if (/^LEGENDA/.test(sc.nucleo)) { legenda = bruto; continue }
+    if (/^LEGENDA/i.test(sc.nucleo)) { legenda = bruto; continue }
     let corpo = semAnotacaoDeTipo(bruto)
     // Gerações antigas trazem o desenvolvimento numa tabela "| Tempo | Fala | Imagem |".
     if (!/\p{L}/u.test(corpo.replace(/[|\-:\s]/g, ''))) corpo = ''
