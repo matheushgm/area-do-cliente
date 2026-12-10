@@ -1139,7 +1139,7 @@ async function fetchAccounts() {
   const [acc, proj, cpl, sq, plans, projLinks] = await Promise.all([
     get('dashboard_accounts_public?select=account_name,project_id,squad_id,clickup_folder_id,hidden'),
     get('dashboard_projects_public?select=id,company_name,squad_name,clickup_folder_id'),
-    get('cpl_targets_public?select=company_name,cpl_target,cac_target,mql_target,metrica_formulario,funil,cpa_target,cpc_target,carrinho_target,checkout_target,taxa_clique_carrinho,taxa_carrinho_checkout,taxa_checkout_compra'),
+    get('cpl_targets_public?select=company_name,cpl_target,cac_target,mql_target,metrica_formulario,funil,cpa_target,cpc2_target,checkout2_target,pagamento_target,taxa_clique_checkout,taxa_checkout_pagamento,taxa_pagamento_compra'),
     get('dashboard_squads_public?select=id,name'),
     // Último plano de campanha por projeto (verba planejada do período, por
     // canal/campanha) — view só para authenticated: sem login volta [].
@@ -1160,8 +1160,9 @@ async function fetchAccounts() {
     // Funil de e-commerce da Calculadora de ROI (migration 166): a meta é o CPA (mídia ÷ compras)
     if (r.funil === 'ecommerce') {
       const f = v => v != null ? parseFloat(v) : null
-      mxBy[n].ecom = { cpa: f(r.cpa_target), cpc: f(r.cpc_target), carrinho: f(r.carrinho_target), checkout: f(r.checkout_target),
-        cliqueCarrinho: f(r.taxa_clique_carrinho), carrinhoCheckout: f(r.taxa_carrinho_checkout), checkoutCompra: f(r.taxa_checkout_compra) }
+      // Funil sem carrinho (migration 168): Clique → Checkout → Pagamento → Compra
+      mxBy[n].ecom = { cpa: f(r.cpa_target), cpc: f(r.cpc2_target), checkout: f(r.checkout2_target), pagamento: f(r.pagamento_target),
+        cliqueCheckout: f(r.taxa_clique_checkout), checkoutPagamento: f(r.taxa_checkout_pagamento), pagamentoCompra: f(r.taxa_pagamento_compra) }
     }
   })
   const planBy = {}; plans.forEach(r => { if (r.project_id && r.answers) planBy[r.project_id] = r.answers })
@@ -5146,11 +5147,13 @@ function aggMetrics(rows, isMeta) {
     // "ROAS de vendas" é razão por linha → agrega como receita (ROAS×gasto) ÷ gasto.
     const purchases = rows.reduce((a,r)=>a+num(r['Número de vendas']),0)
     const revenue = rows.reduce((a,r)=>a+num(r['ROAS de vendas'])*num(r['Valor investido']),0)
-    // Funil de e-commerce (pixel): clique → carrinho → checkout → compra. Só
+    // Funil de e-commerce (pixel): clique → checkout → pagamento → compra (o carrinho
+    // do Meta conta cada item adicionado, então só entra para detectar a conta). Só
     // aparece quando a conta tem campanha de Vendas ou já registrou algum evento
     // do funil (senão é ruído p/ conta de lead/WhatsApp).
     const carts = rows.reduce((a,r)=>a+num(r['Adições ao carrinho']),0)
     const checkouts = rows.reduce((a,r)=>a+num(r['Finalizações de compra iniciadas']),0)
+    const payments = rows.reduce((a,r)=>a+num(r['Adições de informações de pagamento']),0)
     const hasEcom = carts>0 || checkouts>0 || purchases>0 || rows.some(r => /OUTCOME_SALES|CONVERSIONS|PRODUCT_CATALOG_SALES/.test(r['Objetivo de Campanha']||'') && /compra/i.test(r['Tipo de resultado']||''))
     // Conversão custom MQL (ex.: Grupo AJ = mql_aj, GoVendas = mql_go): conta o
     // resultado das linhas cujo "Tipo de resultado" é MQL e a taxa de avanço
@@ -5193,8 +5196,8 @@ function aggMetrics(rows, isMeta) {
     const lpRate = clicks > 0 ? convGen/clicks*100 : null
     return { spend, impressions, clicks, conv, shares, followers, profileVisits, cpm:impressions>0?spend/impressions*1000:null, ctr:impressions>0?clicks/impressions*100:null, cpl:conv>0?spend/conv:null, convRate:clicks>0?conv/clicks*100:null, frequency,
       purchases, cpp:purchases>0?spend/purchases:null, revenue, roas:spend>0?revenue/spend:null,
-      hasEcom, carts, checkouts, cpCart:carts>0?spend/carts:null, cpCheckout:checkouts>0?spend/checkouts:null,
-      clickToCart:clicks>0?carts/clicks*100:null, cartToCheckout:carts>0?checkouts/carts*100:null, checkoutToPurchase:checkouts>0?purchases/checkouts*100:null,
+      hasEcom, carts, checkouts, payments, cpCheckout:checkouts>0?spend/checkouts:null, cpPayment:payments>0?spend/payments:null,
+      clickToCheckout:clicks>0?checkouts/clicks*100:null, checkoutToPayment:checkouts>0?payments/checkouts*100:null, paymentToPurchase:payments>0?purchases/payments*100:null,
       hasMql, mql, leads, mqlLabel, cpMql:mql>0?mqlSpend/mql:null, leadToMql:convGen>0?mql/convGen*100:null,
       sql, cpSql:sql>0?spend/sql:null, convToSql:convGen>0?sql/convGen*100:null,
       lpv, lpRate, convGen, convByType, cpConvGen:convGen>0?spend/convGen:null, cpLead:leads>0?spend/leads:null,
@@ -5260,7 +5263,7 @@ function alvoTileHTML(atual, alvo, menorMelhor, fmt) {
 //          tudo menos compra) → MQL: custo por conversão/MQL, taxa de conversão
 //          da LP e avanço Conversão→MQL.
 // 'ecom' = só métricas padrão de e-commerce do Meta, onde a conversão é a
-//          própria compra (carrinho → checkout → compra, ROAS).
+//          própria compra (checkout → pagamento → compra, ROAS).
 // A escolha fica salva por cliente; sem escolha, abre em E-commerce quando a
 // conta tem campanha otimizada pra compra (Tipo de resultado = Compras) nos
 // dados carregados, senão em MQL. (Uma compra avulsa numa conta de lead, ex.
@@ -5324,13 +5327,13 @@ function perfEcomTilesHTML(cur, prv) {
       ${tileHTML(tt('v3.mg.valorCompras'), fmtMoneyShort(cur.revenue), pctVar(cur.revenue, prv.revenue), false, tt('v3.mg.valorComprasTip'))}
       ${tileHTML('ROAS', cur.roas!=null?cur.roas.toLocaleString(localeAtual(),{minimumFractionDigits:2,maximumFractionDigits:2})+'x':'—', pctVar(cur.roas, prv.roas), false, tt('v3.mg.roasTip'))}
       ${tileHTML(tt('v3.mg.txCompra'), fmtPctVal(cur.purchaseRate), pctVar(cur.purchaseRate, prv.purchaseRate), false, txHint)}
-      ${tileHTML(tt('v3.mg.carrinhos'), fmtInt(cur.carts), pctVar(cur.carts, prv.carts), false, tt('v3.mg.carrinhosTip'))}
-      ${tileHTML(tt('v3.mg.custoCarrinho'), fmtMoney(cur.cpCart), pctVar(cur.cpCart, prv.cpCart), true, '', '', A(cur.cpCart, m?.carrinho, true, fmtMoney))}
       ${tileHTML(tt('v3.mg.checkouts'), fmtInt(cur.checkouts), pctVar(cur.checkouts, prv.checkouts), false, tt('v3.mg.checkoutsTip'))}
       ${tileHTML(tt('v3.mg.custoCheckout'), fmtMoney(cur.cpCheckout), pctVar(cur.cpCheckout, prv.cpCheckout), true, '', '', A(cur.cpCheckout, m?.checkout, true, fmtMoney))}
-      ${tileHTML(tt('v3.mg.cliqueCarrinho'), fmtPctVal(cur.clickToCart), pctVar(cur.clickToCart, prv.clickToCart), false, tt('v3.mg.cliqueCarrinhoTip'), '', A(cur.clickToCart, m?.cliqueCarrinho, false, fmtPctVal))}
-      ${tileHTML(tt('v3.mg.carrinhoCheckout'), fmtPctVal(cur.cartToCheckout), pctVar(cur.cartToCheckout, prv.cartToCheckout), false, tt('v3.mg.carrinhoCheckoutTip'), '', A(cur.cartToCheckout, m?.carrinhoCheckout, false, fmtPctVal))}
-      ${tileHTML(tt('v3.mg.checkoutCompra'), fmtPctVal(cur.checkoutToPurchase), pctVar(cur.checkoutToPurchase, prv.checkoutToPurchase), false, tt('v3.mg.checkoutCompraTip'), '', A(cur.checkoutToPurchase, m?.checkoutCompra, false, fmtPctVal))}`
+      ${tileHTML(tt('v3.mg.pagamentos'), fmtInt(cur.payments), pctVar(cur.payments, prv.payments), false, tt('v3.mg.pagamentosTip'))}
+      ${tileHTML(tt('v3.mg.custoPagamento'), fmtMoney(cur.cpPayment), pctVar(cur.cpPayment, prv.cpPayment), true, '', '', A(cur.cpPayment, m?.pagamento, true, fmtMoney))}
+      ${tileHTML(tt('v3.mg.cliqueCheckout'), fmtPctVal(cur.clickToCheckout), pctVar(cur.clickToCheckout, prv.clickToCheckout), false, tt('v3.mg.cliqueCheckoutTip'), '', A(cur.clickToCheckout, m?.cliqueCheckout, false, fmtPctVal))}
+      ${tileHTML(tt('v3.mg.checkoutPagamento'), fmtPctVal(cur.checkoutToPayment), pctVar(cur.checkoutToPayment, prv.checkoutToPayment), false, tt('v3.mg.checkoutPagamentoTip'), '', A(cur.checkoutToPayment, m?.checkoutPagamento, false, fmtPctVal))}
+      ${tileHTML(tt('v3.mg.pagamentoCompra'), fmtPctVal(cur.paymentToPurchase), pctVar(cur.paymentToPurchase, prv.paymentToPurchase), false, tt('v3.mg.pagamentoCompraTip'), '', A(cur.paymentToPurchase, m?.pagamentoCompra, false, fmtPctVal))}`
 }
 function perfFunnelHTML(cur) {
   const top = cur.clicks
@@ -6475,7 +6478,7 @@ async function renderParametros(container, client, acName) {
     const fmtM = v => v!=null ? 'R$ '+parseFloat(v).toLocaleString(localeAtual(),{minimumFractionDigits:2,maximumFractionDigits:2}) : '—'
     const fmtP = v => v!=null ? parseFloat(v).toFixed(1)+'%' : '—'
     const Row = (k,v,cls)=>`<div class="param-row"><span class="param-key">${k}</span><span class="param-val${cls?' '+cls:''}">${v}</span></div>`
-    // Funil de e-commerce da Calculadora de ROI (migration 166): Clique → Carrinho → Checkout → Compra, meta = CPA
+    // Funil de e-commerce da Calculadora de ROI (migration 168): Clique → Checkout → Pagamento → Compra, meta = CPA
     const em = state.accounts[client]?.ecomMetas
     if (em) {
       const qtd = custo => (custo > 0 && row.media_orcamento != null) ? Math.round(parseFloat(row.media_orcamento) / custo) : null
@@ -6486,13 +6489,13 @@ async function renderParametros(container, client, acName) {
           ${Row(tt('v4.par.verbaMidia'), fmtM(row.media_orcamento))}${Row(tt('v4.par.custoGestao'), fmtM(row.custo_marketing))}${Row(tt('v4.par.total'), fmtM(row.total_investimento), 'param-accent')}
         </div>
         <div class="param-card"><div class="param-card-title">${ic('target','🎯')} ${tt('v4.par.funil')}</div>
-          ${Row(tt('v4.par.cliques'), fmtN(qtd(em.cpc)))}${Row(tt('v4.par.carrinhos'), fmtN(qtd(em.carrinho)))}${Row(tt('v4.par.checkouts'), fmtN(qtd(em.checkout)))}${Row(tt('v4.par.compras'), fmtN(row.vendas_necessarias))}
+          ${Row(tt('v4.par.cliques'), fmtN(qtd(em.cpc)))}${Row(tt('v4.par.checkouts'), fmtN(qtd(em.checkout)))}${Row(tt('v4.par.pagamentos'), fmtN(qtd(em.pagamento)))}${Row(tt('v4.par.compras'), fmtN(row.vendas_necessarias))}
         </div>
         <div class="param-card"><div class="param-card-title">${ic('chart','📊')} ${tt('v4.par.targets')}</div>
-          ${Row(tt('v4.par.cpaAlvo'), fmtM(em.cpa), 'param-good')}${Row(tt('v4.par.cpcAlvo'), fmtM(em.cpc))}${Row(tt('v4.par.carrinhoAlvo'), fmtM(em.carrinho))}${Row(tt('v4.par.checkoutAlvo'), fmtM(em.checkout))}${Row(tt('v4.par.roiDesejado'), fmtP(row.roi_desejado))}${Row(tt('v4.par.margemBruta'), fmtP(row.margem_bruta))}${Row(tt('v4.par.ticketMedio'), fmtM(row.ticket_medio))}
+          ${Row(tt('v4.par.cpaAlvo'), fmtM(em.cpa), 'param-good')}${Row(tt('v4.par.cpcAlvo'), fmtM(em.cpc))}${Row(tt('v4.par.checkoutAlvo'), fmtM(em.checkout))}${Row(tt('v4.par.pagamentoAlvo'), fmtM(em.pagamento))}${Row(tt('v4.par.roiDesejado'), fmtP(row.roi_desejado))}${Row(tt('v4.par.margemBruta'), fmtP(row.margem_bruta))}${Row(tt('v4.par.ticketMedio'), fmtM(row.ticket_medio))}
         </div>
         <div class="param-card"><div class="param-card-title">${ic('refresh','🔄')} ${tt('v4.par.taxas')}</div>
-          ${Row(tt('v4.par.cliqueCarrinho'), fmtP(em.cliqueCarrinho))}${Row(tt('v4.par.carrinhoCheckout'), fmtP(em.carrinhoCheckout))}${Row(tt('v4.par.checkoutCompra'), fmtP(em.checkoutCompra))}${Row(tt('v4.par.qtdCompras'), row.qtd_compras!=null?row.qtd_compras:'—')}
+          ${Row(tt('v4.par.cliqueCheckout'), fmtP(em.cliqueCheckout))}${Row(tt('v4.par.checkoutPagamento'), fmtP(em.checkoutPagamento))}${Row(tt('v4.par.pagamentoCompra'), fmtP(em.pagamentoCompra))}${Row(tt('v4.par.qtdCompras'), row.qtd_compras!=null?row.qtd_compras:'—')}
         </div>
       </div>
     </div>`

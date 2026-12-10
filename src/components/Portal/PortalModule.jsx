@@ -262,12 +262,12 @@ function RoiBlock({ calc, result }) {
       {result && r.funil === 'ecommerce' && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <Field label={t('roi.calc.cliquesNec')} value={int(r.cliquesNecessarios)} />
-          <Field label={t('roi.calc.carrinhosNec')} value={int(r.carrinhosNecessarios)} />
           <Field label={t('roi.calc.checkoutsNec')} value={int(r.checkoutsNecessarios)} />
+          <Field label={t('roi.calc.pagamentosNec')} value={int(r.pagamentosNecessarios)} />
           <Field label={t('roi.calc.comprasNec')} value={int(r.vendasNecessarias)} />
           <Field label={t('roi.calc.cpcMidia')} value={money(r.cpc)} />
-          <Field label={t('roi.calc.custoCarrinhoMidia')} value={money(r.custoPorCarrinho)} />
           <Field label={t('roi.calc.custoCheckoutMidia')} value={money(r.custoPorCheckout)} />
+          <Field label={t('roi.calc.custoPagamentoMidia')} value={money(r.custoPorPagamento)} />
           <Field label={t('roi.calc.cpaAlvo')} value={money(r.cpa)} />
           <Field label={t('portal.roi.investimento')} value={money(r.totalInvestimento)} />
           <Field label={t('portal.roi.faturamento')} value={money(r.faturamento)} />
