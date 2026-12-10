@@ -89,7 +89,10 @@ const gravarDepois = (entrada) => setTimeout(() => { gravarIdb(entrada) }, 0)
 // histórico inteiro) é atributo da entrada, não da chave: uma entrada com mais dias
 // serve a quem pede menos.
 const memoria = new Map()
-const idDe = (fonte, canal, contas) => `${fonte}|${canal}|${contas ? contas.join('\u0001') : '*'}`
+// Coluna nova numa fonte = versão nova na chave (`rollup@2`: compras e valor, migration
+// 167), senão a entrada antiga seguiria servindo linhas sem ela. A antiga sai pelo despejo.
+const VERSAO_FONTE = { rollup: 'rollup@2' }
+const idDe = (fonte, canal, contas) => `${VERSAO_FONTE[fonte] || fonte}|${canal}|${contas ? contas.join('\u0001') : '*'}`
 const cobre = (e, inicio) => e && (e.desde == null || (inicio != null && e.desde <= inicio))
 
 async function carregarEntrada(id) {

@@ -56,7 +56,9 @@ export default {
     alvo: {
       semRoi: 'Sem Calculadora de ROI preenchida no projeto da Área do Cliente',
       semConv: 'Sem conversões no período para comparar com o alvo',
-      cpaEcom: 'Funil de e-commerce: a meta é o CPA de {alvo} por compra. Compare na conta, visão E-commerce do quadrante Performance.',
+      cpaEcom: 'Funil de e-commerce: a meta é o CPA de {alvo} por compra.',
+      cpaAbaixo: 'Custo por compra do período {pct}% abaixo do CPA alvo da Calculadora de ROI ({alvo})',
+      cpaAcima: 'Custo por compra do período {pct}% ACIMA do CPA alvo da Calculadora de ROI ({alvo})',
       abaixo: 'CPL do período {pct}% abaixo do máximo da Calculadora de ROI ({alvo})',
       acima: 'CPL do período {pct}% ACIMA do máximo da Calculadora de ROI ({alvo})',
     },
@@ -312,7 +314,9 @@ export default {
     alvo: {
       semRoi: 'No ROI Calculator filled in for this project in the Client Area',
       semConv: 'No conversions in the period to compare with the target',
-      cpaEcom: 'E-commerce funnel: the target is a CPA of {alvo} per purchase. Compare it in the account, E-commerce view of the Performance panel.',
+      cpaEcom: 'E-commerce funnel: the target is a CPA of {alvo} per purchase.',
+      cpaAbaixo: 'Cost per purchase in the period is {pct}% below the ROI Calculator CPA target ({alvo})',
+      cpaAcima: 'Cost per purchase in the period is {pct}% ABOVE the ROI Calculator CPA target ({alvo})',
       abaixo: 'Period CPL is {pct}% below the ROI Calculator max ({alvo})',
       acima: 'Period CPL is {pct}% ABOVE the ROI Calculator max ({alvo})',
     },

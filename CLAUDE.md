@@ -358,8 +358,13 @@ O seletor fica no card de taxas do `ROICalculator`; a conta é `calcularResultad
 fica **sem `cpl_target` e `mql_target`** (as campanhas de conversa/lead da conta não são julgadas por meta de compra) e ganha
 `cpa_target` (= `cac_target`), `cpc_target`, `carrinho_target`, `checkout_target` e as taxas; mudou a conta num lado, mude no
 outro. No viewer, `ecomMetas` da conta: a visão E-commerce do quadrante Performance abre por padrão e cada tile mostra a meta
-(verde/vermelho, `alvoTileHTML`), a coluna Alvo da lista mostra o CPA sem comparar (a lista só tem conversões gerais) e a aba
-Parâmetros mostra o funil de e-commerce. Resumo do cliente, portal e PDFs da calculadora também trocam o funil.
+(verde/vermelho, `alvoTileHTML`), a aba Parâmetros mostra o funil de e-commerce. **Na lista de contas (migration 167)** a linha Meta da conta e-commerce
+conta só as **compras** (`Número de vendas`; `cfgFor` passa `convKeysDe` e `valorKey` ao `buildStats`), então Conv., CPL
+(= custo por compra), Tx. Conv., Tend. 3d, Conversões ontem e o status são de compras; a célula mostra o valor das compras
+embaixo e o Alvo compara o custo por compra com o CPA (Google e total: CPA sem comparar). O `dash_daily` ganhou `vendas` e
+`valor_vendas` (= ROAS de vendas × investido, linha a linha; o coletor não traz o valor da compra). A rodada do coletor
+preenche só os últimos 8 dias: projeto que vira e-commerce precisa de
+`select dash_daily_preencher_vendas('<conta Meta>')` para o histórico. A chave do rollup no cache local virou `rollup@2`. Resumo do cliente, portal e PDFs da calculadora também trocam o funil.
 
 **Orçamento do mês sincronizado (2026-11-14, `src/lib/orcamentoSync.js`):** o "Orçamento Total do Mês" da 1ª conta
 do `campaign_plans` e o `media_orcamento` do 1º cenário da Calculadora de ROI são o mesmo número. `updateProject`

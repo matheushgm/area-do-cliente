@@ -118,6 +118,12 @@ export default {
       saldo: 'Saldo',
       adsAtivos: 'Ads ativos',
     },
+    ecom: {
+      compras: 'compras',
+      emVendas: '{valor} em vendas',
+      convTip: 'Conta de e-commerce: só as compras ({compras}), não todas as conversões ({todas}). Valor das compras no período: {valor}, ROAS {roas}.',
+      cpaTip: 'Custo por compra (investimento ÷ compras)',
+    },
     acctCol: {
       name: 'Conta',
       canal: 'Canal',
@@ -432,6 +438,12 @@ export default {
       convOntem: 'Conv. yesterday',
       saldo: 'Balance',
       adsAtivos: 'Active ads',
+    },
+    ecom: {
+      compras: 'purchases',
+      emVendas: '{valor} in sales',
+      convTip: 'E-commerce account: purchases only ({compras}), not all conversions ({todas}). Purchase value in the period: {valor}, ROAS {roas}.',
+      cpaTip: 'Cost per purchase (spend ÷ purchases)',
     },
     acctCol: {
       name: 'Account',

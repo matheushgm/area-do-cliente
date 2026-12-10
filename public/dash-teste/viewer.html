@@ -220,6 +220,9 @@
      tabela da visão Padrão para não mexer nas outras visualizações. */
   .dt-root .client-quad tbody .client-link { font-size:15px; font-weight:700; }
   .dt-root .client-quad tbody .ch-logo { width:20px; height:20px; vertical-align:-5px; }
+  .dt-root .cell-unit { font-size:11px; font-weight:600; color:rgb(var(--rl-muted)); }
+  .dt-root .cell-note { font-size:10.5px; font-weight:600; margin-top:2px; line-height:1.2;
+    white-space:nowrap; color:rgb(var(--rl-muted)); }
   .dt-root .cell-delta { font-size:10px; font-weight:700; margin-top:2px; line-height:1.2;
     white-space:nowrap; letter-spacing:.2px; }
   .dt-root .cell-delta.up { color:rgb(var(--rl-green)); }
@@ -1773,7 +1776,13 @@ function periods() {
 // Meta: total da conta conta só CONVERSÕES reais (coluna "Conversões");
 // awareness/tráfego (impressões, cliques, thruplay...) aparece por campanha no
 // drill-down via "Resultados", mas não soma no total. Google segue o CFG padrão.
-const cfgFor = ch => ch === 'meta' ? { ...CFG.meta, convKeys: ['Conversões'] } : CFG.google
+// Conta de projeto com funil de e-commerce na Calculadora de ROI (ecomMetas, hoje a Bio
+// Cosméticos): a lista conta só as COMPRAS ("Número de vendas" do rollup, migration 167)
+// e soma o valor delas. As outras seguem com todas as conversões.
+const ehEcom = name => !!state.accounts[name]?.ecomMetas
+const cfgFor = ch => ch === 'meta'
+  ? { ...CFG.meta, convKeys: ['Conversões'], convKeysDe: n => ehEcom(n) ? ['Número de vendas'] : null, valorKey: 'Valor de vendas' }
+  : CFG.google
 
 function statsFor(ch, p) {
   if (!p) return []
@@ -3048,13 +3057,17 @@ function padraoHTML(channels, P, st, s, leadsLabel, cplLabel, fmtSumPct) {
   // totais montam-se a partir de acctCols(), então esconder ou reordenar coluna
   // no menu "Colunas" não pode desalinhar cabeçalho e corpo.
   const cols = acctCols()
+  // Linha de conta Meta de e-commerce: Conv. = compras, com o valor das compras embaixo.
+  const ecomConta = x => x.channel === 'meta' && ehEcom(x.name)
   const CELA = {
     name:   x => `<td><span class="client-link" title="${esc(x.name)}">${esc(x.name)}</span>${newLookChip(x.name)}${hideBtnHTML(x.name)}</td>`,
     canal:  x => `<td>${chIco(x.channel)}</td>`,
     status: x => `<td><span class="pill ${pillCls(x.status)}">${pIco(x.status)}${statusRotulo(x.status)}</span></td>`,
-    conv:   x => `<td><span class="cell-val">${fmtNum(x.conv1)}</span>${cellDelta(x.varConv, false)}</td>`,
-    cpl:    x => `<td><span class="cell-val">${fmtMoney(x.cpl1)}</span>${cellDelta(x.varCpl, true)}</td>`,
-    alvo:   x => `<td class="col-target">${targetCellHTML(x.name, x.cpl1)}</td>`,
+    conv:   x => ecomConta(x)
+      ? `<td title="${esc(tt('v1.ecom.convTip', { compras: fmtNum(x.conv1), todas: fmtNum(x.convBase1), valor: fmtMoney(x.valor1), roas: x.spend1 > 0 ? decLocal(x.valor1 / x.spend1, 2) : '—' }))}"><span class="cell-val">${fmtNum(x.conv1)} <span class="cell-unit">${tt('v1.ecom.compras')}</span></span>${cellDelta(x.varConv, false)}<div class="cell-note">${tt('v1.ecom.emVendas', { valor: fmtMoneyCard(x.valor1) })}</div></td>`
+      : `<td><span class="cell-val">${fmtNum(x.conv1)}</span>${cellDelta(x.varConv, false)}</td>`,
+    cpl:    x => `<td${ecomConta(x) ? ` title="${esc(tt('v1.ecom.cpaTip'))}"` : ''}><span class="cell-val">${fmtMoney(x.cpl1)}</span>${cellDelta(x.varCpl, true)}</td>`,
+    alvo:   x => `<td class="col-target">${targetCellHTML(x.name, x.cpl1, x.channel)}</td>`,
     spend:  x => `<td><span class="cell-val">${fmtMoney(x.spend1)}</span>${cellDelta(x.varSpend, false)}</td>`,
     spend2: x => `<td>${fmtMoney(x.spend2)}</td>`,
     ctr:    x => `<td><span class="cell-val">${fmtRatio(x.ctr1)}</span>${cellDelta(x.varCtr, false)}</td>`,
@@ -3073,7 +3086,7 @@ function padraoHTML(channels, P, st, s, leadsLabel, cplLabel, fmtSumPct) {
     return mCardHTML(x.name,
     `<span class="pill pill-ico ${pillCls(x.status)}">${state.newLook ? '' : pillIco(x.status)}</span>`,
     `${chIco(x.channel)} ${trendHTML(x)}${target != null ? ` <span style="color:rgb(var(--dt-border-2))">·</span> ${goalBadge(target, x.cpl1, x.channel)}` : ''}`,
-    [[tt('v1.col.conversoes'), fmtNum(x.conv1), mDelta(x.varConv, false)],
+    [[ecomConta(x) ? tt('v1.ecom.compras') : tt('v1.col.conversoes'), fmtNum(x.conv1), mDelta(x.varConv, false)],
      [x.channel==='meta'?'CPL':'CPA', fmtMoneyCard(x.cpl1), mDelta(x.varCpl, true)],
      [tt('v1.col.investido'), fmtMoneyCard(x.spend1), mDelta(x.varSpend, false)],
      ['CTR', fmtRatio(x.ctr1), mDelta(x.varCtr, false)],
@@ -3580,11 +3593,19 @@ function paceCampaignsHTML(ch, account, pace, campaigns) {
 // Célula "CPL Alvo" das tabelas de conta da visão Padrão: o custo por conversão
 // MÁXIMO da Calculadora de ROI, colorido conforme o CPL do período cabe (verde)
 // ou estoura (vermelho) o limite — visível independente do status da conta.
-function targetCellHTML(name, cpl) {
-  // Funil de e-commerce: não há CPL alvo, a meta é o CPA (compra). A lista só tem as
-  // conversões gerais, então mostra a meta sem comparar; a comparação fica na conta (visão E-commerce).
+function targetCellHTML(name, cpl, ch) {
+  // Funil de e-commerce: não há CPL alvo, a meta é o CPA (compra). Na lista a conversão da
+  // conta Meta já é a compra (cfgFor), então o custo por compra é comparado com o CPA alvo.
   const ecomCpa = state.accounts[name]?.ecomMetas?.cpa
-  if (ecomCpa > 0) return `<span class="target-val" title="${esc(tt('v2.alvo.cpaEcom', { alvo: fmtMoney(ecomCpa) }))}">CPA ${fmtMoney(ecomCpa)}</span>`
+  if (ecomCpa > 0) {
+    const rot = `CPA ${fmtMoney(ecomCpa)}`
+    // Só a linha Meta conta compras; Google e o total misturado mostram a meta sem comparar.
+    if (cpl == null || ch !== 'meta') return `<span class="target-val" title="${esc(tt('v2.alvo.cpaEcom', { alvo: fmtMoney(ecomCpa) }))}">${rot}</span>`
+    const m = ((ecomCpa - cpl) / ecomCpa) * 100
+    return m >= 0
+      ? `<span class="target-val" title="${esc(tt('v2.alvo.cpaAbaixo', { pct: m.toFixed(0), alvo: fmtMoney(ecomCpa) }))}">${rot} <span class="target-ok">${em('✅')}</span></span>`
+      : `<span class="target-val" title="${esc(tt('v2.alvo.cpaAcima', { pct: Math.abs(m).toFixed(0), alvo: fmtMoney(ecomCpa) }))}">${rot} <span class="target-over">${em('🚨')}</span></span>`
+  }
   const target = state.accounts[name]?.cplTarget?.value ?? null
   if (target == null) return `<span class="pace-none" title="${esc(tt('v2.alvo.semRoi'))}">—</span>`
   if (cpl == null) return `<span class="target-val" title="${esc(tt('v2.alvo.semConv'))}">${fmtMoney(target)}</span>`

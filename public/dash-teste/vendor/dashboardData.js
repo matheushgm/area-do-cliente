@@ -334,8 +334,13 @@ export function buildStats(rows, cfg, p) {
     const name = r[accountKey]?.trim(); const date = fmtDate(r[dateKey])
     if (!name || !date) return
     if (!byClient[name]) byClient[name] = []
-    byClient[name].push({ date, spend: num(r[spendKey]), conv: convKeys.reduce((a, k) => a + num(r[k]), 0),
-      clicks: clicksOf(r), impr: imprOf(r) })
+    // `convKeysDe(conta)` troca a conversão de uma conta (e-commerce conta só compras);
+    // sem ele, ou com null, valem as `convKeys` do canal.
+    const ks = (cfg.convKeysDe && cfg.convKeysDe(name)) || convKeys
+    const conv = ks.reduce((a, k) => a + num(r[k]), 0)
+    byClient[name].push({ date, spend: num(r[spendKey]), conv,
+      convBase: ks === convKeys ? conv : convKeys.reduce((a, k) => a + num(r[k]), 0),
+      valor: cfg.valorKey ? num(r[cfg.valorKey]) : 0, clicks: clicksOf(r), impr: imprOf(r) })
   })
 
   const ORDER = { 'CRÍTICO': 0, 'QUEDA': 1, 'ESTÁVEL': 2, 'MELHORA': 3 }
@@ -363,6 +368,11 @@ export function buildStats(rows, cfg, p) {
     const conv2 = p2r.reduce((a, r) => a + r.conv, 0)
     const spend1 = p1r.reduce((a, r) => a + r.spend, 0)
     const spend2 = p2r.reduce((a, r) => a + r.spend, 0)
+    // Valor das compras (só quando o cfg traz `valorKey`; ver convKeysDe).
+    const valor1 = p1r.reduce((a, r) => a + r.valor, 0)
+    const valor2 = p2r.reduce((a, r) => a + r.valor, 0)
+    // Conversões pelas convKeys do canal, para comparar quando a conta usa outras.
+    const convBase1 = p1r.reduce((a, r) => a + r.convBase, 0)
     const cpl1 = conv1 > 0 ? spend1 / conv1 : null
     const cpl2 = conv2 > 0 ? spend2 / conv2 : null
     const varConv = conv2 > 0 ? ((conv1 - conv2) / conv2) * 100 : (conv1 > 0 ? 100 : 0)
@@ -399,7 +409,7 @@ export function buildStats(rows, cfg, p) {
 
     const status = getStatus(varConv, varCpl, conv1)
     return {
-      name, conv1, conv2, spend1, spend2, cpl1, cpl2, varConv, varCpl, varSpend,
+      name, conv1, conv2, spend1, spend2, valor1, valor2, convBase1, cpl1, cpl2, varConv, varCpl, varSpend,
       clicks1, clicks2, impr1, impr2, ctr1, ctr2, varCtr, cr1, cr2, varCr, convYest,
       t1vals, trendDir, declining3d, status, chartConv, chartDates: sampled,
     }
