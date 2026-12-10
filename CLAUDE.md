@@ -350,16 +350,22 @@ monta o `Authorization: Bearer` das chamadas a `/api/*`.
 | `attachments` | N por projeto | `attachments` (array — upsert por id, `gravarLista`) |
 | `produtos` | N por projeto | `produtos` (array — `{ id, nome, tipo, answers }`) — tabela gerenciada pelo `ProdutoServicoModule` |
 
-**Funil de e-commerce na Calculadora de ROI (2026-12-10, migration 166, pedido do Matheus para a Bio Cosméticos):**
-`roi_calculators.funil` = `leads` (padrão, Lead → MQL → SQL → Venda) ou `ecommerce` (Clique → Carrinho → Checkout iniciado
-→ Compra, taxas em `taxa_clique_carrinho`/`taxa_carrinho_checkout`/`taxa_checkout_compra`, camelCase `taxaClique2Carrinho`…).
-O seletor fica no card de taxas do `ROICalculator`; a conta é `calcularResultadoRoi` (`funil: 'ecommerce'` no resultado, com
-`cpa` = mídia ÷ compras, `cpc`, `custoPorCarrinho`, `custoPorCheckout`). Na view `cpl_targets_public` o projeto e-commerce
-fica **sem `cpl_target` e `mql_target`** (as campanhas de conversa/lead da conta não são julgadas por meta de compra) e ganha
-`cpa_target` (= `cac_target`), `cpc_target`, `carrinho_target`, `checkout_target` e as taxas; mudou a conta num lado, mude no
-outro. No viewer, `ecomMetas` da conta: a visão E-commerce do quadrante Performance abre por padrão e cada tile mostra a meta
-(verde/vermelho, `alvoTileHTML`), a coluna Alvo da lista mostra o CPA sem comparar (a lista só tem conversões gerais) e a aba
-Parâmetros mostra o funil de e-commerce. Resumo do cliente, portal e PDFs da calculadora também trocam o funil.
+**Funil de e-commerce na Calculadora de ROI (2026-12-10, migrations 166 e 168, pedido do Matheus para a Bio Cosméticos):**
+`roi_calculators.funil` = `leads` (padrão, Lead → MQL → SQL → Venda) ou `ecommerce` (Clique → Checkout iniciado → Pagamento
+adicionado → Compra, taxas em `taxa_clique_checkout`/`taxa_checkout_pagamento`/`taxa_pagamento_compra`, camelCase
+`taxaClique2Checkout`/`taxaCheckout2Pagamento`/`taxaPagamento2Compra`). **O carrinho saiu do funil na 168:** o "Adições ao
+carrinho" do Meta conta cada item adicionado (Clique → Carrinho passava de 300% na Bio); as colunas antigas
+(`taxa_clique_carrinho`…, `carrinho_target`, `cpc_target`, `checkout_target`) ficam na tabela e na view só para não quebrar
+viewer em cache, o código não lê mais. Pagamento = evento AddPaymentInfo, coluna "Adições de informações de pagamento" do
+coletor (`dashboard-api`, desde 10/12/2026). O seletor fica no card de taxas do `ROICalculator`; a conta é
+`calcularResultadoRoi` (`funil: 'ecommerce'` no resultado, com `cpa` = mídia ÷ compras, `cpc`, `custoPorCheckout`,
+`custoPorPagamento`). Na view `cpl_targets_public` o projeto e-commerce fica **sem `cpl_target` e `mql_target`** (as campanhas de
+conversa/lead da conta não são julgadas por meta de compra) e ganha `cpa_target` (= `cac_target`), `cpc2_target`,
+`checkout2_target`, `pagamento_target` e as taxas; mudou a conta num lado, mude no outro. No viewer, `ecomMetas` da conta: a
+visão E-commerce do quadrante Performance abre por padrão e cada tile mostra a meta (verde/vermelho, `alvoTileHTML`): checkouts,
+pagamentos, custo de cada um e as três taxas (Clique→Checkout, Checkout→Pagamento, Pagamento→Compra). A coluna Alvo da lista
+mostra o CPA sem comparar (a lista só tem conversões gerais) e a aba Parâmetros mostra o funil. Resumo do cliente, portal e PDFs
+da calculadora também trocam o funil.
 
 **Orçamento do mês sincronizado (2026-11-14, `src/lib/orcamentoSync.js`):** o "Orçamento Total do Mês" da 1ª conta
 do `campaign_plans` e o `media_orcamento` do 1º cenário da Calculadora de ROI são o mesmo número. `updateProject`

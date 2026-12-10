@@ -274,20 +274,20 @@ export function exportROIPDF(calc, result, project) {
   if (!result) return
   const moeda = projectCurrency(project)
   const money = (n) => fmtCurrency(n, 2, moeda)
-  // Funil de e-commerce (migration 166): Clique → Carrinho → Checkout → Compra
+  // Funil de e-commerce (migration 168): Clique → Checkout → Pagamento → Compra
   const ecom = result.funil === 'ecommerce'
   const R = (chave, vars) => esc(t(`roi.calc.${chave}`, vars))
   const taxasHTML = ecom ? `
-        <div class="field"><div class="field-label">${R('taxasEcom.clique2carrinho')}</div><div class="field-value">${pctLocal(calc.taxaClique2Carrinho)}</div></div>
-        <div class="field"><div class="field-label">${R('taxasEcom.carrinho2checkout')}</div><div class="field-value">${pctLocal(calc.taxaCarrinho2Checkout)}</div></div>
-        <div class="field"><div class="field-label">${R('taxasEcom.checkout2compra')}</div><div class="field-value">${pctLocal(calc.taxaCheckout2Compra)}</div></div>` : `
+        <div class="field"><div class="field-label">${R('taxasEcom.clique2checkout')}</div><div class="field-value">${pctLocal(calc.taxaClique2Checkout)}</div></div>
+        <div class="field"><div class="field-label">${R('taxasEcom.checkout2pagamento')}</div><div class="field-value">${pctLocal(calc.taxaCheckout2Pagamento)}</div></div>
+        <div class="field"><div class="field-label">${R('taxasEcom.pagamento2compra')}</div><div class="field-value">${pctLocal(calc.taxaPagamento2Compra)}</div></div>` : `
         <div class="field"><div class="field-label">Lead → MQL</div><div class="field-value">${pctLocal(calc.taxaLead2MQL)}</div></div>
         <div class="field"><div class="field-label">MQL → SQL</div><div class="field-value">${pctLocal(calc.taxaMQL2SQL)}</div></div>
         <div class="field"><div class="field-label">${L('roi.sqlVenda')}</div><div class="field-value">${pctLocal(calc.taxaSQL2Venda)}</div></div>`
   const metasHTML = ecom ? `
         <div class="field"><div class="field-label">${R('cliquesNec')}</div><div class="field-value purple" style="font-size:20px">${fmtNum(result.cliquesNecessarios)}</div><div class="field-label" style="margin-top:4px">CPC: ${money(result.cpc)}</div></div>
-        <div class="field"><div class="field-label">${R('carrinhosNec')}</div><div class="field-value cyan" style="font-size:20px">${fmtNum(result.carrinhosNecessarios)}</div><div class="field-label" style="margin-top:4px">${R('custoCarrinhoMidia')}: ${money(result.custoPorCarrinho)}</div></div>
-        <div class="field"><div class="field-label">${R('checkoutsNec')}</div><div class="field-value" style="font-size:20px;color:#0891b2">${fmtNum(result.checkoutsNecessarios)}</div><div class="field-label" style="margin-top:4px">${R('custoCheckoutMidia')}: ${money(result.custoPorCheckout)}</div></div>
+        <div class="field"><div class="field-label">${R('checkoutsNec')}</div><div class="field-value cyan" style="font-size:20px">${fmtNum(result.checkoutsNecessarios)}</div><div class="field-label" style="margin-top:4px">${R('custoCheckoutMidia')}: ${money(result.custoPorCheckout)}</div></div>
+        <div class="field"><div class="field-label">${R('pagamentosNec')}</div><div class="field-value" style="font-size:20px;color:#0891b2">${fmtNum(result.pagamentosNecessarios)}</div><div class="field-label" style="margin-top:4px">${R('custoPagamentoMidia')}: ${money(result.custoPorPagamento)}</div></div>
         <div class="field"><div class="field-label">${R('comprasNec')}</div><div class="field-value green" style="font-size:20px">${fmtNum(result.vendasNecessarias)}</div><div class="field-label" style="margin-top:4px">${R('cpaAlvo')}: ${money(result.cpa)}</div></div>` : `
         <div class="field"><div class="field-label">${L('roi.leadsNecessarios')}</div><div class="field-value purple" style="font-size:20px">${fmtNum(result.leadsNecessarios)}</div><div class="field-label" style="margin-top:4px">CPL: ${money(result.custoPorLead)}</div></div>
         <div class="field"><div class="field-label">${L('roi.mqlsNecessarios')}</div><div class="field-value cyan" style="font-size:20px">${fmtNum(result.mqlsNecessarios)}</div><div class="field-label" style="margin-top:4px">CPM: ${money(result.custoPorMQL)}</div></div>
@@ -358,8 +358,8 @@ export function exportMetasSemanaisPDF(calc, result, project, numSemanas, mesAtu
 
   const metas = (result.funil === 'ecommerce' ? [
     { label: t('roi.calc.cliquesSemana'),   total: result.cliquesNecessarios,   color: 'purple' },
-    { label: t('roi.calc.carrinhosSemana'), total: result.carrinhosNecessarios, color: 'cyan'   },
-    { label: t('roi.calc.checkoutsSemana'), total: result.checkoutsNecessarios, color: 'cyan'   },
+    { label: t('roi.calc.checkoutsSemana'),  total: result.checkoutsNecessarios,  color: 'cyan'   },
+    { label: t('roi.calc.pagamentosSemana'), total: result.pagamentosNecessarios, color: 'cyan'   },
     { label: t('roi.calc.comprasSemana'),   total: result.vendasNecessarias,    color: 'green'  },
   ] : [
     { label: t('pdf.metas.leadsSemana'),  total: result.leadsNecessarios,  color: 'purple' },

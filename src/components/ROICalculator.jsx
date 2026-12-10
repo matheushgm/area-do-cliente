@@ -187,8 +187,8 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
               <div className="grid grid-cols-2 gap-4">
                 {(ecom ? [
                   { label: t('roi.calc.cliquesSemana'),    value: Math.ceil(result.cliquesNecessarios   / numSemanas), color: 'rl-purple', bg: 'bg-rl-purple/5', border: 'border-rl-purple/20', icon: '👆' },
-                  { label: t('roi.calc.carrinhosSemana'),  value: Math.ceil(result.carrinhosNecessarios / numSemanas), color: 'rl-blue',   bg: 'bg-rl-blue/5',   border: 'border-rl-blue/20',   icon: '🛒' },
-                  { label: t('roi.calc.checkoutsSemana'),  value: Math.ceil(result.checkoutsNecessarios / numSemanas), color: 'rl-cyan',   bg: 'bg-rl-cyan/5',   border: 'border-rl-cyan/20',   icon: '💳' },
+                  { label: t('roi.calc.checkoutsSemana'),  value: Math.ceil(result.checkoutsNecessarios  / numSemanas), color: 'rl-blue',   bg: 'bg-rl-blue/5',   border: 'border-rl-blue/20',   icon: '🛒' },
+                  { label: t('roi.calc.pagamentosSemana'), value: Math.ceil(result.pagamentosNecessarios / numSemanas), color: 'rl-cyan',   bg: 'bg-rl-cyan/5',   border: 'border-rl-cyan/20',   icon: '💳' },
                   { label: t('roi.calc.comprasSemana'),    value: Math.ceil(result.vendasNecessarias    / numSemanas), color: 'rl-green',  bg: 'bg-rl-green/5',  border: 'border-rl-green/20',  icon: '🏆' },
                 ] : [
                   { label: t('roi.calc.leadsSemana'),  value: Math.ceil(result.leadsNecessarios  / numSemanas), color: 'rl-purple', bg: 'bg-rl-purple/5',  border: 'border-rl-purple/20', icon: '👥' },
@@ -389,9 +389,9 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
             {/* Inputs */}
             {ecom ? (
               <div className="space-y-3">
-                <NumInput label={t('roi.calc.taxasEcom.clique2carrinho')}   value={calc.taxaClique2Carrinho ?? ''}   onChange={(v) => set('taxaClique2Carrinho', v)}   suffix="%" hint={t('roi.calc.taxasEcomDica')} />
-                <NumInput label={t('roi.calc.taxasEcom.carrinho2checkout')} value={calc.taxaCarrinho2Checkout ?? ''} onChange={(v) => set('taxaCarrinho2Checkout', v)} suffix="%" />
-                <NumInput label={t('roi.calc.taxasEcom.checkout2compra')}   value={calc.taxaCheckout2Compra ?? ''}   onChange={(v) => set('taxaCheckout2Compra', v)}   suffix="%" />
+                <NumInput label={t('roi.calc.taxasEcom.clique2checkout')}    value={calc.taxaClique2Checkout ?? ''}    onChange={(v) => set('taxaClique2Checkout', v)}    suffix="%" hint={t('roi.calc.taxasEcomDica')} />
+                <NumInput label={t('roi.calc.taxasEcom.checkout2pagamento')} value={calc.taxaCheckout2Pagamento ?? ''} onChange={(v) => set('taxaCheckout2Pagamento', v)} suffix="%" />
+                <NumInput label={t('roi.calc.taxasEcom.pagamento2compra')}   value={calc.taxaPagamento2Compra ?? ''}   onChange={(v) => set('taxaPagamento2Compra', v)}   suffix="%" />
               </div>
             ) : (
             <div className="space-y-3">
@@ -439,9 +439,9 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
               <div className="space-y-2 mb-4">
                 {(ecom ? [
                   { label: t('roi.calc.cliquesNec'),   value: result.cliquesNecessarios,   cost: result.cpc,              costLabel: t('roi.calc.cpcMidia'),           color: 'text-rl-purple', bg: 'bg-rl-purple/10', border: 'border-rl-purple/20', rate: null },
-                  { label: t('roi.calc.carrinhosNec'), value: result.carrinhosNecessarios, cost: result.custoPorCarrinho, costLabel: t('roi.calc.custoCarrinhoMidia'), color: 'text-rl-blue',   bg: 'bg-rl-blue/10',   border: 'border-rl-blue/20',   rate: calc.taxaClique2Carrinho },
-                  { label: t('roi.calc.checkoutsNec'), value: result.checkoutsNecessarios, cost: result.custoPorCheckout, costLabel: t('roi.calc.custoCheckoutMidia'), color: 'text-rl-cyan',   bg: 'bg-rl-cyan/10',   border: 'border-rl-cyan/20',   rate: calc.taxaCarrinho2Checkout },
-                  { label: t('roi.calc.comprasNec'),   value: result.vendasNecessarias,    cost: result.cpa,              costLabel: t('roi.calc.cpaAlvo'),            color: 'text-rl-green',  bg: 'bg-rl-green/10',  border: 'border-rl-green/20',  rate: calc.taxaCheckout2Compra },
+                  { label: t('roi.calc.checkoutsNec'),  value: result.checkoutsNecessarios,  cost: result.custoPorCheckout,  costLabel: t('roi.calc.custoCheckoutMidia'),  color: 'text-rl-blue',   bg: 'bg-rl-blue/10',   border: 'border-rl-blue/20',   rate: calc.taxaClique2Checkout },
+                  { label: t('roi.calc.pagamentosNec'), value: result.pagamentosNecessarios, cost: result.custoPorPagamento, costLabel: t('roi.calc.custoPagamentoMidia'), color: 'text-rl-cyan',   bg: 'bg-rl-cyan/10',   border: 'border-rl-cyan/20',   rate: calc.taxaCheckout2Pagamento },
+                  { label: t('roi.calc.comprasNec'),    value: result.vendasNecessarias,     cost: result.cpa,               costLabel: t('roi.calc.cpaAlvo'),             color: 'text-rl-green',  bg: 'bg-rl-green/10',  border: 'border-rl-green/20',  rate: calc.taxaPagamento2Compra },
                 ] : [
                   { label: t('roi.calc.leadsNec'),  value: result.leadsNecessarios,  cost: result.custoPorLead, costLabel: t('roi.calc.cplMidia'),      color: 'text-rl-purple', bg: 'bg-rl-purple/10', border: 'border-rl-purple/20', rate: null },
                   { label: t('roi.calc.mqlsNec'),   value: result.mqlsNecessarios,   cost: result.custoPorMQL,  costLabel: t('roi.calc.custoMqlMidia'), color: 'text-rl-blue',   bg: 'bg-rl-blue/10',   border: 'border-rl-blue/20',   rate: calc.taxaLead2MQL },
