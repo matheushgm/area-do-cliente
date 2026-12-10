@@ -41,6 +41,7 @@ export const MENU_CLIENTE = [
     { itens: [
       { id: 'roi', label: 'menuCliente.itens.roi' },
       { id: 'campaign', label: 'menuCliente.itens.campanhas' },
+      { id: 'criarcampanha', label: 'menuCliente.itens.criarCampanha', beta: true },
       { id: 'metalab', label: 'menuCliente.itens.metaLab' },
       { id: 'googleads', label: 'menuCliente.itens.googleLab' },
     ] },

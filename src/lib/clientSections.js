@@ -17,6 +17,7 @@ const SLUG_BY_ID = {
   campaign: 'campanhas',
   landingpage: 'landing-pages',
   metalab: 'meta-lab',
+  criarcampanha: 'criar-campanha',
   googleads: 'google-ads',
   'banco-midia': 'banco-de-midia',
   estrategiav2: 'estrategia',

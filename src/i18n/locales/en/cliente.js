@@ -102,6 +102,7 @@ export default {
     resultados: 'Funnel Results',
     clarity: 'LP Behavior',
     metalab: 'Meta Ads Lab',
+    criarcampanha: 'Create Meta campaign',
     googleads: 'Google Ads with AI',
     bancoMidia: 'Media Library',
     estrategiav2: 'Strategy',
