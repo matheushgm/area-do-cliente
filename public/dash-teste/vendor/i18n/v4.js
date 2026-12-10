@@ -99,6 +99,10 @@ export default {
       taxas: 'Taxas de Conversão',
       sqlVenda: 'SQL → Venda',
       qtdCompras: 'Qtd. Compras/Cli.',
+      // Funil de e-commerce (migration 166)
+      cliques: 'Cliques', carrinhos: 'Carrinhos', checkouts: 'Checkouts iniciados', compras: 'Compras',
+      cpaAlvo: 'CPA Alvo', cpcAlvo: 'CPC Alvo', carrinhoAlvo: 'Custo/carrinho alvo', checkoutAlvo: 'Custo/checkout alvo',
+      cliqueCarrinho: 'Clique → Carrinho', carrinhoCheckout: 'Carrinho → Checkout', checkoutCompra: 'Checkout → Compra',
       erro: '⚠️ Erro ao carregar parâmetros: {msg}',
     },
     share: {
@@ -259,6 +263,10 @@ export default {
       taxas: 'Conversion rates',
       sqlVenda: 'SQL → Sale',
       qtdCompras: 'Purchases per customer',
+      // E-commerce funnel (migration 166)
+      cliques: 'Clicks', carrinhos: 'Carts', checkouts: 'Checkouts initiated', compras: 'Purchases',
+      cpaAlvo: 'Target CPA', cpcAlvo: 'Target CPC', carrinhoAlvo: 'Target cost/cart', checkoutAlvo: 'Target cost/checkout',
+      cliqueCarrinho: 'Click → Cart', carrinhoCheckout: 'Cart → Checkout', checkoutCompra: 'Checkout → Purchase',
       erro: '⚠️ Error loading parameters: {msg}',
     },
     share: {

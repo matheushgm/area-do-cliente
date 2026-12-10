@@ -211,14 +211,34 @@ export default function ResumoCliente({ project, onNavigate }) {
                 <Par label={t('roi.calc.compras')} valor={fmtNum(num(calc.qtdCompras))} />
                 <Par label={t('roi.calc.margem')} valor={fmtPct(calc.margemBruta)} />
                 <Par label={t('roi.calc.roiDesejado')} valor={fmtPct(calc.roiDesejado)} />
-                <Par label={t('roi.calc.taxas.lead2mql')} valor={fmtPct(calc.taxaLead2MQL)} />
-                <Par label={t('roi.calc.taxas.mql2sql')} valor={fmtPct(calc.taxaMQL2SQL)} />
-                <Par label={t('roi.calc.taxas.sql2venda')} valor={fmtPct(calc.taxaSQL2Venda)} />
+                {calc.funil === 'ecommerce' ? (
+                  <>
+                    <Par label={t('roi.calc.taxasEcom.clique2carrinho')} valor={fmtPct(calc.taxaClique2Carrinho)} />
+                    <Par label={t('roi.calc.taxasEcom.carrinho2checkout')} valor={fmtPct(calc.taxaCarrinho2Checkout)} />
+                    <Par label={t('roi.calc.taxasEcom.checkout2compra')} valor={fmtPct(calc.taxaCheckout2Compra)} />
+                  </>
+                ) : (
+                  <>
+                    <Par label={t('roi.calc.taxas.lead2mql')} valor={fmtPct(calc.taxaLead2MQL)} />
+                    <Par label={t('roi.calc.taxas.mql2sql')} valor={fmtPct(calc.taxaMQL2SQL)} />
+                    <Par label={t('roi.calc.taxas.sql2venda')} valor={fmtPct(calc.taxaSQL2Venda)} />
+                  </>
+                )}
               </div>
               <div className="mt-3 sm:mt-0">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-rl-muted mb-1">{t('hub.resumoCliente.metasMes')}</p>
                 {!resultado ? (
                   <p className="text-xs text-rl-subtle">{t('hub.resumoCliente.semResultado')}</p>
+                ) : resultado.funil === 'ecommerce' ? (
+                  <>
+                    <Par label={t('roi.calc.cliquesNec')} valor={fmtNum(resultado.cliquesNecessarios)} />
+                    <Par label={t('roi.calc.carrinhosNec')} valor={fmtNum(resultado.carrinhosNecessarios)} />
+                    <Par label={t('roi.calc.checkoutsNec')} valor={fmtNum(resultado.checkoutsNecessarios)} />
+                    <Par label={t('roi.calc.comprasNec')} valor={fmtNum(resultado.vendasNecessarias)} />
+                    <Par label={t('roi.calc.cpcMidia')} valor={Number.isFinite(resultado.cpc) ? fmtMoeda(resultado.cpc, 2) : '—'} />
+                    <Par label={t('roi.calc.cpaAlvo')} valor={Number.isFinite(resultado.cpa) ? fmtMoeda(resultado.cpa, 2) : '—'} />
+                    <Par label={t('roi.calc.faturamentoAlvo')} valor={fmtMoeda(resultado.faturamento)} />
+                  </>
                 ) : (
                   <>
                     <Par label={t('roi.calc.leadsNec')} valor={fmtNum(resultado.leadsNecessarios)} />
