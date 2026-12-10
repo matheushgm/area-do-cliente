@@ -423,6 +423,8 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/components/CampaignPlanner/pullFromDashboard.js`
 - [x] `src/components/MetaLabModule.jsx`
 - [x] `src/lib/metaLabPDF.js`
+- [x] `src/components/CriarCampanhaModule.jsx` (nasceu traduzido, 10/12/2026: namespace `criarCampanha`)
+- [x] `src/lib/criarCampanha.js` (sem texto de tela: nomes de campanha do Playbook Nomenclatura não se traduzem)
 - [x] `src/components/GoogleAdsModule.jsx`
 - [x] `src/components/GoogleAds/AdsHistory.jsx`
 
@@ -639,6 +641,7 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `api/transcribe-ad.js` — ~14
 - [x] `api/trigger-sync.js` — ~3
 - [x] `api/webinar-public.js` — ~7
+- [x] `api/meta-campanha.js` (nasceu traduzido, 10/12/2026: `msg(req, { pt, en })`)
 
 ### 6.3 Demais helpers e hooks
 

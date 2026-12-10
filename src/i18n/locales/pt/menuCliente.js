@@ -29,6 +29,7 @@ export default {
     roi: 'Calc. de ROI',
     campanhas: 'Plan. de campanhas',
     metaLab: 'Lab. Meta Ads',
+    criarCampanha: 'Criar campanha no Meta',
     googleLab: 'Lab. Google Ads',
     criacaoLp: 'Criação de LP',
     centralLps: 'Central de LPs',

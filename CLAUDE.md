@@ -425,6 +425,45 @@ Path convention: `{projectId}/{filename}`. Storage policies espelham as RLS das 
 - Persistido via `updateProject(id, { metaLabBudget })` — campo `metaLabBudget` em `projects_v2`
 - Sidebar badge de preenchimento: `!!project.metaLabBudget`
 
+### Criar campanha no Meta (`CriarCampanhaModule`, `/cliente/:id/criar-campanha`, 2026-12-10)
+
+Passo a passo dentro do cliente (menu Planejamento, selo beta) que sobe campanha, conjuntos e anúncios no Meta
+sem abrir o Gerenciador. Pedido do Matheus em 10/12/2026: "qualquer pessoa consegue criar".
+
+- **Passos:** Objetivo (6: leads na LP, formulário do Meta, WhatsApp, vendas, tráfego, visualização de vídeo, com a
+  etapa do funil e o nome do Playbook Nomenclatura, nunca `AF_`) → Ativos (página, Instagram, pixel + evento, formulário,
+  WhatsApp, link; puxados da conta vinculada) → Verba e conjuntos (CBO/ABO; **regra do playbook: cada conjunto precisa de
+  ≥ 2× o custo ideal por dia**, custo ideal = CPL ou CPA da Calculadora de ROI; topo usa um piso fixo, R$ 20 editável; um
+  conjunto por ângulo: Dor, Problema, Solução, Produto, Oferta, Promessa, os que cabem vêm marcados) → Público (Advantage+,
+  interesses com busca, públicos da conta, exclusões) → Onde aparece (Advantage+ ou manual) → Região e idade (busca de
+  estado/cidade com raio, gênero, estimativa de alcance) → Criativos (link do Drive por conjunto, cada imagem/vídeo vira um
+  anúncio `AAAA-MM-DD_Imagem|Video_Angulo[n]`) → Revisão e verba.
+- **Segurança:** a campanha nasce **PAUSADA** (conjuntos e anúncios ativos dentro, então já passam pela revisão do Meta e
+  nada gasta). Ligar é um segundo botão, com caixa de confirmação: `acao=ativar` reduz as campanhas marcadas e liga a nova.
+  Só reduz (nunca aumenta), confere que cada id é da conta, e toda escrita confere que a conta está vinculada ao projeto
+  (`dashboard_accounts_public` com o JWT de quem chama) e fora da lista somente leitura (`SOMENTE_LEITURA`).
+- **Verba pela Calculadora de ROI** (`calcularRemanejamento` em `src/lib/criarCampanha.js`), tudo em valor no cartão como o
+  Pace: ideal/dia = (orçamento do mês − gasto no mês) ÷ dias que faltam; rodando hoje = orçamento configurado no Meta
+  (todas as contas do cliente, `/api/campaign-budgets`) × (1 + imposto) + Google. O excesso sai das campanhas ativas da
+  conta escolhida que estiverem marcadas, proporcional à verba (CBO na campanha, ABO em cada conjunto), piso R$ 6. Se nem
+  reduzindo cabe, o botão de ativar fica travado e a tela diz até quanto a campanha nova cabe sem mexer em nada. O Google
+  não é alterado.
+- **API `api/meta-campanha.js`** (edge): `contexto` (contas do projeto casadas por nome com `me/adaccounts` dos tokens
+  `META_TOKEN`/`META_TOKEN_CICAL`/`META_TOKENS_EXTRA`, cache de 5 min; página, Instagram, pixels por último evento, eventos
+  usados, formulários tirados dos anúncios da conta (listar os da página pede token de página), WhatsApp dos conjuntos,
+  públicos e campanhas ativas com verba), `busca` (interesse/local), `alcance` (`delivery_estimate`), `drive` (lista a pasta
+  pelo `embeddedfolderview`, sem chave; link fechado = erro claro), `midia` (imagem: baixa do Drive e manda em base64 para
+  `adimages`; vídeo: o Meta baixa direto do Drive por `file_url`, e a tela espera `acao=video` ficar pronto, até 10 min),
+  `campanha`, `conjunto`, `anuncio` (UTMs em `url_tags`), `ativar`. Os corpos são `corpoCampanha`/`corpoConjunto`/
+  `specDoCriativo` (exportados para teste). Targeting em `montarTargeting` (Advantage+ com `targeting_automation`
+  explícito, idade mínima real até 25 e a faixa como `age_range`).
+- **Registro:** `campanhas_meta_criadas` (migration 170: escolhas, ids criados, remanejamento, status criando/pausada/ativa/
+  erro, quem criou e quem ativou); a tela lista as 8 últimas do cliente com link para o Gerenciador.
+- **Testado em 10/12/2026** com a conta Matheus Business (Verta), só leitura e `execution_options=validate_only`: contexto,
+  busca, alcance, Drive (pasta com imagens, com vídeos, arquivo não aceito, link fechado) e os corpos de campanha (6
+  objetivos × CBO/ABO), conjunto (5 variações) e criativo (site, formulário, WhatsApp) aceitos pelo Meta. Nenhuma campanha
+  real criada; a tela não foi aberta no navegador (sem vaga de servidor local na hora).
+
 ### Aprovação de copy pelo cliente (`/aprovacao-copy/:token`)
 
 Ponte entre "Criativos com IA" e a Central de anúncios (`DebriefingModule`). Formato dos
