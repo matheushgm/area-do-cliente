@@ -240,7 +240,7 @@ export default function CandidatoPerfil({ cargoId, candidatoId, showToast }) {
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-2xl font-black text-rl-text">{c.nome}</h2>
               <StatusBadge status={c.status} />
-              {c.triagem && <TriagemBadge triagem={c.triagem} comPontos />}
+              {(c.triagem || c.triagem_manual) && <TriagemBadge triagem={c.triagem} manual={c.triagem_manual} comPontos />}
               {ultima && <NivelBadge nivel={ultima.nivel} />}
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1">

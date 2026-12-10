@@ -14,6 +14,9 @@ export const RESULTADOS_TRIAGEM = [
   { id: 'talvez', rotulo: 'Talvez', cor: 'gold' },
   { id: 'nao_avanca', rotulo: 'Não avança', cor: 'red' },
 ]
+// Resultado que vale para o candidato: a classificação manual (banco de talentos) vence a
+// automática do formulário. Null = sem triagem nenhuma.
+export const resultadoTriagem = (c) => c?.triagem_manual || c?.triagem?.resultado || null
 export const CORTE_AVANCA = 60
 export const CORTE_TALVEZ = 35
 

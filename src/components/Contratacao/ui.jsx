@@ -33,11 +33,44 @@ export function StatusBadge({ status }) {
   return <Pill cor={s.cor}>{s.rotulo}</Pill>
 }
 
-/** Resultado da triagem do formulário da vaga. Sem triagem = "Sem formulário". */
-export function TriagemBadge({ triagem, comPontos = false }) {
+/** Resultado da triagem do formulário da vaga. Sem triagem = "Sem formulário".
+ *  `manual` (contratacao_candidatos.triagem_manual) vence o resultado do formulário. */
+export function TriagemBadge({ triagem, manual, comPontos = false }) {
+  if (manual) {
+    const r = RESULTADOS_TRIAGEM.find((x) => x.id === manual) || RESULTADOS_TRIAGEM[2]
+    return <Pill cor={r.cor}>{r.rotulo} · manual</Pill>
+  }
   if (!triagem?.resultado) return <Pill>Sem formulário</Pill>
   const r = RESULTADOS_TRIAGEM.find((x) => x.id === triagem.resultado) || RESULTADOS_TRIAGEM[2]
   return <Pill cor={r.cor}>{r.rotulo}{comPontos && triagem.pontos != null ? ` · ${triagem.pontos}` : ''}</Pill>
+}
+
+/** Seletor da triagem na linha do banco de talentos: escolhe Avança/Talvez/Não avança na mão
+ *  ou volta para o resultado do formulário (valor ''). A pílula fica da cor do que vale. */
+export function TriagemSeletor({ c, onChange }) {
+  const auto = c.triagem?.resultado ? RESULTADOS_TRIAGEM.find((x) => x.id === c.triagem.resultado) : null
+  const valeId = c.triagem_manual || auto?.id
+  const cor = COR[RESULTADOS_TRIAGEM.find((x) => x.id === valeId)?.cor] || COR.muted
+  const rotuloAuto = auto ? `${auto.rotulo}${c.triagem.pontos != null ? ` · ${c.triagem.pontos}` : ''}` : 'Sem classificação'
+  return (
+    <div onClick={(ev) => ev.stopPropagation()}>
+      <select
+        value={c.triagem_manual || ''}
+        onChange={(ev) => onChange(ev.target.value || null)}
+        title={c.triagem_manual ? `Classificado na mão. ${auto ? `Formulário: ${rotuloAuto}.` : 'Sem formulário respondido.'}` : 'Classificar a triagem deste candidato'}
+        className={`appearance-none cursor-pointer pl-2 pr-5 py-0.5 rounded-full text-[11px] font-semibold border bg-no-repeat focus:outline-none focus:ring-2 focus:ring-rl-purple/30 ${cor.txt} ${cor.bg} ${cor.borda}`}
+        style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 20%27 fill=%27%23888%27%3E%3Cpath d=%27M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z%27/%3E%3C/svg%3E")', backgroundPosition: 'right 4px center', backgroundSize: '12px' }}
+      >
+        <optgroup label={auto ? 'Formulário da vaga' : 'Sem formulário'}>
+          <option value="">{rotuloAuto}</option>
+        </optgroup>
+        <optgroup label="Classificar na mão">
+          {RESULTADOS_TRIAGEM.map((r) => <option key={r.id} value={r.id}>{r.rotulo}</option>)}
+        </optgroup>
+      </select>
+      {c.triagem_manual && <span className="block text-[10px] text-rl-muted mt-0.5">{auto ? `manual · form ${auto.rotulo.toLowerCase()}` : 'manual'}</span>}
+    </div>
+  )
 }
 
 export function DisponivelBadge({ empregado }) {
