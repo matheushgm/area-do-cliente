@@ -100,9 +100,9 @@ export default {
       sqlVenda: 'SQL → Venda',
       qtdCompras: 'Qtd. Compras/Cli.',
       // Funil de e-commerce (migration 166)
-      cliques: 'Cliques', carrinhos: 'Carrinhos', checkouts: 'Checkouts iniciados', compras: 'Compras',
-      cpaAlvo: 'CPA Alvo', cpcAlvo: 'CPC Alvo', carrinhoAlvo: 'Custo/carrinho alvo', checkoutAlvo: 'Custo/checkout alvo',
-      cliqueCarrinho: 'Clique → Carrinho', carrinhoCheckout: 'Carrinho → Checkout', checkoutCompra: 'Checkout → Compra',
+      cliques: 'Cliques', checkouts: 'Checkouts iniciados', pagamentos: 'Pagamentos adicionados', compras: 'Compras',
+      cpaAlvo: 'CPA Alvo', cpcAlvo: 'CPC Alvo', checkoutAlvo: 'Custo/checkout alvo', pagamentoAlvo: 'Custo/pagamento alvo',
+      cliqueCheckout: 'Clique → Checkout', checkoutPagamento: 'Checkout → Pagamento', pagamentoCompra: 'Pagamento → Compra',
       erro: '⚠️ Erro ao carregar parâmetros: {msg}',
     },
     share: {
@@ -264,9 +264,9 @@ export default {
       sqlVenda: 'SQL → Sale',
       qtdCompras: 'Purchases per customer',
       // E-commerce funnel (migration 166)
-      cliques: 'Clicks', carrinhos: 'Carts', checkouts: 'Checkouts initiated', compras: 'Purchases',
-      cpaAlvo: 'Target CPA', cpcAlvo: 'Target CPC', carrinhoAlvo: 'Target cost/cart', checkoutAlvo: 'Target cost/checkout',
-      cliqueCarrinho: 'Click → Cart', carrinhoCheckout: 'Cart → Checkout', checkoutCompra: 'Checkout → Purchase',
+      cliques: 'Clicks', checkouts: 'Checkouts initiated', pagamentos: 'Payment info added', compras: 'Purchases',
+      cpaAlvo: 'Target CPA', cpcAlvo: 'Target CPC', checkoutAlvo: 'Target cost/checkout', pagamentoAlvo: 'Target cost/payment',
+      cliqueCheckout: 'Click → Checkout', checkoutPagamento: 'Checkout → Payment', pagamentoCompra: 'Payment → Purchase',
       erro: '⚠️ Error loading parameters: {msg}',
     },
     share: {

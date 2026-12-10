@@ -79,29 +79,30 @@ export function calcularResultadoRoi(calc) {
   const retAlvo = totalInv * (1 + rd / 100)
   const vendas  = Math.ceil(retAlvo / lucroVenda)
 
-  // Funil de e-commerce (Clique → Carrinho → Checkout iniciado → Compra): a meta é o
-  // CPA (mídia ÷ compras). Mesma conta da view cpl_targets_public (migration 166).
+  // Funil de e-commerce (Clique → Checkout iniciado → Pagamento → Compra): a meta é o
+  // CPA (mídia ÷ compras). Mesma conta da view cpl_targets_public (migration 168).
+  // O carrinho saiu do funil em 10/12/2026: o Meta conta cada item adicionado.
   if (funilDoRoi(calc) === 'ecommerce') {
-    const tcc = num(calc?.taxaCheckout2Compra)
-    const tkc = num(calc?.taxaCarrinho2Checkout)
-    const tck = num(calc?.taxaClique2Carrinho)
-    const checkouts = tcc ? Math.ceil(vendas    / (tcc / 100)) : Infinity
-    const carrinhos = tkc ? Math.ceil(checkouts / (tkc / 100)) : Infinity
-    const cliques   = tck ? Math.ceil(carrinhos / (tck / 100)) : Infinity
+    const tpc = num(calc?.taxaPagamento2Compra)
+    const tcp = num(calc?.taxaCheckout2Pagamento)
+    const tcc = num(calc?.taxaClique2Checkout)
+    const pagamentos = tpc ? Math.ceil(vendas     / (tpc / 100)) : Infinity
+    const checkouts  = tcp ? Math.ceil(pagamentos / (tcp / 100)) : Infinity
+    const cliques    = tcc ? Math.ceil(checkouts  / (tcc / 100)) : Infinity
     const fat    = vendas * tm * qc
     const lBruto = fat * (mb / 100)
     return {
       funil: 'ecommerce',
       totalInvestimento: totalInv, lucroPorVenda: lucroVenda,
-      vendasNecessarias: vendas, checkoutsNecessarios: checkouts, carrinhosNecessarios: carrinhos, cliquesNecessarios: cliques,
+      vendasNecessarias: vendas, pagamentosNecessarios: pagamentos, checkoutsNecessarios: checkouts, cliquesNecessarios: cliques,
       faturamento: fat, lucroBruto: lBruto, lucroLiquido: lBruto - totalInv,
       cac:             vendas ? totalInv / vendas : Infinity,
       vendasBreakeven: Math.ceil(totalInv / lucroVenda),
       // Custos de MÍDIA por etapa; o CPA é a meta da compra.
-      cpa:               vendas    ? mo / vendas    : Infinity,
-      custoPorCheckout:  checkouts ? mo / checkouts : Infinity,
-      custoPorCarrinho:  carrinhos ? mo / carrinhos : Infinity,
-      cpc:               cliques   ? mo / cliques   : Infinity,
+      cpa:               vendas     ? mo / vendas     : Infinity,
+      custoPorPagamento: pagamentos ? mo / pagamentos : Infinity,
+      custoPorCheckout:  checkouts  ? mo / checkouts  : Infinity,
+      cpc:               cliques    ? mo / cliques    : Infinity,
     }
   }
 
