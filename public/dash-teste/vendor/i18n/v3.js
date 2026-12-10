@@ -217,6 +217,11 @@ export default {
       carrinhoCheckoutTip: 'Checkouts iniciados ÷ carrinhos.',
       checkoutCompra: 'Checkout→Compra',
       checkoutCompraTip: 'Compras ÷ checkouts iniciados.',
+      // Metas do funil de e-commerce da Calculadora de ROI (migration 166)
+      meta: 'Meta {valor}',
+      metaOk: 'Dentro da meta da Calculadora de ROI ({valor}).',
+      metaFora: 'Fora da meta da Calculadora de ROI ({valor}).',
+      cpcTip: 'Gasto ÷ cliques no link.',
       funilTaxa: 'Taxa de conversão (conversões ÷ cliques no link)',
       funilAvanco: 'Avanço Conversão→MQL',
       custos: 'Custos',
@@ -531,6 +536,11 @@ export default {
       carrinhoCheckoutTip: 'Checkouts initiated ÷ adds to cart.',
       checkoutCompra: 'Checkout→Purchase',
       checkoutCompraTip: 'Purchases ÷ checkouts initiated.',
+      // E-commerce funnel targets from the ROI Calculator (migration 166)
+      meta: 'Target {valor}',
+      metaOk: 'Within the ROI Calculator target ({valor}).',
+      metaFora: 'Off the ROI Calculator target ({valor}).',
+      cpcTip: 'Spend ÷ link clicks.',
       funilTaxa: 'Conversion rate (conversions ÷ link clicks)',
       funilAvanco: 'Conversion→MQL rate',
       custos: 'Costs',
