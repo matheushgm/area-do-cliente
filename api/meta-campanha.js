@@ -1,8 +1,13 @@
 import { getUser, json, jsonErr, msg } from './_http.js'
-import { lerLinkDrive } from '../src/lib/pedidoTipos.js'
-import { OBJETIVO_MAP, EVENTOS_PIXEL, CTAS, URL_TAGS, montarTargeting, tipoPorNome } from '../src/lib/criarCampanha.js'
+import { OBJETIVO_MAP, montarTargeting } from '../src/lib/criarCampanha.js'
+import {
+  SOMENTE_LEITURA, ErroMeta, ErroCampanha, graph, reais, listarDrive, subirMidia, statusVideo,
+  criarCampanhaMeta, criarConjuntoMeta, criarAnuncioMeta,
+} from './_meta_campanha_core.js'
 
-// Edge function da seção "Criar campanha" do cliente (CriarCampanhaModule).
+// Edge function da seção "Criar campanha" do cliente (CriarCampanhaModule). A montagem dos
+// corpos e a subida ficam em ./_meta_campanha_core.js, que o gestor de tráfego do Escritório
+// também usa para subir os pedidos (campanha pré-estruturada, migration 171).
 // Cria campanha, conjuntos e anúncios no Meta a partir das escolhas do passo a passo e
 // remaneja a verba das outras campanhas para caber na Calculadora de ROI.
 //
@@ -22,10 +27,8 @@ import { OBJETIVO_MAP, EVENTOS_PIXEL, CTAS, URL_TAGS, montarTargeting, tipoPorNo
 // contas vinculadas ao projeto e não está marcada como somente leitura.
 export const config = { runtime: 'edge' }
 
-const GRAPH = 'https://graph.facebook.com/v19.0'
-// Contas somente leitura no CLAUDE.md (guardrails: nunca escrever).
-const SOMENTE_LEITURA = new Set(['act_796964810049941', 'act_1145182357511010'])
-const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36'
+// Reexportados para os testes antigos (scratch) que importavam daqui.
+export { corpoCampanha, corpoConjunto, specDoCriativo } from './_meta_campanha_core.js'
 
 function tokens() {
   return [
@@ -39,32 +42,6 @@ function normStr(s) {
   return (s || '').toLowerCase().trim()
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ')
-}
-
-class ErroMeta extends Error {}
-
-async function graph(path, { token, params = {}, metodo = 'GET', corpo } = {}) {
-  const url = new URL(`${GRAPH}/${path}`)
-  let init = { method: metodo }
-  if (metodo === 'GET') {
-    for (const [k, v] of Object.entries({ ...params, access_token: token })) {
-      url.searchParams.set(k, typeof v === 'object' ? JSON.stringify(v) : String(v))
-    }
-  } else {
-    const form = new URLSearchParams()
-    for (const [k, v] of Object.entries({ ...(corpo || {}), access_token: token })) {
-      if (v === undefined || v === null) continue
-      form.set(k, typeof v === 'object' ? JSON.stringify(v) : String(v))
-    }
-    init = { method: metodo, headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: form }
-  }
-  const r = await fetch(url, init)
-  const d = await r.json().catch(() => ({}))
-  if (!r.ok || d.error) {
-    const e = d.error || {}
-    throw new ErroMeta(e.error_user_msg || e.error_user_title || e.message || `Meta HTTP ${r.status}`)
-  }
-  return d
 }
 
 // ─── Contas do projeto ───────────────────────────────────────────────────────
@@ -193,119 +170,6 @@ async function ativosDaConta(c) {
 }
 
 // ─── Drive ───────────────────────────────────────────────────────────────────
-function urlDownloadDrive(id) {
-  return `https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`
-}
-
-function desescapar(s) {
-  return String(s || '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim()
-}
-
-async function listarDrive(url) {
-  const info = lerLinkDrive(url)
-  if (!info || info.natureza === 'doc') return { erro: 'link' }
-  if (info.natureza === 'arquivo') {
-    const r = await fetch(`https://drive.google.com/file/d/${info.id}/view`, { headers: { 'user-agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(10000) })
-    if (new URL(r.url).hostname === 'accounts.google.com' || r.status === 401 || r.status === 403) return { erro: 'privado' }
-    if (!r.ok) return { erro: 'naoEncontrado' }
-    const html = await r.text()
-    const nome = desescapar((/<title>([^<]*)<\/title>/.exec(html)?.[1] || '').replace(/\s+-\s+Google Drive\s*$/i, ''))
-    return { arquivos: [{ id: info.id, nome: nome || info.id, tipo: tipoPorNome(nome) }] }
-  }
-  // Pasta: a visão embutida lista os arquivos sem precisar de chave de API.
-  const r = await fetch(`https://drive.google.com/embeddedfolderview?id=${info.id}`, { headers: { 'user-agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(10000) })
-  if (new URL(r.url).hostname === 'accounts.google.com' || r.status === 401 || r.status === 403) return { erro: 'privado' }
-  if (!r.ok) return { erro: 'naoEncontrado' }
-  const html = await r.text()
-  const arquivos = []
-  const re = /<div class="flip-entry" id="entry-([\w-]+)"[\s\S]*?<a href="([^"]+)"[\s\S]*?<div class="flip-entry-title">([^<]*)<\/div>/g
-  let m
-  while ((m = re.exec(html)) && arquivos.length < 60) {
-    if (/\/folders\//.test(m[2])) continue // subpasta: fica de fora
-    const nome = desescapar(m[3])
-    arquivos.push({ id: m[1], nome, tipo: tipoPorNome(nome) })
-  }
-  arquivos.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }))
-  return { arquivos }
-}
-
-function base64(buf) {
-  const bytes = new Uint8Array(buf)
-  let s = ''
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000))
-  return btoa(s)
-}
-
-// ─── Montagem de campanha, conjunto e anúncio ────────────────────────────────
-const reais = (v) => Math.round(Number(v) * 100) // R$ → centavos (o Meta usa a menor unidade)
-
-export function corpoCampanha(b) {
-  const o = OBJETIVO_MAP[b.objetivo]
-  const c = {
-    name: String(b.nome || '').slice(0, 250), objective: o.meta.objective, status: 'PAUSED',
-    buying_type: 'AUCTION', special_ad_categories: Array.isArray(b.categoriasEspeciais) ? b.categoriasEspeciais : [],
-  }
-  if (b.cbo) {
-    c.daily_budget = reais(b.verbaDia)
-    c.bid_strategy = 'LOWEST_COST_WITHOUT_CAP'
-  } else {
-    c.is_adset_budget_sharing_enabled = false
-  }
-  return c
-}
-
-export function corpoConjunto(b) {
-  const o = OBJETIVO_MAP[b.objetivo]
-  const c = {
-    name: String(b.nome || '').slice(0, 250), campaign_id: b.campanhaId, status: 'ACTIVE',
-    billing_event: 'IMPRESSIONS', optimization_goal: o.meta.optimization_goal,
-    destination_type: o.meta.destination_type,
-    targeting: montarTargeting(b),
-  }
-  if (!b.cbo) {
-    c.daily_budget = reais(b.verbaDia)
-    c.bid_strategy = 'LOWEST_COST_WITHOUT_CAP'
-  }
-  if (o.destino === 'site' && b.pixelId && o.meta.evento) {
-    const evento = EVENTOS_PIXEL.includes(b.evento) ? b.evento : o.meta.evento
-    c.promoted_object = { pixel_id: String(b.pixelId), custom_event_type: evento }
-  } else if (o.id === 'leads_form' || o.id === 'video_view') {
-    c.promoted_object = { page_id: String(b.paginaId) }
-  } else if (o.id === 'whatsapp') {
-    c.promoted_object = { page_id: String(b.paginaId), whatsapp_phone_number: String(b.whatsapp || '').replace(/\D/g, '') }
-  }
-  return c
-}
-
-function linkComUtm(link) { return String(link || '').trim() }
-
-export function specDoCriativo(b) {
-  const o = OBJETIVO_MAP[b.objetivo]
-  const cta = (CTAS[o.destino] || []).includes(b.cta) ? b.cta : o.cta
-  const oss = { page_id: String(b.paginaId) }
-  if (b.instagramId) oss.instagram_user_id = String(b.instagramId)
-
-  let link = linkComUtm(b.link)
-  let valor = link ? { link } : undefined
-  if (o.id === 'leads_form') { link = 'https://fb.me/'; valor = { lead_gen_form_id: String(b.formularioId) } }
-  if (o.id === 'whatsapp') { link = 'https://api.whatsapp.com/send'; valor = { app_destination: 'WHATSAPP' } }
-
-  if (b.midia?.tipo === 'video') {
-    const vd = { video_id: String(b.midia.videoId), image_url: b.midia.capa, message: b.texto || '' }
-    if (b.titulo) vd.title = b.titulo
-    if (b.descricao) vd.link_description = b.descricao
-    if (valor) vd.call_to_action = { type: cta, value: valor }
-    oss.video_data = vd
-  } else {
-    const ld = { image_hash: String(b.midia?.hash || ''), link: link || b.link, message: b.texto || '' }
-    if (b.titulo) ld.name = b.titulo
-    if (b.descricao) ld.description = b.descricao
-    if (valor) ld.call_to_action = { type: cta, value: valor }
-    oss.link_data = ld
-  }
-  return oss
-}
-
 function validarEscolhas(req, b, nivel) {
   const o = OBJETIVO_MAP[b.objetivo]
   if (!o) return msg(req, { pt: 'Objetivo inválido.', en: 'Invalid objective.' })
@@ -324,6 +188,15 @@ function validarEscolhas(req, b, nivel) {
     if (b.midia?.tipo === 'video' ? !(b.midia.videoId && b.midia.capa) : !b.midia?.hash) return msg(req, { pt: 'Mídia ainda não enviada.', en: 'Media not uploaded yet.' })
   }
   return null
+}
+
+function textoErroCampanha(req, e) {
+  const nome = e.dados?.nome || ''
+  if (e.codigo === 'drive') return msg(req, { pt: e.message, en: `Couldn't download "${nome}" from Drive (the link must be public).` })
+  if (e.codigo === 'grande') return msg(req, { pt: e.message, en: `"${nome}" is larger than 30 MB.` })
+  if (e.codigo === 'semImagem') return msg(req, { pt: e.message, en: 'Meta did not return the image.' })
+  if (e.codigo === 'arquivoInvalido') return msg(req, { pt: e.message, en: `Invalid file: ${nome}` })
+  return e.message
 }
 
 // ─── Handler ─────────────────────────────────────────────────────────────────
@@ -387,11 +260,7 @@ export default async function handler(req) {
     if (acao === 'video') {
       const { conta, erro } = await contaParaEscrever(req, jwt, b.projectId, b.actId)
       if (erro) return jsonErr(erro, 403)
-      const d = await graph(String(b.id).replace(/\D/g, ''), { token: conta.token, params: { fields: 'status,thumbnails{uri,is_preferred}' } })
-      const st = d.status?.video_status
-      const thumbs = d.thumbnails?.data || []
-      const capa = (thumbs.find((t) => t.is_preferred) || thumbs[0])?.uri || null
-      return json({ pronto: st === 'ready' && !!capa, status: st || null, capa, erro: st === 'error' })
+      return json(await statusVideo({ token: conta.token, id: b.id }))
     }
 
     // ── Escrita ──────────────────────────────────────────────────────────────
@@ -401,53 +270,28 @@ export default async function handler(req) {
     const token = conta.token
 
     if (acao === 'midia') {
-      const id = String(b.fileId || '')
-      if (!/^[\w-]{10,}$/.test(id)) return jsonErr(msg(req, { pt: 'Arquivo inválido.', en: 'Invalid file.' }), 400)
-      const nome = String(b.nome || id).slice(0, 100)
-      if (b.tipo === 'video') {
-        // O Meta baixa o vídeo direto do Drive; o processamento é acompanhado por ?acao=video.
-        const d = await graph(`${conta.actId}/advideos`, { token, metodo: 'POST', corpo: { file_url: urlDownloadDrive(id), name: nome } })
-        return json({ tipo: 'video', videoId: d.id })
-      }
-      const r = await fetch(urlDownloadDrive(id), { headers: { 'user-agent': UA }, redirect: 'follow' })
-      const tipo = r.headers.get('content-type') || ''
-      if (!r.ok || tipo.includes('text/html')) {
-        return jsonErr(msg(req, { pt: `Não consegui baixar "${nome}" do Drive (o link precisa estar aberto).`, en: `Couldn't download "${nome}" from Drive (the link must be public).` }), 400)
-      }
-      const buf = await r.arrayBuffer()
-      if (buf.byteLength > 30 * 1024 * 1024) return jsonErr(msg(req, { pt: 'Imagem maior que 30 MB.', en: 'Image larger than 30 MB.' }), 400)
-      const d = await graph(`${conta.actId}/adimages`, { token, metodo: 'POST', corpo: { bytes: base64(buf), name: nome } })
-      const img = Object.values(d.images || {})[0]
-      if (!img?.hash) throw new ErroMeta(msg(req, { pt: 'O Meta não devolveu a imagem.', en: 'Meta did not return the image.' }))
-      return json({ tipo: 'imagem', hash: img.hash, url: img.url || null })
+      const nome = String(b.nome || b.fileId || '').slice(0, 100)
+      return json(await subirMidia({ actId: conta.actId, token, arquivo: { id: b.fileId, nome, tipo: b.tipo } }))
     }
 
     if (acao === 'campanha') {
       const v = validarEscolhas(req, b, 'campanha')
       if (v) return jsonErr(v, 400)
-      const d = await graph(`${conta.actId}/campaigns`, { token, metodo: 'POST', corpo: corpoCampanha(b) })
+      const d = await criarCampanhaMeta({ ...b, actId: conta.actId, token })
       return json({ id: d.id })
     }
 
     if (acao === 'conjunto') {
       const v = validarEscolhas(req, b, 'conjunto')
       if (v) return jsonErr(v, 400)
-      const d = await graph(`${conta.actId}/adsets`, { token, metodo: 'POST', corpo: corpoConjunto(b) })
+      const d = await criarConjuntoMeta({ ...b, actId: conta.actId, token })
       return json({ id: d.id })
     }
 
     if (acao === 'anuncio') {
       const v = validarEscolhas(req, b, 'anuncio')
       if (v) return jsonErr(v, 400)
-      const cr = await graph(`${conta.actId}/adcreatives`, {
-        token, metodo: 'POST',
-        corpo: { name: String(b.nome || '').slice(0, 250), object_story_spec: specDoCriativo(b) },
-      })
-      const ad = await graph(`${conta.actId}/ads`, {
-        token, metodo: 'POST',
-        corpo: { name: String(b.nome || '').slice(0, 250), adset_id: b.conjuntoId, creative: { creative_id: cr.id }, status: 'ACTIVE', url_tags: OBJETIVO_MAP[b.objetivo]?.destino === 'site' ? URL_TAGS : undefined },
-      })
-      return json({ criativoId: cr.id, id: ad.id })
+      return json(await criarAnuncioMeta({ ...b, actId: conta.actId, token }))
     }
 
     if (acao === 'ativar') {
@@ -475,6 +319,7 @@ export default async function handler(req) {
 
     return jsonErr(msg(req, { pt: 'Ação desconhecida.', en: 'Unknown action.' }), 400)
   } catch (e) {
+    if (e instanceof ErroCampanha) return jsonErr(textoErroCampanha(req, e), 400)
     if (e instanceof ErroMeta) return jsonErr(msg(req, { pt: `Meta: ${e.message}`, en: `Meta: ${e.message}` }), 502)
     return jsonErr(msg(req, { pt: `Erro: ${e.message}`, en: `Error: ${e.message}` }), 500)
   }

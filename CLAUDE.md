@@ -438,6 +438,28 @@ sem abrir o Gerenciador. Pedido do Matheus em 10/12/2026: "qualquer pessoa conse
   interesses com busca, públicos da conta, exclusões) → Onde aparece (Advantage+ ou manual) → Região e idade (busca de
   estado/cidade com raio, gênero, estimativa de alcance) → Criativos (link do Drive por conjunto, cada imagem/vídeo vira um
   anúncio `AAAA-MM-DD_Imagem|Video_Angulo[n]`) → Revisão e verba.
+- **Quem sobe: o gestor de tráfego do Escritório (desde 10/12/2026, migration 171, pedido do Matheus).** O botão
+  principal do último passo é "Enviar para o gestor subir": grava em `campanhas_meta_criadas` uma linha `status =
+  'pedido'` com o `plano` (campanha pré-estruturada, `montarPlano` em `src/lib/criarCampanha.js`: conta, nome, verba,
+  ativos com os nomes, segmentação, conjuntos com cada anúncio = arquivo do Drive + textos + CTA, e a regra de verba
+  usada) e `pedido_por`. No Escritório dos Agentes, o runner cria a cada minuto uma tarefa do `gestor-trafego` por
+  pedido novo (`gestor_tarefa_id`), e o agente usa `campanha_pedido_ler` (plano + conferência: `problemas` que o Meta
+  recusaria, `avisos` de playbook e copy, pastas do Drive ainda abertas), `campanha_pedido_simular` (valida
+  no Meta sem criar), `campanha_pedido_subir` (sobe pausada; **passa pelo cartão de aprovação do Matheus no Escritório**,
+  porque criar campanha é "exige aprovação" nos guardrails, e liberar sem cartão é decisão dele) e
+  `campanha_pedido_devolver` (status `devolvida` com o motivo em `gestor_nota`). Código em `Escritorio dos Agentes/lib/campanhasMeta.mjs`, que importa `api/_meta_campanha_core.js` do
+  clone da main do motor de otimizações (`CAMPANHA_CORE_DIR` troca, para testar uma branch). Travas lá: só o
+  `gestor-trafego`, a conta precisa estar vinculada ao cliente em `dashboard_accounts` e fora da lista somente leitura,
+  e a troca `pedido → criando` é condicional (um pedido sobe uma vez). O andamento vai para `gestor_log` e `criados`; o
+  histórico da tela relê a cada 15 s enquanto houver pedido na fila ou subindo e mostra a nota do gestor. "Prefiro subir
+  eu mesmo agora" continua subindo pela tela. **Mudou o formato do `plano`, mude `montarPlano`, `conferirPlano`/
+  `executarPlano` e o Escritório juntos.**
+- **Núcleo compartilhado `api/_meta_campanha_core.js`:** `graph`, Drive (`listarDrive`, `urlDownloadDrive`), corpos
+  (`corpoCampanha`/`corpoConjunto`/`specDoCriativo`), `subirMidia`, `statusVideo`, `criarCampanhaMeta`/`criarConjuntoMeta`/
+  `criarAnuncioMeta`, `conferirPlano` e `executarPlano`. Roda no edge e no Node; mensagens em português, e a função da
+  tela traduz pelo `codigo` do `ErroCampanha`.
+- **Ligar pelo histórico:** campanha `pausada` (subida pelo gestor ou pela tela) ganha "Revisar verba e ligar", que abre o
+  mesmo painel de verba da Calculadora de ROI com a verba do plano e liga pela `acao=ativar`.
 - **Segurança:** a campanha nasce **PAUSADA** (conjuntos e anúncios ativos dentro, então já passam pela revisão do Meta e
   nada gasta). Ligar é um segundo botão, com caixa de confirmação: `acao=ativar` reduz as campanhas marcadas e liga a nova.
   Só reduz (nunca aumenta), confere que cada id é da conta, e toda escrita confere que a conta está vinculada ao projeto
@@ -463,6 +485,9 @@ sem abrir o Gerenciador. Pedido do Matheus em 10/12/2026: "qualquer pessoa conse
   busca, alcance, Drive (pasta com imagens, com vídeos, arquivo não aceito, link fechado) e os corpos de campanha (6
   objetivos × CBO/ABO), conjunto (5 variações) e criativo (site, formulário, WhatsApp) aceitos pelo Meta. Nenhuma campanha
   real criada; a tela não foi aberta no navegador (sem vaga de servidor local na hora).
+  O caminho do gestor foi testado no mesmo dia com um pedido de teste da Verta (apagado depois): fila, leitura com a
+  conferência (avisou travessão no texto, pastas do Drive ok), simulação aceita pelo Meta, recusa para outro agente, para
+  conta de outro cliente e para pedido já devolvido. Nenhuma subida real.
 
 ### Aprovação de copy pelo cliente (`/aprovacao-copy/:token`)
 

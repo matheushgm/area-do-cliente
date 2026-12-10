@@ -279,3 +279,44 @@ export function tipoPorNome(nome) {
   if (['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext)) return 'imagem'
   return null
 }
+
+// ─── Campanha pré-estruturada para o gestor (migration 171) ───────────────────
+// O que vai para campanhas_meta_criadas.plano: tudo resolvido (nomes, verba de cada
+// conjunto, segmentação, anúncio por arquivo do Drive com os textos), para o gestor de
+// tráfego do Escritório ler, conferir e subir sem precisar da tela. Quem sobe é
+// executarPlano (api/_meta_campanha_core.js); mudou o formato, mude lá e no Escritório.
+export function montarPlano({ e, conta, objetivo, nomeCamp, nomesConj, anunciosPorConj, verbaDia, verbaPorConjunto, custoIdeal, minimo, cabem, imposto }) {
+  const nomeDe = (lista, id) => (lista || []).find((x) => x.id === id)?.nome || null
+  const dois = (v) => Math.round(Number(v) * 100) / 100
+  const precisa = (k) => objetivo.precisa.includes(k)
+  return {
+    versao: 1,
+    conta: { actId: e.actId, nome: conta?.nome || '' },
+    objetivo: e.objetivo,
+    etapa: e.etapa,
+    descricao: String(e.descricao || '').trim(),
+    campanha: { nome: nomeCamp, cbo: !!e.cbo, verbaDia: dois(verbaDia) },
+    ativos: {
+      paginaId: e.paginaId, pagina: nomeDe(conta?.paginas, e.paginaId),
+      instagramId: e.instagramId || null, instagram: nomeDe(conta?.instagrams, e.instagramId),
+      pixelId: precisa('pixel') ? e.pixelId : null, pixel: precisa('pixel') ? nomeDe(conta?.pixels, e.pixelId) : null,
+      evento: precisa('pixel') ? (e.evento || objetivo.meta.evento || null) : null,
+      formularioId: precisa('formulario') ? String(e.formularioId || '').trim() : null,
+      formulario: precisa('formulario') ? nomeDe(conta?.formularios, String(e.formularioId || '').trim()) : null,
+      whatsapp: precisa('whatsapp') ? String(e.whatsapp || '').replace(/\D/g, '') : null,
+      link: precisa('link') ? String(e.link || '').trim() : null,
+    },
+    segmentacao: { publico: e.publico, posicionamento: e.posicionamento, regiao: e.regiao, idade: e.idade, genero: e.genero },
+    conjuntos: e.angulos.map((angulo, i) => {
+      const c = e.criativos[angulo] || {}
+      return {
+        nome: nomesConj[i], angulo, verbaDia: e.cbo ? null : dois(verbaPorConjunto), drive: c.drive || '',
+        anuncios: (anunciosPorConj[i] || []).map((f) => ({
+          nome: f.nome, arquivo: { id: f.id, nome: f.arquivoNome || f.nome, tipo: f.tipo },
+          texto: c.texto || '', titulo: c.titulo || '', descricao: c.descricao || '', cta: c.cta || objetivo.cta,
+        })),
+      }
+    }),
+    regra: { custoIdeal: custoIdeal ?? null, minimoPorConjunto: dois(minimo || 0), cabem, imposto },
+  }
+}

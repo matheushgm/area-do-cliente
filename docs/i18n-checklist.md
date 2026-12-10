@@ -642,6 +642,7 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `api/trigger-sync.js` — ~3
 - [x] `api/webinar-public.js` — ~7
 - [x] `api/meta-campanha.js` (nasceu traduzido, 10/12/2026: `msg(req, { pt, en })`)
+- [x] `api/_meta_campanha_core.js` (10/12/2026: textos em português para o gestor do Escritório; a tela traduz pelo `codigo` do `ErroCampanha` em `api/meta-campanha.js`)
 
 ### 6.3 Demais helpers e hooks
 

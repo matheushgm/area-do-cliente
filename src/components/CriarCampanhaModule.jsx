@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Rocket, Target, Building2, Wallet, Users, LayoutGrid, MapPin, Image as ImageIcon, ClipboardCheck,
   ChevronLeft, ChevronRight, Loader2, RefreshCw, Check, X, Search, AlertTriangle, ExternalLink,
-  CheckCircle2, CircleDashed, Video, Copy, Plus, Power,
+  CheckCircle2, CircleDashed, Video, Copy, Plus, Power, Send, Bot, Undo2,
 } from 'lucide-react'
 import { useI18n } from '../i18n'
+import { useApp } from '../context/AppContext'
 import { apiFetch } from '../lib/api'
 import { supabase } from '../lib/supabase'
 import { fmtNum } from '../lib/utils'
@@ -16,13 +17,16 @@ import {
   OBJETIVOS, OBJETIVO_MAP, ETAPAS, EVENTOS_PIXEL, CTAS, ANGULOS, POSICOES, POSICOES_PADRAO_MANUAL,
   PISO_TOPO_DIA, PISO_META_DIA, verbaMinimaPorConjunto, conjuntosQueCabem, custoIdealDoRoi,
   nomeCampanha, nomeConjunto, nomeAnuncio, hojeISO, rotuloPublico, calcularRemanejamento,
-  diasRestantesNoMes,
+  diasRestantesNoMes, montarPlano,
 } from '../lib/criarCampanha'
 
 // Seção "Criar campanha" do cliente: passo a passo que monta campanha, conjuntos
-// e anúncios no Meta (api/meta-campanha.js). A campanha nasce PAUSADA; o último
-// passo mostra a verba pela Calculadora de ROI e só liga a campanha (reduzindo as
-// outras, nunca aumentando) quando a pessoa confirma.
+// e anúncios no Meta. O caminho principal (10/12/2026) é "Enviar para o gestor": grava
+// a campanha pré-estruturada (montarPlano) em campanhas_meta_criadas com status
+// 'pedido', e o gestor de tráfego do Escritório dos Agentes confere e sobe pausada.
+// "Subir eu mesmo" continua subindo pela tela (api/meta-campanha.js). Ligar é sempre
+// de uma pessoa: o histórico mostra a verba pela Calculadora de ROI e só liga a
+// campanha (reduzindo as outras, nunca aumentando) quando a pessoa confirma.
 
 const API = '/api/meta-campanha'
 const PASSOS = [
@@ -60,11 +64,13 @@ const esperar = (ms) => new Promise((r) => setTimeout(r, ms))
 
 export default function CriarCampanhaModule({ project }) {
   const { t, locale } = useI18n()
+  const { user } = useApp()
   const [ctx, setCtx] = useState({ loading: true, erro: '', contas: [] })
   const [passo, setPasso] = useState(0)
   const [e, setE] = useState(escolhasIniciais)
   const [historico, setHistorico] = useState([])
   const [exec, setExec] = useState({ fase: 'idle', log: [], campanhaId: null, registroId: null, erro: '' })
+  const [ligar, setLigar] = useState(null) // { registro, fase, erro }: ligar uma campanha do histórico
 
   const set = useCallback((patch) => setE((p) => ({ ...p, ...(typeof patch === 'function' ? patch(p) : patch) })), [])
 
@@ -85,12 +91,20 @@ export default function CriarCampanhaModule({ project }) {
   const carregarHistorico = useCallback(async () => {
     if (!supabase) return
     const { data } = await supabase.from('campanhas_meta_criadas')
-      .select('id,campaign_id,campaign_name,account_id,status,erro,created_at')
+      .select('id,campaign_id,campaign_name,account_id,status,erro,created_at,pedido_por,subida_por,gestor_nota,gestor_log,criados,plano,escolhas')
       .eq('project_id', project.id).order('created_at', { ascending: false }).limit(8)
     setHistorico(data || [])
   }, [project.id])
 
   useEffect(() => { carregar(); carregarHistorico() }, [carregar, carregarHistorico])
+
+  // Pedido na fila ou subindo pelo gestor: relê o histórico a cada 15 s até assentar.
+  const andando = historico.some((h) => h.status === 'pedido' || h.status === 'criando')
+  useEffect(() => {
+    if (!andando) return undefined
+    const id = setInterval(carregarHistorico, 15000)
+    return () => clearInterval(id)
+  }, [andando, carregarHistorico])
 
   const conta = ctx.contas.find((c) => c.actId === e.actId) || null
   const objetivo = e.objetivo ? OBJETIVO_MAP[e.objetivo] : null
@@ -133,7 +147,7 @@ export default function CriarCampanhaModule({ project }) {
     return (c?.arquivos || []).filter((f) => f.usar && f.tipo && (objetivo?.midia !== 'video' || f.tipo === 'video'))
   }
   const anunciosPorConj = e.angulos.map((a) => arquivosValidos(e.criativos[a]).map((f, i) => ({
-    ...f, nome: nomeAnuncio({ data: hoje, formato: f.tipo, angulo: a, numero: i + 1 }),
+    ...f, arquivoNome: f.nome, nome: nomeAnuncio({ data: hoje, formato: f.tipo, angulo: a, numero: i + 1 }),
   })))
   const totalAnuncios = anunciosPorConj.reduce((s, l) => s + l.length, 0)
 
@@ -291,18 +305,54 @@ export default function CriarCampanhaModule({ project }) {
     carregarHistorico()
   }
 
+  // Caminho principal: a campanha inteira vai pronta para o gestor de tráfego do Escritório.
+  async function enviarAoGestor() {
+    setExec({ fase: 'enviando', log: [], campanhaId: null, registroId: null, erro: '' })
+    try {
+      if (!supabase) throw new Error(t('criarCampanha.gestor.semBanco'))
+      const plano = montarPlano({ e, conta, objetivo, nomeCamp, nomesConj, anunciosPorConj, verbaDia, verbaPorConjunto, custoIdeal, minimo, cabem, imposto })
+      const { data, error } = await supabase.from('campanhas_meta_criadas').insert({
+        project_id: project.id, account_id: e.actId, campaign_name: nomeCamp, status: 'pedido',
+        escolhas: escolhasParaGravar(), plano, pedido_por: user?.name || user?.email || null,
+      }).select('id').single()
+      if (error) throw new Error(error.message)
+      setExec((x) => ({ ...x, fase: 'enviado', registroId: data.id }))
+      carregarHistorico()
+    } catch (err) {
+      setExec((x) => ({ ...x, fase: 'idle', erro: err.message }))
+    }
+  }
+
   async function ativar(ajustes, remanejamento) {
     setExec((x) => ({ ...x, fase: 'ativando' }))
     try {
-      const r = await apiFetch(API, {
-        body: { acao: 'ativar', projectId: project.id, actId: e.actId, campanhaId: exec.campanhaId, ajustes: ajustes.map((a) => ({ id: a.id, para: a.para })) },
-      })
-      await gravarRegistro({ status: 'ativa', remanejamento: { ...remanejamento, feitos: r.ajustes }, ativada_em: new Date().toISOString() }, exec.registroId)
-      setExec((x) => ({ ...x, fase: 'ativa', erro: '' }))
-      carregarHistorico()
-      carregar()
+      const feitos = await ligarCampanha({ actId: e.actId, campanhaId: exec.campanhaId, registroId: exec.registroId }, ajustes, remanejamento)
+      setExec((x) => ({ ...x, fase: 'ativa', erro: '', feitos }))
     } catch (err) {
       setExec((x) => ({ ...x, fase: 'pausada', erro: err.message }))
+    }
+  }
+
+  async function ligarCampanha({ actId, campanhaId, registroId }, ajustes, remanejamento) {
+    const r = await apiFetch(API, {
+      body: { acao: 'ativar', projectId: project.id, actId, campanhaId, ajustes: ajustes.map((a) => ({ id: a.id, para: a.para })) },
+    })
+    await gravarRegistro({ status: 'ativa', remanejamento: { ...remanejamento, feitos: r.ajustes }, ativada_em: new Date().toISOString() }, registroId)
+    carregarHistorico()
+    carregar()
+    return r.ajustes
+  }
+
+  // Campanha que o gestor subiu (ou que ficou pausada antes): ligar pelo histórico.
+  async function ativarDoHistorico(ajustes, remanejamento) {
+    const h = ligar?.registro
+    if (!h) return
+    setLigar((l) => ({ ...l, fase: 'ativando', erro: '' }))
+    try {
+      await ligarCampanha({ actId: h.account_id, campanhaId: h.campaign_id, registroId: h.id }, ajustes, remanejamento)
+      setLigar((l) => ({ ...l, fase: 'ativa' }))
+    } catch (err) {
+      setLigar((l) => ({ ...l, fase: 'pausada', erro: err.message }))
     }
   }
 
@@ -318,7 +368,7 @@ export default function CriarCampanhaModule({ project }) {
   const props = {
     t, locale, e, set, conta, contasMeta, objetivo, project, custoIdeal, minimo, cabem, verbaDia, nConj,
     verbaPorConjunto, imposto, topo, nomeCamp, nomesConj, anunciosPorConj, totalAnuncios, exec, subir, ativar,
-    recomecar, resultadoRoi,
+    recomecar, resultadoRoi, enviarAoGestor,
   }
 
   return (
@@ -384,7 +434,39 @@ export default function CriarCampanhaModule({ project }) {
         </>
       )}
 
-      <Historico t={t} locale={locale} itens={historico} />
+      <Historico
+        t={t} locale={locale} itens={historico}
+        onLigar={(h) => setLigar({ registro: h, fase: 'pausada', erro: '' })}
+        ligandoId={ligar?.registro?.id}
+      />
+
+      {ligar && (
+        <div className="glass-card p-5 space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h3 className="font-semibold text-rl-text">{t('criarCampanha.gestor.ligarTitulo')}</h3>
+              <code className="font-mono text-xs text-rl-muted">{ligar.registro.campaign_name}</code>
+            </div>
+            <button onClick={() => setLigar(null)} className="text-rl-muted hover:text-rl-text" aria-label={t('criarCampanha.gestor.fechar')}>
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          {ligar.fase === 'ativa' ? (
+            <Aviso tom="ok">{t('criarCampanha.revisao.ativa')}</Aviso>
+          ) : (
+            <>
+              <PainelVerba
+                t={t} project={project} imposto={imposto}
+                conta={ctx.contas.find((c) => c.actId === ligar.registro.account_id) || null}
+                verbaDia={Number(ligar.registro.plano?.campanha?.verbaDia ?? ligar.registro.escolhas?.verbaDia) || 0}
+                exec={{ fase: ligar.fase, campanhaId: ligar.registro.campaign_id }}
+                ativar={ativarDoHistorico}
+              />
+              {ligar.erro && <Aviso tom="erro">{ligar.erro}</Aviso>}
+            </>
+          )}
+        </div>
+      )}
     </div>
   )
 }
@@ -1032,7 +1114,7 @@ function PassoCriativos({ t, e, set, objetivo, anunciosPorConj }) {
 
 // ─── Passo 8: revisão, verba e subida ────────────────────────────────────────
 function PassoRevisao(props) {
-  const { t, e, conta, objetivo, nomeCamp, nomesConj, anunciosPorConj, totalAnuncios, verbaDia, verbaPorConjunto, exec, subir, recomecar } = props
+  const { t, e, conta, objetivo, nomeCamp, nomesConj, anunciosPorConj, totalAnuncios, verbaDia, verbaPorConjunto, exec, subir, recomecar, enviarAoGestor } = props
   const subindo = exec.fase === 'subindo'
   return (
     <div className="space-y-6">
@@ -1070,10 +1152,34 @@ function PassoRevisao(props) {
 
       <PainelVerba {...props} />
 
-      {exec.fase === 'idle' && (
-        <button onClick={subir} disabled={!totalAnuncios} className="btn-primary flex items-center gap-2">
-          <Rocket className="w-4 h-4" /> {t('criarCampanha.revisao.subir')}
-        </button>
+      {(exec.fase === 'idle' || exec.fase === 'enviando') && (
+        <div className="rounded-xl border border-rl-purple/30 bg-rl-purple/5 p-4 space-y-3">
+          <div className="flex items-start gap-3">
+            <Bot className="w-5 h-5 text-rl-purple shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-rl-text">{t('criarCampanha.gestor.titulo')}</p>
+              <p className="text-sm text-rl-muted">{t('criarCampanha.gestor.explica')}</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <button onClick={enviarAoGestor} disabled={!totalAnuncios || exec.fase === 'enviando'} className="btn-primary flex items-center gap-2 disabled:opacity-40">
+              {exec.fase === 'enviando' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+              {exec.fase === 'enviando' ? t('criarCampanha.gestor.enviando') : t('criarCampanha.gestor.enviar')}
+            </button>
+            <button onClick={subir} disabled={!totalAnuncios || exec.fase === 'enviando'} className="text-sm text-rl-muted hover:text-rl-text underline underline-offset-2 disabled:opacity-40">
+              {t('criarCampanha.gestor.euMesmo')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {exec.fase === 'enviado' && (
+        <div className="space-y-3">
+          <Aviso tom="ok">{t('criarCampanha.gestor.enviado')}</Aviso>
+          <button onClick={recomecar} className="btn-secondary flex items-center gap-2 text-sm">
+            <Plus className="w-4 h-4" /> {t('criarCampanha.revisao.novaCampanha')}
+          </button>
+        </div>
       )}
 
       {exec.log.length > 0 && (
@@ -1254,26 +1360,54 @@ function Numero({ rotulo, valor, sub, destaque, alerta }) {
   )
 }
 
-function Historico({ t, locale, itens }) {
+function Historico({ t, locale, itens, onLigar, ligandoId }) {
   if (!itens.length) return null
-  const cor = { criando: 'text-rl-muted', pausada: 'text-amber-600 dark:text-amber-400', ativa: 'text-rl-green', erro: 'text-red-500' }
+  const cor = {
+    pedido: 'text-rl-purple', criando: 'text-rl-muted', pausada: 'text-amber-600 dark:text-amber-400', ativa: 'text-rl-green',
+    erro: 'text-red-500', devolvida: 'text-red-500',
+  }
   return (
     <div className="glass-card p-5">
       <h3 className="font-semibold text-rl-text mb-3">{t('criarCampanha.historico.titulo')}</h3>
       <ul className="divide-y divide-rl-border text-sm">
-        {itens.map((h) => (
-          <li key={h.id} className="py-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <code className="font-mono text-xs text-rl-text flex-1 min-w-0 truncate">{h.campaign_name}</code>
-            <span className={`text-xs font-medium ${cor[h.status] || ''}`}>{t(`criarCampanha.historico.status.${h.status}`)}</span>
-            <span className="text-xs text-rl-muted">{new Date(h.created_at).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' })}</span>
-            {h.campaign_id && (
-              <a href={linkMeta(h.account_id, h.campaign_id)} target="_blank" rel="noreferrer" className="text-xs text-rl-purple hover:underline flex items-center gap-1">
-                <ExternalLink className="w-3 h-3" /> {t('criarCampanha.historico.abrir')}
-              </a>
-            )}
-            {h.erro && <span className="basis-full text-xs text-red-500">{h.erro}</span>}
-          </li>
-        ))}
+        {itens.map((h) => {
+          const ultimo = Array.isArray(h.gestor_log) && h.gestor_log.length ? h.gestor_log[h.gestor_log.length - 1] : null
+          const falhas = h.criados?.falhas?.length || 0
+          return (
+            <li key={h.id} className="py-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <code className="font-mono text-xs text-rl-text flex-1 min-w-0 truncate">{h.campaign_name}</code>
+              <span className={`text-xs font-medium flex items-center gap-1 ${cor[h.status] || ''}`}>
+                {h.status === 'pedido' && <Bot className="w-3.5 h-3.5" />}
+                {h.status === 'devolvida' && <Undo2 className="w-3.5 h-3.5" />}
+                {(h.status === 'criando') && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                {t(`criarCampanha.historico.status.${h.status}`)}
+              </span>
+              <span className="text-xs text-rl-muted">
+                {new Date(h.created_at).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' })}
+                {h.pedido_por ? ` · ${t('criarCampanha.historico.pedidoPor', { nome: h.pedido_por })}` : ''}
+                {h.subida_por === 'gestor' ? ` · ${t('criarCampanha.historico.subidaGestor')}` : ''}
+              </span>
+              {h.campaign_id && (
+                <a href={linkMeta(h.account_id, h.campaign_id)} target="_blank" rel="noreferrer" className="text-xs text-rl-purple hover:underline flex items-center gap-1">
+                  <ExternalLink className="w-3 h-3" /> {t('criarCampanha.historico.abrir')}
+                </a>
+              )}
+              {h.status === 'pausada' && h.campaign_id && onLigar && (
+                <button onClick={() => onLigar(h)} disabled={ligandoId === h.id} className="text-xs font-medium text-rl-green hover:underline flex items-center gap-1 disabled:opacity-50">
+                  <Power className="w-3 h-3" /> {t('criarCampanha.historico.ligar')}
+                </button>
+              )}
+              {h.status === 'criando' && ultimo && <span className="basis-full text-xs text-rl-muted">{ultimo.texto}</span>}
+              {h.gestor_nota && (
+                <span className={`basis-full text-xs ${h.status === 'devolvida' ? 'text-red-500' : 'text-rl-muted'}`}>
+                  <strong>{t('criarCampanha.historico.gestorDisse')}</strong> {h.gestor_nota}
+                </span>
+              )}
+              {falhas > 0 && <span className="basis-full text-xs text-amber-600 dark:text-amber-400">{t('criarCampanha.historico.falhas', { count: falhas })}</span>}
+              {h.erro && <span className="basis-full text-xs text-red-500">{h.erro}</span>}
+            </li>
+          )
+        })}
       </ul>
     </div>
   )
