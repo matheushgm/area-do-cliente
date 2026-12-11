@@ -96,6 +96,7 @@ export async function acessoCalls(req, projectId) {
       autor: `portal:${portal.share.id}`,
       autorNome: portal.share.label || null,
       shareId: portal.share.id,
+      time: false,
     }
   }
   const auth = await getUser(req)
@@ -105,5 +106,5 @@ export async function acessoCalls(req, projectId) {
   }
   const u = auth.user
   // Time analisa e apaga como o cliente com `edit` (11/12/2026, pedido do Matheus; antes só lia, D5).
-  return { ok: true, calls: 'edit', metodologia: 'edit', autor: u.email || u.id, autorNome: u.user_metadata?.name || u.email || null, shareId: null }
+  return { ok: true, calls: 'edit', metodologia: 'edit', autor: u.email || u.id, autorNome: u.user_metadata?.name || u.email || null, shareId: null, time: true }
 }

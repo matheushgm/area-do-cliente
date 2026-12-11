@@ -7,6 +7,8 @@
 //   POST { action: 'list',     projectId }                  → { analises: [...] (sem a transcrição), teto, metodologias: [{ id, nome, tipo }] }
 //   POST { action: 'get',      projectId, id }              → { analise }
 //   POST { action: 'apagar',   projectId, id }              → { ok: true }  (remove de vez, D8)
+//   POST { action: 'limite',   projectId, teto }            → { ok: true }  (só o time; 0 a 100, 0 pausa; calls_config)
+//   POST { action: 'zerar',    projectId }                  → { ok: true }  (só o time; o consumo de hoje volta a 0)
 //   POST { action: 'analisar', projectId, titulo, tipo, metodologiaId?, vendedor?, prospect?, dataCall?, contexto?, transcricao }
 //        → 202 { id }  (a linha nasce `processing`; a tela consulta `get` até virar completed/failed)
 //
@@ -65,13 +67,35 @@ export async function POST(req) {
   }
   const pid = encodeURIComponent(projectId)
 
+  if (action === 'limite' || action === 'zerar') {
+    if (!sess.time) return erro(msg(req, { pt: 'Só o time configura o limite.', en: 'Only the team can set the limit.' }), 403)
+    const linha = { project_id: projectId, atualizado_por: sess.autorNome || sess.autor, updated_at: new Date().toISOString() }
+    if (action === 'limite') {
+      const teto = Number(body?.teto)
+      if (!Number.isInteger(teto) || teto < 0 || teto > 100) return erro(msg(req, { pt: 'O limite vai de 0 a 100.', en: 'The limit must be between 0 and 100.' }), 400)
+      linha.teto_diario = teto
+    } else {
+      linha.zerado_em = linha.updated_at
+      linha.zerado_por = sess.autorNome || sess.autor
+    }
+    const { ok } = await sb('/calls_config?on_conflict=project_id', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: JSON.stringify(linha) })
+    if (!ok) return erro(msg(req, { pt: 'Erro ao salvar.', en: 'Failed to save.' }), 500)
+    return json({ ok: true })
+  }
+
+  // O limite só é lido onde conta (o `get` roda a cada 3 s enquanto a análise anda).
+  const cfg = action === 'list' || action === 'analisar' ? await configDoProjeto(pid) : undefined
+  if (cfg === null) return erro(msg(req, { pt: 'Erro ao carregar o limite.', en: 'Failed to load the limit.' }), 500)
+
   if (action === 'list') {
-    const [{ data, ok }, { data: mets }] = await Promise.all([
+    const [{ data, ok }, { data: mets }, usadas] = await Promise.all([
       sb(`/calls_analises?project_id=eq.${pid}&select=${COLS_LISTA}&order=created_at.desc&limit=500`),
       sb(`/calls_metodologias?project_id=eq.${pid}&select=id,nome,tipo&order=nome.asc`),
+      usadasHoje(pid, cfg),
     ])
     if (!ok) return erro(msg(req, { pt: 'Erro ao carregar as análises.', en: 'Failed to load analyses.' }), 500)
-    return json({ analises: data.map(comStatusReal), teto: TETO_DIARIO, metodologias: [...PADROES_LISTA, ...(Array.isArray(mets) ? mets : [])] })
+    const zeradoHoje = cfg.zeradoEm && new Date(cfg.zeradoEm) > new Date(inicioDoDiaSP()) ? { em: cfg.zeradoEm, por: cfg.zeradoPor } : null
+    return json({ analises: data.map(comStatusReal), teto: cfg.teto, usadasHoje: usadas, zerado: zeradoHoje, gestao: !!sess.time, metodologias: [...PADROES_LISTA, ...(Array.isArray(mets) ? mets : [])] })
   }
 
   if (action === 'get' || action === 'apagar') {
@@ -89,12 +113,15 @@ export async function POST(req) {
     return json({ analise: comStatusReal(data[0]) })
   }
 
-  if (action === 'analisar') return analisar(req, body, sess, projectId)
+  if (action === 'analisar') return analisar(req, body, sess, projectId, cfg)
 
   return erro(msg(req, { pt: 'Ação desconhecida.', en: 'Unknown action.' }), 400)
 }
 
-async function analisar(req, body, sess, projectId) {
+async function analisar(req, body, sess, projectId, cfg) {
+  if (cfg.teto === 0) {
+    return erro(msg(req, { pt: 'As análises estão pausadas para este cliente.', en: 'Analyses are paused for this client.' }), 429)
+  }
   if (!process.env.ANTHROPIC_API_KEY) return erro(msg(req, { pt: 'IA não configurada no servidor.', en: 'AI is not configured on the server.' }), 500)
 
   const tipo = body?.tipo === 'closer' ? 'closer' : body?.tipo === 'sdr' ? 'sdr' : null
@@ -150,13 +177,18 @@ async function analisar(req, body, sess, projectId) {
   if (!gravou || !criada?.[0]?.id) return erro(msg(req, { pt: 'Erro ao iniciar a análise.', en: 'Failed to start the analysis.' }), 500)
   const id = criada[0].id
 
-  const desde = encodeURIComponent(inicioDoDiaSP())
-  const { data: hoje } = await sb(`/calls_analises?project_id=eq.${pid}&created_at=gte.${desde}&status=neq.failed&select=id`)
-  if (Array.isArray(hoje) && hoje.length > TETO_DIARIO) {
-    await sb(`/calls_analises?id=eq.${id}`, { method: 'DELETE', prefer: 'return=minimal' })
+  // O uso fica em calls_uso (migration 174), que apagar a análise não toca: senão apagar liberava o teto.
+  const { ok: registrou } = await sb('/calls_uso', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify({ analise_id: id, project_id: projectId }) })
+  const usadas = registrou ? await usadasHoje(pid, cfg) : null
+  if (usadas === null || usadas > cfg.teto) {
+    await Promise.all([
+      sb(`/calls_analises?id=eq.${id}`, { method: 'DELETE', prefer: 'return=minimal' }),
+      sb(`/calls_uso?analise_id=eq.${id}`, { method: 'DELETE', prefer: 'return=minimal' }),
+    ])
+    if (usadas === null) return erro(msg(req, { pt: 'Erro ao iniciar a análise.', en: 'Failed to start the analysis.' }), 500)
     return erro(msg(req, {
-      pt: `Limite de ${TETO_DIARIO} análises por dia atingido. Tente de novo amanhã.`,
-      en: `Daily limit of ${TETO_DIARIO} analyses reached. Try again tomorrow.`,
+      pt: `Limite de ${cfg.teto} análises por dia atingido. Tente de novo amanhã.`,
+      en: `Daily limit of ${cfg.teto} analyses reached. Try again tomorrow.`,
     }), 429)
   }
 
@@ -168,13 +200,32 @@ async function analisar(req, body, sess, projectId) {
   return json({ id }, 202)
 }
 
+// Limite do cliente (calls_config, migration 175; sem linha = TETO_DIARIO) e o último "zerar"; null se falhar.
+async function configDoProjeto(pid) {
+  const { data, ok } = await sb(`/calls_config?project_id=eq.${pid}&select=teto_diario,zerado_em,zerado_por&limit=1`)
+  if (!ok) return null
+  const c = Array.isArray(data) ? data[0] : null
+  return { teto: Number.isInteger(c?.teto_diario) ? c.teto_diario : TETO_DIARIO, zeradoEm: c?.zerado_em || null, zeradoPor: c?.zerado_por || null }
+}
+
+// Análises que contam no teto hoje (dia de São Paulo, ou desde o último "zerar" de hoje); null se a leitura falhar.
+async function usadasHoje(pid, cfg) {
+  const inicio = inicioDoDiaSP()
+  const desde = cfg.zeradoEm && new Date(cfg.zeradoEm) > new Date(inicio) ? cfg.zeradoEm : inicio
+  const { data, ok } = await sb(`/calls_uso?project_id=eq.${pid}&created_at=gte.${encodeURIComponent(desde)}&falhou=eq.false&select=analise_id`)
+  return ok && Array.isArray(data) ? data.length : null
+}
+
 // Chama a IA, normaliza e grava o resultado (ou a falha) na linha. Roda depois da resposta.
 async function processar(id, criterios, system, user) {
   const linha = `/calls_analises?id=eq.${id}`
-  const falhar = (codigo) => sb(linha, {
-    method: 'PATCH', prefer: 'return=minimal',
-    body: JSON.stringify({ status: 'failed', erro: codigo, concluido_at: new Date().toISOString() }),
-  })
+  const falhar = (codigo) => Promise.all([
+    sb(linha, {
+      method: 'PATCH', prefer: 'return=minimal',
+      body: JSON.stringify({ status: 'failed', erro: codigo, concluido_at: new Date().toISOString() }),
+    }),
+    sb(`/calls_uso?analise_id=eq.${id}`, { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ falhou: true }) }),
+  ])
   try {
     const resp = await claudeJson({ model: MODELO_CALLS, system, user, schema: schemaSaida(criterios) })
     if (!resp.ok) return void await falhar(resp.codigo)
@@ -182,7 +233,7 @@ async function processar(id, criterios, system, user) {
 
     let res
     try { res = normalizar(saida, criterios) } catch (e) {
-      console.error('[calls-analise] normalizar', e.message, saida.slice(0, 300))
+      console.error('[calls-analise] normalizar', e.message, `${saida.length} caracteres`) // sem o texto: traz dados da call
       return void await falhar(e.message)
     }
     const { ok } = await sb(linha, {

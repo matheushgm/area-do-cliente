@@ -121,7 +121,7 @@ Entra (D14). Com a D3, os itens 1 e 2 abaixo ficam prontos na Fase 3. Para funci
 | D4 | "Analisar o impacto" | Ignorado nesta etapa; sem gráfico de evolução |
 | D5 | O time vê no back-office? | Sim. Desde 11/12/2026 também analisa e apaga (pedido do Matheus); conta no teto diário do cliente |
 | D6 | Identificação do vendedor | Campo livre |
-| D7 | Limite de uso | 10 análises por dia por cliente |
+| D7 | Limite de uso | 10 análises por dia por cliente. Desde 11/12/2026 o time muda por cliente (0 a 100, 0 pausa) e zera o consumo do dia no back-office (migration 175) |
 | D8 | Retenção das transcrições | O cliente pode apagar |
 | D9 | Base de conhecimento XPN Digital | Usar o texto que existe (`knowledge-base.ts`), no auxílio de objeções da extensão |
 | D10 | Modelo de LLM | `claude-sonnet-5-5` |

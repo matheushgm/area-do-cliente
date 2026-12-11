@@ -721,7 +721,13 @@ mas o portal ainda só renderiza leitura, o botão fica desabilitado "em breve")
   `recusa`, `max_tokens`, `json_invalido`…, que a tela traduz). Tabela
   `calls_analises` (migration 169; o time só lê, pela RLS de admin/squad; apagar remove de vez). Teto de
   `TETO_DIARIO` (10) análises por dia por projeto, somando as chaves, zerando à meia-noite de São Paulo; falha não
-  conta. Linha presa em `processing` há 10 min aparece como falha (a função passou dos 300 s ou caiu). Fase 1 testada
+  conta. O uso é contado em `calls_uso` (migration 174, uma linha por análise iniciada), que apagar a análise não toca:
+  contar em `calls_analises` deixava apagar e rodar de novo sem limite.
+  **Limite por cliente (11/12/2026, pedido do Matheus):** o time muda o limite (0 a 100; 0 pausa) e zera o consumo do dia
+  no topo da aba Análises da seção interna (`LimiteDiario` em `CallsAnalise.jsx`, só aparece com `gestao` no `list`); actions
+  `limite` e `zerar` só para o JWT do time (`acessoCalls` devolve `time`). Fica em `calls_config` (migration 175; sem
+  linha = `TETO_DIARIO`); zerar grava `zerado_em` e a contagem do dia passa a começar ali, sem apagar nada. O cliente
+  no portal só vê "N de M análises hoje" ou "Análises pausadas". Linha presa em `processing` há 10 min aparece como falha (a função passou dos 300 s ou caiu). Fase 1 testada
   em 10/12/2026 rodando o handler no Node com Supabase e Anthropic reais (resposta em 0,9 s, análise pronta em 16 s,
   teto 429, chave `view` 403, apagar); o `waitUntil` na Vercel de verdade ainda não foi visto rodar. Tela (Fase 2, testada no mesmo dia): `src/components/Portal/CallsAnalise.jsx` (ícone `Mic`, no grupo `DIA_A_DIA`),
   namespace `callsAnalise`; histórico com filtro por vendedor, nova análise e detalhe (polling de `get` a cada 3 s). O

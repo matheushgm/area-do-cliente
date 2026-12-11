@@ -2,12 +2,13 @@
 // `view` vê o histórico e as análises; `edit` também manda transcrição nova e apaga.
 // `analisar` devolve o id na hora e a análise termina no servidor: a tela só consulta até ficar pronta,
 // então sair da tela não perde nada. A seção interna do cliente (CallsSecao) usa esta mesma tela em
-// leitura, passando `chamar` com o JWT do time.
+// leitura, passando `chamar` com o JWT do time. Para o time (`gestao` no `list`) aparece também o
+// limite diário do cliente e o "zerar o consumo de hoje" (LimiteDiario).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   Plus, ArrowLeft, Loader2, AlertCircle, RefreshCw, Trash2, Upload, FileText, Mic,
-  ThumbsUp, TrendingUp, AlertTriangle, HelpCircle, ArrowRight, RotateCcw,
+  ThumbsUp, TrendingUp, AlertTriangle, HelpCircle, ArrowRight, RotateCcw, Gauge,
 } from 'lucide-react'
 import { portalCalls } from '../../lib/portal'
 import { ACEITOS, extrairTexto } from '../../lib/extrairTexto'
@@ -64,19 +65,83 @@ function Meta({ a }) {
   )
 }
 
-// ─── Histórico ───────────────────────────────────────────────────────────────
-function Historico({ estado, podeEditar, onNova, onAbrir }) {
+// ─── Limite diário (só o time) ───────────────────────────────────────────────
+function LimiteDiario({ chamar, teto, usadas, zerado, onMudou }) {
   const { t } = useI18n()
-  const { analises, teto, carregando, erro, recarregar } = estado
+  const [valor, setValor] = useState(String(teto))
+  const [ocupado, setOcupado] = useState(false)
+  const [confirmando, setConfirmando] = useState(false)
+  const [erro, setErro] = useState(null)
+  const numero = Number(valor)
+  const valido = valor !== '' && Number.isInteger(numero) && numero >= 0 && numero <= 100
+  const mudou = valido && numero !== teto
+
+  const rodar = (action, extra) => {
+    setOcupado(true); setErro(null)
+    return chamar(action, extra)
+      .then(() => { setConfirmando(false); return onMudou() })
+      .catch((e) => setErro(e.message))
+      .finally(() => setOcupado(false))
+  }
+
+  return (
+    <div className="glass-card !p-4 space-y-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <label className="flex items-center gap-2 text-sm font-semibold text-rl-text">
+          <Gauge className="w-4 h-4 text-rl-purple" /> {t('callsAnalise.limite.titulo')}
+          <input
+            type="number" min={0} max={100} step={1} value={valor} disabled={ocupado}
+            onChange={(e) => setValor(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && mudou) rodar('limite', { teto: numero }) }}
+            className="input-field !py-1 !px-2 w-20 text-sm tabular-nums" aria-invalid={!valido}
+          />
+        </label>
+        {mudou && (
+          <button type="button" onClick={() => rodar('limite', { teto: numero })} disabled={ocupado} className="btn-primary !py-1.5 text-xs inline-flex items-center gap-1.5">
+            {ocupado && <Loader2 className="w-3.5 h-3.5 animate-spin" />}{t('callsAnalise.limite.salvar')}
+          </button>
+        )}
+        <span className="text-xs text-rl-muted tabular-nums">
+          {teto === 0 ? t('callsAnalise.pausadas') : t('callsAnalise.usadasHoje', { usadas, teto })}
+        </span>
+        {confirmando ? (
+          <span className="text-xs inline-flex flex-wrap items-center gap-2 ml-auto">
+            <span className="text-rl-muted">{t('callsAnalise.limite.confirmarZerar')}</span>
+            <button type="button" onClick={() => rodar('zerar')} disabled={ocupado} className="font-semibold text-rl-purple hover:underline inline-flex items-center gap-1">
+              {ocupado && <Loader2 className="w-3.5 h-3.5 animate-spin" />}{t('callsAnalise.limite.simZerar')}
+            </button>
+            <button type="button" onClick={() => setConfirmando(false)} className="text-rl-muted hover:text-rl-text">{t('callsAnalise.cancelar')}</button>
+          </span>
+        ) : (
+          <button type="button" onClick={() => setConfirmando(true)} disabled={ocupado || !usadas} className="ml-auto text-xs font-semibold text-rl-muted hover:text-rl-text disabled:opacity-40 disabled:hover:text-rl-muted inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-rl-surface">
+            <RotateCcw className="w-3.5 h-3.5" /> {t('callsAnalise.limite.zerar')}
+          </button>
+        )}
+      </div>
+      <p className="text-xs text-rl-muted">
+        {valido ? t('callsAnalise.limite.dica') : <span className="text-red-500">{t('callsAnalise.limite.invalido')}</span>}
+        {zerado && <> · {t('callsAnalise.limite.zeradoPor', { hora: fmtDateTime(zerado.em), nome: zerado.por || '—' })}</>}
+      </p>
+      {erro && <p className="text-xs text-red-500">{erro}</p>}
+    </div>
+  )
+}
+
+// ─── Histórico ───────────────────────────────────────────────────────────────
+function Historico({ estado, podeEditar, onNova, onAbrir, chamar }) {
+  const { t } = useI18n()
+  const { analises, teto, usadasServidor, gestao, zerado, carregando, erro, recarregar } = estado
   const [vendedor, setVendedor] = useState('')
   const vendedores = useMemo(() => [...new Set(analises.map((a) => a.vendedor).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [analises])
   const lista = vendedor ? analises.filter((a) => a.vendedor === vendedor) : analises
   const hoje = diaSP(Date.now())
-  const usadasHoje = analises.filter((a) => a.status !== 'failed' && diaSP(a.created_at) === hoje).length
+  // O servidor conta também as apagadas hoje (calls_uso); a conta local é só a reserva.
+  const usadasHoje = usadasServidor ?? analises.filter((a) => a.status !== 'failed' && diaSP(a.created_at) === hoje).length
 
   return (
     <div className="space-y-4">
       <p className="text-sm text-rl-muted px-1 -mt-2">{t('callsAnalise.subtitulo')}</p>
+      {gestao && teto != null && <LimiteDiario key={teto} chamar={chamar} teto={teto} usadas={usadasHoje} zerado={zerado} onMudou={recarregar} />}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {vendedores.length > 0 && (
@@ -91,7 +156,7 @@ function Historico({ estado, podeEditar, onNova, onAbrir }) {
         </div>
         {podeEditar && (
           <div className="flex items-center gap-3">
-            {teto && <span className="text-xs text-rl-muted tabular-nums">{t('callsAnalise.usadasHoje', { usadas: usadasHoje, teto })}</span>}
+            {teto != null && !gestao && <span className="text-xs text-rl-muted tabular-nums">{teto === 0 ? t('callsAnalise.pausadas') : t('callsAnalise.usadasHoje', { usadas: usadasHoje, teto })}</span>}
             <button type="button" onClick={onNova} className="btn-primary text-sm inline-flex items-center gap-1.5"><Plus className="w-4 h-4" /> {t('callsAnalise.novaAnalise')}</button>
           </div>
         )}
@@ -400,13 +465,16 @@ export default function CallsAnalise({ projectId, token, level, chamar: chamarEx
   }, [params, setParams])
   const [analises, setAnalises] = useState([])
   const [teto, setTeto] = useState(null)
+  const [usadasServidor, setUsadasServidor] = useState(null)
+  const [gestao, setGestao] = useState(false)
+  const [zerado, setZerado] = useState(null)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState(null)
 
   const recarregar = useCallback(() => {
     setCarregando(true)
     return chamar('list')
-      .then((r) => { setAnalises(r.analises || []); setTeto(r.teto || null); setMetodologias(r.metodologias || []); setErro(null) })
+      .then((r) => { setAnalises(r.analises || []); setTeto(Number.isInteger(r.teto) ? r.teto : null); setUsadasServidor(Number.isInteger(r.usadasHoje) ? r.usadasHoje : null); setGestao(!!r.gestao); setZerado(r.zerado || null); setMetodologias(r.metodologias || []); setErro(null) })
       .catch((e) => setErro(e.message))
       .finally(() => setCarregando(false))
   }, [chamar])
@@ -438,8 +506,8 @@ export default function CallsAnalise({ projectId, token, level, chamar: chamarEx
   }
   return (
     <Historico
-      estado={{ analises, teto, carregando, erro, recarregar }}
-      podeEditar={podeEditar}
+      estado={{ analises, teto, usadasServidor, gestao, zerado, carregando, erro, recarregar }}
+      podeEditar={podeEditar} chamar={chamar}
       onNova={() => setTela({ modo: 'nova' })}
       onAbrir={(id) => setTela({ modo: 'detalhe', id })}
     />

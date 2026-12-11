@@ -127,7 +127,7 @@ async function gerarRubricas(req, metodologia, ids) {
   try {
     return json({ rubricas: lerRubricas(resp.texto) })
   } catch (e) {
-    console.error('[calls-metodologia] rubricas', e.message, resp.texto.slice(0, 300))
+    console.error('[calls-metodologia] rubricas', e.message, `${resp.texto.length} caracteres`)
     return erro(msg(req, { pt: 'Não foi possível gerar as rubricas. Tente de novo.', en: 'Could not generate the rubrics. Try again.' }), 502)
   }
 }
