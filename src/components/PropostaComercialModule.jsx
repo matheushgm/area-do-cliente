@@ -1,30 +1,21 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { FileSignature, FileDown } from 'lucide-react'
+import { FileSignature, FileDown, Link2, Check } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { AutoSaveIndicator } from '../hooks/useAutoSave.jsx'
+import { useToast } from '../hooks/useToast'
+import Toast from './UI/Toast'
 import { exportPropostaComercialPDF } from '../utils/exportPDF'
-import { PROPOSTA_SECTIONS, PROPOSTA_DEFAULTS } from '../lib/propostaComercial'
+import PropostaSecoes, { propostaInicial } from './PropostaSecoes'
 import { useI18n } from '../i18n'
-
-// Monta o estado inicial: valor salvo tem prioridade; se o campo nunca foi
-// salvo (undefined), usa a fala-modelo (default). String vazia salva é mantida,
-// permitindo que o usuário apague um default propositalmente.
-function buildInitial(saved) {
-  const out = {}
-  for (const sec of PROPOSTA_SECTIONS) {
-    for (const f of sec.campos) {
-      out[f.id] = saved[f.id] ?? PROPOSTA_DEFAULTS[f.id] ?? ''
-    }
-  }
-  return out
-}
 
 export default function PropostaComercialModule({ project }) {
   const { updateProject } = useApp()
   const { t } = useI18n()
+  const { toast, showToast } = useToast()
   const saved = project.propostaComercial || {}
 
-  const [data, setData] = useState(() => buildInitial(saved))
+  const [data, setData] = useState(() => propostaInicial(saved))
+  const [copied, setCopied] = useState(false)
   const isMounted = useRef(false)
 
   // Auto-save: persiste ao alterar qualquer campo (pula o 1º render).
@@ -42,11 +33,27 @@ export default function PropostaComercialModule({ project }) {
 
   const handleExport = () => exportPropostaComercialPDF(project, data)
 
+  // Link pro cliente montar a proposta sozinho: mesmo client_share_token da
+  // Matriz de Objeção, CRM e formulários B2B/B2C. Abre em /proposta/:token.
+  function handleShare() {
+    let token = project.clientShareToken
+    if (!token) {
+      token = crypto.randomUUID()
+      updateProject(project.id, { clientShareToken: token })
+    }
+    const url = `${window.location.origin}/proposta/${token}`
+    navigator.clipboard.writeText(url).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+      showToast(t('proposta.linkCopiadoToast'))
+    }).catch(() => showToast(t('proposta.linkToast', { url })))
+  }
+
   return (
     <div className="space-y-6">
       {/* ── Header ─────────────────────────────────────────────────────────── */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="flex-1 min-w-0">
           <h2 className="text-xl font-bold text-rl-text flex items-center gap-2">
             <FileSignature className="w-5 h-5 text-rl-cyan" />
             {t('proposta.titulo')}
@@ -55,9 +62,24 @@ export default function PropostaComercialModule({ project }) {
             {t('proposta.descricaoAntes')}<strong>{t('proposta.momento')}</strong>{t('proposta.descricaoMeio')}
             <strong>{t('proposta.slide')}</strong>{t('proposta.descricaoDepois')}
           </p>
+          <p className="text-sm text-rl-muted mt-1">{t('proposta.descricaoCompartilhar')}</p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
           <AutoSaveIndicator />
+          <button
+            onClick={handleShare}
+            className={`flex items-center gap-1.5 text-sm font-semibold px-3 py-2 rounded-xl border transition-all ${
+              copied
+                ? 'bg-rl-green/10 border-rl-green/30 text-rl-green'
+                : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-cyan hover:border-rl-cyan/30'
+            }`}
+            title={t('proposta.compartilharTitle')}
+          >
+            {copied
+              ? <><Check className="w-4 h-4" /> {t('proposta.linkCopiado')}</>
+              : <><Link2 className="w-4 h-4" /> {t('proposta.compartilhar')}</>
+            }
+          </button>
           <button onClick={handleExport} className="btn-secondary flex items-center gap-2 text-sm">
             <FileDown className="w-4 h-4" />
             {t('proposta.exportarPdf')}
@@ -66,62 +88,7 @@ export default function PropostaComercialModule({ project }) {
       </div>
 
       {/* ── Seções ─────────────────────────────────────────────────────────── */}
-      {PROPOSTA_SECTIONS.map((sec) => {
-        const isSlide = sec.tipo === 'SLIDE'
-        return (
-          <div key={sec.n} className="glass-card p-5 space-y-4">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="text-sm font-extrabold text-rl-cyan tabular-nums">
-                {String(sec.n).padStart(2, '0')}
-              </span>
-              <h3 className="text-base font-bold text-rl-text">{sec.titulo}</h3>
-              <span
-                className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
-                  isSlide
-                    ? 'bg-rl-purple/15 text-rl-purple border-rl-purple/30'
-                    : 'bg-rl-surface text-rl-muted border-rl-border/50'
-                }`}
-              >
-                {isSlide ? t('proposta.slide') : t('proposta.momento')}
-              </span>
-            </div>
-
-            {sec.descricao && (
-              <p className="text-xs text-rl-muted -mt-2 leading-snug">{sec.descricao}</p>
-            )}
-
-            <div className="space-y-4">
-              {sec.campos.map((f) => (
-                <div key={f.id}>
-                  <label className="label-field mb-1.5">
-                    {f.label}
-                    {f.hint && (
-                      <span className="ml-2 text-[10px] text-rl-muted font-normal normal-case">
-                        {f.hint}
-                      </span>
-                    )}
-                  </label>
-                  {f.tipo === 'textarea' ? (
-                    <textarea
-                      value={data[f.id] || ''}
-                      onChange={(e) => set(f.id, e.target.value)}
-                      rows={f.rows || 3}
-                      className="input-field w-full text-sm resize-none leading-relaxed"
-                    />
-                  ) : (
-                    <input
-                      type="text"
-                      value={data[f.id] || ''}
-                      onChange={(e) => set(f.id, e.target.value)}
-                      className="input-field w-full text-sm"
-                    />
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )
-      })}
+      <PropostaSecoes data={data} onChange={set} />
 
       {/* ── Footer ─────────────────────────────────────────────────────────── */}
       <div className="flex items-center justify-end gap-3 pt-1">
@@ -131,6 +98,8 @@ export default function PropostaComercialModule({ project }) {
           {t('proposta.exportarPdf')}
         </button>
       </div>
+
+      <Toast toast={toast} />
     </div>
   )
 }
