@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from 'react'
-import { Calculator, Target, DollarSign, Save, BarChart3, TrendingUp, AlertCircle, FileDown, CalendarDays } from 'lucide-react'
+import { Calculator, Target, DollarSign, Save, BarChart3, TrendingUp, AlertCircle, FileDown, CalendarDays, Clock } from 'lucide-react'
 import { getWeekRanges, MONTH_NAMES } from './Resultados/resultadosHelpers'
 import { calcularResultadoRoi, orcamentoDoPlano, funilDoRoi } from '../lib/orcamentoSync'
 import { exportROIPDF, exportMetasSemanaisPDF } from '../utils/exportPDF'
@@ -44,6 +44,52 @@ function NumInput({ label, value, onChange, prefix, suffix, hint, min = 0 }) {
   )
 }
 
+// ─── Aviso da última atualização ─────────────────────────────────────────────
+// "há 3 dias" / "3 days ago" no idioma da tela.
+function tempoRelativo(iso, locale, t) {
+  const seg = Math.round((Date.now() - new Date(iso).getTime()) / 1000)
+  if (seg < 60) return t('roi.calc.agora')
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+  const min = Math.floor(seg / 60), h = Math.floor(seg / 3600), d = Math.floor(seg / 86400)
+  if (min < 60) return rtf.format(-min, 'minute')
+  if (h < 24)   return rtf.format(-h, 'hour')
+  if (d < 60)   return rtf.format(-d, 'day')
+  if (d < 365)  return rtf.format(-Math.floor(d / 30), 'month')
+  return rtf.format(-Math.floor(d / 365), 'year')
+}
+
+function UltimaAtualizacao({ iso }) {
+  const { t, locale } = useI18n()
+  const valida = iso && !isNaN(new Date(iso).getTime())
+  if (!valida) {
+    return (
+      <div className="flex items-center gap-2 rounded-xl border border-rl-border bg-rl-surface px-4 py-2.5 text-xs text-rl-muted">
+        <Clock className="w-3.5 h-3.5 shrink-0" />
+        {t('roi.calc.semDataAtualizacao')}
+      </div>
+    )
+  }
+  const d = new Date(iso)
+  const dias = (Date.now() - d.getTime()) / 86400000
+  // Mais de 30 dias sem mexer: o aviso fica amarelo para chamar a revisão.
+  const antiga = dias > 30
+  return (
+    <div className={`flex items-center gap-2 flex-wrap rounded-xl border px-4 py-2.5 text-xs ${
+      antiga ? 'border-rl-gold/30 bg-rl-gold/10 text-rl-text' : 'border-rl-purple/20 bg-rl-purple/5 text-rl-text'
+    }`}>
+      <Clock className={`w-3.5 h-3.5 shrink-0 ${antiga ? 'text-rl-gold' : 'text-rl-purple'}`} />
+      <span>
+        {t('roi.calc.ultimaAtualizacao', {
+          data: d.toLocaleDateString(locale),
+          hora: d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
+        })}
+      </span>
+      <span className="text-rl-muted">· {tempoRelativo(iso, locale, t)}</span>
+      {antiga && <span className="text-rl-muted">· {t('roi.calc.revisar')}</span>}
+    </div>
+  )
+}
+
 // ─── Benchmark data ───────────────────────────────────────────────────────────
 const BENCHMARKS = {
   b2c: [
@@ -65,7 +111,9 @@ const BENCHMARKS = {
 // de escrever direto em project.roiCalc. Sem eles, comportamento original.
 // `sincronizaCampanha`: o Orçamento em Mídia deste cálculo é o mesmo do Planejamento
 // de Campanhas (só o 1º cenário; ver src/lib/orcamentoSync.js). Só muda o aviso.
-export default function ROICalculator({ project, onSave, overrideCalc = undefined, onPersist = undefined, sincronizaCampanha = true }) {
+// `atualizadoEm` (ISO, opcional): quando o cálculo foi salvo pela última vez; vira o
+// aviso no topo. Editar aqui atualiza o aviso na hora.
+export default function ROICalculator({ project, onSave, overrideCalc = undefined, onPersist = undefined, sincronizaCampanha = true, atualizadoEm = null }) {
   const { updateProject } = useApp()
   const { t, lang, locale } = useI18n()
   // Moeda do projeto (USD só para os projetos listados em projectCurrency; o resto segue BRL)
@@ -74,6 +122,10 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
   const money = (n) => fmtCurrency(n, 0, moeda)
   const [benchmarkType, setBenchmarkType] = useState(null)
   const [activeTab, setActiveTab] = useState('calculadora')
+  const [editadoAgora, setEditadoAgora] = useState(null)
+  const ultimaAtualizacao = [editadoAgora, atualizadoEm]
+    .filter((x) => x && !isNaN(new Date(x).getTime()))
+    .sort((a, b) => new Date(b) - new Date(a))[0] || null
 
   const now = new Date()
   const numSemanas = getWeekRanges(now.getFullYear(), now.getMonth()).length
@@ -94,6 +146,7 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
   }))
 
   const set = useCallback((field, val) => {
+    setEditadoAgora(new Date().toISOString())
     setCalc((prev) => {
       const next = { ...prev, [field]: val }
       // Recompute result synchronously so roiResult stays in sync with roiCalc
@@ -142,6 +195,8 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
           </button>
         </div>
       </div>
+
+      <UltimaAtualizacao iso={ultimaAtualizacao} />
 
       {/* ── Tabs ─────────────────────────────────────────── */}
       <div className="flex gap-1 p-1 bg-rl-surface rounded-xl border border-rl-border w-fit">

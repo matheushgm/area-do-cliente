@@ -65,7 +65,7 @@ export default function CalculadoraROI() {
   function renomear() {
     const nome = renameValue.trim()
     if (nome && active) {
-      setLista((l) => l.map((c) => (c.id === active.id ? { ...c, nome } : c)))
+      setLista((l) => l.map((c) => (c.id === active.id ? { ...c, nome, updated_at: new Date().toISOString() } : c)))
       gravar(active.id, { nome })
     }
     setRenaming(false)
@@ -74,7 +74,7 @@ export default function CalculadoraROI() {
   // Chamado a cada edição; grava com debounce de 800 ms.
   function handlePersist(calc, result) {
     const id = activeId
-    setLista((l) => l.map((c) => (c.id === id ? { ...c, calc, result } : c)))
+    setLista((l) => l.map((c) => (c.id === id ? { ...c, calc, result, updated_at: new Date().toISOString() } : c)))
     clearTimeout(timers.current[id])
     timers.current[id] = setTimeout(() => gravar(id, { calc, result }), 800)
   }
@@ -136,6 +136,7 @@ export default function CalculadoraROI() {
                 project={{ id: null, companyName: active.nome }}
                 overrideCalc={active.calc || undefined}
                 onPersist={handlePersist}
+                atualizadoEm={active.updated_at}
               />
             </div>
           ) : (
