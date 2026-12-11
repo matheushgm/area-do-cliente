@@ -8,13 +8,14 @@ import {
   rotuloSegmento, rotuloServico, rotuloSubServico, rotuloOpcaoServico, rotuloTipoPlano, rotuloCobranca,
 } from '../lib/constants'
 import { fmtCurrency, mrrValue } from '../lib/utils'
+import { ehPrograma, sugerirDataFim } from '../lib/programaFim'
 import { createClickUpClientFolder } from '../lib/clickup'
 import { notifyNewClient } from '../lib/slack'
 import { apiFetch } from '../lib/api'
 import { useI18n, localeAtual } from '../i18n'
 import {
   ArrowLeft, ArrowRight, Check, Zap, Building2, FileText,
-  Briefcase, DollarSign, Users, Calendar, Plus, X, Upload,
+  Briefcase, DollarSign, Users, Calendar, CalendarX, Plus, X, Upload,
   Sparkles, Rocket, ChevronDown, ChevronUp,
 } from 'lucide-react'
 
@@ -283,6 +284,7 @@ const initialForm = {
   contractValue:       '',
   contractDurationMonths: '', // duração em meses (só aceleração; vazio = fallback 3)
   contractDate:        '',
+  contractEndDate:     '',   // data fim (obrigatória para programa)
   planType:            '',   // 'programa' | 'plano'
   billingMode:         '',   // 'pre_pago' | 'pos_pago'
   competitors:         [''],
@@ -299,7 +301,7 @@ const initialForm = {
 export default function NewOnboarding() {
   const { user, addProject, updateProject, squads, projects, teamMembers } = useApp()
   const navigate = useNavigate()
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
 
   const draft = loadDraft()
   const [step, setStep]                   = useState(draft?.step ?? 0)
@@ -385,6 +387,11 @@ export default function NewOnboarding() {
       if (form.contractModel === 'aceleracao' && !form.contractPaymentType)
         e.contractPaymentType = t('onboarding.erros.contractPaymentType')
       if (!form.planType)    e.planType    = t('onboarding.erros.planType')
+      if (ehPrograma(form)) {
+        if (!form.contractEndDate) e.contractEndDate = t('onboarding.erros.contractEndDate')
+        else if (form.contractDate && form.contractEndDate <= form.contractDate)
+          e.contractEndDate = t('onboarding.erros.contractEndDateAntes')
+      }
       if (!form.billingMode) e.billingMode = t('onboarding.erros.billingMode')
     }
     if (s === 4) {
@@ -444,6 +451,7 @@ export default function NewOnboarding() {
         billing_mode:          form.billingMode,
         competitors:           form.competitors.filter(Boolean),
         contract_date:         form.contractDate,
+        contract_end_date:     ehPrograma(form) ? (form.contractEndDate || null) : null,
         has_sales_team:        form.hasSalesTeam,
         digital_maturity:      form.digitalMaturity,
         other_people:          form.otherPeople.filter((p) => p.name),
@@ -956,6 +964,47 @@ export default function NewOnboarding() {
                 </div>
                 {errors.contractDate && <p className="text-rl-red text-xs mt-1">{errors.contractDate}</p>}
               </div>
+
+              {/* Data fim: obrigatória para programa, para o cliente não passar da data contratada */}
+              {ehPrograma(form) && (() => {
+                const sugestao = sugerirDataFim(form.contractDate, form.contractDurationMonths)
+                return (
+                  <div>
+                    <label className="label-field">
+                      {t('onboarding.dataFim')} <span className="text-rl-red">*</span>
+                    </label>
+                    <div className="relative mt-1">
+                      <CalendarX className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-rl-muted pointer-events-none" />
+                      <input
+                        type="date"
+                        value={form.contractEndDate}
+                        min={form.contractDate || undefined}
+                        onChange={(e) => set('contractEndDate', e.target.value)}
+                        className={`input-field pl-10 ${errors.contractEndDate ? 'border-rl-red' : ''}`}
+                      />
+                    </div>
+                    <p className="text-xs text-rl-muted mt-1">
+                      {t('onboarding.dataFimDica')}
+                      {sugestao && sugestao !== form.contractEndDate && (
+                        <>
+                          {' '}
+                          <button
+                            type="button"
+                            onClick={() => set('contractEndDate', sugestao)}
+                            className="text-rl-purple font-semibold hover:underline"
+                          >
+                            {t('onboarding.dataFimSugestao', {
+                              data: new Date(sugestao + 'T00:00:00').toLocaleDateString(locale),
+                              meses: Number(form.contractDurationMonths),
+                            })}
+                          </button>
+                        </>
+                      )}
+                    </p>
+                    {errors.contractEndDate && <p className="text-rl-red text-xs mt-1">{errors.contractEndDate}</p>}
+                  </div>
+                )
+              })()}
             </div>
           )}
 

@@ -23,6 +23,7 @@ import Modal from '../components/UI/Modal'
 import { CrescimentoView, fmtNet, PctNet } from '../components/Dashboard/Crescimento'
 import { netStats, monthName } from '../lib/growth'
 import OtimizacoesBanner from '../components/Dashboard/OtimizacoesBanner'
+import ProgramasFimBanner from '../components/Dashboard/ProgramasFimBanner'
 import { useI18n } from '../i18n'
 
 // Base comum dos chips da lista (squad, risco, momento): mesma altura, raio e corpo.
@@ -984,6 +985,11 @@ const _now      = new Date()
               {' · '}
               <span className="text-rl-red font-semibold">−{fmtCurrency(net.churn.mrr)}</span> ({net.churn.count})
             </Kpi>
+          </div>
+
+          {/* Programas: quem termina no mês, quem passou da data fim e quem está sem data */}
+          <div className="animate-slide-up" style={{ animationDelay: '0.1s' }}>
+            <ProgramasFimBanner projects={baseProjects} onAbrir={(id) => navigate(cliente(id))} />
           </div>
 
           {/* Otimizações do playbook pendentes (todos os clientes) */}

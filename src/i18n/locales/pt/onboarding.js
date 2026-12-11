@@ -71,6 +71,9 @@ export default {
   perguntaPlano: 'Esse cliente é programa ou plano?',
   perguntaCobranca: 'O pagamento dele é pré-pago ou pós-pago?',
   dataAssinatura: 'Data de Assinatura do Contrato',
+  dataFim: 'Data Fim do Programa',
+  dataFimDica: 'Até quando o programa foi contratado. A lista de clientes avisa no mês em que ele termina.',
+  dataFimSugestao: 'Usar {data} (assinatura + {meses} meses)',
   // Passo 5
   squadResponsavel: 'Squad Responsável',
   squadDica: 'Selecione a equipe que irá gerenciar este cliente. A equipe com menor carteira em gestão é recomendada.',
@@ -103,6 +106,8 @@ export default {
     services: 'Selecione ao menos um serviço',
     contractModel: 'Selecione o modelo de contratação',
     contractDate: 'Informe a data de assinatura',
+    contractEndDate: 'Informe a data fim do programa',
+    contractEndDateAntes: 'A data fim precisa ser depois da assinatura',
     contractValue: 'Informe o valor do contrato',
     contractPaymentType: 'Selecione o tipo de pagamento',
     planType: 'Informe se o cliente é programa ou plano',
