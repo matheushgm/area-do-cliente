@@ -109,6 +109,7 @@ export default {
     nps: 'NPS',
     crm: 'CRM',
     bancodados: 'Database',
+    calls: 'Call analysis',
     atas: 'Meeting Minutes',
     ferramentas: 'Tools',
     compartilhar: 'Sharing',

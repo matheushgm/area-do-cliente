@@ -110,6 +110,7 @@ export default {
     nps: 'NPS',
     crm: 'CRM',
     bancodados: 'Banco de Dados',
+    calls: 'Análise de calls',
     atas: 'Ata de Reunião',
     ferramentas: 'Ferramentas',
     compartilhar: 'Compartilhamento',

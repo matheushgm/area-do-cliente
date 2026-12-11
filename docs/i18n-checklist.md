@@ -486,6 +486,13 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/components/Portal/PortalResultados.jsx`
 - [x] `src/lib/portal.js`
 - [x] `src/components/Portal/PortalUI.jsx`
+- [x] `src/components/Portal/CallsAnalise.jsx` (novo, 10/12/2026: análise de calls, namespace `callsAnalise`)
+- [x] `src/lib/extrairTexto.js` (novo: sem texto de tela, os erros voltam com `codigo` e a tela traduz por `callsAnalise.arquivoErros.*`)
+- [x] `src/components/Calls/MetodologiaEditor.jsx` (novo, 10/12/2026: metodologia de vendas, namespace `callsMetodologia`)
+- [x] `src/components/Calls/CallsSecao.jsx` (novo: seção interna "Análise de calls", namespace `callsMetodologia`)
+- [x] `src/lib/callsMetodologiasPadrao.js` (metodologias padrão SDR e Closer; conteúdo de vendas, só em português, como os nomes de critério)
+- [x] `src/components/Portal/PortalExtensao.jsx` (novo, 10/12/2026: módulo Extensão do Chrome, namespace `portalExtensao`)
+- [x] `extensao-chrome/sidepanel.js` (novo: dicionário PT/EN próprio e seletor no painel; não usa `src/i18n`)
 
 ### 4.2 Formulários do cliente
 

@@ -72,6 +72,9 @@ export default {
     anexos: 'Attachments',
     aprovacao: 'Ad and LP approval',
     criativos: 'Ad creation (AI)',
+    calls: 'Sales call analysis (AI)',
+    metodologia: 'Sales methodology',
+    extensao: 'Chrome extension',
   },
-  edicao: { aprovacao: 'Approve', criativos: 'Use', debriefing: 'Approve', solicitacoes: 'Request' },
+  edicao: { aprovacao: 'Approve', criativos: 'Use', calls: 'Analyze', metodologia: 'Edit', extensao: 'Use', debriefing: 'Approve', solicitacoes: 'Request' },
 }

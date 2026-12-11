@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Verta · Calls de vendas",
+  "version": "0.0.0",
+  "description": "Checklist da metodologia, histórico de reuniões e auxílio de objeções para usar durante a call.",
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "action": {
+    "default_title": "Abrir Verta · Calls de vendas",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage", "sidePanel"],
+  "host_permissions": ["__ORIGEM__/*"],
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'" }
+}

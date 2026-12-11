@@ -52,3 +52,6 @@ src/dev/fixtures/
 
 # Dados fictícios do preview /dev/resultados (gerados no predev por scripts/gerar_mock_dash.mjs)
 public/dash-teste/mock/
+
+# Zip da extensão do Chrome (gerado no prebuild por scripts/empacotar_extensao.mjs)
+public/extensao/

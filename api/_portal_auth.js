@@ -5,7 +5,7 @@
 //
 // Token: `<base64url(JSON{sid,pid,exp,hv})>.<hmac>`; `hv` são os últimos 16
 // caracteres do password_hash da chave, então trocar a senha invalida tudo.
-import { hmacHex, msg, sb, serviceKey } from './_http.js'
+import { getUser, hmacHex, msg, sb, serviceKey } from './_http.js'
 import { sanitizePermissions } from '../src/lib/portalModules.js'
 
 export const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000
@@ -70,4 +70,40 @@ export async function readPortalSession(req, projectId) {
 // Tem o header de sessão do portal? (para decidir entre portal e token público)
 export function hasPortalBearer(req) {
   return bearerOf(req).includes('.')
+}
+
+// Time com acesso ao projeto: admin ou membro do squad dele.
+export async function podeGerirProjeto(user, projectId) {
+  if (user?.app_metadata?.role === 'admin') return true
+  const enc = encodeURIComponent
+  const { data: rows } = await sb(`/projects_v2?id=eq.${enc(projectId)}&select=squad&limit=1`)
+  const squad = rows?.[0]?.squad
+  if (!squad) return false
+  const { data: sq } = await sb(`/squads?id=eq.${enc(squad)}&select=members&limit=1`)
+  return (sq?.[0]?.members || []).some((m) => m?.profile_id === user.id)
+}
+
+// Análise de calls e metodologia (api/calls-analise-public.js, api/calls-metodologia.js): aceita
+// a sessão do portal ou o JWT do time. O time só lê as análises (D5) e edita a metodologia (D12).
+// Devolve { ok, calls, metodologia, autor, autorNome, shareId } ou { ok: false, status, message }.
+export async function acessoCalls(req, projectId) {
+  const portal = await readPortalSession(req, projectId)
+  if (portal.ok) {
+    return {
+      ok: true,
+      calls: portal.permissions.calls || null,
+      metodologia: portal.permissions.metodologia || null,
+      autor: `portal:${portal.share.id}`,
+      autorNome: portal.share.label || null,
+      shareId: portal.share.id,
+    }
+  }
+  const auth = await getUser(req)
+  if (!auth.ok) return { ok: false, status: 401, message: portal.message }
+  if (!(await podeGerirProjeto(auth.user, projectId))) {
+    return { ok: false, status: 403, message: msg(req, { pt: 'Sem acesso a este projeto.', en: "You don't have access to this project." }) }
+  }
+  const u = auth.user
+  // Time analisa e apaga como o cliente com `edit` (11/12/2026, pedido do Matheus; antes só lia, D5).
+  return { ok: true, calls: 'edit', metodologia: 'edit', autor: u.email || u.id, autorNome: u.user_metadata?.name || u.email || null, shareId: null }
 }

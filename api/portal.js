@@ -24,7 +24,7 @@ import { getUser, hmacHex, json, jsonErr, msg, sb, serviceKey, lerPaginado } fro
 import { tokenDashPortal } from './_dash_token.js'
 import { sanitizePermissions } from '../src/lib/portalModules.js'
 import { sanitizePlan } from './campanhas-public.js'
-import { SESSION_TTL_MS, safeEq, hashVersion, isExpired, signSession, readPortalSession } from './_portal_auth.js'
+import { SESSION_TTL_MS, safeEq, hashVersion, isExpired, signSession, readPortalSession, podeGerirProjeto as canManage } from './_portal_auth.js'
 
 export const config = { runtime: 'edge' }
 
@@ -63,16 +63,6 @@ async function verifyPassword(secret, stored, password) {
 function publicShare(s) {
   const { password_hash, ...rest } = s // eslint-disable-line no-unused-vars
   return rest
-}
-
-// ─── acesso do time ao projeto (admin ou membro do squad) ───────────────────
-async function canManage(user, projectId) {
-  if (user?.app_metadata?.role === 'admin') return true
-  const { data: rows } = await sb(`/projects_v2?id=eq.${enc(projectId)}&select=squad&limit=1`)
-  const squad = rows?.[0]?.squad
-  if (!squad) return false
-  const { data: sq } = await sb(`/squads?id=eq.${enc(squad)}&select=members&limit=1`)
-  return (sq?.[0]?.members || []).some((m) => m?.profile_id === user.id)
 }
 
 // ─── limite de tentativas ───────────────────────────────────────────────────

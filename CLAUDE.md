@@ -624,6 +624,53 @@ mas o portal ainda só renderiza leitura, o botão fica desabilitado "em breve")
 - **`copyParaCliente` sem diferenciar maiúscula (2026-11-22):** os roteiros de 17/11 trazem
   "**Gancho:**" e o cabeçalho do time (Quem, Quando, tabela) aparecia para o cliente, também no link
   `/aprovacao-copy/:token`.
+- **Análise de calls de vendas (módulo `calls`, 2026-12-10, em construção; plano e decisões em
+  `docs/PLANO-analise-calls-portal.md`).** Porta do motor do sales-coach-ai (que continua no ar, à parte). O
+  cliente manda a transcrição de uma call, a IA (`claude-sonnet-5-5`, structured outputs) dá nota 0–10 por critério
+  e a **nota geral é a média ponderada calculada pelo código**, não pela IA. Motor puro em `api/_calls_prompt.js`
+  (self-check: `node scripts/calls_prompt.check.mjs`), endpoint `api/calls-analise-public.js` (Node com
+  `maxDuration` 300, handler Web `POST`; só sessão do portal; `view` lista/abre, `edit` analisa/apaga). `analisar` grava a
+  linha `processing`, responde `202 { id }` na hora e termina em segundo plano (`waitUntil` de `@vercel/functions`), então
+  fechar a aba não interrompe; a tela consulta `get` até `completed`/`failed` (`erro` guarda um código: `sobrecarga`,
+  `recusa`, `max_tokens`, `json_invalido`…, que a tela traduz). Tabela
+  `calls_analises` (migration 169; o time só lê, pela RLS de admin/squad; apagar remove de vez). Teto de
+  `TETO_DIARIO` (10) análises por dia por projeto, somando as chaves, zerando à meia-noite de São Paulo; falha não
+  conta. Linha presa em `processing` há 10 min aparece como falha (a função passou dos 300 s ou caiu). Fase 1 testada
+  em 10/12/2026 rodando o handler no Node com Supabase e Anthropic reais (resposta em 0,9 s, análise pronta em 16 s,
+  teto 429, chave `view` 403, apagar); o `waitUntil` na Vercel de verdade ainda não foi visto rodar. Tela (Fase 2, testada no mesmo dia): `src/components/Portal/CallsAnalise.jsx` (ícone `Mic`, no grupo `DIA_A_DIA`),
+  namespace `callsAnalise`; histórico com filtro por vendedor, nova análise e detalhe (polling de `get` a cada 3 s). O
+  arquivo vira texto no navegador (`src/lib/extrairTexto.js`: `.txt`/`.md` direto, `.docx` com `mammoth` e `.pdf` com
+  `pdfjs-dist`, os dois sob demanda; `.doc` e PDF escaneado são recusados com aviso). Os nomes dos critérios são gravados
+  em português e aparecem assim também em inglês. Antes de liberar numa chave real, confira o `waitUntil` num deploy.
+  **Metodologia (Fase 3, 10/12/2026):** módulo `metodologia` do portal (`none | view | edit`) e seção interna `calls`
+  (slug `analise-de-calls`, menu Resultados › Leads e vendas; abas Análises e Metodologias). Desde 11/12/2026 o time
+  também analisa e apaga pela seção (`acessoCalls` dá `calls: 'edit'` ao time; `share_id` nulo e `criado_por` = e-mail),
+  e essas análises contam no teto diário do cliente. Tabela
+  `calls_metodologias` (migration 172: `etapas` e `criterios` em jsonb, `atualizado_por` = `portal:<share_id>` ou e-mail do
+  time), gravada só por `api/calls-metodologia.js` (Node; `list`, `salvar` com a versão `updated_at`, 409 se alguém gravou
+  antes, `apagar`, `rubricas` = rubrica de 4 faixas gerada com IA e só devolvida, quem grava é o `salvar`). As duas APIs
+  aceitam a sessão do portal ou o JWT do time por `acessoCalls` (`api/_portal_auth.js`; time = admin ou squad do projeto,
+  `podeGerirProjeto`). Editor `src/components/Calls/MetodologiaEditor.jsx`, o mesmo nos dois lugares, no layout do
+  sales-coach-ai (11/12/2026, pedido do Matheus): cada etapa é um cartão que abre com Script, Perguntas-chave e os critérios
+  dela; critério sem etapa fica em "Critérios gerais". O critério tem `sinais` (sinais esperados) e `erros` (erros comuns),
+  que vão para o prompt da análise e das rubricas; o `descricao` antigo abre no editor como sinais esperados. Na Nova análise, o seletor
+  mostra as metodologias do tipo escolhido (e as "SDR e Closer"); a análise grava `metodologia_id`/`metodologia_nome` e o
+  snapshot dos critérios. **Metodologias padrão (10/12/2026, pedido do Matheus):** todo projeto vê "SDR — Qualificação e
+  agendamento (padrão)" e "Closer — Fechamento em uma reunião (padrão)", em código (`src/lib/callsMetodologiasPadrao.js`, ids
+  fixos `padrao-sdr`/`padrao-closer`, não são linhas do banco). Vieram do "[SDR] Script de Aplicação" e do "Método Rev [1CC] -
+  OFICIAL" do sales-coach-ai, reescritas **sem citar a Rev** (o self-check confere). Só leitura: o cliente e o time usam
+  "Duplicar e editar", que vira uma linha de `calls_metodologias`. Sem escolha, a análise usa a padrão do tipo (grava
+  `metodologia_id` nulo e o nome); a extensão também lista as duas. Mudar o texto delas muda para todos os clientes na hora. A chamada à IA é `claudeJson` em
+  `api/_claude_json.js` (stream, structured outputs, fallback), usada pela análise e pelas rubricas.
+  **Extensão do Chrome (Fase 4, 10/12/2026):** painel lateral em `extensao-chrome/` (checklist da metodologia, histórico,
+  auxílio de objeções com IA e a base XPN de `api/_base_vendas_xpn.js` em bloco com cache). O zip
+  `public/extensao/verta-calls.zip` (gitignored) é gerado no `prebuild` por `scripts/empacotar_extensao.mjs`, que troca
+  `__ORIGEM__` pelo domínio da AC; **mudou algo em `extensao-chrome/`, suba `VERSAO_EXTENSAO` em `src/lib/extensao.js`**
+  (a extensão avisa quando o servidor tem versão maior). Módulo `extensao` do portal (`none | edit`, `PortalExtensao.jsx`):
+  download e token `vtx_…` por chave (só o sha-256 em `project_shares.ext_token_hash`, migration 173). API `api/ext.js`:
+  `token_*` com a sessão do portal, o resto com o token; sessões em `calls_checklist_sessoes`. Depois de salvar, a extensão
+  abre `?aba=calls&metodologia=&tipo=&titulo=&vendedor=` e a Nova análise já vem preenchida. A extensão instalada de verdade
+  no Chrome ainda não foi testada (o painel foi testado fora dela, com um simulador do `chrome.storage`).
 
 ### Pendências (Phase 5)
 

@@ -93,3 +93,17 @@ export function portalDecidirCopy(projectId, token, { levaId, itemId, decision, 
 export function portalPedidos(projectId, token) {
   return portalFetch(`/api/intake-publico?projectId=${encodeURIComponent(projectId)}`, { token })
 }
+
+// ── Análise de calls de vendas (api/calls-analise-public.js) ─────────────────
+// action: list | get | analisar | apagar. `analisar` devolve { id } na hora; a análise
+// termina em segundo plano e a tela consulta `get` até sair de `processing`.
+export function portalCalls(projectId, token, action, extra = {}) {
+  return portalFetch('/api/calls-analise-public', { token, body: { action, projectId, ...extra } })
+}
+export function portalMetodologia(projectId, token, action, extra = {}) {
+  return portalFetch('/api/calls-metodologia', { token, body: { action, projectId, ...extra } })
+}
+// Token da extensão do Chrome (api/ext.js): token_status | token_gerar | token_revogar.
+export function portalExtensao(projectId, token, action) {
+  return portalFetch('/api/ext', { token, body: { action, projectId } })
+}

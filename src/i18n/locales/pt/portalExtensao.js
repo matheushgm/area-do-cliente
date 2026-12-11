@@ -1,0 +1,27 @@
+// Módulo "Extensão do Chrome" do portal (src/components/Portal/PortalExtensao.jsx)
+export default {
+  instalar: 'Instalar a extensão',
+  oQueFaz: 'Painel lateral do Chrome para o vendedor usar durante a call: segue o checklist da metodologia, guarda o histórico das reuniões e sugere respostas para objeções com IA.',
+  baixar: 'Baixar a extensão (.zip)',
+  versao: 'Versão {versao}',
+  passos: {
+    p1: 'Descompacte o arquivo baixado numa pasta que não vai ser apagada.',
+    p2: 'No Chrome, abra chrome://extensions.',
+    p3: 'Ligue o "Modo do desenvolvedor", no canto superior direito.',
+    p4: 'Clique em "Carregar sem compactação" e escolha a pasta descompactada.',
+    p5: 'Fixe a extensão na barra do Chrome, abra-a e cole o token gerado abaixo.',
+  },
+  atualizar: 'Para atualizar, baixe o arquivo de novo, substitua a pasta e clique em recarregar na extensão. Ela avisa quando houver versão nova.',
+  token: 'Token de acesso',
+  tokenDica: 'O token liga a extensão a esta chave do portal. Todos os vendedores que usam esta chave podem colar o mesmo token.',
+  semToken: 'Nenhum token gerado.',
+  tokenAtivo: 'Token ativo, gerado em {data}.',
+  gerar: 'Gerar token',
+  gerarOutro: 'Gerar outro token',
+  revogar: 'Revogar token',
+  confirmarGerar: 'O token atual para de funcionar e quem usa a extensão vai precisar colar o novo. Continuar?',
+  confirmarRevogar: 'A extensão para de funcionar para todos que usam este token. Continuar?',
+  copieAgora: 'Copie o token agora: ele não aparece de novo.',
+  copiar: 'Copiar',
+  copiado: 'Copiado',
+}
