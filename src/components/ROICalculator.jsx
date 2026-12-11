@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from 'react'
 import { Calculator, Target, DollarSign, Save, BarChart3, TrendingUp, AlertCircle, FileDown, CalendarDays } from 'lucide-react'
 import { getWeekRanges, MONTH_NAMES } from './Resultados/resultadosHelpers'
-import { calcularResultadoRoi, orcamentoDoPlano } from '../lib/orcamentoSync'
+import { calcularResultadoRoi, orcamentoDoPlano, funilDoRoi } from '../lib/orcamentoSync'
 import { exportROIPDF, exportMetasSemanaisPDF } from '../utils/exportPDF'
 import { fmtCurrency, projectCurrency, currencySymbol } from '../lib/utils'
 import { AutoSaveIndicator } from '../hooks/useAutoSave.jsx'
@@ -107,47 +107,9 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
     })
   }, [project.id, updateProject, onPersist])
 
-  const result = useMemo(() => {
-    const {
-      mediaOrcamento, custoMarketing, ticketMedio, qtdCompras,
-      margemBruta, roiDesejado, taxaLead2MQL, taxaMQL2SQL, taxaSQL2Venda,
-    } = calc
-
-    const totalInvestimento = mediaOrcamento + custoMarketing
-    const lucroPorVenda     = ticketMedio * qtdCompras * (margemBruta / 100)
-    if (!lucroPorVenda) return null
-
-    const retornoAlvo        = totalInvestimento * (1 + roiDesejado / 100)
-    // Sempre arredonda para cima — não existem frações de vendas/leads/pessoas
-    const vendasNecessarias  = Math.ceil(retornoAlvo / lucroPorVenda)
-
-    const sqlsNecessarios  = taxaSQL2Venda  ? Math.ceil(vendasNecessarias / (taxaSQL2Venda  / 100)) : Infinity
-    const mqlsNecessarios  = taxaMQL2SQL    ? Math.ceil(sqlsNecessarios   / (taxaMQL2SQL    / 100)) : Infinity
-    const leadsNecessarios = taxaLead2MQL   ? Math.ceil(mqlsNecessarios   / (taxaLead2MQL   / 100)) : Infinity
-
-    const faturamento  = vendasNecessarias * ticketMedio * qtdCompras
-    const lucroBruto   = faturamento * (margemBruta / 100)
-    const lucroLiquido = lucroBruto - totalInvestimento
-
-    // CAC = (mídia + marketing) / vendas — quanto custa fechar 1 cliente no
-    // total, incluindo fee de gestão.
-    const cac              = vendasNecessarias ? totalInvestimento / vendasNecessarias : Infinity
-    const vendasBreakeven  = Math.ceil(totalInvestimento / lucroPorVenda)
-
-    // CPL/CPMQL/CPSQL usam APENAS o orçamento de mídia (não inclui marketing).
-    // São métricas de performance dos canais pagos — o que cada lead/MQL/SQL
-    // está custando no anúncio, sem diluir com fee de gestão.
-    const custoPorLead  = leadsNecessarios  ? mediaOrcamento / leadsNecessarios  : Infinity
-    const custoPorMQL   = mqlsNecessarios   ? mediaOrcamento / mqlsNecessarios   : Infinity
-    const custoPorSQL   = sqlsNecessarios   ? mediaOrcamento / sqlsNecessarios   : Infinity
-
-    return {
-      totalInvestimento, lucroPorVenda,
-      vendasNecessarias, sqlsNecessarios, mqlsNecessarios, leadsNecessarios,
-      faturamento, lucroBruto, lucroLiquido, cac, vendasBreakeven,
-      custoPorLead, custoPorMQL, custoPorSQL,
-    }
-  }, [calc])
+  // Mesma conta que é gravada no roiResult e usada pela view das metas da dashboard.
+  const result = useMemo(() => calcularResultadoRoi(calc), [calc])
+  const ecom = funilDoRoi(calc) === 'ecommerce'
 
   return (
     <div className="space-y-6">
@@ -162,7 +124,7 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
             {t('roi.titulo')}
           </h2>
           <p className="text-sm text-rl-muted mt-0.5">
-            {t('roi.calc.subtitulo')}
+            {t(ecom ? 'roi.calc.subtituloEcom' : 'roi.calc.subtitulo')}
           </p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
@@ -223,12 +185,17 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
 
               {/* Weekly target cards */}
               <div className="grid grid-cols-2 gap-4">
-                {[
+                {(ecom ? [
+                  { label: t('roi.calc.cliquesSemana'),    value: Math.ceil(result.cliquesNecessarios   / numSemanas), color: 'rl-purple', bg: 'bg-rl-purple/5', border: 'border-rl-purple/20', icon: '👆' },
+                  { label: t('roi.calc.checkoutsSemana'),  value: Math.ceil(result.checkoutsNecessarios  / numSemanas), color: 'rl-blue',   bg: 'bg-rl-blue/5',   border: 'border-rl-blue/20',   icon: '🛒' },
+                  { label: t('roi.calc.pagamentosSemana'), value: Math.ceil(result.pagamentosNecessarios / numSemanas), color: 'rl-cyan',   bg: 'bg-rl-cyan/5',   border: 'border-rl-cyan/20',   icon: '💳' },
+                  { label: t('roi.calc.comprasSemana'),    value: Math.ceil(result.vendasNecessarias    / numSemanas), color: 'rl-green',  bg: 'bg-rl-green/5',  border: 'border-rl-green/20',  icon: '🏆' },
+                ] : [
                   { label: t('roi.calc.leadsSemana'),  value: Math.ceil(result.leadsNecessarios  / numSemanas), color: 'rl-purple', bg: 'bg-rl-purple/5',  border: 'border-rl-purple/20', icon: '👥' },
                   { label: t('roi.calc.mqlsSemana'),   value: Math.ceil(result.mqlsNecessarios   / numSemanas), color: 'rl-blue',   bg: 'bg-rl-blue/5',    border: 'border-rl-blue/20',   icon: '🎯' },
                   { label: t('roi.calc.sqlsSemana'),   value: Math.ceil(result.sqlsNecessarios   / numSemanas), color: 'rl-cyan',   bg: 'bg-rl-cyan/5',    border: 'border-rl-cyan/20',   icon: '💎' },
                   { label: t('roi.calc.vendasSemana'), value: Math.ceil(result.vendasNecessarias / numSemanas), color: 'rl-green',  bg: 'bg-rl-green/5',   border: 'border-rl-green/20',  icon: '🏆' },
-                ].map(({ label, value, color, bg, border, icon }) => (
+                ]).map(({ label, value, color, bg, border, icon }) => (
                   <div key={label} className={`glass-card p-5 ${bg} border ${border} text-center`}>
                     <div className="text-2xl mb-1">{icon}</div>
                     <div className={`text-4xl font-black text-${color} mb-1`}>{fmt(value)}</div>
@@ -374,12 +341,34 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
 
           {/* Taxas do Funil */}
           <div className="glass-card p-5 space-y-3">
+            {/* Modelo do funil: leads (padrão) ou e-commerce */}
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[11px] font-semibold text-rl-muted">{t('roi.calc.modeloFunil')}</span>
+                <div className="flex gap-1 p-0.5 bg-rl-surface rounded-lg border border-rl-border">
+                  {[['leads', 'roi.calc.funilLeads'], ['ecommerce', 'roi.calc.funilEcommerce']].map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => set('funil', id)}
+                      className={`text-[11px] font-bold px-2.5 py-1 rounded-md transition-all ${
+                        (ecom ? 'ecommerce' : 'leads') === id ? 'bg-rl-purple text-white' : 'text-rl-muted hover:text-rl-text'
+                      }`}
+                    >
+                      {t(label)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {ecom && <p className="text-[10px] text-rl-muted mt-1.5">{t('roi.calc.funilEcommerceDica')}</p>}
+            </div>
+
             {/* Header + toggle B2B/B2C */}
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold text-rl-muted uppercase tracking-wider flex items-center gap-2">
                 <TrendingUp className="w-3.5 h-3.5" /> {t('roi.calc.taxasFunil')}
               </p>
-              <div className="flex items-center gap-1">
+              {!ecom && <div className="flex items-center gap-1">
                 <span className="text-[10px] text-rl-muted mr-1">{t('roi.calc.benchmark')}</span>
                 {['b2c', 'b2b'].map((type) => (
                   <button
@@ -394,18 +383,26 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
                     {type.toUpperCase()}
                   </button>
                 ))}
-              </div>
+              </div>}
             </div>
 
             {/* Inputs */}
+            {ecom ? (
+              <div className="space-y-3">
+                <NumInput label={t('roi.calc.taxasEcom.clique2checkout')}    value={calc.taxaClique2Checkout ?? ''}    onChange={(v) => set('taxaClique2Checkout', v)}    suffix="%" hint={t('roi.calc.taxasEcomDica')} />
+                <NumInput label={t('roi.calc.taxasEcom.checkout2pagamento')} value={calc.taxaCheckout2Pagamento ?? ''} onChange={(v) => set('taxaCheckout2Pagamento', v)} suffix="%" />
+                <NumInput label={t('roi.calc.taxasEcom.pagamento2compra')}   value={calc.taxaPagamento2Compra ?? ''}   onChange={(v) => set('taxaPagamento2Compra', v)}   suffix="%" />
+              </div>
+            ) : (
             <div className="space-y-3">
               <NumInput label={t('roi.calc.taxas.lead2mql')}   value={calc.taxaLead2MQL}  onChange={(v) => set('taxaLead2MQL', v)}  suffix="%" />
               <NumInput label={t('roi.calc.taxas.mql2sql')}    value={calc.taxaMQL2SQL}   onChange={(v) => set('taxaMQL2SQL', v)}   suffix="%" />
               <NumInput label={t('roi.calc.taxas.sql2venda')}  value={calc.taxaSQL2Venda} onChange={(v) => set('taxaSQL2Venda', v)} suffix="%" />
             </div>
+            )}
 
             {/* Benchmark panel */}
-            {benchmarkType && (
+            {benchmarkType && !ecom && (
               <div className="rounded-xl border border-rl-purple/20 bg-rl-purple/5 p-3 space-y-2">
                 <p className="text-[10px] font-bold text-rl-purple uppercase tracking-wider">
                   {t('roi.calc.referencia', { tipo: benchmarkType.toUpperCase() })}
@@ -435,17 +432,22 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
                   {t('roi.calc.metaRoiAntes')} <span className="text-rl-purple">{calc.roiDesejado}%</span>{t('roi.calc.metaRoiDepois')}
                 </p>
                 <span className="text-xs bg-rl-purple/10 text-rl-purple border border-rl-purple/20 px-2.5 py-1 rounded-full">
-                  {t('roi.calc.vendasMes', { n: fmt(result.vendasNecessarias) })}
+                  {t(ecom ? 'roi.calc.comprasMes' : 'roi.calc.vendasMes', { n: fmt(result.vendasNecessarias) })}
                 </span>
               </div>
 
               <div className="space-y-2 mb-4">
-                {[
+                {(ecom ? [
+                  { label: t('roi.calc.cliquesNec'),   value: result.cliquesNecessarios,   cost: result.cpc,              costLabel: t('roi.calc.cpcMidia'),           color: 'text-rl-purple', bg: 'bg-rl-purple/10', border: 'border-rl-purple/20', rate: null },
+                  { label: t('roi.calc.checkoutsNec'),  value: result.checkoutsNecessarios,  cost: result.custoPorCheckout,  costLabel: t('roi.calc.custoCheckoutMidia'),  color: 'text-rl-blue',   bg: 'bg-rl-blue/10',   border: 'border-rl-blue/20',   rate: calc.taxaClique2Checkout },
+                  { label: t('roi.calc.pagamentosNec'), value: result.pagamentosNecessarios, cost: result.custoPorPagamento, costLabel: t('roi.calc.custoPagamentoMidia'), color: 'text-rl-cyan',   bg: 'bg-rl-cyan/10',   border: 'border-rl-cyan/20',   rate: calc.taxaCheckout2Pagamento },
+                  { label: t('roi.calc.comprasNec'),    value: result.vendasNecessarias,     cost: result.cpa,               costLabel: t('roi.calc.cpaAlvo'),             color: 'text-rl-green',  bg: 'bg-rl-green/10',  border: 'border-rl-green/20',  rate: calc.taxaPagamento2Compra },
+                ] : [
                   { label: t('roi.calc.leadsNec'),  value: result.leadsNecessarios,  cost: result.custoPorLead, costLabel: t('roi.calc.cplMidia'),      color: 'text-rl-purple', bg: 'bg-rl-purple/10', border: 'border-rl-purple/20', rate: null },
                   { label: t('roi.calc.mqlsNec'),   value: result.mqlsNecessarios,   cost: result.custoPorMQL,  costLabel: t('roi.calc.custoMqlMidia'), color: 'text-rl-blue',   bg: 'bg-rl-blue/10',   border: 'border-rl-blue/20',   rate: calc.taxaLead2MQL },
                   { label: t('roi.calc.sqlsNec'),   value: result.sqlsNecessarios,   cost: result.custoPorSQL,  costLabel: t('roi.calc.custoSqlMidia'), color: 'text-rl-cyan',   bg: 'bg-rl-cyan/10',   border: 'border-rl-cyan/20',   rate: calc.taxaMQL2SQL },
                   { label: t('roi.calc.vendasNec'), value: result.vendasNecessarias, cost: result.cac,          costLabel: t('roi.calc.cacMidia'),      color: 'text-rl-green',  bg: 'bg-rl-green/10',  border: 'border-rl-green/20',  rate: calc.taxaSQL2Venda },
-                ].map((row) => (
+                ]).map((row) => (
                   <div key={row.label} className={`flex items-center justify-between rounded-xl px-4 py-3 border ${row.border} ${row.bg}`}>
                     <div>
                       <p className={`text-lg font-bold ${row.color}`}>{fmt(row.value)}</p>
@@ -454,7 +456,7 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
                     <div className="flex flex-col items-end gap-1">
                       <span className="text-sm font-semibold text-rl-text">{money(row.cost)}</span>
                       <span className="text-[10px] text-rl-muted">{row.costLabel}</span>
-                      {row.rate !== null && (
+                      {row.rate != null && row.rate !== '' && (
                         <span className="text-[10px] text-rl-muted bg-rl-surface px-1.5 py-0.5 rounded-md">
                           {t('roi.calc.conv', { taxa: row.rate })}
                         </span>

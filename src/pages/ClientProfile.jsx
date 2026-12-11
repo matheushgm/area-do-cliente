@@ -22,7 +22,7 @@ import {
   Camera, X, CheckCircle2, ClipboardList, BarChart3,
   Users, Zap, CalendarDays,
   FileText, Globe, Star, FileDown,
-  Paperclip, Clapperboard, LayoutTemplate, Activity, FlaskConical, Search, ImagePlay, Map, Package,
+  Paperclip, Clapperboard, LayoutTemplate, Activity, FlaskConical, Rocket, Search, ImagePlay, Map, Package,
   Pencil, Plus, Link2, ChevronDown, ChevronRight, Users2,
   LayoutDashboard, Check, Instagram, HardDrive, Kanban, Menu,
   NotebookPen, Wrench, Compass, Megaphone, Map as MapIcon, Database, Share2, Mic,
@@ -37,6 +37,7 @@ import CriativosModule from '../components/CriativosModule'
 import LandingPageModule from '../components/LandingPageModule'
 import ResultadosModule, { TrafegoModule } from '../components/ResultadosModule'
 import MetaLabModule from '../components/MetaLabModule'
+import CriarCampanhaModule from '../components/CriarCampanhaModule'
 import NPSModule from '../components/NPSModule'
 import GoogleAdsModule from '../components/GoogleAdsModule'
 import EstrategiaV2Module from '../components/EstrategiaV2Module'
@@ -1408,6 +1409,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
     { id: 'trafego',      label: t('cliente.modulos.trafego'), icon: BarChart3,      color: 'text-rl-blue',   filled: false },
     { id: 'resultados',   label: t('cliente.modulos.resultados'), icon: Activity,       color: 'text-rl-purple', filled: hasResultados },
     { id: 'clarity',      label: t('cliente.modulos.clarity'), icon: MousePointerClick, color: 'text-rl-cyan', filled: false },
+    { id: 'criarcampanha', label: t('cliente.modulos.criarcampanha'), icon: Rocket, color: 'text-rl-purple', filled: false },
     { id: 'metalab',      label: t('cliente.modulos.metalab'), icon: FlaskConical,   color: 'text-rl-purple', filled: !!project.metaLabBudget },
     { id: 'googleads',    label: t('cliente.modulos.googleads'), icon: Search,         color: 'text-rl-cyan',   filled: hasGoogleAds },
     { id: 'banco-midia',   label: t('cliente.modulos.bancoMidia'), icon: ImagePlay,      color: 'text-rl-blue',   filled: hasBancoMidia },
@@ -1466,6 +1468,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
       case 'resultados':   return <ResultadosModule project={project} onIrParaTrafego={() => navigateTo('trafego')} />
       case 'clarity':      return <ClarityModule project={project} />
       case 'metalab':      return <MetaLabModule project={project} />
+      case 'criarcampanha': return <CriarCampanhaModule project={project} />
       case 'googleads':    return <GoogleAdsModule project={project} />
       case 'banco-midia':   return <BancoMidiaModule project={project} />
       case 'estrategiav2': return <EstrategiaV2Module project={project} onSave={handleSaveEstrategiaV2} />

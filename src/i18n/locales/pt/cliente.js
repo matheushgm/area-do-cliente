@@ -103,6 +103,7 @@ export default {
     resultados: 'Resultados de Funil',
     clarity: 'Comportamento na LP',
     metalab: 'Lab. Meta Ads',
+    criarcampanha: 'Criar campanha no Meta',
     googleads: 'Google Ads com IA',
     bancoMidia: 'Banco de Mídia',
     estrategiav2: 'Estratégia',

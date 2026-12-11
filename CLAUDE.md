@@ -350,6 +350,28 @@ monta o `Authorization: Bearer` das chamadas a `/api/*`.
 | `attachments` | N por projeto | `attachments` (array — upsert por id, `gravarLista`) |
 | `produtos` | N por projeto | `produtos` (array — `{ id, nome, tipo, answers }`) — tabela gerenciada pelo `ProdutoServicoModule` |
 
+**Funil de e-commerce na Calculadora de ROI (2026-12-10, migrations 166 e 168, pedido do Matheus para a Bio Cosméticos):**
+`roi_calculators.funil` = `leads` (padrão, Lead → MQL → SQL → Venda) ou `ecommerce` (Clique → Checkout iniciado → Pagamento
+adicionado → Compra, taxas em `taxa_clique_checkout`/`taxa_checkout_pagamento`/`taxa_pagamento_compra`, camelCase
+`taxaClique2Checkout`/`taxaCheckout2Pagamento`/`taxaPagamento2Compra`). **O carrinho saiu do funil na 168:** o "Adições ao
+carrinho" do Meta conta cada item adicionado (Clique → Carrinho passava de 300% na Bio); as colunas antigas
+(`taxa_clique_carrinho`…, `carrinho_target`, `cpc_target`, `checkout_target`) ficam na tabela e na view só para não quebrar
+viewer em cache, o código não lê mais. Pagamento = evento AddPaymentInfo, coluna "Adições de informações de pagamento" do
+coletor (`dashboard-api`, desde 10/12/2026). O seletor fica no card de taxas do `ROICalculator`; a conta é
+`calcularResultadoRoi` (`funil: 'ecommerce'` no resultado, com `cpa` = mídia ÷ compras, `cpc`, `custoPorCheckout`,
+`custoPorPagamento`). Na view `cpl_targets_public` o projeto e-commerce fica **sem `cpl_target` e `mql_target`** (as campanhas de
+conversa/lead da conta não são julgadas por meta de compra) e ganha `cpa_target` (= `cac_target`), `cpc2_target`,
+`checkout2_target`, `pagamento_target` e as taxas; mudou a conta num lado, mude no outro. No viewer, `ecomMetas` da conta: a
+visão E-commerce do quadrante Performance abre por padrão e cada tile mostra a meta (verde/vermelho, `alvoTileHTML`): checkouts,
+pagamentos, custo de cada um e as três taxas (Clique→Checkout, Checkout→Pagamento, Pagamento→Compra). A aba Parâmetros mostra o funil. **Na lista de contas (migration 167)** a linha Meta da conta e-commerce
+conta só as **compras** (`Número de vendas`; `cfgFor` passa `convKeysDe` e `valorKey` ao `buildStats`), então Conv., CPL
+(= custo por compra), Tx. Conv., Tend. 3d, Conversões ontem e o status são de compras; a célula mostra o valor das compras
+embaixo e o Alvo compara o custo por compra com o CPA (Google e total: CPA sem comparar). O `dash_daily` ganhou `vendas` e
+`valor_vendas` (= ROAS de vendas × investido, linha a linha; o coletor não traz o valor da compra). A rodada do coletor
+preenche só os últimos 8 dias: projeto que vira e-commerce precisa de
+`select dash_daily_preencher_vendas('<conta Meta>')` para o histórico. A chave do rollup no cache local virou `rollup@2`. Resumo do cliente, portal e PDFs
+da calculadora também trocam o funil.
+
 **Orçamento do mês sincronizado (2026-11-14, `src/lib/orcamentoSync.js`):** o "Orçamento Total do Mês" da 1ª conta
 do `campaign_plans` e o `media_orcamento` do 1º cenário da Calculadora de ROI são o mesmo número. `updateProject`
 passa todo patch por `sincronizarOrcamento(projetoAntes, patch)`: mudou o orçamento de um lado (valor > 0 e
@@ -413,6 +435,70 @@ Path convention: `{projectId}/{filename}`. Storage policies espelham as RLS das 
 - Tipos de audiência suportados: `remarketing`, `lookalike`, `interesses`
 - Persistido via `updateProject(id, { metaLabBudget })` — campo `metaLabBudget` em `projects_v2`
 - Sidebar badge de preenchimento: `!!project.metaLabBudget`
+
+### Criar campanha no Meta (`CriarCampanhaModule`, `/cliente/:id/criar-campanha`, 2026-12-10)
+
+Passo a passo dentro do cliente (menu Planejamento, selo beta) que sobe campanha, conjuntos e anúncios no Meta
+sem abrir o Gerenciador. Pedido do Matheus em 10/12/2026: "qualquer pessoa consegue criar".
+
+- **Passos:** Objetivo (6: leads na LP, formulário do Meta, WhatsApp, vendas, tráfego, visualização de vídeo, com a
+  etapa do funil e o nome do Playbook Nomenclatura, nunca `AF_`) → Ativos (página, Instagram, pixel + evento, formulário,
+  WhatsApp, link; puxados da conta vinculada) → Verba e conjuntos (CBO/ABO; **regra do playbook: cada conjunto precisa de
+  ≥ 2× o custo ideal por dia**, custo ideal = CPL ou CPA da Calculadora de ROI; topo usa um piso fixo, R$ 20 editável; um
+  conjunto por ângulo: Dor, Problema, Solução, Produto, Oferta, Promessa, os que cabem vêm marcados) → Público (Advantage+,
+  interesses com busca, públicos da conta, exclusões) → Onde aparece (Advantage+ ou manual) → Região e idade (busca de
+  estado/cidade com raio, gênero, estimativa de alcance) → Criativos (link do Drive por conjunto, cada imagem/vídeo vira um
+  anúncio `AAAA-MM-DD_Imagem|Video_Angulo[n]`) → Revisão e verba.
+- **Quem sobe: o gestor de tráfego do Escritório (desde 10/12/2026, migration 171, pedido do Matheus).** O botão
+  principal do último passo é "Enviar para o gestor subir": grava em `campanhas_meta_criadas` uma linha `status =
+  'pedido'` com o `plano` (campanha pré-estruturada, `montarPlano` em `src/lib/criarCampanha.js`: conta, nome, verba,
+  ativos com os nomes, segmentação, conjuntos com cada anúncio = arquivo do Drive + textos + CTA, e a regra de verba
+  usada) e `pedido_por`. No Escritório dos Agentes, o runner cria a cada minuto uma tarefa do `gestor-trafego` por
+  pedido novo (`gestor_tarefa_id`), e o agente usa `campanha_pedido_ler` (plano + conferência: `problemas` que o Meta
+  recusaria, `avisos` de playbook e copy, pastas do Drive ainda abertas), `campanha_pedido_simular` (valida
+  no Meta sem criar), `campanha_pedido_subir` (sobe pausada; **passa pelo cartão de aprovação do Matheus no Escritório**,
+  porque criar campanha é "exige aprovação" nos guardrails, e liberar sem cartão é decisão dele) e
+  `campanha_pedido_devolver` (status `devolvida` com o motivo em `gestor_nota`). Código em `Escritorio dos Agentes/lib/campanhasMeta.mjs`, que importa `api/_meta_campanha_core.js` do
+  clone da main do motor de otimizações (`CAMPANHA_CORE_DIR` troca, para testar uma branch). Travas lá: só o
+  `gestor-trafego`, a conta precisa estar vinculada ao cliente em `dashboard_accounts` e fora da lista somente leitura,
+  e a troca `pedido → criando` é condicional (um pedido sobe uma vez). O andamento vai para `gestor_log` e `criados`; o
+  histórico da tela relê a cada 15 s enquanto houver pedido na fila ou subindo e mostra a nota do gestor. "Prefiro subir
+  eu mesmo agora" continua subindo pela tela. **Mudou o formato do `plano`, mude `montarPlano`, `conferirPlano`/
+  `executarPlano` e o Escritório juntos.**
+- **Núcleo compartilhado `api/_meta_campanha_core.js`:** `graph`, Drive (`listarDrive`, `urlDownloadDrive`), corpos
+  (`corpoCampanha`/`corpoConjunto`/`specDoCriativo`), `subirMidia`, `statusVideo`, `criarCampanhaMeta`/`criarConjuntoMeta`/
+  `criarAnuncioMeta`, `conferirPlano` e `executarPlano`. Roda no edge e no Node; mensagens em português, e a função da
+  tela traduz pelo `codigo` do `ErroCampanha`.
+- **Ligar pelo histórico:** campanha `pausada` (subida pelo gestor ou pela tela) ganha "Revisar verba e ligar", que abre o
+  mesmo painel de verba da Calculadora de ROI com a verba do plano e liga pela `acao=ativar`.
+- **Segurança:** a campanha nasce **PAUSADA** (conjuntos e anúncios ativos dentro, então já passam pela revisão do Meta e
+  nada gasta). Ligar é um segundo botão, com caixa de confirmação: `acao=ativar` reduz as campanhas marcadas e liga a nova.
+  Só reduz (nunca aumenta), confere que cada id é da conta, e toda escrita confere que a conta está vinculada ao projeto
+  (`dashboard_accounts_public` com o JWT de quem chama) e fora da lista somente leitura (`SOMENTE_LEITURA`).
+- **Verba pela Calculadora de ROI** (`calcularRemanejamento` em `src/lib/criarCampanha.js`), tudo em valor no cartão como o
+  Pace: ideal/dia = (orçamento do mês − gasto no mês) ÷ dias que faltam; rodando hoje = orçamento configurado no Meta
+  (todas as contas do cliente, `/api/campaign-budgets`) × (1 + imposto) + Google. O excesso sai das campanhas ativas da
+  conta escolhida que estiverem marcadas, proporcional à verba (CBO na campanha, ABO em cada conjunto), piso R$ 6. Se nem
+  reduzindo cabe, o botão de ativar fica travado e a tela diz até quanto a campanha nova cabe sem mexer em nada. O Google
+  não é alterado.
+- **API `api/meta-campanha.js`** (edge): `contexto` (contas do projeto casadas por nome com `me/adaccounts` dos tokens
+  `META_TOKEN`/`META_TOKEN_CICAL`/`META_TOKENS_EXTRA`, cache de 5 min; página, Instagram, pixels por último evento, eventos
+  usados, formulários tirados dos anúncios da conta (listar os da página pede token de página), WhatsApp dos conjuntos,
+  públicos e campanhas ativas com verba), `busca` (interesse/local), `alcance` (`delivery_estimate`), `drive` (lista a pasta
+  pelo `embeddedfolderview`, sem chave; link fechado = erro claro), `midia` (imagem: baixa do Drive e manda em base64 para
+  `adimages`; vídeo: o Meta baixa direto do Drive por `file_url`, e a tela espera `acao=video` ficar pronto, até 10 min),
+  `campanha`, `conjunto`, `anuncio` (UTMs em `url_tags`), `ativar`. Os corpos são `corpoCampanha`/`corpoConjunto`/
+  `specDoCriativo` (exportados para teste). Targeting em `montarTargeting` (Advantage+ com `targeting_automation`
+  explícito, idade mínima real até 25 e a faixa como `age_range`).
+- **Registro:** `campanhas_meta_criadas` (migration 170: escolhas, ids criados, remanejamento, status criando/pausada/ativa/
+  erro, quem criou e quem ativou); a tela lista as 8 últimas do cliente com link para o Gerenciador.
+- **Testado em 10/12/2026** com a conta Matheus Business (Verta), só leitura e `execution_options=validate_only`: contexto,
+  busca, alcance, Drive (pasta com imagens, com vídeos, arquivo não aceito, link fechado) e os corpos de campanha (6
+  objetivos × CBO/ABO), conjunto (5 variações) e criativo (site, formulário, WhatsApp) aceitos pelo Meta. Nenhuma campanha
+  real criada; a tela não foi aberta no navegador (sem vaga de servidor local na hora).
+  O caminho do gestor foi testado no mesmo dia com um pedido de teste da Verta (apagado depois): fila, leitura com a
+  conferência (avisou travessão no texto, pastas do Drive ok), simulação aceita pelo Meta, recusa para outro agente, para
+  conta de outro cliente e para pedido já devolvido. Nenhuma subida real.
 
 ### Aprovação de copy pelo cliente (`/aprovacao-copy/:token`)
 

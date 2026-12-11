@@ -34,6 +34,11 @@ export function orcamentoDoRoi(calc) {
   return num(calc.mediaOrcamento ?? calc.media_orcamento)
 }
 
+/** Modelo do funil da calculadora: 'leads' (padrão) ou 'ecommerce'. */
+export function funilDoRoi(calc) {
+  return calc?.funil === 'ecommerce' ? 'ecommerce' : 'leads'
+}
+
 /** Plano com o orçamento da 1ª conta trocado (e a raiz, que repete a 1ª conta). */
 export function planoComOrcamento(plan, valor) {
   const base = plan || {}
@@ -73,6 +78,34 @@ export function calcularResultadoRoi(calc) {
 
   const retAlvo = totalInv * (1 + rd / 100)
   const vendas  = Math.ceil(retAlvo / lucroVenda)
+
+  // Funil de e-commerce (Clique → Checkout iniciado → Pagamento → Compra): a meta é o
+  // CPA (mídia ÷ compras). Mesma conta da view cpl_targets_public (migration 168).
+  // O carrinho saiu do funil em 10/12/2026: o Meta conta cada item adicionado.
+  if (funilDoRoi(calc) === 'ecommerce') {
+    const tpc = num(calc?.taxaPagamento2Compra)
+    const tcp = num(calc?.taxaCheckout2Pagamento)
+    const tcc = num(calc?.taxaClique2Checkout)
+    const pagamentos = tpc ? Math.ceil(vendas     / (tpc / 100)) : Infinity
+    const checkouts  = tcp ? Math.ceil(pagamentos / (tcp / 100)) : Infinity
+    const cliques    = tcc ? Math.ceil(checkouts  / (tcc / 100)) : Infinity
+    const fat    = vendas * tm * qc
+    const lBruto = fat * (mb / 100)
+    return {
+      funil: 'ecommerce',
+      totalInvestimento: totalInv, lucroPorVenda: lucroVenda,
+      vendasNecessarias: vendas, pagamentosNecessarios: pagamentos, checkoutsNecessarios: checkouts, cliquesNecessarios: cliques,
+      faturamento: fat, lucroBruto: lBruto, lucroLiquido: lBruto - totalInv,
+      cac:             vendas ? totalInv / vendas : Infinity,
+      vendasBreakeven: Math.ceil(totalInv / lucroVenda),
+      // Custos de MÍDIA por etapa; o CPA é a meta da compra.
+      cpa:               vendas     ? mo / vendas     : Infinity,
+      custoPorPagamento: pagamentos ? mo / pagamentos : Infinity,
+      custoPorCheckout:  checkouts  ? mo / checkouts  : Infinity,
+      cpc:               cliques    ? mo / cliques    : Infinity,
+    }
+  }
+
   const sqls    = tv ? Math.ceil(vendas / (tv / 100)) : Infinity
   const mqls    = ts ? Math.ceil(sqls   / (ts / 100)) : Infinity
   const leads   = tl ? Math.ceil(mqls   / (tl / 100)) : Infinity

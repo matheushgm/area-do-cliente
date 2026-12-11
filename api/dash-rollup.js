@@ -24,6 +24,9 @@ const COLS = {
     ['account', 'Nome da conta'], ['day', 'Dia'], ['campaign', 'Nome da campanha'],
     ['spend', 'Valor investido'], ['conv', 'Conversões'],
     ['clicks', 'Número de cliques no link'], ['impressions', 'Impressões'],
+    // Compras e valor das compras (migration 167): a lista conta só compras nas contas
+    // de projeto com funil de e-commerce na Calculadora de ROI.
+    ['vendas', 'Número de vendas'], ['valor_vendas', 'Valor de vendas'],
   ],
   google: [
     ['account', 'Nome da conta'], ['day', 'Data'], ['campaign', 'Campanha'],

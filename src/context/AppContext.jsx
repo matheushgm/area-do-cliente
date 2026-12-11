@@ -227,6 +227,12 @@ function assembleProject(row, rel = {}) {
       taxaMQL2SQL:    rois[0].taxa_mql_sql,
       taxaSQL2Venda:  rois[0].taxa_sql_venda,
       benchmarkType:  rois[0].benchmark_type,
+      // Funil de e-commerce (migration 166)
+      funil:                 rois[0].funil || 'leads',
+      // Funil de e-commerce sem carrinho (migration 168): Clique → Checkout → Pagamento → Compra
+      taxaClique2Checkout:    rois[0].taxa_clique_checkout,
+      taxaCheckout2Pagamento: rois[0].taxa_checkout_pagamento,
+      taxaPagamento2Compra:   rois[0].taxa_pagamento_compra,
     } : null,
     roiResult:    rois[0]?.result ?? null,
     // Cenários extras de ROI (múltiplas calculadoras) — JSONB em projects_v2
@@ -685,6 +691,10 @@ async function sbUpdateProjectV2(id, patch, antes = {}, versao = null) {
       taxa_mql_sql:   roi.taxaMQL2SQL     ?? roi.taxaMqlSql      ?? roi.taxa_mql_sql     ?? null,
       taxa_sql_venda: roi.taxaSQL2Venda   ?? roi.taxaSqlVenda    ?? roi.taxa_sql_venda   ?? null,
       benchmark_type: roi.benchmarkType   ?? roi.benchmark_type   ?? null,
+      funil:          roi.funil === 'ecommerce' ? 'ecommerce' : 'leads',
+      taxa_clique_checkout:    roi.taxaClique2Checkout    ?? roi.taxa_clique_checkout    ?? null,
+      taxa_checkout_pagamento: roi.taxaCheckout2Pagamento ?? roi.taxa_checkout_pagamento ?? null,
+      taxa_pagamento_compra:   roi.taxaPagamento2Compra   ?? roi.taxa_pagamento_compra   ?? null,
       result:         patch.roiResult     ?? roi.result           ?? null,
     }, { onConflict: "id" });
     if (error) erros.push(`roi_calculators: ${error.message}`);
