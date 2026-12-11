@@ -1,7 +1,8 @@
 // Verta · Calls de vendas: painel lateral do Chrome que o vendedor usa durante a call.
 // Abas: Checklist (segue as etapas da metodologia do projeto), Histórico (checklists salvos) e
-// Objeções (resposta sugerida pela IA). Fala só com api/ext.js da Área do Cliente, com o token
-// gerado no portal (módulo "Extensão do Chrome"). __ORIGEM__ é trocado por
+// Objeções (resposta sugerida pela IA). Entra com o link e a senha do portal do cliente (login de
+// api/portal.js) e fala com api/ext.js com essa sessão de 7 dias; a senha não é guardada, só a sessão e
+// o link. __ORIGEM__ é trocado por
 // scripts/empacotar_extensao.mjs ao gerar o zip.
 const ORIGEM = '__ORIGEM__'
 
@@ -10,12 +11,14 @@ const TEXTOS = {
   pt: {
     titulo: 'Calls de vendas',
     carregando: 'Carregando...',
-    loginDica: 'Cole o token gerado no portal do cliente, no módulo "Extensão do Chrome".',
-    token: 'Token de acesso',
-    conectar: 'Conectar',
-    conectando: 'Conectando...',
-    colarToken: 'Cole o token de acesso.',
-    tokenInvalido: 'Token inválido ou revogado. Gere um novo no portal.',
+    loginDica: 'Entre com o link do portal do cliente e a senha da sua chave.',
+    linkPortal: 'Link do portal',
+    senha: 'Senha',
+    conectar: 'Entrar',
+    conectando: 'Entrando...',
+    linkInvalido: 'Cole o link do portal do cliente (o endereço que termina em /portal/...).',
+    faltaSenha: 'Digite a senha.',
+    sessaoExpirada: 'Sua sessão expirou. Entre de novo com a senha do portal.',
     semConexao: 'Não foi possível falar com o servidor. Verifique a conexão.',
     sair: 'Sair',
     versaoNova: 'Há uma versão nova da extensão ({versao}). Baixe no portal, no módulo "Extensão do Chrome".',
@@ -72,12 +75,14 @@ const TEXTOS = {
   en: {
     titulo: 'Sales calls',
     carregando: 'Loading...',
-    loginDica: 'Paste the token generated in the client portal, in the "Chrome extension" module.',
-    token: 'Access token',
-    conectar: 'Connect',
-    conectando: 'Connecting...',
-    colarToken: 'Paste the access token.',
-    tokenInvalido: 'Invalid or revoked token. Generate a new one in the portal.',
+    loginDica: 'Sign in with the client portal link and your key password.',
+    linkPortal: 'Portal link',
+    senha: 'Password',
+    conectar: 'Sign in',
+    conectando: 'Signing in...',
+    linkInvalido: 'Paste the client portal link (the address ending in /portal/...).',
+    faltaSenha: 'Type the password.',
+    sessaoExpirada: 'Your session expired. Sign in again with the portal password.',
     semConexao: 'Could not reach the server. Check your connection.',
     sair: 'Sign out',
     versaoNova: 'A new version of the extension is available ({versao}). Download it in the portal, in the "Chrome extension" module.',
@@ -135,7 +140,8 @@ const TEXTOS = {
 
 const s = {
   lang: 'pt',
-  token: null,
+  sessao: null,    // { token, projectId }: sessão do portal (7 dias)
+  portal: '',      // último link do portal usado (para não pedir de novo)
   me: null,        // { projectId, projeto, chave, versao }
   aba: 'checklist',
   checklist: null, // { metodologia: { id, nome, tipo, etapas }, concluidas: [{ id, em }], abertas: [id] }
@@ -154,24 +160,33 @@ const maisNova = (a, b) => {
   return false
 }
 
-async function api(action, extra = {}, token = s.token) {
+async function post(caminho, corpo, token) {
   let res
   try {
-    res = await fetch(`${ORIGEM}/api/ext`, {
+    res = await fetch(`${ORIGEM}${caminho}`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', Authorization: `Bearer ${token}`, 'X-Idioma': s.lang },
-      body: JSON.stringify({ action, ...extra }),
+      headers: { 'content-type': 'application/json', 'X-Idioma': s.lang, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(corpo),
     })
   } catch { throw new Error(T().semConexao) }
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) {
-    const e = new Error(data.error || T().erroCarregar); e.status = res.status
-    // Token revogado no meio do uso: volta para o login (quem chamou ignora o erro 401).
-    if (res.status === 401 && s.token && token === s.token) sair(T().tokenInvalido)
-    throw e
-  }
+  // api/ext.js responde { error: 'texto' }; api/portal.js, { error: { message } }.
+  if (!res.ok) { const e = new Error(data.error?.message || data.error || T().erroCarregar); e.status = res.status; throw e }
   return data
 }
+
+async function api(action, extra = {}, sessao = s.sessao) {
+  try {
+    return await post('/api/ext', { action, projectId: sessao.projectId, ...extra }, sessao.token)
+  } catch (e) {
+    // Sessão vencida ou senha trocada no meio do uso: volta para o login (quem chamou ignora o 401).
+    if (e.status === 401 && s.sessao && sessao === s.sessao) sair(T().sessaoExpirada)
+    throw e
+  }
+}
+
+// Id do projeto a partir do link do portal (…/portal/<uuid>…) ou do próprio id.
+const projetoDoLink = (link) => (String(link).match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i) || [])[0]?.toLowerCase() || null
 
 function trocaIdioma(raiz) {
   raiz.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => {
@@ -183,8 +198,8 @@ function trocaIdioma(raiz) {
 const botoesIdioma = () => `<div class="lang-toggle">${['pt', 'en'].map((l) => `<button data-lang="${l}" class="${s.lang === l ? 'active' : ''}">${l.toUpperCase()}</button>`).join('')}</div>`
 
 function sair(mensagem) {
-  s.token = null; s.me = null
-  chrome.storage.local.remove('vt_token')
+  s.sessao = null; s.me = null
+  chrome.storage.local.remove('vt_sessao')
   renderLogin(mensagem)
 }
 
@@ -202,29 +217,40 @@ function renderLogin(erro) {
       ${erro ? `<div class="msg-error" style="width:100%;max-width:320px;">${esc(erro)}</div>` : ''}
       <div class="login-form">
         <div class="form-group">
-          <label class="form-label" for="login-token">${esc(t.token)}</label>
-          <textarea id="login-token" class="form-input" rows="3" style="resize:none;font-family:monospace;font-size:11px;min-height:72px;"></textarea>
+          <label class="form-label" for="login-link">${esc(t.linkPortal)}</label>
+          <input id="login-link" class="form-input" type="url" autocomplete="off" placeholder="${esc(ORIGEM)}/portal/..." value="${esc(s.portal)}">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-senha">${esc(t.senha)}</label>
+          <input id="login-senha" class="form-input" type="password" autocomplete="current-password">
         </div>
         <button id="btn-login" class="btn btn-primary btn-full btn-lg">${esc(t.conectar)}</button>
       </div>
     </div>`
   trocaIdioma($('app'))
   $('btn-login').addEventListener('click', entrar)
-  $('login-token').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); entrar() } })
+  for (const id of ['login-link', 'login-senha']) $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); entrar() } })
+  $(s.portal ? 'login-senha' : 'login-link').focus()
 }
 
 async function entrar() {
-  const token = $('login-token').value.trim()
-  if (!token) return renderLogin(T().colarToken)
+  const link = $('login-link').value.trim()
+  const senha = $('login-senha').value
+  const projectId = projetoDoLink(link)
+  if (!projectId) return renderLogin(T().linkInvalido)
+  s.portal = link
+  if (!senha) return renderLogin(T().faltaSenha)
   const btn = $('btn-login')
   btn.disabled = true; btn.textContent = T().conectando
   try {
-    s.me = await api('me', {}, token)
-    s.token = token
-    guardar({ vt_token: token })
+    const { token } = await post('/api/portal', { action: 'login', projectId, password: senha })
+    const sessao = { token, projectId }
+    s.me = await api('me', {}, sessao)
+    s.sessao = sessao
+    guardar({ vt_sessao: sessao, vt_portal: link })
     renderApp()
   } catch (e) {
-    renderLogin(e.status === 401 ? T().tokenInvalido : e.message)
+    renderLogin(e.message)
   }
 }
 
@@ -539,12 +565,14 @@ async function analisarObjecao() {
 
 // ─── Início ──────────────────────────────────────────────────────────────────
 async function iniciar() {
-  const d = await chrome.storage.local.get(['vt_token', 'vt_lang', 'vt_checklist', 'vt_vendedor'])
+  const d = await chrome.storage.local.get(['vt_sessao', 'vt_portal', 'vt_lang', 'vt_checklist', 'vt_vendedor'])
+  chrome.storage.local.remove('vt_token') // token da versão 1.0.0, aposentado
   s.lang = d.vt_lang || ((navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'en')
   s.checklist = d.vt_checklist || null
   s.vendedor = d.vt_vendedor || ''
-  if (!d.vt_token) return renderLogin()
-  s.token = d.vt_token
+  s.portal = d.vt_portal || ''
+  if (!d.vt_sessao?.token || !d.vt_sessao?.projectId) return renderLogin()
+  s.sessao = d.vt_sessao
   try {
     s.me = await api('me')
     renderApp()

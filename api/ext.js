@@ -1,24 +1,17 @@
 // API da extensão do Chrome das calls de vendas (extensao-chrome/; plano em
-// docs/PLANO-analise-calls-portal.md, Fase 4). Dois tipos de chamada:
-//
-// 1) Portal (sessão do portal no Authorization, módulo `extensao` com `edit`), para o cliente
-//    gerar o token que cola na extensão:
-//   POST { action: 'token_status',  projectId } → { temToken, em, versao }
-//   POST { action: 'token_gerar',   projectId } → { token }   (o anterior para de valer)
-//   POST { action: 'token_revogar', projectId } → { ok }
-//
-// 2) Extensão (Authorization: Bearer vtx_...): o token vale enquanto a chave estiver ativa, na
-//    validade e com o módulo `extensao`. Só o hash fica em project_shares.ext_token_hash (migration 173).
-//   POST { action: 'me' }            → { projectId, projeto, chave, versao }
-//   POST { action: 'metodologias' }  → { metodologias: [{ id, nome, descricao, tipo, etapas }] }
-//   POST { action: 'sessoes' }       → { sessoes }   (50 mais recentes do projeto)
-//   POST { action: 'salvar_sessao', metodologiaId, titulo, vendedor?, concluidas: [{ id, em }] } → { sessao }
-//   POST { action: 'objecao', objecao, contexto? } → { interpretacao, resposta, pergunta, risco }
+// docs/PLANO-analise-calls-portal.md, Fase 4). A extensão entra com o link e a senha do portal: chama o
+// login de api/portal.js e manda a sessão dele (Authorization: Bearer <sessão>) e o `projectId` em toda
+// chamada. Vale enquanto a sessão valer (7 dias, cai se a senha mudar ou a chave for desativada ou
+// vencer) e a chave tiver o módulo `extensao`. O token `vtx_` (migration 173) foi aposentado em 11/12/2026.
+//   POST { action: 'me', projectId }            → { projectId, projeto, chave, versao }
+//   POST { action: 'metodologias', projectId }  → { metodologias: [{ id, nome, descricao, tipo, etapas }] }
+//   POST { action: 'sessoes', projectId }       → { sessoes }   (50 mais recentes do projeto)
+//   POST { action: 'salvar_sessao', projectId, metodologiaId, titulo, vendedor?, concluidas: [{ id, em }] } → { sessao }
+//   POST { action: 'objecao', projectId, objecao, contexto? } → { interpretacao, resposta, pergunta, risco }
 //
 // Sem CORS: a extensão tem host_permissions para este domínio, e página da web não deve ler isto.
 import { json, msg, idiomaDe, sb, bearer } from './_http.js'
-import { readPortalSession, isExpired } from './_portal_auth.js'
-import { sanitizePermissions } from '../src/lib/portalModules.js'
+import { readPortalSession } from './_portal_auth.js'
 import { VERSAO_EXTENSAO } from '../src/lib/extensao.js'
 import { claudeJson } from './_claude_json.js'
 import { MODELO_CALLS } from './_calls_prompt.js'
@@ -30,26 +23,6 @@ export const config = { maxDuration: 60 }
 const uuid = (v) => /^[0-9a-f-]{36}$/i.test(String(v || ''))
 const erro = (mensagem, status) => json({ error: mensagem }, status)
 const txt = (v, max) => String(v ?? '').trim().slice(0, max)
-
-async function sha256Hex(s) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
-}
-
-function novoToken() {
-  const b = crypto.getRandomValues(new Uint8Array(32))
-  return 'vtx_' + btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-}
-
-// Chave do portal dona do token da extensão, ou null.
-async function chaveDoToken(token) {
-  if (!/^vtx_[\w-]{40,}$/.test(token)) return null
-  const hash = await sha256Hex(token)
-  const { data } = await sb(`/project_shares?ext_token_hash=eq.${hash}&select=id,project_id,label,enabled,expires_at,permissions&limit=1`)
-  const s = Array.isArray(data) ? data[0] : null
-  if (!s || !s.enabled || isExpired(s) || sanitizePermissions(s.permissions).extensao !== 'edit') return null
-  return s
-}
 
 const ERRO_IA = {
   sobrecarga: { pt: 'A IA está sobrecarregada. Tente de novo em instantes.', en: 'The AI is overloaded. Try again in a moment.' },
@@ -72,37 +45,19 @@ export async function POST(req) {
   let body
   try { body = await req.json() } catch { return erro(msg(req, { pt: 'JSON inválido.', en: 'Invalid JSON.' }), 400) }
   const action = body?.action
-  const token = bearer(req)
 
-  // ── Portal: gestão do token ────────────────────────────────────────────────
-  if (String(action || '').startsWith('token_')) {
-    const projectId = String(body?.projectId || '').trim()
-    if (!uuid(projectId)) return erro(msg(req, { pt: 'Link incompleto.', en: 'Incomplete link.' }), 400)
-    const sess = await readPortalSession(req, projectId)
-    if (!sess.ok) return erro(sess.message, sess.status)
-    if (sess.permissions.extensao !== 'edit') return erro(msg(req, { pt: 'Sem acesso a este módulo.', en: "You don't have access to this module." }), 403)
-    const filtro = `/project_shares?id=eq.${encodeURIComponent(sess.share.id)}&select=id`
-
-    if (action === 'token_status') {
-      return json({ temToken: !!sess.share.ext_token_hash, em: sess.share.ext_token_em || null, versao: VERSAO_EXTENSAO })
-    }
-    if (action === 'token_gerar') {
-      const novo = novoToken()
-      const { ok } = await sb(filtro, { method: 'PATCH', body: JSON.stringify({ ext_token_hash: await sha256Hex(novo), ext_token_em: new Date().toISOString() }) })
-      if (!ok) return erro(msg(req, { pt: 'Erro ao gerar o token.', en: 'Failed to generate the token.' }), 500)
-      return json({ token: novo })
-    }
-    if (action === 'token_revogar') {
-      const { ok } = await sb(filtro, { method: 'PATCH', body: JSON.stringify({ ext_token_hash: null, ext_token_em: null }) })
-      if (!ok) return erro(msg(req, { pt: 'Erro ao revogar o token.', en: 'Failed to revoke the token.' }), 500)
-      return json({ ok: true })
-    }
-    return erro(msg(req, { pt: 'Ação desconhecida.', en: 'Unknown action.' }), 400)
+  // Extensão antiga (token `vtx_`, aposentado): pede a versão nova em vez de "sessão inválida".
+  if (bearer(req).startsWith('vtx_')) {
+    return erro(msg(req, { pt: 'Esta versão da extensão saiu de uso. Baixe a nova no portal, no módulo "Extensão do Chrome".', en: 'This version of the extension is no longer supported. Download the new one in the portal, in the "Chrome extension" module.' }), 401)
   }
-
-  // ── Extensão ──────────────────────────────────────────────────────────────
-  const chave = await chaveDoToken(token)
-  if (!chave) return erro(msg(req, { pt: 'Token inválido ou revogado. Gere um novo no portal.', en: 'Invalid or revoked token. Generate a new one in the portal.' }), 401)
+  const projectId = String(body?.projectId || '').trim()
+  if (!uuid(projectId)) return erro(msg(req, { pt: 'Link incompleto.', en: 'Incomplete link.' }), 400)
+  const sess = await readPortalSession(req, projectId)
+  if (!sess.ok) return erro(sess.message, sess.status)
+  if (sess.permissions.extensao !== 'edit') {
+    return erro(msg(req, { pt: 'Esta chave do portal não tem a extensão liberada. Peça ao time da Verta.', en: "This portal key doesn't have the extension enabled. Ask the Verta team." }), 403)
+  }
+  const chave = sess.share
   const pid = encodeURIComponent(chave.project_id)
 
   if (action === 'me') {
@@ -154,7 +109,7 @@ export async function POST(req) {
     if (objecao.length < 3) return erro(msg(req, { pt: 'Escreva a objeção do cliente.', en: "Type the customer's objection." }), 400)
     const contexto = txt(body?.contexto, 1000)
     const idioma = idiomaDe(req) === 'en' ? 'inglês' : 'português do Brasil'
-    // shortcut: sem teto diário (o token é revogável e cada chamada é curta); pôr um como o das
+    // shortcut: sem teto diário (a sessão cai com a senha ou a chave e cada chamada é curta); pôr um como o das
     // análises se o piloto mostrar abuso.
     const r = await claudeJson({
       model: MODELO_CALLS,

@@ -312,9 +312,6 @@ export default async function handler(req) {
       const pwd = String(body.password)
       if (pwd.length < 6 || pwd.length > 128) return err(msg(req, { pt: 'A senha precisa ter entre 6 e 128 caracteres.', en: 'The password must be 6 to 128 characters long.' }), 400)
       patch.password_hash = await hashPassword(SECRET, pwd)
-      // Trocar a senha também revoga o token da extensão (api/ext.js), como já invalida as sessões.
-      patch.ext_token_hash = null
-      patch.ext_token_em = null
     }
 
     if (body.id) {

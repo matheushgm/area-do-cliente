@@ -759,8 +759,12 @@ mas o portal ainda só renderiza leitura, o botão fica desabilitado "em breve")
   `public/extensao/verta-calls.zip` (gitignored) é gerado no `prebuild` por `scripts/empacotar_extensao.mjs`, que troca
   `__ORIGEM__` pelo domínio da AC; **mudou algo em `extensao-chrome/`, suba `VERSAO_EXTENSAO` em `src/lib/extensao.js`**
   (a extensão avisa quando o servidor tem versão maior). Módulo `extensao` do portal (`none | edit`, `PortalExtensao.jsx`):
-  download e token `vtx_…` por chave (só o sha-256 em `project_shares.ext_token_hash`, migration 173). API `api/ext.js`:
-  `token_*` com a sessão do portal, o resto com o token; sessões em `calls_checklist_sessoes`. Depois de salvar, a extensão
+  download e o link do portal para copiar. **Desde 11/12/2026 (v1.1.0, pedido do Matheus) a extensão entra com o link e a
+  senha do portal**: chama o `login` de `api/portal.js` e guarda só a sessão de 7 dias e o link (a senha não fica salva);
+  `api/ext.js` lê a sessão com `readPortalSession` + `projectId` em toda chamada e exige `extensao: 'edit'` na chave. Vale
+  até a sessão vencer, a senha mudar ou a chave ser desativada/vencer (volta ao login com aviso). O token `vtx_` foi
+  aposentado: quem ainda o manda recebe 401 pedindo a versão nova; as colunas `ext_token_hash`/`ext_token_em` da
+  migration 173 ficaram no banco, sem uso. Sessões em `calls_checklist_sessoes`. Depois de salvar, a extensão
   abre `?aba=calls&metodologia=&tipo=&titulo=&vendedor=` e a Nova análise já vem preenchida. A extensão instalada de verdade
   no Chrome ainda não foi testada (o painel foi testado fora dela, com um simulador do `chrome.storage`).
 

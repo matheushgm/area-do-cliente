@@ -103,7 +103,3 @@ export function portalCalls(projectId, token, action, extra = {}) {
 export function portalMetodologia(projectId, token, action, extra = {}) {
   return portalFetch('/api/calls-metodologia', { token, body: { action, projectId, ...extra } })
 }
-// Token da extensão do Chrome (api/ext.js): token_status | token_gerar | token_revogar.
-export function portalExtensao(projectId, token, action) {
-  return portalFetch('/api/ext', { token, body: { action, projectId } })
-}
