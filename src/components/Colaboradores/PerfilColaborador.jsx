@@ -108,7 +108,7 @@ function Numero({ rotulo, valor, sub, alerta, extra }) {
   )
 }
 
-export default function PerfilColaborador({ painel, pessoa, ordem, dias, setDias, onVoltar, onIr }) {
+export default function PerfilColaborador({ painel, pessoa, ordem, dias, setDias, onVoltar, onIr, filtroSquad = null }) {
   const { t } = useI18n()
   const { hoje, concluidas, recentes: recentesDoTime, pessoas, pronto, entregasProntas } = painel
   const espera = <Pulso className="h-6 w-12 align-middle" />
@@ -146,6 +146,7 @@ export default function PerfilColaborador({ painel, pessoa, ordem, dias, setDias
           {t('colaboradores.titulo')}
         </button>
         <div className="flex flex-wrap items-center gap-3">
+        {filtroSquad}
         <Segmento sobre="navy" rotulo={t('colaboradores.periodo')} opcoes={PERIODOS.map((d) => ({ v: d, l: t('colaboradores.dias', { count: d }) }))} valor={dias} onChange={setDias} />
         {ordem.length > 1 && (
           <div className="flex items-center gap-2 text-xs text-indigo-100/75">

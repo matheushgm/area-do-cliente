@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowDownRight, ArrowUpRight, Info } from 'lucide-react'
 import PessoaAvatar from '../UI/PessoaAvatar'
 import { rotuloNivel, fmtCurta, nomeDiaCurto, weekday } from '../../lib/atividadesCarga'
+import { SEM_SQUAD } from '../../lib/colaboradores'
 
 // Peças visuais do painel de Colaboradores. Mesmo bento da Inicial: cartões brancos (vidro
 // grafite no tema escuro) e cartões coloridos sobre o navy da Verta.
@@ -59,7 +60,7 @@ export function Segmento({ opcoes, valor, onChange, sobre = 'claro', rotulo }) {
     navy: { caixa: 'bg-white/10 border-white/15', on: 'bg-white text-[#020027]', off: 'text-indigo-100/75 hover:text-white' },
   }[sobre]
   return (
-    <div role="radiogroup" aria-label={rotulo} className={`inline-flex items-center rounded-full border p-0.5 text-[11px] font-medium ${c.caixa}`}>
+    <div role="radiogroup" aria-label={rotulo} className={`inline-flex flex-wrap items-center rounded-[18px] border p-0.5 text-[11px] font-medium ${c.caixa}`}>
       {opcoes.map((o) => (
         <button
           key={o.v} type="button" role="radio" aria-checked={valor === o.v} onClick={() => onChange(o.v)}
@@ -70,6 +71,17 @@ export function Segmento({ opcoes, valor, onChange, sobre = 'claro', rotulo }) {
       ))}
     </div>
   )
+}
+
+/** Filtro por squad, sobre o navy da página: Todos, um botão por squad e "Sem squad" quando há o que mostrar. */
+export function FiltroSquad({ squads = [], temSemSquad = false, valor, onChange, t }) {
+  if (!squads.length) return null
+  const opcoes = [
+    { v: '', l: t('colaboradores.squad.todos') },
+    ...squads.map((s) => ({ v: s.id, l: `${s.emoji ? `${s.emoji} ` : ''}${s.name}` })),
+    ...(temSemSquad ? [{ v: SEM_SQUAD, l: t('colaboradores.squad.sem') }] : []),
+  ]
+  return <Segmento sobre="navy" rotulo={t('colaboradores.squad.rotulo')} opcoes={opcoes} valor={valor} onChange={onChange} />
 }
 
 /** Barra de ocupação: até 100% na cor da faixa; o que passa disso fica marcado em vermelho. */
