@@ -10,6 +10,7 @@ import AdsHistory, { ResultBlock } from './GoogleAds/AdsHistory'
 import { exportGoogleAdsPDF } from '../utils/exportPDF'
 import { t as tSolto, useI18n } from '../i18n'
 import ptGoogleAds from '../i18n/locales/pt/googleAds.js'
+import { cpcMedio, fmtCpc, lerCpc, limparCpc } from '../lib/googleAdsKeywords'
 
 // ─── Campaign Types ────────────────────────────────────────────────────────────
 // Rótulo e descrição em locales/{pt,en}/googleAds.js (tipos.<id>); o prompt usa sempre o pt.
@@ -31,7 +32,7 @@ const CONCORRENCIA_STYLE = {
 }
 
 function newKeyword() {
-  return { id: crypto.randomUUID(), keyword: '', buscas: '', concorrencia: 'Médio' }
+  return { id: crypto.randomUUID(), keyword: '', buscas: '', cpc: '', concorrencia: 'Médio' }
 }
 
 function newGroup(index) {
@@ -126,7 +127,7 @@ Estratégia de Lance: [CPA alvo / Maximizar conversões]
 function KeywordRow({ kw, onUpdate, onRemove, isOnly }) {
   const { t } = useI18n()
   return (
-    <div className="grid grid-cols-[1fr_72px_32px] sm:grid-cols-[1fr_110px_130px_32px] gap-2 items-start sm:items-center">
+    <div className="grid grid-cols-[1fr_64px_72px_32px] sm:grid-cols-[1fr_100px_100px_150px_32px] gap-2 items-start sm:items-center">
       {/* Palavra-chave */}
       <input
         value={kw.keyword}
@@ -146,8 +147,22 @@ function KeywordRow({ kw, onUpdate, onRemove, isOnly }) {
         aria-label={t('googleAds.colBuscas')}
       />
 
-      {/* Concorrência — no mobile vai pra próxima linha (col-span 2) */}
-      <div className="relative col-span-2 sm:col-span-1 order-3 sm:order-none">
+      {/* CPC (R$) — texto com vírgula decimal, como o Planejador do Google mostra */}
+      <div className="relative">
+        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-rl-muted pointer-events-none">R$</span>
+        <input
+          type="text"
+          inputMode="decimal"
+          value={kw.cpc ?? ''}
+          onChange={(e) => onUpdate('cpc', limparCpc(e.target.value))}
+          className="input-field text-sm h-8 pl-7 pr-2 text-right w-full"
+          placeholder={t('googleAds.cpcPlaceholder')}
+          aria-label={t('googleAds.colCpc')}
+        />
+      </div>
+
+      {/* Concorrência — no mobile vai pra próxima linha (col-span 3) */}
+      <div className="relative col-span-3 sm:col-span-1 order-3 sm:order-none">
         <select
           value={kw.concorrencia}
           onChange={(e) => onUpdate('concorrencia', e.target.value)}
@@ -177,6 +192,7 @@ function KeywordRow({ kw, onUpdate, onRemove, isOnly }) {
 function KeywordGroupCard({ group, index, onUpdateName, onAddKeyword, onRemoveKeyword, onUpdateKeyword, onRemoveGroup, canRemoveGroup }) {
   const { t } = useI18n()
   const filledCount = group.keywords.filter((k) => k.keyword.trim()).length
+  const cpcGrupo = cpcMedio(group.keywords)
 
   return (
     <div className="bg-rl-surface border border-rl-border rounded-xl overflow-hidden">
@@ -198,6 +214,14 @@ function KeywordGroupCard({ group, index, onUpdateName, onAddKeyword, onRemoveKe
               {t('googleAds.nPalavras', { count: filledCount })}
             </span>
           )}
+          {cpcGrupo.media !== null && (
+            <span
+              className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/20"
+              title={t(cpcGrupo.ponderada ? 'googleAds.cpcMedioDicaPonderada' : 'googleAds.cpcMedioDicaSimples', { count: cpcGrupo.n })}
+            >
+              {t('googleAds.cpcMedio', { valor: fmtCpc(cpcGrupo.media) })}
+            </span>
+          )}
           <button
             onClick={onRemoveGroup}
             disabled={!canRemoveGroup}
@@ -210,9 +234,10 @@ function KeywordGroupCard({ group, index, onUpdateName, onAddKeyword, onRemoveKe
       </div>
 
       {/* Table header — só visível em sm+ (no mobile cada row já tem placeholders/labels embutidos) */}
-      <div className="hidden sm:grid grid-cols-[1fr_110px_130px_32px] gap-2 px-4 pt-3 pb-1.5">
+      <div className="hidden sm:grid grid-cols-[1fr_100px_100px_150px_32px] gap-2 px-4 pt-3 pb-1.5">
         <span className="text-[10px] font-semibold text-rl-muted uppercase tracking-wide">{t('googleAds.colPalavra')}</span>
         <span className="text-[10px] font-semibold text-rl-muted uppercase tracking-wide text-right">{t('googleAds.colBuscas')}</span>
+        <span className="text-[10px] font-semibold text-rl-muted uppercase tracking-wide text-right">{t('googleAds.colCpc')}</span>
         <span className="text-[10px] font-semibold text-rl-muted uppercase tracking-wide">{t('googleAds.colConcorrencia')}</span>
         <span />
       </div>
@@ -361,6 +386,7 @@ export default function GoogleAdsModule({ project }) {
   const selectedTypes  = CAMPAIGN_TYPES.filter((ct) => campaignTypes.has(ct.id))
   const totalKeywords  = keywordGroups.reduce((acc, g) => acc + g.keywords.filter((k) => k.keyword.trim()).length, 0)
   const canGenerate    = campaignTypes.size > 0 && totalKeywords > 0
+  const cpcGeral       = cpcMedio(keywordGroups.flatMap((g) => g.keywords))
 
   // ── Build instruction for AI ──────────────────────────────────────────────────
   const buildInstruction = useCallback(() => {
@@ -372,21 +398,27 @@ export default function GoogleAdsModule({ project }) {
     const groupsStr = keywordGroups
       .filter((g) => g.keywords.some((k) => k.keyword.trim()))
       .map((g) => {
-        const header = `### Grupo: ${g.name || 'Sem nome'}\n| PALAVRA-CHAVE | BUSCAS/MÊS | CONCORRÊNCIA |\n|---|---|---|`
+        const header = `### Grupo: ${g.name || 'Sem nome'}\n| PALAVRA-CHAVE | BUSCAS/MÊS | CPC (R$) | CONCORRÊNCIA |\n|---|---|---|---|`
         const rows = g.keywords
           .filter((k) => k.keyword.trim())
           .map((k) => {
             const buscas = k.buscas ? Number(k.buscas).toLocaleString('pt-BR') : '—'
-            return `| ${k.keyword} | ${buscas} | ${k.concorrencia} |`
+            const cpc = lerCpc(k.cpc)
+            const cpcTxt = cpc !== null ? cpc.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'
+            return `| ${k.keyword} | ${buscas} | ${cpcTxt} | ${k.concorrencia} |`
           })
           .join('\n')
-        return `${header}\n${rows}`
+        const media = cpcMedio(g.keywords)
+        const mediaTxt = media.media !== null
+          ? `\nCPC médio do grupo: R$ ${media.media.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${media.ponderada ? ' (ponderado pelas buscas/mês)' : ''}`
+          : ''
+        return `${header}\n${rows}${mediaTxt}`
       })
       .join('\n\n')
 
-    return `${customSection}## PALAVRAS-CHAVE COM VOLUME DE BUSCA E CONCORRÊNCIA
+    return `${customSection}## PALAVRAS-CHAVE COM VOLUME DE BUSCA, CPC E CONCORRÊNCIA
 
-Use estes dados reais para criar clusters semânticos e estruturar as campanhas. Priorize palavras com maior volume e menor concorrência. Palavras com concorrência Alta exigem lances maiores — considere isso na estratégia de lance:
+Use estes dados reais para criar clusters semânticos e estruturar as campanhas. Priorize palavras com maior volume e menor concorrência. Palavras com concorrência Alta ou CPC alto exigem lances maiores. Quando houver CPC, use-o para sugerir a estratégia de lance e indicar quais grupos pesam mais no orçamento:
 
 ${groupsStr}
 
@@ -451,7 +483,7 @@ Use as informações do CONTEXTO COMPLETO DO CLIENTE (empresa, produto, personas
           </p>
         </div>
         <button
-          onClick={() => exportGoogleAdsPDF(project)}
+          onClick={() => exportGoogleAdsPDF(project, { keywordGroups, campaignTypes: [...campaignTypes], content: result || null })}
           disabled={totalKeywords === 0}
           title={totalKeywords === 0 ? t('googleAds.exportarSemPalavras') : t('googleAds.exportarTitulo')}
           className="flex items-center gap-2 px-3 py-2 rounded-xl border border-rl-border text-sm text-rl-muted hover:text-rl-purple hover:border-rl-purple/40 hover:bg-rl-purple/5 transition-all disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
@@ -477,6 +509,14 @@ Use as informações do CONTEXTO COMPLETO DO CLIENTE (empresa, produto, personas
             {totalKeywords > 0 && (
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rl-green/10 text-rl-green border border-rl-green/20">
                 {t('googleAds.nPalavras', { count: totalKeywords })} · {t('googleAds.nGrupos', { count: keywordGroups.length })}
+              </span>
+            )}
+            {cpcGeral.media !== null && (
+              <span
+                className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/20"
+                title={t(cpcGeral.ponderada ? 'googleAds.cpcMedioDicaPonderada' : 'googleAds.cpcMedioDicaSimples', { count: cpcGeral.n })}
+              >
+                {t('googleAds.cpcMedioGeral', { valor: fmtCpc(cpcGeral.media) })}
               </span>
             )}
           </div>
