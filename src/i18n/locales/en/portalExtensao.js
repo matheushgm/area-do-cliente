@@ -1,0 +1,27 @@
+// "Chrome extension" module of the portal (src/components/Portal/PortalExtensao.jsx)
+export default {
+  instalar: 'Install the extension',
+  oQueFaz: 'A Chrome side panel for sellers to use during the call: follow the methodology checklist, keep a history of meetings and get AI-suggested answers to objections.',
+  baixar: 'Download the extension (.zip)',
+  versao: 'Version {versao}',
+  passos: {
+    p1: 'Unzip the downloaded file into a folder that will not be deleted.',
+    p2: 'In Chrome, open chrome://extensions.',
+    p3: 'Turn on "Developer mode" in the top right corner.',
+    p4: 'Click "Load unpacked" and choose the unzipped folder.',
+    p5: 'Pin the extension to the Chrome toolbar, open it and paste the token generated below.',
+  },
+  atualizar: 'To update, download the file again, replace the folder and click reload on the extension. It tells you when a new version is available.',
+  token: 'Access token',
+  tokenDica: 'The token links the extension to this portal key. Every seller using this key can paste the same token.',
+  semToken: 'No token generated.',
+  tokenAtivo: 'Token active, generated on {data}.',
+  gerar: 'Generate token',
+  gerarOutro: 'Generate another token',
+  revogar: 'Revoke token',
+  confirmarGerar: 'The current token stops working and everyone using the extension will need to paste the new one. Continue?',
+  confirmarRevogar: 'The extension stops working for everyone using this token. Continue?',
+  copieAgora: 'Copy the token now: it will not be shown again.',
+  copiar: 'Copy',
+  copiado: 'Copied',
+}

@@ -22,6 +22,7 @@ const SLUG_BY_ID = {
   'banco-midia': 'banco-de-midia',
   estrategiav2: 'estrategia',
   bancodados: 'banco-de-dados',
+  calls: 'analise-de-calls',
   trafego: 'resultados-de-trafego',
 }
 

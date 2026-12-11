@@ -35,7 +35,7 @@ export const MENU_CLIENTE = [
   { id: 'resultados', label: 'menuCliente.menus.resultados', colunas: 1, grupos: [
     { label: 'menuCliente.grupos.desempenho', itens: [{ id: 'trafego', label: 'menuCliente.itens.trafego' }, { id: 'resultados', label: 'menuCliente.itens.funil' }] },
     { label: 'menuCliente.grupos.otimizacao', itens: ['aba:sugestoes', 'aba:otimizacoes'] },
-    { label: 'menuCliente.grupos.leadsVendas', itens: [{ id: 'crm', beta: true }, 'bancodados'] },
+    { label: 'menuCliente.grupos.leadsVendas', itens: [{ id: 'crm', beta: true }, 'bancodados', 'calls'] },
   ] },
   { id: 'planejamento', label: 'menuCliente.menus.planejamento', grupos: [
     { itens: [

@@ -8,7 +8,7 @@ import {
   Lock, Loader2, AlertTriangle, Eye, EyeOff, LogOut, Menu, X,
   ClipboardList, Compass, Package, Users, Zap, BarChart3, CalendarDays, Megaphone,
   LayoutTemplate, Search, FlaskConical, Map, Activity, Star, NotebookPen, Link2, Paperclip,
-  CheckSquare, Sparkles, Home, LineChart, ListTodo,
+  CheckSquare, Sparkles, Home, LineChart, ListTodo, Mic, ListChecks, Puzzle,
 } from 'lucide-react'
 import {
   PORTAL_MODULES, portalLogin, portalData, getPortalSession, setPortalSession, centralNivel,
@@ -35,11 +35,11 @@ const ICONS = {
   roi: BarChart3, campaign: CalendarDays, debriefing: Megaphone, lpcentral: LayoutTemplate,
   landingpage: LayoutTemplate, googleads: Search, metalab: FlaskConical, estrategiav2: Map,
   resultados: Activity, nps: Star, atas: NotebookPen, links: Link2, anexos: Paperclip,
-  aprovacao: CheckSquare, criativos: Sparkles,
+  aprovacao: CheckSquare, criativos: Sparkles, calls: Mic, metodologia: ListChecks, extensao: Puzzle,
 }
 
 // Menu em seções: o dia a dia primeiro, o material de estratégia depois.
-const DIA_A_DIA = ['inicio', 'dashboard', 'debriefing', 'solicitacoes', 'resultados', 'criativos']
+const DIA_A_DIA = ['inicio', 'dashboard', 'debriefing', 'solicitacoes', 'resultados', 'criativos', 'calls', 'metodologia', 'extensao']
 const TITULOS = {
   inicio: 'Início',
   dashboard: 'Dashboard de tráfego',

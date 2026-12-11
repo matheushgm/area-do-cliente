@@ -35,6 +35,12 @@ export const PORTAL_MODULES = [
   // Interativos: têm nível "edit" de verdade (o portal grava).
   { id: 'aprovacao',   label: 'Aprovação de anúncios e LPs', levels: ['none', 'view', 'edit'], editLabel: 'Aprovar' },
   { id: 'criativos',   label: 'Criação de anúncios (IA)',    levels: ['none', 'edit'],         editLabel: 'Usar' },
+  // Análise de calls de vendas (api/calls-analise-public.js): `view` vê, `edit` também analisa e apaga.
+  { id: 'calls',       label: 'Análise de calls (IA)',       levels: ['none', 'view', 'edit'], editLabel: 'Analisar' },
+  // Metodologia de vendas que a análise usa (api/calls-metodologia.js): o cliente e o time editam (D12).
+  { id: 'metodologia', label: 'Metodologia de vendas',       levels: ['none', 'view', 'edit'], editLabel: 'Editar' },
+  // Extensão do Chrome das calls (api/ext.js): baixar a extensão e gerar o token que o vendedor cola nela.
+  { id: 'extensao',    label: 'Extensão do Chrome',          levels: ['none', 'edit'],         editLabel: 'Usar' },
 ]
 
 // Níveis que um módulo aceita. Sem `levels` declarado = só leitura por enquanto

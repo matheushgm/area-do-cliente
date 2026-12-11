@@ -25,7 +25,7 @@ import {
   Paperclip, Clapperboard, LayoutTemplate, Activity, FlaskConical, Rocket, Search, ImagePlay, Map, Package,
   Pencil, Plus, Link2, ChevronDown, ChevronRight, Users2,
   LayoutDashboard, Check, Instagram, HardDrive, Kanban, Menu,
-  NotebookPen, Wrench, Compass, Megaphone, Map as MapIcon, Database, Share2,
+  NotebookPen, Wrench, Compass, Megaphone, Map as MapIcon, Database, Share2, Mic,
   Presentation, ArrowLeft, StickyNote, PanelLeftClose, PanelLeftOpen, MousePointerClick,
 } from 'lucide-react'
 import ROIScenariosModule from '../components/ROIScenariosModule'
@@ -46,6 +46,7 @@ import BancoMidiaModule from '../components/BancoMidiaModule'
 import LinksModule from '../components/LinksModule'
 import CRMModule from '../components/CRMModule'
 import BancoDeDadosModule from '../components/BancoDeDadosModule'
+import CallsSecao from '../components/Calls/CallsSecao'
 import ClarityModule from '../components/ClarityModule'
 import MeetingMinutesModule from '../components/MeetingMinutesModule'
 import FerramentasModule from '../components/FerramentasModule'
@@ -1417,6 +1418,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
     { id: 'nps',          label: t('cliente.modulos.nps'), icon: Star,           color: 'text-rl-gold',   filled: (project.npsMarcos || []).some((m) => (m.respostas || []).length > 0) },
     { id: 'crm',          label: t('cliente.modulos.crm'), icon: Kanban,         color: 'text-rl-cyan',   filled: !!(project.crmData?.contacts?.length) },
     { id: 'bancodados',   label: t('cliente.modulos.bancodados'), icon: Database,       color: 'text-rl-purple', filled: false },
+    { id: 'calls',        label: t('cliente.modulos.calls'), icon: Mic,            color: 'text-rl-cyan',   filled: false },
     { id: 'atas',         label: t('cliente.modulos.atas'), icon: NotebookPen,    color: 'text-rl-purple', filled: false },
     { id: 'ferramentas',  label: t('cliente.modulos.ferramentas'), icon: Wrench,         color: 'text-rl-gold',   filled: false },
     { id: 'compartilhar', label: t('cliente.modulos.compartilhar'), icon: Share2,         color: 'text-rl-cyan',   filled: false },
@@ -1474,6 +1476,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
       case 'nps':          return <NPSModule project={project} />
       case 'crm':          return <CRMModule project={project} />
       case 'bancodados':   return <BancoDeDadosModule project={project} />
+      case 'calls':        return <CallsSecao project={project} />
       case 'atas':         return <MeetingMinutesModule project={project} />
       case 'ferramentas':  return <FerramentasModule key={pendingTool || 'main'} project={project} initialToolId={pendingTool} />
       case 'compartilhar': return <CompartilhamentoModule project={project} showToast={showToast} />

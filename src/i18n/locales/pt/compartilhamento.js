@@ -74,6 +74,9 @@ export default {
     anexos: 'Anexos',
     aprovacao: 'Aprovação de anúncios e LPs',
     criativos: 'Criação de anúncios (IA)',
+    calls: 'Análise de calls (IA)',
+    metodologia: 'Metodologia de vendas',
+    extensao: 'Extensão do Chrome',
   },
-  edicao: { aprovacao: 'Aprovar', criativos: 'Usar', debriefing: 'Aprovar', solicitacoes: 'Pedir' },
+  edicao: { aprovacao: 'Aprovar', criativos: 'Usar', calls: 'Analisar', metodologia: 'Editar', extensao: 'Usar', debriefing: 'Aprovar', solicitacoes: 'Pedir' },
 }

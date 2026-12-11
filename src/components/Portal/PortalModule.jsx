@@ -21,6 +21,9 @@ import { LP_STATUS_BY_ID } from '../LPCentral/lpCentralData'
 import { hydrateOferta, DRIVER_BY_ID } from '../OfertaWizard/ofertaShared'
 import { getPeriodLabel } from '../CampaignPlanner/campaignHelpers'
 import PortalResultados from './PortalResultados'
+import CallsAnalise from './CallsAnalise'
+import MetodologiaEditor from '../Calls/MetodologiaEditor'
+import PortalExtensao from './PortalExtensao'
 import { Section, Field, Empty, Pill, Chips, Md, PreText, Details, ExtLink, fmtDate, fmtDateTime, fmtBytes } from './PortalUI'
 import { rotuloOpcaoNps } from '../../lib/npsOpcoes'
 import { useI18n, localeAtual } from '../../i18n'
@@ -673,7 +676,7 @@ const RENDERERS = {
   campaign: Campanhas, debriefing: Debriefing, lpcentral: LPCentral, landingpage: LandingPages,
   googleads: GoogleAds, metalab: MetaLab, estrategiav2: Estrategia, resultados: PortalResultados,
   nps: Nps, atas: Atas, links: Links, anexos: Anexos,
-  aprovacao: Aprovacao, criativos: Criativos,
+  aprovacao: Aprovacao, criativos: Criativos, calls: CallsAnalise, metodologia: MetodologiaEditor, extensao: PortalExtensao,
 }
 
 export default function PortalModule({ moduleId, label, data, projectId, token, level }) {
