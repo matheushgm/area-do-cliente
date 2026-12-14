@@ -29,6 +29,7 @@ export default function MecanismoWizardShell({
   data, set, setNested,
   finalContent = null,   // node renderizado na última tela
   finalFooter = null,    // node no rodapé da última tela (ex.: Enviar)
+  finalExtra = null,     // node abaixo da navegação, só na última tela
 }) {
   const { t } = useI18n()
   const [stepIndex, setStepIndex] = useState(0)
@@ -111,6 +112,8 @@ export default function MecanismoWizardShell({
           )}
         </div>
       </div>
+
+      {isFinal && finalExtra}
     </div>
   )
 }

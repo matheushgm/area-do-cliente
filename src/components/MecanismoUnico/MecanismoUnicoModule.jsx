@@ -245,176 +245,35 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
   const validacaoCount = countValidacao(data.validacao)
   const veredito = vereditoValidacao(data.validacao)
 
-  return (
-    <div className="space-y-6">
-      <VideoGuide
-        videoId="DIftYYJlf_g"
-        label={t('mecanismo.videoGuia')}
-        defaultOpen
-      />
-
-      {/* Header */}
-      <div className="flex items-start gap-3 flex-wrap">
-        <div className="w-11 h-11 rounded-xl bg-rl-purple/10 flex items-center justify-center shrink-0">
-          <Sparkles className="w-5 h-5 text-rl-purple" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <h2 className="text-xl font-black text-rl-text leading-tight">{t('mecanismo.titulo')}</h2>
-          <p className="text-sm text-rl-subtle mt-0.5 max-w-2xl">
-            {t('mecanismo.descricao')}
-          </p>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={copyClientLink}
-            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/30 transition-all"
-            title={t('mecanismo.linkTitle')}
-          >
-            {linkCopied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Link2 className="w-3.5 h-3.5" />}
-            {linkCopied ? t('mecanismo.linkCopiado') : t('mecanismo.linkCliente')}
-          </button>
-          <button
-            onClick={handleExportPDF}
-            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/30 transition-all"
-            title={t('mecanismo.pdfTitle')}
-          >
-            <FileDown className="w-3.5 h-3.5" /> {t('mecanismo.exportarPdf')}
-          </button>
-        </div>
-      </div>
-
-      {/* Seletor de visão — guiado (passo-a-passo) ou seções (tudo na tela) */}
-      <div className="flex items-center gap-1 p-1 rounded-xl bg-rl-surface border border-rl-border w-fit">
-        {[
-          { id: 'guiado', label: t('mecanismo.visoes.guiado'), Icon: Footprints, hint: t('mecanismo.visoes.guiadoHint') },
-          { id: 'secoes', label: t('mecanismo.visoes.secoes'), Icon: LayoutList, hint: t('mecanismo.visoes.secoesHint') },
-        ].map((v) => {
-          const active = view === v.id
-          return (
-            <button
-              key={v.id}
-              onClick={() => setView(v.id)}
-              title={v.hint}
-              className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg transition-all ${
-                active ? 'bg-rl-purple text-white' : 'text-rl-muted hover:text-rl-text'
-              }`}
-            >
-              <v.Icon className="w-3.5 h-3.5" /> {v.label}
-            </button>
-          )
-        })}
-      </div>
-
-      {/* Quote-blocks de introdução */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="rounded-xl border border-rl-red/30 bg-rl-red/5 p-4">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-rl-red mb-1">{t('mecanismo.parte', { n: 1 })}</p>
-          <p className="text-sm font-bold text-rl-text">{t('mecanismo.secoes.problema')}</p>
-          <p className="text-xs text-rl-subtle mt-1">{t('mecanismo.parte1Desc')}</p>
-        </div>
-        <div className="rounded-xl border border-rl-green/30 bg-rl-green/5 p-4">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-rl-green mb-1">{t('mecanismo.parte', { n: 2 })}</p>
-          <p className="text-sm font-bold text-rl-text">{t('mecanismo.secoes.solucao')}</p>
-          <p className="text-xs text-rl-subtle mt-1">{t('mecanismo.parte2Desc')}</p>
-        </div>
-      </div>
-
-      {/* Visão guiada — wizard passo-a-passo (mesma trilha do link do cliente) */}
-      {view === 'guiado' && (
-        <MecanismoWizardShell
-          data={data}
-          set={set}
-          setNested={setNested}
-          finalContent={<StepPitchPreview data={data} />}
-          finalFooter={
-            <button
-              onClick={() => setView('secoes')}
-              className="btn-secondary flex items-center gap-1.5 text-sm"
-            >
-              <LayoutList className="w-4 h-4" /> {t('mecanismo.verTudo')}
-            </button>
-          }
-        />
+  // Pitch, refino e posicionamento: no passo a passo só aparecem na última tela
+  const botoesRefinar = (
+    <div className="flex items-center justify-end gap-2 flex-wrap">
+      {data.aiAnalysis && !aiLoading && (
+        <button
+          onClick={handleGenerateAI}
+          disabled={aiLoading}
+          className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+        >
+          <RotateCcw className="w-3.5 h-3.5" /> {t('mecanismo.regerarIA')}
+        </button>
       )}
+      {!data.aiAnalysis && (
+        <button
+          onClick={handleGenerateAI}
+          disabled={aiLoading || !pitch}
+          className="flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-xl bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          {aiLoading
+            ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> {t('mecanismo.refinando')}</>
+            : <><Sparkles className="w-3.5 h-3.5" /> {t('mecanismo.refinarIA')}</>
+          }
+        </button>
+      )}
+    </div>
+  )
 
-      {/* Seções colapsáveis */}
-      {view === 'secoes' && SECOES.map((s) => {
-        const isOpen = !!open[s.id]
-        const Icon = s.Icon
-        return (
-          <div key={s.id} className="glass-card overflow-hidden">
-            <button
-              type="button"
-              onClick={() => toggle(s.id)}
-              className="w-full flex items-center gap-3 p-4 hover:bg-rl-surface/40 transition-colors text-left"
-            >
-              <div className={`w-9 h-9 rounded-xl bg-${s.color}/10 flex items-center justify-center shrink-0`}>
-                <Icon className={`w-4 h-4 text-${s.color}`} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-[10px] uppercase tracking-wider text-rl-muted font-bold">{t('mecanismo.secao', { n: SECOES.indexOf(s) + 1 })}</p>
-                <h3 className="text-sm font-bold text-rl-text">{t(`mecanismo.secoes.${s.id}`)}</h3>
-              </div>
-              {isOpen
-                ? <ChevronUp className="w-4 h-4 text-rl-muted" />
-                : <ChevronDown className="w-4 h-4 text-rl-muted" />
-              }
-            </button>
-            {isOpen && (
-              <div className="px-5 pb-5 border-t border-rl-border/60">
-                {s.id === 'pesquisa'  && <SecaoPesquisa  data={data} set={set} />}
-                {s.id === 'cliente'   && <SecaoCliente   data={data} set={set} />}
-                {s.id === 'problema'  && <SecaoProblema  data={data} set={set} setNested={setNested} />}
-                {s.id === 'solucao'   && <SecaoSolucao   data={data} set={set} setNested={setNested} />}
-                {s.id === 'montagem'  && <SecaoMontagem  data={data} set={set} setNested={setNested} pitch={pitch} />}
-                {s.id === 'validacao' && <SecaoValidacao data={data} set={set} count={validacaoCount} veredito={veredito} />}
-              </div>
-            )}
-          </div>
-        )
-      })}
-
-      {/* Pitch ao vivo (sempre visível abaixo) */}
-      <div className="glass-card p-5 border-2 border-rl-purple/30 space-y-4">
-        <div className="flex items-center gap-2">
-          <Trophy className="w-4 h-4 text-rl-gold" />
-          <h3 className="text-sm font-bold text-rl-text">{t('mecanismo.pitchAoVivo')}</h3>
-          <span className="text-[10px] text-rl-muted ml-auto">{t('mecanismo.pitchAtualiza')}</span>
-        </div>
-        {pitch ? (
-          <div className="rounded-xl bg-rl-surface/50 border border-rl-border p-4">
-            <MarkdownView content={pitch} />
-          </div>
-        ) : (
-          <p className="text-sm text-rl-muted text-center py-6 italic">
-            {t('mecanismo.pitchVazio')}
-          </p>
-        )}
-        <div className="flex items-center justify-end gap-2 flex-wrap">
-          {data.aiAnalysis && !aiLoading && (
-            <button
-              onClick={handleGenerateAI}
-              disabled={aiLoading}
-              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
-            >
-              <RotateCcw className="w-3.5 h-3.5" /> {t('mecanismo.regerarIA')}
-            </button>
-          )}
-          {!data.aiAnalysis && (
-            <button
-              onClick={handleGenerateAI}
-              disabled={aiLoading || !pitch}
-              className="flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-xl bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              {aiLoading
-                ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> {t('mecanismo.refinando')}</>
-                : <><Sparkles className="w-3.5 h-3.5" /> {t('mecanismo.refinarIA')}</>
-              }
-            </button>
-          )}
-        </div>
-      </div>
-
+  const blocosIA = (
+    <>
       {/* IA result (pitch refinado) */}
       {(data.aiAnalysis || aiStreaming) && (
         <div className="glass-card p-5 space-y-3">
@@ -497,6 +356,167 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
           </>
         )}
       </div>
+    </>
+  )
+
+  return (
+    <div className="space-y-6">
+      <VideoGuide
+        videoId="DIftYYJlf_g"
+        label={t('mecanismo.videoGuia')}
+        defaultOpen
+      />
+
+      {/* Header */}
+      <div className="flex items-start gap-3 flex-wrap">
+        <div className="w-11 h-11 rounded-xl bg-rl-purple/10 flex items-center justify-center shrink-0">
+          <Sparkles className="w-5 h-5 text-rl-purple" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <h2 className="text-xl font-black text-rl-text leading-tight">{t('mecanismo.titulo')}</h2>
+          <p className="text-sm text-rl-subtle mt-0.5 max-w-2xl">
+            {t('mecanismo.descricao')}
+          </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={copyClientLink}
+            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/30 transition-all"
+            title={t('mecanismo.linkTitle')}
+          >
+            {linkCopied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Link2 className="w-3.5 h-3.5" />}
+            {linkCopied ? t('mecanismo.linkCopiado') : t('mecanismo.linkCliente')}
+          </button>
+          <button
+            onClick={handleExportPDF}
+            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/30 transition-all"
+            title={t('mecanismo.pdfTitle')}
+          >
+            <FileDown className="w-3.5 h-3.5" /> {t('mecanismo.exportarPdf')}
+          </button>
+        </div>
+      </div>
+
+      {/* Seletor de visão — guiado (passo-a-passo) ou seções (tudo na tela) */}
+      <div className="flex items-center gap-1 p-1 rounded-xl bg-rl-surface border border-rl-border w-fit">
+        {[
+          { id: 'guiado', label: t('mecanismo.visoes.guiado'), Icon: Footprints, hint: t('mecanismo.visoes.guiadoHint') },
+          { id: 'secoes', label: t('mecanismo.visoes.secoes'), Icon: LayoutList, hint: t('mecanismo.visoes.secoesHint') },
+        ].map((v) => {
+          const active = view === v.id
+          return (
+            <button
+              key={v.id}
+              onClick={() => setView(v.id)}
+              title={v.hint}
+              className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg transition-all ${
+                active ? 'bg-rl-purple text-white' : 'text-rl-muted hover:text-rl-text'
+              }`}
+            >
+              <v.Icon className="w-3.5 h-3.5" /> {v.label}
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Quote-blocks de introdução */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="rounded-xl border border-rl-red/30 bg-rl-red/5 p-4">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-rl-red mb-1">{t('mecanismo.parte', { n: 1 })}</p>
+          <p className="text-sm font-bold text-rl-text">{t('mecanismo.secoes.problema')}</p>
+          <p className="text-xs text-rl-subtle mt-1">{t('mecanismo.parte1Desc')}</p>
+        </div>
+        <div className="rounded-xl border border-rl-green/30 bg-rl-green/5 p-4">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-rl-green mb-1">{t('mecanismo.parte', { n: 2 })}</p>
+          <p className="text-sm font-bold text-rl-text">{t('mecanismo.secoes.solucao')}</p>
+          <p className="text-xs text-rl-subtle mt-1">{t('mecanismo.parte2Desc')}</p>
+        </div>
+      </div>
+
+      {/* Visão guiada — wizard passo-a-passo (mesma trilha do link do cliente) */}
+      {view === 'guiado' && (
+        <MecanismoWizardShell
+          data={data}
+          set={set}
+          setNested={setNested}
+          finalContent={
+            <div className="space-y-4">
+              <StepPitchPreview data={data} />
+              {botoesRefinar}
+            </div>
+          }
+          finalExtra={blocosIA}
+          finalFooter={
+            <button
+              onClick={() => setView('secoes')}
+              className="btn-secondary flex items-center gap-1.5 text-sm"
+            >
+              <LayoutList className="w-4 h-4" /> {t('mecanismo.verTudo')}
+            </button>
+          }
+        />
+      )}
+
+      {/* Seções colapsáveis */}
+      {view === 'secoes' && SECOES.map((s) => {
+        const isOpen = !!open[s.id]
+        const Icon = s.Icon
+        return (
+          <div key={s.id} className="glass-card overflow-hidden">
+            <button
+              type="button"
+              onClick={() => toggle(s.id)}
+              className="w-full flex items-center gap-3 p-4 hover:bg-rl-surface/40 transition-colors text-left"
+            >
+              <div className={`w-9 h-9 rounded-xl bg-${s.color}/10 flex items-center justify-center shrink-0`}>
+                <Icon className={`w-4 h-4 text-${s.color}`} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] uppercase tracking-wider text-rl-muted font-bold">{t('mecanismo.secao', { n: SECOES.indexOf(s) + 1 })}</p>
+                <h3 className="text-sm font-bold text-rl-text">{t(`mecanismo.secoes.${s.id}`)}</h3>
+              </div>
+              {isOpen
+                ? <ChevronUp className="w-4 h-4 text-rl-muted" />
+                : <ChevronDown className="w-4 h-4 text-rl-muted" />
+              }
+            </button>
+            {isOpen && (
+              <div className="px-5 pb-5 border-t border-rl-border/60">
+                {s.id === 'pesquisa'  && <SecaoPesquisa  data={data} set={set} />}
+                {s.id === 'cliente'   && <SecaoCliente   data={data} set={set} />}
+                {s.id === 'problema'  && <SecaoProblema  data={data} set={set} setNested={setNested} />}
+                {s.id === 'solucao'   && <SecaoSolucao   data={data} set={set} setNested={setNested} />}
+                {s.id === 'montagem'  && <SecaoMontagem  data={data} set={set} setNested={setNested} pitch={pitch} />}
+                {s.id === 'validacao' && <SecaoValidacao data={data} set={set} count={validacaoCount} veredito={veredito} />}
+              </div>
+            )}
+          </div>
+        )
+      })}
+
+      {view === 'secoes' && (
+        <>
+          {/* Pitch ao vivo (abaixo das seções na visão Tudo na tela) */}
+          <div className="glass-card p-5 border-2 border-rl-purple/30 space-y-4">
+            <div className="flex items-center gap-2">
+              <Trophy className="w-4 h-4 text-rl-gold" />
+              <h3 className="text-sm font-bold text-rl-text">{t('mecanismo.pitchAoVivo')}</h3>
+              <span className="text-[10px] text-rl-muted ml-auto">{t('mecanismo.pitchAtualiza')}</span>
+            </div>
+            {pitch ? (
+              <div className="rounded-xl bg-rl-surface/50 border border-rl-border p-4">
+                <MarkdownView content={pitch} />
+              </div>
+            ) : (
+              <p className="text-sm text-rl-muted text-center py-6 italic">
+                {t('mecanismo.pitchVazio')}
+              </p>
+            )}
+            {botoesRefinar}
+          </div>
+          {blocosIA}
+        </>
+      )}
 
       <Toast toast={toast} />
     </div>
