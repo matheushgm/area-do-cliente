@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import {
   Menu, RefreshCw, TrendingUp, TrendingDown, Gauge, Bot, ArrowUpRight,
@@ -206,7 +206,7 @@ function Esqueleto({ className = '' }) {
 export default function Inicial() {
   const { openSidebar } = useOutletContext() || {}
   const navigate = useNavigate()
-  const { projects } = useApp()
+  const { projects, user } = useApp()
   const { t, locale } = useI18n()
   const { loading, error, dados, atualizadoEm, recarregar } = useInicial()
 
@@ -228,10 +228,14 @@ export default function Inicial() {
     return m
   }, [projects, dados])
 
+  // Quem não é admin vê só os clientes dos seus squads (os que vieram em `projects`).
+  const restrito = !dados?.projetosDev && user?.role !== 'admin'
+  const visivel = useCallback((id) => !restrito || projetos.has(id), [restrito, projetos])
+
   const base = useMemo(() => {
     if (!dados) return null
     const contas = mapaDeContas(dados.contas)
-    const linhas = linhasValidas(dados.linhas, contas, projetos)
+    const linhas = linhasValidas(dados.linhas, contas, projetos, { restrito })
     const metas = new Map(dados.metas.filter((m) => Number(m.cpl_target) > 0).map((m) => [m.project_id, Number(m.cpl_target)]))
     const orcamentos = new Map()
     for (const [id, p] of projetos) {
@@ -242,7 +246,7 @@ export default function Inicial() {
     const pace = paceDosProjetos(linhas, { hoje: dados.hoje, contas, orcamentos })
     const primeiroDia = dados.linhas.reduce((m, r) => (!m || r.day < m ? r.day : m), null)
     return { contas, linhas, metas, pace, paceDe: new Map(pace.map((p) => [p.projectId, p])), primeiroDia }
-  }, [dados, projetos])
+  }, [dados, projetos, restrito])
 
   const fundo = useMemo(() => base ? fundoSemConversao(base.linhas, { dias: diasFundo, hoje: dados.hoje, contas: base.contas }) : [], [base, diasFundo, dados])
   const jan = useMemo(() => dados ? janelaCpl(janela, dados.hoje) : null, [janela, dados])
@@ -262,13 +266,13 @@ export default function Inicial() {
     // Conta a partir da hora da leitura (não do relógio do render).
     const corte = (atualizadoEm?.getTime() ?? 0) - periodoAlt * 864e5
     const hojeInicio = new Date(dados.hoje + 'T00:00:00-03:00').getTime()
-    return alteracoes(dados.sugestoes)
+    return alteracoes(dados.sugestoes.filter((r) => visivel(r.project_id)))
       .filter((a) => (quemAlt === 'agentes' ? a.agente : true))
       .filter((a) => {
         const ts = new Date(a.quando).getTime()
         return periodoAlt === 0 ? ts >= hojeInicio : ts >= corte
       })
-  }, [dados, quemAlt, periodoAlt, atualizadoEm])
+  }, [dados, quemAlt, periodoAlt, atualizadoEm, visivel])
 
   const nomeProjeto = (id) => projetos.get(id)?.nome
   const abrirCliente = (id) => id && navigate(pathCliente(id))
@@ -284,6 +288,7 @@ export default function Inicial() {
     />
   )
   const comum = { t, nomeProjeto, abrirCliente, navigate }
+  const nCriticas = !dados ? 0 : Array.isArray(dados.criticas) ? dados.criticas.filter(visivel).length : dados.criticas || 0
   const ontem = dados ? somaDias(dados.hoje, -1) : null
   const deFundo = dados ? somaDias(dados.hoje, -diasFundo) : null
 
@@ -518,8 +523,8 @@ export default function Inicial() {
               {/* ── Linha 3: precisam de criativos · precisam de teste de LP ── */}
               <div className="grid gap-4 lg:grid-cols-2">
                 {dados.criativosDev
-                  ? <BlocoCriativos sugestoes={dados.criativosDev} loading={false} churn={churnSet} {...comum} />
-                  : <CriativosAoVivo churn={churnSet} {...comum} />}
+                  ? <BlocoCriativos sugestoes={dados.criativosDev} loading={false} churn={churnSet} visivel={visivel} {...comum} />
+                  : <CriativosAoVivo churn={churnSet} visivel={visivel} {...comum} />}
                 <Bloco
                   tom="grafite"
                   Icon={MousePointerClick}
@@ -573,14 +578,14 @@ export default function Inicial() {
                 unidade={t('inicial.alteracoes.unidade', { count: alts.length })}
                 controle={(
                   <div className="flex flex-wrap items-center justify-end gap-2">
-                    {dados.criticas > 0 && (
+                    {nCriticas > 0 && (
                       <button
                         type="button"
                         onClick={() => navigate('/otimizacoes')}
                         className="inline-flex items-center gap-1 rounded-full border border-amber-200 dark:border-amber-300/30 bg-amber-50 dark:bg-amber-400/10 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-400/20 transition"
                       >
                         <AlertTriangle className="w-3 h-3" />
-                        {t('inicial.alteracoes.criticas', { count: dados.criticas })}
+                        {t('inicial.alteracoes.criticas', { count: nCriticas })}
                         <ArrowUpRight className="w-3 h-3" />
                       </button>
                     )}
@@ -767,8 +772,8 @@ const ROTULO_MOTIVO = {
   ad_trocar: 'inicial.criativos.motivos.ad_trocar',
 }
 
-function BlocoCriativos({ sugestoes, loading, erro, churn, t, nomeProjeto, abrirCliente, navigate }) {
-  const lista = useMemo(() => precisamDeCriativo(sugestoes || [], { churn }), [sugestoes, churn])
+function BlocoCriativos({ sugestoes, loading, erro, churn, visivel, t, nomeProjeto, abrirCliente, navigate }) {
+  const lista = useMemo(() => precisamDeCriativo((sugestoes || []).filter((s) => visivel(s.projectId)), { churn }), [sugestoes, churn, visivel])
   const vazio = loading && !lista.length
   return (
     <Bloco

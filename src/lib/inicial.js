@@ -49,10 +49,13 @@ export function mapaDeContas(contas = []) {
 
 // Linhas do dash_daily que entram: conta não oculta (oculta = churn ou conta que
 // não operamos) e, quando vinculada, de projeto que não está em churn.
-export function linhasValidas(linhas, contas, projetos) {
+// `restrito` (quem não é admin): só contas vinculadas a projeto que a pessoa enxerga.
+// O dash_daily é aberto a todo logado; a RLS do squad vale só para projects_v2.
+export function linhasValidas(linhas, contas, projetos, { restrito = false } = {}) {
   return linhas.filter((r) => {
     const c = contas.get(r.account?.trim())
     if (c?.oculta) return false
+    if (restrito && !projetos.has(c?.projectId)) return false
     if (c?.projectId && projetos.get(c.projectId)?.churn) return false
     return true
   })

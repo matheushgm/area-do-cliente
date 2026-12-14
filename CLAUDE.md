@@ -163,6 +163,10 @@ Toda janela termina **ontem** (o dia de hoje é parcial e faria quase toda conta
 - Todo bloco tem o ícone "i" (`InfoRegra`) com o que mostra, como calculamos e o que fazer, escrito para leigo
   (`inicial.ajuda.*` no dicionário); no de criativos, os cinco motivos. A caixa anda para a esquerda o necessário para caber na tela (no celular mede pela área visível).
 - Conta oculta (`dashboard_accounts.hidden`) e projeto em churn não entram em nenhum quadrante.
+- **Quem não é admin vê só os clientes dos seus squads** (14/12/2026, pedido do Matheus): o `dash_daily`, o
+  `projeto_sugestoes` e as views de contas e metas são abertos a todo logado, então a tela filtra pelo `projects` do
+  `AppContext` (`restrito` em `linhasValidas`, `visivel` na página): contas de outro squad ou sem cliente vinculado,
+  alterações, criativos e o contador do Crítico. O pace já só via os projetos da pessoa. É filtro de tela, não RLS.
 - Sem login: `/dev/inicial` (só em DEV) lê a fixture gitignored `src/dev/fixtures/inicial.json`, no formato de
   `dados` do hook (`planoDe`/`roiDe` como listas de pares, `projetosDev` e `criativosDev` = sugestões pendentes).
 
