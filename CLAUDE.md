@@ -1165,6 +1165,13 @@ textos em português restam por arquivo; ao traduzir um arquivo, marque no check
 
 Tailwind CSS com design system próprio (`rl-*`). Classes utilitárias como `glass-card`, `btn-primary`, `bg-gradient-dark`, `shadow-glow` são definidas em `src/index.css`.
 
+**Unificação em andamento (14/12/2026):** convivem sete estilos (base `rl`, Fynix `fx`, Linear `ln`, Verta `vt`,
+bento da Inicial, viewer do Dashboard e telas sem tema). Alvo, paleta proposta, escalas e ordem das ondas em
+`docs/design-system.md`; catálogo lado a lado em `/dev/design` (só em DEV). **Tela nova não inventa estilo:** cor só
+por token `rl-*` (nada de hex nem `gray-500` no JSX), controles pelas classes base ou `src/components/UI/`, modal pelo
+`<Modal>`. As descrições de "visual do Linear", "tema Fynix" e "bento" nas seções abaixo descrevem o que existe, não
+um padrão a copiar. Conferir: `node scripts/design_inventario.mjs <arquivos alterados>` sem desvio novo.
+
 ### Sidebar global recolhível
 
 `AppSidebar` tem modo recolhido (56px, só ícones com tooltip) para sobrar espaço aos

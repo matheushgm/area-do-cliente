@@ -1,0 +1,144 @@
+# Design system da Área do Cliente
+
+Estado em 14/12/2026: **proposta, nada aplicado ainda.** Este documento registra os estilos que
+convivem hoje, o alvo e a ordem da unificação. O catálogo visual fica em `/dev/design` (só em DEV:
+`npm run dev` e abrir a rota); ele lê as cores do CSS real, então mostra o efeito de cada mudança.
+
+## Por que há tantos estilos
+
+Cada funcionalidade nasceu com uma referência própria ("visual do Linear" no Atividades, "tema
+Fynix" na página do cliente, "bento cool-dashboard" na Inicial, a paleta da Verta no VertaTask), e
+o CLAUDE.md registrou cada uma como regra daquela tela. Ninguém dizia qual era o padrão do produto,
+então cada sessão nova escolhia um.
+
+## Os estilos de hoje
+
+| Estilo | Escopo | Tokens | Fonte | Onde |
+|---|---|---|---|---|
+| Base `rl` | `:root` / `.dark` | `--rl-*` + `glass-card`, `btn-primary`, `btn-secondary`, `btn-ghost`, `input-field`, `label-field`, `tag-chip` | Inter | a maior parte do app |
+| Fynix `fx` | `.fx` (`usaFx` no `AppLayout`) | redefine `--rl-*` só no claro + `--fx-*` | Urbanist | `/clientes`, `/cliente/*`, login, portal, páginas públicas |
+| Linear `ln` | `.ln` | `--ln-*` + `ln-card`, `ln-pill`, `ln-tab`, `ln-primary`, `ln-input`… | Inter 13px | Atividades |
+| Verta `vt` | `.ln.vt` | redefine `--ln-*` | Sora + Manrope | VertaTask |
+| Bento | nenhum | hex no JSX + paleta crua do Tailwind | herdada | Inicial, Colaboradores |
+| Viewer do Dashboard | `public/dash-teste/vendor/` | `dashboard.css` (= `rl`) + `theme-fynix.css` (= `fx`) | Urbanist | Dashboard de Tráfego |
+| Sem tema | nenhum | paleta crua + hex | herdada | formulários públicos (NPS, Pedido, Vaga, CRM, Banco de dados), `FunilCanvas`, `Wireframes/` |
+
+**Cinco azuis de marca:** `#164496` (`rl`), `#154490` (`fx`), `#2A25F0` (`vt` e bento), `#7070FF`
+(`ln`, o do Linear) e o gradiente `#164496 → #1B5DD6` do `btn-primary`.
+
+**Quatro fontes** carregadas no `index.html`: Inter, Urbanist, Sora e Manrope.
+
+**Escuros:** `rl` e `fx` dividem o "escuro único" azulado do `.dark`; o `ln`/`vt` tem outro (quase
+preto, do Linear); o bento não tem escuro.
+
+## Medir
+
+```bash
+node scripts/design_inventario.mjs --resumo                 # totais do projeto
+node scripts/design_inventario.mjs src/pages                # arquivos com desvio, do pior ao melhor
+node scripts/design_inventario.mjs --arquivo src/pages/Inicial.jsx   # cada desvio com a linha
+node scripts/design_inventario.mjs --check                  # autoteste das regras
+```
+
+Conta cor em hex, paleta crua do Tailwind (`gray-500`, `blue-600`…), `text-[Npx]`, `rounded-[Npx]`
+e modal montado à mão (`fixed inset-0`), e diz qual estilo o arquivo usa. Comentários não contam.
+Medido em 14/12/2026 (429 arquivos de `src/`, sem `dev/` e `Dev*`):
+
+| Desvio | Usos | Arquivos |
+|---|---|---|
+| cor em hex | 1.394 | 81 |
+| paleta crua | 1.827 | 113 |
+| texto fora da escala | 1.947 | 211 |
+| raio fora da escala | 16 | 11 |
+| modal à mão | 19 | 19 |
+
+166 arquivos já não têm desvio. Hex que **não** é desvio de tela e fica de fora da meta: cor de
+dado (status e prioridade do ClickUp em `src/lib/tarefas.js`, cores de canal), e os PDFs
+(`src/utils/exportPDF.js`, `src/lib/*PDF.js`), que são HTML impresso e terão a sua própria etapa.
+
+## O alvo
+
+**Uma marca: Verta.** É a identidade atual (o `vt` diz "design system da Verta", e o bento e o
+Dashboard já usam o navy `#020027` e o azul `#2A25F0`). O claro é o do VertaTask; o escuro é o
+escuro único do app (`.dark`), com o azul Verta clareado para dar contraste.
+
+### Paleta alvo (decisão em aberto: aprovar no `/dev/design`)
+
+| Papel | Claro | Escuro | Hoje em `rl` | Hoje em `ln` |
+|---|---|---|---|---|
+| Fundo | `#F8F9FC` | `#0D1117` | `--rl-bg` | `--ln-bg` |
+| Superfície | `#F2F4FA` | `#141A23` | `--rl-surface` | `--ln-panel` / `--ln-level2` |
+| Cartão | `#FFFFFF` | `#1A212C` | `--rl-card` | `--ln-card` |
+| Borda | `#E4E7F0` | `#2A3340` | `--rl-border` | `--ln-line` / `--ln-border` |
+| Texto 1 | `#0B0B14` | `#E6EAF2` | `--rl-text` | `--ln-t1` |
+| Texto 2 | `#3D4254` | `#AEB8CC` | `--rl-subtle` | `--ln-t2` / `--ln-t3` |
+| Texto 3 | `#646A7C` | `#848EA1` | `--rl-muted` | `--ln-t4` |
+| Marca (texto, link, foco) | `#2A25F0` | `#6C82FF` | `--rl-purple` | `--ln-accent` |
+| Marca (preenchimento) | `#2A25F0` | `#4362FE` | gradiente do `btn-primary` | `--ln-brand` |
+| Sucesso | `#1B7A50` | `#3CC27A` | `--rl-green` | `--ln-green` |
+| Alerta | `#8A6310` | `#F0A641` | `--rl-gold` | `--ln-yellow` |
+| Erro | `#B83F36` | `#F2585F` | `--rl-red` | `--ln-red` |
+
+Contraste conferido (WCAG AA, 4.5:1 para texto): todas as cores de texto passam sobre cartão e
+superfície nos dois temas (a pior é sucesso claro sobre a superfície, 4.8:1). A marca tem dois
+valores no escuro porque o `#6C82FF` legível sobre o cartão escuro (4.8:1) deixa o texto branco de
+um botão em 3.4:1; o preenchimento usa `#4362FE` (branco por cima: 4.8:1). Os tons de sucesso,
+alerta e erro do claro escureceram em relação ao `vt` pelo mesmo motivo: o `#C99A2E` dava 2.6:1
+como texto.
+
+### Nomes dos tokens
+
+Os tokens `rl-*` continuam sendo os nomes oficiais: estão em 184 arquivos, e renomear não muda
+nada para quem usa. O que muda é o valor. O `ln` passa a apontar para eles
+(`--ln-card: var(--rl-card)` etc.), o que unifica as cores do Atividades e do VertaTask sem tocar
+em nenhum JSX. A densidade do `ln` (13px, controles de 28px) fica: é uma escolha de tela de
+operação, não de marca.
+
+### Fontes
+
+Sora nos títulos (`h1`–`h3`, números de destaque), Manrope no corpo. Saem Inter e Urbanist.
+
+### Escalas
+
+- **Texto:** 11, 12, 13, 14, 16, 20 e 24 px. `text-[11px]` (783 usos) vira `text-2xs`, criado no
+  `tailwind.config.js`; `text-[10px]` e `text-[9px]` sobem para 11. `text-[13px]` vira `text-13`.
+- **Raio:** 8 (controle: botão, campo, pílula quadrada), 12 (cartão), 16 (cartão de destaque e
+  painel), `full` (pílula, avatar). O `rounded-[9px]` do `ln-card` vira 12.
+- **Sombra:** uma de cartão (`shadow-card`, a do `--fx-shadow`) e uma de painel flutuante.
+
+### Componentes (`src/components/UI/`)
+
+Hoje: `Modal`, `Toast`, `EmptyState`, `PessoaAvatar` e campos de valor. Entram, no lugar das
+cópias locais (medido em 14/12: `Cartao` em 10 arquivos, `Field` 8, `Tile` 7, `Campo` 7, `Kpi` 6,
+`Bloco` 6, `EmptyState` 5 cópias além da de `UI/`, `Chip` 4):
+
+`Botao` (primário, secundário, fantasma, perigo; tamanhos normal e denso), `Cartao`, `Campo`
+(rótulo + controle + erro), `Selo` (pílula de status com as cores semânticas), `Abas`, `Kpi`.
+Cada um aparece no `/dev/design` antes de ser usado.
+
+## Ordem da unificação
+
+Cada onda é um PR, conferido no claro e no escuro, com o `--resumo` antes e depois na descrição.
+
+0. **Fundação (este PR):** este documento, o `design_inventario.mjs` e o `/dev/design`. Nada visual.
+1. **Aprovar a paleta** no `/dev/design` e escrever os valores no `:root` / `.dark`. Muda o app
+   inteiro de uma vez, por isso só depois da aprovação.
+2. **`ln` aponta para `rl`** e o `vt` some (vira o padrão). Atividades e VertaTask ganham o escuro
+   único.
+3. **`fx` vira o padrão:** as regras de `.fx .glass-card`, `.fx .btn-primary`… passam para as classes
+   base, a fonte muda no `body` e o `usaFx` sai do `AppLayout`. O viewer do Dashboard segue junto
+   (`dashboard.css` e `theme-fynix.css`).
+4. **Escalas:** `text-2xs`/`text-13` no Tailwind e troca mecânica dos `text-[Npx]` e `rounded-[Npx]`.
+5. **Componentes de `UI/`** e troca das cópias locais, arquivo a arquivo.
+6. **Ilhas:** os arquivos do topo do inventário (`FunilCanvas`, `Inicial`, `NPSClientForm`,
+   `PedidoPublico`, `Wireframes/`, `Colaboradores/`, `CRMPublico`, `BancoDadosPublico`…).
+7. **Guarda:** regra de ESLint contra hex e paleta crua em `className` e `style` (aviso primeiro,
+   erro quando o inventário zerar).
+
+## Regra para tela nova (já vale)
+
+- Cor só por token (`rl-*`); nada de hex nem `gray-500`/`blue-600` no JSX.
+- Botão, cartão, campo e modal pelas classes base (`btn-*`, `glass-card`, `input-field`) ou por
+  `src/components/UI/`; modal sempre pelo `<Modal>`.
+- Tamanho de texto e raio da escala acima.
+- Antes de terminar: `node scripts/design_inventario.mjs <arquivos alterados>` sem desvio novo.

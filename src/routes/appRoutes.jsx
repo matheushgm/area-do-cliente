@@ -60,6 +60,7 @@ const DevHoras = lazy(() => import('../pages/DevHoras'))
 const DevOrcamentoUnidades = lazy(() => import('../pages/DevOrcamentoUnidades'))
 const DevInicial = lazy(() => import('../pages/DevInicial'))
 const DevColaboradores = lazy(() => import('../pages/DevColaboradores'))
+const DevDesign = lazy(() => import('../pages/DevDesign'))
 
 export const appRoutes = [
   // Páginas com a sidebar global: o AppLayout monta a AppSidebar uma vez e
@@ -131,6 +132,7 @@ export const appRoutes = [
   ...(import.meta.env.DEV
     ? [
         <Route key="dev-hub" path="/dev/hub" element={<DevHub />} />,
+        <Route key="dev-design" path="/dev/design" element={<DevDesign />} />,
         <Route key="dev-inicial" path="/dev/inicial" element={<DevInicial />} />,
         <Route key="dev-colaboradores" path="/dev/colaboradores" element={<DevColaboradores />} />,
         <Route key="dev-colaboradores-pessoa" path="/dev/colaboradores/:id" element={<DevColaboradores />} />,
