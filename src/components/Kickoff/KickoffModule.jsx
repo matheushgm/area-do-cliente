@@ -233,7 +233,7 @@ export default function KickoffModule({ project }) {
             </div>
             <button
               onClick={() => setPhase('result')}
-              className="text-xs px-3 py-1.5 rounded-lg bg-rl-purple text-white font-semibold hover:bg-rl-purple/90 transition-all"
+              className="text-xs px-3 py-1.5 rounded-lg bg-rl-fill text-white font-semibold hover:bg-rl-purple/90 transition-all"
             >
               {t('kickoff.intro.abrir')}
             </button>
@@ -307,7 +307,7 @@ export default function KickoffModule({ project }) {
           {safeStepIndex < questions.length - 1 ? (
             <button
               onClick={nextStep}
-              className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all"
+              className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all"
             >
               {t('kickoff.proxima')} <ChevronRight className="w-4 h-4" />
             </button>

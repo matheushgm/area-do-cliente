@@ -212,7 +212,7 @@ export default function MecanismoUnicoPublico() {
                     <p className="text-sm text-rl-text font-semibold">{t('ferramentasPublicas.tudoPronto')}</p>
                     <button
                       onClick={submit}
-                      className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-sm bg-rl-purple text-white hover:opacity-90 transition-opacity"
+                      className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-sm bg-rl-fill text-white hover:opacity-90 transition-opacity"
                     >
                       <Send className="w-4 h-4" /> {t('ferramentasPublicas.enviarRevenueLab')}
                     </button>

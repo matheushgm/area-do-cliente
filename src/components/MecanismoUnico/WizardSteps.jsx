@@ -79,7 +79,7 @@ function ExemplosConexao() {
                 onClick={() => setTipo(tag.id)}
                 title={tag.hint}
                 className={`flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-md transition-all ${
-                  active ? 'bg-rl-purple text-white' : 'text-rl-muted hover:text-rl-text'
+                  active ? 'bg-rl-fill text-white' : 'text-rl-muted hover:text-rl-text'
                 }`}
               >
                 <tag.Icon className="w-3 h-3" /> {tag.label}

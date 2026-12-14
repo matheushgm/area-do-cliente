@@ -163,7 +163,7 @@ export default function KickoffAIAnalysisPanel({
       </div>
       <button
         onClick={handleGenerate}
-        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all"
+        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all"
       >
         <Sparkles className="w-4 h-4" />
         {t('kickoff.ia.gerar')}

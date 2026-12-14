@@ -61,7 +61,7 @@ export default function MecanismoWizardShell({
                 }`}
               >
                 <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold ${
-                  filled ? 'bg-green-500 text-white' : active ? 'bg-rl-purple text-white' : 'bg-rl-border text-rl-muted'
+                  filled ? 'bg-green-500 text-white' : active ? 'bg-rl-fill text-white' : 'bg-rl-border text-rl-muted'
                 }`}>
                   {filled ? <Check className="w-2.5 h-2.5" /> : i + 1}
                 </span>

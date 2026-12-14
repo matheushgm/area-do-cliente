@@ -261,7 +261,7 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
         <button
           onClick={handleGenerateAI}
           disabled={aiLoading || !pitch}
-          className="flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-xl bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {aiLoading
             ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> {t('mecanismo.refinando')}</>
@@ -410,7 +410,7 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
               onClick={() => setView(v.id)}
               title={v.hint}
               className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg transition-all ${
-                active ? 'bg-rl-purple text-white' : 'text-rl-muted hover:text-rl-text'
+                active ? 'bg-rl-fill text-white' : 'text-rl-muted hover:text-rl-text'
               }`}
             >
               <v.Icon className="w-3.5 h-3.5" /> {v.label}

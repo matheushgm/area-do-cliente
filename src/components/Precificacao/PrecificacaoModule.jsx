@@ -123,7 +123,7 @@ export default function PrecificacaoModule({ project }) {
         </p>
         <button
           onClick={() => setEditingItem({})}
-          className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all"
+          className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all"
         >
           <Plus className="w-4 h-4" /> {t(`precificacao.novo.${tab}`)}
         </button>
@@ -204,7 +204,7 @@ function EmptyState({ mode, onCreate }) {
       </div>
       <button
         onClick={onCreate}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all"
       >
         <Plus className="w-4 h-4" /> {t(`precificacao.adicionarPrimeiro.${mode}`)}
       </button>

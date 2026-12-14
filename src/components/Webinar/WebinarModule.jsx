@@ -135,7 +135,7 @@ export default function WebinarModule({ project, webinars: webinarsProp, onPersi
                 onClick={() => setActiveEtapa(e.id)}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
                   active
-                    ? 'bg-rl-purple text-white border-rl-purple shadow-glow'
+                    ? 'bg-rl-fill text-white border-rl-purple shadow-glow'
                     : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-text hover:border-rl-purple/30'
                 }`}
               >
@@ -209,7 +209,7 @@ export default function WebinarModule({ project, webinars: webinarsProp, onPersi
         )}
         <button
           onClick={createWebinar}
-          className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all shrink-0"
+          className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all shrink-0"
         >
           <Plus className="w-4 h-4" /> {t('webinar.novo')}
         </button>
@@ -224,7 +224,7 @@ export default function WebinarModule({ project, webinars: webinarsProp, onPersi
           </div>
           <button
             onClick={createWebinar}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all"
           >
             <Plus className="w-4 h-4" /> {t('webinar.criarPrimeiro')}
           </button>

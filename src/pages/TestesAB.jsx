@@ -133,7 +133,7 @@ function ListaTestes() {
           <button
             key={s}
             onClick={() => setFiltro(s)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${filtro === s ? 'bg-rl-purple text-white' : 'bg-rl-surface text-rl-subtle hover:text-rl-text border border-rl-border'}`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${filtro === s ? 'bg-rl-fill text-white' : 'bg-rl-surface text-rl-subtle hover:text-rl-text border border-rl-border'}`}
           >
             {s === 'todos' ? t('testesAB.filtros.todos') : t(`testesAB.status.${s}`)} <span className="opacity-70">{contagem[s] || 0}</span>
           </button>

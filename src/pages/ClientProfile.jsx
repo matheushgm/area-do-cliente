@@ -1530,7 +1530,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
           )}
           <button
             onClick={() => setApresentando(true)}
-            className="flex-1 min-w-0 whitespace-nowrap flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rl-purple text-white text-sm font-semibold shadow-sm hover:opacity-90 transition-opacity"
+            className="flex-1 min-w-0 whitespace-nowrap flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rl-fill text-white text-sm font-semibold shadow-sm hover:opacity-90 transition-opacity"
           >
             <Presentation className="w-4 h-4" /> {t('cliente.topo.modoApresentacao')}
           </button>
@@ -1546,7 +1546,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
         <div className="glass-card border border-rl-border/60">
           <div className="relative h-24 fx-hero rounded-t-2xl">
             <div className="absolute inset-0 opacity-[0.12]"
-              style={{ backgroundImage: 'radial-gradient(circle, #164496 1px, transparent 1px)', backgroundSize: '24px 24px' }}
+              style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '24px 24px' }}
             />
             <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-white/15 px-2.5 py-1 rounded-full">
               <CheckCircle2 className="w-3 h-3 text-white" />

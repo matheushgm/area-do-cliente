@@ -313,7 +313,7 @@ const STATUS_FILTROS = [
   ['descartada', 'otimizacoes.historico.statusAdiadas'],
 ]
 const STATUS_CHIP_ATIVO = {
-  todos: 'bg-rl-purple text-white border-rl-purple',
+  todos: 'bg-rl-fill text-white border-rl-purple',
   aceita: 'bg-rl-green text-white border-rl-green',
   recusada: 'bg-rl-red text-white border-rl-red',
   descartada: 'bg-rl-muted text-white border-rl-muted',
@@ -323,7 +323,7 @@ const ehAdiada = (d) => !['aceita', 'recusada'].includes(d.status)
 function Chip({ ativo, clsAtivo, onClick, children }) {
   return (
     <button onClick={onClick}
-      className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors whitespace-nowrap ${ativo ? clsAtivo || 'bg-rl-purple text-white border-rl-purple' : 'bg-rl-card text-rl-subtle border-rl-border hover:text-rl-text'}`}>
+      className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors whitespace-nowrap ${ativo ? clsAtivo || 'bg-rl-fill text-white border-rl-purple' : 'bg-rl-card text-rl-subtle border-rl-border hover:text-rl-text'}`}>
       {children}
     </button>
   )
@@ -710,7 +710,7 @@ export default function Otimizacoes() {
           <div className="glass-card border border-rl-border/60 p-2 flex flex-col sm:flex-row sm:items-center gap-2">
             <div className="flex items-center gap-1">
               {[['pendentes', t('otimizacoes.abas.pendentes'), Inbox, filtrando ? t('otimizacoes.abas.nDeTotal', { n: totalFiltrado, total: sg.pendentes.length }) : sg.pendentes.length], ['critico', t('otimizacoes.abas.critico'), ShieldAlert, sg.criticas.length], ['historico', t('otimizacoes.abas.historico'), History, sg.historico.length]].map(([id, label, Icon, n]) => (
-                <button key={id} onClick={() => setTab(id)} className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-sm transition-colors ${tab === id ? 'bg-rl-purple text-white font-semibold' : 'text-rl-subtle hover:text-rl-text hover:bg-rl-surface'}`}>
+                <button key={id} onClick={() => setTab(id)} className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-sm transition-colors ${tab === id ? 'bg-rl-fill text-white font-semibold' : 'text-rl-subtle hover:text-rl-text hover:bg-rl-surface'}`}>
                   <Icon className="w-4 h-4" /> {label}
                   <span className={`text-[10px] font-bold min-w-[18px] h-[18px] px-1.5 rounded-full flex items-center justify-center whitespace-nowrap ${tab === id ? 'bg-white/20 text-white' : id === 'critico' && n > 0 ? 'bg-rl-red text-white' : 'bg-rl-surface text-rl-muted'}`}>{n}</span>
                 </button>

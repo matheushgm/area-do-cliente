@@ -142,7 +142,7 @@ function NavItem({ m, active, onPick, badge }) {
       onClick={() => onPick(m.id)}
       aria-current={isActive ? 'page' : undefined}
       className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
-        isActive ? 'bg-rl-purple text-white shadow-sm' : 'text-rl-subtle hover:bg-rl-bg hover:text-rl-text'
+        isActive ? 'bg-rl-fill text-white shadow-sm' : 'text-rl-subtle hover:bg-rl-bg hover:text-rl-text'
       }`}
     >
       <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-rl-cyan'}`} />

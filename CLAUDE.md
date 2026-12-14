@@ -1004,8 +1004,9 @@ o app Linear (frame com raio 8, barra superior de 44px com breadcrumb e contador
 views com filter tabs, listas densas de 13px, painel lateral de 480px e painel flutuante do
 "agente"); o `AppSidebar` global não muda.
 
-- **Tokens:** `.ln` em `src/index.css` define as CSS vars `--ln-*` (claro por padrão, `.dark .ln`
-  escuro) com os valores medidos no Linear; o Tailwind expõe como `ln-*` (`bg-ln-panel`,
+- **Tokens:** `.ln` em `src/index.css` define as CSS vars `--ln-*`, que desde 14/12/2026 são apelidos
+  dos `--rl-*` (paleta Verta e escuro único do app; ver `docs/design-system.md`, onda 2); próprios do
+  `.ln` ficam só a densidade e as cores de status amarelo/laranja/verde-água. O Tailwind expõe como `ln-*` (`bg-ln-panel`,
   `text-ln-t3`, `bg-ln-ink/5` para hovers translúcidos, `ln-accent`, `ln-brand`, status
   `ln-green/yellow/red/orange/teal`). Classes prontas: `.ln-card`, `.ln-iconbtn`, `.ln-pill`,
   `.ln-tab`/`.ln-tab-active`, `.ln-primary`, `.ln-input`, `.ln-label`, `.ln-row-hover`,
@@ -1080,25 +1081,26 @@ A classe `.dark` no `<html>` é a fonte única; `index.html` traz um script anti
 aplica antes da pintura, e `useTheme` (`src/hooks/useTheme.js`) persiste em `localStorage`
 na chave `rl_theme`. O toggle fica no menu do avatar da `AppSidebar`.
 
-**No claro existem duas paletas; no escuro, uma só.**
+**Uma paleta no claro e uma no escuro (paleta Verta, desde 14/12/2026; `docs/design-system.md`).**
 
 | Onde | Claro | Escuro |
 |---|---|---|
-| App em geral | `:root` (`src/index.css`) | `.dark` |
-| Telas com a classe `fx` (tema Fynix) | `html:not(.dark) .fx` | herda o `.dark` |
+| App em geral, telas `fx` e `.ln` (Atividades, VertaTask) | `:root` (`src/index.css`) | `.dark` |
 | Dashboard de Tráfego (`public/dash-teste/`) | `:root` do `dashboard.css` + `body.th-fynix` do `theme-fynix.css` | `.dark` e `html.dark body.th-fynix` |
 
-No claro, o **`:root` do app e o `dashboard.css` são a mesma paleta** de propósito (o cabeçalho
-do `dashboard.css` diz isso) — não os desencontre; o `theme-fynix.css` é a outra, a do rebrand
-Verta, replicada pelo `.fx`.
+O `.fx` não redefine mais os `--rl-*` (só os extras `--fx-*`: sombra, hero, pílulas) e o `.ln`
+aponta para eles. O viewer do Dashboard é HTML estático e tem **cópia** dos valores: `:root`/`.dark`
+do `dashboard.css` e os `--fx-*` do `theme-fynix.css`. Mudou um token no app, mude nos dois.
+Botão preenchido com texto branco usa `rl-fill` (`bg-rl-fill`, `--fx-fill`), não `rl-purple`: no
+escuro o `rl-purple` (#6C82FF) é claro demais para texto branco (3.4:1).
 
 No escuro é **um escuro só** (neutros com tom azulado, derivados do navy do Fynix), declarado
 em três lugares que precisam andar juntos: `.dark` do `src/index.css`, `.dark` do
 `dashboard.css` e `html.dark body.th-fynix` do `theme-fynix.css`.
 
-⚠️ Os tokens claros do `fx` são escopados em `html:not(.dark)` **de propósito**. Se voltarem
-para um `.fx` solto, vencem o `.dark` (são mais específicos no elemento) e todas as telas `fx`
-voltam a ficar claras no tema escuro.
+⚠️ Os extras claros do `fx` são escopados em `html:not(.dark)` **de propósito**. Token de cor
+num `.fx` solto vence o `.dark` (é mais específico no elemento) e as telas `fx` ficam claras no
+tema escuro.
 
 **Dashboard de Tráfego:** era hex cravado (356 literais) e preso no claro. Agora é todo
 `rgb(var(--token))`, e `viewer.html` tem um script que lê `localStorage.rl_theme` (mesma
@@ -1165,8 +1167,9 @@ textos em português restam por arquivo; ao traduzir um arquivo, marque no check
 
 Tailwind CSS com design system próprio (`rl-*`). Classes utilitárias como `glass-card`, `btn-primary`, `bg-gradient-dark`, `shadow-glow` são definidas em `src/index.css`.
 
-**Unificação em andamento (14/12/2026):** convivem sete estilos (base `rl`, Fynix `fx`, Linear `ln`, Verta `vt`,
-bento da Inicial, viewer do Dashboard e telas sem tema). Alvo, paleta proposta, escalas e ordem das ondas em
+**Unificação em andamento (14/12/2026):** conviviam sete estilos (base `rl`, Fynix `fx`, Linear `ln`, Verta `vt`,
+bento da Inicial, viewer do Dashboard e telas sem tema). Ondas 1 e 2 feitas: uma paleta só (Verta) para `rl`, `fx`,
+`ln` e o viewer; o visual do `vt` virou o padrão do `.ln`. Fonte, raio e as ilhas com hex ainda divergem. Alvo, paleta proposta, escalas e ordem das ondas em
 `docs/design-system.md`; catálogo lado a lado em `/dev/design` (só em DEV). **Tela nova não inventa estilo:** cor só
 por token `rl-*` (nada de hex nem `gray-500` no JSX), controles pelas classes base ou `src/components/UI/`, modal pelo
 `<Modal>`. As descrições de "visual do Linear", "tema Fynix" e "bento" nas seções abaixo descrevem o que existe, não
@@ -1392,10 +1395,10 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
 - **Quem alimenta o Intake hoje:** só o botão "Novo pedido". Ligar a reprovação de anúncio
   (`api/anuncios-aprovacao.js`), a Central de Otimizações e o playbook é a próxima etapa (inserir em
   `tarefas_intake` com `origem` e `origem_ref`).
-- **Visual:** a página usa `ln vt`. O escopo `.vt` (em `src/index.css`, logo depois do `.ln`) troca
-  os tokens `--ln-*` pela paleta da Verta (azul `#2A25F0`, neutros frios, Sora nos títulos e Manrope
-  no corpo, cartões brancos de borda 1px e raio 12) e redefine `ln-card`, `ln-pill`, `ln-tab`,
-  `ln-primary` e `ln-input` com o look do protótipo; no escuro só o azul muda. Lista agrupada em
+- **Visual:** a página usa `ln vt`. O visual da Verta (Sora nos títulos e Manrope no corpo, cartões
+  brancos de borda 1px e raio 12, `ln-card`, `ln-pill`, `ln-tab`, `ln-primary` e `ln-input` com o look
+  do protótipo) era do escopo `.vt` e desde 14/12/2026 vale para todo `.ln`; a classe `vt` ficou no JSX
+  sem efeito. As cores são as do app (`--ln-*` = `--rl-*`). Lista agrupada em
   cartões sobre fundo `ln-bg`. Os componentes continuam usando só `ln-*`.
 - **Estrutura igual à do protótipo:** a coluna esquerda (`TarefasSidebar`) tem a marca, a navegação
   (Intake com contador, Minhas tarefas, Todas as tarefas, Cycles, Templates) e a

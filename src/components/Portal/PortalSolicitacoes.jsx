@@ -36,7 +36,7 @@ function Linha({ etapa }) {
         const agora = i === atual && etapa !== 'concluido'
         return (
           <li key={e.id} className="flex items-center gap-1.5">
-            <span className={`w-5 h-5 rounded-full inline-flex items-center justify-center shrink-0 ${feito ? 'bg-emerald-600 text-white' : agora ? 'bg-rl-purple text-white' : 'bg-rl-surface text-rl-muted border border-rl-border'}`}>
+            <span className={`w-5 h-5 rounded-full inline-flex items-center justify-center shrink-0 ${feito ? 'bg-emerald-600 text-white' : agora ? 'bg-rl-fill text-white' : 'bg-rl-surface text-rl-muted border border-rl-border'}`}>
               {feito ? <Check className="w-3 h-3" strokeWidth={3} /> : agora ? <span className="w-1.5 h-1.5 rounded-full bg-white" /> : <span className="text-[10px]">{i + 1}</span>}
             </span>
             <span className={`font-semibold ${feito || agora ? 'text-rl-text' : 'text-rl-muted'}`}>{e.label}</span>

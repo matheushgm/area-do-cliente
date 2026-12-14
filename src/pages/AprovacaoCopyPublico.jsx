@@ -207,7 +207,7 @@ export default function AprovacaoCopyPublico({ modo = 'cliente' }) {
               {liberados > 0 && (
                 <button
                   onClick={copiarLinkCliente}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-rl-purple text-white hover:bg-rl-purple/90 transition-all"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all"
                 >
                   {linkCopiado ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
                   {linkCopiado ? t('aprovacaoCopy.linkCopiado') : t('aprovacaoCopy.copiarLinkCliente')}

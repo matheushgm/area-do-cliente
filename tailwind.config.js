@@ -14,6 +14,8 @@ export default {
           'card':     'rgb(var(--rl-card) / <alpha-value>)',     // cards elevados
           'border':   'rgb(var(--rl-border) / <alpha-value>)',   // borda sutil
           'purple':   'rgb(var(--rl-purple) / <alpha-value>)',   // azul da marca
+          'fill':     'rgb(var(--rl-fill) / <alpha-value>)',     // azul de botão preenchido (texto branco por cima)
+          'navy':     'rgb(var(--rl-navy) / <alpha-value>)',     // navy Verta, fundo de destaque
           'blue':     'rgb(var(--rl-blue) / <alpha-value>)',     // azul secundário
           'cyan':     'rgb(var(--rl-cyan) / <alpha-value>)',     // ciano informativo
           'gold':     'rgb(var(--rl-gold) / <alpha-value>)',     // âmbar / alertas
@@ -51,7 +53,7 @@ export default {
         }
       },
       backgroundImage: {
-        'gradient-rl':   'linear-gradient(135deg, #164496 0%, #1B5DD6 100%)',
+        'gradient-rl':   'linear-gradient(135deg, rgb(var(--rl-fill)) 0%, rgb(var(--rl-fill)) 100%)',
         'gradient-gold': 'linear-gradient(135deg, #D97706 0%, #F59E0B 100%)',
         'gradient-dark': 'linear-gradient(180deg, rgb(var(--rl-grad-from)) 0%, rgb(var(--rl-grad-to)) 100%)',
       },
@@ -66,12 +68,12 @@ export default {
         slideUp:   { from: { opacity: 0, transform: 'translateY(24px)' }, to: { opacity: 1, transform: 'translateY(0)' } },
         slideIn:   { from: { opacity: 0, transform: 'translateX(30px)' }, to: { opacity: 1, transform: 'translateX(0)' } },
         fadeIn:    { from: { opacity: 0 }, to: { opacity: 1 } },
-        pulseGlow: { '0%,100%': { boxShadow: '0 0 8px rgba(22,68,150,0.18)' }, '50%': { boxShadow: '0 0 24px rgba(22,68,150,0.42)' } },
+        pulseGlow: { '0%,100%': { boxShadow: '0 0 8px rgba(42,37,240,0.18)' }, '50%': { boxShadow: '0 0 24px rgba(42,37,240,0.42)' } },
         float:     { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-6px)' } },
       },
       boxShadow: {
-        'card':   '0 1px 3px rgba(15,23,42,0.06), 0 6px 20px rgba(15,23,42,0.05), 0 0 0 1px rgba(22,68,150,0.05)',
-        'glow':   '0 0 24px rgba(22,68,150,0.20)',
+        'card':   '0 1px 3px rgba(15,23,42,0.06), 0 6px 20px rgba(15,23,42,0.05), 0 0 0 1px rgba(42,37,240,0.05)',
+        'glow':   '0 0 24px rgba(42,37,240,0.20)',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],

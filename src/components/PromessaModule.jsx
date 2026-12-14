@@ -274,7 +274,7 @@ function HeadlineCard({ block, index, editedData, onSaveEdit, onDelete, onRegene
             <>
               <button
                 onClick={saveEdit}
-                className="flex items-center gap-1.5 text-[10px] px-2.5 py-1.5 rounded-lg bg-rl-purple text-white font-semibold hover:bg-rl-purple/90 transition-all"
+                className="flex items-center gap-1.5 text-[10px] px-2.5 py-1.5 rounded-lg bg-rl-fill text-white font-semibold hover:bg-rl-purple/90 transition-all"
               >
                 <Check className="w-3 h-3" /> {t('comum.salvar')}
               </button>
@@ -947,7 +947,7 @@ Com base nessas informações, crie 10 headlines e subheadlines seguindo todas a
         disabled={!canGenerate || loading}
         className={`w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl text-sm font-bold transition-all border ${
           canGenerate && !loading
-            ? 'bg-rl-purple hover:bg-rl-purple/90 border-rl-purple/30 text-white shadow-md hover:shadow-lg'
+            ? 'bg-rl-fill hover:bg-rl-purple/90 border-rl-purple/30 text-white shadow-md hover:shadow-lg'
             : 'bg-rl-surface border-rl-border text-rl-muted cursor-not-allowed'
         }`}
       >

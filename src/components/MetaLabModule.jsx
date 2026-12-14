@@ -100,7 +100,7 @@ function PhaseCard({ def, plan, audienceType, isFirst }) {
   const nome = tf('nome')
   const Icon = def.icon
   const colorMap = {
-    'rl-purple': { text: 'text-rl-purple', bg: 'bg-rl-purple/10', border: 'border-rl-purple/20', badge: 'bg-rl-purple text-white' },
+    'rl-purple': { text: 'text-rl-purple', bg: 'bg-rl-purple/10', border: 'border-rl-purple/20', badge: 'bg-rl-fill text-white' },
     'rl-blue':   { text: 'text-rl-blue',   bg: 'bg-rl-blue/10',   border: 'border-rl-blue/20',   badge: 'bg-rl-blue text-white' },
     'rl-gold':   { text: 'text-rl-gold',   bg: 'bg-rl-gold/10',   border: 'border-rl-gold/20',   badge: 'bg-rl-gold text-rl-bg' },
   }
@@ -371,7 +371,7 @@ export default function MetaLabModule({ project }) {
               onClick={handleExportPDF}
               disabled={exporting}
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all
-                bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 disabled:opacity-60 disabled:cursor-not-allowed"
+                bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {exporting
                 ? <><Loader2 className="w-4 h-4 animate-spin" />{t('metaLab.gerando')}</>
@@ -407,7 +407,7 @@ export default function MetaLabModule({ project }) {
                   onClick={() => setBudget(p)}
                   className={`text-[11px] font-medium px-2.5 py-1 rounded-full border transition-all ${
                     budget === p
-                      ? 'bg-rl-purple text-white border-rl-purple'
+                      ? 'bg-rl-fill text-white border-rl-purple'
                       : 'bg-rl-surface text-rl-muted border-rl-border hover:border-rl-purple/40 hover:text-rl-text'
                   }`}
                 >

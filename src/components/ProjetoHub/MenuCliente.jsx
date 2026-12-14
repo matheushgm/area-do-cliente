@@ -84,7 +84,7 @@ export function localizarNoMenu(menus, chave) {
 
 function Badge({ n, destaque }) {
   if (!n) return null
-  return <span className={`text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center ${destaque ? 'bg-rl-purple text-white' : 'bg-rl-surface text-rl-muted'}`}>{n}</span>
+  return <span className={`text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center ${destaque ? 'bg-rl-fill text-white' : 'bg-rl-surface text-rl-muted'}`}>{n}</span>
 }
 
 function ItemMenu({ item, ativo, contagens, onClick }) {

@@ -269,7 +269,7 @@ export default function Entrevista({ cargoId, entrevistaId, showToast }) {
         <div className="flex gap-1 mt-3 overflow-x-auto">
           {ETAPAS.map((e, i) => (
             <button key={e.id} type="button" onClick={() => setEtapa(e.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${etapa === e.id ? 'bg-rl-purple text-white' : i < idxEtapa ? 'text-rl-text hover:bg-rl-surface' : 'text-rl-muted hover:bg-rl-surface'}`}>
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${etapa === e.id ? 'bg-rl-fill text-white' : i < idxEtapa ? 'text-rl-text hover:bg-rl-surface' : 'text-rl-muted hover:bg-rl-surface'}`}>
               <e.Icon className="w-3.5 h-3.5" /> {e.rotulo}
             </button>
           ))}

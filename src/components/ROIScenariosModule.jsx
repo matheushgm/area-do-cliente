@@ -135,7 +135,7 @@ export default function ROIScenariosModule({ project, onSave }) {
               key={c.id}
               className={`group flex items-center gap-1 rounded-xl border transition-all ${
                 isActive
-                  ? 'bg-rl-purple text-white border-rl-purple shadow-glow'
+                  ? 'bg-rl-fill text-white border-rl-purple shadow-glow'
                   : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-text hover:border-rl-purple/30'
               }`}
             >

@@ -409,7 +409,7 @@ export default function ModoApresentacao({ project, hub, config, showToast, onCl
         <nav className="flex items-center gap-1 mx-auto">
           {TABS.map(({ id, label, Icon }, i) => (
             <button key={id} onClick={() => setTab(id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${tab === id ? 'bg-rl-purple text-white shadow-sm' : 'text-rl-subtle hover:bg-rl-surface hover:text-rl-text'}`}>
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${tab === id ? 'bg-rl-fill text-white shadow-sm' : 'text-rl-subtle hover:bg-rl-surface hover:text-rl-text'}`}>
               <span className="text-[11px] opacity-70">{i + 1}</span><Icon className="w-4 h-4" /> <span className="hidden sm:inline">{t(label)}</span>
             </button>
           ))}

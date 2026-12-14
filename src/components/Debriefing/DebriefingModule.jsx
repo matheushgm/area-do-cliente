@@ -663,7 +663,7 @@ export default function DebriefingModule({ project }) {
             title={e.desc}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
               etapa === e.id
-                ? 'bg-rl-purple text-white shadow-sm'
+                ? 'bg-rl-fill text-white shadow-sm'
                 : 'text-rl-muted hover:text-rl-text'
             }`}
           >
@@ -772,7 +772,7 @@ export default function DebriefingModule({ project }) {
           <div className="relative">
             <button
               onClick={() => setMenuNovo((v) => !v)}
-              className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all"
+              className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all"
             >
               <Plus className="w-4 h-4" /> {t('central.novoAnuncio')}
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${menuNovo ? 'rotate-180' : ''}`} />
@@ -822,7 +822,7 @@ export default function DebriefingModule({ project }) {
           <button
             onClick={() => moverParaPasta(pastaDestino)}
             disabled={!normalizarPasta(pastaDestino)}
-            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-rl-purple text-white hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-rl-fill text-white hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <FolderOpen className="w-3.5 h-3.5" /> {t('central.mover')}
           </button>
@@ -1215,7 +1215,7 @@ function EmptyState({ onCreate }) {
       </div>
       <button
         onClick={onCreate}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all"
       >
         <Plus className="w-4 h-4" /> {t('central.adicionarPrimeiro')}
       </button>

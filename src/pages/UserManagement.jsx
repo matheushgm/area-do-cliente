@@ -174,7 +174,7 @@ function ClientesVertaTask({ valor, onChange }) {
                   key={o.id} type="button" role="option" aria-selected={marcados.has(o.id)} onClick={() => alternar(o.id)}
                   className="w-full flex items-center gap-2.5 px-3 py-1.5 text-sm text-left hover:bg-rl-surface"
                 >
-                  <span className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${marcados.has(o.id) ? 'bg-rl-purple border-rl-purple text-white' : 'border-rl-border'}`}>
+                  <span className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${marcados.has(o.id) ? 'bg-rl-fill border-rl-purple text-white' : 'border-rl-border'}`}>
                     {marcados.has(o.id) && <Check className="w-3 h-3" />}
                   </span>
                   <span className="truncate text-rl-text">{o.nome}</span>

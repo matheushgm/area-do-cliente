@@ -315,7 +315,7 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
                 onChange={(e) => set('roiDesejado', Number(e.target.value))}
                 className="w-full h-2 rounded-full appearance-none cursor-pointer"
                 style={{
-                  background: `linear-gradient(to right, #164496 ${calc.roiDesejado / 5}%, #DDE3EF ${calc.roiDesejado / 5}%)`
+                  background: `linear-gradient(to right, rgb(var(--rl-purple)) ${calc.roiDesejado / 5}%, rgb(var(--rl-border)) ${calc.roiDesejado / 5}%)`
                 }}
               />
               <div className="flex justify-between text-[10px] text-rl-muted mt-1">
@@ -352,7 +352,7 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
                       type="button"
                       onClick={() => set('funil', id)}
                       className={`text-[11px] font-bold px-2.5 py-1 rounded-md transition-all ${
-                        (ecom ? 'ecommerce' : 'leads') === id ? 'bg-rl-purple text-white' : 'text-rl-muted hover:text-rl-text'
+                        (ecom ? 'ecommerce' : 'leads') === id ? 'bg-rl-fill text-white' : 'text-rl-muted hover:text-rl-text'
                       }`}
                     >
                       {t(label)}
@@ -376,7 +376,7 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
                     onClick={() => setBenchmarkType(benchmarkType === type ? null : type)}
                     className={`text-[11px] font-bold px-2.5 py-1 rounded-full border transition-all ${
                       benchmarkType === type
-                        ? 'bg-rl-purple text-white border-rl-purple'
+                        ? 'bg-rl-fill text-white border-rl-purple'
                         : 'bg-rl-surface text-rl-muted border-rl-border hover:border-rl-purple/40 hover:text-rl-text'
                     }`}
                   >

@@ -4,30 +4,38 @@
 
 @layer base {
   /* ── Design tokens (canais RGB) — tema CLARO ──────────────────────
-     Consumidos pelos tokens rl-* do Tailwind via rgb(var(--x) / alpha). */
+     Consumidos pelos tokens rl-* do Tailwind via rgb(var(--x) / alpha).
+     Paleta Verta (docs/design-system.md, aplicada em 14/12/2026). Todo texto
+     passa no AA (4.5:1) sobre card e surface. Os tokens ln-* do Atividades e
+     do VertaTask apontam para estes, e o `.fx` não redefine mais as cores.
+     Mexeu aqui? Replique no :root do dashboard.css e no body.th-fynix do
+     theme-fynix.css (viewer do Dashboard de Tráfego). */
   :root {
-    --rl-bg:       238 242 249;   /* #EEF2F9 branco gelo */
-    --rl-surface:  255 255 255;   /* #FFFFFF */
+    --rl-bg:       248 249 252;   /* #F8F9FC */
+    --rl-surface:  242 244 250;   /* #F2F4FA */
     --rl-card:     255 255 255;   /* #FFFFFF */
-    --rl-border:   216 224 240;   /* #D8E0F0 */
-    --rl-purple:    22  68 150;   /* #164496 azul da marca */
-    --rl-blue:      37  99 235;   /* #2563EB */
+    --rl-border:   228 231 240;   /* #E4E7F0 */
+    --rl-purple:    42  37 240;   /* #2A25F0 azul Verta: texto, link, foco */
+    --rl-fill:      42  37 240;   /* #2A25F0 preenchimento de botão (texto branco, 8:1) */
+    --rl-fill-hover: 24  0 219;   /* #1800DB */
+    --rl-blue:      37  99 235;   /* #2563EB: 5.2:1 como texto */
     --rl-cyan:       2 132 199;   /* #0284C7 */
-    --rl-gold:     217 119   6;   /* #D97706 */
-    --rl-green:      5 150 105;   /* #059669 */
-    --rl-red:      220  38  38;   /* #DC2626 */
-    --rl-text:      15  23  42;   /* #0F172A */
-    --rl-subtle:    51  65  85;   /* #334155 */
-    --rl-muted:    148 163 184;   /* #94A3B8 */
+    --rl-gold:     138  99  16;   /* #8A6310 */
+    --rl-green:     27 122  80;   /* #1B7A50 */
+    --rl-red:      184  63  54;   /* #B83F36 */
+    --rl-text:      11  11  20;   /* #0B0B14 */
+    --rl-subtle:    61  66  84;   /* #3D4254 */
+    --rl-muted:    100 106 124;   /* #646A7C */
+    --rl-navy:       2   0  39;   /* #020027 navy Verta (fundo de destaque) */
 
-    /* fundo gradiente da página (bg-gradient-dark) */
-    --rl-grad-from: 238 242 249;  /* #EEF2F9 */
-    --rl-grad-to:   228 234 247;  /* #E4EAF7 */
+    /* fundo da página (bg-gradient-dark): liso, sem gradiente */
+    --rl-grad-from: 248 249 252;
+    --rl-grad-to:   248 249 252;
 
     /* superfícies auxiliares (scrollbar, dot grid) */
-    --rl-scroll-track: 228 234 247; /* #E4EAF7 */
-    --rl-canvas:       244 247 252; /* #F4F7FC */
-    --rl-canvas-dot:   200 213 234; /* #C8D5EA */
+    --rl-scroll-track: 242 244 250;
+    --rl-canvas:       244 246 251;
+    --rl-canvas-dot:   206 211 228;
 
     color-scheme: light;
   }
@@ -45,7 +53,10 @@
     --rl-surface:   20  26  35;   /* #141A23 */
     --rl-card:      26  33  44;   /* #1A212C */
     --rl-border:    42  51  64;   /* #2A3340 */
-    --rl-purple:    91 141 239;   /* #5B8DEF azul de ação clareado p/ contraste */
+    --rl-purple:   108 130 255;   /* #6C82FF azul Verta clareado: 4.8:1 no card */
+    --rl-fill:      67  98 254;   /* #4362FE botão: o #6C82FF daria 3.4:1 com texto branco */
+    --rl-fill-hover: 54  81 230;  /* #3651E6 */
+    --rl-navy:       2   0  39;
     --rl-blue:     123 167 245;   /* #7BA7F5 */
     --rl-cyan:      79 163 227;   /* #4FA3E3 */
     --rl-gold:     240 166  65;   /* #F0A641 */
@@ -211,57 +222,46 @@
    Claro = bloco [data-theme=light] do CSS oficial do Linear; escuro = valores
    medidos na demo da home (getComputedStyle). Consumidos pelo Tailwind como
    ln-* (ver tailwind.config.js). */
+/* Tokens do Atividades e do VertaTask. Desde 14/12/2026 (onda 2 do docs/design-system.md)
+   são apelidos dos --rl-*: mesma paleta e mesmo escuro do resto do app. O que continua
+   próprio do `.ln` é a densidade (13px, controles de 28px) e as cores de status sem
+   par no rl (amarelo, laranja, verde-água). O visual da Verta, que era só do `.vt`,
+   virou o padrão daqui (regras logo abaixo). */
 .ln {
-  --ln-bg:      255 255 255;
-  --ln-panel:   249 248 249;
-  --ln-card:    255 255 255;
-  --ln-level2:  244 244 244;
-  --ln-level3:  240 240 240;
-  --ln-ink:     0 0 0;
-  --ln-line:    228 226 228;
-  --ln-border:  233 232 234;
-  --ln-t1:      40 42 48;
-  --ln-t2:      60 65 73;
-  --ln-t3:      111 110 119;
-  --ln-t4:      134 132 141;
-  --ln-accent:  113 112 255;
-  --ln-brand:   112 112 255;
-  --ln-green:   39 166 68;
-  --ln-yellow:  212 160 0;
-  --ln-red:     235 87 87;
+  --ln-bg:      var(--rl-bg);
+  --ln-panel:   var(--rl-card);
+  --ln-card:    var(--rl-card);
+  --ln-level2:  var(--rl-surface);
+  --ln-level3:  var(--rl-border);
+  --ln-ink:     var(--rl-text);     /* hovers translúcidos: bg-ln-ink/5 */
+  --ln-line:    var(--rl-border);
+  --ln-border:  var(--rl-border);
+  --ln-t1:      var(--rl-text);
+  --ln-t2:      var(--rl-subtle);
+  --ln-t3:      var(--rl-muted);
+  --ln-t4:      var(--rl-muted);
+  --ln-accent:  var(--rl-purple);
+  --ln-brand:   var(--rl-fill);
+  --ln-green:   var(--rl-green);
+  --ln-red:     var(--rl-red);
+  --ln-blue:    var(--rl-blue);
+  --ln-yellow:  201 154 46;   /* status/prioridade: preenche ícone, não é texto */
   --ln-orange:  252 120 64;
-  --ln-blue:    78 167 252;
   --ln-teal:    0 184 204;
   --ln-shadow-panel: 0 2px 32px rgba(0, 0, 0, 0.12);
-  --ln-ring-card: 0 0 0 1px rgba(0, 0, 0, 0.04);
+  --ln-ring-card: none;
+  --vt-tab-bg:  var(--rl-purple);
+  --vt-tab-fg:  var(--rl-fill-hover);
+  --vt-tab-a:   0.08;
   font-size: 13px;
-  letter-spacing: -0.01em;
-  font-feature-settings: "cv01", "ss03";
+  font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: rgb(var(--ln-t2));
 }
 .dark .ln {
-  --ln-bg:      8 9 10;
-  --ln-panel:   16 17 18;
-  --ln-card:    15 16 17;
-  --ln-level2:  20 21 22;
-  --ln-level3:  25 26 27;
-  --ln-ink:     255 255 255;
-  --ln-line:    46 46 50;
-  --ln-border:  35 37 42;
-  --ln-t1:      247 248 248;
-  --ln-t2:      208 214 224;
-  --ln-t3:      138 143 152;
-  --ln-t4:      98 102 109;
-  --ln-accent:  113 112 255;
-  --ln-brand:   94 106 210;
-  --ln-green:   39 166 68;
   --ln-yellow:  240 191 0;
-  --ln-red:     235 87 87;
-  --ln-orange:  252 120 64;
-  --ln-blue:    78 167 252;
-  --ln-teal:    0 184 204;
   --ln-shadow-panel: 0 2px 32px rgba(0, 0, 0, 0.25);
-  --ln-ring-card: 0 0 0 1px rgba(0, 0, 0, 0.2);
+  --vt-tab-fg:  var(--rl-text);
+  --vt-tab-a:   0.22;
 }
 .ln .tabular { font-variant-numeric: tabular-nums; }
 /* superfícies e controles recorrentes do módulo */
@@ -279,63 +279,27 @@
 .ln-shimmer { background: linear-gradient(90deg, rgb(var(--ln-ink) / 0.04) 25%, rgb(var(--ln-ink) / 0.1) 50%, rgb(var(--ln-ink) / 0.04) 75%); background-size: 200% 100%; animation: lnShimmer 1.4s linear infinite; }
 @keyframes lnShimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
 
-/* ─── VertaTask: tema Verta sobre os tokens ln-* (escopo .vt, junto de .ln) ──
-   Mesmas classes e componentes do módulo Tarefas, com a paleta e a tipografia do
-   design system da Verta: azul #2A25F0, neutros frios, Sora nos títulos e Manrope
-   no corpo, cartões brancos com borda de 1px e raio 12. No escuro só o azul muda. */
-.vt {
-  --ln-bg:      248 249 252;
-  --ln-panel:   255 255 255;
-  --ln-card:    255 255 255;
-  --ln-level2:  242 244 250;
-  --ln-level3:  228 231 240;
-  --ln-ink:     11 11 20;
-  --ln-line:    228 231 240;
-  --ln-border:  228 231 240;
-  --ln-t1:      11 11 20;
-  --ln-t2:      61 66 84;
-  --ln-t3:      90 96 114;
-  --ln-t4:      118 124 142;
-  --ln-accent:  42 37 240;
-  --ln-brand:   42 37 240;
-  --ln-green:   31 138 91;
-  --ln-yellow:  201 154 46;
-  --ln-red:     226 86 75;
-  --ln-blue:    81 140 255;
-  --ln-ring-card: none;
-  --vt-tab-bg:  238 241 254;
-  --vt-tab-fg:  24 0 219;
-  --vt-tab-a:   1;
-  font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  letter-spacing: 0;
-  font-feature-settings: normal;
-}
-.dark .vt {
-  --ln-accent:  108 130 255;
-  --ln-brand:   67 98 254;
-  --vt-tab-bg:  108 130 255;
-  --vt-tab-fg:  255 255 255;
-  --vt-tab-a:   0.22;
-}
-.vt h1, .vt h2, .vt h3, .vt .vt-display, .vt .text-xl.font-semibold, .vt .text-base.font-semibold {
+/* ─── Visual Verta do `.ln` (era só do VertaTask, escopo `.vt`; desde 14/12/2026 vale para
+   todo `.ln`, Atividades incluído): Sora nos títulos, cartões de borda 1px e raio 12,
+   pílulas e controles de raio 8. A classe `vt` ainda está no JSX do VertaTask, sem efeito. */
+.ln h1, .ln h2, .ln h3, .ln .vt-display, .ln .text-xl.font-semibold, .ln .text-base.font-semibold {
   font-family: 'Sora', 'Manrope', system-ui, sans-serif;
   letter-spacing: -0.02em;
 }
-.vt .ln-card { border-color: rgb(var(--ln-line)); border-radius: 12px; box-shadow: none; }
-.vt .ln-pill, .vt .ln-tab { border-radius: 8px; background: rgb(var(--ln-card)); color: rgb(var(--ln-t3)); font-weight: 600; box-shadow: inset 0 0 0 1px rgb(var(--ln-line)); --tw-ring-shadow: 0 0 #0000; }
-.vt .ln-pill:hover, .vt .ln-tab:hover { background: rgb(var(--ln-level2)); color: rgb(var(--ln-t1)); }
-.vt .ln-tab-active, .vt .ln-tab-active:hover { background: rgb(var(--vt-tab-bg) / var(--vt-tab-a)); color: rgb(var(--vt-tab-fg)); box-shadow: none; }
-.dark .vt .ln-tab-active, .dark .vt .ln-tab-active:hover { color: rgb(var(--ln-t1)); }
-.vt .ln-primary { height: 32px; padding: 0 14px; border-radius: 8px; background: rgb(var(--ln-brand)); font-weight: 600; }
-.vt .ln-primary:hover { background: rgb(24 0 219); filter: none; }
-.dark .vt .ln-primary:hover { background: rgb(81 140 255); }
-.vt .ln-input { background: rgb(var(--ln-card)); border-color: rgb(var(--ln-line)); border-radius: 8px; }
-.vt .ln-input:hover { border-color: rgb(var(--ln-ink) / 0.2); }
-.vt .ln-input:focus { background: rgb(var(--ln-card)); border-color: rgb(var(--ln-accent)); box-shadow: 0 0 0 3px rgb(var(--ln-accent) / 0.25); }
-.vt .ln-iconbtn { border-radius: 8px; }
-.vt .ln-label { text-transform: uppercase; letter-spacing: 0.12em; font-size: 10.5px; font-weight: 700; }
-.vt .ln-row-hover { border-radius: 8px; }
-.vt ::selection { background: rgb(var(--ln-accent) / 0.2); }
+.ln .ln-card { border-color: rgb(var(--ln-line)); border-radius: 12px; box-shadow: none; }
+.ln .ln-pill, .ln .ln-tab { border-radius: 8px; background: rgb(var(--ln-card)); color: rgb(var(--ln-t3)); font-weight: 600; box-shadow: inset 0 0 0 1px rgb(var(--ln-line)); --tw-ring-shadow: 0 0 #0000; }
+.ln .ln-pill:hover, .ln .ln-tab:hover { background: rgb(var(--ln-level2)); color: rgb(var(--ln-t1)); }
+.ln .ln-tab-active, .ln .ln-tab-active:hover { background: rgb(var(--vt-tab-bg) / var(--vt-tab-a)); color: rgb(var(--vt-tab-fg)); box-shadow: none; }
+.dark .ln .ln-tab-active, .dark .ln .ln-tab-active:hover { color: rgb(var(--ln-t1)); }
+.ln .ln-primary { height: 32px; padding: 0 14px; border-radius: 8px; background: rgb(var(--ln-brand)); font-weight: 600; }
+.ln .ln-primary:hover { background: rgb(var(--rl-fill-hover)); filter: none; }
+.ln .ln-input { background: rgb(var(--ln-card)); border-color: rgb(var(--ln-line)); border-radius: 8px; }
+.ln .ln-input:hover { border-color: rgb(var(--ln-ink) / 0.2); }
+.ln .ln-input:focus { background: rgb(var(--ln-card)); border-color: rgb(var(--ln-accent)); box-shadow: 0 0 0 3px rgb(var(--ln-accent) / 0.25); }
+.ln .ln-iconbtn { border-radius: 8px; }
+.ln .ln-label { text-transform: uppercase; letter-spacing: 0.12em; font-size: 10.5px; font-weight: 700; }
+.ln .ln-row-hover { border-radius: 8px; }
+.ln ::selection { background: rgb(var(--ln-accent) / 0.2); }
 
 /* Markdown dentro do módulo Tarefas (descrição e comentários). */
 .prose-tarefa p { margin: 0 0 0.5em; }
@@ -511,67 +475,49 @@
   -webkit-font-smoothing: antialiased;
 }
 
-/* Paleta Fynix CLARA. Escopada em `html:not(.dark)` de propósito: no escuro os
-   tokens vêm do `.dark` (escuro único do produto) e não há nada a redefinir —
-   é isso que mantém um escuro só em todo o app.
-   Cuidado: se estes tokens voltarem para o `.fx` sem o `:not(.dark)`, eles
-   vencem o `.dark` por serem mais específicos no elemento e as telas `fx`
-   voltam a ficar claras no tema escuro. */
+/* Claro do `fx`. Desde 14/12/2026 as cores são as do :root (paleta Verta): o `fx`
+   não redefine mais os --rl-*, só os extras abaixo. Escopado em `html:not(.dark)`
+   de propósito: se voltar para um `.fx` solto, vence o `.dark` e as telas `fx`
+   ficam claras no tema escuro. */
 html:not(.dark) .fx {
-  --rl-bg:       242 243 244;   /* #F2F3F4 */
-  --rl-surface:  247 248 249;   /* #F7F8F9 */
-  --rl-card:     255 255 255;
-  --rl-border:   231 233 235;   /* #E7E9EB */
-  --rl-purple:    21  68 144;   /* #154490 azul de ação */
-  --rl-blue:      47 107 212;   /* #2F6BD4 */
-  --rl-cyan:      18  60 134;   /* #123C86 */
-  --rl-gold:     184 120  14;   /* #B8780E */
-  --rl-green:     46 139  61;   /* #2E8B3D */
-  --rl-red:      214  69  69;   /* #D64545 */
-  --rl-text:       2   0  39;   /* #020027 navy */
-  --rl-subtle:    31  37  66;   /* #1F2542 */
-  --rl-muted:    111 111 111;   /* #6F6F6F */
-  --rl-grad-from: 242 243 244;
-  --rl-grad-to:   242 243 244;
   --fx-shadow: 0 1px 2px rgba(2,0,39,.04), 0 10px 28px rgba(2,0,39,.05);
-  /* Valores que antes estavam cravados nas regras abaixo. */
-  --fx-primary-hover: #123C86;
-  --fx-border-strong: #D9DDE0;
-  --fx-soft-bg:  #E5EDFB;
-  --fx-soft-fg:  #154490;
-  --fx-hero-bg:  #154490;
-  --fx-pos-bg: #EAF8DF;  --fx-pos-fg: #2E8B3D;
-  --fx-neg-bg: #FDECEC;  --fx-neg-fg: #D64545;
+  --fx-primary-hover: rgb(var(--rl-fill-hover));
+  --fx-border-strong: #D0D5E2;
+  --fx-soft-bg:  rgb(var(--rl-purple) / .08);
+  --fx-soft-fg:  rgb(var(--rl-fill-hover));
+  --fx-hero-bg:  rgb(var(--rl-fill));
+  --fx-pos-bg: rgb(var(--rl-green) / .10);  --fx-pos-fg: rgb(var(--rl-green));
+  --fx-neg-bg: rgb(var(--rl-red) / .10);    --fx-neg-fg: rgb(var(--rl-red));
   color-scheme: light;
 }
 
 /* No escuro o `fx` herda a paleta do `.dark`; aqui fica só o que é do Fynix. */
 .dark .fx {
   --fx-shadow: 0 1px 2px rgba(0,0,0,.5), 0 10px 28px rgba(0,0,0,.45);
-  --fx-primary-hover: rgb(var(--rl-blue));
+  --fx-primary-hover: rgb(var(--rl-fill-hover));
   --fx-border-strong: #3A4556;
   --fx-soft-bg: rgb(var(--rl-purple) / .16);
-  --fx-soft-fg: rgb(var(--rl-blue));
-  --fx-hero-bg: #1D5BBF;        /* o #154490 do claro some sobre #0D1117 */
+  --fx-soft-fg: rgb(var(--rl-purple));
+  --fx-hero-bg: rgb(var(--rl-fill));
   --fx-pos-bg: rgb(var(--rl-green) / .16);  --fx-pos-fg: rgb(var(--rl-green));
   --fx-neg-bg: rgb(var(--rl-red) / .16);    --fx-neg-fg: rgb(var(--rl-red));
 }
 
 .fx .glass-card { border-radius: 16px; box-shadow: var(--fx-shadow); background: rgb(var(--rl-card)); border-color: rgb(var(--rl-border)); }
-.fx .btn-primary { background: rgb(var(--rl-purple)); border-radius: 10px; box-shadow: 0 1px 2px rgba(2,0,39,.06); transform: none; }
-.fx .btn-primary:hover { background: var(--fx-primary-hover, #123C86); opacity: 1; transform: none; }
+.fx .btn-primary { background: rgb(var(--rl-fill)); border-radius: 10px; box-shadow: 0 1px 2px rgba(2,0,39,.06); transform: none; }
+.fx .btn-primary:hover { background: var(--fx-primary-hover); opacity: 1; transform: none; }
 .fx .btn-secondary { background: rgb(var(--rl-card)); border-radius: 10px; color: rgb(var(--rl-text)); font-weight: 600; box-shadow: 0 1px 2px rgba(2,0,39,.04); }
 .fx .btn-secondary:hover { background: rgb(var(--rl-surface)); border-color: var(--fx-border-strong, #D9DDE0); }
 .fx .input-field { border-radius: 10px; background: rgb(var(--rl-card)); }
 .fx h1, .fx h2, .fx h3 { color: rgb(var(--rl-text)); letter-spacing: -.01em; }
 .fx .tabular-nums, .fx table { font-variant-numeric: tabular-nums; }
-.fx ::selection { background: var(--fx-soft-bg, #E5EDFB); color: var(--fx-soft-fg, #154490); }
+.fx ::selection { background: var(--fx-soft-bg); color: var(--fx-soft-fg); }
 /* Hero azul do cartão do cliente (o "Total Balance" da referência) */
-.fx-hero { position: relative; overflow: hidden; background: var(--fx-hero-bg, #154490); color: #fff; isolation: isolate; }
+.fx-hero { position: relative; overflow: hidden; background: var(--fx-hero-bg); color: #fff; isolation: isolate; }
 .fx-hero::before, .fx-hero::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; z-index: -1; }
 .fx-hero::before { width: 200px; height: 200px; right: -60px; top: -100px; border: 28px solid rgba(255,255,255,.18); box-shadow: inset 0 0 0 12px rgba(255,255,255,.05); }
 .fx-hero::after { width: 150px; height: 150px; right: 70px; bottom: -100px; border: 22px solid rgba(255,255,255,.14); }
-.fx-soft { background: var(--fx-soft-bg, #E5EDFB); color: var(--fx-soft-fg, #154490); }
+.fx-soft { background: var(--fx-soft-bg); color: var(--fx-soft-fg); }
 
 /* ── Gráficos (src/components/Resultados/GraficosEvolucao.jsx) ─────────────────
    Azul (investido), laranja (receita) e verde-água (leads): validados para daltonismo

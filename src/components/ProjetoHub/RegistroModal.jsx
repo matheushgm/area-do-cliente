@@ -78,8 +78,8 @@ export default function RegistroModal({ registro = null, tipoInicial = 'otimizac
         </div>
         {!editando && (
           <div className="flex rounded-lg border border-rl-border overflow-hidden text-xs">
-            <button onClick={() => setTipo('otimizacao')} className={`px-3 py-1.5 ${ehOtimizacao ? 'bg-rl-purple text-white' : 'text-rl-subtle hover:bg-rl-surface'}`}>{t('hub.tipos.otimizacao')}</button>
-            <button onClick={() => setTipo('anotacao')} className={`px-3 py-1.5 ${!ehOtimizacao ? 'bg-rl-purple text-white' : 'text-rl-subtle hover:bg-rl-surface'}`}>{t('hub.tipos.anotacao')}</button>
+            <button onClick={() => setTipo('otimizacao')} className={`px-3 py-1.5 ${ehOtimizacao ? 'bg-rl-fill text-white' : 'text-rl-subtle hover:bg-rl-surface'}`}>{t('hub.tipos.otimizacao')}</button>
+            <button onClick={() => setTipo('anotacao')} className={`px-3 py-1.5 ${!ehOtimizacao ? 'bg-rl-fill text-white' : 'text-rl-subtle hover:bg-rl-surface'}`}>{t('hub.tipos.anotacao')}</button>
           </div>
         )}
       </div>

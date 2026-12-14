@@ -71,7 +71,7 @@ function ParticipantsSelect({ members, selectedIds, onChange }) {
                     className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-rl-bg text-left transition"
                   >
                     <span className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
-                      checked ? 'bg-rl-purple border-rl-purple text-white' : 'border-rl-border'
+                      checked ? 'bg-rl-fill border-rl-purple text-white' : 'border-rl-border'
                     }`}>
                       {checked && <Check className="w-3 h-3" />}
                     </span>
@@ -601,7 +601,7 @@ function SignaturesPanel({ minute, currentUser, onUpdate }) {
           <button
             onClick={() => signAs(role.id)}
             disabled={busyRole === role.id || !currentUser?.id}
-            className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-rl-purple text-white hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-rl-fill text-white hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {busyRole === role.id
               ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> {t('atas.assinando')}</>

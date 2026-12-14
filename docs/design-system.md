@@ -1,7 +1,7 @@
 # Design system da Área do Cliente
 
-Estado em 14/12/2026: **proposta, nada aplicado ainda.** Este documento registra os estilos que
-convivem hoje, o alvo e a ordem da unificação. O catálogo visual fica em `/dev/design` (só em DEV:
+Estado em 14/12/2026: **ondas 0, 1 e 2 feitas** (paleta Verta aplicada; `ln` e `vt` ligados a ela).
+Este documento registra os estilos que conviviam, o alvo e a ordem da unificação. O catálogo visual fica em `/dev/design` (só em DEV:
 `npm run dev` e abrir a rota); ele lê as cores do CSS real, então mostra o efeito de cada mudança.
 
 ## Por que há tantos estilos
@@ -62,7 +62,7 @@ dado (status e prioridade do ClickUp em `src/lib/tarefas.js`, cores de canal), e
 Dashboard já usam o navy `#020027` e o azul `#2A25F0`). O claro é o do VertaTask; o escuro é o
 escuro único do app (`.dark`), com o azul Verta clareado para dar contraste.
 
-### Paleta alvo (decisão em aberto: aprovar no `/dev/design`)
+### Paleta (aplicada em 14/12/2026)
 
 | Papel | Claro | Escuro | Hoje em `rl` | Hoje em `ln` |
 |---|---|---|---|---|
@@ -89,10 +89,15 @@ como texto.
 ### Nomes dos tokens
 
 Os tokens `rl-*` continuam sendo os nomes oficiais: estão em 184 arquivos, e renomear não muda
-nada para quem usa. O que muda é o valor. O `ln` passa a apontar para eles
-(`--ln-card: var(--rl-card)` etc.), o que unifica as cores do Atividades e do VertaTask sem tocar
-em nenhum JSX. A densidade do `ln` (13px, controles de 28px) fica: é uma escolha de tela de
-operação, não de marca.
+nada para quem usa. Entraram dois: `rl-fill` (fundo de botão com texto branco; `#2A25F0` no claro,
+`#4362FE` no escuro, com `--rl-fill-hover`) e `rl-navy` (`#020027`). Os 67 `bg-rl-purple` que
+tinham `text-white` na mesma linha viraram `bg-rl-fill`, e o `bg-gradient-rl` virou a cor lisa do
+`rl-fill`. O `rl-blue` ficou `#2563EB` no claro (o `#518CFF` dava 3.2:1 como texto).
+
+O `ln` aponta para eles (`--ln-card: var(--rl-card)` etc.), o que unificou as cores do Atividades e
+do VertaTask sem tocar em JSX. Ficaram próprios do `ln` a densidade (13px, controles de 28px) e as
+cores de status sem par no `rl` (`--ln-yellow`, `--ln-orange`, `--ln-teal`), que preenchem ícone e
+não são texto. `--ln-t3` e `--ln-t4` são ambos `--rl-muted`.
 
 ### Fontes
 
@@ -120,14 +125,15 @@ Cada um aparece no `/dev/design` antes de ser usado.
 
 Cada onda é um PR, conferido no claro e no escuro, com o `--resumo` antes e depois na descrição.
 
-0. **Fundação (este PR):** este documento, o `design_inventario.mjs` e o `/dev/design`. Nada visual.
-1. **Aprovar a paleta** no `/dev/design` e escrever os valores no `:root` / `.dark`. Muda o app
-   inteiro de uma vez, por isso só depois da aprovação.
-2. **`ln` aponta para `rl`** e o `vt` some (vira o padrão). Atividades e VertaTask ganham o escuro
-   único.
-3. **`fx` vira o padrão:** as regras de `.fx .glass-card`, `.fx .btn-primary`… passam para as classes
-   base, a fonte muda no `body` e o `usaFx` sai do `AppLayout`. O viewer do Dashboard segue junto
-   (`dashboard.css` e `theme-fynix.css`).
+0. ✅ **Fundação:** este documento, o `design_inventario.mjs` e o `/dev/design`.
+1. ✅ **Paleta** no `:root` / `.dark`, sem as cores próprias do `.fx` (ficaram só os extras
+   `--fx-*`) e espelhada no viewer (`dashboard.css`, `theme-fynix.css`). Os PDFs continuam com o
+   azul antigo `#164496` (etapa própria).
+2. ✅ **`ln` aponta para `rl`** e o visual do `vt` virou o padrão de todo `.ln` (a classe `vt`
+   ficou no JSX, sem efeito). Atividades e VertaTask ganharam o escuro único.
+3. **`fx` vira o padrão:** as regras de `.fx .glass-card`, `.fx .btn-primary`… (raio, sombra) passam
+   para as classes base, a fonte muda no `body` (Sora + Manrope no lugar de Inter e Urbanist, também
+   no viewer) e o `usaFx` sai do `AppLayout`.
 4. **Escalas:** `text-2xs`/`text-13` no Tailwind e troca mecânica dos `text-[Npx]` e `rounded-[Npx]`.
 5. **Componentes de `UI/`** e troca das cópias locais, arquivo a arquivo.
 6. **Ilhas:** os arquivos do topo do inventário (`FunilCanvas`, `Inicial`, `NPSClientForm`,

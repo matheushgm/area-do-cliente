@@ -531,7 +531,7 @@ export default function GrupoAnunciosModal({ projectId, campaignPlan, existingAd
           <button
             onClick={criar}
             disabled={!!bloqueio || subindo}
-            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {subindo && <Loader2 className="w-4 h-4 animate-spin" />}
             {planos.length > 1 ? t('central.grupo.criarN', { count: planos.length }) : t('central.grupo.criarUm')}

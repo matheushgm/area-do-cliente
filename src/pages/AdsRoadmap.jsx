@@ -577,7 +577,7 @@ export default function AdsRoadmap() {
       key={id}
       onClick={() => setSeg(id)}
       className={`px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all ${
-        seg === id ? 'bg-rl-purple text-white' : 'text-rl-subtle hover:text-rl-text hover:bg-rl-surface'
+        seg === id ? 'bg-rl-fill text-white' : 'text-rl-subtle hover:text-rl-text hover:bg-rl-surface'
       }`}
     >
       {label}

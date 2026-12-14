@@ -43,7 +43,7 @@ function ResultCards({ content }) {
     <div className="space-y-3">
       {ads.map((ad, i) => (
         <div key={i} className="glass-card p-5 sm:p-6 relative">
-          <span className="absolute -top-2 left-4 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rl-purple text-white shadow-sm">
+          <span className="absolute -top-2 left-4 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rl-fill text-white shadow-sm">
             {i + 1}
           </span>
           <MarkdownBlock content={ad} />
@@ -579,7 +579,7 @@ export function CriativosTool({ auth, embedded = false }) {
                 return (
                   <button key={n.id} onClick={() => setNivel(on ? '' : n.id)}
                     className={`flex items-start gap-2 rounded-lg p-2.5 text-left border transition-all ${on ? 'bg-rl-purple/10 border-rl-purple/50' : 'bg-rl-surface border-rl-border hover:border-rl-purple/30'}`}>
-                    <span className={`text-[10px] font-bold leading-none mt-0.5 w-4 h-4 shrink-0 rounded-full flex items-center justify-center ${on ? 'bg-rl-purple text-white' : 'bg-rl-border/60 text-rl-muted'}`}>
+                    <span className={`text-[10px] font-bold leading-none mt-0.5 w-4 h-4 shrink-0 rounded-full flex items-center justify-center ${on ? 'bg-rl-fill text-white' : 'bg-rl-border/60 text-rl-muted'}`}>
                       {n.num}
                     </span>
                     <span className="min-w-0">

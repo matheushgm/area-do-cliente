@@ -550,7 +550,7 @@ function DRESection({ setup, produtos, funil, custos, rh, realizado, onRealizado
           <div className="flex gap-1 flex-wrap">
             {MONTHS.map((m,i) => (
               <button key={m} onClick={() => setSelMonth(i)}
-                className={`px-2 py-1 rounded text-xs font-medium transition-all ${selMonth===i?'bg-rl-purple text-white':'text-rl-muted hover:text-rl-text'}`}>
+                className={`px-2 py-1 rounded text-xs font-medium transition-all ${selMonth===i?'bg-rl-fill text-white':'text-rl-muted hover:text-rl-text'}`}>
                 {m}
               </button>
             ))}

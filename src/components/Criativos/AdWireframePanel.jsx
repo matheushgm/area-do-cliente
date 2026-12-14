@@ -222,7 +222,7 @@ export default function AdWireframePanel({ project }) {
           <div className="flex flex-wrap gap-2 pt-2">
             <button
               onClick={handleDownloadCurrent}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all"
             >
               <Download className="w-4 h-4" />
               {t('criativosVisual.wireframes.baixarHtml', { formato: format === 'feed' ? 'Feed' : 'Story' })}
@@ -249,7 +249,7 @@ export default function AdWireframePanel({ project }) {
                   onClick={() => setFormat(f.id)}
                   className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all ${
                     format === f.id
-                      ? 'bg-rl-purple text-white shadow-sm'
+                      ? 'bg-rl-fill text-white shadow-sm'
                       : 'text-rl-muted hover:text-rl-text'
                   }`}
                 >

@@ -177,7 +177,7 @@ export default function PrecificacaoItemModal({
         <button
           onClick={handleSave}
           disabled={!canSave}
-          className="flex items-center gap-1.5 text-xs px-4 py-2 rounded-xl bg-rl-purple text-white font-semibold hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-1.5 text-xs px-4 py-2 rounded-xl bg-rl-fill text-white font-semibold hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <Check className="w-3.5 h-3.5" /> {initial ? t('precificacao.salvarAlteracoes') : t('precificacao.salvarItem')}
         </button>

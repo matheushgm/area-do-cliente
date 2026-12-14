@@ -17,7 +17,7 @@ import {
 // avança. Como o número é indeterminado, tema e ícone são cíclicos por posição
 // — mesmo princípio do SQUAD_COLORS.
 const MARCO_THEMES = [
-  { text: 'text-rl-purple', bg: 'bg-rl-purple/10', border: 'border-rl-purple/25', badge: 'bg-rl-purple text-white', btn: 'bg-rl-purple hover:bg-rl-purple/90 text-white' },
+  { text: 'text-rl-purple', bg: 'bg-rl-purple/10', border: 'border-rl-purple/25', badge: 'bg-rl-fill text-white', btn: 'bg-rl-fill hover:bg-rl-purple/90 text-white' },
   { text: 'text-rl-blue',   bg: 'bg-rl-blue/10',   border: 'border-rl-blue/25',   badge: 'bg-rl-blue text-white',   btn: 'bg-rl-blue hover:bg-rl-blue/90 text-white' },
   { text: 'text-rl-gold',   bg: 'bg-rl-gold/10',   border: 'border-rl-gold/25',   badge: 'bg-rl-gold text-rl-bg',   btn: 'bg-rl-gold hover:bg-rl-gold/90 text-rl-bg' },
   { text: 'text-rl-green',  bg: 'bg-rl-green/10',  border: 'border-rl-green/25',  badge: 'bg-rl-green text-white',  btn: 'bg-rl-green hover:bg-rl-green/90 text-white' },

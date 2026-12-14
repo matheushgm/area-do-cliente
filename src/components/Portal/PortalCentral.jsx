@@ -381,7 +381,7 @@ export default function PortalCentral({ projectId, token, level, central }) {
               className={`text-left rounded-2xl border p-2.5 sm:p-4 transition min-w-0 ${ativo ? 'border-rl-purple bg-rl-purple/[0.06] ring-1 ring-rl-purple' : 'border-rl-border bg-rl-card hover:border-rl-purple/40'}`}
             >
               <span className="flex items-center gap-2">
-                <span className={`hidden sm:inline-flex w-8 h-8 rounded-lg items-center justify-center shrink-0 ${ativo ? 'bg-rl-purple text-white' : 'bg-rl-surface text-rl-muted'}`}><Ic className="w-4 h-4" /></span>
+                <span className={`hidden sm:inline-flex w-8 h-8 rounded-lg items-center justify-center shrink-0 ${ativo ? 'bg-rl-fill text-white' : 'bg-rl-surface text-rl-muted'}`}><Ic className="w-4 h-4" /></span>
                 <span className="text-sm sm:text-[15px] font-bold text-rl-text">{c.label}</span>
               </span>
               <span className="mt-2 sm:mt-2.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs">

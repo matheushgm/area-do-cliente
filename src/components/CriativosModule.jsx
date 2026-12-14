@@ -1739,7 +1739,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
           onClick={() => setTopTab('copy')}
           className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
             topTab === 'copy'
-              ? 'bg-rl-purple text-white shadow-sm'
+              ? 'bg-rl-fill text-white shadow-sm'
               : 'text-rl-muted hover:text-rl-text'
           }`}
         >
@@ -1750,7 +1750,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
           onClick={() => setTopTab('visual')}
           className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
             topTab === 'visual'
-              ? 'bg-rl-purple text-white shadow-sm'
+              ? 'bg-rl-fill text-white shadow-sm'
               : 'text-rl-muted hover:text-rl-text'
           }`}
         >
@@ -1761,7 +1761,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
           onClick={() => setTopTab('wireframes')}
           className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
             topTab === 'wireframes'
-              ? 'bg-rl-purple text-white shadow-sm'
+              ? 'bg-rl-fill text-white shadow-sm'
               : 'text-rl-muted hover:text-rl-text'
           }`}
         >
@@ -1772,7 +1772,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
           onClick={() => setTopTab('roteiros')}
           className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
             topTab === 'roteiros'
-              ? 'bg-rl-purple text-white shadow-sm'
+              ? 'bg-rl-fill text-white shadow-sm'
               : 'text-rl-muted hover:text-rl-text'
           }`}
         >
@@ -1943,7 +1943,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                   return (
                     <button key={n.id} onClick={() => setNivel(on ? '' : n.id)}
                       className={`flex items-start gap-2 rounded-lg p-2.5 text-left border transition-all ${on ? 'bg-rl-purple/10 border-rl-purple/50' : 'bg-rl-surface border-rl-border hover:border-rl-purple/30'}`}>
-                      <span className={`text-[10px] font-bold leading-none mt-0.5 w-4 h-4 shrink-0 rounded-full flex items-center justify-center ${on ? 'bg-rl-purple text-white' : 'bg-rl-border/60 text-rl-muted'}`}>
+                      <span className={`text-[10px] font-bold leading-none mt-0.5 w-4 h-4 shrink-0 rounded-full flex items-center justify-center ${on ? 'bg-rl-fill text-white' : 'bg-rl-border/60 text-rl-muted'}`}>
                         {n.num}
                       </span>
                       <span className="min-w-0">
@@ -2499,7 +2499,7 @@ function RoteirosValidadosPanel({ project, onGerarVariacoes }) {
                     <p className="text-[13px] leading-relaxed text-rl-text whitespace-pre-wrap">{it.transcription}</p>
                     <div className="flex items-center gap-2 mt-3 flex-wrap">
                       <button type="button" onClick={() => onGerarVariacoes(it)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-white bg-rl-purple hover:bg-rl-purple/90">
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-white bg-rl-fill hover:bg-rl-purple/90">
                         <Sparkles className="w-3.5 h-3.5" /> {t('criativos.modulo.gerarVariacoes')}
                       </button>
                       <button type="button" onClick={() => copy(it)}

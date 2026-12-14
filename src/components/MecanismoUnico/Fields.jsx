@@ -73,7 +73,7 @@ export function DynamicStringList({ title, hint, placeholder, items = [], onChan
             type="button"
             onClick={add}
             disabled={!draft.trim()}
-            className="flex items-center gap-1 text-xs font-semibold px-3 py-2 rounded-lg bg-rl-purple text-white hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-1 text-xs font-semibold px-3 py-2 rounded-lg bg-rl-fill text-white hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Plus className="w-3.5 h-3.5" /> {t('comum.adicionar')}
           </button>

@@ -1,6 +1,7 @@
 // Catálogo do design system (só em DEV): /dev/design
-// Mostra lado a lado os estilos que convivem hoje (base rl, Fynix fx, Linear ln, Verta vt e o
-// bento da Inicial) e a proposta de alvo, nos dois temas. Serve para aprovar o visual antes de
+// Mostra lado a lado os estilos (base rl, Fynix fx, Linear ln, Verta vt e o bento da Inicial) e a
+// paleta Verta, nos dois temas. Desde 14/12/2026 a paleta está aplicada: as colunas rl, fx, ln e vt
+// leem os mesmos valores, e o que ainda diverge aparece nos controles, nas fontes e nos raios. Serve para aprovar o visual antes de
 // qualquer tela mudar. As cores de cada estilo são lidas do CSS real (getComputedStyle no
 // escopo), então a página acompanha o que estiver no src/index.css. Ver docs/design-system.md.
 import { useEffect, useRef, useState } from 'react'
@@ -15,15 +16,15 @@ const LN = ['--ln-bg', '--ln-panel', '--ln-card', '--ln-line', '--ln-t1', '--ln-
 const ESTILOS = [
   { id: 'rl', nome: 'Base rl', onde: 'maior parte do app (184 arquivos)', classe: '', vars: RL, fonte: 'Inter' },
   { id: 'fx', nome: 'Fynix fx', onde: '/clientes, /cliente/*, login, portal, públicas', classe: 'fx', vars: RL, fonte: 'Urbanist' },
-  { id: 'ln', nome: 'Linear ln', onde: 'Atividades', classe: 'ln', vars: LN, fonte: 'Inter 13px' },
+  { id: 'ln', nome: 'Linear ln', onde: 'Atividades', classe: 'ln', vars: LN, fonte: 'Sora + Manrope 13px' },
   { id: 'vt', nome: 'Verta vt', onde: 'VertaTask', classe: 'ln vt', vars: LN, fonte: 'Sora + Manrope' },
 ]
 // Bento da Inicial: hex direto no JSX (src/pages/Inicial.jsx), sem tema. Claro = escuro.
 // null = papel que o bento resolve com paleta crua do Tailwind (white/xx, gray-…), sem hex.
 const BENTO = ['#020027', '#141416', '#FFFFFF', null, null, null, null, '#2A25F0', '#1F8A5B', '#F6C344', '#DC3F45']
 
-// Proposta de alvo (docs/design-system.md, "Paleta alvo"): Verta no claro, o escuro único do
-// app no escuro com o azul Verta clareado. Ainda não está no CSS: aprovar antes.
+// Paleta Verta (docs/design-system.md, "Paleta"), a mesma do :root / .dark. Fica escrita aqui
+// para a coluna de referência; se o CSS mudar, as outras colunas mostram a diferença.
 const ALVO = {
   claro: ['#F8F9FC', '#F2F4FA', '#FFFFFF', '#E4E7F0', '#0B0B14', '#3D4254', '#646A7C', '#2A25F0', '#1B7A50', '#8A6310', '#B83F36'],
   escuro: ['#0D1117', '#141A23', '#1A212C', '#2A3340', '#E6EAF2', '#AEB8CC', '#848EA1', '#6C82FF', '#3CC27A', '#F0A641', '#F2585F'],
@@ -146,16 +147,16 @@ export default function DevDesign() {
       <header className="flex items-start justify-between gap-4">
         <div>
           <p className="text-[11px] uppercase tracking-widest opacity-60">/dev/design</p>
-          <h1 className="text-2xl font-bold">Design system: hoje × proposta</h1>
+          <h1 className="text-2xl font-bold">Design system: estilos × paleta Verta</h1>
           <p className="text-sm opacity-70 max-w-3xl">
-            Cada coluna lê as cores do CSS real do estilo. A última é a proposta de alvo, que ainda não
-            está aplicada em nenhuma tela. Detalhes e decisões em <code>docs/design-system.md</code>.
+            Cada coluna lê as cores do CSS real do estilo; a última é a paleta Verta, aplicada em 14/12/2026.
+            Colunas iguais à última = estilo já unificado. Detalhes em <code>docs/design-system.md</code>.
           </p>
         </div>
         <button className="btn-secondary shrink-0" onClick={toggleTheme}>{escuro ? 'Ver no claro' : 'Ver no escuro'}</button>
       </header>
 
-      <Secao titulo="Paletas, papel a papel" texto="Mesma linha = mesmo papel. Repare em quantos azuis de marca existem e em como o bento ignora o tema.">
+      <Secao titulo="Paletas, papel a papel" texto="Mesma linha = mesmo papel. O bento da Inicial ainda usa hex próprio e ignora o tema.">
         <div className="grid gap-3 grid-cols-[110px_repeat(6,minmax(150px,1fr))] overflow-x-auto">
           <div className="pt-[85px]">
             {PAPEIS.map((p) => <div key={p} className="h-7 flex items-center text-[12px] font-medium">{p}</div>)}
@@ -163,7 +164,7 @@ export default function DevDesign() {
           {ESTILOS.map((e) => <ColunaEstilo key={e.id} estilo={e} tema={theme} />)}
           <ColunaFixa nome="Bento (hex)" onde="Inicial, Colaboradores · sem tema" cores={BENTO} />
           <div className="rounded-xl p-3 ring-2 ring-rl-purple">
-            <Cabecalho nome="Proposta" sub={`Verta · ${escuro ? 'escuro único' : 'claro'}`} />
+            <Cabecalho nome="Paleta Verta" sub={`${escuro ? 'escuro único' : 'claro'} · aplicada`} />
             {(escuro ? ALVO.escuro : ALVO.claro).map((c, i) => <Amostra key={i} cor={c} rotulo={c} />)}
             <p className="text-[11px] opacity-60 mt-2 mb-1">Marca em botão</p>
             <button className="h-8 px-3.5 rounded-lg text-white text-sm font-semibold" style={{ background: escuro ? ALVO.preenchimento.escuro : ALVO.preenchimento.claro }}>
@@ -173,7 +174,7 @@ export default function DevDesign() {
         </div>
       </Secao>
 
-      <Secao titulo="Controles de cada estilo" texto="Os mesmos quatro controles com as classes que cada estilo usa hoje.">
+      <Secao titulo="Controles de cada estilo" texto="Os mesmos controles com as classes de cada estilo. As cores já batem; raio, altura e fonte ainda não (onda 3).">
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {ESTILOS.map((e) => <Controles key={e.id} estilo={e} />)}
         </div>
