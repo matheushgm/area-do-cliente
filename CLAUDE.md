@@ -831,7 +831,10 @@ o nome do arquivo sugerido é o `<title>` do documento. Funções exportadas por
 `Pill` (selo), `Section` (cartão com título), `EmptyState` (lista vazia). Exemplos em `/dev/design`; props no topo de cada
 arquivo. Não crie `Field`, `Kpi`, `Tile` ou `Tabs` local.
 
-**`src/components/UI/Modal.jsx`** — modal base: overlay + Escape fecha; props: `onClose`, `maxWidth` (`sm/md/lg/xl/2xl`, default `md`), `className`. Usar para qualquer modal novo — não criar overlay/backdrop manualmente.
+**`src/components/UI/Modal.jsx`** — a única janela por cima da página. Props: `onClose`, `tipo` (`centro` padrão, `lado` = painel à
+direita, `gaveta` = menu à esquerda, `visor` = tela cheia escura), `maxWidth` (`sm` a `4xl`, `6xl`), `acima` (sobre as outras
+janelas, segura o Esc antes dos atalhos da tela), `className` e `aria-label`. Cuida do fundo, do clique fora, da rolagem e do
+Esc (fecha só a de cima): não ouça Esc na tela nem monte `fixed inset-0` à mão, o lint acusa.
 
 **`src/components/UI/Toast.jsx`** + **`src/hooks/useToast.js`** — toast bottom-right com auto-dismiss. Suporta tipos `success` (default, ícone verde) e `error` (ícone/texto vermelho). Uso:
 ```jsx
@@ -1203,7 +1206,7 @@ ponto âmbar é `rl-yellow`. Em `style`/SVG, `corToken('purple', 0.12)` de `src/
 `docs/design-system.md`; catálogo lado a lado em `/dev/design` (só em DEV). **Tela nova não inventa estilo:** cor só
 por token `rl-*` (nada de hex nem `gray-500` no JSX), controles pelas classes base ou `src/components/UI/`, modal pelo
 `<Modal>`. As descrições de "visual do Linear", "tema Fynix" e "bento" nas seções abaixo descrevem o que existe, não
-um padrão a copiar. Conferir: `npm run lint` dá erro em hex, `rgb()` fixo, paleta crua, `text-[Npx]` e `rounded-[Npx]` (também
+um padrão a copiar. Conferir: `npm run lint` dá erro em hex, `rgb()` fixo, paleta crua, `text-[Npx]`, `rounded-[Npx]` e janela à mão (também
 no GitHub Actions). Não use `eslint-disable`: exceção vai em `ISENTOS` de `scripts/design_regras.mjs`, com o motivo.
 
 ### Sidebar global recolhível

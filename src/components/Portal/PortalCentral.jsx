@@ -11,6 +11,7 @@ import { CATEGORIAS, STATUS, contarCentral, mesesDaCentral, nomeDoMes, noMes, da
 import { copyParaCliente } from '../../lib/copyParaCliente'
 import { portalDecidirCopy, portalDecidirPeca } from '../../lib/portal'
 import MarkdownView from '../Editor/MarkdownView'
+import Modal from '../UI/Modal'
 
 const ICONE_CAT = { roteiro: FileText, imagem: ImageIcon, video: Film, lp: LayoutTemplate }
 
@@ -212,24 +213,20 @@ function Detalhe({ item, posicao, total, onFechar, onAnterior, onProxima, podeDe
   useEffect(() => {
     const h = (e) => {
       if (/input|textarea|select/i.test(e.target?.tagName || '')) return
-      if (e.key === 'Escape') onFechar()
-      else if (e.key === 'ArrowLeft') onAnterior()
+      if (e.key === 'ArrowLeft') onAnterior()
       else if (e.key === 'ArrowRight') onProxima()
       else if ((e.key === 'a' || e.key === 'A') && podeDecidir && item.status === 'pendente') onDecidir(item, { decision: 'aprovado' }).catch(() => {})
     }
     window.addEventListener('keydown', h)
     return () => window.removeEventListener('keydown', h)
-  }, [item, onFechar, onAnterior, onProxima, podeDecidir, onDecidir])
-  useEffect(() => {
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = prev }
-  }, [])
+  }, [item, onAnterior, onProxima, podeDecidir, onDecidir])
   const Ic = ICONE_CAT[item.categoria] || FileText
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 flex items-stretch sm:items-center justify-center sm:p-6" role="dialog" aria-modal="true" aria-label={item.titulo}>
-      <div className="absolute inset-0" onClick={onFechar} aria-hidden="true" />
-      <div className="relative w-full max-w-6xl h-full sm:h-[min(860px,92vh)] bg-rl-card sm:rounded-2xl overflow-hidden flex flex-col lg:flex-row shadow-2xl">
+    <Modal
+      onClose={onFechar} maxWidth="6xl" aria-label={item.titulo}
+      className="!p-0 h-full sm:h-[min(860px,92vh)] max-sm:!absolute max-sm:inset-0 max-sm:!rounded-none max-sm:!border-0 overflow-hidden flex flex-col lg:flex-row"
+      onKeyDown={(e) => { if (e.key === 'Escape' && e.target.tagName === 'TEXTAREA') e.stopPropagation() }} // não perde o texto digitado
+    >
         <div className="flex-1 min-h-[45vh] lg:min-h-0 min-w-0">
           <Midia item={item} />
         </div>
@@ -269,8 +266,7 @@ function Detalhe({ item, posicao, total, onFechar, onAnterior, onProxima, podeDe
             )}
           </div>
         </aside>
-      </div>
-    </div>
+    </Modal>
   )
 }
 

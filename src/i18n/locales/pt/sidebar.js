@@ -30,6 +30,7 @@ export default {
   },
   expandir: 'Expandir menu',
   recolher: 'Recolher menu',
+  navegacao: 'Menu de navegação',
   fecharNavegacao: 'Fechar menu de navegação',
   abrirMenuUsuario: 'Abrir menu do usuário',
   menuUsuario: 'Menu do usuário',

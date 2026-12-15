@@ -8,9 +8,9 @@
 //      ... e renderizar {dialogo} em algum lugar do componente.
 //      Com `acaoSecundaria` aparece um 3º botão e a promessa devolve 'secundaria' nele.
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { createPortal } from 'react-dom'
 import { AlertTriangle, Archive, Trash2, X } from 'lucide-react'
 import { FOCO } from './Campos'
+import Modal from '../UI/Modal'
 import { useI18n, t as tr } from '../../i18n'
 
 const MAX_ITENS = 3
@@ -21,23 +21,14 @@ export function ConfirmarDialog({ titulo, texto = null, rotuloItens = null, iten
   const confirmar = useRef(null)
   // `perigo` põe o foco no Cancelar: um Enter distraído não apaga nada
   useEffect(() => { (perigo ? cancelar : confirmar).current?.focus() }, [perigo])
-  useEffect(() => {
-    // na captura da janela: o Esc não chega no atalho que fecha o painel / limpa a seleção
-    const h = (e) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); onCancelar() } }
-    window.addEventListener('keydown', h, true)
-    return () => window.removeEventListener('keydown', h, true)
-  }, [onCancelar])
   const Icone = icone || (perigo ? AlertTriangle : Archive)
   const BotaoIcone = perigo ? Trash2 : Icone
   const resto = itens.length - maxItens
-  return createPortal(
-    <div className="ln vt fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/50" onClick={onCancelar} aria-hidden="true" />
-      <div
-        role="alertdialog" aria-modal="true" aria-labelledby="confirmar-titulo"
-        className={`relative w-full max-w-[440px] rounded-xl border bg-ln-panel ${perigo ? 'border-ln-red/30' : 'border-ln-ink/[0.1]'}`}
-        style={{ boxShadow: 'var(--ln-shadow-panel)' }}
-      >
+  return (
+    <Modal
+      acima onClose={onCancelar} role="alertdialog" aria-labelledby="confirmar-titulo"
+      className={`ln !p-0 !bg-ln-panel ${perigo ? '!border-ln-red/30' : '!border-ln-ink/[0.1]'}`}
+    >
         <div className="flex items-start gap-3 px-5 pt-5">
           <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${perigo ? 'bg-ln-red/10 text-ln-red' : 'bg-ln-ink/[0.05] text-ln-t2'}`}>
             <Icone className="w-5 h-5" />
@@ -71,9 +62,7 @@ export function ConfirmarDialog({ titulo, texto = null, rotuloItens = null, iten
             <BotaoIcone className="w-3.5 h-3.5" /> {acao}
           </button>
         </div>
-      </div>
-    </div>,
-    document.body,
+    </Modal>
   )
 }
 

@@ -144,6 +144,7 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `public/ferramentas/site-plataforma/index.html`
 - [x] `src/pages/BancoDeAnuncios.jsx`
 - [x] `src/pages/BancoDeLPs.jsx`
+- [x] `src/components/WireframePreview.jsx`
 - [x] `src/components/Wireframes/AplicacaoWireframe.jsx`
 - [x] `src/components/Wireframes/SaasWireframe.jsx`
 - [x] `src/components/Wireframes/VSLWireframe.jsx`

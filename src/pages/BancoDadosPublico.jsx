@@ -11,6 +11,7 @@ import {
 import { useColumnWidths, larguraPadrao } from '../hooks/useColumnWidths'
 import ResizeHandle from '../components/UI/ResizeHandle'
 import { useI18n, idiomaAtual, localeAtual, t as tFora } from '../i18n'
+import Modal from '../components/UI/Modal'
 
 const COL_DATA = '__data'
 const REFRESH_MS = 60_000
@@ -106,13 +107,6 @@ export default function BancoDadosPublico() {
     try { localStorage.setItem('leads.wrap', w ? '0' : '1') } catch { /* modo privado */ }
     return !w
   })
-
-  useEffect(() => {
-    if (!aberto) return
-    const onKey = (e) => { if (e.key === 'Escape') setAberto(null) }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [aberto])
 
   const shell = 'min-h-screen bg-rl-bg text-rl-text'
   const font = { fontFamily: "'Manrope', system-ui, sans-serif" }
@@ -236,9 +230,7 @@ export default function BancoDadosPublico() {
 function LeadDrawer({ lead, campos, onClose }) {
   const { t } = useI18n()
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-black/30" onClick={onClose} />
-      <aside className="relative w-full max-w-md h-full bg-rl-card shadow-xl overflow-y-auto">
+    <Modal tipo="lado" onClose={onClose} aria-label={t('leadsPublico.lead')}>
         <div className="sticky top-0 bg-rl-card border-b border-rl-border px-5 py-4 flex items-center justify-between">
           <div>
             <p className="text-2xs uppercase tracking-wide text-rl-muted font-semibold">{t('leadsPublico.lead')}</p>
@@ -261,8 +253,7 @@ function LeadDrawer({ lead, campos, onClose }) {
             )
           })}
         </dl>
-      </aside>
-    </div>
+    </Modal>
   )
 }
 

@@ -3,7 +3,7 @@ import globals from 'globals'
 import reactPlugin from 'eslint-plugin-react'
 import reactHooksPlugin from 'eslint-plugin-react-hooks'
 import prettierConfig from 'eslint-config-prettier'
-import { REGRAS, isento } from './scripts/design_regras.mjs'
+import { REGRAS, isento, semModal } from './scripts/design_regras.mjs'
 
 // Cor fixa, texto e raio fora da escala no código de tela (docs/design-system.md, onda 7).
 // Mesmos padrões e exceções do inventário.
@@ -13,10 +13,13 @@ const FORA_DO_DESIGN = {
   paleta: 'Cor crua do Tailwind. Use a classe do token: bg-rl-card, text-rl-text, border-rl-border, bg-rl-fill. Exceção só em scripts/design_regras.mjs, com o motivo.',
   textoPx: 'Texto fora da escala. Use text-2xs (11), text-xs (12), text-13, text-sm (14), text-base (16), text-xl (20) ou text-2xl (24).',
   raioPx: 'Raio fora da escala. Use rounded-lg (8), rounded-xl (12), rounded-2xl (16) ou rounded-full.',
+  modal: 'Janela montada à mão. Use o <Modal> de src/components/UI/Modal.jsx (tipo centro, lado, gaveta ou visor).',
 }
-const regrasDesign = REGRAS.filter((r) => FORA_DO_DESIGN[r.id]).flatMap((r) =>
+const proibe = (regras) => ['error', ...regras.flatMap((r) =>
   [`Literal[value=/${r.re.source}/]`, `TemplateElement[value.raw=/${r.re.source}/]`]
-    .map((selector) => ({ selector, message: FORA_DO_DESIGN[r.id] })))
+    .map((selector) => ({ selector, message: FORA_DO_DESIGN[r.id] })))]
+const TELAS = { files: ['src/**/*.{js,jsx}'] }
+const FORA = ['src/dev/**', 'src/i18n/**', 'src/**/Dev*.jsx']
 
 export default [
   js.configs.recommended,
@@ -55,10 +58,9 @@ export default [
       'no-console': 'off',
     },
   },
-  {
-    files: ['src/**/*.{js,jsx}'],
-    ignores: ['src/dev/**', 'src/i18n/**', 'src/**/Dev*.jsx', isento],
-    rules: { 'no-restricted-syntax': ['error', ...regrasDesign] },
-  },
+  // o último bloco que casa vale: tudo; isento de cor = só a janela; tela cheia e fundo de menu = só a cor
+  { ...TELAS, ignores: FORA, rules: { 'no-restricted-syntax': proibe(REGRAS) } },
+  { ...TELAS, ignores: [...FORA, (f) => !isento(f)], rules: { 'no-restricted-syntax': proibe(REGRAS.filter((r) => r.id === 'modal')) } },
+  { ...TELAS, ignores: [...FORA, (f) => !semModal(f)], rules: { 'no-restricted-syntax': proibe(REGRAS.filter((r) => r.id !== 'modal')) } },
   prettierConfig,
 ]

@@ -23,3 +23,11 @@ export const ISENTOS = [
   [/pages\/Login\.jsx$/, 'logo do Google'],
 ]
 export const isento = (f) => ISENTOS.some(([re]) => re.test(f))
+// `fixed inset-0` que não é janela. Todo o resto usa o <Modal>, inclusive os arquivos de ISENTOS.
+const SEM_MODAL = [
+  [/UI\/Modal\.jsx$/, 'é o próprio Modal'],
+  [/(?:HubCentro|ProjectTrafficDashboard|ModoApresentacao|AdsRoadmap)\.jsx$/, 'a própria tela em modo tela cheia'],
+  [/(?:MeetingMinutesModule|DebriefingModule)\.jsx$/, 'fundo invisível que fecha um menu'],
+]
+export const semModal = (f) => SEM_MODAL.some(([re]) => re.test(f))
+export const regrasDe = (f) => REGRAS.filter((r) => (r.id === 'modal' ? !semModal(f) : !isento(f)))

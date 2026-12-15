@@ -4,39 +4,13 @@ import { supabase } from '../lib/supabase'
 import { BANCO_FUNIS as FUNILS, rotuloFunil } from '../lib/constants'
 import { useI18n } from '../i18n'
 import { WIREFRAMES } from '../components/Wireframes'
-import { Layout, Loader2, ChevronDown, Zap, ExternalLink, LayoutTemplate, X } from 'lucide-react'
+import WireframePreview from '../components/WireframePreview'
+import { Layout, Loader2, ChevronDown, Zap, ExternalLink, LayoutTemplate } from 'lucide-react'
 
 const READY_WIREFRAMES = Object.values(WIREFRAMES).filter((w) => w.ready)
 
 function prettyDomain(url) {
   try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url }
-}
-
-function TemplatePreview({ wireframe, onClose }) {
-  const { t } = useI18n()
-  const Component = wireframe.Component
-  return (
-    <div className="fixed inset-0 z-50 bg-black/80 overflow-y-auto" onClick={onClose}>
-      <div className="min-h-full py-8 px-4 flex justify-center">
-        <div className="w-full max-w-3xl" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-lg font-bold text-white">{wireframe.label}</h3>
-              <p className="text-xs text-white/60 mt-0.5">{t('bancosPublicos.lps.modeloSub')}</p>
-            </div>
-            <button
-              onClick={onClose}
-              className="p-2 rounded-lg bg-white/10 text-white hover:bg-white/20 transition-colors"
-              aria-label={t('bancosPublicos.lps.fechar')}
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-          <Component content={wireframe.emptyContent || {}} />
-        </div>
-      </div>
-    </div>
-  )
 }
 
 function LpCard({ lp }) {
@@ -212,7 +186,7 @@ export default function BancoDeLPsPublico() {
       </div>
 
       {templateOpen && (
-        <TemplatePreview wireframe={templateOpen} onClose={() => setTemplateOpen(null)} />
+        <WireframePreview wireframe={templateOpen} onClose={() => setTemplateOpen(null)} />
       )}
     </div>
   )

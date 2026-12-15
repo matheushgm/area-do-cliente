@@ -2034,9 +2034,8 @@ export default function ClientProfile({ project: projectProp, section, onSection
 
         {/* Módulos — drawer no mobile (abre pelo hambúrguer) */}
         {sidebarVisible && (
-          <div className="xl:hidden fixed inset-0 z-50 flex">
-            <div className="absolute inset-0 bg-black/60" onClick={() => setSidebarVisible(false)} />
-            <aside className="relative z-10 flex flex-col w-72 max-w-[85vw] h-full bg-rl-card border-r border-rl-border overflow-y-auto animate-slide-up">
+          <div className="xl:hidden">
+            <Modal tipo="gaveta" onClose={() => setSidebarVisible(false)} aria-label={t('cliente.topo.modulos')}>
               <div className="flex items-center justify-between px-4 py-3 border-b border-rl-border sticky top-0 bg-rl-card z-10">
                 <span className="text-sm font-semibold text-rl-text">{t('cliente.topo.modulos')}</span>
                 <button
@@ -2049,7 +2048,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
               </div>
               <MenuClienteLista menus={menus} ativa={chaveAtiva} contagens={contagensMenu}
                 onEscolher={(chave) => { abrirItemMenu(chave); setSidebarVisible(false) }} />
-            </aside>
+            </Modal>
           </div>
         )}
 

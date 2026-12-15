@@ -3,7 +3,6 @@
 // criativos enviados pela Central de anúncios, antes de irem pro ar.
 // Ao reprovar, ele preenche o motivo + como o anúncio deveria estar.
 import { useCallback, useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { useParams } from 'react-router-dom'
 import {
   Megaphone, Loader2, AlertTriangle, CheckCircle2, XCircle, ExternalLink,
@@ -12,6 +11,7 @@ import {
 } from 'lucide-react'
 import { agruparPorPasta } from '../components/Debriefing/debriefingData'
 import { useI18n, idiomaAtual, localeAtual, t as tSolto } from '../i18n'
+import Modal from '../components/UI/Modal'
 
 // Rótulo = chave em `aprovacao.tipos.*`, traduzida no render.
 const TIPO_META = {
@@ -247,36 +247,15 @@ function PastaBloco({ nome, total, abertaInicial, children }) {
 }
 
 // ─── Lightbox de imagem (desktop + mobile) ────────────────────────────────────
-// Portal no <body> (o glass-card usa backdrop-filter, que quebraria position:
-// fixed de um filho). Fecha por X, clique no fundo ou Esc. O botão de zoom
+// O botão de zoom
 // alterna entre "caber na tela" e tamanho natural com navegação por
 // arrasto/scroll (funciona com dedo no mobile e trackpad/roda no desktop).
 function Lightbox({ src, alt, onClose }) {
   const { t } = useI18n()
   const [zoomed, setZoomed] = useState(false)
 
-  useEffect(() => {
-    function onKey(e) {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    // Trava o scroll da página enquanto o lightbox está aberto
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prev
-    }
-  }, [onClose])
-
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[100] bg-black/95 flex flex-col"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={alt}
-    >
+  return (
+    <Modal tipo="visor" onClose={onClose} aria-label={alt}>
       {/* Barra de controles — sempre visível e clicável acima da imagem */}
       <div
         className="absolute top-0 inset-x-0 z-10 flex items-center justify-end gap-2 p-3 bg-gradient-to-b from-black/70 to-transparent"
@@ -325,8 +304,7 @@ function Lightbox({ src, alt, onClose }) {
           />
         </div>
       )}
-    </div>,
-    document.body
+    </Modal>
   )
 }
 

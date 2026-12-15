@@ -7,6 +7,7 @@ import {
   Phone, Mail, ChevronDown, Loader2,
 } from 'lucide-react'
 import { useI18n, t } from '../i18n'
+import Modal from '../components/UI/Modal'
 
 // ─── Constants (duplicated from CRMModule — standalone page, no shared import) ─
 
@@ -128,22 +129,22 @@ function StageModal({ initial, onSave, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <form onSubmit={handleSubmit} className="bg-rl-card rounded-2xl shadow-xl p-6 w-full max-w-sm space-y-4">
+    <Modal onClose={onClose} maxWidth="sm">
+      <form onSubmit={handleSubmit} className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-rl-text">{initial ? t('crm.etapa.editar') : t('crm.etapa.nova')}</h3>
-          <button type="button" onClick={onClose}><X className="w-4 h-4 text-rl-muted" /></button>
+          <button type="button" onClick={onClose} aria-label={t('comum.fechar')}><X className="w-4 h-4 text-rl-muted" /></button>
         </div>
         <div>
-          <label className="block text-xs font-medium text-rl-subtle mb-1">{t('crm.etapa.nome')}</label>
+          <label className="label-field">{t('crm.etapa.nome')}</label>
           <input autoFocus value={name} onChange={(e) => setName(e.target.value)}
-            className="w-full border border-rl-border rounded-xl px-3 py-2 text-sm outline-none focus:border-rl-purple" required />
+            className="input-field w-full" required />
         </div>
         <div>
-          <label className="block text-xs font-medium text-rl-subtle mb-1">{t('crm.etapa.categoria')}</label>
+          <label className="label-field">{t('crm.etapa.categoria')}</label>
           <div className="relative">
             <select value={category} onChange={(e) => setCategory(e.target.value)}
-              className="w-full border border-rl-border rounded-xl px-3 py-2 text-sm appearance-none pr-8 outline-none focus:border-rl-purple">
+              className="input-field w-full appearance-none pr-8">
               {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
             </select>
             <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-rl-muted pointer-events-none" />
@@ -154,11 +155,11 @@ function StageModal({ initial, onSave, onClose }) {
           </div>
         </div>
         <div className="flex gap-2">
-          <button type="submit" className="flex-1 bg-rl-fill text-white rounded-xl py-2 text-sm font-semibold hover:bg-rl-fill-hover transition-colors">{t('comum.salvar')}</button>
-          <button type="button" onClick={onClose} className="px-4 border border-rl-border rounded-xl text-sm text-rl-subtle hover:bg-rl-surface transition-colors">{t('comum.cancelar')}</button>
+          <button type="submit" className="btn-primary flex-1">{t('comum.salvar')}</button>
+          <button type="button" onClick={onClose} className="btn-secondary">{t('comum.cancelar')}</button>
         </div>
       </form>
-    </div>
+    </Modal>
   )
 }
 

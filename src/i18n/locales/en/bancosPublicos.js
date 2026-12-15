@@ -18,8 +18,6 @@ export default {
     semPreview: 'No preview',
     modelosPadrao: 'Standard templates',
     modelosSub: 'reference landing page structures',
-    modeloSub: 'Standard template · reference structure',
-    fechar: 'Close',
     contagem: { one: '{count} LP', other: '{count} LPs' },
     vazio: 'No landing pages found with these filters',
   },

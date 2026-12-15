@@ -56,8 +56,9 @@ Medido em 14/12/2026 (429 arquivos de `src/`, sem `dev/` e `Dev*`):
 | raio fora da escala | 16 | 11 |
 | modal à mão | 19 | 19 |
 
-Em 15/12/2026, depois da onda 6: **zero** hex, paleta crua, texto e raio fora da escala; restam os 19 modais
-montados à mão. Cor fixa que **não** é desvio está na lista `ISENTOS` de `scripts/design_regras.mjs`, cada grupo com o motivo: PDF,
+Em 15/12/2026, depois da onda 6: **zero** hex, paleta crua, texto e raio fora da escala; e zero janela montada
+à mão desde que as 12 que existiam passaram para o `<Modal>` (os outros 7 `fixed inset-0` não são janela: tela cheia e
+fundo de menu, lista `SEM_MODAL`). Cor fixa que **não** é desvio está na lista `ISENTOS` de `scripts/design_regras.mjs`, cada grupo com o motivo: PDF,
 arte e wireframe do cliente, cor do ClickUp ou do canal, paleta que a pessoa escolhe, cor gravada no banco,
 escala de nota e o logo do Google.
 
@@ -148,11 +149,19 @@ desabilitado: no JSX só entra layout (`w-full`, `flex-1`, `shrink-0`, `mt-2`).
 | `Pill` | selo de status: `cor` `muted`, `purple`, `green`, `gold`, `red`, `cyan` |
 | `Section` | cartão com título, subtítulo e ação à direita; `denso` para o `ln` |
 | `EmptyState` | lista vazia; `caixa` põe a moldura tracejada |
-| `Modal`, `Toast`, `PessoaAvatar`, `MoneyInput`, `PercentInput` | já existiam (o `Modal` ganhou `role="dialog"`) |
+| `Modal` | toda janela: `tipo` `centro` (padrão), `lado` (painel à direita), `gaveta` (menu à esquerda) ou `visor` (tela cheia escura); ver "Janelas" |
+| `Toast`, `PessoaAvatar`, `MoneyInput`, `PercentInput` | já existiam |
 
 Todos estão no `/dev/design`. Ficaram locais, de propósito: botão tracejado ("+ adicionar"), opção em forma
 de cartão, seletor redondo, "aceitar" verde, as abas `ln-tab` e as abas sublinhadas; e as funções que só têm o
 mesmo nome (`Field` que exibe um dado, `Bloco` e `Cartao` de um item de lista).
+
+### Janelas
+
+O `Modal` cuida do fundo escuro, do clique fora, da rolagem da página atrás e do Esc, que fecha **só a janela de cima**.
+Não ouça Esc nem mexa em `document.body.style.overflow` por conta própria. Janela sem título ligado por
+`aria-labelledby` leva `aria-label`. `acima` põe a janela num portal, sobre as outras, e segura o Esc antes dos
+atalhos da tela (confirmação; o `visor` já é assim). Para mudar largura ou fundo do painel, `className` com `!`.
 
 ## Ordem da unificação
 
@@ -180,10 +189,10 @@ Cada onda é um PR, conferido no claro e no escuro, com o `--resumo` antes e dep
    `src/components/Inicial/bento.jsx`. O violeta saiu: o que era violeta é o azul da marca. `Wireframes/` ficou
    isento, porque desenha a página do cliente.
 7. ✅ **Guarda** (15/12/2026): `npm run lint` dá erro em hex, `rgb()` com número (preto e branco puros passam),
-   paleta crua, `text-[Npx]` e `rounded-[Npx]`. Regra nativa `no-restricted-syntax` no `eslint.config.js`, com os
+   paleta crua, `text-[Npx]`, `rounded-[Npx]` e janela montada à mão. Regra nativa `no-restricted-syntax` no `eslint.config.js`, com os
    padrões e as exceções de `scripts/design_regras.mjs`, os mesmos do inventário. Ficam de fora `src/dev/`,
    `src/i18n/` e `Dev*.jsx`. O GitHub Actions (`.github/workflows/lint.yml`) roda o lint em todo PR e no push da
-   `main`; só avisa, não segura o deploy. Cor em CSS, modal montado à mão e o viewer do Dashboard o lint não vê.
+   `main`; só avisa, não segura o deploy. Cor em CSS e o viewer do Dashboard o lint não vê.
 
 ## Regra para tela nova (já vale)
 

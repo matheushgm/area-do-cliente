@@ -20,8 +20,6 @@ export default {
     semPreview: 'Sem preview',
     modelosPadrao: 'Modelos padrão',
     modelosSub: 'estruturas de referência de landing page',
-    modeloSub: 'Modelo padrão · estrutura de referência',
-    fechar: 'Fechar',
     contagem: { one: '{count} LP', other: '{count} LPs' },
     vazio: 'Nenhuma landing page encontrada com esses filtros',
   },

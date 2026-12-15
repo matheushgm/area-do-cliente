@@ -11,6 +11,7 @@ import { tipoDoAnexo, fmtBytes } from '../lib/anexos'
 import { StatusIcon, Avatar, PrioridadeIcon } from '../components/Tarefas/Campos'
 import { corDaPessoa, iniciais, fmtVencimentoClickUp, fmtDataNumerica, rotuloStatus, rotuloPrioridade, progressoChecklists, COR_NEUTRA } from '../lib/tarefas'
 import { useI18n, idiomaAtual } from '../i18n'
+import Modal from '../components/UI/Modal'
 
 const semAcento = (x) => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
@@ -273,11 +274,6 @@ function Vazio({ texto }) {
 function Detalhe({ tarefa, estado, statusesDe, pessoas, lista, pai, subs, onAbrir, onFechar }) {
   const { t } = useI18n()
   const [preview, setPreview] = useState(null)
-  useEffect(() => {
-    const h = (e) => { if (e.key === 'Escape' && preview === null) onFechar() }
-    document.addEventListener('keydown', h)
-    return () => document.removeEventListener('keydown', h)
-  }, [onFechar, preview])
   const st = statusesDe(tarefa).find((s) => s.key === tarefa.status) || { key: tarefa.status, label: tarefa.status, cor: COR_NEUTRA }
   const resp = pessoasDe(tarefa, pessoas)
   const d = estado?.dados
@@ -285,9 +281,7 @@ function Detalhe({ tarefa, estado, statusesDe, pessoas, lista, pai, subs, onAbri
   const check = progressoChecklists(d?.checklists)
   const venc = fmtVencimentoClickUp(tarefa.vencimento, { status_tipo: tarefa.tipo })
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={tarefa.titulo}>
-      <button type="button" className="absolute inset-0 bg-black/30" aria-label={t('listaPublica.fechar')} onClick={onFechar} />
-      <aside className="ln vt relative w-full sm:w-[560px] h-full bg-ln-panel shadow-2xl overflow-y-auto">
+    <Modal tipo="lado" maxWidth="xl" onClose={onFechar} aria-label={tarefa.titulo} className="ln !bg-ln-panel">
         <div className="sticky top-0 z-[1] flex items-center justify-between gap-2 px-5 h-12 bg-ln-panel border-b border-ln-line/70">
           <p className="text-xs text-ln-t3 truncate">{lista}</p>
           <button type="button" onClick={onFechar} className="ln-iconbtn" aria-label={t('listaPublica.fechar')}><X className="w-4 h-4" /></button>
@@ -378,9 +372,8 @@ function Detalhe({ tarefa, estado, statusesDe, pessoas, lista, pai, subs, onAbri
             </Bloco>
           )}
         </div>
-      </aside>
       {preview !== null && <AnexoPreview anexos={anexos} indice={preview} onFechar={() => setPreview(null)} />}
-    </div>
+    </Modal>
   )
 }
 

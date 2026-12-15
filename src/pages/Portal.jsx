@@ -20,6 +20,7 @@ import PortalSolicitacoes from '../components/Portal/PortalSolicitacoes'
 import PortalInicio from '../components/Portal/PortalInicio'
 import { usePortalCentral, usePortalPedidos } from '../hooks/usePortalDados'
 import { useI18n } from '../i18n'
+import Modal from '../components/UI/Modal'
 
 // Nome do módulo na tela: o `label` de portalModules.js fica em pt (a API importa).
 // Módulo sem chave no dicionário mostra o `label` do arquivo.
@@ -276,15 +277,14 @@ export default function Portal() {
         </aside>
 
         {menuOpen && (
-          <div className="lg:hidden fixed inset-0 z-50 flex">
-            <div className="absolute inset-0 bg-black/60" onClick={() => setMenuOpen(false)} />
-            <aside className="relative z-10 flex flex-col w-72 max-w-[85vw] h-full bg-rl-card border-r border-rl-border overflow-y-auto animate-slide-up">
+          <div className="lg:hidden">
+            <Modal tipo="gaveta" onClose={() => setMenuOpen(false)} aria-label={t('portal.modulos')}>
               <div className="flex items-center justify-between px-4 py-3 border-b border-rl-border">
                 <span className="text-sm font-semibold text-rl-text">{t('portal.modulos')}</span>
                 <button onClick={() => setMenuOpen(false)} className="p-1.5 rounded-lg text-rl-muted hover:text-rl-text hover:bg-rl-surface" aria-label={t('portal.fecharMenu')}><X className="w-4 h-4" /></button>
               </div>
               <div className="p-2"><NavList modules={modules} active={active} onPick={(id) => { setActive(id); setMenuOpen(false) }} badges={badges} /></div>
-            </aside>
+            </Modal>
           </div>
         )}
 

@@ -2,10 +2,10 @@
 // áudio, PDF e texto abrem dentro da Área; o resto mostra um cartão com o
 // botão de baixar. Setas/← → trocam de anexo, Esc fecha.
 import { useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { X, Download, ChevronLeft, ChevronRight, ExternalLink, FileText, Loader2 } from 'lucide-react'
 import { tipoDoAnexo, urlDoAnexo, urlParaExibir, nomeDoAnexo, fmtBytes } from '../../lib/anexos'
 import { useI18n } from '../../i18n'
+import Modal from './Modal'
 
 export default function AnexoPreview({ anexos = [], indice = 0, bucket, onFechar }) {
   const { t } = useI18n()
@@ -32,13 +32,12 @@ export default function AnexoPreview({ anexos = [], indice = 0, bucket, onFechar
 
   useEffect(() => {
     const h = (e) => {
-      if (e.key === 'Escape') { e.stopPropagation(); onFechar() }
       if (e.key === 'ArrowRight' && i < anexos.length - 1) setI(i + 1)
       if (e.key === 'ArrowLeft' && i > 0) setI(i - 1)
     }
     document.addEventListener('keydown', h, true)
     return () => document.removeEventListener('keydown', h, true)
-  }, [i, anexos.length, onFechar])
+  }, [i, anexos.length])
 
   if (!a) return null
   const nome = nomeDoAnexo(a)
@@ -64,8 +63,8 @@ export default function AnexoPreview({ anexos = [], indice = 0, bucket, onFechar
     <Cartao nome={nome} a={a} url={url} />
   )
 
-  return createPortal(
-    <div className="fixed inset-0 z-[100] bg-black/85 flex flex-col" onClick={onFechar} role="dialog" aria-modal="true" aria-label={t('ui.anexo.previa', { nome })}>
+  return (
+    <Modal tipo="visor" onClose={onFechar} aria-label={t('ui.anexo.previa', { nome })}>
       <div className="flex items-center gap-3 h-12 px-4 text-white shrink-0" onClick={(e) => e.stopPropagation()}>
         <FileText className="w-4 h-4 opacity-70 shrink-0" />
         <span className="text-sm font-medium truncate">{nome}</span>
@@ -76,7 +75,7 @@ export default function AnexoPreview({ anexos = [], indice = 0, bucket, onFechar
         {url && <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-white/10 hover:bg-white/20" title={t('ui.anexo.novaAba')}><ExternalLink className="w-3.5 h-3.5" /></a>}
         <button type="button" onClick={onFechar} className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-white/10 hover:bg-white/20" aria-label={t('comum.fechar')}><X className="w-4 h-4" /></button>
       </div>
-      <div className="flex-1 min-h-0 flex items-center justify-center px-14 pb-6" onClick={(e) => e.stopPropagation()}>
+      <div className="flex-1 min-h-0 flex items-center justify-center px-14 pb-6" onClick={(e) => { if (e.target !== e.currentTarget) e.stopPropagation() }}>
         {corpo}
       </div>
       {anexos.length > 1 && (
@@ -85,8 +84,7 @@ export default function AnexoPreview({ anexos = [], indice = 0, bucket, onFechar
           <button type="button" disabled={i === anexos.length - 1} onClick={(e) => { e.stopPropagation(); setI(i + 1) }} className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 text-white inline-flex items-center justify-center" aria-label={t('ui.anexo.proximo')}><ChevronRight className="w-5 h-5" /></button>
         </>
       )}
-    </div>,
-    document.body,
+    </Modal>
   )
 }
 

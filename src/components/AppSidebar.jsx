@@ -4,6 +4,7 @@ import { useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useTheme } from '../hooks/useTheme'
 import { useI18n, IDIOMAS } from '../i18n'
+import Modal from './UI/Modal'
 import { canViewSquadsReport } from '../lib/utils'
 import NotificacoesModal from './NotificacoesModal'
 import { baseProjectsOf, sidebarCounts } from '../lib/dashboardCounts'
@@ -666,11 +667,10 @@ export default function AppSidebar({ open, onClose }) {
 
       {/* ── Mobile overlay ──────────────────────────────── */}
       {open && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div className="absolute inset-0 bg-black/60" onClick={onClose} />
-          <aside className="relative z-10 flex flex-col w-60 h-full border-r border-rl-border bg-rl-surface overflow-y-auto scroll-hide animate-slide-up">
+        <div className="lg:hidden">
+          <Modal tipo="gaveta" onClose={onClose} aria-label={t('sidebar.navegacao')} className="!w-60 !bg-rl-surface scroll-hide">
             <SidebarContent {...sharedProps} />
-          </aside>
+          </Modal>
         </div>
       )}
     </>

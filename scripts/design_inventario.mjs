@@ -13,7 +13,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, extname, relative, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
-import { REGRAS, isento } from './design_regras.mjs'
+import { REGRAS, regrasDe } from './design_regras.mjs'
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url))
 const IGNORAR_DIR = new Set(['node_modules', 'dev', 'fixtures', 'vendor', 'mock', 'i18n'])
@@ -36,8 +36,7 @@ export function analisar(src, arquivo = '') {
   const limpo = semComentarios(src)
   const linhaDe = (i) => limpo.slice(0, i).split('\n').length
   const desvios = []
-  const regras = isento(arquivo) ? REGRAS.filter((r) => r.id === 'modal') : REGRAS
-  for (const r of regras) for (const m of limpo.matchAll(r.re)) desvios.push({ regra: r.id, linha: linhaDe(m.index), trecho: m[0] })
+  for (const r of regrasDe(arquivo)) for (const m of limpo.matchAll(r.re)) desvios.push({ regra: r.id, linha: linhaDe(m.index), trecho: m[0] })
   const conta = Object.fromEntries(REGRAS.map((r) => [r.id, desvios.filter((d) => d.regra === r.id).length]))
   const pontos = REGRAS.reduce((s, r) => s + conta[r.id] * r.peso, 0)
   const dialetos = DIALETOS.filter((d) => d.re.test(limpo)).map((d) => d.id)
@@ -82,6 +81,11 @@ async function autoteste() {
   assert.equal(await avisos(ruim, 'src/pages/Exemplo.jsx'), 4)
   assert.equal(await avisos(ruim, 'src/lib/exemploPDF.js'), 0)
   assert.equal(await avisos('// #123456\nexport const B = () => <a href="#topo" className="bg-rl-card">Pedido #1234</a>\n', 'src/pages/Exemplo.jsx'), 0)
+  const janela = 'export const C = () => <div className="fixed inset-0 z-50" />\n'
+  assert.equal(await avisos(janela, 'src/pages/Exemplo.jsx'), 1)
+  assert.equal(await avisos(janela, 'src/pages/CRMPublico.jsx'), 1) // isento só de cor
+  assert.equal(await avisos(janela, 'src/components/UI/Modal.jsx'), 0)
+  assert.equal(await avisos(ruim, 'src/components/UI/Modal.jsx'), 4) // isento só da janela
   console.log('design_inventario: autoteste ok')
 }
 
