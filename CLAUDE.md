@@ -565,10 +565,17 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   (`gerar`, `pendentes`, `vincular`, `ignorar`). No editor, "Preencher com IA" recebe a transcrição colada ou em arquivo,
   preenche só o vazio e soma os passos; ao salvar grava a transcrição em `meeting_transcricoes` (nunca em
   `meeting_minutes`: o portal lê `select=*`). `ia.mudancas` = o que conferir no cadastro (a IA não grava nada).
-- **Rascunho:** `status = 'rascunho'` só vem da busca do Meet; salvar no editor vira `revisada`. Rascunho não compartilha,
-  não cria tarefas e não aparece no portal nem no link público (`api/portal.js` e `api/meeting-minute.js` filtram `status=eq.revisada`).
-- **Criar tarefas** (`src/lib/atasTarefas.js`): um passo = uma tarefa na lista Geral do cliente, com o token de quem
-  clicou (vai ao ClickUp pela outbox); passo do cliente vai para o usuário Cliente. A ata mostra "Concluída" pela tarefa.
+- **Tela (2026-12-15, pedido do Matheus):** a lista é uma tabela (`src/components/Atas/AtasTabela.jsx`: data, reunião, participantes,
+  links, tarefas aprovadas), da mais recente para a mais antiga; clicar abre a ata, que já é editável (`MinuteEditor`, não há mais tela só de
+  leitura). Os campos travam enquanto grava e sair com mudança não salva pergunta antes.
+- **Sem assinaturas (2026-12-15):** saíram as três assinaturas, as ciências do cliente e a trava de edição; `/ata/:token` é só leitura e
+  `api/meeting-minute.js` só responde GET. `internal_signatures`, `client_signature` e `client_acknowledgements` ficaram no banco, sem uso.
+- **Rascunho:** `status = 'rascunho'` só vem da busca do Meet; "Salvar ata" vira `revisada` (aprovar tarefa não muda o status). Rascunho não
+  compartilha e não aparece no portal nem no link público (`api/portal.js` e `api/meeting-minute.js` filtram `status=eq.revisada`).
+- **Aprovar tarefas** (`criarTarefasDaAta` em `src/lib/atasTarefas.js`; "Aprovar" no passo ou "Aprovar todas", também no rascunho): grava o que está
+  na tela e cria um passo = uma tarefa na lista Geral do cliente, com o token de quem
+  clicou (vai ao ClickUp pela outbox); passo do cliente vai para o usuário Cliente. Passo com `tarefa_id` fica só
+  para leitura, com o link (dali em diante edita-se a tarefa), e mostra "Concluída" pela tarefa.
 - **Busca do Meet** (`api/_meet.js`, `api/_meet_varrer.js`, a cada 10 min pelo pg_cron da 177, que chama `GET /api/ata-ia`;
   o plano Hobby só aceita **12 funções Node** por deploy e hoje são 9; as edge não contam): a conta de serviço do
   `GCHAT_SA_KEY` age como cada pessoa com `google_chat_id` (delegação para o domínio, escopos `ESCOPOS_MEET`, só leitura),

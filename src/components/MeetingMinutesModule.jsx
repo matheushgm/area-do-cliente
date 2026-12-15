@@ -1,10 +1,12 @@
-import { fmtDate, todayISO, fmtCurrency, fmtNum, corToken } from '../lib/utils'
+import { fmtDate, todayISO, fmtCurrency, fmtNum } from '../lib/utils'
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { lerRetrato, periodoDoRetrato } from '../lib/retratoAta'
 import { criarTarefasDaAta, passosSemTarefa } from '../lib/atasTarefas'
 import { PreencherComIA, MudancasIA, TranscricaoAta, ReunioesSemCliente, DocumentosAta, AnotacoesNaIntegra } from './Atas/AtaIA'
 import { ResponsavelCampo, DataCampo } from './Tarefas/Campos'
+import AtasTabela from './Atas/AtasTabela'
+import { useConfirmar } from './Tarefas/Confirmacao'
 import PessoaAvatar from './UI/PessoaAvatar'
 import { paraInputDate } from '../lib/tarefas'
 import { useApp } from '../context/AppContext'
@@ -13,11 +15,11 @@ import Toast from './UI/Toast'
 import { useToast } from '../hooks/useToast'
 import { useI18n, t as tGlobal } from '../i18n'
 import {
-  FileText, Plus, Calendar, Video, Users, Edit2, Trash2,
-  X, Loader2, ExternalLink, ChevronRight, Save, ArrowLeft,
+  FileText, Plus, Calendar, Video, Users, Trash2,
+  X, Loader2, ExternalLink, Save, ArrowLeft,
   Megaphone, ShoppingCart, Target, Lightbulb, AlertTriangle,
-  TrendingUp, CheckSquare, Link2, Check, CheckCircle2, Lock,
-  PenLine, UserCircle2, ChevronDown, Flag, BarChart3, Sparkles,
+  TrendingUp, CheckSquare, Link2, Check, CheckCircle2,
+  UserCircle2, ChevronDown, Flag, BarChart3, Sparkles,
 } from 'lucide-react'
 
 // Iniciais de um nome pra fallback de avatar (ex.: "João Silva" → "JS")
@@ -97,31 +99,6 @@ function ParticipantsSelect({ members, selectedIds, onChange }) {
       )}
     </div>
   )
-}
-
-// ─── Configuração das 3 assinaturas ──────────────────────────────────────────
-// label/shortLabel são getters do dicionário `atas` (o id é a chave gravada).
-const SIGNATURE_ROLES = [
-  { id: 'account_manager', source: 'internal', color: corToken('fill') },
-  { id: 'trafego',         source: 'internal', color: corToken('fill-hover') },
-  { id: 'client',          source: 'client',   color: corToken('green-fill') },
-].map((r) => Object.defineProperties(r, {
-  label:      { get: () => tGlobal(`atas.papeis.${r.id}`), enumerable: true },
-  shortLabel: { get: () => tGlobal(`atas.papeisCurto.${r.id}`), enumerable: true },
-}))
-
-// Resumo do status de assinaturas dado um minute (read-only chips). Usado
-// no MinuteCard pra mostrar 3 pontinhos coloridos com tooltip.
-function signatureStatus(minute) {
-  const internal = minute?.internal_signatures || {}
-  const client   = minute?.client_signature || null
-  return {
-    account_manager: !!internal.account_manager,
-    trafego:         !!internal.trafego,
-    client:          !!client,
-    allSigned:       !!internal.account_manager && !!internal.trafego && !!client,
-    anySigned:       !!internal.account_manager || !!internal.trafego || !!client,
-  }
 }
 
 // ─── Template estruturado da ata ────────────────────────────────────────────
@@ -205,8 +182,13 @@ export function RetratoAta({ retrato }) {
   )
 }
 
-// ─── Editor de uma ata ──────────────────────────────────────────────────────
-function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onCancel, showToast }) {
+// Linhas que o texto ocupa, contando as que quebram: a caixa abre mostrando tudo, sem rolagem dentro dela.
+const linhasDe = (texto, minimo) => Math.max(minimo, Math.min(40, String(texto || '').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 110)), 0)))
+
+// ─── Ata aberta ──────────────────────────────────────────────────────────────
+// Leitura e edição são a mesma tela. "Salvar ata" é a revisão humana (o rascunho da IA vira ata revisada,
+// que o cliente pode ver); aprovar tarefa grava o que está na tela sem mudar isso.
+function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClose, onShare, copiado, showToast }) {
   const { t } = useI18n()
   const [title,        setTitle]        = useState(initial?.title || '')
   const [meetingDate,  setMeetingDate]  = useState(initial?.meeting_date || todayISO())
@@ -217,6 +199,24 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
   const [template,     setTemplate]     = useState(initial?.template || {})
   const [actions,      setActions]      = useState(Array.isArray(initial?.next_actions) ? initial.next_actions : [])
   const [saving,       setSaving]       = useState(false)
+  const [aprovando,    setAprovando]    = useState(null) // ids dos passos que estão virando tarefa
+  const [tarefas,      setTarefas]      = useState({})   // tarefa_id → { status_tipo }
+  const [confirmar, dialogo] = useConfirmar()
+  const rascunho = initial?.status === 'rascunho'
+  const ocupado = saving || !!aprovando
+  const idsTarefas = actions.map((a) => a.tarefa_id).filter(Boolean).join(',')
+  const aprovaveis = passosSemTarefa({ next_actions: actions })
+
+  const retratoTela = JSON.stringify([title, meetingDate, recordingUrl, participantIds, template, actions])
+  const [gravado, setGravado] = useState(retratoTela) // o que está no banco, para avisar ao sair sem salvar
+
+  useEffect(() => {
+    if (!idsTarefas) return
+    let vivo = true
+    supabase.from('tarefas_itens').select('id,status_tipo').in('id', idsTarefas.split(','))
+      .then(({ data }) => { if (vivo) setTarefas(Object.fromEntries((data || []).map((x) => [x.id, x]))) })
+    return () => { vivo = false }
+  }, [idsTarefas])
   // Ata pela IA: o que ela devolveu (mudanças para conferir) e a transcrição nova, gravada ao salvar.
   const [ia,           setIa]           = useState(initial?.ia || null)
   const [transcricao,  setTranscricao]  = useState(null)
@@ -237,6 +237,8 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
   function setField(id, value) {
     setTemplate((prev) => ({ ...prev, [id]: value }))
   }
+
+  const externos = (Array.isArray(initial?.attendees) ? initial.attendees : []).filter((n) => !members.some((m) => m.name === n))
 
   // Seções antigas só aparecem se a ata já as tinha preenchidas.
   const secoes = TEMPLATE_SECTIONS.filter((s) => !s.antiga || (initial?.template?.[s.id] || '').trim())
@@ -260,16 +262,15 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
     setActions((prev) => prev.filter((a) => a.id !== id))
   }
 
-  async function handleSave() {
+  // Grava o que está na tela e devolve a linha do banco (null se falhou).
+  async function gravar(status) {
     if (!title.trim() || !meetingDate) {
       showToast(t('atas.preenchaTituloData'), 'error')
-      return
+      return null
     }
-    setSaving(true)
-    // Deriva os nomes dos participantes selecionados (mantém compatibilidade
-    // com a exibição existente que usa `attendees`).
-    const selectedMembers = members.filter((m) => participantIds.includes(m.id))
-    const attendeesArr = selectedMembers.map((m) => m.name).filter(Boolean)
+    // `attendees` são os nomes que as outras telas mostram: os selecionados mais quem não é do time
+    // (o cliente, que veio do Meet).
+    const selecionados = members.filter((m) => participantIds.includes(m.id)).map((m) => m.name).filter(Boolean)
     // Retrato dos números: calculado na 1ª gravação e de novo só se o período mudar
     // (data da reunião trocada, ou reunião futura que ainda não aconteceu). Falhar
     // aqui não impede salvar: a ata fica com o retrato que já tinha.
@@ -282,52 +283,120 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
         console.warn('[atas] retrato dos números:', e.message)
       }
     }
+    // Passo que outra pessoa aprovou com esta tela aberta já tem tarefa: não perder o vínculo nem criar outra.
+    let passos = actions
+    if (initial?.id) {
+      const { data, error } = await supabase.from('meeting_minutes').select('next_actions').eq('id', initial.id).single()
+      if (error) { showToast(error.message, 'error'); return null }
+      const criadas = new Map((data.next_actions || []).filter((a) => a.tarefa_id).map((a) => [a.id, a.tarefa_id]))
+      passos = actions.map((a) => (a.tarefa_id || !criadas.has(a.id) ? a : { ...a, tarefa_id: criadas.get(a.id) }))
+    }
     const payload = {
       project_id:      projectId,
       title:           title.trim(),
       meeting_date:    meetingDate,
       recording_url:   recordingUrl.trim() || null,
-      attendees:       attendeesArr,
+      attendees:       [...selecionados, ...externos],
       participant_ids: participantIds,
       template:        tpl,
-      next_actions:    actions,
-      // salvar no editor é a revisão humana: o rascunho da IA deixa de ser rascunho
-      status:          'revisada',
+      next_actions:    passos,
+      status,
       origem:          transcricao && initial?.origem !== 'meet' ? 'transcricao' : (initial?.origem || 'manual'),
       ia,
       updated_at:      new Date().toISOString(),
     }
-    let result
-    if (initial?.id) {
-      result = await supabase.from('meeting_minutes').update(payload).eq('id', initial.id).select().single()
-    } else {
-      result = await supabase.from('meeting_minutes').insert({ ...payload, created_by: currentUserId }).select().single()
-    }
-    if (!result.error && transcricao) {
-      const { error } = await supabase.from('meeting_transcricoes').upsert(
-        { minute_id: result.data.id, project_id: projectId, texto: transcricao, fonte: 'manual' },
+    const tabela = supabase.from('meeting_minutes')
+    const { data, error } = await (initial?.id ? tabela.update(payload).eq('id', initial.id) : tabela.insert({ ...payload, created_by: currentUser?.id })).select().single()
+    if (error) { showToast(error.message, 'error'); return null }
+    if (transcricao) {
+      const { error: e } = await supabase.from('meeting_transcricoes').upsert(
+        { minute_id: data.id, project_id: projectId, texto: transcricao, fonte: 'manual' },
         { onConflict: 'minute_id' },
       )
-      if (error) console.warn('[atas] transcrição:', error.message)
+      if (e) console.warn('[atas] transcrição:', e.message)
     }
+    return data
+  }
+
+  // A tela passa a mostrar a linha gravada (retrato calculado, tarefas criadas).
+  function mostrar(salva) {
+    const passos = salva.next_actions || []
+    setTitle(salva.title); setTemplate(salva.template || {}); setActions(passos); setRecordingUrl(salva.recording_url || '')
+    setGravado(JSON.stringify([salva.title, meetingDate, salva.recording_url || '', participantIds, salva.template || {}, passos]))
+    onSaved(salva)
+  }
+
+  async function salvar() {
+    setSaving(true)
+    const salva = await gravar('revisada')
     setSaving(false)
-    if (result.error) { showToast(result.error.message, 'error'); return }
-    onSaved(result.data)
+    if (!salva) return
+    mostrar(salva)
+    showToast(t('atas.salva'))
+  }
+
+  // Aprovar = gravar o que está na tela e criar no VertaTask as tarefas dos passos escolhidos.
+  async function aprovar(ids) {
+    setAprovando(ids)
+    let salva = null
+    try {
+      salva = await gravar(initial?.status || 'revisada')
+      if (!salva) return
+      const r = await criarTarefasDaAta({ supabase, minute: salva, projectId, user: currentUser, membros: members, ids })
+      salva = r.minute
+      showToast(r.falhas ? t('atas.tarefas.algumasFalharam', { count: r.falhas }) : t('atas.tarefas.criadas', { count: r.criadas }), r.falhas ? 'error' : 'success')
+    } catch (e) {
+      showToast(e.message, 'error')
+    } finally {
+      setAprovando(null)
+      if (salva) mostrar(salva)
+    }
+  }
+
+  async function sair() {
+    if (retratoTela !== gravado && !(await confirmar({ titulo: t('atas.sairTitulo'), texto: t('atas.sairTexto'), acao: t('atas.sairAcao'), perigo: true }))) return
+    onClose()
   }
 
   return (
     <div className="space-y-5">
       {/* Header com voltar/salvar */}
       <div className="flex items-center justify-between gap-2 sticky top-0 bg-rl-bg/95 backdrop-blur z-10 -mx-2 px-2 py-2 border-b border-rl-border">
-        <button onClick={onCancel} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-rl-muted hover:text-rl-text hover:bg-rl-surface transition">
+        <button onClick={sair} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-rl-muted hover:text-rl-text hover:bg-rl-surface transition">
           <ArrowLeft className="w-4 h-4" /> {t('comum.voltar')}
         </button>
-        <button onClick={handleSave} disabled={saving || !title.trim() || !meetingDate} className="btn-primary btn-sm">
-          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          {saving ? t('comum.salvando') : t('atas.salvarAta')}
-        </button>
+        <div className="flex items-center gap-2">
+          {initial?.id && (
+            <button
+              type="button"
+              onClick={() => onShare(initial)}
+              disabled={rascunho || ocupado}
+              className="btn-secondary btn-sm"
+              title={rascunho ? t('atas.ia.revisarAntes') : t('atas.compartilharTitulo')}
+            >
+              {copiado ? <Check className="w-4 h-4 text-rl-green" /> : <Link2 className="w-4 h-4" />}
+              {copiado ? t('atas.linkCopiadoBotao') : t('atas.compartilhar')}
+            </button>
+          )}
+          <button type="button" onClick={salvar} disabled={ocupado || !title.trim() || !meetingDate} className="btn-primary btn-sm">
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            {saving ? t('comum.salvando') : t('atas.salvarAta')}
+          </button>
+        </div>
       </div>
 
+      {rascunho && (
+        <div className="rounded-xl bg-rl-purple/5 border border-rl-purple/30 p-4 flex items-start gap-3">
+          <Sparkles className="w-4 h-4 text-rl-purple mt-0.5 shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-bold text-rl-text">{t('atas.ia.rascunhoTitulo')}</p>
+            <p className="text-xs text-rl-muted mt-0.5">{t(initial.ia?.fonte === 'anotacoes' ? 'atas.ia.rascunhoTextoAnotacoes' : 'atas.ia.rascunhoTexto')}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Travado enquanto grava: a tela recebe a linha do banco no fim e apagaria o que fosse digitado. */}
+      <fieldset disabled={ocupado} className="space-y-5 min-w-0">
       {/* Cabeçalho da ata */}
       <div className="glass-card p-5 space-y-4">
         <div>
@@ -362,6 +431,11 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
               placeholder="https://..."
               className="input-field w-full"
             />
+            {recordingUrl.trim() && (
+              <a href={recordingUrl.trim()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-2xs text-rl-cyan hover:underline mt-1">
+                {t('atas.acessarGravacao')} <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
           </div>
         </div>
         <div>
@@ -374,7 +448,7 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
             onChange={setParticipantIds}
           />
           <p className="text-2xs text-rl-muted mt-1">
-            {t('atas.participantesAjuda')}
+            {externos.length ? t('atas.participantesExternos', { nomes: externos.join(', ') }) : t('atas.participantesAjuda')}
           </p>
         </div>
       </div>
@@ -405,7 +479,7 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
             <textarea
               value={template[sec.id] || ''}
               onChange={(e) => setField(sec.id, e.target.value)}
-              rows={Math.max(sec.rows, Math.min(24, (template[sec.id] || '').split('\n').length))}
+              rows={linhasDe(template[sec.id], sec.rows)}
               placeholder={sec.placeholder}
               className="input-field w-full resize-y"
             />
@@ -413,7 +487,10 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
         ))}
       </div>
 
-      {/* Próximos passos: uma lista só; cada passo diz de quem é (agência ou cliente) */}
+      <RetratoAta retrato={template.retrato} />
+
+      {/* Próximos passos: uma lista só; cada passo diz de quem é (agência ou cliente). Aprovar cria a
+          tarefa no VertaTask; daí em diante ela é editada lá, e o passo fica só para leitura. */}
       <div className="glass-card p-5 space-y-3">
         <div className="flex items-center gap-2 flex-wrap">
           <CheckSquare className="w-4 h-4 text-rl-green" />
@@ -422,16 +499,25 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
           <button
             type="button"
             onClick={addAction}
-            className="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-lg text-2xs font-medium border bg-rl-purple/10 text-rl-purple border-rl-purple/30 hover:opacity-80 transition"
+            disabled={ocupado}
+            className="ml-auto btn-soft btn-sm"
           >
-            <Plus className="w-3 h-3" /> {t('atas.adicionarPasso')}
+            <Plus className="w-3.5 h-3.5" /> {t('atas.adicionarPasso')}
           </button>
+          {aprovaveis.length > 0 && (
+            <button type="button" onClick={() => aprovar(aprovaveis.map((a) => a.id))} disabled={ocupado} title={t('atas.tarefas.ajuda')} className="btn-primary btn-sm">
+              {aprovando?.length > 1 ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+              {t('atas.tarefas.aprovarTodas', { count: aprovaveis.length })}
+            </button>
+          )}
         </div>
         {actions.length === 0 ? (
           <p className="text-2xs text-rl-muted px-2 py-2">{t('atas.nenhumPasso')}</p>
         ) : (
           <ul className="space-y-2">
-            {actions.map((action) => (
+            {actions.map((action) => action.tarefa_id ? (
+              <PassoAprovado key={action.id} passo={action} concluida={tarefas[action.tarefa_id]?.status_tipo === 'closed'} />
+            ) : (
               <li key={action.id} className="flex items-start gap-2 p-2 bg-rl-surface/40 border border-rl-border rounded-lg">
                 <input
                   type="checkbox"
@@ -490,7 +576,18 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
                 </div>
                 <button
                   type="button"
+                  onClick={() => aprovar([action.id])}
+                  disabled={ocupado || !action.title.trim()}
+                  title={t('atas.tarefas.ajuda')}
+                  className="btn-secondary btn-sm shrink-0"
+                >
+                  {aprovando?.includes(action.id) ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                  {t('atas.tarefas.aprovar')}
+                </button>
+                <button
+                  type="button"
                   onClick={() => removeAction(action.id)}
+                  disabled={ocupado}
                   className="p-1 rounded text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition shrink-0"
                   aria-label={t('atas.removerAcao')}
                 >
@@ -501,7 +598,30 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
           </ul>
         )}
       </div>
+
+      </fieldset>
+
+      {initial?.id && initial.origem && initial.origem !== 'manual' && <TranscricaoAta minuteId={initial.id} />}
+      {dialogo}
     </div>
+  )
+}
+
+// Passo que já virou tarefa: leitura e o link para o VertaTask.
+function PassoAprovado({ passo, concluida }) {
+  const { t } = useI18n()
+  const etiqueta = etiquetaDaAcao(passo)
+  return (
+    <li className="flex items-center gap-2 p-2 bg-rl-surface/40 border border-rl-border rounded-lg">
+      <CheckCircle2 className="w-4 h-4 text-rl-green shrink-0" aria-hidden="true" />
+      <div className="flex-1 min-w-0">
+        <p className={`text-sm text-rl-text ${concluida ? 'line-through opacity-60' : ''}`}>{passo.title}</p>
+        <p className="text-2xs text-rl-muted">{[etiqueta?.label, passo.owner, passo.due_date && fmtDate(passo.due_date)].filter(Boolean).join(' · ')}</p>
+      </div>
+      <a href={`/tarefas?tarefa=${passo.tarefa_id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-2xs font-semibold text-rl-purple hover:underline shrink-0">
+        {concluida ? t('atas.tarefas.concluida') : t('atas.tarefas.abrir')} <ExternalLink className="w-3 h-3" />
+      </a>
+    </li>
   )
 }
 
@@ -537,411 +657,6 @@ function QuemDaAgencia({ action, members, onChange }) {
   )
 }
 
-// ─── Card de ata ────────────────────────────────────────────────────────────
-function MinuteCard({ minute, onOpen, onDelete }) {
-  const { t } = useI18n()
-  const actions = Array.isArray(minute.next_actions) ? minute.next_actions : []
-  const open = actions.filter((a) => !a.done).length
-  return (
-    <div className="glass-card p-4 hover:border-rl-purple/40 transition cursor-pointer group" onClick={onOpen}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 text-2xs text-rl-muted uppercase font-semibold tracking-wider mb-1">
-            <Calendar className="w-3 h-3" />
-            {fmtDate(minute.meeting_date)}
-          </div>
-          <h3 className="text-sm font-bold text-rl-text truncate group-hover:text-rl-purple transition">{minute.title}</h3>
-          {minute.status === 'rascunho' && (
-            <span className="inline-flex items-center gap-1 mt-1 text-2xs font-bold px-1.5 py-0.5 rounded bg-rl-purple/10 text-rl-purple border border-rl-purple/30">
-              <Sparkles className="w-2.5 h-2.5" /> {t('atas.ia.selo')}
-            </span>
-          )}
-          {Array.isArray(minute.attendees) && minute.attendees.length > 0 && (
-            <p className="text-2xs text-rl-muted truncate mt-1">
-              <Users className="w-3 h-3 inline mr-1" /> {minute.attendees.join(', ')}
-            </p>
-          )}
-          <div className="flex items-center gap-3 mt-2 text-2xs flex-wrap">
-            {minute.recording_url && (
-              <a
-                href={minute.recording_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-1 text-rl-cyan hover:underline"
-              >
-                <Video className="w-3 h-3" /> {t('atas.gravacao')}
-                <ExternalLink className="w-2.5 h-2.5" />
-              </a>
-            )}
-            {actions.length > 0 && (
-              <span className="inline-flex items-center gap-1 text-rl-muted">
-                <CheckSquare className="w-3 h-3" />
-                {t('atas.acoesAbertas', { abertas: open, total: actions.length })}
-              </span>
-            )}
-            <SignatureMiniIndicator minute={minute} />
-            {!minute.client_signature && minute.share_token && (
-              <span className="inline-flex items-center gap-1 text-rl-purple font-semibold">
-                <Link2 className="w-3 h-3" /> {t('atas.linkGerado')}
-              </span>
-            )}
-          </div>
-        </div>
-        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-          <button
-            onClick={(e) => { e.stopPropagation(); onDelete(minute) }}
-            className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition"
-            aria-label={t('atas.excluirAta')}
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-          </button>
-          <ChevronRight className="w-4 h-4 text-rl-muted" />
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// 3 mini-pílulas mostrando status de assinatura (AM/GT/CL)
-function SignatureMiniIndicator({ minute }) {
-  const { t } = useI18n()
-  const status = signatureStatus(minute)
-  return (
-    <span className="inline-flex items-center gap-1" title={t('atas.statusAssinaturas')}>
-      {SIGNATURE_ROLES.map((r) => {
-        const ok = status[r.id]
-        return (
-          <span
-            key={r.id}
-            className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-3xs font-bold ${
-              ok ? 'text-white' : 'text-rl-muted bg-rl-surface border border-rl-border'
-            }`}
-            style={ok ? { background: r.color } : undefined}
-            title={t('atas.papelStatus', { papel: r.label, status: ok ? t('atas.assinadoMinusculo') : t('atas.pendenteMinusculo') })}
-          >
-            {r.shortLabel}
-          </span>
-        )
-      })}
-    </span>
-  )
-}
-// ─── Painel de assinaturas (AM / GT / Cliente) ───────────────────────────────
-function SignaturesPanel({ minute, currentUser, onUpdate }) {
-  const { t, locale } = useI18n()
-  const [busyRole, setBusyRole] = useState(null)
-  const status = signatureStatus(minute)
-
-  async function signAs(roleId) {
-    if (!currentUser?.id) return
-    setBusyRole(roleId)
-    const internal = { ...(minute.internal_signatures || {}) }
-    internal[roleId] = {
-      name:     currentUser.name || currentUser.email || 'Usuário',
-      userId:   currentUser.id,
-      signedAt: new Date().toISOString(),
-    }
-    const { data, error } = await supabase
-      .from('meeting_minutes')
-      .update({ internal_signatures: internal })
-      .eq('id', minute.id)
-      .select()
-      .single()
-    setBusyRole(null)
-    if (error) return alert(t('atas.erroAssinar', { erro: error.message }))
-    onUpdate(data)
-  }
-
-  function renderRole(role) {
-    if (role.source === 'client') {
-      const sig = minute.client_signature
-      return (
-        <div
-          key={role.id}
-          className={`rounded-xl border p-3 ${
-            sig ? 'bg-rl-green/5 border-rl-green/30' : 'bg-rl-surface/40 border-rl-border'
-          }`}
-        >
-          <div className="flex items-center gap-2 mb-1.5">
-            <UserCircle2 className="w-4 h-4" style={{ color: role.color }} />
-            <p className="text-2xs font-bold uppercase tracking-wider text-rl-muted">
-              {role.label}
-            </p>
-            {sig
-              ? <span className="ml-auto inline-flex items-center gap-1 text-2xs font-bold text-rl-green"><CheckCircle2 className="w-3 h-3" /> {t('atas.assinado')}</span>
-              : <span className="ml-auto text-2xs font-bold text-rl-muted">{t('atas.pendente')}</span>
-            }
-          </div>
-          {sig ? (
-            <>
-              <p className="text-sm font-black text-rl-text leading-tight">{sig.name}</p>
-              <p className="text-2xs text-rl-muted mt-0.5">
-                {new Date(sig.signedAt).toLocaleString(locale, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-              </p>
-            </>
-          ) : (
-            <p className="text-2xs text-rl-muted italic">
-              {t('atas.clienteAssinaLink')}
-            </p>
-          )}
-        </div>
-      )
-    }
-
-    const sig = minute.internal_signatures?.[role.id]
-    const isSigned = !!sig
-    return (
-      <div
-        key={role.id}
-        className={`rounded-xl border p-3 ${
-          isSigned ? 'bg-rl-green/5 border-rl-green/30' : 'bg-rl-surface/40 border-rl-border'
-        }`}
-      >
-        <div className="flex items-center gap-2 mb-1.5">
-          <UserCircle2 className="w-4 h-4" style={{ color: role.color }} />
-          <p className="text-2xs font-bold uppercase tracking-wider text-rl-muted">
-            {role.label}
-          </p>
-          {isSigned
-            ? <span className="ml-auto inline-flex items-center gap-1 text-2xs font-bold text-rl-green"><CheckCircle2 className="w-3 h-3" /> {t('atas.assinado')}</span>
-            : <span className="ml-auto text-2xs font-bold text-rl-muted">{t('atas.pendente')}</span>
-          }
-        </div>
-        {isSigned ? (
-          <>
-            <p className="text-sm font-black text-rl-text leading-tight">{sig.name}</p>
-            <p className="text-2xs text-rl-muted mt-0.5">
-              {new Date(sig.signedAt).toLocaleString(locale, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-            </p>
-          </>
-        ) : (
-          <button
-            onClick={() => signAs(role.id)}
-            disabled={busyRole === role.id || !currentUser?.id}
-            className="btn-primary btn-sm mt-1"
-          >
-            {busyRole === role.id
-              ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> {t('atas.assinando')}</>
-              : <><PenLine className="w-3.5 h-3.5" /> {t('atas.assinarComo', { papel: role.shortLabel })}</>
-            }
-          </button>
-        )}
-      </div>
-    )
-  }
-
-  return (
-    <div className="glass-card p-5 space-y-4">
-      <div className="flex items-center gap-2">
-        <PenLine className="w-4 h-4 text-rl-purple" />
-        <h3 className="text-sm font-black text-rl-text">{t('atas.assinaturas')}</h3>
-        {status.allSigned && (
-          <span className="ml-auto inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full bg-rl-green/10 text-rl-green border border-rl-green/30">
-            <CheckCircle2 className="w-3 h-3" /> {t('atas.ataCompleta')}
-          </span>
-        )}
-      </div>
-      <p className="text-xs text-rl-muted leading-relaxed">
-        {t('atas.assinaturasTexto')}
-      </p>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {SIGNATURE_ROLES.map(renderRole)}
-      </div>
-    </div>
-  )
-}
-
-// ─── Visualização (modo leitura) ────────────────────────────────────────────
-function MinuteView({ minute, currentUser, members, projectId, onEdit, onClose, onShare, onUpdate, copiedShareId, showToast }) {
-  const { t } = useI18n()
-  const actions = Array.isArray(minute.next_actions) ? minute.next_actions : []
-  const rascunho = minute.status === 'rascunho'
-  const semTarefa = passosSemTarefa(minute)
-  const [criando, setCriando] = useState(false)
-  const [tarefas, setTarefas] = useState({}) // tarefa_id → { status, status_tipo, arquivada }
-  const idsTarefas = actions.map((a) => a.tarefa_id).filter(Boolean).join(',')
-
-  useEffect(() => {
-    if (!idsTarefas) return
-    let vivo = true
-    supabase.from('tarefas_itens').select('id,status,status_tipo,arquivada').in('id', idsTarefas.split(','))
-      .then(({ data }) => { if (vivo) setTarefas(Object.fromEntries((data || []).map((x) => [x.id, x]))) })
-    return () => { vivo = false }
-  }, [idsTarefas])
-
-  async function criarTarefas() {
-    setCriando(true)
-    try {
-      const r = await criarTarefasDaAta({ supabase, minute, projectId, user: currentUser, membros: members })
-      onUpdate(r.minute)
-      showToast(r.falhas ? t('atas.tarefas.algumasFalharam', { count: r.falhas }) : t('atas.tarefas.criadas', { count: semTarefa.length }), r.falhas ? 'error' : 'success')
-    } catch (e) {
-      showToast(e.message, 'error')
-    } finally {
-      setCriando(false)
-    }
-  }
-  const sectionsWithContent = TEMPLATE_SECTIONS.filter((s) => (minute.template?.[s.id] || '').trim())
-  const sigStatus = signatureStatus(minute)
-  const signed = sigStatus.anySigned // qualquer assinatura existe → trava edição
-  const justCopied = copiedShareId === minute.id
-  return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between gap-2 sticky top-0 bg-rl-bg/95 backdrop-blur z-10 -mx-2 px-2 py-2 border-b border-rl-border">
-        <button onClick={onClose} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-rl-muted hover:text-rl-text hover:bg-rl-surface transition">
-          <ArrowLeft className="w-4 h-4" /> {t('comum.voltar')}
-        </button>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => onShare(minute)}
-            disabled={rascunho}
-            className={`disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg border font-medium transition ${
-              justCopied
-                ? 'bg-rl-green/10 border-rl-green/30 text-rl-green'
-                : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-text hover:border-rl-purple/30'
-            }`}
-            title={rascunho ? t('atas.ia.revisarAntes') : t('atas.compartilharTitulo')}
-          >
-            {justCopied
-              ? <><Check className="w-4 h-4" /> {t('atas.linkCopiadoBotao')}</>
-              : <><Link2 className="w-4 h-4" /> {t('atas.compartilhar')}</>
-            }
-          </button>
-          <button onClick={onEdit} disabled={signed} className="btn-secondary btn-sm" title={signed ? t('atas.naoEditavel') : t('atas.editarAta')}>
-            <Edit2 className="w-4 h-4" /> {t('comum.editar')}
-          </button>
-        </div>
-      </div>
-
-      {rascunho && (
-        <div className="rounded-xl bg-rl-purple/5 border border-rl-purple/30 p-4 flex items-start gap-3">
-          <Sparkles className="w-4 h-4 text-rl-purple mt-0.5 shrink-0" />
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold text-rl-text">{t('atas.ia.rascunhoTitulo')}</p>
-            <p className="text-xs text-rl-muted mt-0.5">{t(minute.ia?.fonte === 'anotacoes' ? 'atas.ia.rascunhoTextoAnotacoes' : 'atas.ia.rascunhoTexto')}</p>
-          </div>
-          <button onClick={onEdit} className="btn-primary inline-flex items-center gap-1.5 text-xs px-3 py-1.5 shrink-0">
-            <Edit2 className="w-3.5 h-3.5" /> {t('atas.ia.revisar')}
-          </button>
-        </div>
-      )}
-
-      {sigStatus.allSigned && (
-        <div className="rounded-xl bg-rl-green/5 border border-rl-green/30 p-4 flex items-start gap-3">
-          <Lock className="w-4 h-4 text-rl-green mt-0.5 shrink-0" />
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold text-rl-text">
-              {t('atas.completaTitulo')}
-            </p>
-            <p className="text-xs text-rl-muted mt-0.5">
-              {t('atas.completaResumo', { am: minute.internal_signatures.account_manager.name, gt: minute.internal_signatures.trafego.name, cliente: minute.client_signature.name })}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Painel de assinaturas — sempre visível, atualiza ao assinar */}
-      <SignaturesPanel
-        minute={minute}
-        currentUser={currentUser}
-        onUpdate={onUpdate}
-      />
-
-      <div className="glass-card p-5 space-y-3">
-        <div className="flex items-center gap-2 text-2xs text-rl-muted uppercase font-semibold tracking-wider">
-          <Calendar className="w-3.5 h-3.5" /> {fmtDate(minute.meeting_date)}
-        </div>
-        <h2 className="text-xl font-bold text-rl-text">{minute.title}</h2>
-        {Array.isArray(minute.attendees) && minute.attendees.length > 0 && (
-          <p className="text-sm text-rl-muted"><Users className="w-3.5 h-3.5 inline mr-1" /> {minute.attendees.join(', ')}</p>
-        )}
-        {minute.recording_url && (
-          <a
-            href={minute.recording_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm text-rl-cyan hover:underline"
-          >
-            <Video className="w-4 h-4" /> {t('atas.acessarGravacao')}
-            <ExternalLink className="w-3 h-3" />
-          </a>
-        )}
-        <DocumentosAta documentos={minute.ia?.documentos} />
-      </div>
-
-      {sectionsWithContent.length > 0 && (
-        <div className="glass-card p-5 space-y-4">
-          {sectionsWithContent.map((sec) => (
-            <div key={sec.id}>
-              <h4 className={`text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 mb-1.5 ${sec.color}`}>
-                <sec.Icon className="w-3.5 h-3.5" /> {sec.title}
-              </h4>
-              <p className="text-sm text-rl-text whitespace-pre-wrap leading-relaxed">{minute.template[sec.id]}</p>
-            </div>
-          ))}
-        </div>
-      )}
-
-      <MudancasIA mudancas={minute.ia?.mudancas} />
-
-      <RetratoAta retrato={minute.template?.retrato} />
-
-      {actions.length > 0 && (
-        <div className="glass-card p-5 space-y-3">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-rl-text inline-flex items-center gap-1.5">
-              <CheckSquare className="w-3.5 h-3.5" /> {t('atas.proximosPassos')}
-            </h4>
-            {semTarefa.length > 0 && (
-              <button
-                type="button"
-                onClick={criarTarefas}
-                disabled={criando || rascunho}
-                title={rascunho ? t('atas.ia.revisarAntes') : t('atas.tarefas.ajuda')}
-                className="ml-auto btn-primary inline-flex items-center gap-1.5 text-xs px-3 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {criando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
-                {t('atas.tarefas.criar', { count: semTarefa.length })}
-              </button>
-            )}
-          </div>
-          <ul className="space-y-1.5">
-            {actions.map((a) => {
-              const etiqueta = etiquetaDaAcao(a)
-              return (
-                <li key={a.id} className="flex items-start gap-2 p-2 rounded-lg border border-rl-border bg-rl-surface/40">
-                  <input type="checkbox" checked={!!a.done} readOnly className="mt-1 w-3.5 h-3.5 accent-rl-green shrink-0" aria-label={t('atas.feito')} />
-                  <div className="flex-1 min-w-0">
-                    <p className={`text-sm ${a.done ? 'line-through opacity-60' : 'text-rl-text'}`}>{a.title || t('atas.semTitulo')}</p>
-                    <div className="flex items-center gap-3 text-2xs text-rl-muted mt-0.5 flex-wrap">
-                      {etiqueta && (
-                        <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border font-semibold ${etiqueta.bg} ${etiqueta.color} ${etiqueta.border}`}>
-                          <etiqueta.Icon className="w-2.5 h-2.5" /> {etiqueta.label}
-                        </span>
-                      )}
-                      {a.owner && <span><Users className="w-2.5 h-2.5 inline mr-0.5" />{a.owner}</span>}
-                      {a.due_date && <span><Calendar className="w-2.5 h-2.5 inline mr-0.5" />{fmtDate(a.due_date)}</span>}
-                      {a.tarefa_id && (
-                        <a href={`/tarefas?tarefa=${a.tarefa_id}`} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1 font-semibold hover:underline ${tarefas[a.tarefa_id]?.status_tipo === 'closed' ? 'text-rl-green' : 'text-rl-purple'}`}>
-                          {tarefas[a.tarefa_id]?.status_tipo === 'closed' ? <CheckCircle2 className="w-2.5 h-2.5" /> : <ExternalLink className="w-2.5 h-2.5" />}
-                          {tarefas[a.tarefa_id]?.status_tipo === 'closed' ? t('atas.tarefas.concluida') : t('atas.tarefas.abrir')}
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      )}
-
-      {minute.origem && minute.origem !== 'manual' && <TranscricaoAta minuteId={minute.id} />}
-    </div>
-  )
-}
-
 // ─── Módulo principal ──────────────────────────────────────────────────────
 export default function MeetingMinutesModule({ project }) {
   const { user, teamMembers } = useApp()
@@ -949,7 +664,7 @@ export default function MeetingMinutesModule({ project }) {
   const { t } = useI18n()
   const [minutes,    setMinutes]    = useState([])
   const [loading,    setLoading]    = useState(true)
-  const [view,       setView]       = useState({ mode: 'list' }) // { mode: 'list' } | { mode: 'view', minute } | { mode: 'edit', minute? }
+  const [view,       setView]       = useState({ mode: 'list' }) // { mode: 'list' } | { mode: 'ata', minute: ata | null (nova) }
   const [confirmDel, setConfirmDel] = useState(null)
   const [copiedShareId, setCopiedShareId] = useState(null)
 
@@ -970,27 +685,14 @@ export default function MeetingMinutesModule({ project }) {
         // link da mensagem do Chat (/cliente/:id/atas?ata=<id>) abre direto a ata
         const pedida = new URLSearchParams(window.location.search).get('ata')
         const achada = pedida && (data || []).find((m) => m.id === pedida)
-        if (achada) setView({ mode: 'view', minute: achada })
+        if (achada) setView({ mode: 'ata', minute: achada })
       })
     return () => { cancelled = true }
   }, [project?.id, showToast])
 
   function handleSaved(saved) {
-    const exists = minutes.some((m) => m.id === saved.id)
-    setMinutes((prev) => {
-      if (exists) return prev.map((m) => m.id === saved.id ? saved : m)
-      return [saved, ...prev].sort((a, b) => (b.meeting_date || '').localeCompare(a.meeting_date || ''))
-    })
-    setView({ mode: 'view', minute: saved })
-    showToast(t('atas.salva'))
-  }
-
-  // Quando o usuário assina (AM/GT) atualiza o state com a linha completa
-  function handleMinuteUpdated(updated) {
-    setMinutes((prev) => prev.map((m) => (m.id === updated.id ? updated : m)))
-    if (view.mode === 'view' && view.minute?.id === updated.id) {
-      setView({ mode: 'view', minute: updated })
-    }
+    setMinutes((prev) => (prev.some((m) => m.id === saved.id) ? prev.map((m) => (m.id === saved.id ? saved : m)) : [saved, ...prev]))
+    setView({ mode: 'ata', minute: saved })
   }
 
   async function handleDelete(minute) {
@@ -998,7 +700,6 @@ export default function MeetingMinutesModule({ project }) {
     const { error } = await supabase.from('meeting_minutes').delete().eq('id', minute.id)
     if (error) { showToast(error.message, 'error'); return }
     setMinutes((prev) => prev.filter((m) => m.id !== minute.id))
-    if (view.mode !== 'list' && view.minute?.id === minute.id) setView({ mode: 'list' })
     showToast(t('atas.excluida'))
   }
 
@@ -1018,10 +719,7 @@ export default function MeetingMinutesModule({ project }) {
         return
       }
       // Atualiza o state local com a row completa (inclui share_token)
-      setMinutes((prev) => prev.map((m) => (m.id === minute.id ? data : m)))
-      if (view.mode === 'view' && view.minute?.id === minute.id) {
-        setView({ mode: 'view', minute: data })
-      }
+      handleSaved(data)
     }
     const url = `${window.location.origin}/ata/${token}`
     try {
@@ -1035,39 +733,21 @@ export default function MeetingMinutesModule({ project }) {
     }
   }
 
-  // ── Edit mode ────────────────────────────────────────────────────────────
-  if (view.mode === 'edit') {
+  // ── Ata aberta ───────────────────────────────────────────────────────────
+  if (view.mode === 'ata') {
     return (
       <>
         <MinuteEditor
+          key={view.minute?.id || 'nova'}
           initial={view.minute}
           projectId={project.id}
-          currentUserId={user?.id}
-          members={teamMembers || []}
-          onSaved={handleSaved}
-          onCancel={() => setView(view.minute ? { mode: 'view', minute: view.minute } : { mode: 'list' })}
-          showToast={showToast}
-        />
-        <Toast toast={toast} />
-      </>
-    )
-  }
-
-  // ── View mode ────────────────────────────────────────────────────────────
-  if (view.mode === 'view') {
-    return (
-      <>
-        <MinuteView
-          minute={view.minute}
           currentUser={user}
           members={teamMembers || []}
-          projectId={project.id}
-          showToast={showToast}
-          onEdit={() => setView({ mode: 'edit', minute: view.minute })}
+          onSaved={handleSaved}
           onClose={() => setView({ mode: 'list' })}
           onShare={handleShare}
-          onUpdate={handleMinuteUpdated}
-          copiedShareId={copiedShareId}
+          copiado={!!view.minute && copiedShareId === view.minute.id}
+          showToast={showToast}
         />
         <Toast toast={toast} />
       </>
@@ -1085,14 +765,14 @@ export default function MeetingMinutesModule({ project }) {
           <p className="text-xs text-rl-muted mt-0.5">{t('atas.subtitulo')}</p>
         </div>
         <button
-          onClick={() => setView({ mode: 'edit', minute: null })}
+          onClick={() => setView({ mode: 'ata', minute: null })}
           className="btn-primary btn-sm"
         >
           <Plus className="w-4 h-4" /> {t('atas.nova')}
         </button>
       </div>
 
-      <ReunioesSemCliente projectId={project.id} onCriada={(ata) => { setMinutes((prev) => [ata, ...prev]); setView({ mode: 'view', minute: ata }) }} />
+      <ReunioesSemCliente projectId={project.id} onCriada={(ata) => { handleSaved(ata) }} />
 
       {loading ? (
         <div className="glass-card flex items-center justify-center py-12 text-rl-muted">
@@ -1103,23 +783,14 @@ export default function MeetingMinutesModule({ project }) {
           <FileText className="w-10 h-10 text-rl-muted mx-auto mb-3 opacity-50" />
           <p className="text-sm text-rl-muted mb-4">{t('atas.vazio')}</p>
           <button
-            onClick={() => setView({ mode: 'edit', minute: null })}
+            onClick={() => setView({ mode: 'ata', minute: null })}
             className="btn-primary"
           >
             <Plus className="w-4 h-4" /> {t('atas.criarPrimeira')}
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {minutes.map((m) => (
-            <MinuteCard
-              key={m.id}
-              minute={m}
-              onOpen={() => setView({ mode: 'view', minute: m })}
-              onDelete={(min) => setConfirmDel(min)}
-            />
-          ))}
-        </div>
+        <AtasTabela atas={minutes} onAbrir={(m) => setView({ mode: 'ata', minute: m })} onExcluir={setConfirmDel} />
       )}
 
       {confirmDel && (

@@ -249,11 +249,11 @@ async function quemRevisa(projeto, reuniao, membros) {
 const TEXTOS = {
   pt: {
     cabecalho: 'Ata pronta para revisar', passos: (n) => `${n} próximo${n === 1 ? '' : 's'} passo${n === 1 ? '' : 's'}`,
-    mudancas: 'Conferir no cadastro', revisar: 'Revisar a ata', aviso: 'Gerada pela IA a partir da transcrição do Meet. Revise antes de criar as tarefas e enviar ao cliente.',
+    mudancas: 'Conferir no cadastro', revisar: 'Revisar a ata', aviso: 'Gerada pela IA a partir da reunião no Meet. Revise os textos e aprove as tarefas; o cliente só vê depois que você salvar.',
   },
   en: {
     cabecalho: 'Meeting minutes ready to review', passos: (n) => `${n} next step${n === 1 ? '' : 's'}`,
-    mudancas: 'Check in the client record', revisar: 'Review the minutes', aviso: 'Written by AI from the Meet transcript. Review it before creating the tasks and sending it to the client.',
+    mudancas: 'Check in the client record', revisar: 'Review the minutes', aviso: 'Written by AI from the Meet meeting. Review the text and approve the tasks; the client only sees it after you save.',
   },
 }
 

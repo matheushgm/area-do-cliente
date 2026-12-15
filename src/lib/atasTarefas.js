@@ -10,9 +10,10 @@ import { t } from '../i18n'
 
 export const passosSemTarefa = (minute) => (minute?.next_actions || []).filter((a) => !a.tarefa_id && String(a.title || '').trim())
 
-export async function criarTarefasDaAta({ supabase, minute, projectId, user, membros }) {
-  const pendentes = passosSemTarefa(minute)
-  if (!pendentes.length) return { minute, falhas: 0 }
+/** Cria as tarefas dos passos `ids` (sem `ids`, de todos os que faltam). Devolve { minute, criadas, falhas }. */
+export async function criarTarefasDaAta({ supabase, minute, projectId, user, membros, ids }) {
+  const pendentes = passosSemTarefa(minute).filter((a) => !ids || ids.includes(a.id))
+  if (!pendentes.length) return { minute, criadas: 0, falhas: 0 }
 
   const { data: pastas, error: e1 } = await supabase.from('tarefas_pastas').select('id').eq('project_id', projectId).eq('arquivada', false)
   if (e1) throw e1
@@ -57,5 +58,5 @@ export async function criarTarefasDaAta({ supabase, minute, projectId, user, mem
   apiFetch('/api/tarefas-push', { body: {} }).catch(() => {}) // o cron e a próxima edição também empurram
   const falhas = criadas.filter((c) => !c.tarefa)
   if (falhas.length) console.warn('[atas] tarefas que falharam:', falhas)
-  return { minute: salva, falhas: falhas.length }
+  return { minute: salva, criadas: porPasso.size, falhas: falhas.length }
 }
