@@ -522,6 +522,8 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/pages/OfertaMatadoraPublico.jsx`
 - [x] `src/pages/MecanismoUnicoPublico.jsx`
 - [x] `src/pages/MatrizObjecaoPublico.jsx`
+- [x] `src/pages/PropostaComercialPublico.jsx`
+- [x] `src/components/PropostaSecoes.jsx`
 - [x] `src/pages/PrecificacaoPublico.jsx`
 - [x] `src/pages/WebinarPublico.jsx`
 - [x] `src/pages/CriativosPublico.jsx`
@@ -632,6 +634,7 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `api/launch-creative.js` — ~3
 - [x] `api/lead-capture.js` — ~6
 - [x] `api/matriz-objecao.js` — ~7
+- [x] `api/proposta-comercial.js` — ~7
 - [x] `api/meeting-minute.js` — ~10
 - [x] `api/meta-activities.js` — ~14
 - [x] `api/meta-pages.js` — ~3

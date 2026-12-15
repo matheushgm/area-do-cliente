@@ -35,7 +35,7 @@ export default {
     },
     proposta: {
       titulo: 'Proposta comercial',
-      descricao: 'Monte o roteiro da proposta (recepção, quebra de gelo, pacto, SPIN, método, produto e preços) e exporte em PDF pra montar sua apresentação.',
+      descricao: 'Monte o roteiro da proposta (recepção, quebra de gelo, pacto, SPIN, método, produto e preços) e exporte em PDF pra montar sua apresentação. Com link pro cliente montar a dele.',
     },
   },
 }

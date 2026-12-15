@@ -37,6 +37,11 @@ export default {
     finalDepois: '. Review anything you want in the trail above and, when you’re ready, send it to Revenue Lab: our team will polish it and produce the final version.',
   },
 
+  proposta: {
+    eyebrow: 'Sales proposal',
+    instrucao: 'Build your proposal script section by section: welcome, agreement, SPIN questions, method, product and pricing. Some fields come with a sample talk track, edit them as you like. Each block becomes a page in the PDF, labeled as a Moment (talk track) or a Slide. Your data is saved automatically: you can stop and come back later through the same link.',
+  },
+
   matriz: {
     eyebrow: 'Objection matrix',
     instrucao: 'List the main objections that come up in your sales. For each one, describe how to anticipate it, the likely cause and the best answer. Your data is saved automatically.',

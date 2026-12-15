@@ -6,6 +6,12 @@ export default {
   slide: 'Slide',
   descricaoDepois: '.',
   exportarPdf: 'Export PDF',
+  descricaoCompartilhar: 'You can also send the client a link so they build their own proposal. Whatever they fill in shows up here.',
+  compartilhar: 'Share with client',
+  compartilharTitle: 'Creates/copies the link for the client to build the proposal',
+  linkCopiado: 'Link copied!',
+  linkCopiadoToast: 'Link copied to clipboard!',
+  linkToast: 'Link: {url}',
   secoes: {
     s1: {
       titulo: 'Introduction',
