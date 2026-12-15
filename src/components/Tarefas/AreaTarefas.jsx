@@ -23,7 +23,7 @@ import { supabase } from '../../lib/supabase'
 import { AbasViews, FerramentasView } from './BarraViews'
 import { PainelConfigView, PainelNovaView } from './PainelView'
 import PainelFiltros from './PainelFiltros'
-import { escopoDaSelecao, chaveEscopo, viewsDoEscopo, igualConfig, passaResponsaveis, nomeResponsavelFiltro, patchColunas, normalizarLarguraNome } from '../../lib/viewsTarefas'
+import { escopoDaSelecao, chaveEscopo, viewsDoEscopo, igualConfig, passaResponsaveis, nomeResponsavelFiltro, patchColunas, normalizarLarguraNome, subtarefasEmVigor } from '../../lib/viewsTarefas'
 import { passaFiltros, contarRegras, periodoConclusao } from '../../lib/filtrosTarefas'
 import { statusDaLista, statusDasListas, agruparItens, filtrarItens, STATUSES_PADRAO, novoId, rotuloStatus, paraInputDate } from '../../lib/tarefas'
 import { fmtCurto } from './Calendario'
@@ -429,7 +429,9 @@ export default function AreaTarefas({
   // Recolhidas/Expandidas: filtra e agrupa só as tarefas de cima (as subtarefas vêm junto do
   // pai). Separar: cada tarefa e subtarefa é avaliada e agrupada pelos próprios campos.
   // Filtros da barra (busca, responsáveis, concluídas) E filtros avançados da sidebar.
-  const separar = config.subtarefas === 'separar'
+  // Filtro por data de conclusão separa sempre (subtarefasEmVigor).
+  const modoSubtarefas = subtarefasEmVigor(config)
+  const separar = modoSubtarefas === 'separar'
   const baseFiltro = separar ? itensEscopo : topo
   // squad do cliente de cada lista (lista → pasta → projeto), para o campo Squad dos filtros
   const squadDaLista = useMemo(() => {
@@ -444,6 +446,16 @@ export default function AreaTarefas({
       .filter((it) => passaResponsaveis(it, resp))
       .filter((it) => passaFiltros(it, config.filtros, ctxFiltro))
   }, [baseFiltro, tela.busca, mostrarConcluidas, respFiltro, config.filtros, squadDaLista])
+  // filtrando por conclusão, a mãe pode não ter sido lida (concluída fora do período, ou de outra
+  // pessoa em "Minhas"): busca uma vez cada, para o "↳ mãe" ao lado da subtarefa
+  const maesPedidas = useRef(new Set())
+  useEffect(() => {
+    if (!periodoFiltro) return
+    const faltam = [...new Set(filtrados.map((it) => it.parent_id))].filter((id) => id && !t.itens[id] && !maesPedidas.current.has(id))
+    if (!faltam.length) return
+    for (const id of faltam) maesPedidas.current.add(id)
+    t.carregarPorIds(faltam)
+  }, [periodoFiltro, filtrados]) // eslint-disable-line react-hooks/exhaustive-deps
   const ganttRecente = view === 'gantt' && concluidasEmTodas && !periodoFiltro
   const itensGantt = useMemo(() => {
     if (!ganttRecente) return filtrados
@@ -755,7 +767,7 @@ export default function AreaTarefas({
     // colunas Cliente e Sprints da Lista (estilo ClickUp)
     listas: t.listas, pastas: t.pastas, projetos: projects || [], ciclos: vt.ciclos || [],
     // subtarefas: Expandidas abre todas; Separar mostra "↳ pai" ao lado do título
-    expandirTudo: config.subtarefas === 'expandidas',
+    expandirTudo: modoSubtarefas === 'expandidas',
     // ordenação pelos cabeçalhos da Lista (rascunho da view, como a barra)
     ordenar: config.ordenar, onOrdenar: (ordenar) => editarView({ ordenar }),
     calendario: config.calendario, onCalendario: (calendario) => editarView({ calendario }),
@@ -766,13 +778,13 @@ export default function AreaTarefas({
     // colunas da lista de tarefas do Gantt (rascunho da view, como as da Lista)
     colunasGantt: config.colunasGantt, onColunasGantt: (colunasGantt) => editarView({ colunasGantt }),
     // Separar: nome da tarefa-pai para Quadro, Calendário e Gantt
-    nomePai: config.subtarefas === 'separar' ? (it) => (it.parent_id ? t.itens[it.parent_id]?.titulo || null : null) : undefined,
-    rotuloPai: config.subtarefas === 'separar' ? (it) => (it.parent_id && t.itens[it.parent_id] ? (
+    nomePai: separar ? (it) => (it.parent_id ? t.itens[it.parent_id]?.titulo || null : null) : undefined,
+    rotuloPai: separar ? (it) => (it.parent_id && t.itens[it.parent_id] ? (
       <span className="inline-flex items-center gap-1 ml-1.5 min-w-0 text-[11px] text-ln-t4" title={tr('tarefas.area.subtarefaDe', { titulo: t.itens[it.parent_id].titulo })}>
         <CornerDownRight className="w-3 h-3 shrink-0" /><span className="truncate max-w-[220px]">{t.itens[it.parent_id].titulo}</span>
       </span>
     ) : null) : undefined,
-  }), [vt.etiquetasMap, vt.ciclos, statuses, teamMembers, membrosMap, t.itens, t.listas, t.pastas, projects, listaPadraoId, agrupar, contagemComentarios, tarefaAbertaId, abrirTarefa, onAtualizar, onMudarStatus, onCriar, config.subtarefas, t.listasMap, config.ordenar, config.calendario, config.colunas, config.colunasGantt, larguraNome, editarView, listasComClickup, responsaveisPadrao, renomeandoId, bloqueadasPor, mudarPai, tr])
+  }), [vt.etiquetasMap, vt.ciclos, statuses, teamMembers, membrosMap, t.itens, t.listas, t.pastas, projects, listaPadraoId, agrupar, contagemComentarios, tarefaAbertaId, abrirTarefa, onAtualizar, onMudarStatus, onCriar, modoSubtarefas, separar, t.listasMap, config.ordenar, config.calendario, config.colunas, config.colunasGantt, larguraNome, editarView, listasComClickup, responsaveisPadrao, renomeandoId, bloqueadasPor, mudarPai, tr])
 
   // ── Seleção da Lista e ações em massa (BarraSelecao) ─────────────────────
   // a seleção vale para o que está na tela: trocar de pasta, lista, seção ou visão limpa
@@ -985,7 +997,7 @@ export default function AreaTarefas({
     ) : view === 'quadro' ? (
       <div className={comTopo ? 'h-[560px]' : 'h-full'}><QuadroView grupos={grupos} filhosDe={filhosVisao} ctx={ctx} /></div>
     ) : (
-      <ListaView key={`${tela.chave}:${config.subtarefas}`} grupos={grupos} filhosDe={filhosVisao} ctx={{ ...ctx, selecao }} mostrarConcluidas={mostrarConcluidas} />
+      <ListaView key={`${tela.chave}:${modoSubtarefas}`} grupos={grupos} filhosDe={filhosVisao} ctx={{ ...ctx, selecao }} mostrarConcluidas={mostrarConcluidas} />
     )
   useLayoutEffect(() => { conteudoAnterior.current = conteudoView })
 

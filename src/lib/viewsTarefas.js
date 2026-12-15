@@ -12,7 +12,7 @@
 //   colunasGantt  o mesmo para a lista de tarefas do Gantt (null = Responsável, Início e Vencimento)
 // A tela trabalha sobre um rascunho da config; "Salvar visualização" grava.
 import { AGRUPAMENTOS } from './tarefas'
-import { FILTROS_VAZIOS, normalizarFiltros } from './filtrosTarefas'
+import { FILTROS_VAZIOS, normalizarFiltros, periodoConclusao } from './filtrosTarefas'
 import { t as tr } from '../i18n'
 
 export const TIPOS_VIEW = [
@@ -21,6 +21,12 @@ export const TIPOS_VIEW = [
   { key: 'calendario', label: 'Calendário' },
   { key: 'gantt', label: 'Gantt' },
 ]
+/**
+ * Modo das subtarefas em vigor na tela. Filtrar por data de conclusão separa sempre: a subtarefa
+ * costuma terminar antes da mãe, e filtrando só a mãe ela sumiria. A config da view não muda.
+ */
+export const subtarefasEmVigor = (config) => (periodoConclusao(config.filtros) ? 'separar' : config.subtarefas)
+
 /** Valor especial do filtro de responsáveis: tarefas sem responsável (nem do time, nem só do ClickUp). */
 export const SEM_RESPONSAVEL = '__nenhum__'
 export const temResponsavel = (it) => (it.responsaveis || []).length > 0 || (it.responsaveis_extra || []).length > 0

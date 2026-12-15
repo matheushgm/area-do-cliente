@@ -103,6 +103,7 @@ export default {
     visualizacoes: 'Visualizações',
     visualizacao: 'Visualização',
     agruparPor: 'Agrupar por',
+    separarPorConclusao: 'Com filtro por data de conclusão, cada subtarefa aparece sozinha, mesmo com a tarefa-pai em aberto.',
     soNaListaTitulo: 'Só na Lista: nas outras visualizações as subtarefas ficam recolhidas',
     soNaLista: ' (só na Lista)',
     selecionados: {

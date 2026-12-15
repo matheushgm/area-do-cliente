@@ -1430,7 +1430,10 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
     de templates). O "Nova tarefa" e o "Templates" do cabeçalho só aparecem nas seções sem essa barra.
   - **Subtarefas:** Recolhidas (padrão) e Expandidas (`ctx.expandirTudo`) ficam sob o pai e os filtros e o
     agrupamento olham só o pai, como no ClickUp; Separar avalia e agrupa cada subtarefa sozinha, sem
-    aninhar, com "↳ pai" ao lado do título (`ctx.rotuloPai` da `ListaView`).
+    aninhar, com "↳ pai" ao lado do título (`ctx.rotuloPai` da `ListaView`). **Filtro por data de conclusão separa sempre**
+    (`subtarefasEmVigor` em `viewsTarefas.js`, 15/12/2026): a subtarefa costuma terminar antes da mãe e, filtrando só a mãe,
+    ela sumia. A config da view não muda; o menu mostra Separar e trava as outras opções. Na tela use `subtarefasEmVigor`, não
+    `config.subtarefas`. Teste do caso: `node scripts/filtros_conclusao.check.mjs`.
   - **Filtros avançados** (`PainelFiltros.jsx` + motor em `src/lib/filtrosTarefas.js`):
     `{ op, grupos: [{ op, regras: [{ campo, operador, valor }] }] }`. Condição conforme o tipo do campo
     (opção, lista, data com períodos/antes/depois/atrasada, número, texto); E/OU dentro do grupo e entre

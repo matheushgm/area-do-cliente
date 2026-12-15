@@ -36,5 +36,13 @@ try {
     }
     if (!JSON.stringify(filtro).includes('esta_semana')) assert.ok(passaram > 0, JSON.stringify(filtro))
   }
+
+  // Subtarefa concluída ontem com a mãe em aberto: o filtro separa, seja qual for o modo da view
+  const { subtarefasEmVigor } = await vite.ssrLoadModule('/src/lib/viewsTarefas.js')
+  for (const subtarefas of ['recolhidas', 'expandidas', 'separar']) {
+    assert.equal(subtarefasEmVigor({ subtarefas, filtros: f('e', ['e', r('e', 'ontem')]) }), 'separar')
+    assert.equal(subtarefasEmVigor({ subtarefas, filtros: f('e', ['e', nome]) }), subtarefas, 'sem filtro de conclusão vale a view')
+    assert.equal(subtarefasEmVigor({ subtarefas, filtros: f('e', ['e', r('vazio')]) }), subtarefas, '"não definida" não separa')
+  }
   console.log('ok')
 } finally { await vite.close() }

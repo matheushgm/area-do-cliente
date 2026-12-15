@@ -101,6 +101,7 @@ export default {
     visualizacoes: 'Views',
     visualizacao: 'View',
     agruparPor: 'Group by',
+    separarPorConclusao: 'When filtering by completion date, each subtask shows on its own, even if the parent task is still open.',
     soNaListaTitulo: 'List only: in other views, subtasks stay collapsed',
     soNaLista: ' (List only)',
     selecionados: {
