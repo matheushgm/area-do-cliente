@@ -21,7 +21,7 @@ npm run build
 npm run preview
 
 # Linting e formatação
-npm run lint       # ESLint em src/ (0 errors esperados; warnings são informativos)
+npm run lint       # ESLint em src/ (0 errors esperados; warnings são informativos); dá erro em cor fixa e texto fora da escala
 npm run lint:fix   # ESLint com autocorreção automática
 npm run format     # Prettier em src/
 ```
@@ -1169,7 +1169,7 @@ textos em português restam por arquivo; ao traduzir um arquivo, marque no check
 Tailwind CSS com design system próprio (`rl-*`). Classes utilitárias como `glass-card`, `btn-primary`, `bg-gradient-dark` são definidas em `src/index.css`.
 
 **Unificação em andamento (14/12/2026):** conviviam sete estilos (base `rl`, Fynix `fx`, Linear `ln`, Verta `vt`,
-bento da Inicial, viewer do Dashboard e telas sem tema). Ondas 1 a 6 feitas (15/12/2026): uma paleta só (Verta) e uma
+bento da Inicial, viewer do Dashboard e telas sem tema). Ondas 1 a 7 feitas (15/12/2026): uma paleta só (Verta) e uma
 fonte só (Sora em `h1`–`h3` e em `text-xl`+ em negrito, pela regra base; Manrope no resto) no app e no viewer, raio 8 nos
 controles e 16 no `glass-card`. O `fx` virou o padrão e saiu do código; o `ln` é a variante densa. **Texto só pelas classes
 `text-2xs` (11), `text-xs`, `text-13`, `text-sm`, `text-base`, `text-xl`, `text-2xl`** (`text-3xs` só para iniciais em
@@ -1180,7 +1180,8 @@ ponto âmbar é `rl-yellow`. Em `style`/SVG, `corToken('purple', 0.12)` de `src/
 `docs/design-system.md`; catálogo lado a lado em `/dev/design` (só em DEV). **Tela nova não inventa estilo:** cor só
 por token `rl-*` (nada de hex nem `gray-500` no JSX), controles pelas classes base ou `src/components/UI/`, modal pelo
 `<Modal>`. As descrições de "visual do Linear", "tema Fynix" e "bento" nas seções abaixo descrevem o que existe, não
-um padrão a copiar. Conferir: `node scripts/design_inventario.mjs <arquivos alterados>` sem desvio novo.
+um padrão a copiar. Conferir: `npm run lint` dá erro em hex, `rgb()` fixo, paleta crua, `text-[Npx]` e `rounded-[Npx]` (também
+no GitHub Actions). Não use `eslint-disable`: exceção vai em `ISENTOS` de `scripts/design_regras.mjs`, com o motivo.
 
 ### Sidebar global recolhível
 

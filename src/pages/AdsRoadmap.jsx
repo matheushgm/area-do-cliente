@@ -485,7 +485,7 @@ function MapaCanvas({ children, fitKey }) {
         onPointerCancel={onPointerUp}
         className={`absolute inset-0 select-none touch-none ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
         style={{
-          backgroundImage: 'radial-gradient(rgba(148,163,184,0.18) 1px, transparent 1px)',
+          backgroundImage: 'radial-gradient(rgb(var(--rl-muted) / 0.18) 1px, transparent 1px)',
           backgroundSize: `${24 * t.k}px ${24 * t.k}px`,
           backgroundPosition: `${t.x}px ${t.y}px`,
         }}

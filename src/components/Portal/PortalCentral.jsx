@@ -352,11 +352,11 @@ export default function PortalCentral({ projectId, token, level, central }) {
           </button>
         </div>
         <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-4">
-          <div className="rounded-xl p-3 sm:p-4" style={{ background: 'rgba(245, 158, 11, 0.10)' }}>
+          <div className="rounded-xl p-3 sm:p-4 bg-rl-gold/10">
             <p className="text-2xs sm:text-xs font-semibold text-rl-gold">Esperando você</p>
             <p className="text-2xl sm:text-3xl font-bold text-rl-text tabular-nums mt-0.5">{totalPend}</p>
           </div>
-          <div className="rounded-xl p-3 sm:p-4" style={{ background: 'rgba(16, 185, 129, 0.10)' }}>
+          <div className="rounded-xl p-3 sm:p-4 bg-rl-green/10">
             <p className="text-2xs sm:text-xs font-semibold text-rl-green">Aprovados{mes ? ` em ${nomeDoMes(mes, { curto: true }).toLowerCase()}` : ''}</p>
             <p className="text-2xl sm:text-3xl font-bold text-rl-text tabular-nums mt-0.5">{contagem.todos.aprovado}</p>
           </div>

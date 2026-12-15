@@ -533,7 +533,7 @@ export function PedidoFormulario({ token, portal, embedded = false, onEnviado, o
                   {TIPOS_PEDIDO.filter((tp) => tp.grupo === g.id).map((tp) => {
                     const Ic = ICONES[tp.id]
                     return (
-                      <button key={tp.id} type="button" onClick={() => escolherTipo(tp.id)} className="group text-left bg-rl-card border border-rl-border rounded-xl px-4 py-3.5 flex items-center gap-3 transition hover:border-rl-purple hover:shadow-[0_2px_12px_rgba(42,37,240,0.08)]">
+                      <button key={tp.id} type="button" onClick={() => escolherTipo(tp.id)} className="group text-left bg-rl-card border border-rl-border rounded-xl px-4 py-3.5 flex items-center gap-3 transition hover:border-rl-purple hover:shadow-[0_2px_12px_rgb(var(--rl-purple)/0.08)]">
                         <span className="w-10 h-10 shrink-0 rounded-lg bg-rl-purple/[0.08] text-rl-purple inline-flex items-center justify-center"><Ic className="w-5 h-5" /></span>
                         <span className="min-w-0 flex-1">
                           <span className="block text-base font-bold text-rl-text">{nomeTipo(tp)}</span>

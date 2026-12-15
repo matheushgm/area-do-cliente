@@ -13,32 +13,11 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, extname, relative, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
+import { REGRAS, isento } from './design_regras.mjs'
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url))
 const IGNORAR_DIR = new Set(['node_modules', 'dev', 'fixtures', 'vendor', 'mock', 'i18n'])
 const EXT = new Set(['.jsx', '.js'])
-
-const PALETA = 'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose'
-// Cada regra: o que conta como desvio. `peso` ordena a tabela (cor pesa mais que tamanho).
-export const REGRAS = [
-  { id: 'hex', nome: 'cor em hex', peso: 3, re: /(?<![\w&])#(?:[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[0-9a-fA-F]{3,4})(?![\w-])/g },
-  { id: 'paleta', nome: 'paleta crua', peso: 3, re: new RegExp(`\\b(?:bg|text|border|ring|from|to|via|fill|stroke|outline|divide|placeholder|accent|shadow)-(?:${PALETA})-\\d{2,3}\\b`, 'g') },
-  { id: 'textoPx', nome: 'texto fora da escala', peso: 1, re: /\btext-\[\d+(?:\.\d+)?px\]/g },
-  { id: 'raioPx', nome: 'raio fora da escala', peso: 1, re: /\brounded(?:-[a-z]{1,2})?-\[\d+(?:\.\d+)?px\]/g },
-  { id: 'modal', nome: 'modal à mão', peso: 2, re: /\bfixed inset-0\b/g },
-]
-// Onde a cor fixa é de propósito: sai do app (PDF, arte, desenho da página do cliente) ou é dado
-// (cor do ClickUp, do canal, gravada no banco). Arquivo novo aqui precisa de um motivo.
-export const ISENTOS = [
-  [/PDF\.js$|printDoc\.js$|pages\/ClientForm\.jsx$/, 'documento impresso, sempre claro'],
-  [/components\/Wireframes\/|Criativos\/(?:templates|adWireframes)\/|(?:wireframeHtml|htmlToJpg|criativoTemplate)\.js$|CriativoVisualPanel\.jsx$/, 'arte ou página do cliente, não é tela do app'],
-  [/lib\/(?:tarefas|pessoas|constants)\.js$|campaignHelpers\.js$/, 'cor do ClickUp, da pessoa ou do canal'],
-  [/(?:TarefaExtras|TarefasSidebar|BancoMidiaModule)\.jsx$|useVertaTask\.js$/, 'paleta que a pessoa escolhe (etiqueta, marca) ou que identifica a pasta'],
-  [/CRMModule\.jsx$|CRMPublico\.jsx$|Kickoff(?:OfertaMatadora|Questions)\.js$|KickoffModule\.jsx$/, 'cor gravada no banco junto do registro'],
-  [/kickoffViewHelpers\.js$|mecanismoUnicoData\.js$|ofertaShared\.js$/, 'escala de nota com cinco faixas, a mesma do PDF'],
-  [/pages\/Login\.jsx$/, 'logo do Google'],
-]
-const isento = (f) => ISENTOS.some(([re]) => re.test(f))
 
 export const DIALETOS = [
   { id: 'rl', re: /\b(?:bg|text|border|ring|from|to|fill|stroke|placeholder)-rl-[a-z]+|\b(?:glass-card|btn-primary|btn-secondary|btn-ghost|input-field|label-field|tag-chip)\b/ },
@@ -74,7 +53,7 @@ function listar(dir, out = []) {
   return out
 }
 
-function autoteste() {
+async function autoteste() {
   const r = analisar(`
     // #ffffff num comentário não conta
     const cor = '#2A25F0'
@@ -92,11 +71,22 @@ function autoteste() {
   assert.equal(analisar('<div className="bg-rl-purple/15 text-rl-text" />').pontos, 0)
   assert.equal(analisar("cor: '#2A25F0'", 'src/lib/kickoffPDF.js').pontos, 0) // isento
   assert.equal(analisar("cor: '#2A25F0'", 'src/pages/Inicial.jsx').pontos, 3)
+  assert.equal(analisar("a: 'rgba(0, 0, 0, .1)', b: 'rgb(var(--rl-card))', c: 'rgba(0,10,0,.1)'").conta.rgb, 1)
+
+  // O lint com a configuração do projeto: acusa na tela, cala no comentário, na âncora, no texto e no isento.
+  const { ESLint } = await import('eslint')
+  const lint = new ESLint({ cwd: RAIZ })
+  const avisos = async (codigo, filePath) =>
+    (await lint.lintText(codigo, { filePath: join(RAIZ, filePath) }))[0].messages.filter((m) => m.ruleId === 'no-restricted-syntax').length
+  const ruim = "export const a = `color: #fff`\nexport const B = () => <i className={`text-[11px] ${a ? 'border-t-red-500' : ''}`} style={{ color: 'rgba(1,2,3,.5)' }} />\n"
+  assert.equal(await avisos(ruim, 'src/pages/Exemplo.jsx'), 4)
+  assert.equal(await avisos(ruim, 'src/lib/exemploPDF.js'), 0)
+  assert.equal(await avisos('// #123456\nexport const B = () => <a href="#topo" className="bg-rl-card">Pedido #1234</a>\n', 'src/pages/Exemplo.jsx'), 0)
   console.log('design_inventario: autoteste ok')
 }
 
 const args = process.argv.slice(2)
-if (args.includes('--check')) { autoteste(); process.exit(0) }
+if (args.includes('--check')) { await autoteste(); process.exit(0) }
 
 const iArq = args.indexOf('--arquivo')
 if (iArq >= 0) {

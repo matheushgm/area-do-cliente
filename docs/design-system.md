@@ -1,8 +1,8 @@
 # Design system da Área do Cliente
 
-Estado em 15/12/2026: **ondas 0 a 6 feitas** (paleta Verta, `ln`/`vt` ligados a ela, `fx` virou o
-padrão do app, uma fonte só, uma escala de texto, raio e sombra, um jogo só de botões e componentes e nenhuma
-cor fixa nas telas). Este documento registra os estilos que conviviam, o alvo e a ordem da unificação. O catálogo visual fica em `/dev/design` (só em DEV:
+Estado em 15/12/2026: **todas as ondas (0 a 7) feitas** (paleta Verta, `ln`/`vt` ligados a ela, `fx` virou o
+padrão do app, uma fonte só, uma escala de texto, raio e sombra, um jogo só de botões e componentes, nenhuma
+cor fixa nas telas e o lint barrando a volta). Este documento registra os estilos que conviviam, o alvo e a ordem da unificação. O catálogo visual fica em `/dev/design` (só em DEV:
 `npm run dev` e abrir a rota); ele lê as cores do CSS real, então mostra o efeito de cada mudança.
 
 ## Por que há tantos estilos
@@ -57,7 +57,7 @@ Medido em 14/12/2026 (429 arquivos de `src/`, sem `dev/` e `Dev*`):
 | modal à mão | 19 | 19 |
 
 Em 15/12/2026, depois da onda 6: **zero** hex, paleta crua, texto e raio fora da escala; restam os 19 modais
-montados à mão. Cor fixa que **não** é desvio está na lista `ISENTOS` do script, cada grupo com o motivo: PDF,
+montados à mão. Cor fixa que **não** é desvio está na lista `ISENTOS` de `scripts/design_regras.mjs`, cada grupo com o motivo: PDF,
 arte e wireframe do cliente, cor do ClickUp ou do canal, paleta que a pessoa escolhe, cor gravada no banco,
 escala de nota e o logo do Google.
 
@@ -179,8 +179,11 @@ Cada onda é um PR, conferido no claro e no escuro, com o `--resumo` antes e dep
    páginas públicas seguem o tema do aparelho do cliente. Inicial e Colaboradores dividem as peças de
    `src/components/Inicial/bento.jsx`. O violeta saiu: o que era violeta é o azul da marca. `Wireframes/` ficou
    isento, porque desenha a página do cliente.
-7. **Guarda:** regra de ESLint contra hex e paleta crua em `className` e `style` (aviso primeiro,
-   erro quando o inventário zerar).
+7. ✅ **Guarda** (15/12/2026): `npm run lint` dá erro em hex, `rgb()` com número (preto e branco puros passam),
+   paleta crua, `text-[Npx]` e `rounded-[Npx]`. Regra nativa `no-restricted-syntax` no `eslint.config.js`, com os
+   padrões e as exceções de `scripts/design_regras.mjs`, os mesmos do inventário. Ficam de fora `src/dev/`,
+   `src/i18n/` e `Dev*.jsx`. O GitHub Actions (`.github/workflows/lint.yml`) roda o lint em todo PR e no push da
+   `main`; só avisa, não segura o deploy. Cor em CSS, modal montado à mão e o viewer do Dashboard o lint não vê.
 
 ## Regra para tela nova (já vale)
 
@@ -188,4 +191,4 @@ Cada onda é um PR, conferido no claro e no escuro, com o `--resumo` antes e dep
 - Botão pelas classes `btn-*`, sem `px-`, `py-` nem `text-` por cima; número, campo, abas, selo, seção e lista
   vazia pelos componentes de `src/components/UI/`; modal sempre pelo `<Modal>`.
 - Tamanho de texto e raio da escala acima.
-- Antes de terminar: `node scripts/design_inventario.mjs <arquivos alterados>` sem desvio novo.
+- Antes de terminar: `npm run lint` sem erro. Exceção nova vai em `ISENTOS` (`scripts/design_regras.mjs`), com o motivo.
