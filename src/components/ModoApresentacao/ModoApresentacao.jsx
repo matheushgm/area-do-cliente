@@ -174,7 +174,7 @@ function TelaOtimizacoes({ dash, hub, contas = [] }) {
                 <div key={c.id} className={`glass-card p-4 text-center ${n === 0 ? 'opacity-60' : ''}`}>
                   <span className="w-9 h-9 rounded-full fx-soft flex items-center justify-center mx-auto mb-2"><Icon className="w-4 h-4" /></span>
                   <p className="text-2xl font-bold text-rl-text tabular-nums leading-none">{n}</p>
-                  <p className="text-[11px] text-rl-muted mt-1.5">{c.label}</p>
+                  <p className="text-2xs text-rl-muted mt-1.5">{c.label}</p>
                 </div>
               )
             })}
@@ -204,7 +204,7 @@ function TelaOtimizacoes({ dash, hub, contas = [] }) {
                       <span className="w-1.5 h-1.5 rounded-full bg-rl-purple mt-2 shrink-0" />
                       <span className="min-w-0">
                         {i.texto}
-                        <span className="text-[11px] text-rl-muted"> · {i.canal === 'meta' ? 'Meta Ads' : i.canal === 'google' ? 'Google Ads' : i.canal === 'ambos' ? 'Meta + Google' : t('apresentacao.conta')}{i.data ? ` · ${fmtBR(i.data)}` : ''}</span>
+                        <span className="text-2xs text-rl-muted"> · {i.canal === 'meta' ? 'Meta Ads' : i.canal === 'google' ? 'Google Ads' : i.canal === 'ambos' ? 'Meta + Google' : t('apresentacao.conta')}{i.data ? ` · ${fmtBR(i.data)}` : ''}</span>
                         {i.motivo && <span className="block text-xs text-rl-subtle mt-0.5">{t('apresentacao.porQue', { motivo: i.motivo })}</span>}
                         {i.resultado && <span className="block text-xs text-rl-subtle">{t('apresentacao.resultado', { resultado: i.resultado })}</span>}
                       </span>
@@ -242,7 +242,7 @@ function LinhaTarefa({ t, nomePorId, concluida = false, doCliente = false }) {
         : <span className="w-4 h-4 rounded-full border-2 border-rl-border mt-0.5 shrink-0" />}
       <div className="flex-1 min-w-0">
         <p className="text-sm text-rl-text">{t.titulo}</p>
-        <p className="text-[11px] text-rl-muted flex items-center gap-x-3 gap-y-0.5 flex-wrap mt-0.5">
+        <p className="text-2xs text-rl-muted flex items-center gap-x-3 gap-y-0.5 flex-wrap mt-0.5">
           {resp && <span className="flex items-center gap-1"><UserRound className="w-3 h-3" /> {resp}</span>}
           {concluida && t.data_conclusao && <span>{tr('apresentacao.entregueEm', { data: fmtDia(t.data_conclusao) })}</span>}
           {!concluida && t.data_vencimento && (
@@ -311,7 +311,7 @@ function TelaTarefas({ project, config, showToast }) {
                 <p className="text-sm text-rl-subtle">{tr('apresentacao.dependemVoceTexto')}</p>
               </div>
               {clienteAtrasadas > 0 && (
-                <span className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[var(--fx-neg-bg)] text-[var(--fx-neg-fg)] shrink-0">
+                <span className="flex items-center gap-1 text-2xs font-bold px-2.5 py-1 rounded-full bg-[var(--fx-neg-bg)] text-[var(--fx-neg-fg)] shrink-0">
                   <AlertTriangle className="w-3 h-3" /> {tr('apresentacao.nAtraso', { count: clienteAtrasadas })}
                 </span>
               )}
@@ -331,7 +331,7 @@ function TelaTarefas({ project, config, showToast }) {
               </p>
               <SeletorPeriodo {...per} />
             </div>
-            <p className="text-[11px] text-rl-muted mb-2">{tr('apresentacao.entregasDe', { de: fmtBR(faixa.de), ate: fmtBR(faixa.ate) })}</p>
+            <p className="text-2xs text-rl-muted mb-2">{tr('apresentacao.entregasDe', { de: fmtBR(faixa.de), ate: fmtBR(faixa.ate) })}</p>
             {finalizadas.length === 0
               ? <p className="text-sm text-rl-subtle py-2">{tr('apresentacao.semEntregas')}</p>
               : <ul>{finalizadas.map((x) => <LinhaTarefa key={x.id} t={x} nomePorId={nomePorId} concluida />)}</ul>}
@@ -403,14 +403,14 @@ export default function ModoApresentacao({ project, hub, config, showToast, onCl
     <div className="fixed inset-0 z-[60] bg-rl-bg flex flex-col">
       <header className="shrink-0 flex items-center gap-4 px-4 sm:px-6 h-16 border-b border-rl-border bg-rl-card">
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-rl-muted">{t('apresentacao.titulo')}</p>
+          <p className="text-2xs font-semibold uppercase tracking-wider text-rl-muted">{t('apresentacao.titulo')}</p>
           <p className="text-sm font-bold text-rl-text truncate">{project.companyName}</p>
         </div>
         <nav className="flex items-center gap-1 mx-auto">
           {TABS.map(({ id, label, Icon }, i) => (
             <button key={id} onClick={() => setTab(id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${tab === id ? 'bg-rl-fill text-white shadow-sm' : 'text-rl-subtle hover:bg-rl-surface hover:text-rl-text'}`}>
-              <span className="text-[11px] opacity-70">{i + 1}</span><Icon className="w-4 h-4" /> <span className="hidden sm:inline">{t(label)}</span>
+              <span className="text-2xs opacity-70">{i + 1}</span><Icon className="w-4 h-4" /> <span className="hidden sm:inline">{t(label)}</span>
             </button>
           ))}
         </nav>
@@ -436,7 +436,7 @@ export default function ModoApresentacao({ project, hub, config, showToast, onCl
         <button onClick={() => idx > 0 && setTab(TABS[idx - 1].id)} disabled={idx === 0} className="flex items-center gap-1 text-sm text-rl-subtle hover:text-rl-text disabled:opacity-30">
           <ChevronLeft className="w-4 h-4" /> {idx > 0 ? t(TABS[idx - 1].label) : ''}
         </button>
-        <span className="text-[11px] text-rl-muted">{t('apresentacao.rodape', { n: idx + 1, total: TABS.length })}</span>
+        <span className="text-2xs text-rl-muted">{t('apresentacao.rodape', { n: idx + 1, total: TABS.length })}</span>
         <button onClick={() => idx < TABS.length - 1 && setTab(TABS[idx + 1].id)} disabled={idx === TABS.length - 1} className="flex items-center gap-1 text-sm text-rl-subtle hover:text-rl-text disabled:opacity-30">
           {idx < TABS.length - 1 ? t(TABS[idx + 1].label) : ''} <ChevronRight className="w-4 h-4" />
         </button>

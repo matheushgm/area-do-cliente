@@ -88,7 +88,7 @@ export default function Colaboradores() {
           {!id && (
             <header className="flex flex-wrap items-end justify-between gap-4 mb-6">
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-indigo-200/70">{t('inicial.rotulo')}</p>
+                <p className="text-2xs font-medium uppercase tracking-[0.14em] text-indigo-200/70">{t('inicial.rotulo')}</p>
                 <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white">{t('inicial.titulo')}</h1>
                 <div className="mt-3"><VisoesInicial atual="colaboradores" /></div>
                 <p className="mt-2.5 text-xs text-indigo-100/60">
@@ -119,7 +119,7 @@ export default function Colaboradores() {
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2, 3, 4, 5].map((k) => <Esqueleto key={k} className="h-64" />)}</div>
             </div>
           ) : id && !pessoa ? (
-            <div className="rounded-[28px] border border-white/10 bg-white/[.06] px-6 py-10 text-center">
+            <div className="rounded-2xl border border-white/10 bg-white/[.06] px-6 py-10 text-center">
               <p className="text-sm text-indigo-100/80">{t('colaboradores.naoEncontrado')}</p>
               <button type="button" onClick={voltar} className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white hover:bg-white/15 transition">
                 <ArrowLeft className="w-3.5 h-3.5" />

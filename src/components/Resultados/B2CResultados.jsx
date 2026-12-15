@@ -58,7 +58,7 @@ function B2CEntryForm({ initial = {}, onSave, onCancel }) {
             <CostTile label={t('resultados.campos.custoLead')} value={cpl} color="blue" />
             <CostTile label={t('resultados.campos.cac')} value={cac} color="gold" />
             <div className="rounded-lg border border-rl-green/25 bg-rl-green/8 text-rl-green px-2 py-1.5 text-center">
-              <div className="text-[11px] uppercase tracking-wider text-rl-muted leading-tight">{t('resultados.campos.roas')}</div>
+              <div className="text-2xs uppercase tracking-wider text-rl-muted leading-tight">{t('resultados.campos.roas')}</div>
               <div className="text-sm font-bold leading-tight mt-0.5">{roas > 0 ? `${roas.toFixed(2)}x` : '—'}</div>
             </div>
           </div>

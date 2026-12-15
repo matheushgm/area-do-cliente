@@ -1,7 +1,7 @@
 # Design system da Área do Cliente
 
-Estado em 15/12/2026: **ondas 0 a 3 feitas** (paleta Verta, `ln`/`vt` ligados a ela, `fx` virou o
-padrão do app e há uma fonte só). Este documento registra os estilos que conviviam, o alvo e a ordem da unificação. O catálogo visual fica em `/dev/design` (só em DEV:
+Estado em 15/12/2026: **ondas 0 a 4 feitas** (paleta Verta, `ln`/`vt` ligados a ela, `fx` virou o
+padrão do app, uma fonte só e uma escala de texto, raio e sombra). Este documento registra os estilos que conviviam, o alvo e a ordem da unificação. O catálogo visual fica em `/dev/design` (só em DEV:
 `npm run dev` e abrir a rota); ele lê as cores do CSS real, então mostra o efeito de cada mudança.
 
 ## Por que há tantos estilos
@@ -112,12 +112,15 @@ parte) e os PDFs.
 
 ### Escalas
 
-- **Texto:** 11, 12, 13, 14, 16, 20 e 24 px. `text-[11px]` (783 usos) vira `text-2xs`, criado no
-  `tailwind.config.js`; `text-[10px]` e `text-[9px]` sobem para 11. `text-[13px]` vira `text-13`.
+- **Texto:** `text-2xs` 11 (rótulo, selo), `text-xs` 12, `text-13` 13 (tabela e lista densa), `text-sm`
+  14 (corpo), `text-base` 16, `text-xl` 20, `text-2xl` 24. `text-3xs` (9) é só para iniciais e números
+  dentro de um círculo de até 20 px. `2xs`, `3xs` e `13` são do `tailwind.config.js` e não mexem na
+  altura da linha. `text-lg` (18) e `text-3xl` (30) ainda existem em telas antigas: não use em tela nova.
 - **Raio:** 8 (controle: botão, campo, pílula quadrada), 12 (cartão denso `ln-card` e bloco dentro de
   cartão), 16 (cartão `glass-card` e painel), `full` (pílula, avatar). Já valem nas classes base.
-- **Sombra:** uma de cartão (`shadow-card` = `--rl-shadow-card`, aplicada) e uma de painel flutuante
-  (hoje `shadow-glow`, 62 usos, a decidir na onda 4).
+- **Sombra:** `shadow-card` (`--rl-shadow-card`) no cartão e `shadow-xl` (`--rl-shadow-float`) em menu,
+  popover, modal e painel; `shadow-lg` e `shadow-2xl` dão o mesmo valor. O brilho azul `shadow-glow`
+  acabou: botão preenchido não tem sombra.
 
 ### Componentes (`src/components/UI/`)
 
@@ -143,7 +146,9 @@ Cada onda é um PR, conferido no claro e no escuro, com o `--resumo` antes e dep
    `--fx-*` (fundo suave, hero, pílulas de variação) no `:root` / `.dark`, Sora + Manrope no app e no
    viewer. Saíram o `usaFx` do `AppLayout` e a classe `fx` do JSX (sobram os utilitários `fx-hero` e
    `fx-soft`). `glass-card` agora aceita borda e fundo por utilitário, que o `.fx` anulava.
-4. **Escalas:** `text-2xs`/`text-13` no Tailwind e troca mecânica dos `text-[Npx]` e `rounded-[Npx]`.
+4. ✅ **Escalas** (15/12/2026): todo `text-[Npx]`, `rounded-[Npx]` e `shadow-glow` trocado pelas classes
+   acima (texto fora da escala: 1.947 → 64). Os textos de 9 e 10 px subiram para 11. Os 64 que restam são
+   dos `Wireframes/` (miniatura de página, onda 6). O viewer do Dashboard tem CSS próprio e ficou de fora.
 5. **Componentes de `UI/`** e troca das cópias locais, arquivo a arquivo.
 6. **Ilhas:** os arquivos do topo do inventário (`FunilCanvas`, `Inicial`, `NPSClientForm`,
    `PedidoPublico`, `Wireframes/`, `Colaboradores/`, `CRMPublico`, `BancoDadosPublico`…).

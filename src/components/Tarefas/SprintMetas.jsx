@@ -64,13 +64,13 @@ function CartaoMeta({ meta, prog, atividades, modo, fase, linhas, membrosMap, s,
           </button>
           <div className="flex-1 min-w-0">
             {editavel
-              ? <CampoTexto valor={meta.titulo} onSalvar={(v) => { if (v) s.atualizarMeta(meta.id, { titulo: v }) }} rotulo={t('sprints.metas.nomeMeta')} className="!font-semibold !text-[14px] !border-transparent hover:!border-ln-line" />
-              : <p className="text-[14px] font-semibold text-ln-t1 pt-0.5">{meta.titulo}</p>}
-            {veioDe && <p className="text-[11px] text-ln-t4 flex items-center gap-1 mt-0.5"><CornerDownRight className="w-3 h-3" />{t('sprints.metas.continuaDa', { sprint: veioDe })}</p>}
+              ? <CampoTexto valor={meta.titulo} onSalvar={(v) => { if (v) s.atualizarMeta(meta.id, { titulo: v }) }} rotulo={t('sprints.metas.nomeMeta')} className="!font-semibold !text-sm !border-transparent hover:!border-ln-line" />
+              : <p className="text-sm font-semibold text-ln-t1 pt-0.5">{meta.titulo}</p>}
+            {veioDe && <p className="text-2xs text-ln-t4 flex items-center gap-1 mt-0.5"><CornerDownRight className="w-3 h-3" />{t('sprints.metas.continuaDa', { sprint: veioDe })}</p>}
           </div>
           <div className="text-right shrink-0">
             <p className={`text-xl font-semibold tabular tracking-tight leading-none ${prog.batida ? 'text-ln-green' : 'text-ln-t1'}`}>{prog.pct}%</p>
-            <p className="text-[11px] text-ln-t4 tabular mt-1">{t('sprints.xDeY', { x: prog.feitas, y: prog.total })}</p>
+            <p className="text-2xs text-ln-t4 tabular mt-1">{t('sprints.xDeY', { x: prog.feitas, y: prog.total })}</p>
           </div>
           {editavel && <button type="button" onClick={() => acoes.excluirMeta(meta, atividades.length)} className="ln-iconbtn !w-6 !h-6 mt-0.5 hover:!text-ln-red shrink-0" aria-label={t('sprints.metas.excluirNome', { titulo: meta.titulo })} title={t('sprints.metas.excluirMeta')}><Trash2 className="w-3.5 h-3.5" /></button>}
         </div>
@@ -100,7 +100,7 @@ function CartaoMeta({ meta, prog, atividades, modo, fase, linhas, membrosMap, s,
             <span>{t('sprints.metas.naoBateuEssa')}</span>
             <span className="inline-flex rounded-md ring-1 ring-inset ring-ln-line overflow-hidden" role="group" aria-label={t('sprints.metas.oQueFazer')}>
               {[['continua', t('sprints.metas.continua')], ['encerra', t('sprints.metas.encerra')]].map(([k, r]) => (
-                <button key={k} type="button" aria-pressed={(meta.decisao || 'continua') === k} onClick={() => s.atualizarMeta(meta.id, { decisao: k })} className={`h-6 px-2 text-[11px] whitespace-nowrap ${(meta.decisao || 'continua') === k ? 'bg-ln-accent/10 text-ln-accent font-semibold' : 'text-ln-t3 hover:bg-ln-ink/5'} ${FOCO}`}>{r}</button>
+                <button key={k} type="button" aria-pressed={(meta.decisao || 'continua') === k} onClick={() => s.atualizarMeta(meta.id, { decisao: k })} className={`h-6 px-2 text-2xs whitespace-nowrap ${(meta.decisao || 'continua') === k ? 'bg-ln-accent/10 text-ln-accent font-semibold' : 'text-ln-t3 hover:bg-ln-ink/5'} ${FOCO}`}>{r}</button>
               ))}
             </span>
           </div>
@@ -120,8 +120,8 @@ function CartaoMeta({ meta, prog, atividades, modo, fase, linhas, membrosMap, s,
               <LinhaTarefa
                 key={c.item.id} tarefa={c.tarefa} titulo={c.titulo} ctx={ctx} editavel={!concluida}
                 etiqueta={<>
-                  {c.transbordo && <span className="ln-pill !h-5 !px-1.5 text-[10px] shrink-0" title={t('sprints.transbordoDica')}>{t('sprints.transbordo')}</span>}
-                  {c.fora && <span className="ln-pill !h-5 !px-1.5 text-[10px] !text-ln-orange shrink-0" title={t('sprints.foraDoPlanoDica')}>{t('sprints.tile.foraDoPlano')}</span>}
+                  {c.transbordo && <span className="ln-pill !h-5 !px-1.5 text-2xs shrink-0" title={t('sprints.transbordoDica')}>{t('sprints.transbordo')}</span>}
+                  {c.fora && <span className="ln-pill !h-5 !px-1.5 text-2xs !text-ln-orange shrink-0" title={t('sprints.foraDoPlanoDica')}>{t('sprints.tile.foraDoPlano')}</span>}
                   {m && <Avatar pessoa={pessoaDoPerfil(m)} size={20} />}
                 </>}
                 fim={emFechar && c.aberta ? <DecisaoAtividade item={c.item} onDecidir={s.decidirItem} /> : !concluida && modo !== 'fechar' && (
@@ -133,7 +133,7 @@ function CartaoMeta({ meta, prog, atividades, modo, fase, linhas, membrosMap, s,
               />
             )
           })}
-          {!atividades.length && <p className="px-3 py-3 text-[13px] text-ln-t4">{editavel ? t('sprints.metas.semAtividadeEditavel') : t('sprints.metas.semAtividade')}</p>}
+          {!atividades.length && <p className="px-3 py-3 text-13 text-ln-t4">{editavel ? t('sprints.metas.semAtividadeEditavel') : t('sprints.metas.semAtividade')}</p>}
           {editavel && (
             criando
               ? <FormAtividade meta={meta} linhas={linhas} membrosMap={membrosMap} opcoesLista={opcoesLista} listaPadrao={listaPadrao} onCriar={(campos) => acoes.criarAtividade(meta, campos)} onFechar={() => setCriando(false)} />
@@ -196,7 +196,7 @@ export default function SprintMetas({ sprint, fase, modo, metas, classificados, 
         {editavel && (
           <form onSubmit={criar} className="ln-card p-3 flex items-center gap-2">
             <Target className="w-4 h-4 text-ln-accent shrink-0" />
-            <input value={nova} onChange={(e) => setNova(e.target.value)} placeholder={t('sprints.metas.qualMeta', { data: nomeFim })} aria-label={t('sprints.metas.novaMeta')} className="flex-1 min-w-0 bg-transparent outline-none text-[14px] text-ln-t1 placeholder:text-ln-t4" />
+            <input value={nova} onChange={(e) => setNova(e.target.value)} placeholder={t('sprints.metas.qualMeta', { data: nomeFim })} aria-label={t('sprints.metas.novaMeta')} className="flex-1 min-w-0 bg-transparent outline-none text-sm text-ln-t1 placeholder:text-ln-t4" />
             <button type="submit" disabled={!nova.trim()} className="ln-primary disabled:opacity-50"><Plus className="w-3.5 h-3.5" /> {t('sprints.metas.adicionarMeta')}</button>
           </form>
         )}
@@ -211,7 +211,7 @@ export default function SprintMetas({ sprint, fase, modo, metas, classificados, 
           />
         ))}
         {!metas.length && (
-          <p className="py-8 text-center text-[13px] text-ln-t4">{editavel ? t('sprints.metas.vazioEditavel') : t('sprints.metas.vazio')}</p>
+          <p className="py-8 text-center text-13 text-ln-t4">{editavel ? t('sprints.metas.vazioEditavel') : t('sprints.metas.vazio')}</p>
         )}
 
         {semMeta.length > 0 && (
@@ -224,7 +224,7 @@ export default function SprintMetas({ sprint, fase, modo, metas, classificados, 
                   key={c.item.id} tarefa={c.tarefa} titulo={c.titulo} ctx={ctx} editavel={fase !== 'concluida'}
                   etiqueta={m && <Avatar pessoa={pessoaDoPerfil(m)} size={20} />}
                   fim={fase !== 'concluida' && modo !== 'fechar' && metas.length > 0 && (
-                    <select value="" onClick={(e) => e.stopPropagation()} onChange={(e) => { if (e.target.value) s.vincularMeta(c.item, e.target.value) }} aria-label={t('sprints.metas.porNome', { titulo: c.titulo })} className="ln-input !h-6 !w-[110px] !px-1 text-[11px] shrink-0">
+                    <select value="" onClick={(e) => e.stopPropagation()} onChange={(e) => { if (e.target.value) s.vincularMeta(c.item, e.target.value) }} aria-label={t('sprints.metas.porNome', { titulo: c.titulo })} className="ln-input !h-6 !w-[110px] !px-1 text-2xs shrink-0">
                       <option value="">{t('sprints.metas.porNaMeta')}</option>
                       {metas.map((x) => <option key={x.id} value={x.id}>{x.titulo}</option>)}
                     </select>
@@ -237,7 +237,7 @@ export default function SprintMetas({ sprint, fase, modo, metas, classificados, 
 
         {editavel && naoConfirmadas.length > 0 && metas.length > 0 && (
           <div className="ln-card p-3 flex items-center gap-3 flex-wrap">
-            <p className="text-[13px] text-ln-t2 flex-1 min-w-[220px]">{t('sprints.metas.confirmarTexto', { tarefas: nTarefas(naoConfirmadas.reduce((a, l) => a + (resumos.get(l.pessoa_id)?.ativos.length || 0), 0)) })}</p>
+            <p className="text-13 text-ln-t2 flex-1 min-w-[220px]">{t('sprints.metas.confirmarTexto', { tarefas: nTarefas(naoConfirmadas.reduce((a, l) => a + (resumos.get(l.pessoa_id)?.ativos.length || 0), 0)) })}</p>
             <button type="button" onClick={acoes.confirmarSquad} className="ln-primary"><Lock className="w-3.5 h-3.5" /> {t('sprints.metas.confirmarSquad')}</button>
           </div>
         )}
@@ -248,8 +248,8 @@ export default function SprintMetas({ sprint, fase, modo, metas, classificados, 
           <div className="shrink-0 px-3 py-2.5 border-b border-ln-ink/[0.06] flex flex-col gap-1.5">
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] text-ln-t4">{t('sprints.metas.escolhendoPara')}</p>
-                <p className="text-[14px] font-semibold text-ln-t1 truncate" title={metaAberta.titulo}>{metaAberta.titulo}</p>
+                <p className="text-2xs text-ln-t4">{t('sprints.metas.escolhendoPara')}</p>
+                <p className="text-sm font-semibold text-ln-t1 truncate" title={metaAberta.titulo}>{metaAberta.titulo}</p>
               </div>
               <button type="button" onClick={() => setMetaAbertaId(null)} className="ln-iconbtn" aria-label={t('sprints.metas.fecharLista')}><X className="w-4 h-4" /></button>
             </div>

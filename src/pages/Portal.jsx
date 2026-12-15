@@ -148,7 +148,7 @@ function NavItem({ m, active, onPick, badge }) {
     >
       <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-rl-cyan'}`} />
       <span className="truncate flex-1 text-left">{rotuloModulo(t, m)}</span>
-      {badge > 0 && <span className={`text-[11px] font-bold tabular-nums px-1.5 min-w-[20px] h-5 rounded-full inline-flex items-center justify-center ${isActive ? 'bg-white/25 text-white' : 'bg-amber-500 text-white'}`}>{badge}</span>}
+      {badge > 0 && <span className={`text-2xs font-bold tabular-nums px-1.5 min-w-[20px] h-5 rounded-full inline-flex items-center justify-center ${isActive ? 'bg-white/25 text-white' : 'bg-amber-500 text-white'}`}>{badge}</span>}
     </button>
   )
 }
@@ -161,7 +161,7 @@ function NavList({ modules, active, onPick, badges = {} }) {
       {dia.map((m) => <NavItem key={m.id} m={m} active={active} onPick={onPick} badge={badges[m.id]} />)}
       {resto.length > 0 && (
         <>
-          {dia.length > 0 && <p className="px-3 pt-4 pb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-rl-muted">Sua estratégia</p>}
+          {dia.length > 0 && <p className="px-3 pt-4 pb-1.5 text-2xs font-bold uppercase tracking-[0.12em] text-rl-muted">Sua estratégia</p>}
           {resto.map((m) => <NavItem key={m.id} m={m} active={active} onPick={onPick} badge={badges[m.id]} />)}
         </>
       )}
@@ -262,7 +262,7 @@ export default function Portal() {
           <img src="/verta/logo-branca.png" alt="Verta" className="h-7 w-auto object-contain hidden dark:block" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-rl-text truncate">{data.company}</p>
-            <p className="text-[11px] text-rl-muted truncate">{t('portal.portalDe', { rotulo: data.label })}</p>
+            <p className="text-2xs text-rl-muted truncate">{t('portal.portalDe', { rotulo: data.label })}</p>
           </div>
           <button onClick={logout} className="p-2 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10" title={t('portal.sair')}>
             <LogOut className="w-4 h-4" />

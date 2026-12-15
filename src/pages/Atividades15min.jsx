@@ -197,7 +197,7 @@ export default function Atividades15min() {
                   {t('atividades15.subtitulo')}
                 </p>
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-rl-muted bg-rl-surface border border-rl-border rounded-full px-3 py-1.5">
+              <div className="flex items-center gap-1.5 text-2xs text-rl-muted bg-rl-surface border border-rl-border rounded-full px-3 py-1.5">
                 <Lock className="w-3.5 h-3.5 text-rl-green" />
                 {t('atividades15.soVoce')}
               </div>
@@ -214,7 +214,7 @@ export default function Atividades15min() {
                   <p className="text-sm font-semibold text-rl-text capitalize">{fmtDiaLongo(dia)}</p>
                   {dia !== toISO(new Date()) && (
                     <button onClick={() => setDia(toISO(new Date()))}
-                      className="text-[11px] text-rl-purple hover:underline mt-0.5">
+                      className="text-2xs text-rl-purple hover:underline mt-0.5">
                       {t('atividades15.voltarHoje')}
                     </button>
                   )}
@@ -237,10 +237,10 @@ export default function Atividades15min() {
                 <div key={id} className="glass-card p-3">
                   <div className="flex items-center gap-1.5">
                     <span className={`w-2 h-2 rounded-full ${dot}`} />
-                    <span className="text-[11px] text-rl-muted">{t(label)}</span>
+                    <span className="text-2xs text-rl-muted">{t(label)}</span>
                   </div>
                   <p className={`text-xl font-bold mt-1 ${cls.split(' ')[0]}`}>{t('atividades15.horas', { n: horas(resumo.counts[id]) })}</p>
-                  <p className="text-[10px] text-rl-muted">{t('atividades15.doTempo', { pct: resumo.pct(resumo.counts[id]) })}</p>
+                  <p className="text-2xs text-rl-muted">{t('atividades15.doTempo', { pct: resumo.pct(resumo.counts[id]) })}</p>
                 </div>
               ))}
             </div>
@@ -257,7 +257,7 @@ export default function Atividades15min() {
                   return (
                     <div key={intervalo}
                       className="flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-1.5 hover:bg-rl-surface/40 transition-colors">
-                      <span className="w-[92px] sm:w-[104px] shrink-0 text-[11px] sm:text-xs font-mono text-rl-muted tabular-nums">
+                      <span className="w-[92px] sm:w-[104px] shrink-0 text-2xs sm:text-xs font-mono text-rl-muted tabular-nums">
                         {intervalo}
                       </span>
                       <input
@@ -283,7 +283,7 @@ export default function Atividades15min() {
                               }`}
                             >
                               <Icon className="w-3.5 h-3.5" />
-                              <span className="hidden sm:inline text-[11px] font-medium">{t(label)}</span>
+                              <span className="hidden sm:inline text-2xs font-medium">{t(label)}</span>
                             </button>
                           )
                         })}
@@ -294,7 +294,7 @@ export default function Atividades15min() {
               </div>
             )}
 
-            <p className="text-center text-[11px] text-rl-muted pb-4">
+            <p className="text-center text-2xs text-rl-muted pb-4">
               {t('atividades15.rodape', { count: resumo.preenchidos })}
             </p>
           </div>

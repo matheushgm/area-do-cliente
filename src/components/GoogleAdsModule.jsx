@@ -194,7 +194,7 @@ function KeywordGroupCard({ group, index, onUpdateName, onAddKeyword, onRemoveKe
 
         <div className="flex items-center gap-2 shrink-0">
           {filledCount > 0 && (
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rl-cyan/10 text-rl-cyan border border-rl-cyan/20">
+            <span className="text-2xs font-bold px-2 py-0.5 rounded-full bg-rl-cyan/10 text-rl-cyan border border-rl-cyan/20">
               {t('googleAds.nPalavras', { count: filledCount })}
             </span>
           )}
@@ -211,9 +211,9 @@ function KeywordGroupCard({ group, index, onUpdateName, onAddKeyword, onRemoveKe
 
       {/* Table header — só visível em sm+ (no mobile cada row já tem placeholders/labels embutidos) */}
       <div className="hidden sm:grid grid-cols-[1fr_110px_130px_32px] gap-2 px-4 pt-3 pb-1.5">
-        <span className="text-[10px] font-semibold text-rl-muted uppercase tracking-wide">{t('googleAds.colPalavra')}</span>
-        <span className="text-[10px] font-semibold text-rl-muted uppercase tracking-wide text-right">{t('googleAds.colBuscas')}</span>
-        <span className="text-[10px] font-semibold text-rl-muted uppercase tracking-wide">{t('googleAds.colConcorrencia')}</span>
+        <span className="text-2xs font-semibold text-rl-muted uppercase tracking-wide">{t('googleAds.colPalavra')}</span>
+        <span className="text-2xs font-semibold text-rl-muted uppercase tracking-wide text-right">{t('googleAds.colBuscas')}</span>
+        <span className="text-2xs font-semibold text-rl-muted uppercase tracking-wide">{t('googleAds.colConcorrencia')}</span>
         <span />
       </div>
 
@@ -475,7 +475,7 @@ Use as informações do CONTEXTO COMPLETO DO CLIENTE (empresa, produto, personas
           <div className="flex items-center gap-2">
             <label className="label-field mb-0">{t('googleAds.gruposTitulo')}</label>
             {totalKeywords > 0 && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rl-green/10 text-rl-green border border-rl-green/20">
+              <span className="text-2xs font-bold px-2 py-0.5 rounded-full bg-rl-green/10 text-rl-green border border-rl-green/20">
                 {t('googleAds.nPalavras', { count: totalKeywords })} · {t('googleAds.nGrupos', { count: keywordGroups.length })}
               </span>
             )}
@@ -511,7 +511,7 @@ Use as informações do CONTEXTO COMPLETO DO CLIENTE (empresa, produto, personas
           <label className="label-field mb-0">
             {t('googleAds.campanhasACriar')}
             {campaignTypes.size > 0 && (
-              <span className="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rl-purple/20 text-rl-purple border border-rl-purple/30">
+              <span className="ml-2 text-2xs font-bold px-2 py-0.5 rounded-full bg-rl-purple/20 text-rl-purple border border-rl-purple/30">
                 {t('googleAds.nSelecionadas', { count: campaignTypes.size })}
               </span>
             )}
@@ -552,7 +552,7 @@ Use as informações do CONTEXTO COMPLETO DO CLIENTE (empresa, produto, personas
                   <span className="text-base">{type.emoji}</span>
                   <span className={`text-xs font-bold pr-4 ${selected ? 'text-rl-purple' : 'text-rl-text'}`}>{rotuloTipo(type.id)}</span>
                 </div>
-                <p className="text-[10px] text-rl-muted leading-snug line-clamp-2">{t(`googleAds.tipos.${type.id}.desc`)}</p>
+                <p className="text-2xs text-rl-muted leading-snug line-clamp-2">{t(`googleAds.tipos.${type.id}.desc`)}</p>
               </button>
             )
           })}
@@ -563,7 +563,7 @@ Use as informações do CONTEXTO COMPLETO DO CLIENTE (empresa, produto, personas
       <div>
         <label className="label-field mb-2">
           {t('googleAds.instrucoesAdicionais')}
-          <span className="ml-2 text-[10px] text-rl-muted font-normal normal-case">{t('googleAds.opcional')}</span>
+          <span className="ml-2 text-2xs text-rl-muted font-normal normal-case">{t('googleAds.opcional')}</span>
         </label>
         <textarea
           value={customNote}
@@ -601,7 +601,7 @@ Use as informações do CONTEXTO COMPLETO DO CLIENTE (empresa, produto, personas
                 : <><Save className="w-4 h-4" /> {t('googleAds.salvarConfig')}</>
               }
             </button>
-            <span className="text-[10px] text-rl-muted">{t('googleAds.salvarConfigDica')}</span>
+            <span className="text-2xs text-rl-muted">{t('googleAds.salvarConfigDica')}</span>
           </div>
 
           {/* Generate */}

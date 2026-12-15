@@ -33,14 +33,14 @@ function AvisoDesfazer({ aviso, onDesfazer, onFechar, desfazendo, acima }) {
       className="pointer-events-auto w-full max-w-[440px] overflow-hidden rounded-xl border border-ln-ink/10 bg-ln-panel shadow-2xl animate-slide-up"
     >
       <div className="flex items-center gap-3 pl-4 pr-2 py-2.5">
-        <span className="flex-1 min-w-0 text-[13px] text-ln-t1 truncate" title={aviso.mensagem}>{aviso.mensagem}</span>
+        <span className="flex-1 min-w-0 text-13 text-ln-t1 truncate" title={aviso.mensagem}>{aviso.mensagem}</span>
         <button
           type="button" onClick={onDesfazer} disabled={desfazendo}
-          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-[13px] font-semibold text-ln-accent hover:bg-ln-accent/10 disabled:opacity-60 shrink-0"
+          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-13 font-semibold text-ln-accent hover:bg-ln-accent/10 disabled:opacity-60 shrink-0"
         >
           {desfazendo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Undo2 className="w-3.5 h-3.5" />}
           {t('tarefas.desfazer.botao')}
-          <span className="tabular text-[11px] font-normal text-ln-t4 w-5 text-left">{restam}s</span>
+          <span className="tabular text-2xs font-normal text-ln-t4 w-5 text-left">{restam}s</span>
         </button>
         <button type="button" onClick={onFechar} className="ln-iconbtn !w-7 !h-7 shrink-0" aria-label={t('comum.fechar')} title={t('comum.fechar')}>
           <X className="w-3.5 h-3.5" />

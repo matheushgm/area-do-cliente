@@ -25,12 +25,12 @@ function CelulaGantt({ k, item, ctx }) {
     const lim = k === 'inicio' ? limitesInicio(item) : limitesVencimento(item)
     return (
       <DataCampo valor={item[campo]} item={item} carga={k === 'venc'} membrosMap={ctx.membrosMap} placeholder="" {...lim} onChange={(v) => ctx.onAtualizar(item.id, { [campo]: v })}
-        render={<span className="text-[13px] tabular whitespace-nowrap text-ln-t2">{item[campo] ? fmtDataNumerica(item[campo]) : '—'}</span>} />
+        render={<span className="text-13 tabular whitespace-nowrap text-ln-t2">{item[campo] ? fmtDataNumerica(item[campo]) : '—'}</span>} />
     )
   }
   if (k === 'duracao') {
     const d = diasDaTarefa(item)
-    return <span className="text-[13px] tabular text-ln-t2">{d ? t('tarefas.gantt.diasUteis', { n: diasUteisEntre(d.a, d.b) + 1 }) : ''}</span>
+    return <span className="text-13 tabular text-ln-t2">{d ? t('tarefas.gantt.diasUteis', { n: diasUteisEntre(d.a, d.b) + 1 }) : ''}</span>
   }
   return <Celula k={k} item={item} ctx={ctx} />
 }
@@ -84,7 +84,7 @@ export default function GanttLista({ linhas, cols, ctx, alturaLinha, cabecalho, 
   return (
     <div className="shrink-0 max-w-[60%] border-r border-ln-border overflow-x-auto overflow-y-hidden bg-ln-bg" onWheel={(e) => { if (!e.shiftKey) onRolar(e.deltaY) }}>
       <div style={{ width: largura }} className="h-full flex flex-col">
-        <div className="grid shrink-0 items-end border-b border-ln-border bg-ln-panel text-[11px] font-semibold uppercase tracking-wide text-ln-t4" style={{ gridTemplateColumns: grade, height: cabecalho }}>
+        <div className="grid shrink-0 items-end border-b border-ln-border bg-ln-panel text-2xs font-semibold uppercase tracking-wide text-ln-t4" style={{ gridTemplateColumns: grade, height: cabecalho }}>
           <div className="relative flex items-end self-stretch px-3">
             <span className="flex items-center h-9">{t('tarefas.gantt.tarefa')}</span>
             <span ref={alca} role="separator" aria-orientation="vertical" aria-label={t('tarefas.gantt.larguraTarefa')} tabIndex={0}
@@ -106,7 +106,7 @@ export default function GanttLista({ linhas, cols, ctx, alturaLinha, cabecalho, 
               const valido = arrastando && arrastando.parentId === l.parentId && arrastando.id !== l.id
               return (
                 <div key={l.id}
-                  className={`group absolute inset-x-0 grid items-center border-b border-ln-ink/[0.05] text-[13px] ${sel ? 'bg-ln-accent/[0.08]' : 'hover:bg-ln-ink/[0.03]'} ${arrastando?.id === l.id ? 'opacity-40' : ''}`}
+                  className={`group absolute inset-x-0 grid items-center border-b border-ln-ink/[0.05] text-13 ${sel ? 'bg-ln-accent/[0.08]' : 'hover:bg-ln-ink/[0.03]'} ${arrastando?.id === l.id ? 'opacity-40' : ''}`}
                   style={{ gridTemplateColumns: grade, height: alturaLinha, transform: `translateY(${idx * alturaLinha}px)` }}
                   onDragOver={(e) => { if (!valido) return; e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); setAlvo({ id: l.id, depois: e.clientY > r.top + r.height / 2 }) }}
                 >

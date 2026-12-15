@@ -165,7 +165,7 @@ export default function MeetingMinutePublico() {
       <div className="border-b border-rl-border bg-white/85 backdrop-blur-sm sticky top-0 z-10">
         <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <p className="text-[10px] uppercase tracking-wider text-rl-muted font-bold">
+            <p className="text-2xs uppercase tracking-wider text-rl-muted font-bold">
               {t('ataPublica.cabecalho')}
             </p>
             <h1 className="text-base font-black text-rl-text leading-tight">
@@ -253,7 +253,7 @@ export default function MeetingMinutePublico() {
             <div className="flex items-center gap-2">
               <ChevronRight className="w-4 h-4 text-rl-purple" />
               <h3 className="text-sm font-black text-rl-text">{t('ataPublica.proximasAcoes')}</h3>
-              <span className="text-[10px] text-rl-muted ml-auto">
+              <span className="text-2xs text-rl-muted ml-auto">
                 {t('ataPublica.itens', { count: actions.length })}
               </span>
             </div>
@@ -281,7 +281,7 @@ export default function MeetingMinutePublico() {
                       <div className="flex-1 min-w-0">
                         <p className="text-sm text-rl-text">{a.title || a.text || a.description || '—'}</p>
                         {(a.owner || a.due_date || a.dueDate) && (
-                          <p className="text-[11px] text-rl-muted mt-1">
+                          <p className="text-2xs text-rl-muted mt-1">
                             {a.owner && <span>{t('ataPublica.responsavel')} <strong>{a.owner}</strong></span>}
                             {a.owner && (a.due_date || a.dueDate) && <span> · </span>}
                             {(a.due_date || a.dueDate) && <span>{t('ataPublica.prazo', { data: fmtDateBR(a.due_date || a.dueDate) })}</span>}
@@ -299,7 +299,7 @@ export default function MeetingMinutePublico() {
         {/* Notas livres */}
         {minute.notes && minute.notes.trim() && (
           <div className="glass-card p-5">
-            <h3 className="text-[10px] uppercase tracking-wider font-bold text-rl-muted mb-2">
+            <h3 className="text-2xs uppercase tracking-wider font-bold text-rl-muted mb-2">
               {t('ataPublica.observacoes')}
             </h3>
             <p className="text-sm text-rl-text whitespace-pre-wrap leading-relaxed">{minute.notes}</p>
@@ -309,7 +309,7 @@ export default function MeetingMinutePublico() {
         {/* Assinaturas internas (read-only pro cliente) */}
         {(internalSigs.account_manager || internalSigs.trafego) && (
           <div className="glass-card p-5 space-y-3">
-            <h3 className="text-[10px] uppercase tracking-wider font-bold text-rl-muted">
+            <h3 className="text-2xs uppercase tracking-wider font-bold text-rl-muted">
               {t('ataPublica.assinaturasAgencia')}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -325,13 +325,13 @@ export default function MeetingMinutePublico() {
                       sig ? 'bg-rl-green/5 border-rl-green/30' : 'bg-rl-surface/40 border-rl-border'
                     }`}
                   >
-                    <p className="text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: r.color }}>
+                    <p className="text-2xs font-bold uppercase tracking-wider mb-1" style={{ color: r.color }}>
                       {r.label}
                     </p>
                     {sig ? (
                       <>
                         <p className="text-sm font-black text-rl-text leading-tight">{sig.name}</p>
-                        <p className="text-[11px] text-rl-muted mt-0.5">{fmtDateTimeBR(sig.signedAt)}</p>
+                        <p className="text-2xs text-rl-muted mt-0.5">{fmtDateTimeBR(sig.signedAt)}</p>
                       </>
                     ) : (
                       <p className="text-xs text-rl-muted italic">{t('ataPublica.pendente')}</p>
@@ -357,7 +357,7 @@ export default function MeetingMinutePublico() {
 
           {isSigned ? (
             <div className="rounded-xl bg-rl-green/5 border border-rl-green/30 p-4">
-              <p className="text-[10px] uppercase tracking-wider font-bold text-rl-muted mb-1">
+              <p className="text-2xs uppercase tracking-wider font-bold text-rl-muted mb-1">
                 {t('ataPublica.assinadaPor')}
               </p>
               <p className="text-lg font-black text-rl-text">{minute.client_signature.name}</p>
@@ -390,7 +390,7 @@ export default function MeetingMinutePublico() {
               <button
                 onClick={handleSign}
                 disabled={signing || !allChecked || !signName.trim()}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-black bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-black bg-rl-fill text-white hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {signing
                   ? <><Loader2 className="w-4 h-4 animate-spin" /> {t('ataPublica.assinando')}</>
@@ -398,7 +398,7 @@ export default function MeetingMinutePublico() {
                 }
               </button>
               {!allChecked && totalItems > 0 && (
-                <p className="text-[11px] text-rl-muted text-center">
+                <p className="text-2xs text-rl-muted text-center">
                   {t('ataPublica.faltam', { count: totalItems - checkedItems })}
                 </p>
               )}
@@ -426,7 +426,7 @@ function SectionCard({ index, title, content, checked, onToggle, disabled }) {
     >
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-rl-muted">
+          <span className="text-2xs font-bold uppercase tracking-wider text-rl-muted">
             #{index}
           </span>
           <h3 className="text-base font-black text-rl-text leading-tight">{title}</h3>

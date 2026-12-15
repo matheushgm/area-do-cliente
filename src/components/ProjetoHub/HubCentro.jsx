@@ -94,12 +94,12 @@ function Item({ item, expandido = false, nomes, onEditar, onNavigate }) {
         {r.metricas_antes && (
           <div className="flex flex-wrap gap-1.5">
             {Object.entries(r.metricas_antes).map(([m, v]) => (
-              <span key={m} className="text-[11px] px-2 py-0.5 rounded-md bg-rl-surface border border-rl-border text-rl-subtle">{t('hub.item.antes')} · {m.toUpperCase()}: <span className="text-rl-text font-medium">{typeof v === 'number' ? v.toLocaleString(locale) : v}</span></span>
+              <span key={m} className="text-2xs px-2 py-0.5 rounded-md bg-rl-surface border border-rl-border text-rl-subtle">{t('hub.item.antes')} · {m.toUpperCase()}: <span className="text-rl-text font-medium">{typeof v === 'number' ? v.toLocaleString(locale) : v}</span></span>
             ))}
           </div>
         )}
         {r.resultado && <p className="text-xs text-rl-green">{t('hub.item.resultado', { resultado: r.resultado })}</p>}
-        {r.origem === 'sugestao' && <p className="text-[11px] text-rl-muted flex items-center gap-1"><Sparkles className="w-3 h-3" /> {t('hub.item.origemSugestao')}</p>}
+        {r.origem === 'sugestao' && <p className="text-2xs text-rl-muted flex items-center gap-1"><Sparkles className="w-3 h-3" /> {t('hub.item.origemSugestao')}</p>}
       </div>
     )
   } else if (item.kind === 'anotacao') {
@@ -136,10 +136,10 @@ function Item({ item, expandido = false, nomes, onEditar, onNavigate }) {
             <p className={`text-sm font-semibold text-rl-text truncate ${item.fechada ? 'line-through opacity-60' : ''}`}>{item.titulo}</p>
             {item.kind === 'tarefa' && (item.fechada ? <CheckCircle2 className="w-3.5 h-3.5 text-rl-green shrink-0" /> : <Clock className="w-3.5 h-3.5 text-rl-muted shrink-0" />)}
           </div>
-          <p className="text-[11px] text-rl-muted mt-0.5 truncate">{t(`hub.tipos.${item.kind}`)}{sub ? ` · ${sub}` : ''}</p>
+          <p className="text-2xs text-rl-muted mt-0.5 truncate">{t(`hub.tipos.${item.kind}`)}{sub ? ` · ${sub}` : ''}</p>
           {mostrar && corpo && <div className="mt-2">{corpo}</div>}
         </div>
-        <div className="flex items-center gap-1 shrink-0 text-[11px] text-rl-muted">
+        <div className="flex items-center gap-1 shrink-0 text-2xs text-rl-muted">
           <span title={item.ts}>{item.kind === 'otimizacao' || item.kind === 'anotacao' ? fmtData(item.data) : fmtDataHora(item.ts)}</span>
           {item.url && <a href={item.url} target="_blank" rel="noreferrer" className="p-1 rounded-md hover:bg-rl-surface hover:text-rl-purple" title={t('hub.abrirClickup')}><ExternalLink className="w-3.5 h-3.5" /></a>}
           {editavel && <button onClick={() => onEditar(r)} className="p-1 rounded-md hover:bg-rl-surface hover:text-rl-text" title={t('comum.editar')}><Pencil className="w-3.5 h-3.5" /></button>}
@@ -286,7 +286,7 @@ export default function HubCentro({ project, hub, dash, config, showToast, onNav
             <div key={mes}>
               <p className="text-sm font-semibold text-rl-subtle px-1 mb-2 flex items-center gap-2">
                 {mes}
-                <span className="text-[11px] font-medium text-rl-muted">{lista.length}</span>
+                <span className="text-2xs font-medium text-rl-muted">{lista.length}</span>
               </p>
               <div className="space-y-2">
                 {lista.map((it) => (

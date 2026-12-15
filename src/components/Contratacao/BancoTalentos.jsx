@@ -150,7 +150,7 @@ export default function BancoTalentos({ cargoId, showToast }) {
         <div className="glass-card overflow-x-auto">
           <table className="w-full text-sm min-w-[940px]">
             <thead>
-              <tr className="text-[11px] uppercase tracking-wide text-rl-muted border-b border-rl-border">
+              <tr className="text-2xs uppercase tracking-wide text-rl-muted border-b border-rl-border">
                 <th className="text-left font-semibold px-4 py-3">Candidato</th>
                 <th className="text-right font-semibold px-2 py-3">Pontos</th>
                 <th className="text-left font-semibold px-2 py-3">Nível</th>
@@ -176,10 +176,10 @@ export default function BancoTalentos({ cargoId, showToast }) {
                       )}
                       {e?.resumo_ia && <span title="Tem resumo da IA"><Sparkles className="w-3.5 h-3.5 text-rl-purple" /></span>}
                     </div>
-                    <div className="text-[11px] text-rl-muted">{[c.cidade, c.email].filter(Boolean).join(' · ')}</div>
+                    <div className="text-2xs text-rl-muted">{[c.cidade, c.email].filter(Boolean).join(' · ')}</div>
                   </td>
                   <td className="px-2 py-3 text-right font-black tabular-nums text-rl-text">{e?.pontuacao ?? '-'}</td>
-                  <td className="px-2 py-3"><NivelBadge nivel={e?.nivel} />{e && !e.finalizada && <span className="block text-[10px] text-rl-gold mt-0.5">em andamento</span>}</td>
+                  <td className="px-2 py-3"><NivelBadge nivel={e?.nivel} />{e && !e.finalizada && <span className="block text-2xs text-rl-gold mt-0.5">em andamento</span>}</td>
                   <td className="px-2 py-3"><StatusBadge status={c.status} /></td>
                   <td className="px-2 py-3"><TriagemSeletor c={c} onChange={(v) => classificarTriagem(c, v)} /></td>
                   <td className="px-2 py-3 text-xs text-rl-subtle">{fmtData(e?.data)}</td>
@@ -198,7 +198,7 @@ export default function BancoTalentos({ cargoId, showToast }) {
           </table>
         </div>
       )}
-      <p className="text-[11px] text-rl-muted">
+      <p className="text-2xs text-rl-muted">
         {linhas.length} {linhas.length === 1 ? 'candidato' : 'candidatos'}. Na coluna Triagem dá para classificar cada candidato na mão; a classificação manual vale no lugar da do formulário. A chave "Já empregado?" tira a pessoa da lista de disponíveis sem apagar o histórico.
       </p>
     </Pagina>

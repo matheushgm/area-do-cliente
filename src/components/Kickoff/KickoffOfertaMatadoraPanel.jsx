@@ -90,7 +90,7 @@ export default function KickoffOfertaMatadoraPanel({ value, onSave }) {
         </div>
         <button
           onClick={() => { setStepIndex(0); setPhase('asking') }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rl-gold text-white shadow-glow hover:bg-rl-gold/90 transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rl-gold text-white hover:bg-rl-gold/90 transition-all"
         >
           <Flame className="w-4 h-4" />
           {t('kickoff.om.iniciar')}
@@ -109,7 +109,7 @@ export default function KickoffOfertaMatadoraPanel({ value, onSave }) {
             <Flame className="w-4 h-4 text-rl-gold" />
             <h3 className="text-sm font-bold text-rl-text">{t('kickoff.om.tituloAnalise')}</h3>
           </div>
-          <span className="text-[10px] text-rl-muted font-semibold">
+          <span className="text-2xs text-rl-muted font-semibold">
             {t('kickoff.om.xDeY', { n: safeStep + 1, total })}
           </span>
         </div>
@@ -138,7 +138,7 @@ export default function KickoffOfertaMatadoraPanel({ value, onSave }) {
           >
             <ChevronLeft className="w-3.5 h-3.5" /> {t('kickoff.anterior')}
           </button>
-          <p className="text-[10px] text-rl-muted">
+          <p className="text-2xs text-rl-muted">
             {answered ? t('kickoff.respondida') : t('kickoff.om.semResposta')}
           </p>
           {safeStep < total - 1 ? (
@@ -151,7 +151,7 @@ export default function KickoffOfertaMatadoraPanel({ value, onSave }) {
           ) : (
             <button
               onClick={finish}
-              className="flex items-center gap-1.5 text-sm font-semibold px-3 py-2 rounded-xl bg-rl-green text-white shadow-glow hover:bg-rl-green/90 transition-all"
+              className="flex items-center gap-1.5 text-sm font-semibold px-3 py-2 rounded-xl bg-rl-green text-white hover:bg-rl-green/90 transition-all"
             >
               <Sparkles className="w-4 h-4" /> {t('kickoff.om.verVeredito')}
             </button>
@@ -181,13 +181,13 @@ export default function KickoffOfertaMatadoraPanel({ value, onSave }) {
         <div className="flex items-center gap-1.5">
           <button
             onClick={editAnswers}
-            className="flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+            className="flex items-center gap-1.5 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
           >
             <Pencil className="w-3 h-3" /> {t('comum.editar')}
           </button>
           <button
             onClick={restart}
-            className="flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+            className="flex items-center gap-1.5 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
           >
             <RotateCcw className="w-3 h-3" /> {t('kickoff.refazer')}
           </button>
@@ -217,14 +217,14 @@ export default function KickoffOfertaMatadoraPanel({ value, onSave }) {
             <div className="text-4xl font-black tabular-nums" style={{ color: verdictColor }}>
               {totalScore}
             </div>
-            <div className="text-[10px] text-rl-muted font-semibold">/ 100</div>
+            <div className="text-2xs text-rl-muted font-semibold">/ 100</div>
           </div>
         </div>
       </div>
 
       {/* Breakdown por pilar */}
       <div className="space-y-2.5">
-        <p className="text-[10px] uppercase tracking-wider text-rl-muted font-semibold">
+        <p className="text-2xs uppercase tracking-wider text-rl-muted font-semibold">
           {t('kickoff.om.pilarAPilar')}
         </p>
         {OM_PILLARS.map((p) => {
@@ -240,7 +240,7 @@ export default function KickoffOfertaMatadoraPanel({ value, onSave }) {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-semibold text-rl-text">{p.label}</span>
                     <span
-                      className="text-[9px] font-bold px-1.5 py-0.5 rounded-full"
+                      className="text-2xs font-bold px-1.5 py-0.5 rounded-full"
                       style={{ background: `${just.color}15`, color: just.color }}
                     >
                       {just.tag}
@@ -259,7 +259,7 @@ export default function KickoffOfertaMatadoraPanel({ value, onSave }) {
         })}
       </div>
 
-      <p className="text-[10px] text-rl-muted text-center pt-2 border-t border-rl-border/40">
+      <p className="text-2xs text-rl-muted text-center pt-2 border-t border-rl-border/40">
         <Check className="w-3 h-3 inline-block mr-1 text-rl-green" />
         {t('kickoff.om.salvo')}
       </p>

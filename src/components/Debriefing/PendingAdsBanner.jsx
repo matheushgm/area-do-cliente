@@ -57,7 +57,7 @@ export default function PendingAdsBanner({ project, onNavigate }) {
       <button
         type="button"
         onClick={handleClick}
-        className="group w-full text-left rounded-2xl bg-rl-card border-2 border-rl-purple/40 shadow-glow hover:shadow-xl hover:border-rl-purple/60 transition-all overflow-hidden"
+        className="group w-full text-left rounded-2xl bg-rl-card border-2 border-rl-purple/40 shadow-xl hover:border-rl-purple/60 transition-all overflow-hidden"
       >
         <div className="flex items-start gap-3 p-4">
           {/* Ícone com badge */}
@@ -65,23 +65,23 @@ export default function PendingAdsBanner({ project, onNavigate }) {
             <div className="w-10 h-10 rounded-xl bg-rl-purple/10 flex items-center justify-center">
               <Megaphone className="w-5 h-5 text-rl-purple" />
             </div>
-            <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1.5 rounded-full bg-rl-red text-white text-[10px] font-black flex items-center justify-center shadow-sm">
+            <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1.5 rounded-full bg-rl-red text-white text-2xs font-black flex items-center justify-center shadow-sm">
               {count}
             </span>
           </div>
 
           {/* Texto */}
           <div className="flex-1 min-w-0 pr-2">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-rl-purple mb-0.5">
+            <p className="text-2xs font-bold uppercase tracking-wider text-rl-purple mb-0.5">
               {t('hub.pendentes.central')}
             </p>
             <p className="text-sm font-bold text-rl-text leading-tight">
               {t('hub.pendentes.prontos', { count })}
             </p>
-            <p className="text-[11px] text-rl-subtle mt-1 leading-snug">
+            <p className="text-2xs text-rl-subtle mt-1 leading-snug">
               {t('hub.pendentes.dicaAntes')}<strong className="text-rl-text">{t('hub.pendentes.emAndamento')}</strong>{t('hub.pendentes.dicaDepois')}
             </p>
-            <div className="flex items-center gap-1 mt-2 text-[11px] font-bold text-rl-purple group-hover:gap-2 transition-all">
+            <div className="flex items-center gap-1 mt-2 text-2xs font-bold text-rl-purple group-hover:gap-2 transition-all">
               {t('hub.pendentes.abrir')} <ArrowRight className="w-3 h-3" />
             </div>
           </div>

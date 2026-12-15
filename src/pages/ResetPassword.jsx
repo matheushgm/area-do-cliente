@@ -51,7 +51,7 @@ export default function ResetPassword() {
       <div className="relative z-10 w-full max-w-md animate-slide-up">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-rl mb-4 shadow-glow animate-float">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-rl mb-4 animate-float">
             <Zap className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-2xl font-bold text-rl-text">Revenue Lab</h1>

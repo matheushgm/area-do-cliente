@@ -14,7 +14,7 @@ const CANAIS = [
 ]
 
 const INPUT = 'w-full px-3 py-2 rounded-lg bg-rl-surface border border-rl-border text-sm text-rl-text placeholder:text-rl-muted focus:outline-none focus:border-rl-purple/50 transition-colors'
-const LABEL = 'block text-[11px] font-semibold uppercase tracking-wider text-rl-muted mb-1'
+const LABEL = 'block text-2xs font-semibold uppercase tracking-wider text-rl-muted mb-1'
 
 export default function RegistroModal({ registro = null, tipoInicial = 'otimizacao', preset = {}, onSalvar, onExcluir, onClose }) {
   const { t } = useI18n()

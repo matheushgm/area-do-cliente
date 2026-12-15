@@ -133,7 +133,7 @@ export default function LPCentralModule({ project }) {
           {hasFilters && (
             <button
               onClick={() => { setFilterFunil(''); setFilterStatus('') }}
-              className="text-[10px] text-rl-muted hover:text-rl-red transition-colors flex items-center gap-1"
+              className="text-2xs text-rl-muted hover:text-rl-red transition-colors flex items-center gap-1"
             >
               <X className="w-3 h-3" /> {t('lpCentral.limpar')}
             </button>
@@ -152,7 +152,7 @@ export default function LPCentralModule({ project }) {
           </button>
           <button
             onClick={() => setEditingLp({})}
-            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-green text-white shadow-glow hover:bg-rl-green/90 transition-all"
+            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-green text-white hover:bg-rl-green/90 transition-all"
           >
             <Plus className="w-4 h-4" /> {t('lpCentral.novaLp')}
           </button>
@@ -206,7 +206,7 @@ export default function LPCentralModule({ project }) {
                       </Td>
                       <Td>
                         <span
-                          className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
+                          className="inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
                           style={{ color: status.color, background: status.bgColor, borderColor: status.borderColor }}
                         >
                           <StatusIcon className="w-3 h-3" /> {status.label}
@@ -238,7 +238,7 @@ export default function LPCentralModule({ project }) {
                       </Td>
                       <Td className="max-w-[200px]">
                         {lp.observacao ? (
-                          <span className="text-[11px] text-rl-subtle line-clamp-2" title={lp.observacao}>
+                          <span className="text-2xs text-rl-subtle line-clamp-2" title={lp.observacao}>
                             {lp.observacao}
                           </span>
                         ) : (
@@ -297,7 +297,7 @@ function AprovacaoCell({ lp, onEnviar }) {
     return (
       <button
         onClick={(e) => { e.stopPropagation(); onEnviar() }}
-        className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border border-rl-border text-rl-muted hover:text-rl-green hover:border-rl-green/40 transition-all whitespace-nowrap"
+        className="inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border border-rl-border text-rl-muted hover:text-rl-green hover:border-rl-green/40 transition-all whitespace-nowrap"
         title={t('lpCentral.enviarTitulo')}
       >
         <Send className="w-3 h-3" /> {t('lpCentral.enviar')}
@@ -314,14 +314,14 @@ function AprovacaoCell({ lp, onEnviar }) {
   return (
     <div className="flex flex-col items-start gap-0.5">
       <span
-        className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
+        className="inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
         style={{ color: info.color, background: info.bgColor, borderColor: info.borderColor }}
         title={tooltip}
       >
         {rotuloAprovacao(lp.aprovacao.status)}
       </span>
       {marco && (
-        <span className="text-[9px] text-rl-muted whitespace-nowrap">
+        <span className="text-2xs text-rl-muted whitespace-nowrap">
           {fmtDataHoraLp(marco)}
         </span>
       )}
@@ -331,7 +331,7 @@ function AprovacaoCell({ lp, onEnviar }) {
 
 function Th({ children, className = '' }) {
   return (
-    <th className={`text-left text-[10px] font-bold uppercase tracking-wider text-rl-muted px-3 py-2.5 ${className}`}>
+    <th className={`text-left text-2xs font-bold uppercase tracking-wider text-rl-muted px-3 py-2.5 ${className}`}>
       {children}
     </th>
   )
@@ -355,7 +355,7 @@ function EmptyState({ onCreate }) {
       </div>
       <button
         onClick={onCreate}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-green text-white shadow-glow hover:bg-rl-green/90 transition-all"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-green text-white hover:bg-rl-green/90 transition-all"
       >
         <Plus className="w-4 h-4" /> {t('lpCentral.vazioBotao')}
       </button>

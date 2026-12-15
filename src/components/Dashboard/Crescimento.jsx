@@ -58,10 +58,10 @@ function NetBars({ series, selKey, onSelect }) {
             <div className="w-full h-16 flex items-start justify-center px-1">
               {!up && !flat && <div className={`w-full max-w-[36px] rounded-b ${cor} ${sel ? '' : 'opacity-60'}`} style={{ height: `${Math.max(pct, 4)}%` }} />}
             </div>
-            <span className={`text-[10px] mt-1 truncate w-full text-center ${sel ? 'text-rl-text font-semibold' : 'text-rl-muted'}`}>
+            <span className={`text-2xs mt-1 truncate w-full text-center ${sel ? 'text-rl-text font-semibold' : 'text-rl-muted'}`}>
               {s.labelShort}
             </span>
-            <span className={`hidden sm:block text-[10px] tabular-nums leading-none mt-0.5 ${flat ? 'text-rl-muted' : corNet(s.net)}`}>
+            <span className={`hidden sm:block text-2xs tabular-nums leading-none mt-0.5 ${flat ? 'text-rl-muted' : corNet(s.net)}`}>
               {flat ? '—' : fmtNet(s.net)}
             </span>
           </button>
@@ -176,7 +176,7 @@ export function CrescimentoView({ projects, squads, yyyy, mm, mes, aba = 'novos'
       <section className="glass-card p-5" aria-label={t('crescimento.netPorMes')}>
         <div className="flex items-baseline justify-between gap-3 mb-3">
           <h2 className="text-sm font-semibold text-rl-text">{t('crescimento.netPorMes')}</h2>
-          <span className="text-[11px] text-rl-muted">{t('crescimento.netPorMesDica', { meses: MESES })}</span>
+          <span className="text-2xs text-rl-muted">{t('crescimento.netPorMesDica', { meses: MESES })}</span>
         </div>
         <NetBars series={series} selKey={sel.key} onSelect={onMes} />
       </section>
@@ -186,7 +186,7 @@ export function CrescimentoView({ projects, squads, yyyy, mm, mes, aba = 'novos'
         <div className="overflow-x-auto">
           <table className="w-full min-w-[40rem] text-sm">
             <thead>
-              <tr className="bg-rl-surface/60 border-b border-rl-border text-[11px] font-semibold uppercase tracking-wider text-rl-muted">
+              <tr className="bg-rl-surface/60 border-b border-rl-border text-2xs font-semibold uppercase tracking-wider text-rl-muted">
                 <th className="text-left px-4 py-2.5">{t('crescimento.colunas.mes')}</th>
                 <th className="text-right px-4 py-2.5">{t('crescimento.colunas.mrrInicio')}</th>
                 <th className="text-right px-4 py-2.5">{t('crescimento.colunas.entraram')}</th>
@@ -268,14 +268,14 @@ export function CrescimentoView({ projects, squads, yyyy, mm, mes, aba = 'novos'
                   >
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-rl-text truncate">{p.companyName || '—'}</p>
-                      <p className="text-[11px] text-rl-muted truncate">
+                      <p className="text-2xs text-rl-muted truncate">
                         {sq ? `${sq.emoji ? sq.emoji + ' ' : ''}${sq.name}` : t('crescimento.semSquad')} ·{' '}
                         {aba === 'churn' ? t('crescimento.saiuEm', { data: fmtData(dataChurn(p)) }) : t('crescimento.entrouEm', { data: fmtData(entryDate(p)) })}
                       </p>
                     </div>
                     <div className="text-right tabular-nums shrink-0">
-                      <p className={`text-sm font-bold ${aba === 'churn' ? 'text-rl-red' : 'text-rl-green'}`}>{fmtCurrency(mrrValue(p))}<span className="text-[11px] font-medium text-rl-muted">{t('crescimento.porMes')}</span></p>
-                      <p className="text-[11px] text-rl-muted">{t('crescimento.contrato', { valor: fmtCurrency(Number(p.contractValue) || 0) })}</p>
+                      <p className={`text-sm font-bold ${aba === 'churn' ? 'text-rl-red' : 'text-rl-green'}`}>{fmtCurrency(mrrValue(p))}<span className="text-2xs font-medium text-rl-muted">{t('crescimento.porMes')}</span></p>
+                      <p className="text-2xs text-rl-muted">{t('crescimento.contrato', { valor: fmtCurrency(Number(p.contractValue) || 0) })}</p>
                     </div>
                   </button>
                 </li>

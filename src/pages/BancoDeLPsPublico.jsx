@@ -58,7 +58,7 @@ function LpCard({ lp }) {
         ) : (
           <div className="flex flex-col items-center gap-2 text-gray-400 p-4 text-center">
             <Layout className="w-8 h-8 opacity-40" />
-            <span className="text-[11px] break-all">{lp.url ? prettyDomain(lp.url) : t('bancosPublicos.lps.semPreview')}</span>
+            <span className="text-2xs break-all">{lp.url ? prettyDomain(lp.url) : t('bancosPublicos.lps.semPreview')}</span>
           </div>
         )}
         {lp.url && (
@@ -71,17 +71,17 @@ function LpCard({ lp }) {
       </div>
 
       <div className="p-3 flex flex-col gap-1.5">
-        <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200 truncate max-w-full w-fit">
+        <span className="text-2xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200 truncate max-w-full w-fit">
           {rotuloFunil(lp.funil)}
         </span>
         {lp.title && (
           <p className="text-xs font-semibold text-gray-800 line-clamp-1">{lp.title}</p>
         )}
         {lp.notes && (
-          <p className="text-[11px] text-gray-500 line-clamp-2">{lp.notes}</p>
+          <p className="text-2xs text-gray-500 line-clamp-2">{lp.notes}</p>
         )}
         {lp.url && (
-          <span className="text-[10px] text-indigo-500 truncate">🔗 {prettyDomain(lp.url)}</span>
+          <span className="text-2xs text-indigo-500 truncate">🔗 {prettyDomain(lp.url)}</span>
         )}
       </div>
     </a>
@@ -133,7 +133,7 @@ export default function BancoDeLPsPublico() {
             </div>
             <div>
               <p className="font-bold text-gray-900 text-sm leading-none">{t('bancosPublicos.marca')}</p>
-              <p className="text-[10px] text-gray-400 mt-0.5">{t('bancosPublicos.lps.titulo')}</p>
+              <p className="text-2xs text-gray-400 mt-0.5">{t('bancosPublicos.lps.titulo')}</p>
             </div>
           </div>
           {filterFunil !== 'todos' && (
@@ -166,7 +166,7 @@ export default function BancoDeLPsPublico() {
                   </div>
                   <span className="text-sm font-bold text-gray-800">{wf.name}</span>
                 </div>
-                <p className="text-[11px] text-gray-500 line-clamp-2 leading-snug">{wf.description}</p>
+                <p className="text-2xs text-gray-500 line-clamp-2 leading-snug">{wf.description}</p>
               </button>
             ))}
           </div>

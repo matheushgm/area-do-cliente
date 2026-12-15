@@ -50,7 +50,7 @@ function ArquivoPedido({ a }) {
     if (data?.signedUrl) window.open(data.signedUrl, '_blank', 'noopener')
   }
   return (
-    <button type="button" onClick={abrir} className="inline-flex items-center gap-1 mr-2 mb-1 px-2 py-0.5 rounded-md bg-ln-ink/[0.05] hover:bg-ln-ink/[0.09] text-ln-accent text-[12.5px] max-w-full">
+    <button type="button" onClick={abrir} className="inline-flex items-center gap-1 mr-2 mb-1 px-2 py-0.5 rounded-md bg-ln-ink/[0.05] hover:bg-ln-ink/[0.09] text-ln-accent text-13 max-w-full">
       {abrindo ? <Loader2 className="w-3 h-3 animate-spin shrink-0" /> : <Paperclip className="w-3 h-3 shrink-0" />}<span className="truncate">{a.name}</span>
     </button>
   )
@@ -60,7 +60,7 @@ function ArquivoPedido({ a }) {
 function RespostasPedido({ itens, arquivos = [] }) {
   const { t } = useI18n()
   return (
-    <dl className="mt-2.5 mb-1 grid gap-x-4 gap-y-1.5 sm:grid-cols-[140px_1fr] text-[13px]">
+    <dl className="mt-2.5 mb-1 grid gap-x-4 gap-y-1.5 sm:grid-cols-[140px_1fr] text-13">
       {itens.filter((i) => !['urgente', 'prazo', 'nome', 'contato'].includes(i.k)).map((i) => (
         <div key={i.k} className="contents">
           <dt className="text-ln-t4 font-medium">{i.label}</dt>
@@ -70,8 +70,8 @@ function RespostasPedido({ itens, arquivos = [] }) {
               : i.tipo === 'link' || i.tipo === 'drive'
                 ? <a href={i.valor} target="_blank" rel="noreferrer" className="text-ln-accent hover:underline break-all">{i.drive?.nome || i.valor}</a>
                 : i.valor}
-            {i.drive?.publico === true && <span className="ml-1.5 inline-flex items-center gap-1 text-[11.5px] font-semibold text-ln-green"><CheckCircle2 className="w-3 h-3" /> {t('intake.driveAberto')}</span>}
-            {i.drive && i.drive.publico !== true && <span className="ml-1.5 text-[11.5px] text-ln-t4">{t('intake.driveNaoConferido')}</span>}
+            {i.drive?.publico === true && <span className="ml-1.5 inline-flex items-center gap-1 text-xs font-semibold text-ln-green"><CheckCircle2 className="w-3 h-3" /> {t('intake.driveAberto')}</span>}
+            {i.drive && i.drive.publico !== true && <span className="ml-1.5 text-xs text-ln-t4">{t('intake.driveNaoConferido')}</span>}
           </dd>
         </div>
       ))}
@@ -108,12 +108,12 @@ function Cartao({ it, pastas, listas, projetos, membros, modelos, onAceitar, onA
   return (
     <div className="ln-card px-[18px] py-4 grid gap-4 md:grid-cols-[1fr_220px] max-w-[880px]">
       <div className="min-w-0">
-        <p className="text-[11px] uppercase tracking-[0.12em] text-ln-accent font-bold">{rotuloOrigemIntake(it.origem)}{pedido?.tipo_nome ? ` · ${pedido.tipo_nome}` : ''} · {fmtDataHora(it.created_at)}</p>
-        <h3 className="text-[15px] font-bold text-ln-t1 mt-1">{it.titulo}</h3>
+        <p className="text-2xs uppercase tracking-[0.12em] text-ln-accent font-bold">{rotuloOrigemIntake(it.origem)}{pedido?.tipo_nome ? ` · ${pedido.tipo_nome}` : ''} · {fmtDataHora(it.created_at)}</p>
+        <h3 className="text-base font-bold text-ln-t1 mt-1">{it.titulo}</h3>
         {pedido ? <RespostasPedido itens={pedido.itens} arquivos={pedido.arquivos || []} />
           : it.descricao && <p className="text-sm text-ln-t2 mt-1.5 mb-2.5 whitespace-pre-line">{it.descricao}</p>}
         <div className="flex items-center gap-2 mt-2 text-xs text-ln-t3 flex-wrap">
-          {it.prioridade && it.prioridade !== 'normal' && <span className={`px-2 py-0.5 rounded-full text-[11.5px] font-bold ${PILULA_PRIO[it.prioridade] || PILULA_PRIO.low}`}>{pedido && it.prioridade === 'high' ? t('intake.urgente') : rotuloPrioridade(it.prioridade)}</span>}
+          {it.prioridade && it.prioridade !== 'normal' && <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${PILULA_PRIO[it.prioridade] || PILULA_PRIO.low}`}>{pedido && it.prioridade === 'high' ? t('intake.urgente') : rotuloPrioridade(it.prioridade)}</span>}
           {pedido?.prazo && <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {t('intake.paraData', { data: new Date(`${pedido.prazo}T12:00:00`).toLocaleDateString(locale) })}</span>}
           {projeto && <span>{nomeProjeto(projeto)}</span>}
           {it.contato && <span>{t('intake.contato', { contato: it.contato })}</span>}
@@ -211,7 +211,7 @@ function LinkCliente({ projetos, pastas, onToast }) {
   return (
     <div className="ln-card px-4 py-3 max-w-[880px] flex items-center gap-2 flex-wrap">
       <Link2 className="w-4 h-4 text-ln-accent shrink-0" />
-      <span className="text-[13px] text-ln-t2 mr-1">{t('intake.link.texto')}</span>
+      <span className="text-13 text-ln-t2 mr-1">{t('intake.link.texto')}</span>
       <select className="ln-input !h-8 !w-[220px]" value={id} onChange={(e) => setId(e.target.value)} aria-label={t('intake.cliente')}><option value="">{t('intake.escolhaCliente')}</option>{lista.map((p) => <option key={p.id} value={p.id}>{nomeProjeto(p)}</option>)}</select>
       <button type="button" disabled={!id} onClick={copiar} className="ln-pill disabled:opacity-50"><Copy className="w-3.5 h-3.5" /> {t('intake.link.copiar')}</button>
     </div>
@@ -247,13 +247,13 @@ export default function IntakeView({ vt, pastas, listas, projetos, membros, mode
   return (
     <div className="p-4 flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3 max-w-4xl">
-        <p className="text-[13px] text-ln-t3 max-w-2xl">{t('intake.intro')}</p>
+        <p className="text-13 text-ln-t3 max-w-2xl">{t('intake.intro')}</p>
         {!criando && <button type="button" onClick={() => setCriando(true)} className="ln-pill shrink-0"><Plus className="w-3.5 h-3.5" /> {t('intake.novoPedido')}</button>}
       </div>
       <LinkCliente projetos={projetos} pastas={pastas} onToast={onToast} />
       {criando && <NovoPedido pastas={pastas} projetos={projetos} onCriar={criar} onCancelar={() => setCriando(false)} />}
       {!pendentes.length && !criando && (
-        <div className="rounded-lg border border-dashed border-ln-ink/15 p-10 text-center text-[13px] text-ln-t4 max-w-4xl">{t('intake.filaVazia')}</div>
+        <div className="rounded-lg border border-dashed border-ln-ink/15 p-10 text-center text-13 text-ln-t4 max-w-4xl">{t('intake.filaVazia')}</div>
       )}
       {pendentes.map((it) => (
         <Cartao key={it.id} it={it} pastas={pastas} listas={listas} projetos={projetos} membros={membros} modelos={modelos} onAceitar={onAceitar} onAplicarTemplate={onAplicarTemplate} onRecusar={recusar} onAdiar={adiar} onDuplicada={duplicada} />
@@ -264,7 +264,7 @@ export default function IntakeView({ vt, pastas, listas, projetos, membros, mode
           <p className="ln-label">{t('intake.adiados')}</p>
           <div className="ln-card">
             {vt.intakeAdiados.map((it) => (
-              <div key={it.id} className="flex items-center gap-3 h-10 px-3 border-b border-ln-ink/5 last:border-0 text-[13px]">
+              <div key={it.id} className="flex items-center gap-3 h-10 px-3 border-b border-ln-ink/5 last:border-0 text-13">
                 <Clock className="w-3.5 h-3.5 text-ln-t4" />
                 <span className="flex-1 min-w-0 truncate text-ln-t2">{it.titulo}</span>
                 <span className="text-xs text-ln-t4 tabular">{t('intake.voltaEm', { data: new Date(it.adiado_ate).toLocaleDateString(locale) })}</span>
@@ -280,8 +280,8 @@ export default function IntakeView({ vt, pastas, listas, projetos, membros, mode
           <p className="ln-label">{t('intake.decididos')}</p>
           <div className="ln-card">
             {recentes.map((it) => (
-              <div key={it.id} className="flex items-center gap-3 h-10 px-3 border-b border-ln-ink/5 last:border-0 text-[13px]">
-                <span className={`text-[11px] uppercase tracking-wider font-medium w-20 ${it.status === 'aceito' ? 'text-ln-green' : 'text-ln-t4'}`}>{t(`intake.status.${it.status}`)}</span>
+              <div key={it.id} className="flex items-center gap-3 h-10 px-3 border-b border-ln-ink/5 last:border-0 text-13">
+                <span className={`text-2xs uppercase tracking-wider font-medium w-20 ${it.status === 'aceito' ? 'text-ln-green' : 'text-ln-t4'}`}>{t(`intake.status.${it.status}`)}</span>
                 <span className="flex-1 min-w-0 truncate text-ln-t2">{it.titulo}</span>
                 {it.motivo_recusa && <span className="text-xs text-ln-t4 truncate max-w-[220px]">{it.motivo_recusa}</span>}
                 {it.tarefa_id && <button type="button" onClick={() => onAbrirTarefa(it.tarefa_id)} className="ln-iconbtn" title={t('intake.abrirTarefa')} aria-label={t('intake.abrirTarefa')}><ExternalLink className="w-3.5 h-3.5" /></button>}

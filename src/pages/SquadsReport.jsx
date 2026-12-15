@@ -32,7 +32,7 @@ function SummaryCard({ icon: Icon, label, value, valueClass = 'text-rl-text', su
         <div className="min-w-0">
           <p className="text-xs text-rl-muted">{label}</p>
           <p className={`text-2xl font-bold mt-1 leading-tight ${valueClass}`}>{value}</p>
-          {sublabel && <p className="text-[11px] text-rl-muted mt-1">{sublabel}</p>}
+          {sublabel && <p className="text-2xs text-rl-muted mt-1">{sublabel}</p>}
         </div>
         <div className="w-9 h-9 rounded-xl bg-rl-purple/10 text-rl-purple flex items-center justify-center shrink-0">
           <Icon className="w-5 h-5" />
@@ -167,13 +167,13 @@ function SquadCard({ squad, colorIndex, projects, valueHistory, year, month, mon
         {/* Valores */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-rl-muted">{t('squads.contratoCheio')}</p>
+            <p className="text-2xs font-semibold uppercase tracking-wider text-rl-muted">{t('squads.contratoCheio')}</p>
             <p className="text-xl font-bold text-rl-text mt-0.5">{fmtCurrency(totalContract)}</p>
           </div>
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-rl-muted">{t('squads.mrr')}</p>
+            <p className="text-2xs font-semibold uppercase tracking-wider text-rl-muted">{t('squads.mrr')}</p>
             <p className="text-xl font-bold text-rl-text mt-0.5">{fmtCurrency(totalMRR)}</p>
-            <p className="text-[11px] text-rl-muted mt-0.5">
+            <p className="text-2xs text-rl-muted mt-0.5">
               {t('squads.ticketMedio')} <span className="font-semibold text-rl-text">{fmtCurrency(ticketMedio)}</span>
             </p>
           </div>
@@ -250,7 +250,7 @@ function SquadCard({ squad, colorIndex, projects, valueHistory, year, month, mon
         <div className="border-t border-rl-border/60 pt-4">
           <div className="flex items-center gap-2 mb-3">
             <TrendingDown className="w-3.5 h-3.5 text-red-400" />
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-red-400">
+            <span className="text-2xs font-semibold uppercase tracking-wider text-red-400">
               {t('squads.churnMes', { mes: monthLabel })}
             </span>
           </div>
@@ -283,9 +283,9 @@ function SquadCard({ squad, colorIndex, projects, valueHistory, year, month, mon
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-1.5">
                 <TrendingDown className="w-3 h-3 text-red-400" />
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-red-400">{t('squads.churn12m')}</span>
+                <span className="text-2xs font-semibold uppercase tracking-wider text-red-400">{t('squads.churn12m')}</span>
               </div>
-              <span className="text-[10px] text-rl-muted tabular-nums">
+              <span className="text-2xs text-rl-muted tabular-nums">
                 {t('squads.total', { valor: fmtCurrency(churnYearData.reduce((acc, d) => acc + d.value, 0)) })}
               </span>
             </div>
@@ -304,15 +304,15 @@ function SquadCard({ squad, colorIndex, projects, valueHistory, year, month, mon
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-1.5">
                 <Activity className="w-3 h-3 text-rl-purple" />
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-rl-purple">{t('squads.mrr12m')}</span>
+                <span className="text-2xs font-semibold uppercase tracking-wider text-rl-purple">{t('squads.mrr12m')}</span>
               </div>
               {prevMRR > 0 ? (
-                <span className={`text-[10px] tabular-nums font-semibold inline-flex items-center gap-0.5 ${mrrDelta >= 0 ? 'text-rl-green' : 'text-red-400'}`}>
+                <span className={`text-2xs tabular-nums font-semibold inline-flex items-center gap-0.5 ${mrrDelta >= 0 ? 'text-rl-green' : 'text-red-400'}`}>
                   {mrrDelta >= 0 ? <TrendingUp className="w-2.5 h-2.5" /> : <TrendingDown className="w-2.5 h-2.5" />}
                   {mrrDelta >= 0 ? '+' : ''}{mrrDeltaPct.toFixed(1)}%
                 </span>
               ) : (
-                <span className="text-[10px] text-rl-muted">—</span>
+                <span className="text-2xs text-rl-muted">—</span>
               )}
             </div>
             <BarChart
@@ -330,9 +330,9 @@ function SquadCard({ squad, colorIndex, projects, valueHistory, year, month, mon
             <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
               <div className="flex items-center gap-1.5">
                 <ArrowUpDown className="w-3 h-3 text-rl-text" />
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-rl-text">{t('squads.upDown12m')}</span>
+                <span className="text-2xs font-semibold uppercase tracking-wider text-rl-text">{t('squads.upDown12m')}</span>
               </div>
-              <div className="flex items-center gap-3 text-[10px] tabular-nums font-semibold">
+              <div className="flex items-center gap-3 text-2xs tabular-nums font-semibold">
                 <span className="inline-flex items-center gap-1 text-rl-green">
                   <TrendingUp className="w-2.5 h-2.5" />+{fmtCurrency(totalUp)}
                 </span>
@@ -346,10 +346,10 @@ function SquadCard({ squad, colorIndex, projects, valueHistory, year, month, mon
             </div>
             {totalUp === 0 && totalDown === 0 ? (
               <div className="rounded-lg border border-dashed border-rl-border bg-rl-surface/40 py-6 text-center">
-                <p className="text-[10px] text-rl-muted">
+                <p className="text-2xs text-rl-muted">
                   {t('squads.semMudancas')}
                 </p>
-                <p className="text-[9px] text-rl-muted/70 mt-1">
+                <p className="text-2xs text-rl-muted/70 mt-1">
                   {t('squads.semMudancasDica')}
                 </p>
               </div>
@@ -422,7 +422,7 @@ function BarChart({ items, maxValue, formatValue, barColorClass = 'bg-rl-purple'
         const cls = it.highlight ? highlightColorClass : barColorClass
         return (
           <div key={it.key} className="flex-1 flex flex-col items-center gap-0.5 min-w-0">
-            <span className={`text-[9px] font-semibold tabular-nums leading-tight ${it.value > 0 ? 'text-rl-text' : 'text-rl-muted'}`}>
+            <span className={`text-2xs font-semibold tabular-nums leading-tight ${it.value > 0 ? 'text-rl-text' : 'text-rl-muted'}`}>
               {it.count != null ? (it.count > 0 ? it.count : '—') : (it.value > 0 ? formatValue(it.value) : '—')}
             </span>
             <div className={`w-full flex items-end justify-center ${barAreaH}`}>
@@ -432,7 +432,7 @@ function BarChart({ items, maxValue, formatValue, barColorClass = 'bg-rl-purple'
                 title={`${it.label}: ${formatValue(it.value)}${it.count != null ? t('squads.barraClientes', { count: it.count }) : ''}`}
               />
             </div>
-            <span className="text-[9px] text-rl-muted truncate leading-tight">{it.label}</span>
+            <span className="text-2xs text-rl-muted truncate leading-tight">{it.label}</span>
           </div>
         )
       })}
@@ -455,7 +455,7 @@ function BarChartSigned({ items, maxAbs, formatValue, compact = false }) {
         const hasAny  = it.up > 0 || it.down > 0
         return (
           <div key={it.key} className="flex-1 flex flex-col items-center gap-0.5 min-w-0">
-            <span className="text-[9px] font-semibold tabular-nums leading-tight text-rl-green">
+            <span className="text-2xs font-semibold tabular-nums leading-tight text-rl-green">
               {it.up > 0 ? `+${it.upCount || 0}` : ''}
             </span>
             <div className={`w-full flex items-end justify-center ${halfH}`}>
@@ -481,10 +481,10 @@ function BarChartSigned({ items, maxAbs, formatValue, compact = false }) {
                 <div className="w-full" />
               )}
             </div>
-            <span className="text-[9px] font-semibold tabular-nums leading-tight text-red-400">
+            <span className="text-2xs font-semibold tabular-nums leading-tight text-red-400">
               {it.down > 0 ? `−${it.downCount || 0}` : ''}
             </span>
-            <span className={`text-[9px] truncate leading-tight ${hasAny ? 'text-rl-text font-semibold' : 'text-rl-muted'}`}>{it.label}</span>
+            <span className={`text-2xs truncate leading-tight ${hasAny ? 'text-rl-text font-semibold' : 'text-rl-muted'}`}>{it.label}</span>
           </div>
         )
       })}

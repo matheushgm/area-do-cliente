@@ -226,7 +226,7 @@ function Campo({ tipo, campo, r, set, erro: erroPt, driveSt, conferirDrive, envi
     if (!enviarArquivo) return null
     return (
       <div className="flex flex-col gap-1.5" data-campo={campo.k}>
-        <p className="text-[13px] font-semibold text-[#3D4254]">{label}</p>
+        <p className="text-13 font-semibold text-[#3D4254]">{label}</p>
         <CampoArquivos valor={v || []} onChange={(lista) => set(campo.k, lista)} enviarArquivo={enviarArquivo} />
         {ajuda && <p className="text-xs text-[#767C8E]">{ajuda}</p>}
         {erro && <p className="text-xs font-semibold text-[#E2564B]">{erro}</p>}
@@ -234,7 +234,7 @@ function Campo({ tipo, campo, r, set, erro: erroPt, driveSt, conferirDrive, envi
     )
   }
   if (campo.tipo === 'aviso') {
-    return <div className="rounded-lg bg-[#2A25F0]/[0.06] border border-[#2A25F0]/15 px-3.5 py-3 text-[13px] text-[#3D4254] flex gap-2.5"><Info className="w-4 h-4 text-[#2A25F0] shrink-0 mt-0.5" /><p>{label}</p></div>
+    return <div className="rounded-lg bg-[#2A25F0]/[0.06] border border-[#2A25F0]/15 px-3.5 py-3 text-13 text-[#3D4254] flex gap-2.5"><Info className="w-4 h-4 text-[#2A25F0] shrink-0 mt-0.5" /><p>{label}</p></div>
   }
   if (campo.tipo === 'check') {
     return (
@@ -296,7 +296,7 @@ function Campo({ tipo, campo, r, set, erro: erroPt, driveSt, conferirDrive, envi
 
   return (
     <div className="flex flex-col gap-1.5" data-campo={campo.k}>
-      <label htmlFor={id} className="text-[13px] font-semibold text-[#3D4254]">
+      <label htmlFor={id} className="text-13 font-semibold text-[#3D4254]">
         {label}{!obrig && !/opcional/i.test(labelPt) && campo.tipo !== 'escolha' && campo.tipo !== 'multi' ? <span className="font-normal text-[#9AA0B2]"> {tx.t('pedido.opcional')}</span> : null}
       </label>
       {controle}
@@ -489,7 +489,7 @@ export function PedidoFormulario({ token, portal, embedded = false, onEnviado, o
             <>
               <img src="/vertatask-simbolo.png" alt="" className="w-7 h-7" />
               <div className="min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2A25F0]">{t('pedido.marca')}</p>
+                <p className="text-2xs font-bold uppercase tracking-[0.14em] text-[#2A25F0]">{t('pedido.marca')}</p>
                 {info?.empresa && <p className="text-sm text-[#5A6072] truncate">{info.empresa}</p>}
               </div>
             </>
@@ -498,7 +498,7 @@ export function PedidoFormulario({ token, portal, embedded = false, onEnviado, o
             <ol className="ml-auto hidden sm:flex items-center gap-1.5 text-xs" aria-label={t('pedido.etapasAria')}>
               {ETAPAS.map((id, i) => (
                 <li key={id} className={`flex items-center gap-1.5 ${i <= etapa ? 'text-[#0B0B14] font-semibold' : 'text-[#9AA0B2]'}`}>
-                  <span className={`w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px] ${i < etapa ? 'bg-[#2A25F0] text-white' : i === etapa ? 'border-2 border-[#2A25F0] text-[#2A25F0]' : 'border border-[#C9CDDA]'}`}>{i < etapa ? <Check className="w-3 h-3" strokeWidth={3} /> : i + 1}</span>
+                  <span className={`w-5 h-5 rounded-full inline-flex items-center justify-center text-2xs ${i < etapa ? 'bg-[#2A25F0] text-white' : i === etapa ? 'border-2 border-[#2A25F0] text-[#2A25F0]' : 'border border-[#C9CDDA]'}`}>{i < etapa ? <Check className="w-3 h-3" strokeWidth={3} /> : i + 1}</span>
                   {t(`pedido.etapas.${id}`)}{i < ETAPAS.length - 1 && <span className="w-4 h-px bg-[#D7DAE5] ml-0.5" />}
                 </li>
               ))}
@@ -528,7 +528,7 @@ export function PedidoFormulario({ token, portal, embedded = false, onEnviado, o
             <p className="text-sm text-[#5A6072] mt-1.5 mb-6">{t('pedido.escolhaTipo')}</p>
             {GRUPOS_PEDIDO.map((g) => (
               <section key={g.id} className="mb-6">
-                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#767C8E] mb-2">{tx.tr(`grupos.${g.id}`, g.nome)}</p>
+                <p className="text-2xs font-bold uppercase tracking-[0.12em] text-[#767C8E] mb-2">{tx.tr(`grupos.${g.id}`, g.nome)}</p>
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   {TIPOS_PEDIDO.filter((tp) => tp.grupo === g.id).map((tp) => {
                     const Ic = ICONES[tp.id]
@@ -536,8 +536,8 @@ export function PedidoFormulario({ token, portal, embedded = false, onEnviado, o
                       <button key={tp.id} type="button" onClick={() => escolherTipo(tp.id)} className="group text-left bg-white border border-[#E4E7F0] rounded-xl px-4 py-3.5 flex items-center gap-3 transition hover:border-[#2A25F0] hover:shadow-[0_2px_12px_rgba(42,37,240,0.08)]">
                         <span className="w-10 h-10 shrink-0 rounded-lg bg-[#2A25F0]/[0.08] text-[#2A25F0] inline-flex items-center justify-center"><Ic className="w-5 h-5" /></span>
                         <span className="min-w-0 flex-1">
-                          <span className="block text-[15px] font-bold text-[#0B0B14]">{nomeTipo(tp)}</span>
-                          <span className="block text-[13px] text-[#767C8E] leading-snug">{resumoTipo(tp)}</span>
+                          <span className="block text-base font-bold text-[#0B0B14]">{nomeTipo(tp)}</span>
+                          <span className="block text-13 text-[#767C8E] leading-snug">{resumoTipo(tp)}</span>
                         </span>
                         <ArrowRight className="w-4 h-4 text-[#C9CDDA] group-hover:text-[#2A25F0] shrink-0" />
                       </button>
@@ -555,20 +555,20 @@ export function PedidoFormulario({ token, portal, embedded = false, onEnviado, o
               <h1 className="text-2xl font-bold leading-tight !text-[#0B0B14]" style={{ fontFamily: "'Sora', sans-serif" }}>{nomeTipo(tipo)}</h1>
             </div>
             <p className="text-sm text-[#5A6072] mb-5">{resumoTipo(tipo)}.</p>
-            {prazoMsg && <p className="mb-4 rounded-lg bg-white border border-[#E4E7F0] px-3.5 py-2.5 text-[13px] text-[#3D4254] flex gap-2"><Clock className="w-4 h-4 text-[#2A25F0] shrink-0 mt-0.5" />{prazoMsg}</p>}
+            {prazoMsg && <p className="mb-4 rounded-lg bg-white border border-[#E4E7F0] px-3.5 py-2.5 text-13 text-[#3D4254] flex gap-2"><Clock className="w-4 h-4 text-[#2A25F0] shrink-0 mt-0.5" />{prazoMsg}</p>}
 
             <div className="bg-white border border-[#E4E7F0] rounded-2xl p-5 sm:p-6 flex flex-col gap-5">
               {camposTipo.map((c) => <Campo key={c.k} tipo={tipo} tx={tx} campo={c} r={r} set={set} erro={erros[c.k]} driveSt={drive[c.k]?.url === r[c.k] ? drive[c.k] : null} conferirDrive={conferirDrive} enviarArquivo={enviarArquivo} />)}
             </div>
 
-            <h2 className="text-[11px] font-bold uppercase !text-[#767C8E] tracking-[0.12em] text-[#767C8E] mt-7 mb-2">{t('pedido.prazoContato')}</h2>
+            <h2 className="text-2xs font-bold uppercase !text-[#767C8E] tracking-[0.12em] text-[#767C8E] mt-7 mb-2">{t('pedido.prazoContato')}</h2>
             <div className="bg-white border border-[#E4E7F0] rounded-2xl p-5 sm:p-6 flex flex-col gap-5">
               {camposFinais.map((c) => <Campo key={c.k} tipo={tipo} tx={tx} campo={c} r={r} set={set} erro={erros[c.k]} driveSt={null} conferirDrive={conferirDrive} />)}
             </div>
 
             {Object.values(erros).some(Boolean) && <p className="mt-4 text-sm font-semibold text-[#E2564B]">{t('pedido.faltou')}</p>}
             {subindo && <p className="mt-4 text-sm text-[#5A6072] inline-flex items-center gap-1.5"><Loader2 className="w-4 h-4 animate-spin" /> {t('pedido.esperandoArquivos')}</p>}
-            <button type="button" onClick={revisar} disabled={subindo || Object.values(drive).some((d) => d.estado === 'conferindo')} className="mt-5 w-full h-12 rounded-lg bg-[#2A25F0] hover:bg-[#1800DB] text-white font-semibold text-[15px] inline-flex items-center justify-center gap-2 disabled:opacity-60">
+            <button type="button" onClick={revisar} disabled={subindo || Object.values(drive).some((d) => d.estado === 'conferindo')} className="mt-5 w-full h-12 rounded-lg bg-[#2A25F0] hover:bg-[#1800DB] text-white font-semibold text-base inline-flex items-center justify-center gap-2 disabled:opacity-60">
               {Object.values(drive).some((d) => d.estado === 'conferindo') ? <Loader2 className="w-4 h-4 animate-spin" /> : null} {t('pedido.revisarPedido')} <ArrowRight className="w-4 h-4" />
             </button>
           </>
@@ -581,10 +581,10 @@ export function PedidoFormulario({ token, portal, embedded = false, onEnviado, o
               <div className="px-5 sm:px-6 py-4 border-b border-[#EEF0F5] flex items-center gap-3">
                 <span className="w-9 h-9 shrink-0 rounded-lg bg-[#2A25F0]/[0.08] text-[#2A25F0] inline-flex items-center justify-center"><Icone className="w-[18px] h-[18px]" /></span>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#2A25F0]">{nomeTipo(tipo)}</p>
-                  <p className="text-[15px] font-bold text-[#0B0B14] leading-snug">{tx.tituloTxt(tipo, r, resumo.titulo)}</p>
+                  <p className="text-2xs font-bold uppercase tracking-[0.12em] text-[#2A25F0]">{nomeTipo(tipo)}</p>
+                  <p className="text-base font-bold text-[#0B0B14] leading-snug">{tx.tituloTxt(tipo, r, resumo.titulo)}</p>
                 </div>
-                {r.urgente && <span className="ml-auto shrink-0 text-[11px] font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-[#E2564B]/10 text-[#C2392F]">{t('pedido.urgente')}</span>}
+                {r.urgente && <span className="ml-auto shrink-0 text-2xs font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-[#E2564B]/10 text-[#C2392F]">{t('pedido.urgente')}</span>}
               </div>
               <dl className="divide-y divide-[#EEF0F5]">
                 {resumo.itens.filter((i) => i.k !== 'urgente').map((i) => {
@@ -605,7 +605,7 @@ export function PedidoFormulario({ token, portal, embedded = false, onEnviado, o
             {erroEnvio && <p className="mt-4 text-sm font-semibold text-[#E2564B]">{msg(erroEnvio)}</p>}
             <div className="mt-5 flex flex-col-reverse sm:flex-row gap-2.5">
               <button type="button" onClick={() => setEtapa(1)} className="h-12 sm:w-auto px-5 rounded-lg border border-[#E4E7F0] bg-white text-sm font-semibold text-[#3D4254] inline-flex items-center justify-center gap-2 hover:border-[#B9BCF7]"><Pencil className="w-4 h-4" /> {t('pedido.editar')}</button>
-              <button type="button" onClick={enviar} disabled={enviando} className="flex-1 h-12 rounded-lg bg-[#2A25F0] hover:bg-[#1800DB] text-white font-semibold text-[15px] inline-flex items-center justify-center gap-2 disabled:opacity-60">
+              <button type="button" onClick={enviar} disabled={enviando} className="flex-1 h-12 rounded-lg bg-[#2A25F0] hover:bg-[#1800DB] text-white font-semibold text-base inline-flex items-center justify-center gap-2 disabled:opacity-60">
                 {enviando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} {t('pedido.enviarPedido')}
               </button>
             </div>

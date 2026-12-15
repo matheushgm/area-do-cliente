@@ -60,12 +60,12 @@ function ContactCard({ contact, onDelete, onDragStart }) {
         <p className="text-xs font-bold text-green-600 mt-1">{fmtCurrency(contact.valor)}</p>
       )}
       {contact.email && (
-        <p className="text-[11px] text-gray-500 flex items-center gap-1 mt-1 truncate">
+        <p className="text-2xs text-gray-500 flex items-center gap-1 mt-1 truncate">
           <Mail className="w-3 h-3 shrink-0" />{contact.email}
         </p>
       )}
       {contact.telefone && (
-        <p className="text-[11px] text-gray-500 flex items-center gap-1 truncate">
+        <p className="text-2xs text-gray-500 flex items-center gap-1 truncate">
           <Phone className="w-3 h-3 shrink-0" />{contact.telefone}
         </p>
       )}
@@ -185,7 +185,7 @@ function KanbanColumn({ stage, contacts, draggingId, onDragStart, onDrop, onAddC
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: stage.color }} />
             <span className="text-sm font-bold text-gray-800 truncate">{stage.name}</span>
-            <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-white border border-gray-200 text-gray-500 shrink-0">{contacts.length}</span>
+            <span className="text-2xs font-bold px-1.5 py-0.5 rounded-full bg-white border border-gray-200 text-gray-500 shrink-0">{contacts.length}</span>
           </div>
           <div className="flex gap-1 shrink-0">
             <button onClick={() => onEditStage(stage)} title={t('crm.etapa.editar')} className="p-1 rounded text-gray-400 hover:text-gray-700 transition-colors">
@@ -196,10 +196,10 @@ function KanbanColumn({ stage, contacts, draggingId, onDragStart, onDrop, onAddC
             </button>
           </div>
         </div>
-        <div className={`mt-1.5 text-[10px] px-2 py-0.5 rounded-full w-fit ${cat.bgClass} ${cat.textClass} border ${cat.borderClass}`}>
+        <div className={`mt-1.5 text-2xs px-2 py-0.5 rounded-full w-fit ${cat.bgClass} ${cat.textClass} border ${cat.borderClass}`}>
           {cat.label}
         </div>
-        {total > 0 && <p className="text-[11px] font-semibold text-green-600 mt-1">{fmtCurrency(total)}</p>}
+        {total > 0 && <p className="text-2xs font-semibold text-green-600 mt-1">{fmtCurrency(total)}</p>}
       </div>
 
       <div className="flex-1 p-2 space-y-2 overflow-y-auto max-h-[420px]">
@@ -216,7 +216,7 @@ function KanbanColumn({ stage, contacts, draggingId, onDragStart, onDrop, onAddC
         ) : (
           <button
             onClick={() => setAdding(true)}
-            className="w-full text-[11px] text-gray-400 hover:text-gray-700 border border-dashed border-gray-300 hover:border-purple-400 rounded-xl py-2 transition-all flex items-center justify-center gap-1"
+            className="w-full text-2xs text-gray-400 hover:text-gray-700 border border-dashed border-gray-300 hover:border-purple-400 rounded-xl py-2 transition-all flex items-center justify-center gap-1"
           >
             <Plus className="w-3 h-3" /> {t('crm.novoContato')}
           </button>
@@ -335,9 +335,9 @@ export default function CRMPublico() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {metrics.map(({ cat, count, valor }) => (
             <div key={cat.id} className={`bg-white rounded-2xl border p-4 ${cat.borderClass}`}>
-              <p className={`text-[10px] font-bold uppercase tracking-wider ${cat.textClass}`}>{cat.label}</p>
+              <p className={`text-2xs font-bold uppercase tracking-wider ${cat.textClass}`}>{cat.label}</p>
               <p className={`text-3xl font-black mt-1 ${cat.textClass}`}>{count}</p>
-              {valor > 0 && <p className="text-[11px] text-gray-400 mt-0.5">{fmtCurrency(valor)}</p>}
+              {valor > 0 && <p className="text-2xs text-gray-400 mt-0.5">{fmtCurrency(valor)}</p>}
             </div>
           ))}
         </div>

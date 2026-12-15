@@ -28,15 +28,16 @@ const ALVO = {
   preenchimento: { claro: '#2A25F0', escuro: '#4362FE' },
 }
 
-const ESCALA_ATUAL = ['text-[9px]', 'text-[10px]', 'text-[11px]', 'text-xs', 'text-[13px]', 'text-sm', 'text-base', 'text-lg', 'text-xl', 'text-2xl']
-const ESCALA_ALVO = [
-  { px: 11, uso: 'rótulo, selo, legenda' },
-  { px: 12, uso: 'texto auxiliar' },
-  { px: 13, uso: 'tabela e lista densa' },
-  { px: 14, uso: 'corpo' },
-  { px: 16, uso: 'título de cartão' },
-  { px: 20, uso: 'título de seção' },
-  { px: 24, uso: 'título de página' },
+// As mesmas classes do JSX, para a amostra acompanhar o tailwind.config.js.
+const ESCALA = [
+  { classe: 'text-3xs', px: 9, uso: 'só iniciais e números dentro de um círculo pequeno' },
+  { classe: 'text-2xs', px: 11, uso: 'rótulo, selo, legenda' },
+  { classe: 'text-xs', px: 12, uso: 'texto auxiliar' },
+  { classe: 'text-13', px: 13, uso: 'tabela e lista densa' },
+  { classe: 'text-sm', px: 14, uso: 'corpo' },
+  { classe: 'text-base', px: 16, uso: 'título de cartão' },
+  { classe: 'text-xl font-semibold', px: 20, uso: 'título de seção' },
+  { classe: 'text-2xl font-semibold', px: 24, uso: 'título de página' },
 ]
 
 function rgbDe(el, v) {
@@ -49,17 +50,17 @@ function Cabecalho({ nome, sub }) {
   return (
     <div className="h-16 mb-2 overflow-hidden">
       <p className="text-sm font-semibold">{nome}</p>
-      <p className="text-[11px] opacity-60 leading-snug">{sub}</p>
+      <p className="text-2xs opacity-60 leading-snug">{sub}</p>
     </div>
   )
 }
 
 function Amostra({ cor, rotulo }) {
-  if (!cor) return <div className="h-7 flex items-center text-[11px] opacity-50">— paleta crua</div>
+  if (!cor) return <div className="h-7 flex items-center text-2xs opacity-50">— paleta crua</div>
   return (
     <div className="flex items-center gap-2 h-7">
       <span className="w-6 h-6 rounded-md shrink-0" style={{ background: cor, boxShadow: 'inset 0 0 0 1px rgba(127,127,127,.35)' }} />
-      <span className="text-[11px] font-mono opacity-70 truncate">{rotulo}</span>
+      <span className="text-2xs font-mono opacity-70 truncate">{rotulo}</span>
     </div>
   )
 }
@@ -143,7 +144,7 @@ export default function DevDesign() {
     <div className="min-h-screen bg-rl-bg text-rl-text p-6 lg:p-10 space-y-12">
       <header className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-[11px] uppercase tracking-widest opacity-60">/dev/design</p>
+          <p className="text-2xs uppercase tracking-widest opacity-60">/dev/design</p>
           <h1 className="text-2xl font-bold">Design system: estilos × paleta Verta</h1>
           <p className="text-sm opacity-70 max-w-3xl">
             Cada coluna lê as cores do CSS real do estilo; a última é a paleta Verta, aplicada em 14/12/2026.
@@ -156,14 +157,14 @@ export default function DevDesign() {
       <Secao titulo="Paletas, papel a papel" texto="Mesma linha = mesmo papel. O bento da Inicial ainda usa hex próprio e ignora o tema.">
         <div className="grid gap-3 grid-cols-[110px_repeat(4,minmax(150px,1fr))] overflow-x-auto">
           <div className="pt-[85px]">
-            {PAPEIS.map((p) => <div key={p} className="h-7 flex items-center text-[12px] font-medium">{p}</div>)}
+            {PAPEIS.map((p) => <div key={p} className="h-7 flex items-center text-xs font-medium">{p}</div>)}
           </div>
           {ESTILOS.map((e) => <ColunaEstilo key={e.id} estilo={e} tema={theme} />)}
           <ColunaFixa nome="Bento (hex)" onde="Inicial, Colaboradores · sem tema" cores={BENTO} />
           <div className="rounded-xl p-3 ring-2 ring-rl-purple">
             <Cabecalho nome="Paleta Verta" sub={`${escuro ? 'escuro único' : 'claro'} · aplicada`} />
             {(escuro ? ALVO.escuro : ALVO.claro).map((c, i) => <Amostra key={i} cor={c} rotulo={c} />)}
-            <p className="text-[11px] opacity-60 mt-2 mb-1">Marca em botão</p>
+            <p className="text-2xs opacity-60 mt-2 mb-1">Marca em botão</p>
             <button className="h-8 px-3.5 rounded-lg text-white text-sm font-semibold" style={{ background: escuro ? ALVO.preenchimento.escuro : ALVO.preenchimento.claro }}>
               Primário
             </button>
@@ -181,7 +182,7 @@ export default function DevDesign() {
         <div className="grid gap-3 md:grid-cols-2">
           {['font-display', 'font-sans'].map((f) => (
             <div key={f} className={`glass-card p-4 ${f}`}>
-              <p className="text-[11px] opacity-60">{f}</p>
+              <p className="text-2xs opacity-60">{f}</p>
               <p className="text-lg font-semibold">Resultados do mês</p>
               <p className="text-sm tabular-nums">Investimento R$ 12.480 · 342 conversões · CPL R$ 36,49</p>
             </div>
@@ -189,29 +190,28 @@ export default function DevDesign() {
         </div>
       </Secao>
 
-      <Secao titulo="Tamanhos de texto" texto="Hoje: dez tamanhos em uso, quatro deles fora da escala do Tailwind. Proposta: sete, com nome.">
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="glass-card p-4 space-y-1">
-            <p className="text-[11px] uppercase tracking-widest opacity-60 mb-2">Hoje</p>
-            {ESCALA_ATUAL.map((c) => <p key={c} className={c}><span className="font-mono opacity-60 mr-2">{c}</span>Investimento do mês</p>)}
-          </div>
-          <div className="glass-card p-4 space-y-1" style={{ fontFamily: "'Manrope', sans-serif" }}>
-            <p className="text-[11px] uppercase tracking-widest opacity-60 mb-2">Proposta</p>
-            {ESCALA_ALVO.map((e) => (
-              <p key={e.px} style={{ fontSize: e.px, fontFamily: e.px >= 16 ? "'Sora', sans-serif" : undefined }}>
-                <span className="font-mono text-[11px] opacity-60 mr-2">{e.px}px</span>{e.uso}
-              </p>
-            ))}
-          </div>
+      <Secao titulo="Tamanhos de texto" texto="Nada de text-[Npx] no JSX: use uma destas classes.">
+        <div className="glass-card p-4 space-y-1">
+          {ESCALA.map((e) => (
+            <p key={e.classe} className={e.classe}>
+              <span className="font-mono font-normal text-2xs opacity-60 mr-2">{e.classe.split(' ')[0]} · {e.px}px</span>{e.uso}
+            </p>
+          ))}
         </div>
       </Secao>
 
-      <Secao titulo="Raios" texto="8 controle, 12 cartão denso e bloco interno, 16 cartão e painel, cheio para pílula. Os apagados ainda aparecem soltos no JSX (onda 4).">
+      <Secao titulo="Raios" texto="8 controle, 12 cartão denso e bloco interno, 16 cartão e painel, cheio para pílula e avatar.">
         <div className="flex flex-wrap gap-4">
-          {[6, 8, 9, 12, 16, 28].map((r) => (
-            <div key={r} className={`w-24 h-16 bg-rl-card border border-rl-border flex items-center justify-center text-[12px] ${[8, 12, 16].includes(r) ? 'ring-2 ring-rl-purple' : 'opacity-60'}`} style={{ borderRadius: r }}>
-              {r}px
-            </div>
+          {['rounded-lg', 'rounded-xl', 'rounded-2xl', 'rounded-full'].map((r) => (
+            <div key={r} className={`w-28 h-16 bg-rl-card border border-rl-border flex items-center justify-center text-xs ${r}`}>{r}</div>
+          ))}
+        </div>
+      </Secao>
+
+      <Secao titulo="Sombras" texto="shadow-card no cartão; shadow-xl em menu, popover, modal e painel (lg e 2xl dão o mesmo valor). Botão não tem brilho.">
+        <div className="flex flex-wrap gap-8">
+          {['shadow-card', 'shadow-xl'].map((r) => (
+            <div key={r} className={`w-40 h-20 rounded-2xl bg-rl-card border border-rl-border flex items-center justify-center text-xs ${r}`}>{r}</div>
           ))}
         </div>
       </Secao>

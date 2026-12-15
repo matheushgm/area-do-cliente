@@ -113,7 +113,7 @@ function NPSForm({ tw, onSubmit, onCancel }) {
 
       {/* Respondente */}
       <div>
-        <label className="text-[10px] font-bold text-rl-muted uppercase tracking-wide block mb-1.5">
+        <label className="text-2xs font-bold text-rl-muted uppercase tracking-wide block mb-1.5">
           <User className="w-3 h-3 inline mr-1" />{t('nps.form.respondente')}
         </label>
         <input
@@ -128,12 +128,12 @@ function NPSForm({ tw, onSubmit, onCancel }) {
       <div className="flex items-center gap-2">
         {['nota', 'diagnostico', 'avaliacao', 'encerramento'].map((k) => t(`nps.form.passos.${k}`)).map((s, i) => (
           <div key={i} className="flex items-center gap-2">
-            <div className={`flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-bold transition-all ${
+            <div className={`flex items-center justify-center w-6 h-6 rounded-full text-2xs font-bold transition-all ${
               i < step ? 'bg-rl-green text-white' : i === step ? tw.badge : 'bg-rl-surface text-rl-muted border border-rl-border'
             }`}>
               {i < step ? '✓' : i + 1}
             </div>
-            <span className={`text-[11px] font-medium hidden sm:block ${i === step ? tw.text : 'text-rl-muted'}`}>{s}</span>
+            <span className={`text-2xs font-medium hidden sm:block ${i === step ? tw.text : 'text-rl-muted'}`}>{s}</span>
             {i < 3 && <ChevronRight className="w-3 h-3 text-rl-border shrink-0" />}
           </div>
         ))}
@@ -281,10 +281,10 @@ function ResponseRow({ response }) {
         </div>
         {/* Category + date + chevron */}
         <div className="flex items-center gap-2 shrink-0">
-          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border hidden sm:inline ${cat.bg} ${cat.border} ${cat.color}`}>
+          <span className={`text-2xs font-bold px-2 py-0.5 rounded-full border hidden sm:inline ${cat.bg} ${cat.border} ${cat.color}`}>
             {cat.label}
           </span>
-          <span className="text-[10px] text-rl-muted hidden sm:inline flex items-center gap-1">
+          <span className="text-2xs text-rl-muted hidden sm:inline flex items-center gap-1">
             <Clock className="w-3 h-3 inline" /> {fmtDate(response.submittedAt)}
           </span>
           <ChevronRight className={`w-3.5 h-3.5 text-rl-muted transition-transform shrink-0 ${expanded ? 'rotate-90' : ''}`} />
@@ -315,7 +315,7 @@ function ResponseRow({ response }) {
           {/* Q2 */}
           {response.q2 && (
             <div className="glass-card p-3">
-              <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wide mb-1 flex items-center gap-1">
+              <p className="text-2xs font-bold text-rl-muted uppercase tracking-wide mb-1 flex items-center gap-1">
                 <MessageSquare className="w-3 h-3" /> {t('nps.diagnostico')}
               </p>
               <p className="text-sm text-rl-text leading-relaxed">{response.q2}</p>
@@ -329,7 +329,7 @@ function ResponseRow({ response }) {
               { label: t('nps.transparencia'), val: response.q5 },
             ].filter(({ val }) => val).map(({ label, val }) => (
               <div key={label} className="glass-card p-2.5">
-                <p className="text-[9px] font-bold text-rl-muted uppercase tracking-wide mb-0.5">{label}</p>
+                <p className="text-2xs font-bold text-rl-muted uppercase tracking-wide mb-0.5">{label}</p>
                 <p className="text-xs text-rl-text font-medium leading-snug">{rotuloOpcao(val)}</p>
               </div>
             ))}
@@ -337,7 +337,7 @@ function ResponseRow({ response }) {
           {/* Q6 */}
           {response.q6 && (
             <div className="glass-card p-3">
-              <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wide mb-1 flex items-center gap-1">
+              <p className="text-2xs font-bold text-rl-muted uppercase tracking-wide mb-1 flex items-center gap-1">
                 <Star className="w-3 h-3" /> {t('nps.comentarioAdicional')}
               </p>
               <p className="text-sm text-rl-text leading-relaxed">{response.q6}</p>
@@ -379,10 +379,10 @@ function MarcoCard({ marco, index, onAddResponse, onClearAll, onCopyLink, isCopi
           </div>
           <div>
             <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-              <span className={`text-[10px] font-bold uppercase tracking-wider ${hasResponses ? 'text-rl-green' : tw.text}`}>
+              <span className={`text-2xs font-bold uppercase tracking-wider ${hasResponses ? 'text-rl-green' : tw.text}`}>
                 {t('nps.marco', { n: String(index + 1).padStart(2, '0') })}
               </span>
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+              <span className={`text-2xs font-bold px-2 py-0.5 rounded-full border ${
                 hasResponses
                   ? 'bg-rl-green/15 text-rl-green border-rl-green/20'
                   : `${tw.bg} ${tw.border} ${tw.text}`
@@ -390,7 +390,7 @@ function MarcoCard({ marco, index, onAddResponse, onClearAll, onCopyLink, isCopi
                 {t('nps.respostas', { count })}
               </span>
               {marco.dueAt && (
-                <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border flex items-center gap-1 ${
+                <span className={`text-2xs font-medium px-2 py-0.5 rounded-full border flex items-center gap-1 ${
                   !hasResponses && marco.dueAt <= todayISO()
                     ? 'bg-rl-gold/10 border-rl-gold/25 text-rl-gold'
                     : 'bg-rl-surface border-rl-border text-rl-muted'
@@ -410,7 +410,7 @@ function MarcoCard({ marco, index, onAddResponse, onClearAll, onCopyLink, isCopi
           {avgScore && (
             <div className="text-right mr-1">
               <p className="text-xl font-black text-rl-text leading-none">{avgScore}</p>
-              <p className="text-[9px] text-rl-muted">{t('nps.media')}</p>
+              <p className="text-2xs text-rl-muted">{t('nps.media')}</p>
             </div>
           )}
           <button
@@ -460,12 +460,12 @@ function MarcoCard({ marco, index, onAddResponse, onClearAll, onCopyLink, isCopi
           {hasResponses && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wide flex items-center gap-1.5">
+                <p className="text-2xs font-bold text-rl-muted uppercase tracking-wide flex items-center gap-1.5">
                   <Users className="w-3 h-3" /> {t('nps.respondentes', { count })}
                 </p>
                 <button
                   onClick={onClearAll}
-                  className="text-[10px] text-red-400/70 hover:text-red-400 transition-colors"
+                  className="text-2xs text-red-400/70 hover:text-red-400 transition-colors"
                 >
                   {t('nps.limparTudo')}
                 </button>
@@ -535,21 +535,21 @@ function NPSSummary({ marcos }) {
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="text-center">
-          <p className="text-[10px] text-rl-muted mb-1">{t('nps.resumo.npsScore')}</p>
+          <p className="text-2xs text-rl-muted mb-1">{t('nps.resumo.npsScore')}</p>
           <p className={`text-2xl font-black ${npsScore >= 50 ? 'text-rl-green' : npsScore >= 0 ? 'text-rl-gold' : 'text-red-400'}`}>
             {npsScore > 0 ? `+${npsScore}` : npsScore}
           </p>
         </div>
         <div className="text-center">
-          <p className="text-[10px] text-rl-muted mb-1">{t('nps.resumo.mediaNotas')}</p>
+          <p className="text-2xs text-rl-muted mb-1">{t('nps.resumo.mediaNotas')}</p>
           <p className="text-2xl font-black text-rl-text">{avg}</p>
         </div>
         <div className="text-center">
-          <p className="text-[10px] text-rl-muted mb-1">{t('nps.resumo.promotores')}</p>
+          <p className="text-2xs text-rl-muted mb-1">{t('nps.resumo.promotores')}</p>
           <p className="text-2xl font-black text-rl-green">{promotores}</p>
         </div>
         <div className="text-center">
-          <p className="text-[10px] text-rl-muted mb-1">{t('nps.resumo.detratores')}</p>
+          <p className="text-2xs text-rl-muted mb-1">{t('nps.resumo.detratores')}</p>
           <p className="text-2xl font-black text-red-400">{detratores}</p>
         </div>
       </div>
@@ -597,7 +597,7 @@ function MarcoFormModal({ marco, onSave, onClose }) {
         </div>
 
         <div>
-          <label className="text-[10px] font-bold text-rl-muted uppercase tracking-wide block mb-1.5">
+          <label className="text-2xs font-bold text-rl-muted uppercase tracking-wide block mb-1.5">
             {t('nps.modal.nome')}
           </label>
           <input
@@ -610,7 +610,7 @@ function MarcoFormModal({ marco, onSave, onClose }) {
         </div>
 
         <div>
-          <label className="text-[10px] font-bold text-rl-muted uppercase tracking-wide block mb-1.5">
+          <label className="text-2xs font-bold text-rl-muted uppercase tracking-wide block mb-1.5">
             {t('nps.modal.descricao')} <span className="font-medium normal-case">{t('nps.modal.opcional')}</span>
           </label>
           <input
@@ -622,7 +622,7 @@ function MarcoFormModal({ marco, onSave, onClose }) {
         </div>
 
         <div>
-          <label className="text-[10px] font-bold text-rl-muted uppercase tracking-wide block mb-1.5">
+          <label className="text-2xs font-bold text-rl-muted uppercase tracking-wide block mb-1.5">
             {t('nps.modal.dataPrevista')} <span className="font-medium normal-case">{t('nps.modal.opcional')}</span>
           </label>
           <input
@@ -631,7 +631,7 @@ function MarcoFormModal({ marco, onSave, onClose }) {
             onChange={(e) => setDueAt(e.target.value)}
             className="input-field text-sm w-full"
           />
-          <p className="text-[11px] text-rl-muted mt-1.5 leading-relaxed">
+          <p className="text-2xs text-rl-muted mt-1.5 leading-relaxed">
             {t('nps.modal.dataAjuda')}
           </p>
         </div>

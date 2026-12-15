@@ -65,7 +65,7 @@ export default function ResultadosAnuais({ resultados, year, setYear, onAbrirMes
     ['ticket',    t('resultados.anual.ticket'),     x => (div(x.valorVendas, x.vendas) ? fmtMoney(div(x.valorVendas, x.vendas)) : '—'), 'calc'],
     ['roas',      t('resultados.campos.roas'),      x => roasTxt(x.valorVendas, x.investido), 'calc'],
   ]
-  const grupos = { api: <FonteTag fonte="api" />, lancado: <FonteTag fonte="lancado" />, calc: <span className="text-[11px] font-semibold uppercase tracking-wide text-rl-muted">{t('resultados.calculado')}</span> }
+  const grupos = { api: <FonteTag fonte="api" />, lancado: <FonteTag fonte="lancado" />, calc: <span className="text-2xs font-semibold uppercase tracking-wide text-rl-muted">{t('resultados.calculado')}</span> }
 
   const cel = 'px-3 py-2 text-right tabular-nums whitespace-nowrap'
   // Colunas listradas (pedido do Matheus, 2026-12-09): uma clara, uma escura, com divisória

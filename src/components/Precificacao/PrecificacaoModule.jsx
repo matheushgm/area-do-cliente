@@ -123,7 +123,7 @@ export default function PrecificacaoModule({ project }) {
         </p>
         <button
           onClick={() => setEditingItem({})}
-          className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all"
+          className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all"
         >
           <Plus className="w-4 h-4" /> {t(`precificacao.novo.${tab}`)}
         </button>
@@ -176,7 +176,7 @@ function TabButton({ active, onClick, icon: Icon, label, count }) {
       <Icon className="w-3.5 h-3.5" />
       {label}
       {count > 0 && (
-        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+        <span className={`text-2xs font-bold px-1.5 py-0.5 rounded-full ${
           active ? 'bg-white/20 text-white' : 'bg-rl-surface border border-rl-border text-rl-muted'
         }`}>
           {count}
@@ -204,7 +204,7 @@ function EmptyState({ mode, onCreate }) {
       </div>
       <button
         onClick={onCreate}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all"
       >
         <Plus className="w-4 h-4" /> {t(`precificacao.adicionarPrimeiro.${mode}`)}
       </button>

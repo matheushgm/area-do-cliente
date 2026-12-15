@@ -175,12 +175,12 @@ export default function AplicarTemplateView({ template, pastas, listas, projetos
     onMudarStatus: () => {},
     onCriar: () => Promise.resolve({}),
     renderCelula: (k, r) => {
-      if (k === 'ini') return <DataCampo valor={r.data_inicio} placeholder="" {...limitesInicio(r)} onChange={(v) => editar(r.id, { data_inicio: v })} render={<span className={`text-[13px] tabular whitespace-nowrap ${r.data_inicio ? 'text-ln-t2' : 'text-ln-t4 pl-1'}`}>{r.data_inicio ? new Date(r.data_inicio).toLocaleDateString(locale, { day: 'numeric', month: 'numeric', year: '2-digit' }) : '–'}</span>} />
+      if (k === 'ini') return <DataCampo valor={r.data_inicio} placeholder="" {...limitesInicio(r)} onChange={(v) => editar(r.id, { data_inicio: v })} render={<span className={`text-13 tabular whitespace-nowrap ${r.data_inicio ? 'text-ln-t2' : 'text-ln-t4 pl-1'}`}>{r.data_inicio ? new Date(r.data_inicio).toLocaleDateString(locale, { day: 'numeric', month: 'numeric', year: '2-digit' }) : '–'}</span>} />
       if (k === 'deps') {
         const deps = r.depende_de.filter((d) => porId.has(d))
         return deps.length
-          ? <span className="text-[13px] text-ln-t3 tabular truncate" title={deps.map((d) => `${num.get(d)} ${titulosPorId.get(d)}`).join('\n')}>{t('templates.apos', { nums: deps.map((d) => num.get(d)).join(', ') })}</span>
-          : <span className="text-[13px] text-ln-t4 pl-1">–</span>
+          ? <span className="text-13 text-ln-t3 tabular truncate" title={deps.map((d) => `${num.get(d)} ${titulosPorId.get(d)}`).join('\n')}>{t('templates.apos', { nums: deps.map((d) => num.get(d)).join(', ') })}</span>
+          : <span className="text-13 text-ln-t4 pl-1">–</span>
       }
       if (k === 'aviso') {
         return !r.responsaveis.length && r.avisoRegra
@@ -231,13 +231,13 @@ export default function AplicarTemplateView({ template, pastas, listas, projetos
             {copias.length > 0 && <button type="button" onClick={() => setCopias([])} className="inline-flex items-center gap-1 text-ln-t3 hover:text-ln-t1"><RotateCcw className="w-3 h-3" /> {t('templates.aplicarTela.desfazerCopias', { count: copias.length })}</button>}
           </div>
         </div>
-        <p className="mt-1 text-[11px] text-ln-t4">{t('templates.aplicarTela.ajuda')}</p>
+        <p className="mt-1 text-2xs text-ln-t4">{t('templates.aplicarTela.ajuda')}</p>
       </div>
 
       <div className="relative flex-1 min-h-0 flex">
         <div className="flex-1 min-w-0 overflow-auto bg-ln-panel">
           <ListaView grupos={grupos} filhosDe={filhosDe} ctx={ctx} mostrarConcluidas colunas={COLUNAS.map((c) => ({ ...c, label: t(`templates.campos.${c.label}`) }))}
-            vazio={<p className="text-[13px] text-ln-t4 py-16 text-center">{t('templates.aplicarTela.todasTiradas')}</p>} />
+            vazio={<p className="text-13 text-ln-t4 py-16 text-center">{t('templates.aplicarTela.todasTiradas')}</p>} />
         </div>
 
         <BarraSelecao n={linhasSel.length} onLimpar={() => setSelecionadas(new Set())} onDuplicar={duplicarSel} onExcluir={removerSel}>
@@ -268,7 +268,7 @@ export default function AplicarTemplateView({ template, pastas, listas, projetos
                   <Propriedade label={t('templates.campos.tipo')}><TipoTarefaCampo valor={sel.tipo_tarefa} onChange={(v) => editar(sel.id, { tipo_tarefa: v })} /></Propriedade>
                   <Propriedade label={t('templates.campos.estimativa')}><EstimativaCampo valor={sel.estimativa_min} onChange={(v) => editar(sel.id, { estimativa_min: v })} /></Propriedade>
                 </dl>
-                {!sel.responsaveis.length && sel.avisoRegra && <p className="mt-2 text-[11px] text-ln-orange flex items-center gap-1"><AlertTriangle className="w-3 h-3" /> {sel.avisoRegra}</p>}
+                {!sel.responsaveis.length && sel.avisoRegra && <p className="mt-2 text-2xs text-ln-orange flex items-center gap-1"><AlertTriangle className="w-3 h-3" /> {sel.avisoRegra}</p>}
               </section>
               <Secao titulo={t('templates.secoes.descricao')}>
                 <Descricao key={sel.id} valor={sel.descricao} onSalvar={(v) => editar(sel.id, { descricao: v })} />
@@ -276,7 +276,7 @@ export default function AplicarTemplateView({ template, pastas, listas, projetos
               {!sel.parent_id && (() => {
                 const subs = linhas.filter((x) => x.parent_id === sel.id).sort((a, b) => a.posicao - b.posicao)
                 return (
-                  <Secao titulo={t('templates.secoes.subtarefas')} extra={subs.length > 0 && <span className="text-[11px] text-ln-t4 tabular">{subs.length}</span>}>
+                  <Secao titulo={t('templates.secoes.subtarefas')} extra={subs.length > 0 && <span className="text-2xs text-ln-t4 tabular">{subs.length}</span>}>
                     <ListaSubtarefas
                       itens={subs} onAbrir={(id) => setSelId(id)}
                       fim={(x) => (<>

@@ -167,7 +167,7 @@ export default function ResumoIA({ cargo, candidato, entrevista, onSalvar, onApl
                   Substituir todas
                 </button>
               </div>
-              {sugestao?.nivel && <p className="text-[11px] text-rl-muted">Nível sugerido pela IA: {NIVEL_ROTULO[sugestao.nivel] || sugestao.nivel}. A decisão final é sua.</p>}
+              {sugestao?.nivel && <p className="text-2xs text-rl-muted">Nível sugerido pela IA: {NIVEL_ROTULO[sugestao.nivel] || sugestao.nivel}. A decisão final é sua.</p>}
             </div>
           )}
         </section>

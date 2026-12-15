@@ -14,7 +14,7 @@ import { rotuloPrioridade, rotuloTipoTarefa } from '../../lib/tarefas'
 import { useI18n } from '../../i18n'
 
 const INPUT = 'w-full px-3 py-2 rounded-lg bg-rl-surface border border-rl-border text-sm text-rl-text placeholder:text-rl-muted focus:outline-none focus:border-rl-purple/50 transition-colors'
-const LABEL = 'block text-[11px] font-semibold uppercase tracking-wider text-rl-muted mb-1'
+const LABEL = 'block text-2xs font-semibold uppercase tracking-wider text-rl-muted mb-1'
 
 export default function NovaTarefaClickUpModal({ project, sugestao = null, dependeCliente = false, config, showToast, onCriada, onClose }) {
   const { t } = useI18n()
@@ -105,7 +105,7 @@ export default function NovaTarefaClickUpModal({ project, sugestao = null, depen
               ) : (
                 <input value={f.listId} onChange={(e) => pl.set('listId', e.target.value)} placeholder={pl.loadingListas ? t('hub.tarefa.carregandoListas') : t('hub.tarefa.idLista')} className={INPUT} />
               )}
-              {pl.listasErro && <p className="text-[11px] text-rl-red mt-1">{pl.listasErro}</p>}
+              {pl.listasErro && <p className="text-2xs text-rl-red mt-1">{pl.listasErro}</p>}
             </div>
             <div>
               <label className={LABEL}>{t('hub.info.responsavel')}</label>
@@ -128,7 +128,7 @@ export default function NovaTarefaClickUpModal({ project, sugestao = null, depen
             </div>
             <label className="col-span-2 flex items-start gap-2 p-2.5 rounded-lg bg-rl-surface border border-rl-border cursor-pointer">
               <input type="checkbox" checked={!!f.dependeCliente} onChange={(e) => pl.set('dependeCliente', e.target.checked)} className="mt-0.5" />
-              <span className="text-sm text-rl-text">{t('hub.tarefa.dependeCliente')}<span className="block text-[11px] text-rl-muted">{t('hub.tarefa.dependeClienteDica')}</span></span>
+              <span className="text-sm text-rl-text">{t('hub.tarefa.dependeCliente')}<span className="block text-2xs text-rl-muted">{t('hub.tarefa.dependeClienteDica')}</span></span>
             </label>
             <div>
               <label className={LABEL}>{t('hub.tarefa.naoAntesDe')}</label>

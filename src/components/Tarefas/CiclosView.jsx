@@ -41,7 +41,7 @@ function Burndown({ bd, unidade, ciclo }) {
 function Tile({ k, v, sub, alerta }) {
   return (
     <div className="ln-card px-3 py-2.5 min-w-0">
-      <p className="text-[11px] uppercase tracking-wider text-ln-t4 font-medium">{k}</p>
+      <p className="text-2xs uppercase tracking-wider text-ln-t4 font-medium">{k}</p>
       <p className={`text-xl font-semibold tabular tracking-tight ${alerta ? 'text-ln-red' : 'text-ln-t1'}`}>{v}{sub && <span className="text-sm font-normal text-ln-t4"> {sub}</span>}</p>
     </div>
   )
@@ -84,7 +84,7 @@ export default function CiclosView({ ciclos, ciclo, itens, onSel, vt, onToast, u
         {ciclos.map((c) => (
           <button key={c.id} type="button" onClick={() => onSel(c.id)} className={`ln-tab ${c.id === ciclo?.id ? 'ln-tab-active' : ''} ${FOCO}`}>
             {c.nome} <span className="text-ln-t4 font-normal">{t('ciclos.periodo', { inicio: fmtDiaMes(c.inicio), fim: fmtDiaMes(c.fim) })}</span>
-            <span className="text-[10px] uppercase tracking-wider text-ln-t4">{rotuloFase(faseDoCiclo(c))}</span>
+            <span className="text-2xs uppercase tracking-wider text-ln-t4">{rotuloFase(faseDoCiclo(c))}</span>
           </button>
         ))}
         {!novo && <button type="button" onClick={() => setNovo(sugerirCiclo(ciclos))} className="ln-pill"><Plus className="w-3.5 h-3.5" /> {t('ciclos.novo')}</button>}
@@ -101,7 +101,7 @@ export default function CiclosView({ ciclos, ciclo, itens, onSel, vt, onToast, u
       )}
 
       {!ciclo && !novo && (
-        <div className="ln-card p-6 text-[13px] text-ln-t3 max-w-xl">
+        <div className="ln-card p-6 text-13 text-ln-t3 max-w-xl">
           {t('ciclos.vazio')}
         </div>
       )}
@@ -133,10 +133,10 @@ export default function CiclosView({ ciclos, ciclo, itens, onSel, vt, onToast, u
             </form>
           )}
           {(ciclo.descricao || ciclo.responsavel_id) && !edit && (
-            <p className="text-[13px] text-ln-t3 max-w-4xl">{ciclo.descricao}{ciclo.responsavel_id && membros.find((m) => m.id === ciclo.responsavel_id) ? <span className="text-ln-t4">{ciclo.descricao ? ' · ' : ''}{t('ciclos.responsavelDe', { nome: membros.find((m) => m.id === ciclo.responsavel_id).name })}</span> : null}</p>
+            <p className="text-13 text-ln-t3 max-w-4xl">{ciclo.descricao}{ciclo.responsavel_id && membros.find((m) => m.id === ciclo.responsavel_id) ? <span className="text-ln-t4">{ciclo.descricao ? ' · ' : ''}{t('ciclos.responsavelDe', { nome: membros.find((m) => m.id === ciclo.responsavel_id).name })}</span> : null}</p>
           )}
           {pendentes.length > 0 && outros.length > 0 && onMoverPendentes && (
-            <div className="ln-card px-3 py-2 max-w-4xl flex items-center gap-2 flex-wrap text-[13px] text-ln-t2">
+            <div className="ln-card px-3 py-2 max-w-4xl flex items-center gap-2 flex-wrap text-13 text-ln-t2">
               <ArrowRightLeft className="w-4 h-4 text-ln-accent shrink-0" />
               <span>{t('ciclos.pendentesAbertas', { count: pendentes.length })}</span>
               <select className="ln-input !h-8 !w-[200px]" value={destino} onChange={(e) => setDestino(e.target.value)} aria-label={t('ciclos.destino')}><option value="">{t('ciclos.escolhaCiclo')}</option>{outros.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select>
@@ -151,16 +151,16 @@ export default function CiclosView({ ciclos, ciclo, itens, onSel, vt, onToast, u
           </div>
           <div className="ln-card p-3 max-w-4xl">
             <div className="flex items-center justify-between mb-1">
-              <p className="text-[13px] font-medium text-ln-t2">{t('ciclos.burndown')}</p>
-              <div className="flex items-center gap-3 text-[11px] text-ln-t4">
+              <p className="text-13 font-medium text-ln-t2">{t('ciclos.burndown')}</p>
+              <div className="flex items-center gap-3 text-2xs text-ln-t4">
                 <span className="inline-flex items-center gap-1.5"><i className="w-3 h-0.5 bg-ln-ink/25" />{t('ciclos.ritmoIdeal')}</span>
                 <span className="inline-flex items-center gap-1.5"><i className="w-3 h-0.5 bg-ln-accent" />{t('ciclos.restante')}</span>
               </div>
             </div>
             {bd.total > 0
               ? <Burndown bd={bd} unidade={unidade} ciclo={ciclo} />
-              : <p className="py-8 text-center text-[13px] text-ln-t4">{unidade === 'horas' ? t('ciclos.semEstimativas') : t('ciclos.semTarefas')}</p>}
-            {unidade === 'horas' && bd.semEstimativa > 0 && bd.total > 0 && <p className="text-[11px] text-ln-t4 mt-1">{t('ciclos.semEstimativaNaoConta', { count: bd.semEstimativa })}</p>}
+              : <p className="py-8 text-center text-13 text-ln-t4">{unidade === 'horas' ? t('ciclos.semEstimativas') : t('ciclos.semTarefas')}</p>}
+            {unidade === 'horas' && bd.semEstimativa > 0 && bd.total > 0 && <p className="text-2xs text-ln-t4 mt-1">{t('ciclos.semEstimativaNaoConta', { count: bd.semEstimativa })}</p>}
           </div>
         </>
       )}

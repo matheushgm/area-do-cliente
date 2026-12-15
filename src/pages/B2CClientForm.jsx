@@ -464,7 +464,7 @@ export default function B2CClientForm() {
               onClick={() => { setMode(opt.id); setEditing(null); setEditingWeek(null) }}
               className={`px-5 py-2 rounded-lg text-sm font-medium transition-all ${
                 mode === opt.id
-                  ? 'bg-gradient-rl text-white shadow-glow'
+                  ? 'bg-gradient-rl text-white'
                   : 'text-rl-muted hover:text-rl-text'
               }`}
             >
@@ -486,7 +486,7 @@ export default function B2CClientForm() {
               { id: 'roas',      label: t('formB2c.roas'),      value: roas > 0 ? roas.toFixed(2) + 'x' : '—', color: roas >= 3 ? 'rl-green' : roas >= 1.5 ? 'rl-gold' : 'rl-purple' },
             ].map(c => (
               <div key={c.id} className={`glass-card p-4 text-center border border-${c.color}/20`}>
-                <p className="text-[10px] text-rl-muted uppercase tracking-wide mb-1">{c.label}</p>
+                <p className="text-2xs text-rl-muted uppercase tracking-wide mb-1">{c.label}</p>
                 <p className={`text-sm font-bold text-${c.color}`}>{c.value}</p>
               </div>
             ))}
@@ -621,15 +621,15 @@ export default function B2CClientForm() {
                   ) : w ? (
                     <div className="grid grid-cols-3 gap-2">
                       <div className="bg-rl-gold/5 border border-rl-gold/20 rounded-xl p-3 text-center">
-                        <p className="text-[10px] text-rl-muted uppercase tracking-wide mb-1">{t('formB2c.investido')}</p>
+                        <p className="text-2xs text-rl-muted uppercase tracking-wide mb-1">{t('formB2c.investido')}</p>
                         <p className="text-sm font-bold text-rl-gold">{fmtMoney(w.investido)}</p>
                       </div>
                       <div className="bg-rl-blue/5 border border-rl-blue/20 rounded-xl p-3 text-center">
-                        <p className="text-[10px] text-rl-muted uppercase tracking-wide mb-1">{t('formB2c.leads')}</p>
+                        <p className="text-2xs text-rl-muted uppercase tracking-wide mb-1">{t('formB2c.leads')}</p>
                         <p className="text-sm font-bold text-rl-blue">{w.leads}</p>
                       </div>
                       <div className="bg-rl-green/5 border border-rl-green/20 rounded-xl p-3 text-center">
-                        <p className="text-[10px] text-rl-muted uppercase tracking-wide mb-1">{t('formB2c.vendas')}</p>
+                        <p className="text-2xs text-rl-muted uppercase tracking-wide mb-1">{t('formB2c.vendas')}</p>
                         <p className="text-sm font-bold text-rl-green">{fmtMoney(w.valorVendas)}</p>
                       </div>
                       {(wCpl > 0 || wRoas > 0) && (

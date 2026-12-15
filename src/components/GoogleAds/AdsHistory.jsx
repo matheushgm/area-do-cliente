@@ -53,7 +53,7 @@ export default function AdsHistory({ project, updateProject }) {
       <div className="flex items-center gap-2">
         <History className="w-4 h-4 text-rl-muted" />
         <h3 className="text-sm font-semibold text-rl-text">{t('googleAds.historico.titulo')}</h3>
-        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rl-surface text-rl-muted border border-rl-border">
+        <span className="text-2xs font-bold px-2 py-0.5 rounded-full bg-rl-surface text-rl-muted border border-rl-border">
           {all.length}
         </span>
       </div>
@@ -63,19 +63,19 @@ export default function AdsHistory({ project, updateProject }) {
           <div key={entry.id}>
             <div className="px-4 py-3 border-b border-rl-border/40 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0 flex-1">
-                <span className="text-[10px] text-rl-muted shrink-0">{fmtDate(entry.createdAt, { time: true, year: false }) || '—'}</span>
+                <span className="text-2xs text-rl-muted shrink-0">{fmtDate(entry.createdAt, { time: true, year: false }) || '—'}</span>
                 <div className="flex flex-wrap gap-1 min-w-0">
                   {(entry.campaignTypes || []).map((tipo) => {
                     const ct = CAMPAIGN_TYPES.find((c) => c.id === tipo)
                     return ct ? (
-                      <span key={tipo} className="text-[9px] px-1.5 py-0.5 rounded bg-rl-surface border border-rl-border text-rl-muted">
+                      <span key={tipo} className="text-2xs px-1.5 py-0.5 rounded bg-rl-surface border border-rl-border text-rl-muted">
                         {ct.emoji} {t(`googleAds.tipos.${ct.id}.label`)}
                       </span>
                     ) : null
                   })}
                 </div>
                 {entry.keywordGroups?.length > 0 && (
-                  <span className="text-[10px] text-rl-muted truncate hidden sm:block">
+                  <span className="text-2xs text-rl-muted truncate hidden sm:block">
                     · {entry.keywordGroups.map((g) => g.name || t('googleAds.grupoSemNome')).join(', ').slice(0, 40)}
                   </span>
                 )}

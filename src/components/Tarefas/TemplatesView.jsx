@@ -38,12 +38,12 @@ export default function TemplatesView({ modelos, membrosMap, onNovo, onAbrir, on
     renderCelula: (k, r) => {
       const res = r._resumo
       switch (k) {
-        case 'ntar': return <span className="text-[13px] text-ln-t2 tabular">{res.total}</span>
-        case 'horas': return <span className={`text-[13px] tabular ${res.estimativaMin ? 'text-ln-t2' : 'text-ln-t4 pl-1'}`}>{res.estimativaMin ? fmtEstimativa(res.estimativaMin) : '–'}</span>
+        case 'ntar': return <span className="text-13 text-ln-t2 tabular">{res.total}</span>
+        case 'horas': return <span className={`text-13 tabular ${res.estimativaMin ? 'text-ln-t2' : 'text-ln-t4 pl-1'}`}>{res.estimativaMin ? fmtEstimativa(res.estimativaMin) : '–'}</span>
         case 'deptos': return res.departamentos.length
           ? <span className="flex gap-1 min-w-0 overflow-hidden" title={res.departamentos.map(rotuloDepartamento).join(', ')}>{res.departamentos.map((d) => <span key={d} className="inline-flex items-center h-[22px] px-2 rounded-md text-xs text-ln-t2 bg-ln-level2 whitespace-nowrap">{rotuloDepartamento(d)}</span>)}</span>
-          : <span className="text-[13px] text-ln-t4 pl-1">–</span>
-        case 'editado': return <span className="text-[13px] text-ln-t3 tabular">{fmtDataNumerica(r._modelo.updated_at || r._modelo.created_at)}</span>
+          : <span className="text-13 text-ln-t4 pl-1">–</span>
+        case 'editado': return <span className="text-13 text-ln-t3 tabular">{fmtDataNumerica(r._modelo.updated_at || r._modelo.created_at)}</span>
         case 'acoes': return (
           <span className="flex items-center gap-1">
             <button type="button" onClick={() => onAplicar(r._modelo)} disabled={!res.total} className="ln-pill !h-6 disabled:opacity-50" title={res.total ? t('templates.aplicarTitle') : t('templates.vazioTitle')}><Play className="w-3 h-3" /> {t('templates.aplicar')}</button>
@@ -72,9 +72,9 @@ export default function TemplatesView({ modelos, membrosMap, onNovo, onAbrir, on
           filhosDe={new Map()} ctx={ctx} mostrarConcluidas colunas={colunas}
           vazio={(
             <div className="py-16 text-center px-6">
-              <p className="text-[13px] text-ln-t2 font-semibold">{modelos.length ? t('templates.nenhumComNome') : t('templates.nenhumAinda')}</p>
+              <p className="text-13 text-ln-t2 font-semibold">{modelos.length ? t('templates.nenhumComNome') : t('templates.nenhumAinda')}</p>
               {!modelos.length && (
-                <p className="mt-1 text-[13px] text-ln-t4 max-w-md mx-auto">
+                <p className="mt-1 text-13 text-ln-t4 max-w-md mx-auto">
                   {t('templates.vazioTexto')}{' '}
                   {t('templates.vazioTexto2Antes')}<b>{t('templates.salvarComoTemplate')}</b>{t('templates.vazioTexto2Depois')}
                 </p>

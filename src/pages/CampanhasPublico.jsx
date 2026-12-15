@@ -134,7 +134,7 @@ export default function CampanhasPublico() {
               <CalendarDays className="w-5 h-5 text-rl-green" />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] uppercase tracking-wider text-rl-muted font-bold">
+              <p className="text-2xs uppercase tracking-wider text-rl-muted font-bold">
                 {t('campanhasPublico.cabecalho')}
               </p>
               <h1 className="text-base font-black text-rl-text leading-tight truncate">{company}</h1>
@@ -142,10 +142,10 @@ export default function CampanhasPublico() {
           </div>
           {plan && (
             <div className="text-right shrink-0">
-              <span className="inline-flex items-center gap-1.5 bg-rl-green/10 border border-rl-green/20 px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-rl-green">
+              <span className="inline-flex items-center gap-1.5 bg-rl-green/10 border border-rl-green/20 px-2.5 py-0.5 rounded-full text-2xs font-semibold text-rl-green">
                 {periodLabel}
               </span>
-              <p className="text-[10px] text-rl-muted mt-1">
+              <p className="text-2xs text-rl-muted mt-1">
                 {t('comum.dias', { count: daysLeft })}
               </p>
             </div>
@@ -253,7 +253,7 @@ function BudgetCell({ label, value, highlight, hint }) {
       <p className={`font-bold ${highlight ? 'text-lg text-rl-green' : 'text-lg text-rl-text'}`}>
         {fmtBRL(value || 0)}
       </p>
-      {hint && <p className="text-[10px] text-rl-muted/60 mt-0.5">{hint}</p>}
+      {hint && <p className="text-2xs text-rl-muted/60 mt-0.5">{hint}</p>}
     </div>
   )
 }
@@ -274,26 +274,26 @@ function ChannelCard({ channel }) {
         <div className="flex items-center gap-2 flex-1 min-w-0">
           <TrendingUp className="w-4 h-4 text-rl-purple shrink-0" />
           <p className="text-sm font-bold text-rl-text truncate">{channel.name}</p>
-          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rl-purple/10 border border-rl-purple/20 text-rl-purple shrink-0">
+          <span className="text-2xs font-semibold px-2 py-0.5 rounded-full bg-rl-purple/10 border border-rl-purple/20 text-rl-purple shrink-0">
             {channel.percentage}%
           </span>
         </div>
         <div className="flex items-center gap-4 shrink-0">
           {channel.isMeta && (
             <div className="text-right hidden sm:block">
-              <p className="text-[10px] text-rl-muted leading-tight">{t('campanhasPublico.bruto')}</p>
+              <p className="text-2xs text-rl-muted leading-tight">{t('campanhasPublico.bruto')}</p>
               <p className="text-xs font-semibold text-rl-muted line-through">
                 {fmtBRL(channel.monthlyBruto)}
               </p>
             </div>
           )}
           <div className="text-right">
-            <p className="text-[10px] text-rl-muted leading-tight">{t('campanhasPublico.noPeriodo')}</p>
+            <p className="text-2xs text-rl-muted leading-tight">{t('campanhasPublico.noPeriodo')}</p>
             <p className="text-sm font-bold text-rl-text">{fmtBRL(channel.monthly)}</p>
-            {channel.isMeta && <p className="text-[10px] text-rl-gold">{t('campanhasPublico.impostos', { pct: Number(channel.impostoMeta || 0).toLocaleString(locale, { maximumFractionDigits: 2 }) })}</p>}
+            {channel.isMeta && <p className="text-2xs text-rl-gold">{t('campanhasPublico.impostos', { pct: Number(channel.impostoMeta || 0).toLocaleString(locale, { maximumFractionDigits: 2 }) })}</p>}
           </div>
           <div className="text-right hidden sm:block">
-            <p className="text-[10px] text-rl-muted leading-tight">{t('campanhasPublico.diario')}</p>
+            <p className="text-2xs text-rl-muted leading-tight">{t('campanhasPublico.diario')}</p>
             <p className="text-sm font-bold text-rl-text">{fmtBRL(channel.daily)}</p>
           </div>
         </div>
@@ -328,17 +328,17 @@ function AdAccountBlock({ account }) {
           <p className="text-xs font-bold text-rl-text truncate">
             {account.name || t('campanhasPublico.contaAnuncio')}
           </p>
-          <span className="text-[10px] font-semibold text-rl-muted shrink-0">
+          <span className="text-2xs font-semibold text-rl-muted shrink-0">
             {t('campanhasPublico.pctCanal', { pct: account.percentage })}
           </span>
         </div>
         <div className="flex items-center gap-4 shrink-0 text-right">
           <div>
-            <p className="text-[10px] text-rl-muted leading-tight">{t('campanhasPublico.noPeriodo')}</p>
+            <p className="text-2xs text-rl-muted leading-tight">{t('campanhasPublico.noPeriodo')}</p>
             <p className="text-xs font-bold text-rl-text">{fmtBRL(account.monthly)}</p>
           </div>
           <div className="hidden sm:block">
-            <p className="text-[10px] text-rl-muted leading-tight">{t('campanhasPublico.diario')}</p>
+            <p className="text-2xs text-rl-muted leading-tight">{t('campanhasPublico.diario')}</p>
             <p className="text-xs font-bold text-rl-text">{fmtBRL(account.daily)}</p>
           </div>
         </div>
@@ -367,17 +367,17 @@ function StageBlock({ stage }) {
       <div className="flex items-center justify-between gap-3 px-3 py-2">
         <div className="flex items-center gap-2 min-w-0">
           <p className={`text-xs font-bold ${meta.colorClass}`}>{meta.label}</p>
-          <span className={`text-[10px] font-semibold ${meta.colorClass} opacity-80`}>
+          <span className={`text-2xs font-semibold ${meta.colorClass} opacity-80`}>
             {stage.percentage}%
           </span>
         </div>
         <div className="flex items-center gap-4 shrink-0 text-right">
           <div>
-            <p className="text-[10px] text-rl-muted leading-tight">{t('campanhasPublico.noPeriodo')}</p>
+            <p className="text-2xs text-rl-muted leading-tight">{t('campanhasPublico.noPeriodo')}</p>
             <p className="text-xs font-bold text-rl-text">{fmtBRL(stage.monthly)}</p>
           </div>
           <div className="hidden sm:block">
-            <p className="text-[10px] text-rl-muted leading-tight">{t('campanhasPublico.diario')}</p>
+            <p className="text-2xs text-rl-muted leading-tight">{t('campanhasPublico.diario')}</p>
             <p className="text-xs font-bold text-rl-text">{fmtBRL(stage.daily)}</p>
           </div>
         </div>
@@ -391,18 +391,18 @@ function StageBlock({ stage }) {
                 <p className="text-xs font-medium text-rl-text truncate">
                   {c.name || t('campanhasPublico.semNome')}
                 </p>
-                <p className="text-[10px] text-rl-muted mt-0.5">
+                <p className="text-2xs text-rl-muted mt-0.5">
                   {t('campanhasPublico.pctEtapa', { pct: c.percentage })}
                   {c.period && <span className="ml-2 text-rl-muted/70">{c.period}</span>}
                 </p>
               </div>
               <div className="flex items-center gap-4 shrink-0 text-right">
                 <div>
-                  <p className="text-[10px] text-rl-muted leading-tight">{t('campanhasPublico.noPeriodo')}</p>
+                  <p className="text-2xs text-rl-muted leading-tight">{t('campanhasPublico.noPeriodo')}</p>
                   <p className="text-xs font-bold text-rl-text">{fmtBRL(c.monthly)}</p>
                 </div>
                 <div className="hidden sm:block">
-                  <p className="text-[10px] text-rl-muted leading-tight">{t('campanhasPublico.diario')}</p>
+                  <p className="text-2xs text-rl-muted leading-tight">{t('campanhasPublico.diario')}</p>
                   <p className="text-xs font-bold text-rl-text">{fmtBRL(c.daily)}</p>
                 </div>
               </div>

@@ -28,7 +28,7 @@ function Cartao({ rotulo, valor, sub, destaque }) {
     <div className="glass-card px-4 py-3">
       <p className="text-xs text-rl-muted">{rotulo}</p>
       <p className={`mt-0.5 text-xl font-bold tabular-nums ${destaque || 'text-rl-text'}`}>{valor}</p>
-      {sub && <p className="mt-0.5 truncate text-[11px] tabular-nums text-rl-muted">{sub}</p>}
+      {sub && <p className="mt-0.5 truncate text-2xs tabular-nums text-rl-muted">{sub}</p>}
     </div>
   )
 }
@@ -183,7 +183,7 @@ export default function OrcamentoUnidades({ projectId, fonte: fonteExterna }) {
             onChange={(v) => o.alterar((p) => ({ ...p, custoWhatsapp: v }))}
             rotulo={t('orcamentoUnidades.parametros.custoWhatsapp')}
           />
-          <span className="mt-1 block text-[11px] text-rl-muted">{t('orcamentoUnidades.parametros.porAtendimento')}</span>
+          <span className="mt-1 block text-2xs text-rl-muted">{t('orcamentoUnidades.parametros.porAtendimento')}</span>
         </label>
         <label className="block">
           <span className="mb-1 block text-xs font-medium text-rl-subtle">{t('orcamentoUnidades.parametros.custoToken')}</span>
@@ -192,7 +192,7 @@ export default function OrcamentoUnidades({ projectId, fonte: fonteExterna }) {
             onChange={(v) => o.alterar((p) => ({ ...p, custoToken: v }))}
             rotulo={t('orcamentoUnidades.parametros.custoToken')}
           />
-          <span className="mt-1 block text-[11px] text-rl-muted">{t('orcamentoUnidades.parametros.porAtendimento')}</span>
+          <span className="mt-1 block text-2xs text-rl-muted">{t('orcamentoUnidades.parametros.porAtendimento')}</span>
         </label>
         <label className="block">
           <span className="mb-1 block text-xs font-medium text-rl-subtle">{t('orcamentoUnidades.parametros.contaMeta')}</span>
@@ -202,7 +202,7 @@ export default function OrcamentoUnidades({ projectId, fonte: fonteExterna }) {
             placeholder={t('orcamentoUnidades.parametros.contaMetaPlaceholder')}
             rotulo={t('orcamentoUnidades.parametros.contaMeta')}
           />
-          <span className="mt-1 block text-[11px] text-rl-muted">{t('orcamentoUnidades.parametros.contaMetaDica')}</span>
+          <span className="mt-1 block text-2xs text-rl-muted">{t('orcamentoUnidades.parametros.contaMetaDica')}</span>
         </label>
       </div>
 

@@ -48,9 +48,9 @@ async function lerTarefas(ids) {
 function Tile({ k, v, sub }) {
   return (
     <div className="ln-card px-4 py-3 min-w-0">
-      <p className="text-[11px] uppercase tracking-wider text-ln-t4 font-bold">{k}</p>
+      <p className="text-2xs uppercase tracking-wider text-ln-t4 font-bold">{k}</p>
       <p className="text-2xl font-bold tabular vt-display text-ln-t1">{v}</p>
-      {sub && <p className="text-[11px] text-ln-t4 mt-0.5">{sub}</p>}
+      {sub && <p className="text-2xs text-ln-t4 mt-0.5">{sub}</p>}
     </div>
   )
 }
@@ -58,7 +58,7 @@ function Tile({ k, v, sub }) {
 function Cartao({ titulo, children, className = '', extra }) {
   return (
     <section className={`ln-card p-4 min-w-0 ${className}`}>
-      <div className="flex items-center justify-between gap-2 mb-3"><h3 className="text-[13px] font-bold text-ln-t1">{titulo}</h3>{extra}</div>
+      <div className="flex items-center justify-between gap-2 mb-3"><h3 className="text-13 font-bold text-ln-t1">{titulo}</h3>{extra}</div>
       {children}
     </section>
   )
@@ -76,7 +76,7 @@ function BarrasHoras({ linhas, total, ativo, onFiltrar, vazio }) {
         return (
           <button
             key={l.chave} type="button" onClick={() => onFiltrar?.(sel ? null : l.chave)} title={t('horas.dash.pctTotal', { pct: total ? Math.round((l.seg / total) * 100) : 0 })}
-            className={`flex items-center gap-2 text-[13px] text-left rounded-md px-1.5 -mx-1.5 py-1 ${sel ? 'bg-ln-accent/10' : 'hover:bg-ln-ink/[0.03]'} ${FOCO}`}
+            className={`flex items-center gap-2 text-13 text-left rounded-md px-1.5 -mx-1.5 py-1 ${sel ? 'bg-ln-accent/10' : 'hover:bg-ln-ink/[0.03]'} ${FOCO}`}
           >
             <span className="w-[150px] shrink-0 truncate text-ln-t2 inline-flex items-center gap-1.5">{l.icone}{l.rotulo}</span>
             <span className="flex-1 h-2.5 rounded-full bg-ln-ink/[0.06] overflow-hidden"><i className="block h-full rounded-full" style={{ width: `${(l.seg / max) * 100}%`, backgroundColor: l.cor || 'rgb(var(--ln-accent))' }} /></span>
@@ -248,7 +248,7 @@ export default function HorasView({ membros = [], membrosMap = new Map(), pastas
         <button type="button" onClick={exportar} disabled={!ag?.total} className="ln-pill !h-8 inline-flex items-center gap-1.5 ml-auto disabled:opacity-50"><Download className="w-3.5 h-3.5" />{t('horas.dash.exportar')}</button>
       </div>
 
-      {erro && <p className="text-[13px] text-ln-red">{t('horas.dash.erro', { erro })}</p>}
+      {erro && <p className="text-13 text-ln-red">{t('horas.dash.erro', { erro })}</p>}
       {!dados && !erro && <div className="py-16 flex flex-col items-center gap-2 text-ln-t4 text-xs"><Loader2 className="w-4 h-4 animate-spin" />{t('horas.dash.carregando')}</div>}
 
       {ag && (
@@ -262,7 +262,7 @@ export default function HorasView({ membros = [], membrosMap = new Map(), pastas
           </div>
 
           {!ag.total ? (
-            <div className="ln-card p-10 text-center text-[13px] text-ln-t4">{t('horas.dash.vazio')}</div>
+            <div className="ln-card p-10 text-center text-13 text-ln-t4">{t('horas.dash.vazio')}</div>
           ) : (
             <>
               <Cartao titulo={t('horas.dash.porDia')}><ColunasDia dias={dias} porDia={ag.porDia} nomeDe={nomeDe} /></Cartao>
@@ -289,9 +289,9 @@ export default function HorasView({ membros = [], membrosMap = new Map(), pastas
 
               <Cartao titulo={t('horas.dash.atividades')}>
                 <div className="overflow-x-auto -mx-4">
-                  <table className="w-full text-[13px] min-w-[720px]">
+                  <table className="w-full text-13 min-w-[720px]">
                     <thead>
-                      <tr className="text-left text-[11px] uppercase tracking-wider text-ln-t4">
+                      <tr className="text-left text-2xs uppercase tracking-wider text-ln-t4">
                         <th className="font-bold px-4 pb-2">{t('horas.dash.col.atividade')}</th>
                         <th className="font-bold px-2 pb-2">{t('horas.dash.col.tipo')}</th>
                         <th className="font-bold px-2 pb-2">{t('horas.dash.col.cliente')}</th>
@@ -317,7 +317,7 @@ export default function HorasView({ membros = [], membrosMap = new Map(), pastas
                               ) : <span className="inline-flex items-center gap-1 text-ln-t4"><Lock className="w-3 h-3" />{t('horas.dash.privada')}</span>}
                             </td>
                             <td className="px-2 py-2">
-                              {tipo ? <span className="inline-flex items-center h-5 px-2 rounded-full text-[11px] font-medium text-white whitespace-nowrap" style={{ backgroundColor: COR_TIPO.get(tipo) || '#87909e' }}>{rotuloTipo(tipo)}</span> : <span className="text-ln-t4">-</span>}
+                              {tipo ? <span className="inline-flex items-center h-5 px-2 rounded-full text-2xs font-medium text-white whitespace-nowrap" style={{ backgroundColor: COR_TIPO.get(tipo) || '#87909e' }}>{rotuloTipo(tipo)}</span> : <span className="text-ln-t4">-</span>}
                             </td>
                             <td className="px-2 py-2 text-ln-t3 truncate max-w-[160px]">{tarefa ? rotuloCliente(clienteDe(tarefa) || '__sem') : '-'}</td>
                             <td className="px-2 py-2">

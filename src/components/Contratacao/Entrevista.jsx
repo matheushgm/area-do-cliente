@@ -41,10 +41,10 @@ function PerguntaCard({ p, indice, resposta, notaIA, onNota, onObs }) {
         </span>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-rl-muted">{p.atividade}</span>
+            <span className="text-2xs font-semibold uppercase tracking-wide text-rl-muted">{p.atividade}</span>
             <Peso valor={p.peso} />
-            {p.portaoSenior && <span className="text-[10px] font-semibold text-rl-green">conta para Sênior</span>}
-            {p.sugerida && <span className="text-[10px] font-semibold text-rl-purple">sugerida pelo playbook</span>}
+            {p.portaoSenior && <span className="text-2xs font-semibold text-rl-green">conta para Sênior</span>}
+            {p.sugerida && <span className="text-2xs font-semibold text-rl-purple">sugerida pelo playbook</span>}
           </div>
           <h3 className="text-base font-bold text-rl-text mt-1">“{p.pergunta}”</h3>
           <p className="text-xs text-rl-subtle mt-1 flex items-start gap-1.5"><Eye className="w-3.5 h-3.5 mt-0.5 shrink-0" />{p.observar}</p>
@@ -67,7 +67,7 @@ function PerguntaCard({ p, indice, resposta, notaIA, onNota, onObs }) {
                 <span className={`ml-2 ${ativo ? 'text-rl-text' : 'text-rl-subtle'}`}>{p.regua[n.valor]}</span>
               </span>
               {notaIA === n.valor && (
-                <span className="mt-0.5 shrink-0 inline-flex items-center gap-0.5 text-[10px] font-semibold text-rl-purple" title="Nota que a IA daria pela transcrição">
+                <span className="mt-0.5 shrink-0 inline-flex items-center gap-0.5 text-2xs font-semibold text-rl-purple" title="Nota que a IA daria pela transcrição">
                   <Sparkle className="w-3 h-3" /> IA
                 </span>
               )}
@@ -246,7 +246,7 @@ export default function Entrevista({ cargoId, entrevistaId, showToast }) {
                 </button>
               )}
             </div>
-            <p className="text-[11px] text-rl-muted">
+            <p className="text-2xs text-rl-muted">
               {resultado.respondidas}/{resultado.total} atividades ·{' '}
               {salvo === 'salvando' ? 'salvando...' : salvo === 'erro' ? <span className="text-rl-red">erro ao salvar</span> : 'salvo'}
               {ent.finalizada && ' · finalizada'}
@@ -281,7 +281,7 @@ export default function Entrevista({ cargoId, entrevistaId, showToast }) {
           <p className="text-sm text-rl-subtle">Perguntas gerais para abrir a conversa. Não valem pontos, mas ficam no perfil e a IA usa como contexto.</p>
           {cargo.aquecimento.map((a, i) => (
             <article key={a.id} className="glass-card p-5 space-y-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-rl-muted">Dúvida geral {i + 1}</span>
+              <span className="text-2xs font-semibold uppercase tracking-wide text-rl-muted">Dúvida geral {i + 1}</span>
               <h3 className="text-base font-bold text-rl-text">“{a.pergunta}”</h3>
               <p className="text-xs text-rl-subtle flex items-start gap-1.5"><Eye className="w-3.5 h-3.5 mt-0.5 shrink-0" />{a.observar}</p>
               <textarea className="input-field min-h-[70px] text-sm" value={ctx[a.id] || ''} onChange={(e) => setContexto(a.id, e.target.value)} placeholder="Anotações" />

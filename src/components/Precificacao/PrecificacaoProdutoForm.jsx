@@ -82,7 +82,7 @@ function Field({ label, hint, children }) {
       <label className="text-xs font-bold text-rl-text uppercase tracking-wide mb-1 block">
         {label}
       </label>
-      {hint && <p className="text-[11px] text-rl-muted mb-1.5">{hint}</p>}
+      {hint && <p className="text-2xs text-rl-muted mb-1.5">{hint}</p>}
       {children}
     </div>
   )

@@ -47,11 +47,11 @@ function CopyAprovadaBlock({ copy, origem, aprovacao }) {
     <div className="rounded-xl border border-rl-blue/30 bg-rl-blue/5 overflow-hidden">
       <div className="px-4 py-2.5 flex items-center justify-between gap-2 border-b border-rl-blue/20">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-rl-blue">
+          <p className="text-2xs font-bold uppercase tracking-wider text-rl-blue">
             {editado ? t('centralAnuncio.copyEditada') : (COPY_TITULO.includes(st) ? t(`centralAnuncio.copyTitulo.${st}`) : t('centralAnuncio.copyDoAnuncio'))}
           </p>
           {leva && (
-            <p className="text-[11px] text-rl-muted truncate">
+            <p className="text-2xs text-rl-muted truncate">
               {t('centralAnuncio.leva', { nome: leva })}
               {quando ? ` · ${fmtDateTimeBR(quando)}` : ''}
             </p>
@@ -60,7 +60,7 @@ function CopyAprovadaBlock({ copy, origem, aprovacao }) {
         <button
           type="button"
           onClick={copiar}
-          className="shrink-0 inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-rl-blue/10 border border-rl-blue/30 text-rl-blue hover:bg-rl-blue/20 transition-all"
+          className="shrink-0 inline-flex items-center gap-1 text-2xs font-semibold px-2.5 py-1 rounded-lg bg-rl-blue/10 border border-rl-blue/30 text-rl-blue hover:bg-rl-blue/20 transition-all"
         >
           {copied ? <Check className="w-3 h-3" /> : <Paperclip className="w-3 h-3" />}
           {copied ? t('centralAnuncio.copiada') : t('centralAnuncio.copiarTexto')}
@@ -71,12 +71,12 @@ function CopyAprovadaBlock({ copy, origem, aprovacao }) {
       </div>
       {editado && (
         <div className="px-4 pb-4 space-y-2">
-          <p className="text-[11px] text-rl-muted">
+          <p className="text-2xs text-rl-muted">
             {t('centralAnuncio.clienteEditou')}
           </p>
           {copyOriginal && (
             <details className="group">
-              <summary className="text-[10px] font-semibold text-rl-muted cursor-pointer hover:text-rl-text">
+              <summary className="text-2xs font-semibold text-rl-muted cursor-pointer hover:text-rl-text">
                 {t('centralAnuncio.verOriginal')}
               </summary>
               <div className="mt-2 rounded-lg bg-rl-surface/60 border border-rl-border px-3 py-2 max-h-64 overflow-y-auto">
@@ -89,13 +89,13 @@ function CopyAprovadaBlock({ copy, origem, aprovacao }) {
       {st === 'reprovado' && (
         <div className="px-4 pb-4 space-y-2">
           <div className="rounded-lg bg-red-500/10 border border-red-500/30 px-3 py-2">
-            <p className="text-[10px] uppercase tracking-wider font-bold text-red-500">
+            <p className="text-2xs uppercase tracking-wider font-bold text-red-500">
               {t('centralAnuncio.motivoReprovacao')}
             </p>
             <p className="text-xs text-rl-text mt-1 whitespace-pre-wrap">{aprovacao.motivo || '—'}</p>
           </div>
           <div className="rounded-lg bg-rl-surface/60 border border-rl-border px-3 py-2">
-            <p className="text-[10px] uppercase tracking-wider font-bold text-rl-muted">
+            <p className="text-2xs uppercase tracking-wider font-bold text-rl-muted">
               {t('centralAnuncio.comoDeveria')}
             </p>
             <p className="text-xs text-rl-text mt-1 whitespace-pre-wrap">{aprovacao.sugestao || '—'}</p>
@@ -377,13 +377,13 @@ export default function DebriefingAdModal({
       {/* Header */}
       <div className="flex items-start justify-between gap-4 mb-4 pb-4 border-b border-rl-border">
         <div className="flex-1 min-w-0">
-          <p className="text-[10px] uppercase tracking-wider text-rl-muted font-bold mb-1">
+          <p className="text-2xs uppercase tracking-wider text-rl-muted font-bold mb-1">
             {initial ? t('centralAnuncio.editando') : t('centralAnuncio.novo')}
           </p>
           <h3 className="text-lg font-black text-rl-text leading-tight flex items-center gap-2">
             {t('centralAnuncio.titulo')}
             {(values.version || 1) > 1 && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/30">
+              <span className="inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/30">
                 v{values.version}
               </span>
             )}
@@ -491,7 +491,7 @@ export default function DebriefingAdModal({
                   </select>
                   <span className="text-sm text-rl-text font-medium truncate flex-1" title={a.name}>
                     {a.name}
-                    {a.largura ? <span className="ml-1.5 text-[10px] text-rl-muted font-normal">{a.largura}×{a.altura}</span> : null}
+                    {a.largura ? <span className="ml-1.5 text-2xs text-rl-muted font-normal">{a.largura}×{a.altura}</span> : null}
                   </span>
                   {values.tipo === 'carrossel' && (
                     <>
@@ -535,7 +535,7 @@ export default function DebriefingAdModal({
             className="hidden"
           />
           {uploadError && (
-            <p className="text-[11px] text-red-400 mt-1.5">{uploadError}</p>
+            <p className="text-2xs text-red-400 mt-1.5">{uploadError}</p>
           )}
         </Field>
 
@@ -624,7 +624,7 @@ export default function DebriefingAdModal({
             ))}
           </select>
           {selectedFunil && (
-            <p className="text-[11px] text-rl-muted mt-1.5 leading-snug">{selectedFunil.desc}</p>
+            <p className="text-2xs text-rl-muted mt-1.5 leading-snug">{selectedFunil.desc}</p>
           )}
         </Field>
 
@@ -662,7 +662,7 @@ export default function DebriefingAdModal({
                 <span className="text-xs font-bold text-rl-text uppercase tracking-wide block">
                   {t('centralAnuncio.enviarAprovacao')}
                 </span>
-                <span className="text-[11px] text-rl-muted">
+                <span className="text-2xs text-rl-muted">
                   {t('centralAnuncio.enviarAprovacaoTexto')}
                 </span>
               </span>
@@ -849,7 +849,7 @@ function AprovacaoStatus({ aprovacao, version = 1, versionHistory = [], onEnviar
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-bold text-rl-text uppercase tracking-wide">{t('centralAnuncio.aprovacaoCliente')}</p>
-            <p className="text-[11px] text-rl-muted">
+            <p className="text-2xs text-rl-muted">
               {hasHistory
                 ? t('centralAnuncio.versaoNaoEnviada', { n: version })
                 : t('centralAnuncio.naoEnviado')}
@@ -870,12 +870,12 @@ function AprovacaoStatus({ aprovacao, version = 1, versionHistory = [], onEnviar
         <div className="flex items-center gap-2">
           <p className="text-xs font-bold text-rl-text uppercase tracking-wide">{t('centralAnuncio.aprovacaoCliente')}</p>
           {version > 1 && (
-            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/30">
+            <span className="text-2xs font-bold px-1.5 py-0.5 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/30">
               v{version}
             </span>
           )}
           <span
-            className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border"
+            className="inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border"
             style={{ color: info.color, background: info.bgColor, borderColor: info.borderColor }}
           >
             {aprovacao.status === 'aprovado' && <CheckCircle2 className="w-3 h-3" />}
@@ -893,7 +893,7 @@ function AprovacaoStatus({ aprovacao, version = 1, versionHistory = [], onEnviar
       </div>
 
       {/* Registro dos marcos: quando foi pra aprovação e quando o cliente decidiu */}
-      <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-[10px] text-rl-muted">
+      <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-2xs text-rl-muted">
         {aprovacao.enviadoEm && (
           <span>{t('centralAnuncio.enviadoEm')}<span className="font-semibold text-rl-subtle">{fmtDateTimeBR(aprovacao.enviadoEm)}</span></span>
         )}
@@ -908,11 +908,11 @@ function AprovacaoStatus({ aprovacao, version = 1, versionHistory = [], onEnviar
       {aprovacao.status === 'reprovado' && (
         <>
           <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-3 py-2.5">
-            <p className="text-[10px] uppercase tracking-wider font-bold text-red-500">{t('centralAnuncio.motivoReprovacao')}</p>
+            <p className="text-2xs uppercase tracking-wider font-bold text-red-500">{t('centralAnuncio.motivoReprovacao')}</p>
             <p className="text-sm text-rl-text mt-1 whitespace-pre-wrap">{aprovacao.motivo || '—'}</p>
           </div>
           <div className="rounded-xl bg-rl-surface/60 border border-rl-border px-3 py-2.5">
-            <p className="text-[10px] uppercase tracking-wider font-bold text-rl-muted">{t('centralAnuncio.comoClienteQuer')}</p>
+            <p className="text-2xs uppercase tracking-wider font-bold text-rl-muted">{t('centralAnuncio.comoClienteQuer')}</p>
             <p className="text-sm text-rl-text mt-1 whitespace-pre-wrap">{aprovacao.sugestao || '—'}</p>
           </div>
         </>
@@ -942,7 +942,7 @@ function VersionHistory({ versionHistory, onOpenMedia }) {
         <span className="flex items-center gap-1.5">
           <History className="w-3.5 h-3.5" /> {t('centralAnuncio.historico', { count: sorted.length })}
         </span>
-        <span className="text-[10px] text-rl-muted">{open ? t('centralAnuncio.ocultar') : t('centralAnuncio.ver')}</span>
+        <span className="text-2xs text-rl-muted">{open ? t('centralAnuncio.ocultar') : t('centralAnuncio.ver')}</span>
       </button>
       {open && (
         <div className="px-3 pb-3 space-y-2">
@@ -951,10 +951,10 @@ function VersionHistory({ versionHistory, onOpenMedia }) {
             return (
               <div key={v.version} className="rounded-lg border border-rl-border/70 bg-rl-card/60 px-3 py-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="text-[11px] font-bold text-rl-text">v{v.version}</span>
+                  <span className="text-2xs font-bold text-rl-text">v{v.version}</span>
                   {vInfo && (
                     <span
-                      className="text-[10px] font-bold px-1.5 py-0.5 rounded-full border"
+                      className="text-2xs font-bold px-1.5 py-0.5 rounded-full border"
                       style={{ color: vInfo.color, background: vInfo.bgColor, borderColor: vInfo.borderColor }}
                     >
                       {vInfo.label}
@@ -964,14 +964,14 @@ function VersionHistory({ versionHistory, onOpenMedia }) {
                     <button
                       type="button"
                       onClick={() => onOpenMedia?.(v)}
-                      className="text-[10px] font-semibold text-rl-purple hover:underline inline-flex items-center gap-1"
+                      className="text-2xs font-semibold text-rl-purple hover:underline inline-flex items-center gap-1"
                     >
                       <ExternalLink className="w-3 h-3" /> {t('centralAnuncio.verMidia')}
                     </button>
                   )}
                 </div>
                 {v.aprovacao?.status === 'reprovado' && (
-                  <p className="text-[11px] text-rl-muted mt-1 whitespace-pre-wrap">
+                  <p className="text-2xs text-rl-muted mt-1 whitespace-pre-wrap">
                     <span className="font-semibold text-rl-subtle">{t('centralAnuncio.motivo')}</span> {v.aprovacao.motivo || '—'}
                   </p>
                 )}
@@ -990,7 +990,7 @@ export function Field({ label, hint, required, children }) {
       <label className="text-xs font-bold text-rl-text uppercase tracking-wide mb-1 block">
         {label} {required && <span className="text-rl-red">*</span>}
       </label>
-      {hint && <p className="text-[11px] text-rl-muted mb-1.5">{hint}</p>}
+      {hint && <p className="text-2xs text-rl-muted mb-1.5">{hint}</p>}
       {children}
     </div>
   )

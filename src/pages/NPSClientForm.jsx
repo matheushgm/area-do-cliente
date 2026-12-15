@@ -638,7 +638,7 @@ export default function NPSClientForm() {
                       </div>
                       <div className="min-w-0">
                         <p
-                          className="text-[11px] font-bold uppercase tracking-wider mb-0.5"
+                          className="text-2xs font-bold uppercase tracking-wider mb-0.5"
                           style={{ color: done ? '#16A34A' : color }}
                         >
                           {t('formNps.marco', { n: String(i + 1).padStart(2, '0') })}

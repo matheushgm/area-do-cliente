@@ -165,7 +165,7 @@ export default function DevHoras() {
               <div className="flex flex-wrap gap-1">
                 {tarefas.map((x) => <button key={x.id} type="button" onClick={() => setAberta(x.id)} className={`ln-tab ${aberta === x.id ? 'ln-tab-active' : ''}`}>{x.id}</button>)}
               </div>
-              <p className="text-[15px] font-semibold text-ln-t1">{tarefa?.titulo}</p>
+              <p className="text-base font-semibold text-ln-t1">{tarefa?.titulo}</p>
               {tarefa && (
                 <div className="flex items-start min-h-[26px] gap-2">
                   <span className="w-24 shrink-0 text-xs text-ln-t3 leading-7">Tempo</span>

@@ -49,7 +49,7 @@ function PasswordModal({ user, onSave, onClose, saving }) {
       </div>
 
       <div className="rounded-xl bg-rl-surface border border-rl-border px-4 py-3 mb-5">
-        <p className="text-[11px] text-rl-muted mb-0.5">{t('usuarios.senha.usuario')}</p>
+        <p className="text-2xs text-rl-muted mb-0.5">{t('usuarios.senha.usuario')}</p>
         <p className="text-sm font-bold text-rl-text">{user.name}</p>
         <p className="text-xs text-rl-muted mt-0.5">{user.email}</p>
       </div>
@@ -178,7 +178,7 @@ function ClientesVertaTask({ valor, onChange }) {
                     {marcados.has(o.id) && <Check className="w-3 h-3" />}
                   </span>
                   <span className="truncate text-rl-text">{o.nome}</span>
-                  {o.churn && <span className="ml-auto text-[10px] text-rl-muted shrink-0">{t('usuarios.form.churn')}</span>}
+                  {o.churn && <span className="ml-auto text-2xs text-rl-muted shrink-0">{t('usuarios.form.churn')}</span>}
                 </button>
               ))}
             </div>
@@ -200,7 +200,7 @@ function ClientesVertaTask({ valor, onChange }) {
           })}
         </div>
       )}
-      <p className="text-[10px] text-rl-muted mt-1.5">{t('usuarios.form.clientesDica')}</p>
+      <p className="text-2xs text-rl-muted mt-1.5">{t('usuarios.form.clientesDica')}</p>
     </div>
   )
 }
@@ -297,7 +297,7 @@ function UserFormModal({ title, initial, onSave, onClose, saving, clickupMembers
               <option value="vertatask">{t('usuarios.papel.vertatask')}</option>
             </select>
             {!isCreate && initial?.role !== form.role && (
-              <p className="text-[10px] text-rl-muted mt-1">{t('usuarios.form.trocaPapelAviso')}</p>
+              <p className="text-2xs text-rl-muted mt-1">{t('usuarios.form.trocaPapelAviso')}</p>
             )}
           </div>
 
@@ -323,7 +323,7 @@ function UserFormModal({ title, initial, onSave, onClose, saving, clickupMembers
                   </option>
                 ))}
               </select>
-              <p className="text-[10px] text-rl-muted mt-1">
+              <p className="text-2xs text-rl-muted mt-1">
                 {loadingMembers
                   ? t('usuarios.form.carregandoClickup')
                   : t('usuarios.form.clickupDica')}
@@ -378,7 +378,7 @@ function ToggleConfirmModal({ user, onConfirm, onClose, saving }) {
         </div>
 
         <div className="rounded-xl bg-rl-surface border border-rl-border px-4 py-3 mb-5">
-          <p className="text-[11px] text-rl-muted mb-0.5">{t('usuarios.senha.usuario')}</p>
+          <p className="text-2xs text-rl-muted mb-0.5">{t('usuarios.senha.usuario')}</p>
           <p className="text-sm font-bold text-rl-text">{user.name}</p>
           <p className="text-xs text-rl-muted mt-0.5">{user.email}</p>
         </div>
@@ -493,7 +493,7 @@ function SquadFormModal({ initial, teamMembers, perfis, onSave, onClose, saving 
             <label className="block text-xs font-semibold text-rl-text mb-2">{t('usuarios.equipe.membros')}</label>
             <div className="space-y-2">
               {inativos.length > 0 && (
-                <p className="text-[11px] text-red-400">
+                <p className="text-2xs text-red-400">
                   {t('usuarios.equipe.inativosAviso', { count: inativos.length })}
                 </p>
               )}
@@ -574,7 +574,7 @@ function rotuloInativo(perfis, id) {
 function SeloInativo({ motivo }) {
   const { t } = useI18n()
   return (
-    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full border border-red-500/30 bg-red-500/10 text-red-400 whitespace-nowrap">
+    <span className="text-2xs font-semibold px-1.5 py-0.5 rounded-full border border-red-500/30 bg-red-500/10 text-red-400 whitespace-nowrap">
       {motivo === 'removido' ? t('usuarios.inativo.removido') : t('usuarios.inativo.desativado')}
     </span>
   )
@@ -596,7 +596,7 @@ function DeleteSquadModal({ squad, onConfirm, onClose, saving }) {
           </div>
         </div>
         <div className="rounded-xl bg-rl-surface border border-rl-border px-4 py-3 mb-5">
-          <p className="text-[11px] text-rl-muted mb-0.5">{t('usuarios.excluirEquipe.equipe')}</p>
+          <p className="text-2xs text-rl-muted mb-0.5">{t('usuarios.excluirEquipe.equipe')}</p>
           <p className="text-sm font-bold text-rl-text">{squad.emoji} {squad.name}</p>
         </div>
         <div className="flex gap-3">
@@ -693,7 +693,7 @@ function SquadDepartmentsModal({ squad, teamMembers, perfis, onSave, onClose, sa
                 </select>
                 {inativo && <SeloInativo motivo={inativo.motivo} />}
                 {noClickup && (
-                  <span title={t('usuarios.departamentos.semClickupDica')} className="text-[10px] text-rl-gold font-semibold whitespace-nowrap">
+                  <span title={t('usuarios.departamentos.semClickupDica')} className="text-2xs text-rl-gold font-semibold whitespace-nowrap">
                     {t('usuarios.departamentos.semClickup')}
                   </span>
                 )}
@@ -1025,10 +1025,10 @@ export default function UserManagement() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-rl-border">
-                    <th className="text-left px-5 py-3 text-[11px] font-bold text-rl-muted uppercase tracking-wider">{t('usuarios.tabela.usuario')}</th>
-                    <th className="text-left px-5 py-3 text-[11px] font-bold text-rl-muted uppercase tracking-wider hidden md:table-cell">{t('usuarios.tabela.email')}</th>
-                    <th className="text-left px-5 py-3 text-[11px] font-bold text-rl-muted uppercase tracking-wider">{t('usuarios.tabela.permissao')}</th>
-                    <th className="text-left px-5 py-3 text-[11px] font-bold text-rl-muted uppercase tracking-wider">{t('usuarios.tabela.status')}</th>
+                    <th className="text-left px-5 py-3 text-2xs font-bold text-rl-muted uppercase tracking-wider">{t('usuarios.tabela.usuario')}</th>
+                    <th className="text-left px-5 py-3 text-2xs font-bold text-rl-muted uppercase tracking-wider hidden md:table-cell">{t('usuarios.tabela.email')}</th>
+                    <th className="text-left px-5 py-3 text-2xs font-bold text-rl-muted uppercase tracking-wider">{t('usuarios.tabela.permissao')}</th>
+                    <th className="text-left px-5 py-3 text-2xs font-bold text-rl-muted uppercase tracking-wider">{t('usuarios.tabela.status')}</th>
                     <th className="px-5 py-3" />
                   </tr>
                 </thead>
@@ -1046,7 +1046,7 @@ export default function UserManagement() {
                             <p className="text-rl-muted text-xs mt-0.5 md:hidden">{u.email}</p>
                           </div>
                           {u.id === currentUser?.id && (
-                            <span className="text-[10px] text-rl-muted border border-rl-border px-1.5 py-0.5 rounded-full">{t('usuarios.voce')}</span>
+                            <span className="text-2xs text-rl-muted border border-rl-border px-1.5 py-0.5 rounded-full">{t('usuarios.voce')}</span>
                           )}
                         </div>
                       </td>
@@ -1059,7 +1059,7 @@ export default function UserManagement() {
                           {ROLE_LABEL[u.role] || u.role}
                         </span>
                         {u.role === 'vertatask' && (
-                          <span className="block text-[10px] text-rl-muted mt-1">{t('usuarios.form.clientesSelecionados', { count: (acessos.get(u.id) || []).length })}</span>
+                          <span className="block text-2xs text-rl-muted mt-1">{t('usuarios.form.clientesSelecionados', { count: (acessos.get(u.id) || []).length })}</span>
                         )}
                       </td>
                       {/* Status */}
@@ -1185,19 +1185,19 @@ export default function UserManagement() {
                           <div className="flex flex-wrap gap-2">
                             {members.map((m) => (
                               <div key={m.id} className={`flex items-center gap-1.5 ${m.inativo ? 'opacity-70' : ''}`}>
-                                <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${m.inativo ? 'bg-rl-surface text-rl-muted' : `${colors.bg} ${colors.text}`}`}>
+                                <div className={`w-6 h-6 rounded-full flex items-center justify-center text-2xs font-bold shrink-0 ${m.inativo ? 'bg-rl-surface text-rl-muted' : `${colors.bg} ${colors.text}`}`}>
                                   {m.avatar || initials(m.name)}
                                 </div>
                                 <span className={`text-xs ${m.inativo ? 'text-rl-muted line-through' : 'text-rl-text'}`}>{m.name}</span>
                                 {m.inativo && <SeloInativo motivo={m.inativo} />}
-                                <span className={`text-[10px] px-1.5 py-0.5 rounded-full border ${colors.bg} ${colors.text} ${colors.border}`}>{rotuloPapelEquipe(t, m.role)}</span>
+                                <span className={`text-2xs px-1.5 py-0.5 rounded-full border ${colors.bg} ${colors.text} ${colors.border}`}>{rotuloPapelEquipe(t, m.role)}</span>
                               </div>
                             ))}
                           </div>
                         )}
 
                         {depsInativos.length > 0 && (
-                          <button type="button" onClick={() => setDepartmentSquadTarget(sq)} className="w-full text-left text-[11px] text-red-400 px-3 py-2 rounded-lg border border-red-500/30 bg-red-500/5 hover:bg-red-500/10 transition-all">
+                          <button type="button" onClick={() => setDepartmentSquadTarget(sq)} className="w-full text-left text-2xs text-red-400 px-3 py-2 rounded-lg border border-red-500/30 bg-red-500/5 hover:bg-red-500/10 transition-all">
                             {t('usuarios.equipe.depsInativos', { count: depsInativos.length, lista: depsInativos.map((d) => rotuloDepartamento(d)).join(', ') })}
                           </button>
                         )}

@@ -15,7 +15,7 @@ export function DecisaoAtividade({ item, onDecidir }) {
   return (
     <span className="inline-flex rounded-md ring-1 ring-inset ring-ln-line overflow-hidden shrink-0" role="group" aria-label={t('sprints.fechar.oQueFazer')} onClick={(e) => e.stopPropagation()}>
       {[['proxima', t('sprints.fechar.proximaSprint')], ['backlog', t('sprints.fechar.backlog')]].map(([k, r]) => (
-        <button key={k} type="button" aria-pressed={atual === k} onClick={() => onDecidir(item, k)} className={`h-6 px-2 text-[11px] whitespace-nowrap ${atual === k ? 'bg-ln-accent/10 text-ln-accent font-semibold' : 'text-ln-t3 hover:bg-ln-ink/5'} ${FOCO}`}>{r}</button>
+        <button key={k} type="button" aria-pressed={atual === k} onClick={() => onDecidir(item, k)} className={`h-6 px-2 text-2xs whitespace-nowrap ${atual === k ? 'bg-ln-accent/10 text-ln-accent font-semibold' : 'text-ln-t3 hover:bg-ln-ink/5'} ${FOCO}`}>{r}</button>
       ))}
     </span>
   )
@@ -31,7 +31,7 @@ export default function SprintFechar({ fase, linha, resumo, s, ctx, membrosMap }
     <div className="h-full overflow-y-auto p-3 flex flex-col gap-3">
       <div className="flex items-center gap-2">
         {membro && <Avatar pessoa={pessoaDoPerfil(membro)} size={24} />}
-        <p className="text-[14px] font-semibold text-ln-t1">{t('sprints.fechar.fechamentoDe', { nome: membro?.name || '' })}</p>
+        <p className="text-sm font-semibold text-ln-t1">{t('sprints.fechar.fechamentoDe', { nome: membro?.name || '' })}</p>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
         <Tile k={t('sprints.tile.combinado')} v={fmtMin(resumo.compromissoMin)} sub={nTarefas(resumo.compromissoTarefas)} />
@@ -46,7 +46,7 @@ export default function SprintFechar({ fase, linha, resumo, s, ctx, membrosMap }
           {resumo.abertas.map((c) => (
             <LinhaTarefa key={c.item.id} tarefa={c.tarefa} titulo={c.titulo} ctx={ctx} editavel fim={<DecisaoAtividade item={c.item} onDecidir={s.decidirItem} />} />
           ))}
-          {!resumo.abertas.length && <p className="py-6 text-center text-[13px] text-ln-t4">{t('sprints.fechar.nadaAberto')}</p>}
+          {!resumo.abertas.length && <p className="py-6 text-center text-13 text-ln-t4">{t('sprints.fechar.nadaAberto')}</p>}
         </section>
       )}
 
@@ -54,14 +54,14 @@ export default function SprintFechar({ fase, linha, resumo, s, ctx, membrosMap }
         <section className="ln-card !p-0 overflow-hidden">
           <p className="px-3 h-9 flex items-center text-xs font-semibold text-ln-t2 border-b border-ln-ink/[0.05]">{t('sprints.fechar.resultadoCada')}</p>
           {resumo.lista.filter((c) => !c.removida).map((c) => (
-            <LinhaTarefa key={c.item.id} tarefa={c.tarefa} titulo={c.titulo} ctx={ctx} etiqueta={<span className={`ln-pill !h-5 !px-1.5 text-[10px] shrink-0 ${c.item.resultado === 'concluida' ? '!text-ln-green' : ''}`}>{ROTULO_RESULTADO[c.item.resultado] ? t(`sprints.fechar.resultado.${ROTULO_RESULTADO[c.item.resultado]}`) : t('sprints.fechar.semResultado')}</span>} />
+            <LinhaTarefa key={c.item.id} tarefa={c.tarefa} titulo={c.titulo} ctx={ctx} etiqueta={<span className={`ln-pill !h-5 !px-1.5 text-2xs shrink-0 ${c.item.resultado === 'concluida' ? '!text-ln-green' : ''}`}>{ROTULO_RESULTADO[c.item.resultado] ? t(`sprints.fechar.resultado.${ROTULO_RESULTADO[c.item.resultado]}`) : t('sprints.fechar.semResultado')}</span>} />
           ))}
-          {!combinadas.length && !resumo.foras.length && <p className="py-6 text-center text-[13px] text-ln-t4">{t('sprints.nenhumaTarefa')}</p>}
+          {!combinadas.length && !resumo.foras.length && <p className="py-6 text-center text-13 text-ln-t4">{t('sprints.nenhumaTarefa')}</p>}
         </section>
       )}
 
       <section className="ln-card p-3 flex flex-col gap-2.5">
-        <p className="text-[13px] font-semibold text-ln-t1">{t('sprints.fechar.retro')}</p>
+        <p className="text-13 font-semibold text-ln-t1">{t('sprints.fechar.retro')}</p>
         <div className="grid gap-2.5 lg:grid-cols-3">
           <label className="flex flex-col gap-1 text-xs text-ln-t3">{t('sprints.fechar.funcionou')}
             <CampoTexto linhas={3} valor={linha.retro_funcionou} onSalvar={retro('retro_funcionou')} placeholder={t('sprints.fechar.funcionouPh')} somenteLeitura={concluida} />

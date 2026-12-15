@@ -23,7 +23,7 @@ export default function StageSection({ stageKey, stage, derived, channelMonthly,
           <span className={`w-2 h-2 rounded-full shrink-0 ${meta.dotClass}`} />
           <span className={`text-sm font-semibold ${meta.colorClass}`}>{meta.label}</span>
           {stage.campaigns.length > 0 && campRemaining !== 0 && (
-            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-rl-gold/10 text-rl-gold border border-rl-gold/20 whitespace-nowrap">
+            <span className="text-2xs font-medium px-1.5 py-0.5 rounded-full bg-rl-gold/10 text-rl-gold border border-rl-gold/20 whitespace-nowrap">
               {t('campanhas.tabela.campanhasFalta', { pct: campRemaining })}
             </span>
           )}

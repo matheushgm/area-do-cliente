@@ -59,7 +59,7 @@ export default function AnexoPreview({ anexos = [], indice = 0, bucket, onFechar
   ) : tipo === 'pdf' ? (
     <iframe src={`${url}#toolbar=1`} title={nome} className="w-[min(1000px,94vw)] h-full bg-white rounded-md shadow-2xl" />
   ) : tipo === 'texto' && texto != null ? (
-    <pre className="w-[min(900px,94vw)] h-full overflow-auto bg-white text-[12.5px] leading-5 text-gray-800 rounded-md p-4 shadow-2xl whitespace-pre-wrap">{texto}</pre>
+    <pre className="w-[min(900px,94vw)] h-full overflow-auto bg-white text-13 leading-5 text-gray-800 rounded-md p-4 shadow-2xl whitespace-pre-wrap">{texto}</pre>
   ) : (
     <Cartao nome={nome} a={a} url={url} />
   )

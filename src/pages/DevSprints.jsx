@@ -149,7 +149,7 @@ export default function DevSprints() {
   return (
     <div className="ln vt h-screen flex flex-col bg-ln-bg">
       {dialogo}
-      <div className="px-3 py-1.5 text-[11px] text-ln-t4 border-b border-ln-ink/5">/dev/sprints · dados em memória{aberta ? ` · clicou na tarefa ${aberta}` : ''}</div>
+      <div className="px-3 py-1.5 text-2xs text-ln-t4 border-b border-ln-ink/5">/dev/sprints · dados em memória{aberta ? ` · clicou na tarefa ${aberta}` : ''}</div>
       <div className="flex-1 min-h-0">
         <SprintsView s={s} t={t} squads={squads} projetos={projetos} user={{ id: 'p1' }} membros={membros} membrosMap={membrosMap} onAbrirTarefa={setAberta} tarefaAbertaId={aberta} onToast={showToast} confirmar={confirmar} />
       </div>

@@ -181,7 +181,7 @@ function ResumoSemanal({ unidades, month, data, semanas }) {
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-semibold text-rl-text">{week.label}</span>
                       {parcial && (
-                        <span className="text-[11px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-rl-gold/10 text-rl-gold font-semibold">
+                        <span className="text-2xs uppercase tracking-wide px-1.5 py-0.5 rounded bg-rl-gold/10 text-rl-gold font-semibold">
                           {t('resultados.unidades.parcial')}
                         </span>
                       )}

@@ -286,7 +286,7 @@ Gere o documento de briefing completo baseado nessas informações.`
               onClick={() => setActiveIdx(i)}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                 activeIdx === i
-                  ? 'bg-gradient-rl text-white shadow-glow'
+                  ? 'bg-gradient-rl text-white'
                   : 'bg-rl-surface text-rl-muted hover:text-rl-text'
               }`}
             >

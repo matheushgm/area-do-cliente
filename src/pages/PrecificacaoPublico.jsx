@@ -135,7 +135,7 @@ export default function PrecificacaoPublico() {
               <Calculator className="w-5 h-5 text-rl-gold" />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] uppercase tracking-wider text-rl-muted font-bold">{t('ferramentasPublicas.precificacao.eyebrow')}</p>
+              <p className="text-2xs uppercase tracking-wider text-rl-muted font-bold">{t('ferramentasPublicas.precificacao.eyebrow')}</p>
               <h1 className="text-base font-black text-rl-text leading-tight truncate">{company}</h1>
             </div>
           </div>
@@ -184,7 +184,7 @@ export default function PrecificacaoPublico() {
           </p>
           <button
             onClick={() => setEditingItem({})}
-            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all"
+            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all"
           >
             <Plus className="w-4 h-4" /> {t(`ferramentasPublicas.precificacao.novo.${tab}`)}
           </button>
@@ -242,7 +242,7 @@ function TabButton({ active, onClick, icon: Icon, label, count }) {
       <Icon className="w-3.5 h-3.5" />
       {label}
       {count > 0 && (
-        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+        <span className={`text-2xs font-bold px-1.5 py-0.5 rounded-full ${
           active ? 'bg-white/20 text-white' : 'bg-rl-surface border border-rl-border text-rl-muted'
         }`}>
           {count}
@@ -270,7 +270,7 @@ function EmptyState({ mode, onCreate }) {
       </div>
       <button
         onClick={onCreate}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all"
       >
         <Plus className="w-4 h-4" /> {t(`ferramentasPublicas.precificacao.primeiro.${mode}`)}
       </button>

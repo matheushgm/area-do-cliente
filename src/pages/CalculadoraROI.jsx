@@ -175,7 +175,7 @@ export default function CalculadoraROI() {
                             ? t('roi.pagina.resumo', { vendas: c.result.vendasNecessarias, leads: c.result.leadsNecessarios })
                             : t('roi.pagina.semCalculo')}
                         </p>
-                        <p className="text-[11px] text-rl-muted/70 mt-2">
+                        <p className="text-2xs text-rl-muted/70 mt-2">
                           {t('roi.pagina.atualizadaEm', { data: new Date(c.updated_at).toLocaleDateString(locale) })}
                         </p>
                       </button>

@@ -9,7 +9,7 @@ import { useI18n } from '../../i18n'
 
 export function Label({ children }) {
   return (
-    <p className="text-[11px] uppercase tracking-wider font-bold text-rl-text mb-1">
+    <p className="text-2xs uppercase tracking-wider font-bold text-rl-text mb-1">
       {children}
     </p>
   )
@@ -18,7 +18,7 @@ export function Label({ children }) {
 export function Field({ label, children }) {
   return (
     <div>
-      <p className="text-[11px] font-bold text-rl-text mb-1">{label}</p>
+      <p className="text-2xs font-bold text-rl-text mb-1">{label}</p>
       {children}
     </div>
   )
@@ -45,7 +45,7 @@ export function DynamicStringList({ title, hint, placeholder, items = [], onChan
   return (
     <div>
       <Label>{title}</Label>
-      {hint && <p className="text-[11px] text-rl-muted mb-2">{hint}</p>}
+      {hint && <p className="text-2xs text-rl-muted mb-2">{hint}</p>}
       <div className="space-y-1.5">
         {(items || []).map((it, i) => (
           <div key={i} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-rl-surface/60 border border-rl-border">
@@ -106,7 +106,7 @@ export function DynamicTable({ title, hint, columns = [], rows = [], onChange })
   return (
     <div>
       <Label>{title}</Label>
-      {hint && <p className="text-[11px] text-rl-muted mb-2">{hint}</p>}
+      {hint && <p className="text-2xs text-rl-muted mb-2">{hint}</p>}
       <div className="space-y-2">
         {(rows || []).map((row, i) => (
           <div key={row.id || i} className="grid gap-2" style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr)) auto` }}>

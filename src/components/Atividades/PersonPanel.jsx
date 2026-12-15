@@ -147,7 +147,7 @@ function Avatar({ pessoa }) {
     return <img src={foto} alt="" referrerPolicy="no-referrer" className="w-6 h-6 rounded-full object-cover shrink-0" />
   }
   return (
-    <span className="w-6 h-6 rounded-full bg-ln-brand/20 text-ln-brand text-[10px] font-semibold flex items-center justify-center shrink-0" aria-hidden="true">
+    <span className="w-6 h-6 rounded-full bg-ln-brand/20 text-ln-brand text-2xs font-semibold flex items-center justify-center shrink-0" aria-hidden="true">
       {avatar || iniciais(pessoa.nome)}
     </span>
   )
@@ -169,7 +169,7 @@ function Cabecalho({ pessoa, atualizadoEm }) {
     <header className="flex items-start gap-3">
       <Avatar pessoa={pessoa} />
       <div className="min-w-0 flex-1">
-        <h2 className="text-[20px] font-semibold leading-6 tracking-[-0.01em] text-ln-t2 truncate" title={pessoa.nome}>
+        <h2 className="text-xl font-semibold leading-6 tracking-[-0.01em] text-ln-t2 truncate" title={pessoa.nome}>
           {pessoa.nome || t('atividades.semNome')}
         </h2>
         <p className="mt-0.5 text-xs text-ln-t3 truncate" title={linha}>{linha}</p>
@@ -180,7 +180,7 @@ function Cabecalho({ pessoa, atualizadoEm }) {
           >
             <i className={`w-2 h-2 rounded-full ${nivel.dot}`} aria-hidden="true" />
             {rotulo}
-            {saude.suspeito && <span className="text-[10px] opacity-80" aria-label={t('atividades.pessoa.leituraSuspeita')}>?</span>}
+            {saude.suspeito && <span className="text-2xs opacity-80" aria-label={t('atividades.pessoa.leituraSuspeita')}>?</span>}
           </span>
         </div>
         {texto && <p className="mt-1 text-xs text-ln-t3">{texto}</p>}
@@ -192,9 +192,9 @@ function Cabecalho({ pessoa, atualizadoEm }) {
 function Kpi({ label, valor, sub, tom = 'text-ln-t1', title }) {
   return (
     <div className="ln-card px-3 py-2 min-w-0" title={title}>
-      <p className="text-[11px] text-ln-t4 truncate">{label}</p>
+      <p className="text-2xs text-ln-t4 truncate">{label}</p>
       <p className={`mt-0.5 text-base font-semibold leading-5 tabular truncate ${tom}`}>{valor}</p>
-      {sub && <p className="text-[11px] text-ln-t3 truncate">{sub}</p>}
+      {sub && <p className="text-2xs text-ln-t3 truncate">{sub}</p>}
     </div>
   )
 }
@@ -270,8 +270,8 @@ function HojeAteFim({ pessoa, fimExpediente = 18 }) {
     return (
       <div className="ln-card px-3 py-2.5 flex items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] text-ln-t4">{t('atividades.pessoa.hoje.ateAs', { h: fimExpediente })}</p>
-          <p className="text-[13px] text-ln-t2">{t('atividades.pessoa.hoje.fimDeSemana')}</p>
+          <p className="text-2xs text-ln-t4">{t('atividades.pessoa.hoje.ateAs', { h: fimExpediente })}</p>
+          <p className="text-13 text-ln-t2">{t('atividades.pessoa.hoje.fimDeSemana')}</p>
         </div>
         {pessoa.proximoDia && <p className="text-xs text-ln-t3 tabular">{t('atividades.pessoa.hoje.proximoDiaUtil', { dia: fmtDiaCurto(pessoa.proximoDia.data), horas: fmtHoras(pessoa.proximoDia.cargaOriginal) })}</p>}
       </div>
@@ -297,8 +297,8 @@ function HojeAteFim({ pessoa, fimExpediente = 18 }) {
   return (
     <div className={`ln-card px-3 py-2.5 ${!cabe && horasHoje > 0 ? '!border-ln-red/40' : ''}`}>
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-[11px] text-ln-t4">{t('atividades.pessoa.hoje.ateAs', { h: fimExpediente })}</p>
-        <p className="text-[11px] text-ln-t4 tabular">{t('atividades.pessoa.hoje.agoraFaltam', { agora: fmtHM(agora).replace(' min', 'min'), faltam: fmtHM(restante) })}</p>
+        <p className="text-2xs text-ln-t4">{t('atividades.pessoa.hoje.ateAs', { h: fimExpediente })}</p>
+        <p className="text-2xs text-ln-t4 tabular">{t('atividades.pessoa.hoje.agoraFaltam', { agora: fmtHM(agora).replace(' min', 'min'), faltam: fmtHM(restante) })}</p>
       </div>
       <div className="mt-1 flex items-baseline gap-2">
         <span className={`text-lg font-semibold tabular ${tom}`}>{fmtHoras(horasHoje)}</span>
@@ -309,13 +309,13 @@ function HojeAteFim({ pessoa, fimExpediente = 18 }) {
       {/* duas réguas na mesma escala: tarefas de hoje x tempo que falta */}
       <div className="mt-2 space-y-1">
         <div className="flex items-center gap-2">
-          <span className="w-16 text-[10px] text-ln-t4">{t('atividades.pessoa.hoje.reguaTarefas')}</span>
+          <span className="w-16 text-2xs text-ln-t4">{t('atividades.pessoa.hoje.reguaTarefas')}</span>
           <div className="flex-1 h-1.5 rounded-full bg-ln-ink/[0.06] overflow-hidden">
             <div className={`h-full ${cabe ? 'bg-ln-brand/70' : 'bg-ln-red/80'}`} style={{ width: `${pctHoje}%` }} />
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="w-16 text-[10px] text-ln-t4">{t('atividades.pessoa.hoje.reguaAte', { h: fimExpediente })}</span>
+          <span className="w-16 text-2xs text-ln-t4">{t('atividades.pessoa.hoje.reguaAte', { h: fimExpediente })}</span>
           <div className="flex-1 h-1.5 rounded-full bg-ln-ink/[0.06] overflow-hidden">
             <div className="h-full bg-ln-green/70" style={{ width: `${pctRestante}%` }} />
           </div>
@@ -472,7 +472,7 @@ function HorasEditaveis({ tarefa, estimada, onEstimar }) {
         type="button"
         onMouseDown={(e) => e.preventDefault()} // não tira o foco do input
         onClick={(e) => { e.stopPropagation(); setUnidade(u); inputRef.current?.focus() }}
-        className={`h-5 px-1.5 rounded text-[10px] font-semibold transition-colors ${unidade === u ? 'bg-ln-accent text-white' : 'text-ln-t4 hover:bg-ln-ink/5'}`}
+        className={`h-5 px-1.5 rounded text-2xs font-semibold transition-colors ${unidade === u ? 'bg-ln-accent text-white' : 'text-ln-t4 hover:bg-ln-ink/5'}`}
         aria-pressed={unidade === u}
         title={u === 'h' ? t('atividades.pessoa.horas.valorHoras') : t('atividades.pessoa.horas.valorMinutos')}
       >
@@ -555,12 +555,12 @@ function TipoEditavel({ tarefa, onTipar }) {
 
   if (!podeEditar) {
     return tipoAtual
-      ? <span className="shrink-0 max-w-[88px] truncate h-5 px-1.5 rounded-full bg-ln-ink/[0.05] text-[11px] leading-5 text-ln-t3" title={titulo}>{rotuloTipoTarefa(tipoAtual)}</span>
+      ? <span className="shrink-0 max-w-[88px] truncate h-5 px-1.5 rounded-full bg-ln-ink/[0.05] text-2xs leading-5 text-ln-t3" title={titulo}>{rotuloTipoTarefa(tipoAtual)}</span>
       : <span className="shrink-0 w-10" aria-hidden="true" />
   }
   return (
     <span
-      className={`relative shrink-0 inline-flex items-center h-5 max-w-[88px] rounded-full text-[11px] leading-5 transition-colors duration-150 ${erro ? 'ring-1 ring-ln-red/50 text-ln-red' : tipoAtual ? 'bg-ln-ink/[0.05] text-ln-t3 hover:bg-ln-ink/10' : 'ring-1 ring-dashed ring-ln-line text-ln-t4 hover:text-ln-t2 hover:ring-ln-t4'}`}
+      className={`relative shrink-0 inline-flex items-center h-5 max-w-[88px] rounded-full text-2xs leading-5 transition-colors duration-150 ${erro ? 'ring-1 ring-ln-red/50 text-ln-red' : tipoAtual ? 'bg-ln-ink/[0.05] text-ln-t3 hover:bg-ln-ink/10' : 'ring-1 ring-dashed ring-ln-line text-ln-t4 hover:text-ln-t2 hover:ring-ln-t4'}`}
       title={titulo}
       onClick={(e) => e.stopPropagation()}
     >
@@ -591,7 +591,7 @@ function IdadeTarefa({ tarefa }) {
   const criada = tarefa.criadaEm ? t('atividades.pessoa.idade.criadaEm', { data: fmtCurta(tarefa.criadaEm) }) : ''
   const titulo = `${criada}${dias === 0 ? t('atividades.pessoa.idade.abertaHoje') : t('atividades.pessoa.idade.abertaHa', { count: dias })}`
   return (
-    <span className={`w-9 shrink-0 text-[11px] tabular ${cor}`} title={titulo} aria-label={titulo}>
+    <span className={`w-9 shrink-0 text-2xs tabular ${cor}`} title={titulo} aria-label={titulo}>
       {dias === 0 ? t('atividades.calor.hojeMinusc') : t('atividades.nD', { n: dias })}
     </span>
   )
@@ -630,13 +630,13 @@ function TarefaRow({ tarefa, aba, diaSelecionado, onEstimar, onTipar }) {
         href={tarefa.url || undefined}
         target="_blank"
         rel="noopener noreferrer"
-        className={`flex-1 min-w-0 truncate text-[13px] text-ln-t2 hover:text-ln-t1 rounded transition-colors duration-150 ${FOCO}`}
+        className={`flex-1 min-w-0 truncate text-13 text-ln-t2 hover:text-ln-t1 rounded transition-colors duration-150 ${FOCO}`}
         title={`${tarefa.pasta || t('atividades.semPasta')} › ${tarefa.lista || t('atividades.semLista')}`}
       >
         {tarefa.nome || t('atividades.semTitulo')}
       </a>
       <span
-        className="w-24 shrink-0 truncate text-[11px] text-ln-t3"
+        className="w-24 shrink-0 truncate text-2xs text-ln-t3"
         title={tarefa.pasta ? t('atividades.pessoa.linha.clienteTitle', { cliente: `${tarefa.pasta}${tarefa.lista ? ` › ${tarefa.lista}` : ''}` }) : t('atividades.pessoa.linha.foraPasta')}
       >
         {tarefa.pasta || <span className="text-ln-t4">{t('atividades.pessoa.linha.semCliente')}</span>}
@@ -644,7 +644,7 @@ function TarefaRow({ tarefa, aba, diaSelecionado, onEstimar, onTipar }) {
       <TipoEditavel tarefa={tarefa} onTipar={onTipar} />
       <HorasEditaveis tarefa={tarefa} estimada={estimada} onEstimar={onEstimar} />
       {tarefa.status && (
-        <span className="shrink-0 max-w-[96px] truncate h-5 px-1.5 rounded-full ring-1 ring-ln-line text-[11px] leading-5 text-ln-t3" title={statusTela(tarefa.status, lang)}>
+        <span className="shrink-0 max-w-[96px] truncate h-5 px-1.5 rounded-full ring-1 ring-ln-line text-2xs leading-5 text-ln-t3" title={statusTela(tarefa.status, lang)}>
           {statusTela(tarefa.status, lang)}
         </span>
       )}
@@ -669,20 +669,20 @@ function ConcluidaRow({ tarefa }) {
         {tarefa.concluidaEm ? fmtHora(tarefa.concluidaEm) : ''}
       </span>
       {Number.isFinite(ciclo)
-        ? <span className="w-9 shrink-0 text-[11px] tabular text-ln-t4" title={tituloCiclo}>{t('atividades.nD', { n: ciclo })}</span>
+        ? <span className="w-9 shrink-0 text-2xs tabular text-ln-t4" title={tituloCiclo}>{t('atividades.nD', { n: ciclo })}</span>
         : <span className="w-9 shrink-0" aria-hidden="true" />}
       <a
         href={tarefa.url || undefined}
         target="_blank"
         rel="noopener noreferrer"
-        className={`flex-1 min-w-0 truncate text-[13px] text-ln-t2 hover:text-ln-t1 rounded transition-colors duration-150 ${FOCO}`}
+        className={`flex-1 min-w-0 truncate text-13 text-ln-t2 hover:text-ln-t1 rounded transition-colors duration-150 ${FOCO}`}
         title={`${tarefa.pasta || t('atividades.semPasta')} › ${tarefa.lista || t('atividades.semLista')}`}
       >
         {tarefa.subtarefa && <span className="text-ln-t4 mr-1">↳</span>}
         {tarefa.nome || t('atividades.semTitulo')}
       </a>
       <span
-        className="w-24 shrink-0 truncate text-[11px] text-ln-t3"
+        className="w-24 shrink-0 truncate text-2xs text-ln-t3"
         title={tarefa.pasta ? t('atividades.pessoa.linha.clienteTitle', { cliente: `${tarefa.pasta}${tarefa.lista ? ` › ${tarefa.lista}` : ''}` }) : t('atividades.pessoa.linha.foraPasta')}
       >
         {tarefa.pasta || <span className="text-ln-t4">{t('atividades.pessoa.linha.semCliente')}</span>}
@@ -694,7 +694,7 @@ function ConcluidaRow({ tarefa }) {
         {registrado > 0 ? fmtHoras(registrado) : <>{fmtHoras(tarefa.horas)}{estimada && <span className="text-ln-t4">*</span>}</>}
       </span>
       {tarefa.status && (
-        <span className="shrink-0 max-w-[96px] truncate h-5 px-1.5 rounded-full ring-1 ring-ln-line text-[11px] leading-5 text-ln-t3" title={statusTela(tarefa.status, lang)}>
+        <span className="shrink-0 max-w-[96px] truncate h-5 px-1.5 rounded-full ring-1 ring-ln-line text-2xs leading-5 text-ln-t3" title={statusTela(tarefa.status, lang)}>
           {statusTela(tarefa.status, lang)}
         </span>
       )}
@@ -714,9 +714,9 @@ function GrupoDia({ dia, hoje, itens, recolhido, onToggle }) {
         style={{ width: 'calc(100% + 16px)' }}
       >
         {recolhido ? <ChevronRight className="w-3.5 h-3.5 text-ln-t4 shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 text-ln-t4 shrink-0" />}
-        <span className={`text-[13px] font-medium ${dia === hoje ? 'text-ln-t1' : 'text-ln-t2'}`}>{rotuloDia(dia, hoje)}</span>
-        <span className="text-[13px] text-ln-t3 tabular">{itens.length}</span>
-        <span className="text-[11px] text-ln-t4 tabular ml-auto">{fmtHoras(horas)}</span>
+        <span className={`text-13 font-medium ${dia === hoje ? 'text-ln-t1' : 'text-ln-t2'}`}>{rotuloDia(dia, hoje)}</span>
+        <span className="text-13 text-ln-t3 tabular">{itens.length}</span>
+        <span className="text-2xs text-ln-t4 tabular ml-auto">{fmtHoras(horas)}</span>
       </button>
       {!recolhido && <ul>{itens.map((t, i) => <ConcluidaRow key={t.id || i} tarefa={t} />)}</ul>}
     </section>
@@ -748,20 +748,20 @@ function ConcluidasPessoa({ concl, periodo, onPeriodo, tarefas, vazio }) {
               type="button"
               onClick={() => onPeriodo(p.id)}
               aria-pressed={periodo === p.id}
-              className={`h-6 px-2.5 rounded-full text-[11px] font-medium transition-colors duration-150 ${periodo === p.id ? 'bg-ln-ink/[0.08] text-ln-t1' : 'text-ln-t3 hover:bg-ln-ink/5'} ${FOCO}`}
+              className={`h-6 px-2.5 rounded-full text-2xs font-medium transition-colors duration-150 ${periodo === p.id ? 'bg-ln-ink/[0.08] text-ln-t1' : 'text-ln-t3 hover:bg-ln-ink/5'} ${FOCO}`}
             >
               {t(`atividades.pessoa.periodos.${p.id}`)}
             </button>
           ))}
         </div>
         {concl.geradoEm && !concl.loading && (
-          <span className="text-[11px] text-ln-t4 tabular">{t('atividades.nTarefas', { count: total })} · {fmtHoras(horas)}</span>
+          <span className="text-2xs text-ln-t4 tabular">{t('atividades.nTarefas', { count: total })} · {fmtHoras(horas)}</span>
         )}
         <button
           type="button"
           onClick={() => concl.refresh()}
           disabled={concl.loading}
-          className={`ml-auto inline-flex items-center gap-1 h-6 px-2 rounded-full text-[11px] text-ln-t4 hover:text-ln-t2 hover:bg-ln-ink/5 transition-colors duration-150 disabled:opacity-60 ${FOCO}`}
+          className={`ml-auto inline-flex items-center gap-1 h-6 px-2 rounded-full text-2xs text-ln-t4 hover:text-ln-t2 hover:bg-ln-ink/5 transition-colors duration-150 disabled:opacity-60 ${FOCO}`}
           title={concl.geradoEm ? t('atividades.pessoa.concl.lidoReler', { quando: fmtRelativo(concl.geradoEm) }) : t('atividades.relerClickup')}
         >
           {concl.loading ? <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" /> : <RefreshCw className="w-3 h-3" aria-hidden="true" />}
@@ -775,7 +775,7 @@ function ConcluidasPessoa({ concl, periodo, onPeriodo, tarefas, vazio }) {
             <AlertTriangle className="w-4 h-4 text-ln-red shrink-0 mt-0.5" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium text-ln-t2">{t('atividades.pessoa.concl.naoLeu')}</p>
-              <p className="mt-0.5 text-[11px] text-ln-t3 break-words">{concl.erro}</p>
+              <p className="mt-0.5 text-2xs text-ln-t3 break-words">{concl.erro}</p>
             </div>
           </div>
         ) : concl.loading && !concl.geradoEm ? (
@@ -789,10 +789,10 @@ function ConcluidasPessoa({ concl, periodo, onPeriodo, tarefas, vazio }) {
             <GrupoDia key={g.dia} dia={g.dia} hoje={hoje} itens={g.itens} recolhido={!!recolhidos[g.dia]} onToggle={() => setRecolhidos((r) => ({ ...r, [g.dia]: !r[g.dia] }))} />
           ))
         )}
-        {concl.truncado && <p className="mt-1.5 text-[11px] text-ln-yellow">{t('atividades.pessoa.concl.truncado')}</p>}
+        {concl.truncado && <p className="mt-1.5 text-2xs text-ln-yellow">{t('atividades.pessoa.concl.truncado')}</p>}
       </div>
       {temEstimadas && (
-        <p className="mt-1.5 text-[11px] text-ln-t4">{t('atividades.pessoa.concl.notaEstimadas')}</p>
+        <p className="mt-1.5 text-2xs text-ln-t4">{t('atividades.pessoa.concl.notaEstimadas')}</p>
       )}
     </div>
   )
@@ -810,9 +810,9 @@ function GrupoPrioridade({ grupo, recolhido, onToggle, children }) {
         style={{ width: 'calc(100% + 16px)' }}
       >
         {recolhido ? <ChevronRight className="w-3.5 h-3.5 text-ln-t4 shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 text-ln-t4 shrink-0" />}
-        <span className={`inline-flex items-center h-5 px-2 rounded-full ring-1 ring-inset text-[11px] font-semibold uppercase tracking-wide ${grupo.cls}`}>{t(`atividades.prioridade.${grupo.id}`)}</span>
-        <span className="text-[13px] text-ln-t3 tabular">{grupo.itens.length}</span>
-        <span className="text-[11px] text-ln-t4 tabular ml-auto">{fmtHoras(grupo.horas)}</span>
+        <span className={`inline-flex items-center h-5 px-2 rounded-full ring-1 ring-inset text-2xs font-semibold uppercase tracking-wide ${grupo.cls}`}>{t(`atividades.prioridade.${grupo.id}`)}</span>
+        <span className="text-13 text-ln-t3 tabular">{grupo.itens.length}</span>
+        <span className="text-2xs text-ln-t4 tabular ml-auto">{fmtHoras(grupo.horas)}</span>
       </button>
       {!recolhido && <ul>{children}</ul>}
     </section>
@@ -878,7 +878,7 @@ function ListaTarefas({ pessoa, aba, onAba, diaSelecionado, prefixo, onEstimar, 
         )}
       </div>
       {temEstimadas && (
-        <p className="mt-1.5 text-[11px] text-ln-t4">
+        <p className="mt-1.5 text-2xs text-ln-t4">
           {t('atividades.pessoa.nota.base')}{onTipar ? ` ${t('atividades.pessoa.nota.tipo')}` : ''}{onEstimar ? (onTipar ? t('atividades.pessoa.nota.ouClique') : ` ${t('atividades.pessoa.nota.ouCliqueInicio')}`) : '.'}
         </p>
       )}
@@ -899,7 +899,7 @@ function Esqueleto({ pessoa }) {
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        {[0, 1, 2, 3].map((i) => <div key={i} className="h-14 rounded-[9px] ln-shimmer" />)}
+        {[0, 1, 2, 3].map((i) => <div key={i} className="h-14 rounded-xl ln-shimmer" />)}
       </div>
       <div className="h-[140px] rounded-lg ln-shimmer" />
       <div className="space-y-2">
@@ -916,7 +916,7 @@ function Erro({ pessoa, onRecarregar }) {
     <div className="ln-card p-4 flex items-start gap-3" role="alert">
       <AlertTriangle className="w-4 h-4 text-ln-red shrink-0 mt-0.5" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-medium text-ln-t2">{t('atividades.pessoa.erro.titulo')}</p>
+        <p className="text-13 font-medium text-ln-t2">{t('atividades.pessoa.erro.titulo')}</p>
         <p className="mt-0.5 text-xs text-ln-t3 break-words">{pessoa.erro}</p>
         <button
           type="button"
@@ -937,7 +937,7 @@ function SemClickup({ pessoa }) {
     <div className="ln-card p-4 flex items-start gap-3">
       <AlertTriangle className="w-4 h-4 text-ln-t4 shrink-0 mt-0.5" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-medium text-ln-t2">{t('atividades.pessoa.semClickup.titulo')}</p>
+        <p className="text-13 font-medium text-ln-t2">{t('atividades.pessoa.semClickup.titulo')}</p>
         <p className="mt-0.5 text-xs text-ln-t3">
           {textoSaude(pessoa.saude) || t('atividades.saude.semClickup')}. {t('atividades.pessoa.semClickup.dica')}
         </p>

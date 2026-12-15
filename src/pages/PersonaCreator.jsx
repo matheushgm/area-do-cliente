@@ -192,7 +192,7 @@ function MultiAnswerInput({ answers, onChange }) {
     <div className="space-y-2">
       {answers.map((ans, i) => (
         <div key={i} className="flex items-center gap-2">
-          <span className="text-[11px] text-rl-muted w-4 text-right shrink-0">{i + 1}.</span>
+          <span className="text-2xs text-rl-muted w-4 text-right shrink-0">{i + 1}.</span>
           <input
             type="text"
             value={ans}
@@ -404,7 +404,7 @@ ${sections.join('\n\n')}`
                 onClick={() => setActiveIdx(i)}
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                   activeIdx === i
-                    ? 'bg-gradient-rl text-white shadow-glow'
+                    ? 'bg-gradient-rl text-white'
                     : 'bg-rl-surface text-rl-muted hover:text-rl-text'
                 }`}
               >

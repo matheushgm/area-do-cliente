@@ -163,7 +163,7 @@ export default function VagaPublica() {
       <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:py-10">
         <header className="flex items-center gap-2.5 mb-6">
           <img src="/vertatask-simbolo.png" alt="" className="w-7 h-7" />
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2A25F0]">{t('vaga.marca')}</p>
+          <p className="text-2xs font-bold uppercase tracking-[0.14em] text-[#2A25F0]">{t('vaga.marca')}</p>
           {triagem && !enviado && <p className="ml-auto text-xs font-semibold text-[#767C8E] tabular-nums">{t('vaga.progresso', { ok: respondidas[0], total: respondidas[1] })}</p>}
         </header>
 
@@ -182,7 +182,7 @@ export default function VagaPublica() {
         ) : (
           <form onSubmit={enviar} noValidate className="space-y-5">
             <section className="bg-white border border-[#E4E7F0] rounded-2xl p-5 sm:p-7 shadow-sm">
-              <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight leading-tight" style={tituloFonte}>{triagem.titulo}</h1>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight" style={tituloFonte}>{triagem.titulo}</h1>
               <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[#2A25F0]"><MapPin className="w-4 h-4" /> {triagem.local}</p>
               <p className="mt-3 text-sm text-[#5A6072] leading-relaxed">{triagem.intro}</p>
               {info.respondido && <p className="mt-3 text-xs rounded-lg bg-[#FFF6E5] border border-[#F2D49B] text-[#7A5410] px-3 py-2">{t('vaga.jaRespondeu')}</p>}
@@ -212,7 +212,7 @@ export default function VagaPublica() {
                   ) : p.tipo === 'textarea' ? (
                     <>
                       <textarea id={p.k} className={`${inputCls(erros[p.k])} py-2.5 min-h-[120px]`} maxLength={p.max} value={r[p.k] || ''} onChange={(e) => set(p.k, e.target.value)} />
-                      <p className="text-[11px] text-[#9AA0B2] text-right tabular-nums">{(r[p.k] || '').length} / {p.max}</p>
+                      <p className="text-2xs text-[#9AA0B2] text-right tabular-nums">{(r[p.k] || '').length} / {p.max}</p>
                     </>
                   ) : p.tipo === 'dinheiro' ? (
                     <div className="relative">
@@ -235,7 +235,7 @@ export default function VagaPublica() {
               className="w-full h-12 rounded-xl bg-[#2A25F0] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#1F1BC4] disabled:opacity-60 transition">
               {enviando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} {t('vaga.enviar')}
             </button>
-            <p className="text-[11px] text-center text-[#9AA0B2]">{t('vaga.privacidade')}</p>
+            <p className="text-2xs text-center text-[#9AA0B2]">{t('vaga.privacidade')}</p>
           </form>
         )}
       </div>

@@ -154,7 +154,7 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
             onClick={() => setActiveTab(id)}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
               activeTab === id
-                ? 'bg-gradient-rl text-white shadow-glow'
+                ? 'bg-gradient-rl text-white'
                 : 'text-rl-muted hover:text-rl-text'
             }`}
           >
@@ -200,7 +200,7 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
                     <div className="text-2xl mb-1">{icon}</div>
                     <div className={`text-4xl font-black text-${color} mb-1`}>{fmt(value)}</div>
                     <div className="text-xs text-rl-muted font-medium">{label}</div>
-                    <div className={`text-[10px] text-${color}/70 mt-1`}>
+                    <div className={`text-2xs text-${color}/70 mt-1`}>
                       {t('roi.calc.porMes', { n: fmt(value * numSemanas) })}
                     </div>
                   </div>
@@ -211,7 +211,7 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
               <div className="glass-card p-4 flex items-center justify-between">
                 <div>
                   <p className="text-xs text-rl-muted">{t('roi.calc.custoMarketingSemana')}</p>
-                  <p className="text-[10px] text-rl-muted/70">{t('roi.calc.divisaoSemanas', { valor: money(calc.custoMarketing), n: numSemanas })}</p>
+                  <p className="text-2xs text-rl-muted/70">{t('roi.calc.divisaoSemanas', { valor: money(calc.custoMarketing), n: numSemanas })}</p>
                 </div>
                 <span className="text-lg font-bold text-rl-gold">
                   {money(calc.custoMarketing / numSemanas)}
@@ -318,7 +318,7 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
                   background: `linear-gradient(to right, rgb(var(--rl-purple)) ${calc.roiDesejado / 5}%, rgb(var(--rl-border)) ${calc.roiDesejado / 5}%)`
                 }}
               />
-              <div className="flex justify-between text-[10px] text-rl-muted mt-1">
+              <div className="flex justify-between text-2xs text-rl-muted mt-1">
                 <span>0%</span><span>100%</span><span>200%</span><span>300%</span><span>500%</span>
               </div>
             </div>
@@ -344,14 +344,14 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
             {/* Modelo do funil: leads (padrão) ou e-commerce */}
             <div>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[11px] font-semibold text-rl-muted">{t('roi.calc.modeloFunil')}</span>
+                <span className="text-2xs font-semibold text-rl-muted">{t('roi.calc.modeloFunil')}</span>
                 <div className="flex gap-1 p-0.5 bg-rl-surface rounded-lg border border-rl-border">
                   {[['leads', 'roi.calc.funilLeads'], ['ecommerce', 'roi.calc.funilEcommerce']].map(([id, label]) => (
                     <button
                       key={id}
                       type="button"
                       onClick={() => set('funil', id)}
-                      className={`text-[11px] font-bold px-2.5 py-1 rounded-md transition-all ${
+                      className={`text-2xs font-bold px-2.5 py-1 rounded-md transition-all ${
                         (ecom ? 'ecommerce' : 'leads') === id ? 'bg-rl-fill text-white' : 'text-rl-muted hover:text-rl-text'
                       }`}
                     >
@@ -360,7 +360,7 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
                   ))}
                 </div>
               </div>
-              {ecom && <p className="text-[10px] text-rl-muted mt-1.5">{t('roi.calc.funilEcommerceDica')}</p>}
+              {ecom && <p className="text-2xs text-rl-muted mt-1.5">{t('roi.calc.funilEcommerceDica')}</p>}
             </div>
 
             {/* Header + toggle B2B/B2C */}
@@ -369,12 +369,12 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
                 <TrendingUp className="w-3.5 h-3.5" /> {t('roi.calc.taxasFunil')}
               </p>
               {!ecom && <div className="flex items-center gap-1">
-                <span className="text-[10px] text-rl-muted mr-1">{t('roi.calc.benchmark')}</span>
+                <span className="text-2xs text-rl-muted mr-1">{t('roi.calc.benchmark')}</span>
                 {['b2c', 'b2b'].map((type) => (
                   <button
                     key={type}
                     onClick={() => setBenchmarkType(benchmarkType === type ? null : type)}
-                    className={`text-[11px] font-bold px-2.5 py-1 rounded-full border transition-all ${
+                    className={`text-2xs font-bold px-2.5 py-1 rounded-full border transition-all ${
                       benchmarkType === type
                         ? 'bg-rl-fill text-white border-rl-purple'
                         : 'bg-rl-surface text-rl-muted border-rl-border hover:border-rl-purple/40 hover:text-rl-text'
@@ -404,13 +404,13 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
             {/* Benchmark panel */}
             {benchmarkType && !ecom && (
               <div className="rounded-xl border border-rl-purple/20 bg-rl-purple/5 p-3 space-y-2">
-                <p className="text-[10px] font-bold text-rl-purple uppercase tracking-wider">
+                <p className="text-2xs font-bold text-rl-purple uppercase tracking-wider">
                   {t('roi.calc.referencia', { tipo: benchmarkType.toUpperCase() })}
                 </p>
                 <div className="grid grid-cols-3 gap-2">
                   {BENCHMARKS[benchmarkType].map((b) => (
                     <div key={b.label} className="rounded-lg bg-rl-surface p-2.5 text-center">
-                      <p className="text-[10px] text-rl-muted mb-1">{t(b.label)}</p>
+                      <p className="text-2xs text-rl-muted mb-1">{t(b.label)}</p>
                       <p className="text-sm font-bold text-rl-text">
                         {b.min}%<span className="text-rl-muted font-normal"> – </span>{b.max}%
                       </p>
@@ -455,9 +455,9 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
                     </div>
                     <div className="flex flex-col items-end gap-1">
                       <span className="text-sm font-semibold text-rl-text">{money(row.cost)}</span>
-                      <span className="text-[10px] text-rl-muted">{row.costLabel}</span>
+                      <span className="text-2xs text-rl-muted">{row.costLabel}</span>
                       {row.rate != null && row.rate !== '' && (
-                        <span className="text-[10px] text-rl-muted bg-rl-surface px-1.5 py-0.5 rounded-md">
+                        <span className="text-2xs text-rl-muted bg-rl-surface px-1.5 py-0.5 rounded-md">
                           {t('roi.calc.conv', { taxa: row.rate })}
                         </span>
                       )}

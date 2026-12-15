@@ -225,7 +225,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
 
               {/* Vitórias */}
               <div>
-                <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-rl-green mb-1.5">
+                <label className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wide text-rl-green mb-1.5">
                   <Trophy className="w-3 h-3" />
                   {t('estrategia.meses.vitorias')}
                 </label>
@@ -240,7 +240,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
 
               {/* Metas */}
               <div>
-                <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-rl-purple mb-1.5">
+                <label className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wide text-rl-purple mb-1.5">
                   <Flag className="w-3 h-3" />
                   {t('estrategia.meses.metas')}
                 </label>
@@ -538,7 +538,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
             {/* Header da tabela */}
             <div className="hidden md:grid grid-cols-[1fr_1fr_1fr_110px_36px] gap-2 px-3">
               {[t('estrategia.riscos.problema'), t('estrategia.riscos.risco'), t('estrategia.riscos.impacto'), t('estrategia.riscos.nivel'), ''].map((h, i) => (
-                <span key={i} className="text-[10px] font-bold text-rl-muted uppercase tracking-wider">{h}</span>
+                <span key={i} className="text-2xs font-bold text-rl-muted uppercase tracking-wider">{h}</span>
               ))}
             </div>
 
@@ -629,9 +629,9 @@ export default function EstrategiaV2Module({ project, onSave }) {
                       if (!items.length) return null
                       return (
                         <div key={key} className="flex flex-wrap gap-1.5 items-center">
-                          <span className="text-[10px] text-rl-muted font-semibold uppercase w-12 shrink-0">{label}</span>
+                          <span className="text-2xs text-rl-muted font-semibold uppercase w-12 shrink-0">{label}</span>
                           {items.map((item, j) => (
-                            <span key={j} className={`text-[11px] px-2 py-0.5 rounded-full ${color}`}>{item}</span>
+                            <span key={j} className={`text-2xs px-2 py-0.5 rounded-full ${color}`}>{item}</span>
                           ))}
                         </div>
                       )
@@ -719,7 +719,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
                   bg:    roiResult.lucroLiquido >= 0 ? 'bg-rl-green/10 border-rl-green/20' : 'bg-red-400/10 border-red-400/20' },
               ].map(({ label, value, color, bg }) => (
                 <div key={label} className={`rounded-xl border px-4 py-3 ${bg}`}>
-                  <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wider mb-1">{label}</p>
+                  <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider mb-1">{label}</p>
                   <p className={`text-base font-bold ${color}`}>{value}</p>
                 </div>
               ))}
@@ -745,9 +745,9 @@ export default function EstrategiaV2Module({ project, onSave }) {
                       </div>
                       <div className="ml-auto sm:ml-0 sm:mt-2 text-right sm:text-left">
                         <p className="text-xs font-semibold text-rl-text">{fmtBRL(step.cost)}</p>
-                        <p className="text-[10px] text-rl-muted">{step.costLabel}</p>
+                        <p className="text-2xs text-rl-muted">{step.costLabel}</p>
                         {step.rate != null && (
-                          <span className="text-[10px] text-rl-muted bg-rl-surface/80 px-1.5 py-0.5 rounded-md inline-block mt-0.5">
+                          <span className="text-2xs text-rl-muted bg-rl-surface/80 px-1.5 py-0.5 rounded-md inline-block mt-0.5">
                             {t('estrategia.metas.conv', { taxa: step.rate })}
                           </span>
                         )}
@@ -769,7 +769,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
                 { label: t('estrategia.metas.breakeven'),   value: fmtNum(roiResult.vendasBreakeven), color: 'text-rl-text' },
               ].map(({ label, value, color }) => (
                 <div key={label} className="bg-rl-surface rounded-xl px-4 py-3 border border-rl-border">
-                  <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wider mb-1">{label}</p>
+                  <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider mb-1">{label}</p>
                   <p className={`text-base font-bold ${color}`}>{value}</p>
                 </div>
               ))}
@@ -785,7 +785,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
                   { label: t('estrategia.metas.orcamentoMidia'), value: fmtBRL(roiCalc.mediaOrcamento) },
                 ].map(({ label, value }) => (
                   <div key={label} className="flex items-center gap-2 bg-rl-surface border border-rl-border rounded-lg px-3 py-1.5">
-                    <span className="text-[10px] font-bold text-rl-muted uppercase tracking-wider">{label}</span>
+                    <span className="text-2xs font-bold text-rl-muted uppercase tracking-wider">{label}</span>
                     <span className="text-xs font-semibold text-rl-text">{value}</span>
                   </div>
                 ))}
@@ -844,7 +844,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
                       const stageBudget = chBudget * (stage.percentage / 100)
                       return (
                         <div key={key} className="ml-6 mt-2">
-                          <span className="text-[11px] font-bold text-rl-muted uppercase tracking-wider">
+                          <span className="text-2xs font-bold text-rl-muted uppercase tracking-wider">
                             {t(`estrategia.campanhas.${key}`)} — {fmtBRL(stageBudget)}{t('estrategia.campanhas.porMes')}
                           </span>
                           {stage.campaigns.map(camp => (

@@ -73,7 +73,7 @@ function Bloco({ icon: Icon, titulo, acao, children, className = '' }) {
 
 function LinkModulo({ onClick, children }) {
   return (
-    <button onClick={onClick} className="flex items-center gap-1 text-[11px] text-rl-muted hover:text-rl-purple shrink-0">
+    <button onClick={onClick} className="flex items-center gap-1 text-2xs text-rl-muted hover:text-rl-purple shrink-0">
       {children} <ArrowRight className="w-3 h-3" />
     </button>
   )
@@ -82,9 +82,9 @@ function LinkModulo({ onClick, children }) {
 function Destaque({ icon: Icon, label, valor, detalhe }) {
   return (
     <div className="rounded-xl bg-rl-surface/60 px-3.5 py-3 min-w-0">
-      <p className="text-[11px] font-semibold text-rl-muted flex items-center gap-1.5"><Icon className="w-3.5 h-3.5" /> {label}</p>
+      <p className="text-2xs font-semibold text-rl-muted flex items-center gap-1.5"><Icon className="w-3.5 h-3.5" /> {label}</p>
       <p className="text-xl font-bold text-rl-text tabular-nums leading-tight mt-1 truncate">{valor}</p>
-      {detalhe && <p className="text-[11px] text-rl-muted mt-0.5 truncate" title={detalhe}>{detalhe}</p>}
+      {detalhe && <p className="text-2xs text-rl-muted mt-0.5 truncate" title={detalhe}>{detalhe}</p>}
     </div>
   )
 }
@@ -226,7 +226,7 @@ export default function ResumoCliente({ project, onNavigate }) {
                 )}
               </div>
               <div className="mt-3 sm:mt-0">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-rl-muted mb-1">{t('hub.resumoCliente.metasMes')}</p>
+                <p className="text-2xs font-semibold uppercase tracking-wider text-rl-muted mb-1">{t('hub.resumoCliente.metasMes')}</p>
                 {!resultado ? (
                   <p className="text-xs text-rl-subtle">{t('hub.resumoCliente.semResultado')}</p>
                 ) : resultado.funil === 'ecommerce' ? (
@@ -274,7 +274,7 @@ export default function ResumoCliente({ project, onNavigate }) {
                   </div>
                 ))}
               </div>
-              <p className="text-[11px] text-rl-muted mt-2.5">
+              <p className="text-2xs text-rl-muted mt-2.5">
                 {t('hub.resumoCliente.distribuicaoRodape', { valor: fmtMoeda(dist.total) })}
                 {midia > 0 && Math.round(dist.total) !== Math.round(midia) ? ` ${t('hub.resumoCliente.divergeRoi', { valor: fmtMoeda(midia) })}` : ''}
               </p>
@@ -288,7 +288,7 @@ export default function ResumoCliente({ project, onNavigate }) {
         icon={StickyNote}
         titulo={t('hub.info.observacoes')}
         acao={!editandoObs && (
-          <button onClick={() => { setRascunhoObs(project.observacoes || ''); setEditandoObs(true) }} className="flex items-center gap-1 text-[11px] text-rl-muted hover:text-rl-purple shrink-0">
+          <button onClick={() => { setRascunhoObs(project.observacoes || ''); setEditandoObs(true) }} className="flex items-center gap-1 text-2xs text-rl-muted hover:text-rl-purple shrink-0">
             <Pencil className="w-3 h-3" /> {t('comum.editar')}
           </button>
         )}

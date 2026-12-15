@@ -15,7 +15,7 @@ function MenuPasta({ onRenomear, onArquivar }) {
         <MoreHorizontal className="w-3.5 h-3.5" />
       </button>
       <Popover anchorRef={ref} open={open} onClose={() => setOpen(false)} width={190} align="right">
-        <div className="p-1 text-[13px]">
+        <div className="p-1 text-13">
           <button type="button" onClick={() => { setOpen(false); onRenomear() }} className="w-full flex items-center gap-2 h-8 px-2.5 rounded-md text-ln-t2 hover:bg-ln-ink/5"><Pencil className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefas.sidebar.renomear')}</button>
           <button type="button" onClick={() => { setOpen(false); onArquivar() }} className="w-full flex items-center gap-2 h-8 px-2.5 rounded-md text-ln-t2 hover:bg-ln-ink/5 hover:text-ln-red"><Archive className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefas.sidebar.arquivar')}</button>
         </div>
@@ -49,15 +49,15 @@ function corDaPasta(nome = '') {
 
 function NavItem({ icon: Icon, ativo, onClick, children, badge }) {
   return (
-    <button type="button" onClick={onClick} className={`w-full flex items-center gap-2.5 h-9 px-2.5 rounded-lg text-[14px] font-medium text-left transition-colors duration-150 ${ativo ? 'bg-ln-accent/10 text-ln-accent' : 'text-ln-t2 hover:bg-ln-ink/[0.04]'} ${FOCO}`}>
+    <button type="button" onClick={onClick} className={`w-full flex items-center gap-2.5 h-9 px-2.5 rounded-lg text-sm font-medium text-left transition-colors duration-150 ${ativo ? 'bg-ln-accent/10 text-ln-accent' : 'text-ln-t2 hover:bg-ln-ink/[0.04]'} ${FOCO}`}>
       <Icon className="w-[18px] h-[18px] shrink-0" />
       <span className="truncate">{children}</span>
-      {badge > 0 && <span className="ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-ln-brand text-white text-[11.5px] font-bold inline-flex items-center justify-center tabular">{badge}</span>}
+      {badge > 0 && <span className="ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-ln-brand text-white text-xs font-bold inline-flex items-center justify-center tabular">{badge}</span>}
     </button>
   )
 }
 
-const SECAO = 'px-2.5 pt-4 pb-1.5 text-[11px] tracking-[0.14em] uppercase font-bold text-ln-t4'
+const SECAO = 'px-2.5 pt-4 pb-1.5 text-2xs tracking-[0.14em] uppercase font-bold text-ln-t4'
 
 export default function TarefasSidebar({
   pastas, listas, projetos, squads = [], sel, onSel,
@@ -123,8 +123,8 @@ export default function TarefasSidebar({
   const selLista = (id) => { onSel({ tipo: 'lista', id }); onFechar?.() }
 
   const soltas = listasPorPasta.get('__soltas') || []
-  const itemCls = (ativo) => `group/pasta w-full flex items-center gap-1 h-7 pl-1 pr-1 rounded-md text-[13px] cursor-pointer transition-colors duration-150 ${ativo ? 'bg-ln-accent/10 text-ln-accent font-semibold' : 'text-ln-t2 hover:bg-ln-ink/[0.04]'} ${FOCO}`
-  const listaCls = (ativo) => `group/lista w-full flex items-center gap-1.5 h-7 px-2 rounded-md text-[13px] cursor-pointer transition-colors duration-150 ${ativo ? 'bg-ln-accent/10 text-ln-accent font-semibold' : 'text-ln-t3 hover:bg-ln-ink/[0.04] hover:text-ln-t2'} ${FOCO}`
+  const itemCls = (ativo) => `group/pasta w-full flex items-center gap-1 h-7 pl-1 pr-1 rounded-md text-13 cursor-pointer transition-colors duration-150 ${ativo ? 'bg-ln-accent/10 text-ln-accent font-semibold' : 'text-ln-t2 hover:bg-ln-ink/[0.04]'} ${FOCO}`
+  const listaCls = (ativo) => `group/lista w-full flex items-center gap-1.5 h-7 px-2 rounded-md text-13 cursor-pointer transition-colors duration-150 ${ativo ? 'bg-ln-accent/10 text-ln-accent font-semibold' : 'text-ln-t3 hover:bg-ln-ink/[0.04] hover:text-ln-t2'} ${FOCO}`
 
   // Uma pasta da árvore (usada pela seção Clientes e pelas seções dos outros spaces).
   const renderPasta = (p) => {
@@ -180,7 +180,7 @@ export default function TarefasSidebar({
     <div className="flex flex-col h-full">
       <div className="flex items-center gap-2.5 px-[18px] pt-[18px] pb-3">
         <img src="/vertatask-simbolo.png" alt="" className="w-[26px] h-[26px]" />
-        <span className="vt-display font-bold text-[17px] text-ln-t1 tracking-tight">Verta<span className="font-medium text-ln-accent">Task</span></span>
+        <span className="vt-display font-bold text-lg text-ln-t1 tracking-tight">Verta<span className="font-medium text-ln-accent">Task</span></span>
         <button type="button" onClick={onFechar} className="ln-iconbtn md:hidden ml-auto" aria-label={t('comum.fechar')}><X className="w-4 h-4" /></button>
       </div>
 
@@ -235,7 +235,7 @@ export default function TarefasSidebar({
 
         {soltas.length > 0 && (
           <>
-            <div className="h-8 px-2 mt-2 flex items-center text-[11px] font-medium text-ln-t4">{t('tarefas.sidebar.listasSoltas')}</div>
+            <div className="h-8 px-2 mt-2 flex items-center text-2xs font-medium text-ln-t4">{t('tarefas.sidebar.listasSoltas')}</div>
             {soltas.map((l) => {
               const ativaL = sel.tipo === 'lista' && sel.id === l.id
               return (

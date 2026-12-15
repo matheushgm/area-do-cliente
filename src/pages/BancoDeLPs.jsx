@@ -60,7 +60,7 @@ function TemplateCard({ wireframe, onOpen }) {
         <span className="text-sm font-bold text-rl-text">{wireframe.name}</span>
         <Eye className="w-3.5 h-3.5 text-rl-muted ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
       </div>
-      <p className="text-[11px] text-rl-muted line-clamp-2 leading-snug">{wireframe.description}</p>
+      <p className="text-2xs text-rl-muted line-clamp-2 leading-snug">{wireframe.description}</p>
     </button>
   )
 }
@@ -93,7 +93,7 @@ function LpCard({ lp, onDelete }) {
         ) : (
           <div className="flex flex-col items-center gap-2 text-rl-muted p-4 text-center">
             <Layout className="w-8 h-8 opacity-40" />
-            <span className="text-[11px] break-all">{lp.url ? prettyDomain(lp.url) : t('bancoLps.semPreview')}</span>
+            <span className="text-2xs break-all">{lp.url ? prettyDomain(lp.url) : t('bancoLps.semPreview')}</span>
           </div>
         )}
 
@@ -120,17 +120,17 @@ function LpCard({ lp, onDelete }) {
 
       {/* Info */}
       <div className="p-3 flex flex-col gap-1.5">
-        <span className="text-[10px] px-2 py-0.5 rounded-full bg-rl-gold/10 text-rl-gold border border-rl-gold/25 truncate max-w-full w-fit">
+        <span className="text-2xs px-2 py-0.5 rounded-full bg-rl-gold/10 text-rl-gold border border-rl-gold/25 truncate max-w-full w-fit">
           {rotuloFunil(lp.funil)}
         </span>
         {lp.title && (
           <p className="text-xs font-semibold text-rl-text line-clamp-1">{lp.title}</p>
         )}
         {lp.notes && (
-          <p className="text-[11px] text-rl-muted line-clamp-2">{lp.notes}</p>
+          <p className="text-2xs text-rl-muted line-clamp-2">{lp.notes}</p>
         )}
         {lp.url && (
-          <a href={lp.url} target="_blank" rel="noopener noreferrer" title={lp.url} className="text-[10px] text-rl-cyan truncate hover:underline">
+          <a href={lp.url} target="_blank" rel="noopener noreferrer" title={lp.url} className="text-2xs text-rl-cyan truncate hover:underline">
             🔗 {prettyDomain(lp.url)}
           </a>
         )}
@@ -174,7 +174,7 @@ function ImageUploadZone({ preview, onSelect, onClear }) {
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); fileRef.current?.click() }}
-            className="absolute bottom-2 right-2 text-[10px] px-2 py-1 rounded-lg bg-black/50 text-white hover:bg-black/70"
+            className="absolute bottom-2 right-2 text-2xs px-2 py-1 rounded-lg bg-black/50 text-white hover:bg-black/70"
           >
             {t('bancoLps.upload.trocar')}
           </button>

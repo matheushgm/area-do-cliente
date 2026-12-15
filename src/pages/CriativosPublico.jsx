@@ -43,7 +43,7 @@ function ResultCards({ content }) {
     <div className="space-y-3">
       {ads.map((ad, i) => (
         <div key={i} className="glass-card p-5 sm:p-6 relative">
-          <span className="absolute -top-2 left-4 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rl-fill text-white shadow-sm">
+          <span className="absolute -top-2 left-4 text-2xs font-bold px-2 py-0.5 rounded-full bg-rl-fill text-white shadow-sm">
             {i + 1}
           </span>
           <MarkdownBlock content={ad} />
@@ -345,7 +345,7 @@ export function CriativosTool({ auth, embedded = false }) {
             ].map(({ key, Icon, color, title, desc, tags }) => (
               <button key={key}
                 onClick={() => { setMode(key); resetConfig(); setError(null); setStatus('config') }}
-                className={`glass-card p-6 text-left hover:border-${color}/50 hover:shadow-glow transition-all group`}>
+                className={`glass-card p-6 text-left hover:border-${color}/50 hover:shadow-xl transition-all group`}>
                 <div className={`w-12 h-12 rounded-2xl bg-${color}/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
                   <Icon className={`w-6 h-6 text-${color}`} />
                 </div>
@@ -353,7 +353,7 @@ export function CriativosTool({ auth, embedded = false }) {
                 <p className="text-xs text-rl-muted leading-relaxed mb-4">{desc}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {tags.map((tag) => (
-                    <span key={tag} className={`text-[10px] px-2 py-0.5 rounded-full bg-${color}/10 text-${color} border border-${color}/20 font-medium`}>{tag}</span>
+                    <span key={tag} className={`text-2xs px-2 py-0.5 rounded-full bg-${color}/10 text-${color} border border-${color}/20 font-medium`}>{tag}</span>
                   ))}
                 </div>
               </button>
@@ -404,11 +404,11 @@ export function CriativosTool({ auth, embedded = false }) {
                 <button key={h.id} onClick={() => setViewing(h)}
                   className="w-full text-left glass-card p-4 hover:border-rl-purple/40 transition-all">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${h.mode === 'video' ? 'text-rl-purple bg-rl-purple/10 border-rl-purple/30' : 'text-rl-blue bg-rl-blue/10 border-rl-blue/30'}`}>
+                    <span className={`inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border ${h.mode === 'video' ? 'text-rl-purple bg-rl-purple/10 border-rl-purple/30' : 'text-rl-blue bg-rl-blue/10 border-rl-blue/30'}`}>
                       {h.mode === 'video' ? `🎬 ${t('criativosPublico.videoCurto')}` : `🖼️ ${t('criativosPublico.estaticoCurto')}`}
                     </span>
-                    {h.funil_label && <span className="text-[10px] px-1.5 py-0.5 rounded bg-rl-surface border border-rl-border text-rl-muted">{rotuloFunilGravado(h.funil_label)}</span>}
-                    <span className="text-[11px] text-rl-muted ml-auto">{fmt(h.created_at)}</span>
+                    {h.funil_label && <span className="text-2xs px-1.5 py-0.5 rounded bg-rl-surface border border-rl-border text-rl-muted">{rotuloFunilGravado(h.funil_label)}</span>}
+                    <span className="text-2xs text-rl-muted ml-auto">{fmt(h.created_at)}</span>
                   </div>
                   {h.detalhes && <p className="text-xs text-rl-muted mt-1.5 line-clamp-1">{h.detalhes}</p>}
                 </button>
@@ -501,8 +501,8 @@ export function CriativosTool({ auth, embedded = false }) {
         <div>
           <div className="flex items-center gap-2 mb-2">
             {isVideo ? <Video className="w-4 h-4 text-rl-purple" /> : <ImageIcon className="w-4 h-4 text-rl-blue" />}
-            <span className="text-[11px] font-bold uppercase tracking-wider text-rl-muted">{isVideo ? t('criativosPublico.video') : t('criativosPublico.estatico')}</span>
-            <span className="ml-auto text-[11px] font-semibold text-rl-muted tabular-nums">{t('criativosPublico.passoDe', { n: stepIdx + 1, total: steps.length })}</span>
+            <span className="text-2xs font-bold uppercase tracking-wider text-rl-muted">{isVideo ? t('criativosPublico.video') : t('criativosPublico.estatico')}</span>
+            <span className="ml-auto text-2xs font-semibold text-rl-muted tabular-nums">{t('criativosPublico.passoDe', { n: stepIdx + 1, total: steps.length })}</span>
           </div>
           <div className="h-1.5 rounded-full bg-rl-surface overflow-hidden">
             <div className="h-full bg-gradient-rl rounded-full transition-all duration-500 ease-out"
@@ -519,7 +519,7 @@ export function CriativosTool({ auth, embedded = false }) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {(ctx?.produtos?.length || 0) > 0 && (
                 <div>
-                  <label className="text-[11px] font-bold text-rl-text block mb-1">📦 {t('criativosPublico.produto')}</label>
+                  <label className="text-2xs font-bold text-rl-text block mb-1">📦 {t('criativosPublico.produto')}</label>
                   <select value={selectedProduct} onChange={(e) => setSelectedProduct(e.target.value)}
                     className="input-field w-full text-sm">
                     <option value="">{t('criativosPublico.todosProdutos')}</option>
@@ -529,7 +529,7 @@ export function CriativosTool({ auth, embedded = false }) {
               )}
               {(ctx?.personas?.length || 0) > 0 && (
                 <div>
-                  <label className="text-[11px] font-bold text-rl-text block mb-1">👤 {t('criativosPublico.persona')}</label>
+                  <label className="text-2xs font-bold text-rl-text block mb-1">👤 {t('criativosPublico.persona')}</label>
                   <select value={selectedPersona}
                     onChange={(e) => { setSelectedPersona(e.target.value); setDorConfig({}) }}
                     className="input-field w-full text-sm">
@@ -540,7 +540,7 @@ export function CriativosTool({ auth, embedded = false }) {
               )}
             </div>
             {!isVideo && personaName && (
-              <p className="text-[11px] text-rl-blue leading-snug">{t('criativosPublico.doresDaPersonaProximo')} <strong>{personaName}</strong>.</p>
+              <p className="text-2xs text-rl-blue leading-snug">{t('criativosPublico.doresDaPersonaProximo')} <strong>{personaName}</strong>.</p>
             )}
           </div>
         )}
@@ -558,7 +558,7 @@ export function CriativosTool({ auth, embedded = false }) {
                     <span className="text-base leading-none mt-0.5">{f.icon}</span>
                     <span className="min-w-0">
                       <span className={`block text-xs font-bold leading-tight ${on ? 'text-rl-blue' : 'text-rl-text'}`}>{rotuloFunil(f.id)}</span>
-                      <span className="block text-[10px] text-rl-muted leading-tight mt-0.5">{metaFunil(f.id)}</span>
+                      <span className="block text-2xs text-rl-muted leading-tight mt-0.5">{metaFunil(f.id)}</span>
                     </span>
                   </button>
                 )
@@ -579,12 +579,12 @@ export function CriativosTool({ auth, embedded = false }) {
                 return (
                   <button key={n.id} onClick={() => setNivel(on ? '' : n.id)}
                     className={`flex items-start gap-2 rounded-lg p-2.5 text-left border transition-all ${on ? 'bg-rl-purple/10 border-rl-purple/50' : 'bg-rl-surface border-rl-border hover:border-rl-purple/30'}`}>
-                    <span className={`text-[10px] font-bold leading-none mt-0.5 w-4 h-4 shrink-0 rounded-full flex items-center justify-center ${on ? 'bg-rl-fill text-white' : 'bg-rl-border/60 text-rl-muted'}`}>
+                    <span className={`text-3xs font-bold leading-none mt-0.5 w-4 h-4 shrink-0 rounded-full flex items-center justify-center ${on ? 'bg-rl-fill text-white' : 'bg-rl-border/60 text-rl-muted'}`}>
                       {n.num}
                     </span>
                     <span className="min-w-0">
                       <span className={`block text-xs font-bold leading-tight ${on ? 'text-rl-purple' : 'text-rl-text'}`}>{rotuloNivel(n.id)}</span>
-                      <span className="block text-[10px] text-rl-muted leading-tight mt-0.5">{dicaNivel(n.id)}</span>
+                      <span className="block text-2xs text-rl-muted leading-tight mt-0.5">{dicaNivel(n.id)}</span>
                     </span>
                   </button>
                 )
@@ -599,7 +599,7 @@ export function CriativosTool({ auth, embedded = false }) {
             {nivel && (
               <div className="flex items-start gap-2 rounded-xl border border-rl-purple/30 bg-rl-purple/5 px-3 py-2.5">
                 <Layers className="w-4 h-4 text-rl-purple shrink-0 mt-0.5" />
-                <p className="text-[11px] text-rl-muted leading-snug">
+                <p className="text-2xs text-rl-muted leading-snug">
                   {t('criativosPublico.publicoNivel')}{' '}
                   <strong className="text-rl-text">{rotuloNivel(nivel).toLowerCase()}</strong>{' '}
                   ({dicaNivel(nivel).toLowerCase()}).
@@ -609,7 +609,7 @@ export function CriativosTool({ auth, embedded = false }) {
 
             {/* Quantidade total desta geração */}
             <div className="rounded-xl border border-rl-border bg-rl-surface/40 px-3 py-2.5 space-y-2">
-              <p className="text-[11px] text-rl-muted leading-snug">
+              <p className="text-2xs text-rl-muted leading-snug">
                 {isVideo ? t('criativosPublico.quantosVideo') : t('criativosPublico.quantosEstatico')}
               </p>
               <div className="flex items-center gap-2 flex-wrap">
@@ -619,7 +619,7 @@ export function CriativosTool({ auth, embedded = false }) {
                     {q}
                   </button>
                 ))}
-                <span className="text-[10px] text-rl-muted px-1">{t('comum.ou')}</span>
+                <span className="text-2xs text-rl-muted px-1">{t('comum.ou')}</span>
                 <input
                   type="number" min={1} max={MAX_PECAS} value={quantidade}
                   onChange={(e) => {
@@ -630,19 +630,19 @@ export function CriativosTool({ auth, embedded = false }) {
                 />
               </div>
               {qtdInsuficiente && (
-                <p className="text-[11px] text-red-400 leading-snug">
+                <p className="text-2xs text-red-400 leading-snug">
                   {t(isVideo ? 'criativosPublico.qtdInsuficienteVideo' : 'criativosPublico.qtdInsuficienteEstatico', { qtd: quantidade, blocos })}
                 </p>
               )}
             </div>
 
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] text-rl-muted">
+              <p className="text-2xs text-rl-muted">
                 {t('criativosPublico.escolhaAte')} <strong className="text-rl-text">{MAX_BLOCOS}</strong>{' '}
                 {t(isVideo ? 'criativosPublico.escolhaAteVideo' : 'criativosPublico.escolhaAteEstatico', { max: MAX_PECAS })}
               </p>
               {blocos > 0 && (
-                <p className="text-[11px] font-bold text-rl-purple whitespace-nowrap">
+                <p className="text-2xs font-bold text-rl-purple whitespace-nowrap">
                   {blocos}/{MAX_BLOCOS} · {t(isVideo ? 'criativosPublico.nRoteiros' : 'criativosPublico.nHeadlines', { count: totalPecas })}
                 </p>
               )}
@@ -661,12 +661,12 @@ export function CriativosTool({ auth, embedded = false }) {
                         <span className="text-base">{type.emoji}</span>
                         <span className={`text-xs font-bold flex-1 ${selected ? 'text-rl-purple' : 'text-rl-text'}`}>{rotuloTipoAnuncio(type.id)}</span>
                         {selected && (
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rl-purple/20 text-rl-purple border border-rl-purple/30 shrink-0">
+                          <span className="text-2xs font-bold px-1.5 py-0.5 rounded-full bg-rl-purple/20 text-rl-purple border border-rl-purple/30 shrink-0">
                             {t('criativosPublico.nRoteiros', { count: split[videoTypes.indexOf(type.id)] ?? 0 })}
                           </span>
                         )}
                       </div>
-                      <p className="text-[10px] text-rl-muted leading-snug mt-1 line-clamp-2">{descTipoAnuncio(type.id)}</p>
+                      <p className="text-2xs text-rl-muted leading-snug mt-1 line-clamp-2">{descTipoAnuncio(type.id)}</p>
                     </div>
                   )
                 })}
@@ -677,7 +677,7 @@ export function CriativosTool({ auth, embedded = false }) {
             {!isVideo && (
               <div className="space-y-2">
                 {personaName && (
-                  <p className="text-[11px] text-rl-blue leading-snug">{t('criativosPublico.doresDaPersona')} <strong>{personaName}</strong>.</p>
+                  <p className="text-2xs text-rl-blue leading-snug">{t('criativosPublico.doresDaPersona')} <strong>{personaName}</strong>.</p>
                 )}
                 {allDores.length === 0 && !addingDor && (
                   <div className="rounded-xl border border-dashed border-rl-border py-6 text-center">
@@ -697,7 +697,7 @@ export function CriativosTool({ auth, embedded = false }) {
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className={`text-sm leading-snug ${selected ? 'text-rl-purple font-medium' : 'text-rl-text'}`}>{dor.text}</p>
-                          {dor.personaName && <p className="text-[10px] text-rl-muted mt-0.5">{dor.personaName}</p>}
+                          {dor.personaName && <p className="text-2xs text-rl-muted mt-0.5">{dor.personaName}</p>}
                         </div>
                         {dor.isCustom && (
                           <button onClick={(e) => { e.stopPropagation(); setCustomDores((p) => p.filter((d) => d.id !== dor.id)); setDorConfig((p) => { const n = { ...p }; delete n[dor.id]; return n }) }}
@@ -709,7 +709,7 @@ export function CriativosTool({ auth, embedded = false }) {
 
                       {selected && (
                         <div className="mt-3 pl-6 space-y-2">
-                          <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wide">
+                          <p className="text-2xs font-bold text-rl-muted uppercase tracking-wide">
                             {t('criativosPublico.angulo')} {Object.keys(types).length > 0 && `· ${t('criativosPublico.nCombinacoes', { count: Object.keys(types).length })}`}
                           </p>
                           <div className="flex flex-wrap gap-1.5">
@@ -717,7 +717,7 @@ export function CriativosTool({ auth, embedded = false }) {
                               const on = !!types[tipo.id]
                               return (
                                 <button key={tipo.id} onClick={() => toggleDorType(dor.id, tipo.id)}
-                                  className={`text-[11px] px-2 py-1 rounded-lg border transition-all ${on ? 'bg-rl-purple/20 border-rl-purple/40 text-rl-purple font-semibold' : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-text'}`}>
+                                  className={`text-2xs px-2 py-1 rounded-lg border transition-all ${on ? 'bg-rl-purple/20 border-rl-purple/40 text-rl-purple font-semibold' : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-text'}`}>
                                   {tipo.emoji} {rotuloTipoAnuncio(tipo.id)}
                                 </button>
                               )
@@ -762,9 +762,9 @@ export function CriativosTool({ auth, embedded = false }) {
               rows={4} maxLength={5000} autoFocus
               placeholder={t('criativosPublico.obsPlaceholder')}
               className="input-field w-full text-sm resize-none" />
-            <p className="text-[11px] text-rl-muted text-right tabular-nums">{detalhes.length} / 5000</p>
+            <p className="text-2xs text-rl-muted text-right tabular-nums">{detalhes.length} / 5000</p>
             {/* Resumo das escolhas */}
-            <div className="rounded-xl border border-rl-border bg-rl-surface/40 p-3 text-[11px] text-rl-muted space-y-0.5">
+            <div className="rounded-xl border border-rl-border bg-rl-surface/40 p-3 text-2xs text-rl-muted space-y-0.5">
               <p><span className="text-rl-text font-semibold">{t('criativosPublico.resumoFunil')}:</span> {funil ? rotuloFunil(funil) : '—'}</p>
               <p><span className="text-rl-text font-semibold">{t('criativosPublico.resumoConsciencia')}:</span> {nivel ? t('criativosPublico.nivelN', { n: NIVEIS_BY_ID[nivel].num, nome: rotuloNivel(nivel) }) : '—'}</p>
               <p><span className="text-rl-text font-semibold">{t('criativosPublico.resumoTotal')}:</span> {t(isVideo ? 'criativosPublico.nRoteiros' : 'criativosPublico.nHeadlines', { count: totalPecas })} ({t(isVideo ? 'criativosPublico.nTipos' : 'criativosPublico.nCombinacoes', { count: blocos })})</p>

@@ -26,7 +26,7 @@ import OtimizacoesBanner from '../components/Dashboard/OtimizacoesBanner'
 import { useI18n } from '../i18n'
 
 // Base comum dos chips da lista (squad, risco, momento): mesma altura, raio e corpo.
-const CHIP = 'inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full text-[11px] font-semibold whitespace-nowrap max-w-full'
+const CHIP = 'inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full text-2xs font-semibold whitespace-nowrap max-w-full'
 
 // Squad é identificação, não estado: chip neutro, com o emoji (ou um ponto na
 // cor do squad) para distinguir. A cor forte fica para risco e momento.
@@ -70,7 +70,7 @@ function SquadBadge({ name, emoji, colorIndex = 0, members = [] }) {
         className={`${CHIP} cursor-default bg-rl-surface border border-rl-border text-rl-subtle hover:border-rl-text/20 hover:text-rl-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-rl-purple transition-colors`}
       >
         {emoji
-          ? <span className="text-[12px] leading-none shrink-0">{emoji}</span>
+          ? <span className="text-xs leading-none shrink-0">{emoji}</span>
           : <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${c.dot}`} />}
         <span className="truncate">{name}</span>
       </span>
@@ -86,8 +86,8 @@ function SquadBadge({ name, emoji, colorIndex = 0, members = [] }) {
               {emoji
                 ? <span className="text-sm leading-none">{emoji}</span>
                 : <span className={`w-2 h-2 rounded-full ${c.dot}`} />}
-              <span className="text-[13px] font-semibold text-rl-text truncate">{name}</span>
-              <span className="ml-auto text-[11px] text-rl-muted tabular-nums shrink-0">
+              <span className="text-13 font-semibold text-rl-text truncate">{name}</span>
+              <span className="ml-auto text-2xs text-rl-muted tabular-nums shrink-0">
                 {t('home.squad.pessoas', { count: members.length })}
               </span>
             </div>
@@ -95,12 +95,12 @@ function SquadBadge({ name, emoji, colorIndex = 0, members = [] }) {
               <ul className="py-1.5">
                 {members.map((m, i) => (
                   <li key={i} className="flex items-center gap-2.5 px-3 py-1">
-                    <span className="fx-soft w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0">
+                    <span className="fx-soft w-6 h-6 rounded-full flex items-center justify-center text-2xs font-bold shrink-0">
                       {initials(m.name)}
                     </span>
                     <span className="min-w-0">
                       <span className="block text-xs font-medium text-rl-text truncate">{m.name}</span>
-                      {m.role && <span className="block text-[11px] text-rl-muted truncate">{PAPEL_SQUAD[m.role] ? t(`home.squad.papel.${PAPEL_SQUAD[m.role]}`) : m.role}</span>}
+                      {m.role && <span className="block text-2xs text-rl-muted truncate">{PAPEL_SQUAD[m.role] ? t(`home.squad.papel.${PAPEL_SQUAD[m.role]}`) : m.role}</span>}
                     </span>
                   </li>
                 ))}
@@ -199,10 +199,10 @@ function CreatorBadge({ accountName, colorIndex = 0 }) {
   const display  = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0]
   return (
     <div className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border ${c.bg} ${c.text} border-current/20`}>
-      <div className={`w-4 h-4 rounded-full ${c.avatar} flex items-center justify-center text-[8px] font-bold text-white shrink-0`}>
+      <div className={`w-4 h-4 rounded-full ${c.avatar} flex items-center justify-center text-3xs font-bold text-white shrink-0`}>
         {initials}
       </div>
-      <span className="text-[11px] font-semibold whitespace-nowrap">{display}</span>
+      <span className="text-2xs font-semibold whitespace-nowrap">{display}</span>
     </div>
   )
 }
@@ -211,13 +211,13 @@ function CreatorBadge({ accountName, colorIndex = 0 }) {
 // Um visual só para todos: pílula neutra; ativa, ganha a tinta do azul de ação,
 // mostra o valor escolhido e um X próprio (botão irmão, não aninhado). A cor
 // de cada opção fica no ponto, como nos chips da tabela.
-const FILTRO_BASE = 'inline-flex items-center gap-1.5 h-8 rounded-full border text-[13px] font-medium transition-colors whitespace-nowrap shrink-0'
+const FILTRO_BASE = 'inline-flex items-center gap-1.5 h-8 rounded-full border text-13 font-medium transition-colors whitespace-nowrap shrink-0'
 const FILTRO_OFF  = 'bg-rl-card border-rl-border text-rl-subtle hover:text-rl-text hover:border-rl-text/25'
 const FILTRO_ON   = 'bg-rl-purple/[.08] dark:bg-rl-purple/[.12] border-rl-purple/35 text-rl-text'
 const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rl-purple'
 
 function PontoOpcao({ o }) {
-  if (o.emoji) return <span className="text-[13px] leading-none w-4 text-center shrink-0">{o.emoji}</span>
+  if (o.emoji) return <span className="text-13 leading-none w-4 text-center shrink-0">{o.emoji}</span>
   return <span className={`w-2 h-2 rounded-full shrink-0 ${o.dot}`} />
 }
 
@@ -286,7 +286,7 @@ function FiltroMenu({ icone: Icone, rotulo, valor, opcoes, onChange, todos }) {
             <ItemFiltro key={o.value} selecionado={String(o.value) === String(valor)} onClick={() => escolher(String(o.value))}>
               <PontoOpcao o={o} />
               <span className="flex-1 text-left truncate">{o.label}</span>
-              <span className="text-[11px] text-rl-muted tabular-nums">{o.count ?? 0}</span>
+              <span className="text-2xs text-rl-muted tabular-nums">{o.count ?? 0}</span>
             </ItemFiltro>
           ))}
         </div>
@@ -325,7 +325,7 @@ function FiltroAtalho({ icone: Icone, rotulo, ativo, count, onClick, title }) {
       <Icone className="w-3.5 h-3.5 shrink-0" />
       {rotulo}
       {count > 0 && (
-        <span className={`text-[11px] font-semibold tabular-nums px-1.5 rounded-full ${ativo ? 'bg-rl-purple/15 text-rl-text' : 'bg-rl-surface text-rl-muted'}`}>
+        <span className={`text-2xs font-semibold tabular-nums px-1.5 rounded-full ${ativo ? 'bg-rl-purple/15 text-rl-text' : 'bg-rl-surface text-rl-muted'}`}>
           {count}
         </span>
       )}
@@ -516,10 +516,10 @@ function ProjectListView({ projects, onNavigate, onDelete, groupByRisk = false, 
     const cel = {
       companyName: (
         <div className="flex items-center gap-3 min-w-0">
-          <div className={`w-8 h-8 shrink-0 rounded-[10px] border border-rl-border overflow-hidden flex items-center justify-center ${logo ? 'bg-rl-card' : 'fx-soft'}`}>
+          <div className={`w-8 h-8 shrink-0 rounded-lg border border-rl-border overflow-hidden flex items-center justify-center ${logo ? 'bg-rl-card' : 'fx-soft'}`}>
             {logo
               ? <img src={logo} alt="" className="w-full h-full object-cover" loading="lazy" />
-              : <span className="text-[11px] font-bold">{initials(p.companyName)}</span>
+              : <span className="text-2xs font-bold">{initials(p.companyName)}</span>
             }
           </div>
           <span className="font-semibold text-rl-text group-hover:text-rl-purple transition-colors truncate" title={p.companyName}>
@@ -578,7 +578,7 @@ function ProjectListView({ projects, onNavigate, onDelete, groupByRisk = false, 
                       type="button"
                       title={col.title ? t(col.title) : undefined}
                       onClick={() => handleSort(col.key)}
-                      className={`group/th inline-flex items-center gap-1 text-[11px] uppercase tracking-wider transition-colors hover:text-rl-text ${ativo ? 'text-rl-text' : 'text-rl-muted'} ${col.num ? 'flex-row-reverse' : ''}`}
+                      className={`group/th inline-flex items-center gap-1 text-2xs uppercase tracking-wider transition-colors hover:text-rl-text ${ativo ? 'text-rl-text' : 'text-rl-muted'} ${col.num ? 'flex-row-reverse' : ''}`}
                     >
                       {t(col.label)}
                       <SortIcon col={col.key} sortBy={sortBy} sortDir={sortDir} />
@@ -613,7 +613,7 @@ function ProjectListView({ projects, onNavigate, onDelete, groupByRisk = false, 
             <div className="flex items-center gap-2">
               <span className={`w-2 h-2 rounded-full ${g.dot}`} />
               <h3 className={`text-xs font-bold uppercase tracking-wider ${g.text}`}>{t(g.label)}</h3>
-              <span className="text-[11px] font-semibold text-rl-muted bg-rl-card border border-rl-border px-2 py-0.5 rounded-full tabular-nums">
+              <span className="text-2xs font-semibold text-rl-muted bg-rl-card border border-rl-border px-2 py-0.5 rounded-full tabular-nums">
                 {t('home.grupo.clientes', { count: g.rows.length })}
               </span>
             </div>
@@ -621,13 +621,13 @@ function ProjectListView({ projects, onNavigate, onDelete, groupByRisk = false, 
             <dl className="ml-auto flex items-center gap-6 sm:gap-8">
               {g.totalVal > 0 && (
                 <div className="text-right">
-                  <dt className="text-[10px] font-semibold uppercase tracking-wider text-rl-muted">{t('home.grupo.contratoCheio')}</dt>
+                  <dt className="text-2xs font-semibold uppercase tracking-wider text-rl-muted">{t('home.grupo.contratoCheio')}</dt>
                   <dd className={`text-lg font-bold tabular-nums leading-tight ${g.valor}`}>{fmtCurrency(g.totalVal)}</dd>
                 </div>
               )}
               {g.totalMRR > 0 && (
                 <div className="text-right">
-                  <dt className="text-[10px] font-semibold uppercase tracking-wider text-rl-muted">{t('home.grupo.mrr')}</dt>
+                  <dt className="text-2xs font-semibold uppercase tracking-wider text-rl-muted">{t('home.grupo.mrr')}</dt>
                   <dd className={`text-lg font-bold tabular-nums leading-tight ${g.valor}`}>{fmtCurrency(g.totalMRR)}</dd>
                 </div>
               )}
@@ -660,7 +660,7 @@ function DeleteConfirmModal({ project, onConfirm, onCancel }) {
 
         {/* Project name */}
         <div className="rounded-xl bg-rl-surface border border-rl-border px-4 py-3 mb-5">
-          <p className="text-[11px] text-rl-muted mb-0.5">{t('home.excluir.alvo')}</p>
+          <p className="text-2xs text-rl-muted mb-0.5">{t('home.excluir.alvo')}</p>
           <p className="text-sm font-bold text-red-400">{project.companyName}</p>
           {project.responsibleName && (
             <p className="text-xs text-rl-muted mt-0.5">{project.responsibleName} · {project.responsibleRole}</p>
@@ -925,7 +925,7 @@ const _now      = new Date()
               <h1 className="text-2xl font-bold text-rl-text">{t('home.titulo')}</h1>
               <span
                 title={isAdmin ? t('home.escopoAdminDica') : t('home.escopoMembroDica')}
-                className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-[11px] font-semibold bg-rl-surface border border-rl-border text-rl-subtle"
+                className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-2xs font-semibold bg-rl-surface border border-rl-border text-rl-subtle"
               >
                 {isAdmin ? <ShieldCheck className="w-3.5 h-3.5 text-rl-purple" /> : <Users className="w-3.5 h-3.5 text-rl-purple" />}
                 {isAdmin ? t('home.escopoAdmin') : t('home.escopoMembro')}
@@ -1067,7 +1067,7 @@ const _now      = new Date()
                 <button
                   type="button"
                   onClick={limparFiltros}
-                  className="h-8 px-2 text-[13px] font-medium text-rl-muted hover:text-rl-text underline-offset-2 hover:underline"
+                  className="h-8 px-2 text-13 font-medium text-rl-muted hover:text-rl-text underline-offset-2 hover:underline"
                 >
                   {t('home.filtros.limparFiltrosN', { count: filtrosAtivos })}
                 </button>

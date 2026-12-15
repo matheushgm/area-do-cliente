@@ -11,7 +11,7 @@ import { useI18n } from '../../i18n'
 function FunnelBar({ stages }) {
   const { t } = useI18n()
   const partes = STAGE_KEYS.map((k) => ({ k, pct: stages?.[k]?.percentage || 0 })).filter((p) => p.pct > 0)
-  if (!partes.length) return <span className="text-[11px] text-rl-muted">{t('campanhas.canal.funilSemDistribuicao')}</span>
+  if (!partes.length) return <span className="text-2xs text-rl-muted">{t('campanhas.canal.funilSemDistribuicao')}</span>
   return (
     <div className="flex items-center gap-2 min-w-0">
       <div className="flex h-1.5 w-20 shrink-0 rounded-full overflow-hidden bg-rl-border/60">
@@ -19,7 +19,7 @@ function FunnelBar({ stages }) {
           <span key={p.k} className={STAGE_META[p.k].dotClass} style={{ width: `${Math.min(p.pct, 100)}%` }} />
         ))}
       </div>
-      <span className="text-[11px] text-rl-muted truncate">
+      <span className="text-2xs text-rl-muted truncate">
         {partes.map((p) => `${STAGE_META[p.k].short} ${Math.round(p.pct)}%`).join(' · ')}
       </span>
     </div>
@@ -30,7 +30,7 @@ export function ChannelMark({ name, size = 'w-5 h-5' }) {
   const { logo, color } = channelStyle(name)
   if (logo) return <img src={logo} alt="" className={`${size} shrink-0`} />
   return (
-    <span className={`${size} shrink-0 rounded-md text-[10px] font-bold text-white flex items-center justify-center`} style={{ background: color }}>
+    <span className={`${size} shrink-0 rounded-md text-2xs font-bold text-white flex items-center justify-center`} style={{ background: color }}>
       {(name || '?').charAt(0)}
     </span>
   )
@@ -91,17 +91,17 @@ export default function ChannelRow({
                   <option key={opt} value={opt}>{opt}</option>
                 ))}
               </select>
-              <span className="text-[11px] text-rl-muted whitespace-nowrap">
+              <span className="text-2xs text-rl-muted whitespace-nowrap">
                 {subdivided ? t('campanhas.canal.nContas', { n: adAccounts.length }) : ''}{t('campanhas.canal.campanhas', { count: nCampanhas })}
               </span>
               {stageRemaining !== 0 && (
-                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-rl-gold/10 text-rl-gold border border-rl-gold/20 whitespace-nowrap">
+                <span className="text-2xs font-medium px-1.5 py-0.5 rounded-full bg-rl-gold/10 text-rl-gold border border-rl-gold/20 whitespace-nowrap">
                   {subdivided ? t('campanhas.canal.contasRotulo') : t('campanhas.canal.funilRotulo')}: {stageRemaining > 0 ? t('campanhas.canal.falta', { pct: stageRemaining }) : t('campanhas.canal.passou', { pct: -stageRemaining })}
                 </span>
               )}
             </div>
             {subdivided
-              ? <span className="text-[11px] text-rl-muted">{t('campanhas.canal.verbaDividida', { contas: adAccounts.map((a) => a.name || t('campanhas.canal.semNome')).join(', ') })}</span>
+              ? <span className="text-2xs text-rl-muted">{t('campanhas.canal.verbaDividida', { contas: adAccounts.map((a) => a.name || t('campanhas.canal.semNome')).join(', ') })}</span>
               : <FunnelBar stages={channel.stages} />}
           </div>
         </div>
@@ -124,14 +124,14 @@ export default function ChannelRow({
               diário ao lado já é só anúncio (valor ÷ (1 + imposto)). */}
           {derived.isMeta && onImpostoMeta && (
             <label className="flex items-center gap-1.5 shrink-0" title={t('campanhas.impostoMetaTitulo')}>
-              <span className="text-[11px] text-rl-muted">{t('campanhas.canal.imposto')}</span>
+              <span className="text-2xs text-rl-muted">{t('campanhas.canal.imposto')}</span>
               <PctInput size="sm" className="w-[84px]" value={impostoMeta} onChange={(v) => onImpostoMeta(Math.min(v, 50))} />
             </label>
           )}
           <div className="hidden sm:block text-right w-[104px] shrink-0">
-            <p className="text-sm font-bold text-rl-text tabular-nums">{fmtBRL(derived.daily)}<span className="text-[10px] font-medium text-rl-muted">{t('campanhas.canal.porDiaSufixo')}</span></p>
+            <p className="text-sm font-bold text-rl-text tabular-nums">{fmtBRL(derived.daily)}<span className="text-2xs font-medium text-rl-muted">{t('campanhas.canal.porDiaSufixo')}</span></p>
             {derived.isMeta && (
-              <p className="text-[10px] text-rl-gold" title={t('campanhas.canal.liquidoTitulo', { valor: fmtBRL(derived.monthly) })}>
+              <p className="text-2xs text-rl-gold" title={t('campanhas.canal.liquidoTitulo', { valor: fmtBRL(derived.monthly) })}>
                 {t('campanhas.canal.liquido')}
               </p>
             )}
@@ -197,7 +197,7 @@ export default function ChannelRow({
           {/* Subdividir / adicionar conta de anúncio */}
           <button
             onClick={onAddAdAccount}
-            className="flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-medium text-rl-muted hover:text-rl-text hover:bg-rl-surface transition-colors"
+            className="flex items-center gap-1.5 px-2 py-1 rounded-md text-2xs font-medium text-rl-muted hover:text-rl-text hover:bg-rl-surface transition-colors"
             title={subdivided
               ? t('campanhas.canal.addContaTitulo')
               : t('campanhas.canal.dividirTitulo')}

@@ -25,7 +25,7 @@ function GrupoBacklog({ g, ctx, onAdd, onAddTodas }) {
           <span className="truncate">{g.titulo}</span>
           <span className="text-ln-t4 font-normal tabular">{g.tarefas.length}</span>
         </button>
-        <button type="button" onClick={() => onAddTodas(g.tarefas)} className={`text-[11px] text-ln-t3 hover:text-ln-accent inline-flex items-center gap-1 rounded px-1 ${FOCO}`} title={t('sprints.backlog.adicionarTodasGrupo')}>
+        <button type="button" onClick={() => onAddTodas(g.tarefas)} className={`text-2xs text-ln-t3 hover:text-ln-accent inline-flex items-center gap-1 rounded px-1 ${FOCO}`} title={t('sprints.backlog.adicionarTodasGrupo')}>
           <ListPlus className="w-3.5 h-3.5" /> {t('comum.todas')}
         </button>
       </div>
@@ -93,7 +93,7 @@ export default function SprintBacklog({ sprint, squadId, pessoaId = null, nomePe
       <div className="flex-1 min-h-[240px] overflow-y-auto">
         {antes}
         {grupos.map((g) => <GrupoBacklog key={`${escopo}:${g.key}`} g={g} ctx={ctx} onAdd={onAdd} onAddTodas={onAddTodas} />)}
-        {!total && <p className="py-10 text-center text-[13px] text-ln-t4">{busca || cliente ? t('sprints.backlog.nadaFiltro') : t('sprints.backlog.nenhumaAberta')}</p>}
+        {!total && <p className="py-10 text-center text-13 text-ln-t4">{busca || cliente ? t('sprints.backlog.nadaFiltro') : t('sprints.backlog.nenhumaAberta')}</p>}
       </div>
     </div>
   )

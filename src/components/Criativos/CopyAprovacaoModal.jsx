@@ -147,7 +147,7 @@ export default function CopyAprovacaoModal({ project, creative, onClose, onToast
         {/* Levas já enviadas desta geração */}
         {levas.length > 0 && (
           <div className="space-y-3">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-rl-muted">
+            <p className="text-2xs font-bold uppercase tracking-wider text-rl-muted">
               {t('criativos.aprovacao.levasEnviadas', { n: levas.length })}
             </p>
             {levas.map((leva) => (
@@ -174,7 +174,7 @@ export default function CopyAprovacaoModal({ project, creative, onClose, onToast
         ) : (
           <div className="space-y-4">
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-rl-muted mb-1 block">
+              <label className="text-2xs font-bold uppercase tracking-wider text-rl-muted mb-1 block">
                 {t('criativos.aprovacao.nomeLeva')}
               </label>
               <input
@@ -187,19 +187,19 @@ export default function CopyAprovacaoModal({ project, creative, onClose, onToast
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-rl-muted">
+                <label className="text-2xs font-bold uppercase tracking-wider text-rl-muted">
                   {t('criativos.aprovacao.criativosLeva', { sel: selected.size, total: disponiveis.length })}
                 </label>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setSelected(new Set(disponiveis.map((ad) => ad.id)))}
-                    className="text-[10px] text-rl-muted hover:text-rl-purple transition-colors"
+                    className="text-2xs text-rl-muted hover:text-rl-purple transition-colors"
                   >
                     {t('criativos.aprovacao.selecionarTodos')}
                   </button>
                   <button
                     onClick={() => setSelected(new Set())}
-                    className="text-[10px] text-rl-muted hover:text-rl-purple transition-colors"
+                    className="text-2xs text-rl-muted hover:text-rl-purple transition-colors"
                   >
                     {t('comum.limpar')}
                   </button>
@@ -228,7 +228,7 @@ export default function CopyAprovacaoModal({ project, creative, onClose, onToast
                       />
                       <span className="text-xs text-rl-text leading-snug flex-1">{ad.nome}</span>
                       {pendente && (
-                        <span className="text-[9px] font-bold text-rl-gold shrink-0 whitespace-nowrap">
+                        <span className="text-2xs font-bold text-rl-gold shrink-0 whitespace-nowrap">
                           {ad.copyAprovacao?.status === 'revisao' ? t('criativos.aprovacao.emRevisao') : t('criativos.aprovacao.comCliente')}
                         </span>
                       )}
@@ -250,7 +250,7 @@ export default function CopyAprovacaoModal({ project, creative, onClose, onToast
               <button
                 onClick={criarLeva}
                 disabled={busy || selected.size === 0}
-                className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2.5 rounded-xl bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2.5 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Link2 className="w-4 h-4" />}
                 {t('criativos.aprovacao.gerarLink')}
@@ -279,7 +279,7 @@ function LevaCard({ leva, url, copied, onCopy, onDelete }) {
       <div className="px-4 py-3 flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-bold text-rl-text truncate">{leva.nome}</p>
-          <p className="text-[11px] text-rl-muted mt-0.5">
+          <p className="text-2xs text-rl-muted mt-0.5">
             {t('criativos.aprovacao.nCriativosEnviada', { count: itens.length, data: fmtDateTime(leva.enviadoEm || leva.criadoEm) })}
           </p>
         </div>
@@ -288,7 +288,7 @@ function LevaCard({ leva, url, copied, onCopy, onDelete }) {
             cont[st] ? (
               <span
                 key={st}
-                className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${STATUS_META[st].cls}`}
+                className={`inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border ${STATUS_META[st].cls}`}
               >
                 {cont[st]} {t(`criativos.aprovacao.status.${STATUS_META[st].chave}`).toLowerCase()}
               </span>
@@ -298,26 +298,26 @@ function LevaCard({ leva, url, copied, onCopy, onDelete }) {
       </div>
 
       <div className="px-4 pb-3 flex items-center gap-2 flex-wrap">
-        <code className="text-[10px] text-rl-muted bg-rl-bg/60 border border-rl-border rounded-lg px-2 py-1 truncate max-w-full">
+        <code className="text-2xs text-rl-muted bg-rl-bg/60 border border-rl-border rounded-lg px-2 py-1 truncate max-w-full">
           {url}
         </code>
         <button
           onClick={onCopy}
-          className="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-rl-purple/10 border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/20 transition-all"
+          className="inline-flex items-center gap-1 text-2xs font-semibold px-2.5 py-1 rounded-lg bg-rl-purple/10 border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/20 transition-all"
         >
           {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
           {copied ? t('comum.copiado') : t('criativos.aprovacao.copiarLink')}
         </button>
         <button
           onClick={() => setOpen((o) => !o)}
-          className="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-1 rounded-lg text-rl-muted hover:text-rl-text transition-all"
+          className="inline-flex items-center gap-1 text-2xs font-semibold px-2.5 py-1 rounded-lg text-rl-muted hover:text-rl-text transition-all"
         >
           {open ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
           {open ? t('criativos.aprovacao.ocultarRespostas') : t('criativos.aprovacao.verRespostas')}
         </button>
         <button
           onClick={onDelete}
-          className="ml-auto text-[10px] text-rl-muted hover:text-red-400 transition-colors"
+          className="ml-auto text-2xs text-rl-muted hover:text-red-400 transition-colors"
         >
           {t('criativos.aprovacao.excluirLeva')}
         </button>
@@ -334,7 +334,7 @@ function LevaCard({ leva, url, copied, onCopy, onDelete }) {
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-xs font-semibold text-rl-text leading-snug">{it.titulo}</p>
                   <span
-                    className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${meta.cls}`}
+                    className={`inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border shrink-0 ${meta.cls}`}
                   >
                     <StIcon className="w-3 h-3" /> {t(`criativos.aprovacao.status.${meta.chave}`)}
                   </span>
@@ -342,7 +342,7 @@ function LevaCard({ leva, url, copied, onCopy, onDelete }) {
                 {st === 'reprovado' && (
                   <div className="space-y-1.5">
                     <div className="rounded-lg bg-red-500/10 border border-red-500/30 px-2.5 py-2">
-                      <p className="text-[9px] uppercase tracking-wider font-bold text-red-500">
+                      <p className="text-2xs uppercase tracking-wider font-bold text-red-500">
                         {t('criativos.aprovacao.motivo')}
                       </p>
                       <p className="text-xs text-rl-text mt-0.5 whitespace-pre-wrap">
@@ -350,7 +350,7 @@ function LevaCard({ leva, url, copied, onCopy, onDelete }) {
                       </p>
                     </div>
                     <div className="rounded-lg bg-rl-surface/60 border border-rl-border px-2.5 py-2">
-                      <p className="text-[9px] uppercase tracking-wider font-bold text-rl-muted">
+                      <p className="text-2xs uppercase tracking-wider font-bold text-rl-muted">
                         {t('criativos.aprovacao.comoDeveria')}
                       </p>
                       <p className="text-xs text-rl-text mt-0.5 whitespace-pre-wrap">
@@ -360,18 +360,18 @@ function LevaCard({ leva, url, copied, onCopy, onDelete }) {
                   </div>
                 )}
                 {(st === 'aprovado' || st === 'aprovado_editado') && (
-                  <p className="text-[10px] text-emerald-500 font-semibold">
+                  <p className="text-2xs text-emerald-500 font-semibold">
                     {t('criativos.aprovacao.naCentral')}
                     {it.aprovacao?.decididoEm ? ` · ${fmtDateTime(it.aprovacao.decididoEm)}` : ''}
                   </p>
                 )}
                 {st === 'aprovado_editado' && (
-                  <p className="text-[10px] text-rl-muted">
+                  <p className="text-2xs text-rl-muted">
                     {t('criativos.aprovacao.clienteAjustou')}
                   </p>
                 )}
                 <details className="group">
-                  <summary className="text-[10px] text-rl-muted cursor-pointer hover:text-rl-text">
+                  <summary className="text-2xs text-rl-muted cursor-pointer hover:text-rl-text">
                     {st === 'aprovado_editado' ? t('criativos.aprovacao.verCopyAprovada') : t('criativos.aprovacao.verCopyEnviada')}
                   </summary>
                   <div className="mt-2 rounded-lg bg-rl-bg/40 border border-rl-border px-3 py-2">
@@ -380,7 +380,7 @@ function LevaCard({ leva, url, copied, onCopy, onDelete }) {
                 </details>
                 {st === 'aprovado_editado' && it.conteudoOriginal && (
                   <details className="group">
-                    <summary className="text-[10px] text-rl-muted cursor-pointer hover:text-rl-text">
+                    <summary className="text-2xs text-rl-muted cursor-pointer hover:text-rl-text">
                       {t('criativos.aprovacao.verOriginal')}
                     </summary>
                     <div className="mt-2 rounded-lg bg-rl-surface/60 border border-rl-border px-3 py-2">

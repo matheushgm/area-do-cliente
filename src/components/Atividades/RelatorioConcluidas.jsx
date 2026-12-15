@@ -35,9 +35,9 @@ function FaixaDias({ porDia, hoje, diaSelecionado, onSelecionarDia }) {
   return (
     <div className="ln-card px-3 py-2.5">
       <div className="flex items-center justify-between mb-2">
-        <p className="text-[11px] text-ln-t4">{t('atividadesConcluidas.porDia')}</p>
+        <p className="text-2xs text-ln-t4">{t('atividadesConcluidas.porDia')}</p>
         {diaSelecionado && (
-          <button onClick={() => onSelecionarDia(null)} className="ln-pill !h-6 !px-2 !text-[11px]">{t('atividadesConcluidas.so', { dia: rotuloDia(diaSelecionado, hoje) })} <X className="w-3 h-3" /></button>
+          <button onClick={() => onSelecionarDia(null)} className="ln-pill !h-6 !px-2 !text-2xs">{t('atividadesConcluidas.so', { dia: rotuloDia(diaSelecionado, hoje) })} <X className="w-3 h-3" /></button>
         )}
       </div>
       <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${porDia.length}, minmax(0, 1fr))` }}>
@@ -57,7 +57,7 @@ function FaixaDias({ porDia, hoje, diaSelecionado, onSelecionarDia }) {
               <span className="w-full h-10 flex items-end">
                 <span className={`w-full rounded-sm ${d.total ? (ativo ? 'bg-ln-accent' : 'bg-ln-accent/60 group-hover:bg-ln-accent/80') : 'bg-ln-ink/[0.06]'}`} style={{ height: `${Math.max(2, h)}px` }} />
               </span>
-              <span className={`text-[11px] leading-[14px] truncate max-w-full ${d.dia === hoje ? 'text-ln-t2 font-medium' : 'text-ln-t4'}`}>{rotuloDiaBase(d.dia)}</span>
+              <span className={`text-2xs leading-[14px] truncate max-w-full ${d.dia === hoje ? 'text-ln-t2 font-medium' : 'text-ln-t4'}`}>{rotuloDiaBase(d.dia)}</span>
             </button>
           )
         })}
@@ -77,7 +77,7 @@ function Ranking({ titulo, subtitulo, itens, ativoKey, onEscolher, tipo, limite 
     <div className="ln-card px-3 py-2.5 min-w-0">
       <div className="flex items-baseline justify-between gap-2 mb-2">
         <p className="text-xs font-medium text-ln-t1">{titulo}</p>
-        <p className="text-[11px] text-ln-t4 truncate">{subtitulo}</p>
+        <p className="text-2xs text-ln-t4 truncate">{subtitulo}</p>
       </div>
       {itens.length === 0 ? (
         <p className="text-xs text-ln-t4 py-3 text-center">{t('atividadesConcluidas.nadaPorAqui')}</p>
@@ -105,19 +105,19 @@ function Ranking({ titulo, subtitulo, itens, ativoKey, onEscolher, tipo, limite 
                   <span className="grid items-center gap-x-2.5" style={{ gridTemplateColumns: '20px minmax(0,1fr) 40px 48px 36px' }}>
                     {tipo === 'pessoa'
                       ? <Avatar nome={it.nome} tamanho={20} className={it.key === SEM_RESPONSAVEL_KEY ? '' : ''} />
-                      : <span className="w-5 h-5 rounded-md bg-ln-ink/5 text-ln-t3 text-[10px] font-semibold inline-flex items-center justify-center">{String(nome).slice(0, 1).toUpperCase()}</span>}
+                      : <span className="w-5 h-5 rounded-md bg-ln-ink/5 text-ln-t3 text-2xs font-semibold inline-flex items-center justify-center">{String(nome).slice(0, 1).toUpperCase()}</span>}
                     <span className="min-w-0">
                       <span className="flex items-baseline gap-2 min-w-0">
-                        <span className={`text-[13px] truncate shrink-0 max-w-[60%] ${it.key === SEM_RESPONSAVEL_KEY ? 'text-ln-t3 italic' : 'text-ln-t1'}`}>{nome}</span>
-                        {detalhe && <span className="text-[11px] text-ln-t4 truncate min-w-0 hidden sm:inline">{detalhe}</span>}
+                        <span className={`text-13 truncate shrink-0 max-w-[60%] ${it.key === SEM_RESPONSAVEL_KEY ? 'text-ln-t3 italic' : 'text-ln-t1'}`}>{nome}</span>
+                        {detalhe && <span className="text-2xs text-ln-t4 truncate min-w-0 hidden sm:inline">{detalhe}</span>}
                       </span>
                       <span className="block h-1 mt-1 rounded-full bg-ln-ink/[0.06] overflow-hidden">
                         <span className={`block h-full rounded-full ${tipo === 'pessoa' ? 'bg-ln-accent' : 'bg-ln-teal'}`} style={{ width: `${Math.round((it.total / max) * 100)}%` }} />
                       </span>
                     </span>
                     <span className="text-xs font-semibold text-ln-t1 tabular text-right">{it.total}</span>
-                    <span className="text-[11px] text-ln-t3 tabular text-right">{fmtHoras(it.horas)}</span>
-                    <span className="text-[11px] text-ln-t4 tabular text-right">{it.pct}%</span>
+                    <span className="text-2xs text-ln-t3 tabular text-right">{fmtHoras(it.horas)}</span>
+                    <span className="text-2xs text-ln-t4 tabular text-right">{it.pct}%</span>
                   </span>
                 </button>
               </li>
@@ -126,7 +126,7 @@ function Ranking({ titulo, subtitulo, itens, ativoKey, onEscolher, tipo, limite 
         </ul>
       )}
       {itens.length > limite && (
-        <button onClick={() => setTudo((v) => !v)} className="mt-1.5 text-[11px] text-ln-t3 hover:text-ln-t1 px-2">
+        <button onClick={() => setTudo((v) => !v)} className="mt-1.5 text-2xs text-ln-t3 hover:text-ln-t1 px-2">
           {tudo ? t('atividadesConcluidas.mostrarMenos') : t('atividadesConcluidas.verTodos', { n: itens.length })}
         </button>
       )}
@@ -140,17 +140,17 @@ function LinhaTarefa({ t: tf, mostrarPessoa = false }) {
   const { t } = useI18n()
   return (
     <li className="ln-row-hover grid items-center gap-x-2.5 px-2 h-9" style={{ gridTemplateColumns: '40px 16px minmax(0,1fr) minmax(0,max-content) 44px 16px' }}>
-      <span className="text-[11px] text-ln-t4 tabular">{fmtHora(tf.concluidaEm)}</span>
+      <span className="text-2xs text-ln-t4 tabular">{fmtHora(tf.concluidaEm)}</span>
       {tf.subtarefa
         ? <CornerDownRight className="w-3.5 h-3.5 text-ln-t4" aria-label={t('atividadesConcluidas.subtarefa')} />
         : <CheckCircle2 className="w-3.5 h-3.5 text-ln-green" aria-hidden="true" />}
       <span className="min-w-0 flex items-baseline gap-2">
-        <a href={tf.url} target="_blank" rel="noreferrer" className="text-[13px] text-ln-t1 truncate hover:underline" title={tf.nome}>{tf.nome}</a>
-        {tf.lista && <span className="text-[11px] text-ln-t4 truncate hidden md:inline">{tf.lista}</span>}
-        {mostrarPessoa && tf.pessoas?.length > 0 && <span className="text-[11px] text-ln-t3 truncate hidden sm:inline">{tf.pessoas.map((p) => p.nome ? primeiroNome(p.nome) : t('atividadesConcluidas.semResp')).join(', ')}</span>}
+        <a href={tf.url} target="_blank" rel="noreferrer" className="text-13 text-ln-t1 truncate hover:underline" title={tf.nome}>{tf.nome}</a>
+        {tf.lista && <span className="text-2xs text-ln-t4 truncate hidden md:inline">{tf.lista}</span>}
+        {mostrarPessoa && tf.pessoas?.length > 0 && <span className="text-2xs text-ln-t3 truncate hidden sm:inline">{tf.pessoas.map((p) => p.nome ? primeiroNome(p.nome) : t('atividadesConcluidas.semResp')).join(', ')}</span>}
       </span>
-      <span className="text-[11px] text-ln-t3 truncate max-w-[180px] px-1.5 h-5 inline-flex items-center rounded-full bg-ln-ink/[0.04] ring-1 ring-inset ring-ln-ink/5" title={`${t('atividadesConcluidas.clienteX', { nome: nomeCliente(tf.cliente) })}${tf.tipoTarefa ? ` · ${rotuloTipoTarefa(tf.tipoTarefa)}` : ''}`}>{nomeCliente(tf.cliente)}</span>
-      <span className="text-[11px] text-ln-t3 tabular text-right" title={`${tf.origem === 'estimativa' ? t('atividadesConcluidas.horasNaTarefa') : t('atividadesConcluidas.horasPor', { origem: rotuloOrigem(tf.origem) })}${tf.tempoRegistrado ? ` · ${t('atividadesConcluidas.registradas', { horas: fmtHoras(tf.tempoRegistrado) })}` : ''}`}>
+      <span className="text-2xs text-ln-t3 truncate max-w-[180px] px-1.5 h-5 inline-flex items-center rounded-full bg-ln-ink/[0.04] ring-1 ring-inset ring-ln-ink/5" title={`${t('atividadesConcluidas.clienteX', { nome: nomeCliente(tf.cliente) })}${tf.tipoTarefa ? ` · ${rotuloTipoTarefa(tf.tipoTarefa)}` : ''}`}>{nomeCliente(tf.cliente)}</span>
+      <span className="text-2xs text-ln-t3 tabular text-right" title={`${tf.origem === 'estimativa' ? t('atividadesConcluidas.horasNaTarefa') : t('atividadesConcluidas.horasPor', { origem: rotuloOrigem(tf.origem) })}${tf.tempoRegistrado ? ` · ${t('atividadesConcluidas.registradas', { horas: fmtHoras(tf.tempoRegistrado) })}` : ''}`}>
         {fmtHoras(tf.horas)}{tf.origem !== 'estimativa' ? <span className="text-ln-t4">*</span> : ''}
       </span>
       <a href={tf.url} target="_blank" rel="noreferrer" className="ln-iconbtn !w-6 !h-6 opacity-0 group-hover/dia:opacity-100 focus:opacity-100" aria-label={t('atividadesPlanejador.abrirClickup')} title={t('atividadesPlanejador.abrirClickup')}><ExternalLink className="w-3 h-3" /></a>
@@ -174,8 +174,8 @@ function SecaoPessoa({ p, hoje, abertoInicial = true, mostrarPessoa = false, onF
         <ChevronRight className={`w-3.5 h-3.5 text-ln-t4 shrink-0 transition-transform ${aberto ? 'rotate-90' : ''}`} />
         <Avatar nome={p.nome} tamanho={24} />
         <span className="min-w-0 flex-1 flex items-baseline gap-2 flex-wrap">
-          <span className={`text-[13px] font-medium truncate ${semResp ? 'text-ln-t3 italic' : 'text-ln-t1'}`}>{nome}</span>
-          <span className="text-[11px] text-ln-t4 truncate">
+          <span className={`text-13 font-medium truncate ${semResp ? 'text-ln-t3 italic' : 'text-ln-t1'}`}>{nome}</span>
+          <span className="text-2xs text-ln-t4 truncate">
             {t('atividades.nTarefas', { count: p.total })} · {fmtHoras(p.horas)}
             {p.tempoRegistrado ? ` (${t('atividadesConcluidas.registradas', { horas: fmtHoras(p.tempoRegistrado) })})` : ''}
             {' · '}{t('atividadesConcluidas.nClientes', { count: p.clientes.length })}
@@ -185,11 +185,11 @@ function SecaoPessoa({ p, hoje, abertoInicial = true, mostrarPessoa = false, onF
         </span>
         <span className="hidden md:flex items-center gap-1 shrink-0">
           {p.clientes.slice(0, 4).map((c) => (
-            <span key={c.nome} role="button" tabIndex={-1} onClick={(e) => { e.stopPropagation(); onFiltrarCliente?.(c.nome) }} className="text-[11px] text-ln-t3 px-1.5 h-5 inline-flex items-center rounded-full bg-ln-ink/[0.04] ring-1 ring-inset ring-ln-ink/5 hover:bg-ln-ink/[0.08] cursor-pointer" title={t('atividadesConcluidas.filtrarPor', { nome: nomeCliente(c.nome) })}>
+            <span key={c.nome} role="button" tabIndex={-1} onClick={(e) => { e.stopPropagation(); onFiltrarCliente?.(c.nome) }} className="text-2xs text-ln-t3 px-1.5 h-5 inline-flex items-center rounded-full bg-ln-ink/[0.04] ring-1 ring-inset ring-ln-ink/5 hover:bg-ln-ink/[0.08] cursor-pointer" title={t('atividadesConcluidas.filtrarPor', { nome: nomeCliente(c.nome) })}>
               {nomeCliente(c.nome)} <span className="text-ln-t4 ml-1 tabular">{c.tarefas}</span>
             </span>
           ))}
-          {p.clientes.length > 4 && <span className="text-[11px] text-ln-t4 tabular">+{p.clientes.length - 4}</span>}
+          {p.clientes.length > 4 && <span className="text-2xs text-ln-t4 tabular">+{p.clientes.length - 4}</span>}
         </span>
       </button>
       {aberto && (
@@ -197,8 +197,8 @@ function SecaoPessoa({ p, hoje, abertoInicial = true, mostrarPessoa = false, onF
           {p.dias.map((d) => (
             <div key={d.dia} className="group/dia">
               <div className="flex items-center gap-2 h-8 px-3 bg-ln-ink/[0.02] border-b border-ln-ink/5">
-                <span className="text-[11px] font-medium text-ln-t2">{rotuloDia(d.dia, hoje)}</span>
-                <span className="text-[11px] text-ln-t4 tabular">{t('atividades.nTarefas', { count: d.tarefas.length })} · {fmtHoras(d.horas)}</span>
+                <span className="text-2xs font-medium text-ln-t2">{rotuloDia(d.dia, hoje)}</span>
+                <span className="text-2xs text-ln-t4 tabular">{t('atividades.nTarefas', { count: d.tarefas.length })} · {fmtHoras(d.horas)}</span>
               </div>
               <ul className="py-1">
                 {d.tarefas.map((t) => <LinhaTarefa key={`${t.id}:${d.dia}`} t={t} mostrarPessoa={mostrarPessoa} />)}
@@ -266,11 +266,11 @@ export default function RelatorioConcluidas({ rel, periodo, intervalo, filtros, 
       {/* cabeçalho */}
       <div className="flex items-start justify-between gap-3 px-1">
         <div className="min-w-0">
-          <h2 className="text-[13px] font-medium text-ln-t1 flex items-center gap-2">
+          <h2 className="text-13 font-medium text-ln-t1 flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-ln-green" /> {t('atividadesConcluidas.tituloPeriodo', { periodo: textoPeriodo(periodo, intervalo) })}
             <span className="text-ln-t4 font-normal tabular">{rotuloIntervalo(intervalo)}</span>
           </h2>
-          <p className="text-[11px] text-ln-t4 mt-0.5">
+          <p className="text-2xs text-ln-t4 mt-0.5">
             {t('atividadesConcluidas.descricao')}
             {rel.geradoEm ? ` ${t('atividadesConcluidas.lido', { quando: fmtRelativo(rel.geradoEm) })}` : ''}
             {rel.truncado ? ` ${t('atividadesConcluidas.cortada', { n: (2000).toLocaleString(locale) })}` : ''}
@@ -311,8 +311,8 @@ export default function RelatorioConcluidas({ rel, periodo, intervalo, filtros, 
           {base.totais.tarefas === 0 ? (
             <div className="ln-card px-3 py-8 text-center">
               <CheckCircle2 className="w-5 h-5 text-ln-t4 mx-auto mb-2" />
-              <p className="text-[13px] text-ln-t2">{t('atividadesConcluidas.nenhuma', { periodo: textoPeriodo(periodo, intervalo) })}</p>
-              <p className="text-[11px] text-ln-t4 mt-1">{t('atividadesConcluidas.conta')}</p>
+              <p className="text-13 text-ln-t2">{t('atividadesConcluidas.nenhuma', { periodo: textoPeriodo(periodo, intervalo) })}</p>
+              <p className="text-2xs text-ln-t4 mt-1">{t('atividadesConcluidas.conta')}</p>
             </div>
           ) : (
             <>
@@ -339,7 +339,7 @@ export default function RelatorioConcluidas({ rel, periodo, intervalo, filtros, 
               {/* relatório por colaborador */}
               <div className="flex items-baseline justify-between px-1 pt-2">
                 <h3 className="text-xs font-medium text-ln-t1">{t('atividadesConcluidas.relatorio')}</h3>
-                <p className="text-[11px] text-ln-t4">{t('atividadesConcluidas.secoes', { count: ag.porPessoa.length })} · {t('atividadesConcluidas.divididoPorDia')}</p>
+                <p className="text-2xs text-ln-t4">{t('atividadesConcluidas.secoes', { count: ag.porPessoa.length })} · {t('atividadesConcluidas.divididoPorDia')}</p>
               </div>
               {ag.porPessoa.length === 0 ? (
                 <div className="ln-card px-3 py-6 text-center text-xs text-ln-t4">{t('atividadesConcluidas.nenhumaFiltros')}</div>

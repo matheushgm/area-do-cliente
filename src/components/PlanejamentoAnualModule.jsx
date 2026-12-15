@@ -129,7 +129,7 @@ function SectionNav({ active, setActive, data }) {
         <button key={s.id} onClick={() => setActive(s.id)}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-medium transition-all ${
             active === s.id
-              ? 'bg-gradient-rl text-white border-transparent shadow-glow'
+              ? 'bg-gradient-rl text-white border-transparent'
               : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-text hover:border-rl-green/30'
           }`}>
           <span>{s.emoji}</span>

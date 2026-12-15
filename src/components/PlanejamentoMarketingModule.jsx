@@ -485,7 +485,7 @@ export default function PlanejamentoMarketingModule({ project }) {
               ].map(o => (
                 <button key={o.k} type="button" title={t(`planejamentoMarketing.dist.${o.k}.dica`)} onClick={() => set('distribuicao', o.k)}
                   className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all ${
-                    (data.distribuicao || 'composto') === o.k ? 'bg-rl-cyan text-white shadow-glow' : 'text-rl-muted hover:text-rl-text'
+                    (data.distribuicao || 'composto') === o.k ? 'bg-rl-cyan text-white' : 'text-rl-muted hover:text-rl-text'
                   }`}>
                   {t(`planejamentoMarketing.dist.${o.k}.rotulo`)}
                 </button>
@@ -535,7 +535,7 @@ export default function PlanejamentoMarketingModule({ project }) {
             </tbody>
           </table>
         </div>
-        <p className="text-[11px] text-rl-muted mt-3 flex items-center gap-1.5">
+        <p className="text-2xs text-rl-muted mt-3 flex items-center gap-1.5">
           <Users2 className="w-3 h-3 shrink-0" />
           {t('planejamentoMarketing.rodape1')}
           {' '}{t('planejamentoMarketing.rodape2')}

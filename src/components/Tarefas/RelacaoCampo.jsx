@@ -25,17 +25,17 @@ export default function RelacaoCampo({ valor, opcoes, onChange, vazio: vazioPedi
         <div className="p-1 overflow-y-auto">
           {opcoes.length === 0 && <p className="px-2.5 py-2 text-xs text-ln-t4">{t('tarefaPainel.nadaCriado')}</p>}
           {opcoes.map((o) => (
-            <button key={o.id} type="button" onClick={() => { setOpen(false); onChange(o.id) }} className={`w-full flex items-center gap-2 h-8 px-2.5 rounded-md text-[13px] hover:bg-ln-ink/5 ${o.id === valor ? 'text-ln-t1' : 'text-ln-t2'}`}>
+            <button key={o.id} type="button" onClick={() => { setOpen(false); onChange(o.id) }} className={`w-full flex items-center gap-2 h-8 px-2.5 rounded-md text-13 hover:bg-ln-ink/5 ${o.id === valor ? 'text-ln-t1' : 'text-ln-t2'}`}>
               <i className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: cor }} />
               <span className="truncate">{o.rotulo}</span>
-              {o.sub && <span className="text-[11px] text-ln-t4 ml-auto shrink-0">{o.sub}</span>}
+              {o.sub && <span className="text-2xs text-ln-t4 ml-auto shrink-0">{o.sub}</span>}
               {o.id === valor && <Check className="w-3.5 h-3.5 ml-1 text-ln-accent shrink-0" />}
             </button>
           ))}
           {valor && (
             <>
               <div className="border-t border-ln-ink/5 my-1" />
-              <button type="button" onClick={() => { setOpen(false); onChange(null) }} className="w-full flex items-center gap-2 h-8 px-2.5 rounded-md text-[13px] text-ln-t2 hover:bg-ln-ink/5">
+              <button type="button" onClick={() => { setOpen(false); onChange(null) }} className="w-full flex items-center gap-2 h-8 px-2.5 rounded-md text-13 text-ln-t2 hover:bg-ln-ink/5">
                 <X className="w-3.5 h-3.5 text-ln-t4" /> {t('comum.limpar')}
               </button>
             </>

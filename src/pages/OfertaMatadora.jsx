@@ -238,7 +238,7 @@ export default function OfertaMatadora({ project, onSave }) {
             <Trash2 className="w-3.5 h-3.5" /> {t('comum.excluir')}
           </button>
         </div>
-        <p className="text-[11px] text-rl-muted">
+        <p className="text-2xs text-rl-muted">
           {t('oferta.abasDica')}
         </p>
       </div>

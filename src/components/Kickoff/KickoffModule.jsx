@@ -212,7 +212,7 @@ export default function KickoffModule({ project }) {
                 <button
                   key={opt.value}
                   onClick={() => handleChooseType(opt.value)}
-                  className={`glass-card p-5 text-left hover:border-${opt.color}/50 hover:shadow-glow transition-all duration-200 group`}
+                  className={`glass-card p-5 text-left hover:border-${opt.color}/50 hover:shadow-xl transition-all duration-200 group`}
                 >
                   <div className={`w-11 h-11 rounded-xl bg-${opt.color}/10 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform`}>
                     <Icon className={`w-5 h-5 text-${opt.color}`} />
@@ -300,21 +300,21 @@ export default function KickoffModule({ project }) {
             <ChevronLeft className="w-3.5 h-3.5" /> {t('kickoff.anterior')}
           </button>
 
-          <p className="text-[10px] text-rl-muted">
+          <p className="text-2xs text-rl-muted">
             {answered ? t('kickoff.respondida') : t('kickoff.podePular')}
           </p>
 
           {safeStepIndex < questions.length - 1 ? (
             <button
               onClick={nextStep}
-              className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all"
+              className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all"
             >
               {t('kickoff.proxima')} <ChevronRight className="w-4 h-4" />
             </button>
           ) : (
             <button
               onClick={finish}
-              className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-green text-white shadow-glow hover:bg-rl-green/90 transition-all"
+              className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-green text-white hover:bg-rl-green/90 transition-all"
             >
               <Sparkles className="w-4 h-4" /> {t('kickoff.verDiagnostico')}
             </button>

@@ -90,7 +90,7 @@ function ChoiceCards({ options, value, onChange }) {
             }`}
           >
             <p className="text-sm font-semibold text-rl-text">{o.label}</p>
-            {o.hint && <p className="text-[11px] text-rl-muted mt-0.5 leading-snug">{o.hint}</p>}
+            {o.hint && <p className="text-2xs text-rl-muted mt-0.5 leading-snug">{o.hint}</p>}
           </button>
         )
       })}
@@ -163,7 +163,7 @@ export function StepDiagnostico({ oferta, set, q, avancar }) {
           </p>
           <p className="text-xs text-rl-muted mt-1 leading-relaxed">{verdict.desc}</p>
           {verdict.id === 'nao_cabe' && (
-            <p className="text-[11px] text-rl-muted mt-2 flex items-start gap-1.5">
+            <p className="text-2xs text-rl-muted mt-2 flex items-start gap-1.5">
               <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               {t('ofertaPassos.diagnostico.naoCabe')}
             </p>
@@ -238,7 +238,7 @@ export function StepProblemas({ oferta, set, project, publicMode, q }) {
               <span className="w-2 h-2 rounded-full" style={{ background: d.color }} />
               <p className="text-sm font-semibold text-rl-text">{d.label}</p>
             </div>
-            <p className="text-[11px] text-rl-muted">{d.hint}</p>
+            <p className="text-2xs text-rl-muted">{d.hint}</p>
             {problemas.filter((p) => p.driver === d.id).map((p) => (
               <div key={p.id} className="flex items-center gap-1.5">
                 <input value={p.texto} onChange={(e) => update(p.id, e.target.value)} placeholder={t('ofertaPassos.problemas.objecaoPh')} className={`input-field flex-1 ${isAll(q) ? 'py-1.5 text-xs' : 'py-2 text-sm'}`} />
@@ -293,7 +293,7 @@ export function StepSolucoes({ oferta, set, project, publicMode, q }) {
       <div className="space-y-2">
         {pick(problemas.map((p) => (
           <div key={p.id} className="glass-card p-3 space-y-1.5">
-            {!isAll(q) && <p className="text-[11px] uppercase tracking-wide text-rl-muted">{t('ofertaPassos.solucoes.objecao')} · {DRIVER_BY_ID[p.driver]?.label}</p>}
+            {!isAll(q) && <p className="text-2xs uppercase tracking-wide text-rl-muted">{t('ofertaPassos.solucoes.objecao')} · {DRIVER_BY_ID[p.driver]?.label}</p>}
             <p className={`${isAll(q) ? 'text-xs text-rl-muted' : 'text-sm font-medium text-rl-text'} flex items-center gap-1.5`}>
               <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: DRIVER_BY_ID[p.driver]?.color }} />
               {p.texto || t('ofertaPassos.objecaoSemTexto')}
@@ -376,7 +376,7 @@ export function StepNucleo({ oferta, set, project, publicMode, q }) {
             <span className="text-xs font-medium text-rl-muted w-20 shrink-0">{t('ofertaPassos.nucleo.entregaN', { n: idx + 1 })}</span>
             <input value={i.nome} onChange={(ev) => updItem(i.id, { nome: ev.target.value })} placeholder={t('ofertaPassos.nucleo.entregaPh')} className="input-field flex-1 py-1.5 text-xs" />
             <div className="flex items-center gap-0.5 shrink-0">
-              <span className="text-[11px] text-rl-muted">R$</span>
+              <span className="text-2xs text-rl-muted">R$</span>
               <input type="number" value={i.valor} onChange={(ev) => updItem(i.id, { valor: ev.target.value })} placeholder="0" className="input-field py-1.5 text-xs w-20" />
             </div>
             <button onClick={() => rmItem(i.id)} className="p-1 text-rl-muted hover:text-rl-red shrink-0"><X className="w-3.5 h-3.5" /></button>
@@ -471,7 +471,7 @@ export function StepBonus({ oferta, set, project, publicMode }) {
       <div className="space-y-2">
         {bonus.map((b, i) => (
           <div key={i} className="flex items-center gap-2">
-            <span className="text-[11px] text-rl-muted w-4 text-right shrink-0">{i + 1}.</span>
+            <span className="text-2xs text-rl-muted w-4 text-right shrink-0">{i + 1}.</span>
             <input value={b} onChange={(e) => upd(i, e.target.value)} placeholder={t('ofertaPassos.bonus.ph')} className="input-field flex-1 py-2 text-sm" />
             {bonus.length > 1 && <button onClick={() => rm(i)} className="p-1.5 text-rl-muted hover:text-rl-red shrink-0"><X className="w-3.5 h-3.5" /></button>}
           </div>
@@ -507,7 +507,7 @@ export function StepGarantia({ oferta, set, project, publicMode, q }) {
           return (
             <button key={tp.value} onClick={() => pickTipo(tp)} className={`text-left p-3 rounded-xl border transition-all ${active ? 'border-rl-gold bg-rl-gold/10' : 'border-rl-border hover:border-rl-gold/40'}`}>
               <p className="text-sm font-semibold text-rl-text">{tp.label}</p>
-              <p className="text-[11px] text-rl-muted mt-0.5 leading-snug">{tp.dica}</p>
+              <p className="text-2xs text-rl-muted mt-0.5 leading-snug">{tp.dica}</p>
             </button>
           )
         })}
@@ -558,8 +558,8 @@ function NomeExemplos({ onPick }) {
             </button>
             {/* pt-1 = ponte de hover (sem dead zone entre botão e popover) */}
             <div className="absolute left-0 top-full pt-1 w-72 z-20 hidden group-hover:block">
-              <div className="glass-card p-2 space-y-0.5 border border-rl-gold/20 shadow-glow">
-                <p className="text-[10px] uppercase tracking-wide text-rl-gold font-semibold px-1 pb-0.5">
+              <div className="glass-card p-2 space-y-0.5 border border-rl-gold/20 shadow-xl">
+                <p className="text-2xs uppercase tracking-wide text-rl-gold font-semibold px-1 pb-0.5">
                   {t('ofertaPassos.nome.exemplosTitulo', { tipo: ex.label })}
                 </p>
                 {nomes.map((n, i) => (
@@ -608,7 +608,7 @@ export function StepNome({ oferta, set, project, publicMode, q }) {
       </div>
       {preview && (
         <div className="rounded-xl border border-rl-gold/30 bg-rl-gold/5 p-3">
-          <p className="text-[11px] text-rl-muted">{t('ofertaPassos.nome.previa')}</p>
+          <p className="text-2xs text-rl-muted">{t('ofertaPassos.nome.previa')}</p>
           <p className="text-sm font-semibold text-rl-text">{preview}</p>
           <button onClick={() => set('nome', preview)} className="text-xs text-rl-gold hover:text-rl-gold/80 mt-1">{t('ofertaPassos.nome.usarComoNome')} →</button>
         </div>

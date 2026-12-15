@@ -40,7 +40,7 @@ const dominio = (url) => { try { return new URL(url).host + new URL(url).pathnam
 function StatusPill({ status }) {
   const { t } = useI18n()
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold ${COR_STATUS[status] || ''}`}>
+    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-2xs font-semibold ${COR_STATUS[status] || ''}`}>
       {status === 'rodando' && <span className="w-1.5 h-1.5 rounded-full bg-rl-green animate-pulse" />}
       {t(`testesAB.status.${status}`)}
     </span>
@@ -154,7 +154,7 @@ function ListaTestes() {
         <div className="glass-card overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-[11px] text-rl-muted border-b border-rl-border">
+              <tr className="text-2xs text-rl-muted border-b border-rl-border">
                 <th className="text-left font-medium px-4 py-3">{t('testesAB.col.teste')}</th>
                 <th className="text-left font-medium px-3 py-3 whitespace-nowrap">{t('testesAB.col.cliente')}</th>
                 <th className="text-left font-medium px-3 py-3 whitespace-nowrap">{t('testesAB.col.status')}</th>
@@ -170,7 +170,7 @@ function ListaTestes() {
                 <tr key={x.id} onClick={() => navigate(`${base}/${x.id}`)} className="border-b border-rl-border last:border-0 hover:bg-rl-surface/60 cursor-pointer">
                   <td className="px-4 py-3">
                     <div className="font-semibold text-rl-text">{x.nome}</div>
-                    <div className="text-[11px] text-rl-muted truncate max-w-[280px]">{t(`testesAB.tiposCurto.${x.tipo}`)} · {dominio(x.url)}</div>
+                    <div className="text-2xs text-rl-muted truncate max-w-[280px]">{t(`testesAB.tiposCurto.${x.tipo}`)} · {dominio(x.url)}</div>
                   </td>
                   <td className="px-3 py-3 text-rl-subtle whitespace-nowrap">{nomeCliente[x.project_id] || t('testesAB.semCliente')}</td>
                   <td className="px-3 py-3"><StatusPill status={x.status} /></td>
@@ -290,7 +290,7 @@ function Campo({ rotulo, ajuda, children }) {
     <label className="block space-y-1.5">
       <span className="text-xs font-semibold text-rl-subtle">{rotulo}</span>
       {children}
-      {ajuda && <span className="block text-[11px] text-rl-muted">{ajuda}</span>}
+      {ajuda && <span className="block text-2xs text-rl-muted">{ajuda}</span>}
     </label>
   )
 }
@@ -498,10 +498,10 @@ function DetalheTeste({ id }) {
           <div className="h-2.5 rounded-full bg-rl-surface overflow-hidden">
             <div className={`h-full rounded-full ${a.minimoAtingido ? 'bg-rl-green' : 'bg-rl-purple'}`} style={{ width: `${Math.round(a.progresso * 100)}%` }} />
           </div>
-          <p className="text-[11px] text-rl-muted">{t('testesAB.detalhe.relevanciaProgresso', { atual: Math.round(a.progresso * 100) })}</p>
+          <p className="text-2xs text-rl-muted">{t('testesAB.detalhe.relevanciaProgresso', { atual: Math.round(a.progresso * 100) })}</p>
           <p className="text-sm text-rl-subtle">{mensagem}</p>
-          {intervalo && <p className="text-[11px] text-rl-muted">{t('testesAB.periodo.leituraDoPeriodo')}</p>}
-          {teste.status === 'rodando' && <p className="text-[11px] text-rl-muted">{t('testesAB.detalhe.atualizado')}</p>}
+          {intervalo && <p className="text-2xs text-rl-muted">{t('testesAB.periodo.leituraDoPeriodo')}</p>}
+          {teste.status === 'rodando' && <p className="text-2xs text-rl-muted">{t('testesAB.detalhe.atualizado')}</p>}
         </div>
       </div>
 
@@ -525,7 +525,7 @@ function DetalheTeste({ id }) {
         <div className={`glass-card overflow-x-auto transition-opacity ${lendoPeriodo ? 'opacity-50' : ''}`}>
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-[11px] text-rl-muted border-b border-rl-border">
+              <tr className="text-2xs text-rl-muted border-b border-rl-border">
                 <th className="text-left font-medium px-4 py-3">{t('testesAB.col.hipotese')}</th>
                 <th className="text-right font-medium px-3 py-3 whitespace-nowrap">{t('testesAB.col.taxa')}</th>
                 <th className="text-right font-medium px-3 py-3 whitespace-nowrap">{t('testesAB.col.visitas')}</th>
@@ -547,8 +547,8 @@ function DetalheTeste({ id }) {
                     <td className="px-4 py-3 min-w-[240px]">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-rl-text">{v.nome}</span>
-                        {v.original && <span className="px-1.5 py-0.5 rounded-md bg-rl-green/10 text-rl-green text-[10px] font-semibold">{t('testesAB.detalhe.atual')}</span>}
-                        {venceu && <span className="px-1.5 py-0.5 rounded-md bg-rl-gold/15 text-rl-gold text-[10px] font-semibold flex items-center gap-1"><Trophy className="w-3 h-3" />{t('testesAB.detalhe.vencedor')}</span>}
+                        {v.original && <span className="px-1.5 py-0.5 rounded-md bg-rl-green/10 text-rl-green text-2xs font-semibold">{t('testesAB.detalhe.atual')}</span>}
+                        {venceu && <span className="px-1.5 py-0.5 rounded-md bg-rl-gold/15 text-rl-gold text-2xs font-semibold flex items-center gap-1"><Trophy className="w-3 h-3" />{t('testesAB.detalhe.vencedor')}</span>}
                       </div>
                       {v.hipotese && <p className="text-xs text-rl-muted mt-0.5">{v.hipotese}</p>}
                       {!v.original && teste.tipo === 'texto' && Object.entries(v.conteudo || {}).filter(([, txt]) => txt).map(([slot, txt]) => (
@@ -556,7 +556,7 @@ function DetalheTeste({ id }) {
                       ))}
                       {!v.original && teste.tipo === 'pagina' && v.url && <p className="text-xs text-rl-subtle mt-1 break-all">{v.url}</p>}
                       {previa && (
-                        <a href={previa} target="_blank" rel="noopener noreferrer" title={t('testesAB.detalhe.previaAjuda')} className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-rl-purple hover:underline">
+                        <a href={previa} target="_blank" rel="noopener noreferrer" title={t('testesAB.detalhe.previaAjuda')} className="mt-1.5 inline-flex items-center gap-1 text-2xs text-rl-purple hover:underline">
                           <ExternalLink className="w-3 h-3" />{t('testesAB.detalhe.previa')}
                         </a>
                       )}
@@ -567,13 +567,13 @@ function DetalheTeste({ id }) {
                     <td className="px-3 py-3 text-right tabular-nums">{num(v.impressoes, locale)}</td>
                     <td className="px-3 py-3 text-right tabular-nums">
                       {num(v.conversoes, locale)}
-                      {v.conversoes > 0 && <div className="text-[10px] text-rl-muted whitespace-nowrap">{t('testesAB.detalhe.leadsCliques', { lead: v.conversoesLead, clique: v.conversoesClique })}</div>}
+                      {v.conversoes > 0 && <div className="text-2xs text-rl-muted whitespace-nowrap">{t('testesAB.detalhe.leadsCliques', { lead: v.conversoesLead, clique: v.conversoesClique })}</div>}
                     </td>
                     <td className="px-3 py-3 text-right tabular-nums">
                       {v.chance == null ? '-' : (
                         <span className={v.chance >= 0.95 ? 'text-rl-green font-semibold' : v.chance <= 0.05 ? 'text-rl-red' : 'text-rl-subtle'}>{fmtChance(v.chance)}</span>
                       )}
-                      {v.lift != null && v.visitas > 0 && <div className="text-[10px] text-rl-muted">{v.lift >= 0 ? '+' : ''}{pct(v.lift, 0)}</div>}
+                      {v.lift != null && v.visitas > 0 && <div className="text-2xs text-rl-muted">{v.lift >= 0 ? '+' : ''}{pct(v.lift, 0)}</div>}
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex items-center gap-1">
@@ -765,7 +765,7 @@ function LinkVariacao({ link, codigo }) {
   }
   return (
     <button type="button" onClick={copiar} title={`${t('testesAB.detalhe.linkAjuda')}\n${link}`}
-      className="mt-1 flex items-center gap-1 text-[11px] text-rl-muted hover:text-rl-text">
+      className="mt-1 flex items-center gap-1 text-2xs text-rl-muted hover:text-rl-text">
       {copiado ? <Check className="w-3 h-3 text-rl-green" /> : <Copy className="w-3 h-3" />}
       <span>{copiado ? t('testesAB.instalacao.copiado') : t('testesAB.detalhe.link')}</span>
       <code className="px-1 rounded bg-rl-surface text-rl-subtle">?{PARAM_URL}={codigo}</code>
@@ -846,7 +846,7 @@ function VariacaoModal({ teste, variacao, onClose, onSalvo }) {
           <input className="input-field" value={codigo} onChange={(e) => setCodigo(e.target.value)}
             onBlur={() => setCodigo((c) => normalizarCodigo(c))}
             placeholder={variacao ? '' : t('testesAB.variacao.codigoPh')} />
-          <p className="text-[11px] text-rl-muted mt-1">
+          <p className="text-2xs text-rl-muted mt-1">
             {t('testesAB.variacao.codigoAjuda')}
             {exemploUrl && <> <code className="break-all text-rl-subtle">{exemploUrl}</code></>}
           </p>
@@ -864,7 +864,7 @@ function VariacaoModal({ teste, variacao, onClose, onSalvo }) {
           <div className="space-y-3">
             <div>
               <p className="text-xs font-semibold text-rl-subtle">{t('testesAB.variacao.conteudo')}</p>
-              <p className="text-[11px] text-rl-muted">{t('testesAB.variacao.conteudoAjuda')}</p>
+              <p className="text-2xs text-rl-muted">{t('testesAB.variacao.conteudoAjuda')}</p>
             </div>
             {slots.map((s) => (
               <Campo key={s} rotulo={<code className="text-rl-text">data-ab=&quot;{s}&quot;</code>}>

@@ -48,9 +48,9 @@ export default function CreativeCard({ content, index, type, companyName, onChan
     <div className="glass-card p-5 border border-rl-border/60">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-bold text-rl-muted uppercase tracking-wider">{t('criativos.card.criativoN', { n: index + 1 })}</span>
+          <span className="text-2xs font-bold text-rl-muted uppercase tracking-wider">{t('criativos.card.criativoN', { n: index + 1 })}</span>
           {fmtDate(createdAt, { time: true }) && (
-            <span className="text-[10px] text-rl-muted/70">· {fmtDate(createdAt, { time: true })}</span>
+            <span className="text-2xs text-rl-muted/70">· {fmtDate(createdAt, { time: true })}</span>
           )}
         </div>
         <div className="flex items-center gap-1.5">
@@ -60,7 +60,7 @@ export default function CreativeCard({ content, index, type, companyName, onChan
               <button
                 onClick={saveEdit}
                 title={t('criativos.card.salvarEdicao')}
-                className="flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-lg bg-rl-purple/10 border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/20 transition-all"
+                className="flex items-center gap-1.5 text-2xs px-2.5 py-1 rounded-lg bg-rl-purple/10 border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/20 transition-all"
               >
                 <Check className="w-3 h-3" />
                 {t('comum.salvar')}
@@ -68,7 +68,7 @@ export default function CreativeCard({ content, index, type, companyName, onChan
               <button
                 onClick={cancelEdit}
                 title={t('criativos.card.cancelarEdicao')}
-                className="flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-red-400 transition-all"
+                className="flex items-center gap-1.5 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-red-400 transition-all"
               >
                 <X className="w-3 h-3" />
                 {t('comum.cancelar')}
@@ -81,7 +81,7 @@ export default function CreativeCard({ content, index, type, companyName, onChan
                 <button
                   onClick={startEdit}
                   title={t('criativos.card.editarAnuncio')}
-                  className="flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-blue transition-all"
+                  className="flex items-center gap-1.5 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-blue transition-all"
                 >
                   <Pencil className="w-3 h-3" />
                   {t('comum.editar')}
@@ -91,14 +91,14 @@ export default function CreativeCard({ content, index, type, companyName, onChan
                 onClick={handleExport}
                 disabled={exporting}
                 title={t('criativos.card.exportarPdf')}
-                className="flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-purple transition-all disabled:opacity-50"
+                className="flex items-center gap-1.5 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-purple transition-all disabled:opacity-50"
               >
                 <FileDown className="w-3 h-3" />
                 PDF
               </button>
               <button
                 onClick={handleCopy}
-                className="flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-purple transition-all"
+                className="flex items-center gap-1.5 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-purple transition-all"
               >
                 {copied ? <CheckCheck className="w-3 h-3 text-rl-green" /> : <Copy className="w-3 h-3" />}
                 {copied ? t('comum.copiado') : t('comum.copiar')}

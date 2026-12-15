@@ -726,7 +726,7 @@ export default function AreaTarefas({
     // Separar: nome da tarefa-pai para Quadro, Calendário e Gantt
     nomePai: config.subtarefas === 'separar' ? (it) => (it.parent_id ? t.itens[it.parent_id]?.titulo || null : null) : undefined,
     rotuloPai: config.subtarefas === 'separar' ? (it) => (it.parent_id && t.itens[it.parent_id] ? (
-      <span className="inline-flex items-center gap-1 ml-1.5 min-w-0 text-[11px] text-ln-t4" title={tr('tarefas.area.subtarefaDe', { titulo: t.itens[it.parent_id].titulo })}>
+      <span className="inline-flex items-center gap-1 ml-1.5 min-w-0 text-2xs text-ln-t4" title={tr('tarefas.area.subtarefaDe', { titulo: t.itens[it.parent_id].titulo })}>
         <CornerDownRight className="w-3 h-3 shrink-0" /><span className="truncate max-w-[220px]">{t.itens[it.parent_id].titulo}</span>
       </span>
     ) : null) : undefined,
@@ -978,14 +978,14 @@ export default function AreaTarefas({
         {/* Conteúdo rolável */}
         <div className={`flex-1 min-h-0 bg-ln-bg ${((view === 'quadro' || view === 'gantt') && !comTopo && mostrarViews) || semRolagem ? 'overflow-hidden' : 'overflow-auto'}`}>
           {t.loadingEstrutura || vt.loading ? (
-            <div className="flex items-center justify-center py-20 text-ln-t4 text-[13px] gap-2"><Loader2 className="w-4 h-4 animate-spin" /> {tr('tarefas.area.carregando')}</div>
+            <div className="flex items-center justify-center py-20 text-ln-t4 text-13 gap-2"><Loader2 className="w-4 h-4 animate-spin" /> {tr('tarefas.area.carregando')}</div>
           ) : secao ? secao(api) : (
             <>
               {antesDaView}
               {view === 'calendario' ? (
                 <CalendarioView itens={filtrados} ctx={ctx} />
               ) : view === 'gantt' ? (
-                <Suspense fallback={<div className="flex items-center justify-center py-20 text-ln-t4 text-[13px] gap-2"><Loader2 className="w-4 h-4 animate-spin" /> {tr('tarefas.area.carregando')}</div>}>
+                <Suspense fallback={<div className="flex items-center justify-center py-20 text-ln-t4 text-13 gap-2"><Loader2 className="w-4 h-4 animate-spin" /> {tr('tarefas.area.carregando')}</div>}>
                   <GanttView
                     itens={filtrados} ctx={ctx} filhosDe={filhosVisao} mostrarConcluidas={mostrarConcluidas} altura={comTopo ? 560 : '100%'}
                     userId={user?.id || null} agendarPush={t.agendarPush} avisar={showToast}

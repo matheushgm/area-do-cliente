@@ -23,14 +23,14 @@ function Caixa({ titulo, sub, opcional, destaque, tag }) {
       } ${destaque ? 'bg-rl-purple/10' : 'bg-rl-surface'}`}
     >
       <div className="flex items-center gap-1.5">
-        <span className={`text-[15px] leading-tight ${destaque ? 'font-bold text-rl-text' : 'font-semibold text-rl-text'}`}>{titulo}</span>
+        <span className={`text-base leading-tight ${destaque ? 'font-bold text-rl-text' : 'font-semibold text-rl-text'}`}>{titulo}</span>
         {tag && (
-          <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-rl-cyan/15 text-rl-cyan border border-rl-cyan/30">
+          <span className="text-2xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-rl-cyan/15 text-rl-cyan border border-rl-cyan/30">
             {tag}
           </span>
         )}
       </div>
-      {sub && <div className="text-[12px] text-rl-muted leading-tight mt-1">{sub}</div>}
+      {sub && <div className="text-xs text-rl-muted leading-tight mt-1">{sub}</div>}
     </div>
   )
 }
@@ -38,7 +38,7 @@ function Caixa({ titulo, sub, opcional, destaque, tag }) {
 function Ad({ label, opcional }) {
   if (label === '…') return <div className="text-rl-muted text-base leading-none px-3">···</div>
   return (
-    <div className={`rounded-lg border px-3 py-1.5 text-[13px] text-rl-text bg-rl-card whitespace-nowrap ${
+    <div className={`rounded-lg border px-3 py-1.5 text-13 text-rl-text bg-rl-card whitespace-nowrap ${
       opcional ? 'border-dashed border-rl-muted/60' : 'border-rl-border'
     }`}>
       {label}
@@ -79,7 +79,7 @@ function Conjunto({ c, opcional }) {
           {c.ads.map((a, i) => <Ad key={i} label={a} opcional={opc} />)}
         </Ramo>
         {c.nota && (
-          <div className="text-[12px] text-rl-muted leading-snug pl-10 pt-1 italic max-w-[360px]">{c.nota}</div>
+          <div className="text-xs text-rl-muted leading-snug pl-10 pt-1 italic max-w-[360px]">{c.nota}</div>
         )}
       </div>
     </div>
@@ -112,12 +112,12 @@ function Pontos({ itens }) {
         const t = typeof it === 'string' ? it : it.t
         const sub = typeof it === 'string' ? null : it.sub
         return (
-          <li key={i} className="text-[14px] text-rl-subtle leading-relaxed">
+          <li key={i} className="text-sm text-rl-subtle leading-relaxed">
             <div className="flex gap-2.5"><span className="text-rl-cyan shrink-0">•</span><span className="text-rl-text">{t}</span></div>
             {sub?.length > 0 && (
               <ul className="pl-7 mt-1 space-y-1">
                 {sub.map((x, j) => (
-                  <li key={j} className="flex gap-2.5 text-[13px]"><span className="text-rl-muted shrink-0">◦</span><span>{x}</span></li>
+                  <li key={j} className="flex gap-2.5 text-13"><span className="text-rl-muted shrink-0">◦</span><span>{x}</span></li>
                 ))}
               </ul>
             )}
@@ -149,7 +149,7 @@ function Estrutura({ campanhas, notas, titulo, vazio, pontos, largura }) {
         <div className="pt-4 border-t border-rl-border/60"><Pontos itens={pontos} /></div>
       )}
       {notas?.length > 0 && (
-        <ul className="text-[12px] text-rl-subtle space-y-1 pt-3 border-t border-rl-border/60">
+        <ul className="text-xs text-rl-subtle space-y-1 pt-3 border-t border-rl-border/60">
           {notas.map((n, i) => <li key={i}>• {n}</li>)}
         </ul>
       )}
@@ -172,9 +172,9 @@ function Tabela({ rows, seg }) {
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-rl-surface text-left">
-              <th className="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-rl-muted w-48">{t('adsRoadmap.tabela.parametro')}</th>
+              <th className="px-4 py-2.5 text-2xs font-bold uppercase tracking-wider text-rl-muted w-48">{t('adsRoadmap.tabela.parametro')}</th>
               {cols.map((c) => (
-                <th key={c} className="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-rl-muted">{SEG[c]}</th>
+                <th key={c} className="px-4 py-2.5 text-2xs font-bold uppercase tracking-wider text-rl-muted">{SEG[c]}</th>
               ))}
             </tr>
           </thead>
@@ -183,9 +183,9 @@ function Tabela({ rows, seg }) {
               const val = { b2c, b2b }
               return (
                 <tr key={i} className="border-t border-rl-border/60 align-top">
-                  <td className="px-4 py-3 font-semibold text-rl-text text-[13px]">{param}</td>
+                  <td className="px-4 py-3 font-semibold text-rl-text text-13">{param}</td>
                   {cols.map((c) => (
-                    <td key={c} className={`px-4 py-3 text-[13px] whitespace-pre-line leading-relaxed ${
+                    <td key={c} className={`px-4 py-3 text-13 whitespace-pre-line leading-relaxed ${
                       val[c] === NAO_FAZ || val[c] === naoFaz ? 'text-rl-muted italic' : 'text-rl-subtle'
                     }`}>
                       {val[c] || <span className="text-rl-muted">–</span>}
@@ -230,7 +230,7 @@ function Regras() {
           <h4 className="text-sm font-bold text-rl-text mb-2">{r.titulo}</h4>
           <ul className="space-y-1.5">
             {r.itens.map((it, i) => (
-              <li key={i} className="text-[13px] text-rl-subtle leading-relaxed flex gap-2">
+              <li key={i} className="text-13 text-rl-subtle leading-relaxed flex gap-2">
                 <span className="text-rl-cyan shrink-0">•</span>
                 <span>{it}</span>
               </li>
@@ -251,9 +251,9 @@ function Benchmarks() {
         <div key={b.etapa} className="glass-card p-5 space-y-3">
           <div>
             <h4 className="text-sm font-bold text-rl-text">{b.etapa}</h4>
-            <p className="text-[12px] text-rl-muted">{b.objetivo}</p>
+            <p className="text-xs text-rl-muted">{b.objetivo}</p>
           </div>
-          <table className="w-full text-[12px]">
+          <table className="w-full text-xs">
             <tbody>
               {b.metricas.map(([m, v]) => (
                 <tr key={m} className="border-t border-rl-border/60">
@@ -263,7 +263,7 @@ function Benchmarks() {
               ))}
             </tbody>
           </table>
-          <p className="text-[12px] text-rl-muted italic leading-snug">{b.otimizacao}</p>
+          <p className="text-xs text-rl-muted italic leading-snug">{b.otimizacao}</p>
         </div>
       ))}
     </div>
@@ -275,11 +275,11 @@ function Benchmarks() {
 function TabelaContas({ cols, rows, titulo }) {
   return (
     <div>
-      <div className="text-[13px] font-semibold text-rl-text mb-2">{titulo}</div>
+      <div className="text-13 font-semibold text-rl-text mb-2">{titulo}</div>
       <div className="overflow-x-auto">
-        <table className="w-full text-[12px]">
+        <table className="w-full text-xs">
           <thead>
-            <tr className="text-left text-[11px] font-bold uppercase tracking-wider text-rl-muted">
+            <tr className="text-left text-2xs font-bold uppercase tracking-wider text-rl-muted">
               {cols.map((c, i) => (
                 <th key={c} className={`py-2 pr-3 whitespace-nowrap ${i > 0 ? 'text-right' : ''}`}>{c}</th>
               ))}
@@ -309,7 +309,7 @@ function BenchmarkInterno({ seg }) {
   const canais = [['meta', 'Meta Ads'], ['google', 'Google Ads']]
   return (
     <div className="space-y-5">
-      <div className="text-[13px] text-rl-subtle leading-relaxed">
+      <div className="text-13 text-rl-subtle leading-relaxed">
         <p><strong className="text-rl-text">{t('adsRoadmap.benchmark.periodo')}</strong> {B.periodo}. {B.fonte}</p>
         <p className="mt-1">{B.comoUsar}</p>
       </div>
@@ -322,9 +322,9 @@ function BenchmarkInterno({ seg }) {
             <div key={canal} className="glass-card p-4">
               <h4 className="text-sm font-bold text-rl-text mb-2">{t('adsRoadmap.benchmark.referencia', { canal: nome })}</h4>
               <div className="overflow-x-auto">
-              <table className="w-full text-[12px]">
+              <table className="w-full text-xs">
                 <thead>
-                  <tr className="text-left text-[11px] font-bold uppercase tracking-wider text-rl-muted">
+                  <tr className="text-left text-2xs font-bold uppercase tracking-wider text-rl-muted">
                     <th className="py-1.5 pr-2">{t('adsRoadmap.benchmark.seg')}</th>
                     {m.cols.map((c) => <th key={c} className="py-1.5 pr-2 text-right whitespace-nowrap">{c}</th>)}
                   </tr>
@@ -340,7 +340,7 @@ function BenchmarkInterno({ seg }) {
                   ))}
                   {segs.map((sg) => (
                     <tr key={`p-${sg}`} className="border-t border-rl-border/40">
-                      <td className="py-1.5 pr-2 text-rl-muted text-[11px]">{t('adsRoadmap.benchmark.ponderada', { seg: SEG[sg] })}</td>
+                      <td className="py-1.5 pr-2 text-rl-muted text-2xs">{t('adsRoadmap.benchmark.ponderada', { seg: SEG[sg] })}</td>
                       {B.ponderada[canal][sg].map((v, i) => (
                         <td key={i} className="py-1.5 pr-2 text-right text-rl-muted tabular-nums whitespace-nowrap">{v}</td>
                       ))}
@@ -370,7 +370,7 @@ function BenchmarkInterno({ seg }) {
           <h4 className="text-sm font-bold text-rl-text mb-2">{t('adsRoadmap.benchmark.comoCalculada')}</h4>
           <ul className="space-y-1">
             {B.definicoes.map(([m, d]) => (
-              <li key={m} className="text-[12px] text-rl-subtle"><span className="font-semibold text-rl-text">{m}:</span> {d}</li>
+              <li key={m} className="text-xs text-rl-subtle"><span className="font-semibold text-rl-text">{m}:</span> {d}</li>
             ))}
           </ul>
         </div>
@@ -378,14 +378,14 @@ function BenchmarkInterno({ seg }) {
           <h4 className="text-sm font-bold text-rl-text mb-2">{t('adsRoadmap.benchmark.ressalvas')}</h4>
           <ul className="space-y-1.5">
             {B.ressalvas.map((r, i) => (
-              <li key={i} className="text-[12px] text-rl-subtle leading-relaxed flex gap-2">
+              <li key={i} className="text-xs text-rl-subtle leading-relaxed flex gap-2">
                 <span className="text-rl-cyan shrink-0">•</span><span>{r}</span>
               </li>
             ))}
           </ul>
         </div>
       </div>
-      <p className="text-[11px] text-rl-muted">{t('adsRoadmap.benchmark.atualizadoEm', { data: B.atualizadoEm })} {t('adsRoadmap.benchmark.dadosEm')} <code className="text-rl-cyan">BENCHMARK_INTERNO</code> {t('adsRoadmap.benchmark.em')} <code className="text-rl-cyan">src/lib/adsRoadmap.js</code>.</p>
+      <p className="text-2xs text-rl-muted">{t('adsRoadmap.benchmark.atualizadoEm', { data: B.atualizadoEm })} {t('adsRoadmap.benchmark.dadosEm')} <code className="text-rl-cyan">BENCHMARK_INTERNO</code> {t('adsRoadmap.benchmark.em')} <code className="text-rl-cyan">src/lib/adsRoadmap.js</code>.</p>
     </div>
   )
 }
@@ -501,14 +501,14 @@ function MapaCanvas({ children, fitKey }) {
       {/* Controles */}
       <div className="absolute top-3 right-3 flex items-center gap-1.5">
         <button className={btn} onClick={() => zoomBy(1 / 1.2)} title={tr('adsRoadmap.mapa.diminuirZoom')}><ZoomOut className="w-4 h-4" /></button>
-        <span className="h-9 px-2 rounded-lg bg-rl-card/90 border border-rl-border text-[11px] font-bold text-rl-subtle flex items-center tabular-nums">{Math.round(t.k * 100)}%</span>
+        <span className="h-9 px-2 rounded-lg bg-rl-card/90 border border-rl-border text-2xs font-bold text-rl-subtle flex items-center tabular-nums">{Math.round(t.k * 100)}%</span>
         <button className={btn} onClick={() => zoomBy(1.2)} title={tr('adsRoadmap.mapa.aumentarZoom')}><ZoomIn className="w-4 h-4" /></button>
         <button className={btn} onClick={fit} title={tr('adsRoadmap.mapa.enquadrar')}><LocateFixed className="w-4 h-4" /></button>
         <button className={btn} onClick={() => setFull((f) => !f)} title={full ? tr('adsRoadmap.mapa.sairTelaCheia') : tr('adsRoadmap.mapa.telaCheia')}>
           {full ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
         </button>
       </div>
-      <div className="absolute bottom-3 left-3 flex items-center gap-1.5 text-[11px] text-rl-muted bg-rl-card/80 border border-rl-border rounded-lg px-2 py-1 pointer-events-none">
+      <div className="absolute bottom-3 left-3 flex items-center gap-1.5 text-2xs text-rl-muted bg-rl-card/80 border border-rl-border rounded-lg px-2 py-1 pointer-events-none">
         <Move className="w-3.5 h-3.5" /> {tr('adsRoadmap.mapa.dica')}
       </div>
     </div>
@@ -622,7 +622,7 @@ export default function AdsRoadmap() {
                       ? t('adsRoadmap.fonte.traduzidaTitulo')
                       : `${t('adsRoadmap.fonte.clickupTitulo')}${remoto?.updatedAt ? t('adsRoadmap.fonte.editadaEm', { data: new Date(remoto.updatedAt).toLocaleString(locale) }) : ''}`)
                     : (erroRemoto || t('adsRoadmap.fonte.carregando'))}
-                  className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border flex items-center gap-1.5 ${
+                  className={`text-2xs font-semibold px-2.5 py-1 rounded-full border flex items-center gap-1.5 ${
                     fonte === 'clickup'
                       ? 'bg-rl-green/10 text-rl-green border-rl-green/30'
                       : fonte === 'local'
@@ -653,7 +653,7 @@ export default function AdsRoadmap() {
             <div className="glass-card p-4 space-y-4">
               <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-rl-muted mr-1">{t('adsRoadmap.verbaMensal')}</span>
+                  <span className="text-2xs font-bold uppercase tracking-wider text-rl-muted mr-1">{t('adsRoadmap.verbaMensal')}</span>
                   {faixas.map((f) => (
                     <button
                       key={f.id}
@@ -738,7 +738,7 @@ export default function AdsRoadmap() {
                     <div className="p-8 space-y-6">
                       <div className="text-center">
                         <div className="text-2xl font-black text-rl-text tracking-tight">{faixa.label}</div>
-                        <div className="text-[13px] text-rl-muted">{t('adsRoadmap.porDia', { valor: faixa.verbaDia })} · {faixa.resumo}</div>
+                        <div className="text-13 text-rl-muted">{t('adsRoadmap.porDia', { valor: faixa.verbaDia })} · {faixa.resumo}</div>
                       </div>
                       <div className="flex items-start gap-8">
                         <div className="space-y-6">{pares}</div>
@@ -747,7 +747,7 @@ export default function AdsRoadmap() {
                             {(ou || est.google.paralelo) && (
                               <div className="self-center shrink-0 flex flex-col items-center gap-1">
                                 <span className="text-base font-black uppercase tracking-widest text-rl-cyan bg-rl-cyan/10 border border-rl-cyan/30 rounded-full px-4 py-1.5">{ou ? t('comum.ou') : '+'}</span>
-                                {!ou && <span className="text-[10px] uppercase tracking-wider text-rl-muted">{t('adsRoadmap.emParalelo')}</span>}
+                                {!ou && <span className="text-2xs uppercase tracking-wider text-rl-muted">{t('adsRoadmap.emParalelo')}</span>}
                               </div>
                             )}
                             <div>{googleCard}</div>
@@ -783,7 +783,7 @@ export default function AdsRoadmap() {
               <Acordeao Icon={Tag} titulo={t('adsRoadmap.acordeoes.nomenclatura')}>
                 <table className="w-full text-sm mt-3">
                   <thead>
-                    <tr className="text-left text-[11px] font-bold uppercase tracking-wider text-rl-muted">
+                    <tr className="text-left text-2xs font-bold uppercase tracking-wider text-rl-muted">
                       <th className="py-2 pr-4">{t('adsRoadmap.nomenclatura.nivel')}</th><th className="py-2 pr-4">{t('adsRoadmap.nomenclatura.padrao')}</th><th className="py-2">{t('adsRoadmap.nomenclatura.exemplo')}</th>
                     </tr>
                   </thead>
@@ -792,7 +792,7 @@ export default function AdsRoadmap() {
                       <tr key={n} className="border-t border-rl-border/60">
                         <td className="py-2 pr-4 font-semibold text-rl-text">{n}</td>
                         <td className="py-2 pr-4 text-rl-subtle">{p}</td>
-                        <td className="py-2 font-mono text-[12px] text-rl-cyan">{e}</td>
+                        <td className="py-2 font-mono text-xs text-rl-cyan">{e}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -802,13 +802,13 @@ export default function AdsRoadmap() {
                 <div className="space-y-3 mt-3">
                   {conteudo.VISUALIZACOES.map((v) => (
                     <div key={v.nome}>
-                      <div className="text-[13px] font-semibold text-rl-text">{v.nome}</div>
-                      <div className="text-[12px] text-rl-subtle leading-relaxed">{v.colunas}</div>
+                      <div className="text-13 font-semibold text-rl-text">{v.nome}</div>
+                      <div className="text-xs text-rl-subtle leading-relaxed">{v.colunas}</div>
                     </div>
                   ))}
                 </div>
               </Acordeao>
-              <p className="text-[12px] text-rl-muted">
+              <p className="text-xs text-rl-muted">
                 {t('adsRoadmap.rodape')} <code className="text-rl-cyan">src/lib/adsRoadmap.js</code>.
                 {' '}<a href={LINKS.labClickUp} target="_blank" rel="noopener noreferrer" className="text-rl-cyan hover:underline">{t('adsRoadmap.laboratorioRev')}</a>
               </p>

@@ -193,7 +193,7 @@ function ChunkCard({ item, index, type, companyName, onChange, onRefine, onDelet
       {/* Header */}
       <div className="px-4 py-3 border-b border-rl-border/40 flex items-start justify-between gap-3 bg-rl-surface/40">
         <div className="flex-1 min-w-0">
-          <div className="text-[10px] text-rl-muted font-semibold uppercase tracking-wide mb-0.5">
+          <div className="text-2xs text-rl-muted font-semibold uppercase tracking-wide mb-0.5">
             {t('criativos.card.criativoN', { n: index + 1 })}
           </div>
           {title && (
@@ -206,13 +206,13 @@ function ChunkCard({ item, index, type, companyName, onChange, onRefine, onDelet
             <>
               <button
                 onClick={saveEdit}
-                className="flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-lg bg-rl-purple/10 border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/20 transition-all"
+                className="flex items-center gap-1 text-2xs px-2.5 py-1 rounded-lg bg-rl-purple/10 border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/20 transition-all"
               >
                 <Check className="w-3 h-3" /> {t('comum.salvar')}
               </button>
               <button
                 onClick={cancelEdit}
-                className="flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-red-400 transition-all"
+                className="flex items-center gap-1 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-red-400 transition-all"
               >
                 <X className="w-3 h-3" /> {t('comum.cancelar')}
               </button>
@@ -222,7 +222,7 @@ function ChunkCard({ item, index, type, companyName, onChange, onRefine, onDelet
               {onRefine && (
                 <button
                   onClick={toggleRefine}
-                  className={`flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-lg border transition-all ${
+                  className={`flex items-center gap-1 text-2xs px-2.5 py-1 rounded-lg border transition-all ${
                     refineOpen
                       ? 'bg-rl-purple/20 border-rl-purple/40 text-rl-purple'
                       : 'bg-rl-purple/10 border-rl-purple/30 text-rl-purple hover:bg-rl-purple/20'
@@ -234,7 +234,7 @@ function ChunkCard({ item, index, type, companyName, onChange, onRefine, onDelet
               {onChange && (
                 <button
                   onClick={startEdit}
-                  className="flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-blue transition-all"
+                  className="flex items-center gap-1 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-blue transition-all"
                 >
                   <Pencil className="w-3 h-3" /> {t('comum.editar')}
                 </button>
@@ -242,13 +242,13 @@ function ChunkCard({ item, index, type, companyName, onChange, onRefine, onDelet
               <button
                 onClick={handleExport}
                 disabled={exporting}
-                className="flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-purple transition-all disabled:opacity-50"
+                className="flex items-center gap-1 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-purple transition-all disabled:opacity-50"
               >
                 <FileDown className="w-3 h-3" /> PDF
               </button>
               <button
                 onClick={copyAll}
-                className="flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-purple transition-all"
+                className="flex items-center gap-1 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-purple transition-all"
               >
                 {copied ? <CheckCheck className="w-3 h-3 text-rl-green" /> : <Copy className="w-3 h-3" />}
                 {copied ? t('comum.copiado') : t('comum.copiar')}
@@ -259,13 +259,13 @@ function ChunkCard({ item, index, type, companyName, onChange, onRefine, onDelet
                   <span className="flex items-center gap-1">
                     <button
                       onClick={() => { setConfirmDelete(false); onDelete() }}
-                      className="flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-lg bg-red-400/10 border border-red-400/30 text-red-400 hover:bg-red-400/20 transition-all"
+                      className="flex items-center gap-1 text-2xs px-2.5 py-1 rounded-lg bg-red-400/10 border border-red-400/30 text-red-400 hover:bg-red-400/20 transition-all"
                     >
                       <Check className="w-3 h-3" /> {t('comum.excluir')}
                     </button>
                     <button
                       onClick={() => setConfirmDelete(false)}
-                      className="flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-text transition-all"
+                      className="flex items-center gap-1 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-text transition-all"
                     >
                       {t('comum.cancelar')}
                     </button>
@@ -274,7 +274,7 @@ function ChunkCard({ item, index, type, companyName, onChange, onRefine, onDelet
                   <button
                     onClick={() => setConfirmDelete(true)}
                     title={t('criativos.resultado.excluirCriativo')}
-                    className="flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-red-400 transition-all"
+                    className="flex items-center gap-1 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-red-400 transition-all"
                   >
                     <Trash2 className="w-3 h-3" /> {t('comum.excluir')}
                   </button>
@@ -307,7 +307,7 @@ function ChunkCard({ item, index, type, companyName, onChange, onRefine, onDelet
           {/* Fase 1: input — antes de refinar */}
           {!refinedContent && !isRefining && (
             <>
-              <p className="text-[10px] font-semibold text-rl-purple uppercase tracking-wide pt-3">
+              <p className="text-2xs font-semibold text-rl-purple uppercase tracking-wide pt-3">
                 {t('criativos.resultado.oQueMelhorar')}
               </p>
               <textarea
@@ -323,13 +323,13 @@ function ChunkCard({ item, index, type, companyName, onChange, onRefine, onDelet
                 <button
                   onClick={submitRefine}
                   disabled={!refineNote.trim()}
-                  className="flex items-center gap-1.5 text-[10px] px-3 py-1.5 rounded-lg bg-rl-purple/10 border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/20 transition-all disabled:opacity-50"
+                  className="flex items-center gap-1.5 text-2xs px-3 py-1.5 rounded-lg bg-rl-purple/10 border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/20 transition-all disabled:opacity-50"
                 >
                   <Sparkles className="w-3 h-3" /> {t('criativos.resultado.refinar')}
                 </button>
                 <button
                   onClick={() => { setRefineOpen(false); setRefineNote('') }}
-                  className="text-[10px] px-2.5 py-1 text-rl-muted hover:text-rl-text transition-all"
+                  className="text-2xs px-2.5 py-1 text-rl-muted hover:text-rl-text transition-all"
                 >
                   {t('comum.cancelar')}
                 </button>
@@ -340,7 +340,7 @@ function ChunkCard({ item, index, type, companyName, onChange, onRefine, onDelet
           {/* Fase 2: streaming em andamento */}
           {isRefining && (
             <>
-              <p className="text-[10px] font-semibold text-rl-purple uppercase tracking-wide pt-3 flex items-center gap-1.5">
+              <p className="text-2xs font-semibold text-rl-purple uppercase tracking-wide pt-3 flex items-center gap-1.5">
                 <Loader2 className="w-3 h-3 animate-spin" /> {t('criativos.resultado.refinando')}
               </p>
               {streamingBody && (
@@ -354,7 +354,7 @@ function ChunkCard({ item, index, type, companyName, onChange, onRefine, onDelet
           {/* Fase 3: versão refinada aguardando aprovação */}
           {refinedContent && !isRefining && (
             <>
-              <p className="text-[10px] font-semibold text-rl-purple uppercase tracking-wide pt-3">
+              <p className="text-2xs font-semibold text-rl-purple uppercase tracking-wide pt-3">
                 {t('criativos.resultado.versaoRefinada')}
               </p>
               <div className="bg-rl-purple/5 border border-rl-purple/30 rounded-xl p-3">
@@ -363,13 +363,13 @@ function ChunkCard({ item, index, type, companyName, onChange, onRefine, onDelet
               <div className="flex items-center gap-2">
                 <button
                   onClick={approveRefine}
-                  className="flex items-center gap-1.5 text-[10px] px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/30 text-green-400 hover:bg-green-500/20 transition-all"
+                  className="flex items-center gap-1.5 text-2xs px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/30 text-green-400 hover:bg-green-500/20 transition-all"
                 >
                   <Check className="w-3 h-3" /> {t('criativos.resultado.aprovar')}
                 </button>
                 <button
                   onClick={rejectRefine}
-                  className="flex items-center gap-1.5 text-[10px] px-3 py-1.5 rounded-lg bg-rl-surface text-rl-muted hover:text-red-400 transition-all"
+                  className="flex items-center gap-1.5 text-2xs px-3 py-1.5 rounded-lg bg-rl-surface text-rl-muted hover:text-red-400 transition-all"
                 >
                   <X className="w-3 h-3" /> {t('criativos.resultado.recusar')}
                 </button>

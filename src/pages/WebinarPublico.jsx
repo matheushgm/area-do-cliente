@@ -115,7 +115,7 @@ export default function WebinarPublico() {
               <Presentation className="w-5 h-5 text-rl-purple" />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] uppercase tracking-wider text-rl-muted font-bold">{t('ferramentasPublicas.webinar.eyebrow')}</p>
+              <p className="text-2xs uppercase tracking-wider text-rl-muted font-bold">{t('ferramentasPublicas.webinar.eyebrow')}</p>
               <h1 className="text-base font-black text-rl-text leading-tight truncate">{company}</h1>
             </div>
           </div>

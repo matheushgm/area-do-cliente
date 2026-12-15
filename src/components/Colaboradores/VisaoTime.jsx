@@ -15,7 +15,7 @@ const ocupacaoDe = (p) => Number(p.carga?.totais?.ocupacaoProximosDias) || 0
 function Topo({ cor, Icone, rotulo, numero, unidade, extra, info, children, className = '' }) {
   const colorido = !!cor
   return (
-    <section className={`relative flex flex-col min-w-0 rounded-[28px] p-5 sm:p-6 ${colorido ? COR[cor] : CARTAO} ${className}`}>
+    <section className={`relative flex flex-col min-w-0 rounded-2xl p-5 sm:p-6 ${colorido ? COR[cor] : CARTAO} ${className}`}>
       <div className="flex items-start justify-between gap-3">
         <span className={`grid place-items-center w-10 h-10 rounded-full border ${colorido ? 'bg-white/15 border-white/25' : 'bg-indigo-50 border-indigo-100 text-[#2A25F0] dark:bg-indigo-500/10 dark:border-indigo-400/20 dark:text-indigo-300'}`}>
           <Icone className="w-[18px] h-[18px]" />
@@ -23,7 +23,7 @@ function Topo({ cor, Icone, rotulo, numero, unidade, extra, info, children, clas
         {extra}
       </div>
       <div className="mt-5 flex items-center gap-2">
-        <p className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${colorido ? 'text-white/85' : 'text-[#2A25F0] dark:text-indigo-300'}`}>{rotulo}</p>
+        <p className={`text-2xs font-semibold uppercase tracking-[0.14em] ${colorido ? 'text-white/85' : 'text-[#2A25F0] dark:text-indigo-300'}`}>{rotulo}</p>
         {info}
       </div>
       <p className="mt-1 flex items-baseline gap-2">
@@ -57,7 +57,7 @@ function Mini({ n, rotulo, alerta }) {
   return (
     <div className={`rounded-2xl border px-3 py-2 ${quente ? 'bg-rose-50 border-rose-200 dark:bg-rose-500/10 dark:border-rose-400/25' : 'bg-neutral-50 border-neutral-200/80 dark:bg-white/[.04] dark:border-white/[.06]'}`}>
       <p className={`text-lg font-semibold leading-tight tabular-nums ${quente ? 'text-rose-700 dark:text-rose-300' : ''}`}>{n ?? '-'}</p>
-      <p className={`text-[10px] uppercase tracking-[0.08em] leading-tight ${quente ? 'text-rose-700/80 dark:text-rose-300/80' : FRACO}`}>{rotulo}</p>
+      <p className={`text-2xs uppercase tracking-[0.08em] leading-tight ${quente ? 'text-rose-700/80 dark:text-rose-300/80' : FRACO}`}>{rotulo}</p>
     </div>
   )
 }
@@ -69,7 +69,7 @@ function FinalizadasHoje({ tarefas, pronto, t }) {
   return (
     <div className="w-full">
       <div className="flex items-baseline justify-between gap-2">
-        <span className={`text-[10px] font-medium uppercase tracking-[0.1em] ${FRACO}`}>{t('colaboradores.finalizadasHoje')}</span>
+        <span className={`text-2xs font-medium uppercase tracking-[0.1em] ${FRACO}`}>{t('colaboradores.finalizadasHoje')}</span>
         {pronto
           ? <span className={`text-sm font-semibold tabular-nums ${lista.length ? 'text-emerald-600 dark:text-emerald-300' : ''}`}>{lista.length}</span>
           : <Pulso className="h-4 w-6" />}
@@ -110,7 +110,7 @@ function CartaoPessoa({ p, prod, dias, carregando, entregasProntas, finalizadas,
       <div className="flex items-start gap-3 w-full">
         <Avatar pessoa={p} size={44} />
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-[15px] leading-tight truncate">{p.nome}</p>
+          <p className="font-semibold text-base leading-tight truncate">{p.nome}</p>
           <p className={`mt-0.5 text-xs truncate ${FRACO}`}>{p.externo ? t('colaboradores.externo') : (p.departamentos?.[0] || t('colaboradores.semFuncao'))}</p>
         </div>
         {!p.externo && (temCarga || !carregando) && <PillSaude nivel={p.saude.nivel} />}
@@ -118,7 +118,7 @@ function CartaoPessoa({ p, prod, dias, carregando, entregasProntas, finalizadas,
 
       <div className="w-full">
         <div className="flex items-baseline justify-between gap-2">
-          <span className={`text-[10px] font-medium uppercase tracking-[0.1em] ${FRACO}`}>{t('colaboradores.ocupacao10')}</span>
+          <span className={`text-2xs font-medium uppercase tracking-[0.1em] ${FRACO}`}>{t('colaboradores.ocupacao10')}</span>
           <span className="text-sm font-semibold tabular-nums">{temCarga ? `${ocup}%` : '-'}</span>
         </div>
         {temCarga ? (
@@ -127,7 +127,7 @@ function CartaoPessoa({ p, prod, dias, carregando, entregasProntas, finalizadas,
             <div className="mt-3"><CargaDias resumo={p.carga.resumo} altura={26} /></div>
           </>
         ) : (
-          <div className={`mt-1.5 h-[46px] rounded-xl ${carregando ? 'bg-neutral-100 dark:bg-white/[.06] animate-pulse' : `grid place-items-center border border-dashed text-[11px] ${DIVISOR} ${FRACO}`}`}>
+          <div className={`mt-1.5 h-[46px] rounded-xl ${carregando ? 'bg-neutral-100 dark:bg-white/[.06] animate-pulse' : `grid place-items-center border border-dashed text-2xs ${DIVISOR} ${FRACO}`}`}>
             {!carregando && t('colaboradores.semLeitura')}
           </div>
         )}
@@ -275,7 +275,7 @@ export default function VisaoTime({ painel, dias, setDias, onAbrir }) {
               <span className="grid place-items-center w-10 h-10 rounded-full border bg-emerald-50 border-emerald-100 text-emerald-600 dark:bg-emerald-500/10 dark:border-emerald-400/20 dark:text-emerald-300"><Trophy className="w-[18px] h-[18px]" /></span>
               <div>
                 <div className="flex items-center gap-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-600 dark:text-emerald-300">{t('colaboradores.prod.rotulo')}</p>
+                  <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-emerald-600 dark:text-emerald-300">{t('colaboradores.prod.rotulo')}</p>
                   {ajuda('produtividade')}
                 </div>
                 <p className={`mt-0.5 text-xs ${FRACO}`}>{t('colaboradores.prod.descricao', { count: dias })}</p>
@@ -292,7 +292,7 @@ export default function VisaoTime({ painel, dias, setDias, onAbrir }) {
           <div className="mt-5 overflow-x-auto -mx-1 px-1">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
-                <tr className={`text-[10px] font-medium uppercase tracking-[0.1em] ${FRACO}`}>
+                <tr className={`text-2xs font-medium uppercase tracking-[0.1em] ${FRACO}`}>
                   <th className="text-left font-medium pb-2">{t('colaboradores.prod.pessoa')}</th>
                   <th className="text-left font-medium pb-2 w-[26%]">{t('colaboradores.prod.entregas')}</th>
                   <th className="text-right font-medium pb-2">{t('colaboradores.prod.horas')}</th>
@@ -352,7 +352,7 @@ export default function VisaoTime({ painel, dias, setDias, onAbrir }) {
           <div className="flex items-center gap-3">
             <span className="grid place-items-center w-10 h-10 rounded-full border bg-sky-50 border-sky-100 text-sky-600 dark:bg-sky-500/10 dark:border-sky-400/20 dark:text-sky-300"><Building2 className="w-[18px] h-[18px]" /></span>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-600 dark:text-sky-300">{t('colaboradores.clientes.rotulo')}</p>
+              <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-sky-600 dark:text-sky-300">{t('colaboradores.clientes.rotulo')}</p>
               <p className={`mt-0.5 text-xs ${FRACO}`}>{t('colaboradores.clientes.descricao', { count: clientes.length })}</p>
             </div>
           </div>

@@ -27,8 +27,8 @@ export function Tile({ label, valor, sub, tom = 'padrao', title, ariaLabel, onCl
   const corValor = TOM_VALOR[tom] || TOM_VALOR.padrao
   const conteudo = (
     <>
-      <p className="text-[11px] leading-[14px] text-ln-t4 truncate">{label}</p>
-      <div className={`text-[20px] leading-[22px] font-semibold tabular truncate ${corValor}`}>{valor}</div>
+      <p className="text-2xs leading-[14px] text-ln-t4 truncate">{label}</p>
+      <div className={`text-xl leading-[22px] font-semibold tabular truncate ${corValor}`}>{valor}</div>
       {sub ? <p className="text-xs leading-[14px] text-ln-t3 truncate">{sub}</p> : null}
       {children}
     </>

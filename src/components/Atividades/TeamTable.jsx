@@ -66,7 +66,7 @@ export function HealthDot({ saude, className = '' }) {
     return (
       <span role="img" aria-label={texto} title={texto} className={`relative inline-block w-2 h-2 ${className}`}>
         <span className="absolute inset-0 rounded-full bg-ln-t4" />
-        <span className="absolute -top-1.5 -right-1.5 text-[10px] leading-none font-semibold text-ln-t4">?</span>
+        <span className="absolute -top-1.5 -right-1.5 text-2xs leading-none font-semibold text-ln-t4">?</span>
       </span>
     )
   }
@@ -180,8 +180,8 @@ function GrupoHeader({ grupo, aberto, onToggle }) {
       >
         {aberto ? <ChevronDown className="w-3.5 h-3.5 text-ln-t4 shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 text-ln-t4 shrink-0" />}
         {cfg && <span aria-hidden="true" className={`w-2 h-2 rounded-full shrink-0 ${cfg.dot}`} />}
-        <span className="text-[13px] font-medium text-ln-t2 truncate">{rotulo}</span>
-        <span className="text-[13px] text-ln-t3 tabular">{grupo.pessoas.length}</span>
+        <span className="text-13 font-medium text-ln-t2 truncate">{rotulo}</span>
+        <span className="text-13 text-ln-t3 tabular">{grupo.pessoas.length}</span>
       </button>
     </div>
   )
@@ -278,7 +278,7 @@ function Linha({ pessoa, colunas, gridStyle, hoje, diaSelecionado, selecionada, 
         return (
           <button type="button" onClick={abrir('zumbis')} title={t('atividades.time.zumbisTitle')} className={`rounded transition-colors duration-150 ${FOCO}`}>
             {n > 0
-              ? <span className="inline-flex items-center h-5 px-1.5 rounded text-[11px] font-medium tabular bg-ln-orange/15 text-ln-orange">{n}</span>
+              ? <span className="inline-flex items-center h-5 px-1.5 rounded text-2xs font-medium tabular bg-ln-orange/15 text-ln-orange">{n}</span>
               : <span className="text-xs tabular text-ln-t4">0</span>}
           </button>
         )
@@ -306,12 +306,12 @@ function Linha({ pessoa, colunas, gridStyle, hoje, diaSelecionado, selecionada, 
       return (
         <div key={col.id} className="flex items-center gap-2 min-w-0">
           {pessoa.foto ? <Avatar nome={nome} foto={pessoa.foto} tamanho={20} /> : (
-            <span aria-hidden="true" className="w-5 h-5 rounded-full bg-ln-brand/20 text-ln-brand text-[10px] font-semibold flex items-center justify-center shrink-0">
+            <span aria-hidden="true" className="w-5 h-5 rounded-full bg-ln-brand/20 text-ln-brand text-3xs font-semibold flex items-center justify-center shrink-0">
               {pessoa.avatar || iniciais(nome)}
             </span>
           )}
           <div className="flex items-baseline gap-1 min-w-0 whitespace-nowrap">
-            <button type="button" onClick={abrir()} title={t('atividades.abrirX', { nome })} className={`truncate text-[13px] font-medium text-ln-t2 hover:text-ln-t1 rounded transition-colors duration-150 ${FOCO}`}>
+            <button type="button" onClick={abrir()} title={t('atividades.abrirX', { nome })} className={`truncate text-13 font-medium text-ln-t2 hover:text-ln-t1 rounded transition-colors duration-150 ${FOCO}`}>
               {nome}
             </button>
             {departamento && <span className="text-xs text-ln-t3 truncate max-w-[104px]">· {rotuloDepartamento(departamento)}</span>}
@@ -484,10 +484,10 @@ export default function TeamTable({
         >
           {aberta ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
         </button>
-        <span className="text-[13px] font-medium text-ln-t2">{t('atividades.capacidadeTime')}</span>
-        <span className="text-[13px] text-ln-t3 tabular">· {total}</span>
+        <span className="text-13 font-medium text-ln-t2">{t('atividades.capacidadeTime')}</span>
+        <span className="text-13 text-ln-t3 tabular">· {total}</span>
         {loading && (
-          <span className="ml-auto flex items-center gap-1.5 text-[11px] text-ln-t4 tabular whitespace-nowrap">
+          <span className="ml-auto flex items-center gap-1.5 text-2xs text-ln-t4 tabular whitespace-nowrap">
             <Loader2 className="w-3 h-3 animate-spin" /> {t('atividades.time.lendoTarefas', { lidas, total: pessoas.length })}
           </span>
         )}
@@ -498,7 +498,7 @@ export default function TeamTable({
           <div className="min-w-full w-max pb-2">
             <div className="grid items-center gap-x-2 px-4 h-7 border-b border-ln-ink/5" style={gridStyle}>
               {colunas.map((c) => (
-                <div key={c.id} className={`text-[11px] font-medium text-ln-t4 truncate ${ALINHA[c.dir || 'left']}`} title={c.id === 'hoje' && diaSelecionado ? fmtDiaCurto(diaSelecionado) : undefined}>
+                <div key={c.id} className={`text-2xs font-medium text-ln-t4 truncate ${ALINHA[c.dir || 'left']}`} title={c.id === 'hoje' && diaSelecionado ? fmtDiaCurto(diaSelecionado) : undefined}>
                   {c.id === 'hoje' ? rotuloDia(diaSelecionado) : c.label ? t(`atividades.colunas.${c.label}`) : ''}
                 </div>
               ))}

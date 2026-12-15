@@ -123,9 +123,9 @@ function PhaseCard({ def, plan, audienceType, isFirst }) {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className={`text-[10px] font-bold ${c.text} uppercase tracking-wider`}>{t('metaLab.card.fase', { num: def.num })}</span>
+              <span className={`text-2xs font-bold ${c.text} uppercase tracking-wider`}>{t('metaLab.card.fase', { num: def.num })}</span>
               {!plan.isStandard && (
-                <span className="text-[10px] font-medium text-rl-gold bg-rl-gold/10 border border-rl-gold/20 px-1.5 py-0.5 rounded-full">{t('metaLab.card.adaptado')}</span>
+                <span className="text-2xs font-medium text-rl-gold bg-rl-gold/10 border border-rl-gold/20 px-1.5 py-0.5 rounded-full">{t('metaLab.card.adaptado')}</span>
               )}
             </div>
             <p className="text-sm font-semibold text-rl-text">{nome}</p>
@@ -133,7 +133,7 @@ function PhaseCard({ def, plan, audienceType, isFirst }) {
         </div>
         <div className="flex items-center gap-3 shrink-0">
           <div className="text-right hidden sm:block">
-            <p className="text-[10px] text-rl-muted">{tf('dias')}</p>
+            <p className="text-2xs text-rl-muted">{tf('dias')}</p>
             <p className="text-sm font-bold text-rl-text">{fmtCurrency(plan.totalCost)}</p>
           </div>
           {open ? <ChevronUp className="w-4 h-4 text-rl-muted" /> : <ChevronDown className="w-4 h-4 text-rl-muted" />}
@@ -149,7 +149,7 @@ function PhaseCard({ def, plan, audienceType, isFirst }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {/* Dia 1 */}
             <div className="rounded-xl bg-rl-surface border border-rl-border p-4 space-y-2">
-              <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wider flex items-center gap-1.5">
+              <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider flex items-center gap-1.5">
                 <Play className="w-3 h-3" /> {t('metaLab.card.dia1')}
               </p>
               <div className="space-y-1.5">
@@ -174,11 +174,11 @@ function PhaseCard({ def, plan, audienceType, isFirst }) {
 
             {/* Dias 2–7 */}
             <div className="rounded-xl bg-rl-surface border border-rl-border p-4 space-y-2">
-              <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wider flex items-center gap-1.5">
+              <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider flex items-center gap-1.5">
                 <TrendingUp className="w-3 h-3" /> {t('metaLab.card.dias2a7')}
               </p>
               <div className="space-y-1.5">
-                <p className="text-[10px] text-rl-muted mb-2">{t('metaLab.card.pauseOsPiores')}</p>
+                <p className="text-2xs text-rl-muted mb-2">{t('metaLab.card.pauseOsPiores')}</p>
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-rl-subtle">{t('metaLab.card.conjuntosMantidos')}</span>
                   <span className={`text-sm font-bold ${c.text}`}>{t('metaLab.card.nMelhores', { count: plan.keepAfterDay1 })}</span>
@@ -197,13 +197,13 @@ function PhaseCard({ def, plan, audienceType, isFirst }) {
 
           {/* Critérios de seleção */}
           <div className="rounded-xl bg-rl-surface border border-rl-border p-4">
-            <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+            <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
               <Target className="w-3 h-3" /> {t('metaLab.card.criterio')}
             </p>
             <ul className="space-y-1">
               {['c1', 'c2'].map((s, i) => (
                 <li key={i} className="flex items-start gap-2 text-xs text-rl-subtle">
-                  <span className={`mt-0.5 text-[9px] font-bold ${c.text} bg-rl-surface border ${c.border} px-1.5 py-0.5 rounded-full shrink-0`}>
+                  <span className={`mt-0.5 text-2xs font-bold ${c.text} bg-rl-surface border ${c.border} px-1.5 py-0.5 rounded-full shrink-0`}>
                     {i === 0 ? t('metaLab.card.ordinal1') : t('metaLab.card.ordinal2')}
                   </span>
                   {tf(`criterios.${s}`)}
@@ -214,7 +214,7 @@ function PhaseCard({ def, plan, audienceType, isFirst }) {
 
           {/* Configuração da campanha */}
           <div className={`rounded-xl border ${c.border} ${c.bg} p-4 space-y-3`}>
-            <p className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5" style={{color: 'var(--tw-prose-body)'}}>
+            <p className="text-2xs font-bold uppercase tracking-wider flex items-center gap-1.5" style={{color: 'var(--tw-prose-body)'}}>
               <Info className={`w-3 h-3 ${c.text}`} />
               <span className={c.text}>{t('metaLab.card.comoConfigurar')}</span>
             </p>
@@ -233,7 +233,7 @@ function PhaseCard({ def, plan, audienceType, isFirst }) {
                     <p className="text-rl-muted mb-1">{t('metaLab.card.sugestaoPublicos')}</p>
                     <div className="flex flex-wrap gap-1">
                       {def.tipos.map((p) => (
-                        <span key={p} className={`text-[10px] px-2 py-0.5 rounded-full border ${c.border} ${c.bg} ${c.text} font-medium`}>{tf(`tipos.${p}`)}</span>
+                        <span key={p} className={`text-2xs px-2 py-0.5 rounded-full border ${c.border} ${c.bg} ${c.text} font-medium`}>{tf(`tipos.${p}`)}</span>
                       ))}
                     </div>
                   </div>
@@ -247,7 +247,7 @@ function PhaseCard({ def, plan, audienceType, isFirst }) {
                     <p className="text-rl-muted mb-1">{t('metaLab.card.tiposGancho')}</p>
                     <div className="flex flex-wrap gap-1">
                       {def.tipos.map((g) => (
-                        <span key={g} className={`text-[10px] px-2 py-0.5 rounded-full border ${c.border} ${c.bg} ${c.text} font-medium`}>{tf(`tipos.${g}`)}</span>
+                        <span key={g} className={`text-2xs px-2 py-0.5 rounded-full border ${c.border} ${c.bg} ${c.text} font-medium`}>{tf(`tipos.${g}`)}</span>
                       ))}
                     </div>
                   </div>
@@ -256,15 +256,15 @@ function PhaseCard({ def, plan, audienceType, isFirst }) {
             </div>
             {/* Naming suggestion */}
             <div className="mt-2 pt-3 border-t border-current/10">
-              <p className="text-[10px] text-rl-muted mb-1.5">{t('metaLab.card.nomenclatura')}</p>
+              <p className="text-2xs text-rl-muted mb-1.5">{t('metaLab.card.nomenclatura')}</p>
               <div className="space-y-1">
-                <p className="text-[10px] font-mono bg-rl-bg/60 px-2 py-1 rounded-lg text-rl-subtle">
+                <p className="text-2xs font-mono bg-rl-bg/60 px-2 py-1 rounded-lg text-rl-subtle">
                   {t('metaLab.card.campanha')} <span className={c.text}>{t('metaLab.card.nomeCampanha', { num: def.num, nome })}</span>
                 </p>
-                <p className="text-[10px] font-mono bg-rl-bg/60 px-2 py-1 rounded-lg text-rl-subtle">
+                <p className="text-2xs font-mono bg-rl-bg/60 px-2 py-1 rounded-lg text-rl-subtle">
                   {t('metaLab.card.conjunto')} <span className={c.text}>{t('metaLab.card.cliente')} – F{def.num} – CA01 / CA02 …</span>
                 </p>
-                <p className="text-[10px] font-mono bg-rl-bg/60 px-2 py-1 rounded-lg text-rl-subtle">
+                <p className="text-2xs font-mono bg-rl-bg/60 px-2 py-1 rounded-lg text-rl-subtle">
                   {t('metaLab.card.anuncio')} <span className={c.text}>{t('metaLab.card.cliente')} – F{def.num} – CA01 – AD01 …</span>
                 </p>
               </div>
@@ -285,7 +285,7 @@ function PhaseCard({ def, plan, audienceType, isFirst }) {
 function ConfigItem({ label, value, className = '' }) {
   return (
     <div className={className}>
-      <p className="text-rl-muted text-[10px]">{label}</p>
+      <p className="text-rl-muted text-2xs">{label}</p>
       <p className="text-rl-text font-medium text-xs mt-0.5">{value}</p>
     </div>
   )
@@ -371,7 +371,7 @@ export default function MetaLabModule({ project }) {
               onClick={handleExportPDF}
               disabled={exporting}
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all
-                bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 disabled:opacity-60 disabled:cursor-not-allowed"
+                bg-rl-fill text-white hover:bg-rl-purple/90 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {exporting
                 ? <><Loader2 className="w-4 h-4 animate-spin" />{t('metaLab.gerando')}</>
@@ -405,7 +405,7 @@ export default function MetaLabModule({ project }) {
                 <button
                   key={p}
                   onClick={() => setBudget(p)}
-                  className={`text-[11px] font-medium px-2.5 py-1 rounded-full border transition-all ${
+                  className={`text-2xs font-medium px-2.5 py-1 rounded-full border transition-all ${
                     budget === p
                       ? 'bg-rl-fill text-white border-rl-purple'
                       : 'bg-rl-surface text-rl-muted border-rl-border hover:border-rl-purple/40 hover:text-rl-text'
@@ -438,7 +438,7 @@ export default function MetaLabModule({ project }) {
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-rl-text">{t(`metaLab.publicos.${a.id}.label`)}</p>
-                    <p className="text-[10px] text-rl-muted mt-0.5">{t(`metaLab.publicos.${a.id}.hint`)}</p>
+                    <p className="text-2xs text-rl-muted mt-0.5">{t(`metaLab.publicos.${a.id}.hint`)}</p>
                   </div>
                 </button>
               ))}
@@ -475,7 +475,7 @@ export default function MetaLabModule({ project }) {
                     {t('metaLab.laboratorioTipo', { tipo: t(`metaLab.tipos.${lab.labTipo}`) })}
                   </span>
                   {lab.f3 && (
-                    <span className="text-[10px] font-medium text-rl-gold bg-rl-gold/10 border border-rl-gold/20 px-2 py-0.5 rounded-full">
+                    <span className="text-2xs font-medium text-rl-gold bg-rl-gold/10 border border-rl-gold/20 px-2 py-0.5 rounded-full">
                       {t('metaLab.tresFases')}
                     </span>
                   )}
@@ -486,11 +486,11 @@ export default function MetaLabModule({ project }) {
               </div>
               <div className="flex items-center gap-6">
                 <div className="text-center">
-                  <p className="text-[10px] text-rl-muted">{t('metaLab.investimentoTotal')}</p>
+                  <p className="text-2xs text-rl-muted">{t('metaLab.investimentoTotal')}</p>
                   <p className={`text-xl font-bold ${lab.labColor}`}>{fmtCurrency(lab.total)}</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-[10px] text-rl-muted">{t('metaLab.duracao')}</p>
+                  <p className="text-2xs text-rl-muted">{t('metaLab.duracao')}</p>
                   <p className="text-xl font-bold text-rl-text">{t('metaLab.nDias', { count: lab.duration })}</p>
                 </div>
               </div>
@@ -512,7 +512,7 @@ export default function MetaLabModule({ project }) {
               {[lab.f1, lab.f2, lab.f3].map((f, i) => f && (
                 <div key={i} className="flex-1 flex items-center gap-1.5">
                   <div className={`w-2 h-2 rounded-full ${['bg-rl-purple','bg-rl-blue','bg-rl-gold'][i]}`} />
-                  <span className="text-[10px] text-rl-muted">{t('metaLab.faseCusto', { num: `0${i+1}`, valor: fmtCurrency(f.totalCost) })}</span>
+                  <span className="text-2xs text-rl-muted">{t('metaLab.faseCusto', { num: `0${i+1}`, valor: fmtCurrency(f.totalCost) })}</span>
                 </div>
               ))}
             </div>
@@ -568,7 +568,7 @@ export default function MetaLabModule({ project }) {
                     }
                     <span className="text-xs text-rl-subtle">{label}</span>
                     {plan && !plan.isStandard && (
-                      <span className="text-[10px] text-rl-gold border border-rl-gold/30 px-1.5 rounded-full">{t('metaLab.adaptadoMin')}</span>
+                      <span className="text-2xs text-rl-gold border border-rl-gold/30 px-1.5 rounded-full">{t('metaLab.adaptadoMin')}</span>
                     )}
                   </div>
                   <span className={`text-sm font-bold ${plan ? color : 'text-rl-muted'}`}>

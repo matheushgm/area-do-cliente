@@ -31,7 +31,7 @@ function Exemplo({ children }) {
   const { t } = useI18n()
   return (
     <div className="rounded-xl bg-rl-surface/50 border border-rl-border/60 p-3">
-      <p className="text-[10px] font-bold uppercase tracking-wider text-rl-muted mb-1">{t('mecanismoPassos.wizard.exemplo')}</p>
+      <p className="text-2xs font-bold uppercase tracking-wider text-rl-muted mb-1">{t('mecanismoPassos.wizard.exemplo')}</p>
       <p className="text-xs text-rl-subtle leading-relaxed italic">{children}</p>
     </div>
   )
@@ -68,7 +68,7 @@ function ExemplosConexao() {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2 flex-wrap">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-rl-muted">{t('mecanismoPassos.wizard.exemplos')}</p>
+        <p className="text-2xs font-bold uppercase tracking-wider text-rl-muted">{t('mecanismoPassos.wizard.exemplos')}</p>
         <div className="flex items-center gap-1 p-1 rounded-lg bg-rl-surface border border-rl-border">
           {TAGS.map((tag) => {
             const active = tipo === tag.id
@@ -78,7 +78,7 @@ function ExemplosConexao() {
                 type="button"
                 onClick={() => setTipo(tag.id)}
                 title={tag.hint}
-                className={`flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-md transition-all ${
+                className={`flex items-center gap-1.5 text-2xs font-bold px-2.5 py-1 rounded-md transition-all ${
                   active ? 'bg-rl-fill text-white' : 'text-rl-muted hover:text-rl-text'
                 }`}
               >
@@ -87,13 +87,13 @@ function ExemplosConexao() {
             )
           })}
         </div>
-        <span className="text-[10px] text-rl-muted">
+        <span className="text-2xs text-rl-muted">
           {tipo === 'b2b' ? t('mecanismoPassos.wizard.b2bDesc') : t('mecanismoPassos.wizard.b2cDesc')}
         </span>
         <button
           type="button"
           onClick={() => setAberto(false)}
-          className="ml-auto flex items-center gap-1 text-[10px] font-semibold text-rl-muted hover:text-rl-text transition-colors"
+          className="ml-auto flex items-center gap-1 text-2xs font-semibold text-rl-muted hover:text-rl-text transition-colors"
         >
           <ChevronUp className="w-3 h-3" /> {t('mecanismoPassos.wizard.ocultar')}
         </button>
@@ -102,22 +102,22 @@ function ExemplosConexao() {
       <div className="space-y-2">
         {exemplos.map((ex) => (
           <div key={ex.id} className="rounded-xl bg-rl-surface/50 border border-rl-border/60 p-3 space-y-2">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-rl-purple">{ex.segmento}</p>
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px] leading-snug">
+            <p className="text-2xs font-bold uppercase tracking-wider text-rl-purple">{ex.segmento}</p>
+            <div className="flex flex-wrap items-center gap-1.5 text-2xs leading-snug">
               <span className="px-2 py-1 rounded-md bg-rl-red/10 border border-rl-red/25 text-rl-text">{ex.vilao}</span>
               <span className="text-rl-muted font-bold">→</span>
               <span className="px-2 py-1 rounded-md bg-rl-gold/10 border border-rl-gold/25 text-rl-text">{ex.problema}</span>
               <span className="text-rl-muted font-bold">→</span>
               <span className="px-2 py-1 rounded-md bg-rl-border/40 border border-rl-border text-rl-text">{ex.fracasso}</span>
             </div>
-            <p className="text-[11px] text-rl-subtle italic leading-relaxed">
+            <p className="text-2xs text-rl-subtle italic leading-relaxed">
               <span className="not-italic font-bold text-rl-muted">{t('mecanismoPassos.wizard.prova')}</span>{ex.prova}
             </p>
           </div>
         ))}
       </div>
 
-      <p className="text-[10px] text-rl-muted leading-relaxed">
+      <p className="text-2xs text-rl-muted leading-relaxed">
         {t('mecanismoPassos.wizard.provaReal')}
       </p>
     </div>
@@ -234,7 +234,7 @@ export function StepVilao({ data, set }) {
 
       <div>
         <Label>{t('mecanismoPassos.wizard.vilaoCandidatos')}</Label>
-        <p className="text-[11px] text-rl-muted mb-2">{t('mecanismoPassos.campos.quemCulpar')}</p>
+        <p className="text-2xs text-rl-muted mb-2">{t('mecanismoPassos.campos.quemCulpar')}</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {VILOES.map((v) => {
             const checked = selected.has(v.id)
@@ -308,7 +308,7 @@ export function StepProva({ data, set, setNested }) {
 
       <div>
         <Label>{t('mecanismoPassos.wizard.conexaoLogica')}</Label>
-        <p className="text-[11px] text-rl-muted mb-2">
+        <p className="text-2xs text-rl-muted mb-2">
           {t('mecanismoPassos.campos.cadeia')}
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -338,7 +338,7 @@ export function StepProva({ data, set, setNested }) {
 
       <div>
         <Label>{t('mecanismoPassos.wizard.aProva')}</Label>
-        <p className="text-[11px] text-rl-muted mb-2">{t('mecanismoPassos.campos.qualProva')}</p>
+        <p className="text-2xs text-rl-muted mb-2">{t('mecanismoPassos.campos.qualProva')}</p>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3">
           {TIPOS_PROVA.map((p) => {
             const checked = provasSelected.has(p.id)
@@ -347,7 +347,7 @@ export function StepProva({ data, set, setNested }) {
                 key={p.id}
                 type="button"
                 onClick={() => toggleProva(p.id)}
-                className={`text-center px-2 py-2 rounded-lg border text-[11px] font-semibold transition-all ${
+                className={`text-center px-2 py-2 rounded-lg border text-2xs font-semibold transition-all ${
                   checked
                     ? 'bg-rl-purple/10 border-rl-purple/50 text-rl-purple'
                     : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-text hover:border-rl-purple/30'
@@ -425,7 +425,7 @@ export function StepNome({ data, set }) {
                 }`}
               >
                 <div className="font-bold">{f.label}</div>
-                <div className="text-[10px] text-rl-muted">{t('mecanismoPassos.campos.exemploCurto', { texto: f.exemplo })}</div>
+                <div className="text-2xs text-rl-muted">{t('mecanismoPassos.campos.exemploCurto', { texto: f.exemplo })}</div>
               </button>
             )
           })}
@@ -444,7 +444,7 @@ export function StepNome({ data, set }) {
 
       {data.nomeMecanismo?.trim() && (
         <div className="rounded-xl bg-rl-gold/5 border border-rl-gold/30 p-4 text-center">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-rl-gold mb-1">{t('mecanismoPassos.wizard.seuMecanismo')}</p>
+          <p className="text-2xs font-bold uppercase tracking-wider text-rl-gold mb-1">{t('mecanismoPassos.wizard.seuMecanismo')}</p>
           <p className="text-lg font-black text-rl-text">{data.nomeMecanismo}</p>
         </div>
       )}
@@ -463,7 +463,7 @@ export function StepPorque({ data, setNested }) {
       <div className="space-y-3">
         {TECNICAS.map((tc) => (
           <div key={tc.id}>
-            <p className="text-[11px] font-bold text-rl-text mb-1">{tc.label}</p>
+            <p className="text-2xs font-bold text-rl-text mb-1">{tc.label}</p>
             <textarea
               value={(data.tecnicas || {})[tc.id] || ''}
               onChange={(e) => setNested('tecnicas', tc.id, e.target.value)}
@@ -659,7 +659,7 @@ export function StepValidacao({ data, set }) {
         className="rounded-xl p-4 border-l-4"
         style={{ background: `${veredito.color}10`, borderLeftColor: veredito.color }}
       >
-        <p className="text-[10px] uppercase tracking-wider font-bold mb-1" style={{ color: veredito.color }}>
+        <p className="text-2xs uppercase tracking-wider font-bold mb-1" style={{ color: veredito.color }}>
           {t('mecanismoPassos.campos.veredito', { count })}
         </p>
         <p className="text-sm font-bold" style={{ color: veredito.color }}>{veredito.label}</p>
@@ -667,7 +667,7 @@ export function StepValidacao({ data, set }) {
 
       <div>
         <Label>{t('mecanismoPassos.campos.testeAmigo')}</Label>
-        <p className="text-[11px] text-rl-muted mb-2">
+        <p className="text-2xs text-rl-muted mb-2">
           {t('mecanismoPassos.campos.testeAmigoHint')}
         </p>
         <div className="space-y-2">
@@ -687,7 +687,7 @@ export function StepValidacao({ data, set }) {
                 }`}
               >
                 <span className="text-sm">{ta.label}</span>
-                <span className={`text-[10px] font-bold uppercase tracking-wider ${
+                <span className={`text-2xs font-bold uppercase tracking-wider ${
                   active
                     ? ta.id === 'aprovado' ? 'text-rl-green' : 'text-rl-red'
                     : 'text-rl-muted'

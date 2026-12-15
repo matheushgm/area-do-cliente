@@ -71,9 +71,9 @@ export default function PortalInicio({ company, dashboard, central, podeAprovar,
           <Bloco icone={LineChart} titulo="Suas campanhas este mês" acao="Ver o dashboard" onAcao={() => onIr('dashboard')}>
             {totalDash.n ? (
               <div className="grid grid-cols-2 gap-3">
-                <div><p className="text-[11px] font-semibold text-rl-muted">Investimento</p><p className="text-2xl font-bold text-rl-text tabular-nums">{brl(totalDash.inv)}</p></div>
-                <div><p className="text-[11px] font-semibold text-rl-muted">Conversões</p><p className="text-2xl font-bold text-rl-text tabular-nums">{int(totalDash.conv)}</p></div>
-                <div className="col-span-2"><p className="text-[11px] font-semibold text-rl-muted">Custo por conversão</p><p className="text-lg font-bold text-rl-text tabular-nums">{totalDash.conv ? brl(totalDash.inv / totalDash.conv) : '—'}</p></div>
+                <div><p className="text-2xs font-semibold text-rl-muted">Investimento</p><p className="text-2xl font-bold text-rl-text tabular-nums">{brl(totalDash.inv)}</p></div>
+                <div><p className="text-2xs font-semibold text-rl-muted">Conversões</p><p className="text-2xl font-bold text-rl-text tabular-nums">{int(totalDash.conv)}</p></div>
+                <div className="col-span-2"><p className="text-2xs font-semibold text-rl-muted">Custo por conversão</p><p className="text-lg font-bold text-rl-text tabular-nums">{totalDash.conv ? brl(totalDash.inv / totalDash.conv) : '—'}</p></div>
               </div>
             ) : <p className="text-sm text-rl-muted">As contas de anúncio ainda não foram ligadas.</p>}
           </Bloco>

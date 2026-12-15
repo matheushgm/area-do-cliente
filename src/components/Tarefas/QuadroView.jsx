@@ -31,10 +31,10 @@ function Card({ item, filhos, ctx, arrastavel, onArrastar }) {
     >
       <div className="flex items-start gap-2">
         <StatusIcon status={item.status} statuses={statuses} size={14} className="mt-0.5" />
-        <p className={`text-[13px] font-medium leading-snug min-w-0 flex-1 ${item.status_tipo === 'closed' ? 'text-ln-t4 line-through' : 'text-ln-t2'}`}>{item.titulo}</p>
+        <p className={`text-13 font-medium leading-snug min-w-0 flex-1 ${item.status_tipo === 'closed' ? 'text-ln-t4 line-through' : 'text-ln-t2'}`}>{item.titulo}</p>
       </div>
       {ctx.nomePai?.(item) && (
-        <p className="mt-1 pl-[22px] flex items-center gap-1 text-[11px] text-ln-t4 min-w-0" title={tr('tarefas.area.subtarefaDe', { titulo: ctx.nomePai(item) })}><CornerDownRight className="w-3 h-3 shrink-0" /><span className="truncate">{ctx.nomePai(item)}</span></p>
+        <p className="mt-1 pl-[22px] flex items-center gap-1 text-2xs text-ln-t4 min-w-0" title={tr('tarefas.area.subtarefaDe', { titulo: ctx.nomePai(item) })}><CornerDownRight className="w-3 h-3 shrink-0" /><span className="truncate">{ctx.nomePai(item)}</span></p>
       )}
       {(item.tipo_tarefa || item.tags?.length > 0 || item.etiquetas?.length > 0) && (
         <div className="flex flex-wrap gap-1 mt-2">
@@ -46,7 +46,7 @@ function Card({ item, filhos, ctx, arrastavel, onArrastar }) {
       <div className="flex items-center gap-2.5 mt-2.5 min-w-0">
         <PrioridadeCampo valor={item.prioridade} comTexto={false} onChange={(v) => onAtualizar(item.id, { prioridade: v })} />
         <DataCampo valor={item.data_vencimento} item={item} carga membrosMap={membrosMap} formato="curta" {...limitesVencimento(item)} {...propsRecorrencia(item, onAtualizar, statuses)} onChange={(v) => onAtualizar(item.id, { data_vencimento: v })} />
-        <span className="flex items-center gap-2 ml-auto text-[11px] text-ln-t4 tabular">
+        <span className="flex items-center gap-2 ml-auto text-2xs text-ln-t4 tabular">
           {filhos.length > 0 && <span className="inline-flex items-center gap-0.5" title={tr('tarefas.lista.subtarefas')}><CornerDownRight className="w-3 h-3" />{filhos.length}</span>}
           {check.total > 0 && <span className="inline-flex items-center gap-0.5" title={tr('tarefas.lista.checklist')}><ListChecks className="w-3 h-3" />{check.feitos}/{check.total}</span>}
           {nComent > 0 && <span className="inline-flex items-center gap-0.5" title={tr('tarefas.lista.comentarios')}><MessageSquare className="w-3 h-3" />{nComent}</span>}
@@ -93,8 +93,8 @@ function Coluna({ grupo, ctx, filhosDe, arrastando, onArrastar }) {
     >
       <div className="flex items-center gap-1.5 h-9 px-3 shrink-0">
         <i className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: grupo.cor }} />
-        <span className="text-[13px] font-semibold vt-display text-ln-t1 truncate">{grupo.label}</span>
-        <span className="text-[13px] text-ln-t3 tabular">{itens.length}</span>
+        <span className="text-13 font-semibold vt-display text-ln-t1 truncate">{grupo.label}</span>
+        <span className="text-13 text-ln-t3 tabular">{itens.length}</span>
         <div className="flex-1" />
         {listaPadraoId && (
           <button type="button" onClick={() => onCriar({ lista_id: listaPadraoId, titulo: 'Nova tarefa', status: agrupar === 'status' ? grupo.key : undefined })} className="ln-iconbtn !w-6 !h-6" title={tr('tarefas.quadro.novaTarefa')} aria-label={tr('tarefas.quadro.novaTarefa')}>
@@ -118,7 +118,7 @@ export default function QuadroView({ grupos, filhosDe, ctx }) {
   return (
     <div className="flex gap-3 p-3 h-full overflow-x-auto items-start">
       {grupos.map((g) => <Coluna key={g.key} grupo={g} ctx={ctx} filhosDe={filhosDe} arrastando={arrastando} onArrastar={setArrastando} />)}
-      {!grupos.length && <p className="text-[13px] text-ln-t4 py-10 px-2">{t('tarefas.lista.nenhumaTarefa')}</p>}
+      {!grupos.length && <p className="text-13 text-ln-t4 py-10 px-2">{t('tarefas.lista.nenhumaTarefa')}</p>}
     </div>
   )
 }

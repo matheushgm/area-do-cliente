@@ -565,12 +565,12 @@ function PalettePanel({ onAddNode }) {
   return (
     <div className="w-44 shrink-0 flex flex-col border-r border-rl-border bg-rl-surface overflow-y-auto scroll-hide">
       <div className="px-3 py-2.5 border-b border-rl-border">
-        <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wider">{t('funil.paleta.titulo')}</p>
+        <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider">{t('funil.paleta.titulo')}</p>
       </div>
       <div className="p-2 space-y-3">
         {PALETTE_GROUPS.map(group => (
           <div key={group.label}>
-            <p className="text-[9px] font-bold text-rl-muted/60 uppercase tracking-widest px-1 pb-1">
+            <p className="text-2xs font-bold text-rl-muted/60 uppercase tracking-widest px-1 pb-1">
               {t(group.label)}
             </p>
             <div className="space-y-0.5">
@@ -587,7 +587,7 @@ function PalettePanel({ onAddNode }) {
                     title={t('funil.paleta.dica')}
                   >
                     <NodeIcon type={nt.type} size={28} />
-                    <span className={`text-[10px] font-semibold leading-tight ${nt.text}`}>{t(nt.label)}</span>
+                    <span className={`text-2xs font-semibold leading-tight ${nt.text}`}>{t(nt.label)}</span>
                   </div>
                 )
               })}
@@ -651,7 +651,7 @@ function FunnelNode({
           <X className="w-3 h-3" />
         </button>
         <NodeIcon type={node.type} size={54} />
-        <span className={`text-[11px] font-bold mt-2 text-center leading-tight px-2 ${def.text}`}>
+        <span className={`text-2xs font-bold mt-2 text-center leading-tight px-2 ${def.text}`}>
           {node.label || t(def.label)}
         </span>
       </div>
@@ -660,7 +660,7 @@ function FunnelNode({
       <div className="px-3 pt-2 pb-2.5 space-y-1.5 border-t border-gray-100">
         {!TRAFFIC_TYPES.includes(node.type) && (
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] text-rl-muted whitespace-nowrap">{t('funil.no.taxaConv')}</span>
+            <span className="text-2xs text-rl-muted whitespace-nowrap">{t('funil.no.taxaConv')}</span>
             <input
               type="number"
               min={0}
@@ -675,12 +675,12 @@ function FunnelNode({
               }}
               className="w-14 text-xs border border-rl-border rounded-lg px-1.5 py-0.5 text-center focus:border-blue-400 outline-none bg-white"
             />
-            <span className="text-[10px] text-rl-muted">%</span>
+            <span className="text-2xs text-rl-muted">%</span>
           </div>
         )}
 
         {visitorCount != null && (
-          <div className="text-[10px] text-rl-muted space-y-0.5">
+          <div className="text-2xs text-rl-muted space-y-0.5">
             <div className="flex justify-between">
               <span>{t('funil.no.entram')}</span>
               <span className="font-semibold text-rl-text">{visitorCount.toLocaleString(locale)}</span>
@@ -705,7 +705,7 @@ function FunnelNode({
         {showZeroWarn && (
           <div className="flex items-center gap-1 text-amber-500">
             <AlertCircle className="w-3 h-3 shrink-0" />
-            <span className="text-[9px]">{t('funil.no.taxaZero')}</span>
+            <span className="text-2xs">{t('funil.no.taxaZero')}</span>
           </div>
         )}
       </div>
@@ -715,7 +715,7 @@ function FunnelNode({
         data-port="output-yes"
         onClick={e => { e.stopPropagation(); onOutputPortClick('yes') }}
         style={{ position: 'absolute', right: -20, top: '50%', transform: 'translateY(-50%)', width: 40, height: 20, zIndex: 10 }}
-        className={`flex items-center justify-center rounded text-[8px] font-bold border cursor-pointer transition-all select-none ${
+        className={`flex items-center justify-center rounded text-2xs font-bold border cursor-pointer transition-all select-none ${
           connectingFrom?.nodeId === node.id && connectingFrom?.port === 'yes'
             ? 'bg-green-500 border-green-500 text-white scale-110 shadow-sm'
             : 'bg-white border-green-400 text-green-600 hover:bg-green-50 hover:border-green-500 hover:shadow-sm'
@@ -733,7 +733,7 @@ function FunnelNode({
           data-port="output-no"
           onClick={e => { e.stopPropagation(); onOutputPortClick('no') }}
           style={{ position: 'absolute', bottom: -20, left: '50%', transform: 'translateX(-50%)', width: 40, height: 20, zIndex: 10 }}
-          className={`flex items-center justify-center rounded text-[8px] font-bold border cursor-pointer transition-all select-none ${
+          className={`flex items-center justify-center rounded text-2xs font-bold border cursor-pointer transition-all select-none ${
             connectingFrom?.nodeId === node.id && connectingFrom?.port === 'no'
               ? 'bg-red-500 border-red-500 text-white scale-110 shadow-sm'
               : 'bg-white border-red-400 text-red-500 hover:bg-red-50 hover:border-red-500 hover:shadow-sm'
@@ -858,7 +858,7 @@ function CalcSidebar({ scenario, metrics, onUpdateCalc }) {
     <div className="w-64 shrink-0 flex flex-col border-l border-rl-border bg-rl-surface overflow-y-auto scroll-hide">
       {/* Header */}
       <div className="px-3 py-3 border-b border-rl-border">
-        <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wider flex items-center gap-1.5">
+        <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider flex items-center gap-1.5">
           <BarChart3 className="w-3 h-3" />
           {t('funil.calc.titulo')}
         </p>
@@ -866,7 +866,7 @@ function CalcSidebar({ scenario, metrics, onUpdateCalc }) {
 
       {/* ── Resultado (topo) ── */}
       <div className="px-3 pt-3 pb-3 border-b border-rl-border space-y-1.5">
-        <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wider mb-2">{t('funil.calc.resultado')}</p>
+        <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider mb-2">{t('funil.calc.resultado')}</p>
         {summary ? (
           <>
             <div className="flex justify-between text-xs">
@@ -907,7 +907,7 @@ function CalcSidebar({ scenario, metrics, onUpdateCalc }) {
         {/* ── Meta Ads ── */}
         {hasMeta && (
           <>
-            <p className="text-[10px] font-bold text-blue-500 uppercase tracking-wider flex items-center gap-1.5">
+            <p className="text-2xs font-bold text-blue-500 uppercase tracking-wider flex items-center gap-1.5">
               <NodeIcon type="meta" size={14} />
               Meta Ads
             </p>
@@ -948,7 +948,7 @@ function CalcSidebar({ scenario, metrics, onUpdateCalc }) {
         {/* ── Google Ads ── */}
         {hasGoogle && (
           <>
-            <p className="text-[10px] font-bold text-red-500 uppercase tracking-wider flex items-center gap-1.5">
+            <p className="text-2xs font-bold text-red-500 uppercase tracking-wider flex items-center gap-1.5">
               <NodeIcon type="google" size={14} />
               Google Ads
             </p>
@@ -975,7 +975,7 @@ function CalcSidebar({ scenario, metrics, onUpdateCalc }) {
         {!hasAnyTraffic && (
           <div className="flex flex-col items-center text-center py-3 gap-1">
             <BarChart3 className="w-5 h-5 text-rl-muted/40" />
-            <p className="text-[11px] text-rl-muted leading-snug">
+            <p className="text-2xs text-rl-muted leading-snug">
               {t('funil.calc.semTrafegoAntes')} <strong>Meta Ads</strong> {t('comum.ou')} <strong>Google Ads</strong> {t('funil.calc.semTrafegoDepois')}
             </p>
           </div>
@@ -1007,21 +1007,21 @@ function CalcSidebar({ scenario, metrics, onUpdateCalc }) {
           </div>
         ) : (
           <div className="space-y-1">
-            <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wider mb-2">{t('funil.calc.funil')}</p>
+            <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider mb-2">{t('funil.calc.funil')}</p>
             {stages.map((s, i) => {
               const def = getNodeDef(s.node.type)
               return (
                 <div key={s.node.id} className={`rounded-lg px-2.5 py-2 border ${def.accent}`}>
                   <div className="flex items-center gap-1.5 mb-0.5">
                     <NodeIcon type={s.node.type} size={24} />
-                    <span className={`text-[11px] font-semibold truncate flex-1 ${def.text}`}>
+                    <span className={`text-2xs font-semibold truncate flex-1 ${def.text}`}>
                       {s.node.label || t(def.label)}
                     </span>
                     {!TRAFFIC_TYPES.includes(s.node.type) && (
-                      <span className="text-[10px] font-bold text-rl-muted">{s.convRate}%</span>
+                      <span className="text-2xs font-bold text-rl-muted">{s.convRate}%</span>
                     )}
                   </div>
-                  <div className="flex items-center justify-between text-[10px] text-rl-muted">
+                  <div className="flex items-center justify-between text-2xs text-rl-muted">
                     <span>{t('funil.calc.entram', { n: s.visitors.toLocaleString(locale) })}</span>
                     {!TRAFFIC_TYPES.includes(s.node.type) && (
                       <span className="font-semibold text-rl-text">→ {s.converted.toLocaleString(locale)}</span>
@@ -1034,7 +1034,7 @@ function CalcSidebar({ scenario, metrics, onUpdateCalc }) {
             {disconnectedCount > 0 && (
               <div className="flex items-center gap-1.5 text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 mt-2">
                 <AlertCircle className="w-3 h-3 shrink-0" />
-                <span className="text-[10px]">{t(disconnectedCount === 1 ? 'funil.calc.desconectados.um' : 'funil.calc.desconectados.outros', { n: disconnectedCount })}</span>
+                <span className="text-2xs">{t(disconnectedCount === 1 ? 'funil.calc.desconectados.um' : 'funil.calc.desconectados.outros', { n: disconnectedCount })}</span>
               </div>
             )}
           </div>
@@ -1128,7 +1128,7 @@ function MetricsView({ metrics, scenarioName }) {
           ].map(c => (
             <div key={c.label} className="glass-card p-3 text-center">
               <p className={`text-base font-bold ${c.color}`}>{c.value}</p>
-              <p className="text-[10px] text-rl-muted mt-0.5">{c.label}</p>
+              <p className="text-2xs text-rl-muted mt-0.5">{c.label}</p>
             </div>
           ))}
         </div>
@@ -1177,7 +1177,7 @@ function ScenariosView({ scenarios, activeId, onSwitch, onDuplicate, onDelete, o
         <table className="w-full">
           <thead>
             <tr className="border-b border-rl-border bg-rl-surface/60">
-              <th className="px-4 py-3 text-left text-[11px] font-bold text-rl-muted uppercase tracking-wider w-36">{t('funil.cenarios.metrica')}</th>
+              <th className="px-4 py-3 text-left text-2xs font-bold text-rl-muted uppercase tracking-wider w-36">{t('funil.cenarios.metrica')}</th>
               {scenarios.map(s => (
                 <th key={s.id} className="px-4 py-3 text-center">
                   <div className="flex flex-col items-center gap-1.5">
@@ -1210,14 +1210,14 @@ function ScenariosView({ scenarios, activeId, onSwitch, onDuplicate, onDelete, o
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => { setEditingId(s.id); setDraftName(s.name) }}
-                        className="text-[10px] text-rl-muted hover:text-rl-text transition-colors"
+                        className="text-2xs text-rl-muted hover:text-rl-text transition-colors"
                       >
                         {t('funil.cenarios.renomear')}
                       </button>
                       {scenarios.length > 1 && (
                         <button
                           onClick={() => onDelete(s.id)}
-                          className="text-[10px] text-rl-muted hover:text-red-500 transition-colors"
+                          className="text-2xs text-rl-muted hover:text-red-500 transition-colors"
                         >
                           {t('funil.cenarios.excluir')}
                         </button>
@@ -1406,7 +1406,7 @@ function FunnelList({ funnels, onOpen, onCreate, onDuplicate, onRename, onDelete
                 )}
 
                 {/* Stats */}
-                <div className="flex gap-3 text-[11px] text-rl-muted">
+                <div className="flex gap-3 text-2xs text-rl-muted">
                   <span className="flex items-center gap-1">
                     <GitFork className="w-3 h-3" />
                     {t(scenCount === 1 ? 'funil.lista.cenarios.um' : 'funil.lista.cenarios.outros', { n: scenCount })}
@@ -1417,7 +1417,7 @@ function FunnelList({ funnels, onOpen, onCreate, onDuplicate, onRename, onDelete
                   </span>
                 </div>
 
-                <p className="text-[10px] text-rl-muted/70">
+                <p className="text-2xs text-rl-muted/70">
                   {t('funil.lista.editadoEm', { data: fmtDate(f.updatedAt) })}
                 </p>
 
@@ -1882,7 +1882,7 @@ export default function FunilCanvas() {
 
               {/* Keyboard hints */}
               {view === 'canvas' && (
-                <div className="hidden xl:flex items-center gap-3 text-[10px] text-rl-muted">
+                <div className="hidden xl:flex items-center gap-3 text-2xs text-rl-muted">
                   <span className="text-green-600 font-medium">{t('funil.no.sim')}</span><span>{t('funil.cabecalho.convertidos')}</span>
                   <span className="text-red-500 font-medium">{t('funil.no.nao')}</span><span>{t('funil.cabecalho.naoConvertidos')}</span>
                   <span>{t('funil.cabecalho.duploClique')}</span>

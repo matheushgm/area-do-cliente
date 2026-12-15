@@ -96,10 +96,10 @@ function Kickoff({ data }) {
         <div className="flex items-start gap-4 flex-wrap">
           <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-black text-white shrink-0" style={{ background: color }}>{Math.round(data.totalScore ?? 0)}</div>
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] uppercase tracking-wider text-rl-muted font-semibold">{t('portal.kickoff.diagnostico', { tipo: ({ b2b: 'B2B', b2c: 'B2C', hibrido: t('portal.kickoff.hibrido') })[data.businessType] || '' })}</p>
+            <p className="text-2xs uppercase tracking-wider text-rl-muted font-semibold">{t('portal.kickoff.diagnostico', { tipo: ({ b2b: 'B2B', b2c: 'B2C', hibrido: t('portal.kickoff.hibrido') })[data.businessType] || '' })}</p>
             <h3 className="text-lg font-bold text-rl-text">{stage?.label || data.stageLabel}</h3>
             {(stage?.desc || data.stageDesc) && <p className="text-sm text-rl-muted mt-1">{stage?.desc || data.stageDesc}</p>}
-            <p className="text-[11px] text-rl-muted mt-2">{t('portal.kickoff.concluidoEm', { data: fmtDate(data.completedAt) })}</p>
+            <p className="text-2xs text-rl-muted mt-2">{t('portal.kickoff.concluidoEm', { data: fmtDate(data.completedAt) })}</p>
           </div>
         </div>
       </Section>
@@ -116,7 +116,7 @@ function Kickoff({ data }) {
                 <li key={i} className="flex items-start gap-3">
                   <div className="w-6 h-6 rounded-full bg-rl-purple/10 border border-rl-purple/30 text-rl-purple text-xs font-bold flex items-center justify-center shrink-0">{i + 1}</div>
                   <div>
-                    {pillar && <p className="text-[10px] uppercase tracking-wide text-rl-muted font-semibold mb-0.5">{t('portal.kickoff.pilar', { nome: pillar.label })}</p>}
+                    {pillar && <p className="text-2xs uppercase tracking-wide text-rl-muted font-semibold mb-0.5">{t('portal.kickoff.pilar', { nome: pillar.label })}</p>}
                     <p className="text-sm text-rl-text leading-snug">{step}</p>
                   </div>
                 </li>
@@ -147,7 +147,7 @@ function Produtos({ data }) {
                 <div className="space-y-3 mt-2">
                   {answered.map((q) => (
                     <div key={q.id}>
-                      <p className="text-[11px] font-semibold text-rl-muted">{q.emoji} {q.label}</p>
+                      <p className="text-2xs font-semibold text-rl-muted">{q.emoji} {q.label}</p>
                       <PreText text={p.answers[q.id]} />
                     </div>
                   ))}
@@ -185,7 +185,7 @@ function Personas({ data }) {
                       const items = Array.isArray(v) ? v.filter(Boolean) : [String(v)]
                       return (
                         <div key={q.id}>
-                          <p className="text-[11px] font-semibold text-rl-muted">{q.emoji} {q.label}</p>
+                          <p className="text-2xs font-semibold text-rl-muted">{q.emoji} {q.label}</p>
                           <ul className="mt-1 space-y-1">{items.map((it, i) => <li key={i} className="text-sm text-rl-text flex gap-2"><span className="text-rl-purple">•</span><span>{it}</span></li>)}</ul>
                         </div>
                       )
@@ -224,17 +224,17 @@ function Oferta({ data }) {
             </div>
             {(o.problemas || []).length > 0 && (
               <div className="mb-4">
-                <p className="text-[11px] font-semibold text-rl-muted mb-1.5">{t('portal.oferta.problemas')}</p>
+                <p className="text-2xs font-semibold text-rl-muted mb-1.5">{t('portal.oferta.problemas')}</p>
                 <ul className="space-y-1">{o.problemas.map((p, i) => <li key={p.id || i} className="text-sm text-rl-text flex gap-2"><span className="text-rl-purple">•</span><span>{p.texto}{DRIVER_BY_ID?.[p.driver]?.label ? <span className="text-rl-muted"> · {DRIVER_BY_ID[p.driver].label}</span> : null}</span></li>)}</ul>
               </div>
             )}
             {(o.itensStack || []).length > 0 && (
               <div className="mb-4">
-                <p className="text-[11px] font-semibold text-rl-muted mb-1.5">{t('portal.oferta.stack')}</p>
+                <p className="text-2xs font-semibold text-rl-muted mb-1.5">{t('portal.oferta.stack')}</p>
                 <ul className="space-y-1">{o.itensStack.map((it, i) => <li key={it.id || i} className="text-sm text-rl-text flex justify-between gap-3"><span>{it.nome}</span>{it.valor && <span className="text-rl-muted tabular-nums">{it.valor}</span>}</li>)}</ul>
               </div>
             )}
-            {bonus.length > 0 && <div className="mb-4"><p className="text-[11px] font-semibold text-rl-muted mb-1.5">{t('portal.oferta.bonus')}</p><Chips items={bonus} /></div>}
+            {bonus.length > 0 && <div className="mb-4"><p className="text-2xs font-semibold text-rl-muted mb-1.5">{t('portal.oferta.bonus')}</p><Chips items={bonus} /></div>}
             {o.generatedOffer && <Details title={t('portal.oferta.gerada')} defaultOpen={idx === 0}><div className="mt-2"><Md content={o.generatedOffer} /></div></Details>}
           </Section>
         )
@@ -341,7 +341,7 @@ function Debriefing({ data, projectId, token }) {
             <div className="flex items-start justify-between gap-3 flex-wrap">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-rl-text">{ad.nome || t('portal.anuncios.semNome')}</p>
-                <p className="text-[11px] text-rl-muted mt-0.5">
+                <p className="text-2xs text-rl-muted mt-0.5">
                   {ad.tipo && <span className="capitalize">{ad.tipo}</span>}
                   {ad.createdAt && <> · {fmtDate(ad.createdAt)}</>}
                   {ad.version > 1 && <> · v{ad.version}</>}
@@ -391,7 +391,7 @@ function LPCentral({ data }) {
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-rl-text">{lp.nome || t('portal.lps.lp')}</p>
                 {lp.url && <ExtLink href={lp.url} className="text-xs" />}
-                {lp.createdAt && <p className="text-[11px] text-rl-muted mt-0.5">{fmtDate(lp.createdAt)}</p>}
+                {lp.createdAt && <p className="text-2xs text-rl-muted mt-0.5">{fmtDate(lp.createdAt)}</p>}
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {st && <Pill color={st.color} bg={st.bgColor}>{st.label}</Pill>}
@@ -436,7 +436,7 @@ function GoogleAds({ data }) {
             <div className="mt-2 space-y-3">
               {g.keywordGroups.map((grp, i) => (
                 <div key={grp.id || i}>
-                  <p className="text-[11px] font-semibold text-rl-muted mb-1">{grp.name || t('portal.googleAds.grupo')}</p>
+                  <p className="text-2xs font-semibold text-rl-muted mb-1">{grp.name || t('portal.googleAds.grupo')}</p>
                   <Chips items={(grp.keywords || []).map((k) => k.keyword).filter(Boolean)} />
                 </div>
               ))}
@@ -465,7 +465,7 @@ function MetaLab({ data }) {
       </Section>
       <div className="grid md:grid-cols-3 gap-3">
         {phases.map(([titulo, d, desc]) => (
-          <Section key={titulo}><p className="text-sm font-semibold text-rl-text">{titulo}</p><p className="text-[11px] text-rl-muted">{d}</p><p className="text-sm text-rl-text mt-2">{desc}</p></Section>
+          <Section key={titulo}><p className="text-sm font-semibold text-rl-text">{titulo}</p><p className="text-2xs text-rl-muted">{d}</p><p className="text-sm text-rl-text mt-2">{desc}</p></Section>
         ))}
       </div>
     </div>
@@ -491,7 +491,7 @@ function Estrategia({ data }) {
       {showSwot && (
         <Section title={t('portal.estrategia.swot')}>
           <div className="grid sm:grid-cols-2 gap-3">
-            {SWOT.map(([k, cls]) => swot[k] ? <div key={k} className="rounded-xl bg-rl-surface p-3"><p className={`text-[11px] font-semibold ${cls} mb-1`}>{t(`portal.estrategia.${k}`)}</p><PreText text={swot[k]} /></div> : null)}
+            {SWOT.map(([k, cls]) => swot[k] ? <div key={k} className="rounded-xl bg-rl-surface p-3"><p className={`text-2xs font-semibold ${cls} mb-1`}>{t(`portal.estrategia.${k}`)}</p><PreText text={swot[k]} /></div> : null)}
           </div>
         </Section>
       )}
@@ -549,7 +549,7 @@ function Nps({ data }) {
       {withResp.map((m) => {
         const score = npsScore(m.respostas)
         return (
-          <Section key={m.id} title={m.label} subtitle={m.descricao} right={score !== null ? <div className="text-right"><p className="text-[10px] uppercase tracking-wider text-rl-muted">NPS</p><p className={`text-xl font-bold ${score >= 50 ? 'text-rl-green' : score >= 0 ? 'text-rl-gold' : 'text-red-400'}`}>{score}</p></div> : null}>
+          <Section key={m.id} title={m.label} subtitle={m.descricao} right={score !== null ? <div className="text-right"><p className="text-2xs uppercase tracking-wider text-rl-muted">NPS</p><p className={`text-xl font-bold ${score >= 50 ? 'text-rl-green' : score >= 0 ? 'text-rl-gold' : 'text-red-400'}`}>{score}</p></div> : null}>
             <div className="space-y-2">
               {m.respostas.map((r) => (
                 <div key={r.id} className="rounded-xl bg-rl-surface p-3">
@@ -564,7 +564,7 @@ function Nps({ data }) {
                     {r.q5 && <Pill>{t('portal.nps.transparencia', { valor: rotuloOpcaoNps(r.q5) })}</Pill>}
                   </div>
                   {r.q6 && <p className="text-xs text-rl-muted mt-2">{r.q6}</p>}
-                  {r.submittedAt && <p className="text-[10px] text-rl-muted mt-1">{fmtDateTime(r.submittedAt)}</p>}
+                  {r.submittedAt && <p className="text-2xs text-rl-muted mt-1">{fmtDateTime(r.submittedAt)}</p>}
                 </div>
               ))}
             </div>
@@ -590,11 +590,11 @@ function Atas({ data }) {
             <div className="space-y-4 mt-2">
               {(a.attendees || []).length > 0 && <Chips items={a.attendees} />}
               {TEMPLATE_SECTIONS.filter((s) => tpl[s.id]).map((s) => (
-                <div key={s.id}><p className={`text-[11px] font-semibold ${s.color || 'text-rl-muted'} mb-1`}>{s.title}</p><PreText text={tpl[s.id]} /></div>
+                <div key={s.id}><p className={`text-2xs font-semibold ${s.color || 'text-rl-muted'} mb-1`}>{s.title}</p><PreText text={tpl[s.id]} /></div>
               ))}
               {actions.length > 0 && (
                 <div>
-                  <p className="text-[11px] font-semibold text-rl-muted mb-1.5">{t('portal.atas.proximasAcoes')}</p>
+                  <p className="text-2xs font-semibold text-rl-muted mb-1.5">{t('portal.atas.proximasAcoes')}</p>
                   <ul className="space-y-1.5">
                     {actions.map((ac, i) => {
                       const area = ACTION_AREAS.find((x) => x.value === ac.area)
@@ -608,7 +608,7 @@ function Atas({ data }) {
                   </ul>
                 </div>
               )}
-              {a.notes && <div><p className="text-[11px] font-semibold text-rl-muted mb-1">{t('portal.atas.observacoes')}</p><PreText text={a.notes} /></div>}
+              {a.notes && <div><p className="text-2xs font-semibold text-rl-muted mb-1">{t('portal.atas.observacoes')}</p><PreText text={a.notes} /></div>}
               {a.recording_url && <ExtLink href={a.recording_url} className="text-xs">{t('portal.atas.gravacao')}</ExtLink>}
             </div>
           </Details>
@@ -631,7 +631,7 @@ function Links({ data }) {
         {[...fixed, ...outros.map((o) => [o.label || o.url, o.url])].map(([label, url], i) => (
           <a key={i} href={/^https?:\/\//i.test(url) ? url : `https://${url}`} target="_blank" rel="noreferrer" className="rounded-xl bg-rl-surface p-3 hover:bg-rl-bg transition-colors flex items-center gap-3">
             <ExternalLink className="w-4 h-4 text-rl-cyan shrink-0" />
-            <div className="min-w-0"><p className="text-sm font-medium text-rl-text truncate">{label}</p><p className="text-[11px] text-rl-muted truncate">{url}</p></div>
+            <div className="min-w-0"><p className="text-sm font-medium text-rl-text truncate">{label}</p><p className="text-2xs text-rl-muted truncate">{url}</p></div>
           </a>
         ))}
       </div>
@@ -652,7 +652,7 @@ function Anexos({ data, projectId, token }) {
             <FileText className="w-4 h-4 text-rl-muted shrink-0" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-rl-text truncate">{a.name}</p>
-              <p className="text-[11px] text-rl-muted">{[fmtBytes(a.size), (a.uploaded_at || a.uploadedAt) && fmtDate(a.uploaded_at || a.uploadedAt)].filter(Boolean).join(' · ')}</p>
+              <p className="text-2xs text-rl-muted">{[fmtBytes(a.size), (a.uploaded_at || a.uploadedAt) && fmtDate(a.uploaded_at || a.uploadedAt)].filter(Boolean).join(' · ')}</p>
             </div>
             <FileButton projectId={projectId} token={token} bucket="attachments" path={a.storage_path} />
           </div>

@@ -95,7 +95,7 @@ export default function ModulosMenu({ modulos = [], onAbrir }) {
                   <Icon className={`w-4 h-4 shrink-0 ${m.color || 'text-rl-muted'}`} />
                   <span className="flex-1 min-w-0">
                     <span className="block truncate">{m.label}</span>
-                    {m.grupo && <span className="block truncate text-[10px] text-rl-muted">{m.grupo}</span>}
+                    {m.grupo && <span className="block truncate text-2xs text-rl-muted">{m.grupo}</span>}
                   </span>
                   {m.filled && <CheckCircle2 className="w-3 h-3 shrink-0 text-rl-green opacity-80" />}
                 </button>

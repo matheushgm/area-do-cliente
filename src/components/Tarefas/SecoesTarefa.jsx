@@ -40,7 +40,7 @@ export function ListaSubtarefas({ itens, onAbrir, onAdicionar, inicio, fim }) {
         <div key={s.id} role="button" tabIndex={0} onClick={() => onAbrir(s.id)} onKeyDown={(e) => { if (e.key === 'Enter') onAbrir(s.id) }} className={`ln-row-hover flex items-center gap-2 h-8 -mx-2 px-2 cursor-pointer ${FOCO}`}>
           <CornerDownRight className="w-3 h-3 text-ln-t4 shrink-0" />
           {inicio?.(s)}
-          <span className={`text-[13px] flex-1 min-w-0 truncate ${s.concluida ? 'line-through text-ln-t4' : 'text-ln-t2'}`}>{s.titulo || t('tarefaPainel.semTitulo')}</span>
+          <span className={`text-13 flex-1 min-w-0 truncate ${s.concluida ? 'line-through text-ln-t4' : 'text-ln-t2'}`}>{s.titulo || t('tarefaPainel.semTitulo')}</span>
           {fim && <span className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>{fim(s)}</span>}
         </div>
       ))}
@@ -83,7 +83,7 @@ function Achado({ a, membrosMap, onEscolher }) {
   const { t } = useI18n()
   const temContexto = a.lista || a.pai || a.status
   if (!temContexto) return (
-    <button type="button" onClick={onEscolher} className="text-left text-[13px] px-2 h-8 rounded-md hover:bg-ln-ink/5 text-ln-t2 truncate">{a.titulo || t('tarefaPainel.semTitulo')}</button>
+    <button type="button" onClick={onEscolher} className="text-left text-13 px-2 h-8 rounded-md hover:bg-ln-ink/5 text-ln-t2 truncate">{a.titulo || t('tarefaPainel.semTitulo')}</button>
   )
   const venc = a.data_vencimento ? fmtVencimentoClickUp(a.data_vencimento, a) : null
   const local = [a.lista?.pasta?.nome, a.lista?.nome].filter(Boolean).join(' › ')
@@ -91,8 +91,8 @@ function Achado({ a, membrosMap, onEscolher }) {
     <button type="button" onClick={onEscolher} className={`text-left px-2 py-1.5 rounded-md hover:bg-ln-ink/5 flex items-start gap-2 min-w-0 ${FOCO}`}>
       <StatusIcon status={a.status} statuses={a.lista?.statuses} size={14} className="mt-[3px]" />
       <span className="flex-1 min-w-0 flex flex-col gap-0.5">
-        <span className={`text-[13px] truncate ${a.status_tipo === 'closed' ? 'text-ln-t4 line-through' : 'text-ln-t2'}`}>{a.titulo || t('tarefaPainel.semTitulo')}</span>
-        <span className="flex items-center gap-1.5 min-w-0 text-[11px] text-ln-t4">
+        <span className={`text-13 truncate ${a.status_tipo === 'closed' ? 'text-ln-t4 line-through' : 'text-ln-t2'}`}>{a.titulo || t('tarefaPainel.semTitulo')}</span>
+        <span className="flex items-center gap-1.5 min-w-0 text-2xs text-ln-t4">
           {a.familia && <span className="shrink-0 px-1 rounded bg-ln-accent/10 text-ln-accent">{t('tarefaPainel.busca.mesmaEntrega')}</span>}
           {a.pelo === 'link' && <span className="shrink-0 px-1 rounded bg-ln-ink/5">{t('tarefaPainel.busca.peloLink')}</span>}
           {local && <span className="truncate" title={local}>{local}</span>}
@@ -136,8 +136,8 @@ export function ListaRelacoes({ linhas, tipos, buscar, minBusca = 2, onAdicionar
     <div className="flex flex-col">
       {linhas.map((r) => (
         <div key={r.key} className="group/rel flex items-center gap-2 h-8 -mx-2 px-2 rounded-lg hover:bg-ln-ink/[0.03]">
-          <span className="text-[11px] text-ln-t4 w-[110px] shrink-0 inline-flex items-center gap-1.5"><IconeRelacao rotulo={r.rotulo} />{rotuloRelacao(r.rotulo)}</span>
-          <button type="button" onClick={r.onAbrir} disabled={!r.onAbrir} className={`flex-1 min-w-0 truncate text-left text-[13px] hover:text-ln-accent disabled:hover:text-inherit ${r.concluida ? 'line-through text-ln-t4' : 'text-ln-t2'} ${FOCO}`}>{r.titulo || t('tarefaPainel.tarefaRemovida')}</button>
+          <span className="text-2xs text-ln-t4 w-[110px] shrink-0 inline-flex items-center gap-1.5"><IconeRelacao rotulo={r.rotulo} />{rotuloRelacao(r.rotulo)}</span>
+          <button type="button" onClick={r.onAbrir} disabled={!r.onAbrir} className={`flex-1 min-w-0 truncate text-left text-13 hover:text-ln-accent disabled:hover:text-inherit ${r.concluida ? 'line-through text-ln-t4' : 'text-ln-t2'} ${FOCO}`}>{r.titulo || t('tarefaPainel.tarefaRemovida')}</button>
           {r.onRemover && <button type="button" onClick={r.onRemover} className="ln-iconbtn !w-5 !h-5 opacity-0 group-hover/rel:opacity-100 focus-visible:opacity-100" aria-label={t('tarefaPainel.removerRelacao')}><X className="w-3 h-3" /></button>}
         </div>
       ))}
@@ -154,7 +154,7 @@ export function ListaRelacoes({ linhas, tipos, buscar, minBusca = 2, onAdicionar
             <button type="button" onClick={fechar} className="ln-iconbtn" aria-label={t('comum.fechar')} title={t('tarefaPainel.fecharEsc')}><X className="w-3.5 h-3.5" /></button>
           </div>
           {escopo && (
-            <label className="self-start inline-flex items-center gap-1.5 text-[11px] text-ln-t3 cursor-pointer select-none">
+            <label className="self-start inline-flex items-center gap-1.5 text-2xs text-ln-t3 cursor-pointer select-none">
               <input type="checkbox" checked={escopo.ativo} onChange={escopo.alternar} className="accent-[rgb(var(--ln-accent))]" />
               {escopo.rotulo}
             </label>

@@ -147,7 +147,7 @@ export default function BancoDadosPublico() {
           </div>
           <div className="text-right">
             <p className="text-2xl font-bold tabular-nums leading-none text-[#2A25F0]">{registros.length}</p>
-            <p className="text-[11px] text-[#767C8E] mt-1">{periodo !== 'todos' || busca ? t('leadsPublico.leadsNoFiltro', { count: registros.length }) : t('leadsPublico.leads', { count: registros.length })}</p>
+            <p className="text-2xs text-[#767C8E] mt-1">{periodo !== 'todos' || busca ? t('leadsPublico.leadsNoFiltro', { count: registros.length }) : t('leadsPublico.leads', { count: registros.length })}</p>
           </div>
         </div>
       </header>
@@ -193,7 +193,7 @@ export default function BancoDadosPublico() {
             <thead className="sticky top-0 z-10 bg-[#F3F5FA]">
               <tr className="text-[#767C8E]">
                 {cols.map((c) => (
-                  <th key={c.key} className="relative text-left font-semibold px-3 py-2.5 text-[11px] uppercase tracking-wide border-b border-[#E4E7F0]">
+                  <th key={c.key} className="relative text-left font-semibold px-3 py-2.5 text-2xs uppercase tracking-wide border-b border-[#E4E7F0]">
                     <span className="block truncate pr-1">{c.label}</span>
                     <ResizeHandle onPointerDown={(e) => startResize(c.key, e)} onDoubleClick={() => resetCol(c.key)} />
                   </th>
@@ -223,7 +223,7 @@ export default function BancoDadosPublico() {
           </table>
         </div>
 
-        <p className="text-[11px] text-[#767C8E] text-center">
+        <p className="text-2xs text-[#767C8E] text-center">
           {t('leadsPublico.rodape', { hora: fmtHora(dados.atualizadoEm) })}
         </p>
       </main>
@@ -241,7 +241,7 @@ function LeadDrawer({ lead, campos, onClose }) {
       <aside className="relative w-full max-w-md h-full bg-white shadow-xl overflow-y-auto">
         <div className="sticky top-0 bg-white border-b border-[#E4E7F0] px-5 py-4 flex items-center justify-between">
           <div>
-            <p className="text-[11px] uppercase tracking-wide text-[#767C8E] font-semibold">{t('leadsPublico.lead')}</p>
+            <p className="text-2xs uppercase tracking-wide text-[#767C8E] font-semibold">{t('leadsPublico.lead')}</p>
             <p className="text-sm text-[#3D4254] tabular-nums">{fmtData(lead.created_at)}</p>
           </div>
           <button onClick={onClose} title={t('comum.fechar')} className="w-9 h-9 rounded-lg hover:bg-[#F3F5FA] inline-flex items-center justify-center text-[#5A6072]">
@@ -253,7 +253,7 @@ function LeadDrawer({ lead, campos, onClose }) {
             const v = lead.dados?.[c.key] || ''
             return (
               <div key={c.key}>
-                <dt className="text-[11px] uppercase tracking-wide text-[#767C8E] font-semibold">{c.label}</dt>
+                <dt className="text-2xs uppercase tracking-wide text-[#767C8E] font-semibold">{c.label}</dt>
                 <dd className="mt-1 text-sm text-[#0B0B14] whitespace-pre-wrap break-words">
                   {v ? <Valor campo={c} valor={v} /> : <span className="text-[#C3C7D3]">—</span>}
                 </dd>

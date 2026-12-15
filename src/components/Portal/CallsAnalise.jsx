@@ -40,13 +40,13 @@ const erroDaAnalise = (codigo) => ({ sobrecarga: 'erroSobrecarga', recusa: 'erro
 function Rotulo({ a }) {
   const { t } = useI18n()
   if (a.status === 'processing') {
-    return <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rl-muted"><Loader2 className="w-3.5 h-3.5 animate-spin" />{t('callsAnalise.analisando')}</span>
+    return <span className="inline-flex items-center gap-1 text-2xs font-semibold text-rl-muted"><Loader2 className="w-3.5 h-3.5 animate-spin" />{t('callsAnalise.analisando')}</span>
   }
   if (a.status === 'failed') {
-    return <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-500"><AlertCircle className="w-3.5 h-3.5" />{t('callsAnalise.falhou')}</span>
+    return <span className="inline-flex items-center gap-1 text-2xs font-semibold text-red-500"><AlertCircle className="w-3.5 h-3.5" />{t('callsAnalise.falhou')}</span>
   }
   return (
-    <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2 py-0.5 rounded-full border ${COR_ROTULO[a.score_label] || ''}`}>
+    <span className={`inline-flex items-center gap-1.5 text-2xs font-bold px-2 py-0.5 rounded-full border ${COR_ROTULO[a.score_label] || ''}`}>
       <span className="tabular-nums">{a.overall_score}</span>{t(`callsAnalise.rotulos.${a.score_label}`)}
     </span>
   )
@@ -172,7 +172,7 @@ function Historico({ estado, podeEditar, onNova, onAbrir, chamar }) {
             <button key={a.id} type="button" onClick={() => onAbrir(a.id)} className="glass-card !p-4 w-full text-left flex items-start gap-3 hover:border-rl-purple transition">
               <span className="w-10 h-10 shrink-0 rounded-xl bg-rl-purple/10 text-rl-purple inline-flex items-center justify-center"><Mic className="w-5 h-5" /></span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold text-rl-text leading-snug truncate">{a.titulo}</span>
+                <span className="block text-base font-semibold text-rl-text leading-snug truncate">{a.titulo}</span>
                 <span className="mt-1 block"><Meta a={a} /></span>
               </span>
               <span className="shrink-0 mt-0.5"><Rotulo a={a} /></span>
@@ -296,7 +296,7 @@ function NovaAnalise({ chamar, metodologias, inicial, onCriada, onVoltar }) {
             {arquivo.erro || t('callsAnalise.arquivoLido', { nome: arquivo.nome })}
           </p>
         )}
-        <textarea value={f.transcricao} onChange={set('transcricao')} rows={12} className="input-field w-full font-mono text-[13px]" placeholder={t('callsAnalise.transcricaoEx')} />
+        <textarea value={f.transcricao} onChange={set('transcricao')} rows={12} className="input-field w-full font-mono text-13" placeholder={t('callsAnalise.transcricaoEx')} />
         <p className={`mt-1 text-xs tabular-nums ${n > MAX ? 'text-red-500' : 'text-rl-muted'}`}>
           {t('callsAnalise.caracteres', { n: n.toLocaleString(locale), max: MAX.toLocaleString(locale) })}
           {n > 0 && n < MIN && ` · ${t('callsAnalise.curtaDemais')}`}
@@ -377,13 +377,13 @@ function Detalhe({ chamar, id, podeEditar, onVoltar, onApagada, onRefazer }) {
         {a.status === 'completed' && (
           <div className={`w-20 h-20 shrink-0 rounded-2xl border flex flex-col items-center justify-center ${COR_ROTULO[a.score_label] || ''}`}>
             <span className="text-3xl font-bold tabular-nums leading-none">{a.overall_score}</span>
-            <span className="text-[10px] font-bold uppercase tracking-wider mt-1">{t(`callsAnalise.rotulos.${a.score_label}`)}</span>
+            <span className="text-2xs font-bold uppercase tracking-wider mt-1">{t(`callsAnalise.rotulos.${a.score_label}`)}</span>
           </div>
         )}
         <div className="min-w-0 flex-1">
           <h3 className="text-lg font-bold text-rl-text leading-snug">{a.titulo}</h3>
           <div className="mt-1"><Meta a={a} /></div>
-          {a.status === 'completed' && <p className="mt-1 text-[11px] text-rl-muted">{t('callsAnalise.notaGeralDica')}</p>}
+          {a.status === 'completed' && <p className="mt-1 text-2xs text-rl-muted">{t('callsAnalise.notaGeralDica')}</p>}
         </div>
       </div>
 
@@ -414,7 +414,7 @@ function Detalhe({ chamar, id, podeEditar, onVoltar, onApagada, onRefazer }) {
               {(a.scores || []).map((s) => (
                 <div key={s.criterio}>
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-sm font-semibold text-rl-text">{s.criterio}{pesos[s.criterio] > 1 && <span className="ml-1.5 text-[10px] font-semibold text-rl-muted">{t('callsAnalise.pesoX', { peso: pesos[s.criterio] })}</span>}</span>
+                    <span className="text-sm font-semibold text-rl-text">{s.criterio}{pesos[s.criterio] > 1 && <span className="ml-1.5 text-2xs font-semibold text-rl-muted">{t('callsAnalise.pesoX', { peso: pesos[s.criterio] })}</span>}</span>
                     <span className="text-sm font-bold tabular-nums text-rl-text">{s.nota}<span className="text-rl-muted font-medium">/10</span></span>
                   </div>
                   <div className="mt-1.5 h-2 rounded-full bg-rl-surface overflow-hidden"><div className={`h-full rounded-full ${corBarra(s.nota)}`} style={{ width: `${s.nota * 10}%` }} /></div>

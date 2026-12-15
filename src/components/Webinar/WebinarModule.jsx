@@ -135,11 +135,11 @@ export default function WebinarModule({ project, webinars: webinarsProp, onPersi
                 onClick={() => setActiveEtapa(e.id)}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
                   active
-                    ? 'bg-rl-fill text-white border-rl-purple shadow-glow'
+                    ? 'bg-rl-fill text-white border-rl-purple'
                     : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-text hover:border-rl-purple/30'
                 }`}
               >
-                <span className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-black ${
+                <span className={`w-5 h-5 rounded-md flex items-center justify-center text-2xs font-black ${
                   active ? 'bg-white/20' : 'bg-rl-purple/10 text-rl-purple'
                 }`}>
                   {e.num}
@@ -209,7 +209,7 @@ export default function WebinarModule({ project, webinars: webinarsProp, onPersi
         )}
         <button
           onClick={createWebinar}
-          className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all shrink-0"
+          className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all shrink-0"
         >
           <Plus className="w-4 h-4" /> {t('webinar.novo')}
         </button>
@@ -224,7 +224,7 @@ export default function WebinarModule({ project, webinars: webinarsProp, onPersi
           </div>
           <button
             onClick={createWebinar}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all"
           >
             <Plus className="w-4 h-4" /> {t('webinar.criarPrimeiro')}
           </button>
@@ -280,7 +280,7 @@ export default function WebinarModule({ project, webinars: webinarsProp, onPersi
                 </div>
 
                 <div className="mt-3">
-                  <div className="flex items-center justify-between text-[11px] text-rl-muted mb-1">
+                  <div className="flex items-center justify-between text-2xs text-rl-muted mb-1">
                     <span>{t('webinar.abertura')}</span>
                     <span className="font-bold">{prog.percent}%</span>
                   </div>
@@ -327,9 +327,9 @@ function BlocoList({ blocos, data, onChange }) {
 
           {bloco.helper && (
             <div className="rounded-xl bg-rl-purple/5 border border-rl-purple/20 p-3 space-y-1">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-rl-purple">{t('webinar.useFormulas')}</p>
+              <p className="text-2xs font-bold uppercase tracking-wider text-rl-purple">{t('webinar.useFormulas')}</p>
               {bloco.helper.map((h, i) => (
-                <p key={i} className="text-[11px] text-rl-subtle">• {h}</p>
+                <p key={i} className="text-2xs text-rl-subtle">• {h}</p>
               ))}
             </div>
           )}
@@ -358,20 +358,20 @@ function HistoriaForm({ data, onChange }) {
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="rounded-xl bg-rl-green/5 border border-rl-green/30 p-3">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-rl-green mb-2">{t('webinar.oQueFazer')}</p>
+            <p className="text-2xs font-bold uppercase tracking-wider text-rl-green mb-2">{t('webinar.oQueFazer')}</p>
             <ul className="space-y-1">
               {HISTORIA_REGRAS.fazer.map((r, i) => (
-                <li key={i} className="flex items-start gap-1.5 text-[11px] text-rl-subtle">
+                <li key={i} className="flex items-start gap-1.5 text-2xs text-rl-subtle">
                   <Check className="w-3 h-3 text-rl-green mt-0.5 shrink-0" /> {r}
                 </li>
               ))}
             </ul>
           </div>
           <div className="rounded-xl bg-red-400/5 border border-red-400/30 p-3">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-red-400 mb-2">{t('webinar.oQueNaoFazer')}</p>
+            <p className="text-2xs font-bold uppercase tracking-wider text-red-400 mb-2">{t('webinar.oQueNaoFazer')}</p>
             <ul className="space-y-1">
               {HISTORIA_REGRAS.naoFazer.map((r, i) => (
-                <li key={i} className="flex items-start gap-1.5 text-[11px] text-rl-subtle">
+                <li key={i} className="flex items-start gap-1.5 text-2xs text-rl-subtle">
                   <X className="w-3 h-3 text-red-400 mt-0.5 shrink-0" /> {r}
                 </li>
               ))}
@@ -396,7 +396,7 @@ function HistoriaForm({ data, onChange }) {
                 onClick={() => onChange('tipo', tp.id)}
                 className={`text-left rounded-xl border-2 p-4 transition-all ${
                   active
-                    ? 'bg-rl-purple/10 border-rl-purple/60 shadow-glow'
+                    ? 'bg-rl-purple/10 border-rl-purple/60'
                     : 'bg-rl-surface border-rl-border hover:border-rl-purple/30'
                 }`}
               >
@@ -406,11 +406,11 @@ function HistoriaForm({ data, onChange }) {
                   }`}>
                     {active && <Check className="w-2.5 h-2.5 text-white" />}
                   </span>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-rl-purple">{t('webinar.opcao', { id: tp.id })}</span>
+                  <span className="text-2xs font-black uppercase tracking-wider text-rl-purple">{t('webinar.opcao', { id: tp.id })}</span>
                 </div>
                 <p className={`text-sm font-bold ${active ? 'text-rl-purple' : 'text-rl-text'}`}>{tp.label}</p>
-                <p className="text-[11px] text-rl-subtle mt-1 leading-snug">{tp.desc}</p>
-                <p className="text-[10px] text-rl-muted mt-2 italic">{t('webinar.exemploCurto', { texto: tp.example })}</p>
+                <p className="text-2xs text-rl-subtle mt-1 leading-snug">{tp.desc}</p>
+                <p className="text-2xs text-rl-muted mt-2 italic">{t('webinar.exemploCurto', { texto: tp.example })}</p>
               </button>
             )
           })}
@@ -427,11 +427,11 @@ function HistoriaForm({ data, onChange }) {
           <div key={tr.id} className="rounded-xl border border-rl-border p-3 space-y-2">
             <div>
               <p className="text-xs font-bold text-rl-text">{tr.title}</p>
-              <p className="text-[10px] text-rl-muted">{tr.hint}</p>
+              <p className="text-2xs text-rl-muted">{tr.hint}</p>
             </div>
             <FieldRenderer field={tr.field} data={data} onChange={onChange} />
             <div className="rounded-lg bg-rl-purple/5 border border-rl-purple/20 p-2.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-rl-purple mb-0.5">{t('webinar.historia.suaTransicao')}</p>
+              <p className="text-2xs font-bold uppercase tracking-wider text-rl-purple mb-0.5">{t('webinar.historia.suaTransicao')}</p>
               <p className="text-xs text-rl-text leading-snug">{tr.compute(data || {})}</p>
             </div>
           </div>
@@ -466,7 +466,7 @@ function SectionDivider({ label }) {
   return (
     <div className="flex items-center gap-3 pt-1">
       <div className="h-px flex-1 bg-rl-border" />
-      <span className="text-[11px] font-black uppercase tracking-wider text-rl-purple">{label}</span>
+      <span className="text-2xs font-black uppercase tracking-wider text-rl-purple">{label}</span>
       <div className="h-px flex-1 bg-rl-border" />
     </div>
   )
@@ -481,20 +481,20 @@ function RulesCard({ titulo, descricao, fazer, naoFazer }) {
       {descricao && <p className="text-xs text-rl-muted mb-3">{descricao}</p>}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="rounded-xl bg-rl-green/5 border border-rl-green/30 p-3">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-rl-green mb-2">{t('webinar.oQueFazer')}</p>
+          <p className="text-2xs font-bold uppercase tracking-wider text-rl-green mb-2">{t('webinar.oQueFazer')}</p>
           <ul className="space-y-1">
             {fazer.map((r, i) => (
-              <li key={i} className="flex items-start gap-1.5 text-[11px] text-rl-subtle">
+              <li key={i} className="flex items-start gap-1.5 text-2xs text-rl-subtle">
                 <Check className="w-3 h-3 text-rl-green mt-0.5 shrink-0" /> {r}
               </li>
             ))}
           </ul>
         </div>
         <div className="rounded-xl bg-red-400/5 border border-red-400/30 p-3">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-red-400 mb-2">{t('webinar.oQueNaoFazer')}</p>
+          <p className="text-2xs font-bold uppercase tracking-wider text-red-400 mb-2">{t('webinar.oQueNaoFazer')}</p>
           <ul className="space-y-1">
             {naoFazer.map((r, i) => (
-              <li key={i} className="flex items-start gap-1.5 text-[11px] text-rl-subtle">
+              <li key={i} className="flex items-start gap-1.5 text-2xs text-rl-subtle">
                 <X className="w-3 h-3 text-red-400 mt-0.5 shrink-0" /> {r}
               </li>
             ))}
@@ -534,7 +534,7 @@ function ConteudoForm({ data, onChange }) {
             return (
               <div key={n.nivel} className={`rounded-xl border p-3 ${cls.box}`}>
                 <p className={`text-xs font-bold ${cls.txt}`}>{t('webinar.conteudo.nivel', { n: n.nivel, rotulo: n.label })}</p>
-                <p className="text-[11px] text-rl-subtle mt-0.5">{n.text}</p>
+                <p className="text-2xs text-rl-subtle mt-0.5">{n.text}</p>
               </div>
             )
           })}
@@ -566,12 +566,12 @@ function ConteudoForm({ data, onChange }) {
                 type="button"
                 onClick={() => onChange('tema', tm.id)}
                 className={`text-left rounded-xl border-2 p-3 transition-all ${
-                  active ? 'bg-rl-purple/10 border-rl-purple/60 shadow-glow' : 'bg-rl-surface border-rl-border hover:border-rl-purple/30'
+                  active ? 'bg-rl-purple/10 border-rl-purple/60' : 'bg-rl-surface border-rl-border hover:border-rl-purple/30'
                 }`}
               >
-                <span className="text-[10px] font-black uppercase tracking-wider text-rl-purple">{t('webinar.opcao', { id: tm.id })}</span>
+                <span className="text-2xs font-black uppercase tracking-wider text-rl-purple">{t('webinar.opcao', { id: tm.id })}</span>
                 <p className={`text-xs font-bold mt-0.5 ${active ? 'text-rl-purple' : 'text-rl-text'}`}>{tm.label}</p>
-                <p className="text-[10px] text-rl-muted mt-1">{tm.desc}</p>
+                <p className="text-2xs text-rl-muted mt-1">{tm.desc}</p>
               </button>
             )
           })}
@@ -627,8 +627,8 @@ function ConteudoForm({ data, onChange }) {
           {CONTEUDO_SLIDES.map((s, i) => (
             <div key={i} className="rounded-xl border border-rl-border p-3">
               <p className="text-xs font-bold text-rl-text mb-1.5">{s.tipo}</p>
-              <p className="text-[11px] text-rl-green">✅ {s.bom}</p>
-              <p className="text-[11px] text-red-400 mt-0.5">❌ {s.ruim}</p>
+              <p className="text-2xs text-rl-green">✅ {s.bom}</p>
+              <p className="text-2xs text-red-400 mt-0.5">❌ {s.ruim}</p>
             </div>
           ))}
         </div>
@@ -661,7 +661,7 @@ function ConteudoForm({ data, onChange }) {
                   </span>
                   <span className="text-xs font-bold text-rl-text">{tr.titulo}</span>
                 </div>
-                <p className="text-[11px] text-rl-subtle italic pl-6">{tr.texto}</p>
+                <p className="text-2xs text-rl-subtle italic pl-6">{tr.texto}</p>
               </button>
             )
           })}
@@ -725,7 +725,7 @@ function OfertaAgendamentoForm({ data, onChange }) {
               onChange={onChange}
             />
             <div className="rounded-lg bg-rl-cyan/5 border border-rl-cyan/30 p-2.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-rl-cyan mb-0.5">CTA</p>
+              <p className="text-2xs font-bold uppercase tracking-wider text-rl-cyan mb-0.5">CTA</p>
               <p className="text-xs text-rl-text">{obj.cta}</p>
             </div>
           </div>
@@ -777,7 +777,7 @@ function FieldRenderer({ field, data, onChange }) {
     const val = f.compute(data || {})
     return (
       <div className="rounded-xl bg-rl-purple/5 border-2 border-rl-purple/30 p-4">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-rl-purple mb-1">{f.label}</p>
+        <p className="text-2xs font-bold uppercase tracking-wider text-rl-purple mb-1">{f.label}</p>
         <p className="text-base font-bold text-rl-text leading-snug">{val}</p>
       </div>
     )
@@ -786,7 +786,7 @@ function FieldRenderer({ field, data, onChange }) {
   if (f.type === 'info') {
     return (
       <div className="rounded-xl bg-rl-cyan/5 border border-rl-cyan/30 p-4">
-        {f.label && <p className="text-[10px] font-bold uppercase tracking-wider text-rl-cyan mb-1">{f.label}</p>}
+        {f.label && <p className="text-2xs font-bold uppercase tracking-wider text-rl-cyan mb-1">{f.label}</p>}
         <p className="text-sm font-semibold text-rl-text leading-snug">{f.text}</p>
       </div>
     )
@@ -865,11 +865,11 @@ function FieldRenderer({ field, data, onChange }) {
     return (
       <div>
         <label className="text-xs font-bold text-rl-text block mb-1">{f.label}</label>
-        {f.example && <p className="text-[11px] text-rl-muted mb-2 italic">{t('webinar.exemplo', { texto: f.example })}</p>}
+        {f.example && <p className="text-2xs text-rl-muted mb-2 italic">{t('webinar.exemplo', { texto: f.example })}</p>}
         <div className="space-y-2">
           {f.options.map((opt) => (
             <div key={opt.id}>
-              <label className="text-[11px] font-semibold text-rl-subtle block mb-1">{opt.label}</label>
+              <label className="text-2xs font-semibold text-rl-subtle block mb-1">{opt.label}</label>
               <input
                 type="text"
                 value={data?.[opt.id] || ''}
@@ -887,7 +887,7 @@ function FieldRenderer({ field, data, onChange }) {
   return (
     <div>
       <label className="text-xs font-bold text-rl-text block mb-1">{f.label}</label>
-      {f.example && <p className="text-[11px] text-rl-muted mb-1.5 italic">{t('webinar.exemplo', { texto: f.example })}</p>}
+      {f.example && <p className="text-2xs text-rl-muted mb-1.5 italic">{t('webinar.exemplo', { texto: f.example })}</p>}
       <div className={f.prefix ? 'flex items-start gap-2' : ''}>
         {f.prefix && (
           <span className="mt-2.5 text-xs font-bold text-rl-purple shrink-0 whitespace-nowrap">{f.prefix}</span>

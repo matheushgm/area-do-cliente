@@ -24,7 +24,7 @@ export function Field({ label, value }) {
   if (value === null || value === undefined || value === '') return null
   return (
     <div className="rounded-xl bg-rl-surface p-3">
-      <p className="text-[11px] text-rl-muted mb-0.5">{label}</p>
+      <p className="text-2xs text-rl-muted mb-0.5">{label}</p>
       <div className="text-sm text-rl-text font-medium break-words">{value}</div>
     </div>
   )
@@ -44,7 +44,7 @@ export function Empty({ text, hint }) {
 export function Pill({ children, color, bg, border, className = '' }) {
   const style = color || bg ? { color, backgroundColor: bg, borderColor: border || bg } : undefined
   return (
-    <span style={style} className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${style ? '' : 'text-rl-cyan bg-rl-cyan/10 border-rl-cyan/30'} ${className}`}>
+    <span style={style} className={`inline-flex items-center gap-1 text-2xs font-semibold px-2 py-0.5 rounded-full border ${style ? '' : 'text-rl-cyan bg-rl-cyan/10 border-rl-cyan/30'} ${className}`}>
       {children}
     </span>
   )
@@ -78,7 +78,7 @@ export function Details({ title, meta, defaultOpen = false, children }) {
       <summary className="cursor-pointer select-none list-none px-4 py-3 flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-rl-text truncate">{title}</p>
-          {meta && <p className="text-[11px] text-rl-muted mt-0.5">{meta}</p>}
+          {meta && <p className="text-2xs text-rl-muted mt-0.5">{meta}</p>}
         </div>
         <span className="text-rl-muted text-xs group-open:rotate-180 transition-transform">▾</span>
       </summary>

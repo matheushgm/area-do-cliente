@@ -1,4 +1,4 @@
-// Preview sem login da página do cliente (só em DEV): /dev/hub
+// Preview sem login da página do cliente (só em DEV): /dev/hub (?secao=kickoff abre um módulo)
 // Injeta um projeto fictício, a timeline e o dash (fixture real de uma conta)
 // e renderiza o ClientProfile com um AppContext falso.
 import { useMemo, useState } from 'react'
@@ -117,6 +117,7 @@ export default function DevHub() {
   // O que a tela grava fica em memória (some no reload), pra testar fluxos como a
   // leva de aprovação da Central sem banco.
   const [proj, setProj] = useState(project)
+  const [secao, setSecao] = useState(() => new URLSearchParams(window.location.search).get('secao') || 'hub')
   const value = useMemo(() => ({
     user, projects: [proj], squads, teamMembers,
     loadingProjects: false, loadingAuth: false, isSupabaseReady: true,
@@ -131,7 +132,7 @@ export default function DevHub() {
         {/* como o ProjectDetail: sem barra superior */}
         <span className="fixed top-2 right-3 z-50 text-xs text-rl-gold">preview local (fixture)</span>
         <div className="w-full min-w-0 px-4 sm:px-6 2xl:px-8 py-6">
-          <ClientProfile project={proj} onVoltar={() => console.log('[dev] voltar')} />
+          <ClientProfile project={proj} section={secao} onSectionChange={setSecao} onVoltar={() => console.log('[dev] voltar')} />
         </div>
       </div>
     </AppContext.Provider>

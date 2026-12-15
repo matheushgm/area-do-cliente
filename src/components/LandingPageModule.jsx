@@ -160,7 +160,7 @@ function renderMarkdownLines(content, keyPrefix = '') {
       const rest  = line.replace(/^\*\*(.*?)\*\*:?\s*/, '')
       return (
         <div key={k} className="mt-3">
-          <span className="text-[10px] font-bold text-rl-muted uppercase tracking-wider">{label}</span>
+          <span className="text-2xs font-bold text-rl-muted uppercase tracking-wider">{label}</span>
           {rest && <p className="text-sm text-rl-text mt-0.5 leading-relaxed">{rest}</p>}
         </div>
       )
@@ -320,12 +320,12 @@ function CopyCard({ lp, index, onDelete, onRegenerate, onRatingChange, onRefineD
             <div className="flex items-center gap-2">
               <p className="text-sm font-bold text-rl-text truncate">{lp.name}</p>
               {wf && (
-                <span className="shrink-0 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-rl-green/15 text-rl-green border border-rl-green/30">
+                <span className="shrink-0 inline-flex items-center gap-1 text-2xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-rl-green/15 text-rl-green border border-rl-green/30">
                   <LayoutTemplate className="w-2.5 h-2.5" /> {wf.name}
                 </span>
               )}
             </div>
-            {dateStr && <p className="text-[10px] text-rl-muted mt-0.5">{dateStr}</p>}
+            {dateStr && <p className="text-2xs text-rl-muted mt-0.5">{dateStr}</p>}
           </div>
         </div>
 
@@ -333,7 +333,7 @@ function CopyCard({ lp, index, onDelete, onRegenerate, onRatingChange, onRefineD
         <div className="flex items-center gap-3 shrink-0 flex-wrap">
           {/* Rating selector */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-bold text-rl-muted uppercase tracking-wider">{t('landingPage.resultado')}</span>
+            <span className="text-2xs font-bold text-rl-muted uppercase tracking-wider">{t('landingPage.resultado')}</span>
             <RatingSelector value={lp.rating} onChange={onRatingChange} />
           </div>
 
@@ -341,7 +341,7 @@ function CopyCard({ lp, index, onDelete, onRegenerate, onRatingChange, onRefineD
           <div className="flex items-center gap-1">
             <button
               onClick={handleCopy}
-              className="flex items-center gap-1.5 text-[10px] px-2.5 py-1.5 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-purple transition-all"
+              className="flex items-center gap-1.5 text-2xs px-2.5 py-1.5 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-purple transition-all"
               title={t('landingPage.copiarTitulo')}
             >
               {copied ? <CheckCheck className="w-3 h-3 text-rl-green" /> : <Copy className="w-3 h-3" />}
@@ -376,7 +376,7 @@ function CopyCard({ lp, index, onDelete, onRegenerate, onRatingChange, onRefineD
         <div className="border-t border-rl-border/40 px-5 py-4">
           {lp.customNote && (
             <div className="mb-5 rounded-xl bg-rl-purple/5 border border-rl-purple/20 px-4 py-3">
-              <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wider mb-1">{t('landingPage.direcaoAplicada')}</p>
+              <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider mb-1">{t('landingPage.direcaoAplicada')}</p>
               <p className="text-xs text-rl-text italic">"{lp.customNote}"</p>
             </div>
           )}
@@ -388,7 +388,7 @@ function CopyCard({ lp, index, onDelete, onRegenerate, onRatingChange, onRefineD
                 <div className="flex items-center gap-1 p-0.5 rounded-xl bg-rl-surface/60 border border-rl-border/40 w-fit">
                   <button
                     onClick={() => { setView('wireframe') }}
-                    className={`flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg transition-all ${
+                    className={`flex items-center gap-1.5 text-2xs font-semibold px-3 py-1.5 rounded-lg transition-all ${
                       view === 'wireframe' ? 'bg-rl-green/15 text-rl-green' : 'text-rl-muted hover:text-rl-text'
                     }`}
                   >
@@ -396,7 +396,7 @@ function CopyCard({ lp, index, onDelete, onRegenerate, onRatingChange, onRefineD
                   </button>
                   <button
                     onClick={() => { setView('texto'); setEditing(false) }}
-                    className={`flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg transition-all ${
+                    className={`flex items-center gap-1.5 text-2xs font-semibold px-3 py-1.5 rounded-lg transition-all ${
                       view === 'texto' ? 'bg-rl-green/15 text-rl-green' : 'text-rl-muted hover:text-rl-text'
                     }`}
                   >
@@ -409,7 +409,7 @@ function CopyCard({ lp, index, onDelete, onRegenerate, onRatingChange, onRefineD
                       onClick={handleDownloadWireframe}
                       disabled={downloading}
                       title={t('landingPage.baixarPngTitulo')}
-                      className="flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-rl-surface border-rl-border/40 text-rl-muted hover:text-rl-blue transition-all disabled:opacity-50"
+                      className="flex items-center gap-1.5 text-2xs font-semibold px-3 py-1.5 rounded-lg border bg-rl-surface border-rl-border/40 text-rl-muted hover:text-rl-blue transition-all disabled:opacity-50"
                     >
                       {downloading
                         ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> {t('landingPage.gerando')}</>
@@ -419,14 +419,14 @@ function CopyCard({ lp, index, onDelete, onRegenerate, onRatingChange, onRefineD
                       onClick={handleDownloadHtml}
                       disabled={downloading}
                       title={t('landingPage.baixarHtmlTitulo')}
-                      className="flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-rl-surface border-rl-border/40 text-rl-muted hover:text-rl-blue transition-all disabled:opacity-50"
+                      className="flex items-center gap-1.5 text-2xs font-semibold px-3 py-1.5 rounded-lg border bg-rl-surface border-rl-border/40 text-rl-muted hover:text-rl-blue transition-all disabled:opacity-50"
                     >
                       <FileCode2 className="w-3.5 h-3.5" /> {t('landingPage.baixarHtml')}
                     </button>
                     {onWireframeEdit && (
                       <button
                         onClick={() => setEditing((v) => !v)}
-                        className={`flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border transition-all ${
+                        className={`flex items-center gap-1.5 text-2xs font-semibold px-3 py-1.5 rounded-lg border transition-all ${
                           editing
                             ? 'bg-rl-green/15 border-rl-green/40 text-rl-green'
                             : 'bg-rl-surface border-rl-border/40 text-rl-muted hover:text-rl-text'
@@ -441,7 +441,7 @@ function CopyCard({ lp, index, onDelete, onRegenerate, onRatingChange, onRefineD
 
               {view === 'wireframe' ? (
                 <div>
-                  <p className="text-[10px] text-rl-muted mb-2 leading-snug">
+                  <p className="text-2xs text-rl-muted mb-2 leading-snug">
                     {editing
                       ? t('landingPage.modoEdicao')
                       : t('landingPage.previa')}
@@ -633,7 +633,7 @@ Crie uma copy COMPLETA de landing page com as 6 dobras.${baseClause} Use APENAS 
         <div>
           <label className="label-field mb-2">
             {t('landingPage.nomeCopy')}
-            <span className="ml-2 text-[10px] text-rl-muted font-normal normal-case">{t('landingPage.paraIdentificacao')}</span>
+            <span className="ml-2 text-2xs text-rl-muted font-normal normal-case">{t('landingPage.paraIdentificacao')}</span>
           </label>
           <input
             type="text"
@@ -651,7 +651,7 @@ Crie uma copy COMPLETA de landing page com as 6 dobras.${baseClause} Use APENAS 
           <LayoutTemplate className="w-4 h-4 text-rl-green" />
           <label className="label-field !mb-0">{t('landingPage.tipoPagina')}</label>
         </div>
-        <p className="text-[11px] text-rl-muted leading-snug">
+        <p className="text-2xs text-rl-muted leading-snug">
           {t('landingPage.tipoPaginaTexto')}
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -663,7 +663,7 @@ Crie uma copy COMPLETA de landing page com as 6 dobras.${baseClause} Use APENAS 
                 type="button"
                 disabled={!w.ready}
                 onClick={() => w.ready && setWireframeType(w.id)}
-                className={`relative flex items-center justify-center gap-1 text-[11px] font-semibold px-2 py-2 rounded-lg border transition-all ${
+                className={`relative flex items-center justify-center gap-1 text-2xs font-semibold px-2 py-2 rounded-lg border transition-all ${
                   active
                     ? 'bg-rl-green/15 border-rl-green/50 text-rl-green'
                     : w.ready
@@ -674,7 +674,7 @@ Crie uma copy COMPLETA de landing page com as 6 dobras.${baseClause} Use APENAS 
                 {!w.ready && <Lock className="w-2.5 h-2.5" />}
                 {w.label}
                 {!w.ready && (
-                  <span className="absolute -top-1.5 -right-1.5 text-[7px] font-bold uppercase tracking-wider px-1 py-0.5 rounded-full bg-rl-surface border border-rl-border/50 text-rl-muted">
+                  <span className="absolute -top-1.5 -right-1.5 text-3xs font-bold uppercase tracking-wider px-1 py-0.5 rounded-full bg-rl-surface border border-rl-border/50 text-rl-muted">
                     {t('landingPage.emBreve')}
                   </span>
                 )}
@@ -689,7 +689,7 @@ Crie uma copy COMPLETA de landing page com as 6 dobras.${baseClause} Use APENAS 
         <div className="flex items-center gap-2">
           <Zap className="w-4 h-4 text-rl-gold" />
           <label className="label-field !mb-0">{t('landingPage.oferta')}</label>
-          <span className={`ml-auto text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${
+          <span className={`ml-auto text-2xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${
             selectedGom
               ? 'bg-rl-gold/15 text-rl-gold border-rl-gold/30'
               : 'bg-rl-surface text-rl-muted border-rl-border/50'
@@ -699,7 +699,7 @@ Crie uma copy COMPLETA de landing page com as 6 dobras.${baseClause} Use APENAS 
         </div>
         {goms.length > 0 ? (
           <>
-            <p className="text-[11px] text-rl-muted leading-snug">
+            <p className="text-2xs text-rl-muted leading-snug">
               {t('landingPage.ofertaTexto')}
             </p>
             <select
@@ -716,12 +716,12 @@ Crie uma copy COMPLETA de landing page com as 6 dobras.${baseClause} Use APENAS 
             </select>
             {selectedGom && (
               <div className="max-h-44 overflow-y-auto rounded-lg bg-rl-surface/60 border border-rl-border/40 p-3">
-                <pre className="text-[11px] text-rl-text/80 whitespace-pre-wrap font-sans leading-relaxed">{selectedGom.content}</pre>
+                <pre className="text-2xs text-rl-text/80 whitespace-pre-wrap font-sans leading-relaxed">{selectedGom.content}</pre>
               </div>
             )}
           </>
         ) : (
-          <p className="text-[11px] text-rl-muted leading-snug">
+          <p className="text-2xs text-rl-muted leading-snug">
             {t('landingPage.semOfertasGeradas')}
           </p>
         )}
@@ -734,18 +734,18 @@ Crie uma copy COMPLETA de landing page com as 6 dobras.${baseClause} Use APENAS 
             <span className="text-sm">🎯</span>
             <label className="label-field !mb-0">{t('landingPage.foco')}</label>
             {(selectedProductId || selectedPersonaId) && (
-              <span className="ml-auto text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-rl-green/15 text-rl-green border border-rl-green/30">
+              <span className="ml-auto text-2xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-rl-green/15 text-rl-green border border-rl-green/30">
                 {t('landingPage.escopoAtivo')}
               </span>
             )}
           </div>
-          <p className="text-[11px] text-rl-muted leading-snug">
+          <p className="text-2xs text-rl-muted leading-snug">
             {t('landingPage.focoTexto')}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {productList.length > 0 && (
               <div>
-                <label className="text-[11px] font-bold text-rl-text block mb-1">{t('landingPage.produto')}</label>
+                <label className="text-2xs font-bold text-rl-text block mb-1">{t('landingPage.produto')}</label>
                 <select
                   value={selectedProductId}
                   onChange={(e) => setSelectedProductId(e.target.value)}
@@ -762,7 +762,7 @@ Crie uma copy COMPLETA de landing page com as 6 dobras.${baseClause} Use APENAS 
             )}
             {personaList.length > 0 && (
               <div>
-                <label className="text-[11px] font-bold text-rl-text block mb-1">{t('landingPage.persona')}</label>
+                <label className="text-2xs font-bold text-rl-text block mb-1">{t('landingPage.persona')}</label>
                 <select
                   value={selectedPersonaId}
                   onChange={(e) => setSelectedPersonaId(e.target.value)}
@@ -783,7 +783,7 @@ Crie uma copy COMPLETA de landing page com as 6 dobras.${baseClause} Use APENAS 
       <div>
         <label className="label-field mb-2">
           {t('landingPage.direcao')}
-          <span className="ml-2 text-[10px] text-rl-muted font-normal normal-case">{t('landingPage.direcaoDica')}</span>
+          <span className="ml-2 text-2xs text-rl-muted font-normal normal-case">{t('landingPage.direcaoDica')}</span>
         </label>
         <textarea
           value={customNote}
@@ -801,7 +801,7 @@ Crie uma copy COMPLETA de landing page com as 6 dobras.${baseClause} Use APENAS 
 
       {/* Resumo do que será enviado à IA — sem contexto automático */}
       <div className="rounded-xl border border-rl-border bg-rl-surface/40 p-3">
-        <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wider mb-2">
+        <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider mb-2">
           {t('landingPage.iaVaiUsar')}
         </p>
         <ul className="space-y-1 text-xs">
@@ -820,7 +820,7 @@ Crie uma copy COMPLETA de landing page com as 6 dobras.${baseClause} Use APENAS 
             {customNote.trim() ? t('landingPage.usaDirecao') : t('landingPage.semDirecao')}
           </li>
         </ul>
-        <p className="text-[10px] text-rl-muted mt-2 leading-snug">
+        <p className="text-2xs text-rl-muted mt-2 leading-snug">
           {t('landingPage.naoEnviados')}
         </p>
       </div>
@@ -853,7 +853,7 @@ Crie uma copy COMPLETA de landing page com as 6 dobras.${baseClause} Use APENAS 
       {/* Streaming preview */}
       {loading && streamPreview && (
         <div className="rounded-xl bg-rl-surface border border-rl-border/60 p-4 max-h-56 overflow-y-auto">
-          <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wider mb-2 flex items-center gap-1.5">
+          <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider mb-2 flex items-center gap-1.5">
             <Loader2 className="w-3 h-3 animate-spin text-rl-green" /> {t('landingPage.gerandoPreview')}
           </p>
           <pre className="text-xs text-rl-text/70 whitespace-pre-wrap font-sans leading-relaxed">{streamPreview}</pre>
@@ -1012,12 +1012,12 @@ Reescreva APENAS esta dobra aplicando a melhoria solicitada. Mantenha o mesmo ca
                 }`}
               >
                 {w.ready ? <LayoutTemplate className="w-3.5 h-3.5 text-rl-green shrink-0" /> : <Lock className="w-3 h-3 shrink-0" />}
-                <span className="text-[11px] font-semibold leading-tight">{w.label}</span>
-                {!w.ready && <span className="ml-auto text-[8px] uppercase tracking-wider text-rl-muted/70">{t('landingPage.emBreve')}</span>}
+                <span className="text-2xs font-semibold leading-tight">{w.label}</span>
+                {!w.ready && <span className="ml-auto text-2xs uppercase tracking-wider text-rl-muted/70">{t('landingPage.emBreve')}</span>}
               </div>
             ))}
           </div>
-          <p className="text-[11px] text-rl-muted mb-4 leading-snug">
+          <p className="text-2xs text-rl-muted mb-4 leading-snug">
             {t('landingPage.vazioTexto')} <span className="text-rl-green font-semibold">VSL</span>{t('landingPage.vazioTextoFim')}
           </p>
           <div className="text-center">

@@ -17,7 +17,7 @@ export const COR = {
 export function Pill({ cor = 'muted', children, className = '' }) {
   const c = COR[cor] || COR.muted
   return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${c.txt} ${c.bg} ${c.borda} ${className}`}>
+    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-semibold border ${c.txt} ${c.bg} ${c.borda} ${className}`}>
       {children}
     </span>
   )
@@ -58,7 +58,7 @@ export function TriagemSeletor({ c, onChange }) {
         value={c.triagem_manual || ''}
         onChange={(ev) => onChange(ev.target.value || null)}
         title={c.triagem_manual ? `Classificado na mão. ${auto ? `Formulário: ${rotuloAuto}.` : 'Sem formulário respondido.'}` : 'Classificar a triagem deste candidato'}
-        className={`appearance-none cursor-pointer pl-2 pr-5 py-0.5 rounded-full text-[11px] font-semibold border bg-no-repeat focus:outline-none focus:ring-2 focus:ring-rl-purple/30 ${cor.txt} ${cor.bg} ${cor.borda}`}
+        className={`appearance-none cursor-pointer pl-2 pr-5 py-0.5 rounded-full text-2xs font-semibold border bg-no-repeat focus:outline-none focus:ring-2 focus:ring-rl-purple/30 ${cor.txt} ${cor.bg} ${cor.borda}`}
         style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 20%27 fill=%27%23888%27%3E%3Cpath d=%27M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z%27/%3E%3C/svg%3E")', backgroundPosition: 'right 4px center', backgroundSize: '12px' }}
       >
         <optgroup label={auto ? 'Formulário da vaga' : 'Sem formulário'}>
@@ -68,7 +68,7 @@ export function TriagemSeletor({ c, onChange }) {
           {RESULTADOS_TRIAGEM.map((r) => <option key={r.id} value={r.id}>{r.rotulo}</option>)}
         </optgroup>
       </select>
-      {c.triagem_manual && <span className="block text-[10px] text-rl-muted mt-0.5">{auto ? `manual · form ${auto.rotulo.toLowerCase()}` : 'manual'}</span>}
+      {c.triagem_manual && <span className="block text-2xs text-rl-muted mt-0.5">{auto ? `manual · form ${auto.rotulo.toLowerCase()}` : 'manual'}</span>}
     </div>
   )
 }
@@ -130,7 +130,7 @@ export function MedidorNivel({ pontuacao, regua, nivel, compacto = false }) {
         <div className={`absolute inset-y-0 left-0 rounded-full transition-all duration-500 ${cor.solido}`} style={{ width: `${Math.max(2, pontuacao)}%` }} />
         {marcas.map((m) => (
           <div key={m.r} className="absolute -top-1 -bottom-1 w-px bg-rl-text/30" style={{ left: `${m.v}%` }}>
-            {!compacto && <span className="absolute -top-4 -translate-x-1/2 text-[10px] font-semibold text-rl-muted">{m.r}</span>}
+            {!compacto && <span className="absolute -top-4 -translate-x-1/2 text-2xs font-semibold text-rl-muted">{m.r}</span>}
           </div>
         ))}
       </div>

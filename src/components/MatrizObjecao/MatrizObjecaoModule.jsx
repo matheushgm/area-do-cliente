@@ -105,8 +105,8 @@ export default function MatrizObjecaoModule({ project }) {
               <tr className="bg-rl-surface/60 border-b border-rl-border">
                 {COLUMNS.map((c) => (
                   <th key={c.id} className="text-left px-3 py-2.5 align-top min-w-[200px]">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-rl-text">{c.label}</span>
-                    <span className="block text-[10px] text-rl-muted font-normal normal-case mt-0.5">{c.hint}</span>
+                    <span className="text-2xs font-black uppercase tracking-wider text-rl-text">{c.label}</span>
+                    <span className="block text-2xs text-rl-muted font-normal normal-case mt-0.5">{c.hint}</span>
                   </th>
                 ))}
                 <th className="w-10 px-2" />
@@ -159,7 +159,7 @@ export default function MatrizObjecaoModule({ project }) {
       </div>
 
       {rows.length > 0 && (
-        <p className="text-[11px] text-rl-muted text-center">
+        <p className="text-2xs text-rl-muted text-center">
           {t('matrizObjecao.contagem', { count: filledCount })}
         </p>
       )}

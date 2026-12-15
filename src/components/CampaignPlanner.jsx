@@ -533,7 +533,7 @@ export default function CampaignPlanner({ project, onSave }) {
               onClick={() => setActiveIdx(i)}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                 activeIdx === i
-                  ? 'bg-gradient-rl text-white shadow-glow'
+                  ? 'bg-gradient-rl text-white'
                   : 'bg-rl-surface text-rl-muted hover:text-rl-text'
               }`}
             >
@@ -651,7 +651,7 @@ export default function CampaignPlanner({ project, onSave }) {
                   className="input-field w-full"
                   aria-label={t('campanhas.dataInicio')}
                 />
-                <p className="text-[10px] text-rl-muted mt-1 pl-1">{t('campanhas.inicio')}</p>
+                <p className="text-2xs text-rl-muted mt-1 pl-1">{t('campanhas.inicio')}</p>
               </div>
               <div>
                 <input
@@ -663,14 +663,14 @@ export default function CampaignPlanner({ project, onSave }) {
                   className="input-field w-full"
                   aria-label={t('campanhas.dataFinal')}
                 />
-                <p className="text-[10px] text-rl-muted mt-1 pl-1">{t('campanhas.fim')}</p>
+                <p className="text-2xs text-rl-muted mt-1 pl-1">{t('campanhas.fim')}</p>
               </div>
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 bg-rl-green/10 border border-rl-green/20 px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-rl-green">
+              <span className="inline-flex items-center gap-1.5 bg-rl-green/10 border border-rl-green/20 px-2.5 py-0.5 rounded-full text-2xs font-semibold text-rl-green">
                 {monthLabel}
               </span>
-              <span className="text-[11px] text-rl-muted">
+              <span className="text-2xs text-rl-muted">
                 {t('comum.dias', { count: daysLeft })}
               </span>
             </div>
@@ -688,7 +688,7 @@ export default function CampaignPlanner({ project, onSave }) {
             <DownloadCloud className="w-4 h-4" />
             {t('campanhas.puxarDados')}
           </button>
-          <p className="text-[11px] text-rl-muted">
+          <p className="text-2xs text-rl-muted">
             {dash.loading
               ? t('campanhas.carregandoTrafego')
               : pullNames.size === 0
@@ -701,7 +701,7 @@ export default function CampaignPlanner({ project, onSave }) {
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-rl-surface border border-rl-border px-4 py-3">
           <div>
             <p className="text-xs text-rl-muted">{t('campanhas.disponivel')}</p>
-            <p className="text-[10px] text-rl-muted/60 mt-0.5">
+            <p className="text-2xs text-rl-muted/60 mt-0.5">
               {fmtBRL(orcamentoTotal)} − {fmtBRL(valorJaUsado)}
             </p>
           </div>
@@ -711,7 +711,7 @@ export default function CampaignPlanner({ project, onSave }) {
               <p className={`text-lg font-bold ${budgetDisponivel > 0 ? 'text-rl-cyan' : 'text-red-400'}`}>
                 {fmtBRL(idealDaily)}
               </p>
-              <p className="text-[10px] text-rl-muted/60">
+              <p className="text-2xs text-rl-muted/60">
                 {t('campanhas.diasRestantes', { count: daysLeft })}
               </p>
             </div>
@@ -747,7 +747,7 @@ export default function CampaignPlanner({ project, onSave }) {
                   const abrir = !channels.every((ch) => ch.expanded)
                   setChannels((prev) => prev.map((ch) => ({ ...ch, expanded: abrir })))
                 }}
-                className="text-[11px] font-medium text-rl-muted hover:text-rl-text transition-colors"
+                className="text-2xs font-medium text-rl-muted hover:text-rl-text transition-colors"
               >
                 {channels.every((ch) => ch.expanded) ? t('campanhas.fecharTodos') : t('campanhas.abrirTodos')}
               </button>
@@ -778,7 +778,7 @@ export default function CampaignPlanner({ project, onSave }) {
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1">
               {derived.map((ch) => (
-                <span key={ch.id} className="flex items-center gap-1.5 text-[11px] text-rl-muted">
+                <span key={ch.id} className="flex items-center gap-1.5 text-2xs text-rl-muted">
                   <span className="w-2 h-2 rounded-full" style={{ background: channelStyle(ch.name).color }} />
                   <b className="font-semibold text-rl-text">{ch.name}</b> {Math.round(ch.percentage)}% · {fmtBRL(ch.monthlyBruto)}
                 </span>

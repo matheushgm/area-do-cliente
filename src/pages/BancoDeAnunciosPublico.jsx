@@ -55,14 +55,14 @@ function AdCard({ ad }) {
 
       <div className="p-3 flex flex-col gap-1.5">
         <div className="flex flex-wrap gap-1.5">
-          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+          <span className={`text-2xs font-bold px-2 py-0.5 rounded-full ${
             ad.type === 'video'
               ? 'bg-purple-100 text-purple-600'
               : 'bg-blue-100 text-blue-600'
           }`}>
             {ad.type === 'video' ? t('bancosPublicos.anuncios.video') : t('bancosPublicos.anuncios.estatico')}
           </span>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200 truncate max-w-[200px]">
+          <span className="text-2xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200 truncate max-w-[200px]">
             {rotuloFunil(ad.funil)}
           </span>
         </div>
@@ -70,7 +70,7 @@ function AdCard({ ad }) {
           <p className="text-xs font-semibold text-gray-800 line-clamp-1">{ad.title}</p>
         )}
         {ad.notes && (
-          <p className="text-[11px] text-gray-500 line-clamp-2">{ad.notes}</p>
+          <p className="text-2xs text-gray-500 line-clamp-2">{ad.notes}</p>
         )}
       </div>
     </div>
@@ -130,7 +130,7 @@ export default function BancoDeAnunciosPublico() {
             </div>
             <div>
               <p className="font-bold text-gray-900 text-sm leading-none">{t('bancosPublicos.marca')}</p>
-              <p className="text-[10px] text-gray-400 mt-0.5">{t('bancosPublicos.anuncios.titulo')}</p>
+              <p className="text-2xs text-gray-400 mt-0.5">{t('bancosPublicos.anuncios.titulo')}</p>
             </div>
           </div>
           {activeLabel && (

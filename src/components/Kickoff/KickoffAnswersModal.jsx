@@ -65,12 +65,12 @@ export default function KickoffAnswersModal({ questions = [], answers = {}, onCl
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <span className="text-[10px] font-bold text-rl-muted">#{i + 1}</span>
-                    <span className="text-[9px] uppercase tracking-wide text-rl-muted font-semibold">
+                    <span className="text-2xs font-bold text-rl-muted">#{i + 1}</span>
+                    <span className="text-2xs uppercase tracking-wide text-rl-muted font-semibold">
                       {q.type}
                     </span>
                     {pillarLabels && (
-                      <span className="text-[9px] uppercase tracking-wide font-bold px-1.5 py-0.5 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/20">
+                      <span className="text-2xs uppercase tracking-wide font-bold px-1.5 py-0.5 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/20">
                         {pillarLabels}
                       </span>
                     )}
@@ -81,11 +81,11 @@ export default function KickoffAnswersModal({ questions = [], answers = {}, onCl
                   <div className="text-sm font-black tabular-nums" style={{ color: partialColor }}>
                     {isAnswered ? partial : '—'}
                   </div>
-                  <div className="text-[9px] text-rl-muted font-bold">/ 100</div>
+                  <div className="text-2xs text-rl-muted font-bold">/ 100</div>
                 </div>
               </div>
               <div className="mt-2 pt-2 border-t border-rl-border/60">
-                <p className="text-[10px] uppercase tracking-wide text-rl-muted font-semibold mb-0.5">
+                <p className="text-2xs uppercase tracking-wide text-rl-muted font-semibold mb-0.5">
                   {t('kickoff.respostas.resposta')}
                 </p>
                 {isAnswered ? (

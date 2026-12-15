@@ -122,7 +122,7 @@ function StatusPillCU({ status, statuses }) {
   const label = rotuloStatus(s.label || s.key).replace(/^[^\p{L}\p{N}]+/u, '')
   return (
     <span
-      className="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-md text-[11px] font-bold uppercase tracking-wide whitespace-nowrap max-w-full"
+      className="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-md text-2xs font-bold uppercase tracking-wide whitespace-nowrap max-w-full"
       style={aberto ? { background: 'rgb(var(--ln-level2))', color: 'rgb(var(--ln-t2))' } : { background: hex(s.cor), color: '#fff' }}
       title={rotuloStatus(s.label || s.key)}
     >
@@ -133,7 +133,7 @@ function StatusPillCU({ status, statuses }) {
 }
 
 function TipoPillCU({ valor }) {
-  if (!valor) return <span className="text-[13px] text-ln-t4 pl-1">–</span>
+  if (!valor) return <span className="text-13 text-ln-t4 pl-1">–</span>
   const o = TIPOS_TAREFA.find((t) => t.key === valor)
   const bg = hex(o?.cor)
   return (
@@ -148,7 +148,7 @@ function PrioridadeCU({ valor }) {
   const { t } = useI18n()
   const p = PRIORIDADES.find((x) => x.key === valor)
   return (
-    <span className={`inline-flex items-center gap-1.5 text-[13px] whitespace-nowrap ${p ? 'text-ln-t2' : 'text-ln-t4'}`} title={p ? rotuloPrioridade(p.key) : t('tarefas.lista.semPrioridade')}>
+    <span className={`inline-flex items-center gap-1.5 text-13 whitespace-nowrap ${p ? 'text-ln-t2' : 'text-ln-t4'}`} title={p ? rotuloPrioridade(p.key) : t('tarefas.lista.semPrioridade')}>
       <PrioridadeIcon valor={valor} />
       {p && <span>{rotuloPrioridade(p.key)}</span>}
     </span>
@@ -181,7 +181,7 @@ function SprintCampo({ item, ciclos, onChange }) {
 }
 
 function ClientePillCU({ nome }) {
-  if (!nome) return <span className="text-[13px] text-ln-t4 pl-1">–</span>
+  if (!nome) return <span className="text-13 text-ln-t4 pl-1">–</span>
   return (
     <span className="inline-flex items-center h-[22px] px-2 rounded-md text-xs font-medium text-ln-t2 bg-ln-ink/5 whitespace-nowrap max-w-full" title={nome}>
       <span className="truncate">{nome}</span>
@@ -262,19 +262,19 @@ export function Celula({ k, item, ctx }) {
     case 'status': return <StatusCampo item={item} statuses={statuses} onChange={(s) => onMudarStatus(item, s)} modo="custom" render={<StatusPillCU status={item.status} statuses={statuses} />} />
     case 'tipo': return <TipoTarefaCampo valor={item.tipo_tarefa} onChange={(v) => onAtualizar(item.id, { tipo_tarefa: v })} render={<TipoPillCU valor={item.tipo_tarefa} />} />
     case 'resp': return <ResponsavelCU item={item} ctx={ctx} />
-    case 'criada': return <span className="text-[13px] text-ln-t2 tabular whitespace-nowrap">{fmtDataNumerica(item.created_at)}</span>
+    case 'criada': return <span className="text-13 text-ln-t2 tabular whitespace-nowrap">{fmtDataNumerica(item.created_at)}</span>
     // data em que a tarefa foi para um status de concluída (aqui ou no ClickUp); só leitura
-    case 'concluida': return <span className="text-[13px] text-ln-t2 tabular whitespace-nowrap">{item.data_conclusao ? fmtDataNumerica(item.data_conclusao) : ''}</span>
+    case 'concluida': return <span className="text-13 text-ln-t2 tabular whitespace-nowrap">{item.data_conclusao ? fmtDataNumerica(item.data_conclusao) : ''}</span>
     case 'venc': {
       const { texto, classe } = fmtVencimentoClickUp(item.data_vencimento, item)
-      return <DataCampo valor={item.data_vencimento} item={item} carga membrosMap={ctx.membrosMap} placeholder="" {...limitesVencimento(item)} {...(ctx.simples ? {} : propsRecorrencia(item, onAtualizar, statuses))} onChange={(v) => onAtualizar(item.id, { data_vencimento: v })} render={<span className={`text-[13px] tabular whitespace-nowrap ${classe}`}>{texto}</span>} />
+      return <DataCampo valor={item.data_vencimento} item={item} carga membrosMap={ctx.membrosMap} placeholder="" {...limitesVencimento(item)} {...(ctx.simples ? {} : propsRecorrencia(item, onAtualizar, statuses))} onChange={(v) => onAtualizar(item.id, { data_vencimento: v })} render={<span className={`text-13 tabular whitespace-nowrap ${classe}`}>{texto}</span>} />
     }
     case 'prio': return <PrioridadeCampo valor={item.prioridade} onChange={(v) => onAtualizar(item.id, { prioridade: v })} render={<PrioridadeCU valor={item.prioridade} />} />
     case 'sprint': return <SprintCampo item={item} ciclos={ctx.ciclos} onChange={(id) => onAtualizar(item.id, { ciclo_id: id })} />
     case 'estim': return (
-      <span className="inline-flex items-center gap-1.5 text-[13px] text-ln-t2 tabular whitespace-nowrap">
+      <span className="inline-flex items-center gap-1.5 text-13 text-ln-t2 tabular whitespace-nowrap">
         <Hourglass className="w-3.5 h-3.5 text-ln-t4 shrink-0" />
-        <EstimativaCampo valor={item.estimativa_min} vazio="" onChange={(v) => onAtualizar(item.id, { estimativa_min: v })} className="!text-[13px] [&_svg]:hidden" />
+        <EstimativaCampo valor={item.estimativa_min} vazio="" onChange={(v) => onAtualizar(item.id, { estimativa_min: v })} className="!text-13 [&_svg]:hidden" />
       </span>
     )
     case 'cliente': {
@@ -322,7 +322,7 @@ function TituloEditavel({ item, onSalvar, onFim }) {
         if (e.key === 'Escape') { e.preventDefault(); terminar(false) }
       }}
       onBlur={() => terminar(true)}
-      className="ln-input !h-6 !px-1.5 !text-[13px] flex-1 min-w-0"
+      className="ln-input !h-6 !px-1.5 !text-13 flex-1 min-w-0"
     />
   )
 }
@@ -428,14 +428,14 @@ const Linha = memo(function Linha({ item, sub = false, nFilhos = 0, expandido, o
           ) : null}
         </span>
         {!ctx.semStatus && <StatusCampo item={item} statuses={statuses} modo="icon" onChange={(s) => onMudarStatus(item, s)} className="shrink-0 mr-1.5" />}
-        {ctx.numeroLinha && <span className="shrink-0 min-w-[2rem] pr-1 text-[12px] text-ln-t4 tabular">{ctx.numeroLinha(item)}</span>}
+        {ctx.numeroLinha && <span className="shrink-0 min-w-[2rem] pr-1 text-xs text-ln-t4 tabular">{ctx.numeroLinha(item)}</span>}
         {renomeando ? (
           <TituloEditavel item={item} onSalvar={(titulo) => ctx.onAtualizar(item.id, { titulo })} onFim={ctx.onFimRenomear} />
         ) : (
-          <span className={`text-[13px] truncate min-w-0 ${concluida ? 'text-ln-t4 line-through' : 'text-ln-t1'}`} title={item.titulo}>{item.titulo}</span>
+          <span className={`text-13 truncate min-w-0 ${concluida ? 'text-ln-t4 line-through' : 'text-ln-t1'}`} title={item.titulo}>{item.titulo}</span>
         )}
         {ctx.rotuloPai?.(item)}
-        <span className="flex items-center gap-2 text-[11px] text-ln-t4 shrink-0 tabular ml-1.5">
+        <span className="flex items-center gap-2 text-2xs text-ln-t4 shrink-0 tabular ml-1.5">
           {!sub && nFilhos > 0 && <span className="inline-flex items-center gap-0.5" title={t('tarefas.lista.subtarefas')}><CornerDownRight className="w-3 h-3" />{nFilhos}</span>}
           {check.total > 0 && <span className="inline-flex items-center gap-0.5" title={t('tarefas.lista.checklist')}><ListChecks className="w-3 h-3" />{check.feitos}/{check.total}</span>}
           {nComent > 0 && <span className="inline-flex items-center gap-0.5" title={t('tarefas.lista.comentarios')}><MessageSquare className="w-3 h-3" />{nComent}</span>}
@@ -458,7 +458,7 @@ const Linha = memo(function Linha({ item, sub = false, nFilhos = 0, expandido, o
           <div
             key={c.k}
             onClick={(e) => cliqueNaCelula(e, editavel)}
-            className={`flex items-center min-w-0 px-2 overflow-hidden self-stretch ${editavel ? 'cursor-pointer rounded-[4px] hover:bg-ln-ink/[0.06] hover:ring-1 hover:ring-inset hover:ring-ln-line' : ''}`}
+            className={`flex items-center min-w-0 px-2 overflow-hidden self-stretch ${editavel ? 'cursor-pointer rounded hover:bg-ln-ink/[0.06] hover:ring-1 hover:ring-inset hover:ring-ln-line' : ''}`}
           >
             <Celula k={c.k} item={item} ctx={ctx} />
           </div>
@@ -558,7 +558,7 @@ function MaisColunas({ ctx }) {
       <button ref={ref} type="button" onClick={() => setAberto((x) => !x)} aria-expanded={aberto} className={`ln-iconbtn !w-6 !h-6 !rounded ${aberto ? 'bg-ln-ink/5 text-ln-t1' : 'text-ln-t4'} ${FOCO}`} title={t('tarefas.lista.colunasOrdem')} aria-label={t('tarefas.lista.colunasOrdem')}><Plus className="w-3.5 h-3.5" /></button>
       <Popover anchorRef={ref} open={aberto} onClose={() => setAberto(false)} width={260} align="right" alturaMax={460}>
         <div className="p-1.5">
-          <p className="px-2 pt-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ln-t4">{t('tarefas.lista.colunas')}</p>
+          <p className="px-2 pt-1 pb-1.5 text-2xs font-semibold uppercase tracking-wide text-ln-t4">{t('tarefas.lista.colunas')}</p>
           <EditorColunas valor={ctx.colunas} onChange={ctx.onColunas} />
         </div>
       </Popover>
@@ -638,9 +638,9 @@ function Grupo({ grupo, ctx, filhosDe, mostrarConcluidas, cols, versao }) {
         {agrupar === 'status' ? (
           <StatusPillCU status={grupo.key} statuses={ctx.statuses} />
         ) : agrupar === 'prioridade' ? (
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ln-t1"><PrioridadeIcon valor={grupo.key} />{grupo.label}</span>
+          <span className="inline-flex items-center gap-1.5 text-13 font-semibold text-ln-t1"><PrioridadeIcon valor={grupo.key} />{grupo.label}</span>
         ) : (
-          <span className={`text-[13px] font-semibold ${corLabel}`}>{grupo.label}</span>
+          <span className={`text-13 font-semibold ${corLabel}`}>{grupo.label}</span>
         )}
         <span className="text-xs text-ln-t3 tabular">{itens.length}</span>
         <button type="button" className={`ln-iconbtn !w-5 !h-5 !rounded text-ln-t4 ${FOCO}`} title={t('tarefas.lista.maisOpcoes')} aria-label={t('tarefas.lista.maisOpcoes')}><MoreHorizontal className="w-3.5 h-3.5" /></button>
@@ -651,7 +651,7 @@ function Grupo({ grupo, ctx, filhosDe, mostrarConcluidas, cols, versao }) {
       {(aberto || ctx.simples) && (
         <div className="min-w-0">
           {/* Cabeçalho das colunas, repetido em cada grupo como no ClickUp */}
-          <div className="group/linha grid items-center h-7 border-b border-ln-line/70 text-[11px] text-ln-t4" style={{ gridTemplateColumns: grid(cols, ctx.larguraNome) }}>
+          <div className="group/linha grid items-center h-7 border-b border-ln-line/70 text-2xs text-ln-t4" style={{ gridTemplateColumns: grid(cols, ctx.larguraNome) }}>
             <span className="sticky left-0 z-[1] bg-ln-panel h-full flex items-center gap-1 pl-2">
               {ctx.selecao && (
                 <span className="inline-flex items-center justify-center w-5 shrink-0">
@@ -759,7 +759,7 @@ export default function ListaView({ grupos, filhosDe, ctx, mostrarConcluidas, co
   if (!grupos.length) {
     return (
       <div className="flex flex-col items-center justify-center gap-1.5 py-16 text-center">
-        <p className="text-[13px] text-ln-t4">{t('tarefas.lista.nenhumaTarefa')}</p>
+        <p className="text-13 text-ln-t4">{t('tarefas.lista.nenhumaTarefa')}</p>
         {ctx.listaPadraoId ? (
           <AdicionarInline
             placeholder={t('tarefas.lista.adicionarPrimeira')}

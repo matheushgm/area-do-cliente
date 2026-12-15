@@ -243,7 +243,7 @@ export default function B2BClientForm() {
               { id: 'vendas',    label: t('formB2b.vendas'),    value: totals.vendas.toLocaleString(locale), color: 'rl-gold'   },
             ].map((c) => (
               <div key={c.id} className={`glass-card p-4 text-center border border-${c.color}/20`}>
-                <p className="text-[10px] text-rl-muted uppercase tracking-wide mb-1">{c.label}</p>
+                <p className="text-2xs text-rl-muted uppercase tracking-wide mb-1">{c.label}</p>
                 <p className={`text-sm font-bold text-${c.color}`}>{c.value}</p>
               </div>
             ))}
@@ -289,35 +289,35 @@ export default function B2BClientForm() {
                   <div className="space-y-2">
                     <div className="grid grid-cols-2 gap-2">
                       <div className="bg-rl-gold/5 border border-rl-gold/20 rounded-xl p-2.5 text-center">
-                        <p className="text-[10px] text-rl-muted uppercase tracking-wide mb-1">{t('formB2b.investido')}</p>
+                        <p className="text-2xs text-rl-muted uppercase tracking-wide mb-1">{t('formB2b.investido')}</p>
                         <p className="text-xs font-bold text-rl-gold">{fmtMoney(wkData.investido)}</p>
                       </div>
                       <div className="bg-rl-green/5 border border-rl-green/20 rounded-xl p-2.5 text-center">
-                        <p className="text-[10px] text-rl-muted uppercase tracking-wide mb-1">{t('formB2b.receita')}</p>
+                        <p className="text-2xs text-rl-muted uppercase tracking-wide mb-1">{t('formB2b.receita')}</p>
                         <p className="text-xs font-bold text-rl-green">{fmtMoney(wkData.receitaVendas)}</p>
                       </div>
                     </div>
                     <div className="grid grid-cols-4 gap-1 text-xs">
                       <div className="text-center bg-rl-surface rounded-lg py-1.5">
-                        <p className="text-[9px] text-rl-muted">{t('formB2b.leads')}</p>
+                        <p className="text-2xs text-rl-muted">{t('formB2b.leads')}</p>
                         <p className="text-xs font-bold text-rl-blue">{wkData.leads}</p>
                       </div>
                       <div className="text-center bg-rl-surface rounded-lg py-1.5">
-                        <p className="text-[9px] text-rl-muted">{t('formB2b.mql')}</p>
+                        <p className="text-2xs text-rl-muted">{t('formB2b.mql')}</p>
                         <p className="text-xs font-bold text-rl-cyan">{wkData.mql}</p>
                       </div>
                       <div className="text-center bg-rl-surface rounded-lg py-1.5">
-                        <p className="text-[9px] text-rl-muted">{t('formB2b.sql')}</p>
+                        <p className="text-2xs text-rl-muted">{t('formB2b.sql')}</p>
                         <p className="text-xs font-bold text-rl-purple">{wkData.sql}</p>
                       </div>
                       <div className="text-center bg-rl-surface rounded-lg py-1.5">
-                        <p className="text-[9px] text-rl-muted">{t('formB2b.vendas')}</p>
+                        <p className="text-2xs text-rl-muted">{t('formB2b.vendas')}</p>
                         <p className="text-xs font-bold text-rl-gold">{wkData.vendas}</p>
                       </div>
                     </div>
                     {wkRoas > 0 && (
                       <div className="flex items-center justify-between bg-rl-surface rounded-lg px-3 py-2">
-                        <span className="text-[11px] text-rl-muted">{t('formB2b.roas')}</span>
+                        <span className="text-2xs text-rl-muted">{t('formB2b.roas')}</span>
                         <span className={`text-xs font-bold ${
                           wkRoas >= 3   ? 'text-rl-green'  :
                           wkRoas >= 1.5 ? 'text-rl-gold'   :
@@ -329,16 +329,16 @@ export default function B2BClientForm() {
                     )}
                     {wkData.leads > 0 && wkData.mql > 0 && (
                       <div className="flex flex-wrap gap-1 pt-1">
-                        <span className="text-[10px] bg-rl-cyan/10 text-rl-cyan border border-rl-cyan/20 px-1.5 py-0.5 rounded-full">
+                        <span className="text-2xs bg-rl-cyan/10 text-rl-cyan border border-rl-cyan/20 px-1.5 py-0.5 rounded-full">
                           {fmtPct(wkData.mql, wkData.leads)} → MQL
                         </span>
                         {wkData.sql > 0 && (
-                          <span className="text-[10px] bg-rl-purple/10 text-rl-purple border border-rl-purple/20 px-1.5 py-0.5 rounded-full">
+                          <span className="text-2xs bg-rl-purple/10 text-rl-purple border border-rl-purple/20 px-1.5 py-0.5 rounded-full">
                             {fmtPct(wkData.sql, wkData.mql)} → SQL
                           </span>
                         )}
                         {wkData.vendas > 0 && (
-                          <span className="text-[10px] bg-rl-gold/10 text-rl-gold border border-rl-gold/20 px-1.5 py-0.5 rounded-full">
+                          <span className="text-2xs bg-rl-gold/10 text-rl-gold border border-rl-gold/20 px-1.5 py-0.5 rounded-full">
                             {fmtPct(wkData.vendas, wkData.sql || wkData.mql || wkData.leads)} → {t('formB2b.venda')}
                           </span>
                         )}

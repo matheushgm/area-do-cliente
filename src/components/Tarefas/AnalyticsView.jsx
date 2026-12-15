@@ -13,15 +13,15 @@ const COR_PRIO = { urgent: '#E2564B', high: '#C99A2E', normal: '#518CFF', low: '
 function Tile({ k, v, sub, alerta }) {
   return (
     <div className="ln-card px-4 py-3 min-w-0">
-      <p className="text-[11px] uppercase tracking-wider text-ln-t4 font-bold">{k}</p>
+      <p className="text-2xs uppercase tracking-wider text-ln-t4 font-bold">{k}</p>
       <p className={`text-2xl font-bold tabular vt-display ${alerta ? 'text-ln-red' : 'text-ln-t1'}`}>{v}</p>
-      {sub && <p className="text-[11px] text-ln-t4 mt-0.5">{sub}</p>}
+      {sub && <p className="text-2xs text-ln-t4 mt-0.5">{sub}</p>}
     </div>
   )
 }
 
 function Cartao({ titulo, children, className = '' }) {
-  return <section className={`ln-card p-4 ${className}`}><h3 className="text-[13px] font-bold text-ln-t1 mb-3">{titulo}</h3>{children}</section>
+  return <section className={`ln-card p-4 ${className}`}><h3 className="text-13 font-bold text-ln-t1 mb-3">{titulo}</h3>{children}</section>
 }
 
 function BarrasH({ linhas, cor = 'rgb(var(--ln-accent))', vazio }) {
@@ -31,7 +31,7 @@ function BarrasH({ linhas, cor = 'rgb(var(--ln-accent))', vazio }) {
   return (
     <div className="flex flex-col gap-2">
       {linhas.map((l) => (
-        <div key={l.rotulo} className="flex items-center gap-2 text-[13px]">
+        <div key={l.rotulo} className="flex items-center gap-2 text-13">
           <span className="w-[130px] shrink-0 truncate text-ln-t2" title={l.rotulo}>{l.rotulo}</span>
           <div className="flex-1 h-2.5 rounded-full bg-ln-ink/[0.06] overflow-hidden"><i className="block h-full rounded-full" style={{ width: `${(l.valor / max) * 100}%`, backgroundColor: l.cor || cor }} /></div>
           <span className="w-9 text-right tabular text-ln-t3">{l.valor}</span>
@@ -47,9 +47,9 @@ function BarrasDuplas({ linhas }) {
   if (!linhas.length) return <p className="text-xs text-ln-t4">{t('analytics.semDados')}</p>
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="flex gap-4 text-[11px] text-ln-t4"><span className="inline-flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm bg-ln-accent" />{t('analytics.legenda.abertas')}</span><span className="inline-flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm bg-ln-green" />{t('analytics.legenda.concluidasPeriodo')}</span></div>
+      <div className="flex gap-4 text-2xs text-ln-t4"><span className="inline-flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm bg-ln-accent" />{t('analytics.legenda.abertas')}</span><span className="inline-flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm bg-ln-green" />{t('analytics.legenda.concluidasPeriodo')}</span></div>
       {linhas.map((l) => (
-        <div key={l.rotulo} className="flex items-center gap-2 text-[13px]">
+        <div key={l.rotulo} className="flex items-center gap-2 text-13">
           <span className="w-[130px] shrink-0 truncate text-ln-t2" title={l.rotulo}>{l.rotulo}</span>
           <div className="flex-1 flex flex-col gap-1">
             <div className="h-2 rounded-full bg-ln-ink/[0.06] overflow-hidden"><i className="block h-full rounded-full bg-ln-accent" style={{ width: `${(l.a / max) * 100}%` }} /></div>
@@ -73,7 +73,7 @@ function Serie({ serie }) {
   const passo = Math.max(1, Math.ceil(serie.length / 8))
   return (
     <div>
-      <div className="flex gap-4 text-[11px] text-ln-t4 mb-1"><span className="inline-flex items-center gap-1.5"><i className="w-3 h-0.5 bg-ln-accent" />{t('analytics.legenda.criadas')}</span><span className="inline-flex items-center gap-1.5"><i className="w-3 h-0.5 bg-ln-green" />{t('analytics.legenda.concluidas')}</span></div>
+      <div className="flex gap-4 text-2xs text-ln-t4 mb-1"><span className="inline-flex items-center gap-1.5"><i className="w-3 h-0.5 bg-ln-accent" />{t('analytics.legenda.criadas')}</span><span className="inline-flex items-center gap-1.5"><i className="w-3 h-0.5 bg-ln-green" />{t('analytics.legenda.concluidas')}</span></div>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={t('analytics.serieAria')}>
         {[0, 0.5, 1].map((f) => <g key={f}><line x1={L} x2={W - R} y1={y(max * f)} y2={y(max * f)} stroke="rgb(var(--ln-ink) / 0.08)" /><text x={L - 5} y={y(max * f) + 3} textAnchor="end" fontSize="10" fill="rgb(var(--ln-ink) / 0.45)">{Math.round(max * f)}</text></g>)}
         {serie.map((d, i) => (i % passo === 0 || i === serie.length - 1) && <text key={d.dia} x={x(i)} y={H - 6} textAnchor="middle" fontSize="10" fill="rgb(var(--ln-ink) / 0.45)">{fmtDiaMes(d.dia)}</text>)}
@@ -106,7 +106,7 @@ export default function AnalyticsView() {
         {PERIODOS.map((n) => <button key={n} type="button" onClick={() => setDias(n)} className={`ln-tab ${dias === n ? 'ln-tab-active' : ''}`}>{t('comum.dias', { count: n })}</button>)}
         <span className="text-xs text-ln-t4 ml-2">{t('analytics.soTopo')}</span>
       </div>
-      {erro && <p className="text-[13px] text-ln-red">{t('analytics.erroCarregar', { erro })}</p>}
+      {erro && <p className="text-13 text-ln-red">{t('analytics.erroCarregar', { erro })}</p>}
       {!d && !erro && <div className="py-16 flex justify-center text-ln-t4"><Loader2 className="w-4 h-4 animate-spin" /></div>}
       {d && (
         <>
@@ -130,7 +130,7 @@ export default function AnalyticsView() {
                 {d.ciclos.map((c) => {
                   const pct = c.total ? Math.round((c.concluidas / c.total) * 100) : 0
                   return (
-                    <div key={c.nome + c.inicio} className="flex items-center gap-3 text-[13px]">
+                    <div key={c.nome + c.inicio} className="flex items-center gap-3 text-13">
                       <span className="w-[130px] shrink-0 truncate text-ln-t2">{c.nome}</span>
                       <span className="w-[96px] shrink-0 text-xs text-ln-t4 tabular">{t('ciclos.periodo', { inicio: fmtDiaMes(c.inicio), fim: fmtDiaMes(c.fim) })}</span>
                       <div className="flex-1 h-2.5 rounded-full bg-ln-ink/[0.06] overflow-hidden"><i className="block h-full rounded-full bg-ln-accent" style={{ width: `${pct}%` }} /></div>

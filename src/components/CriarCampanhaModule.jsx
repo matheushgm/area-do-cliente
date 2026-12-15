@@ -583,7 +583,7 @@ function PassoObjetivo({ t, e, set, nomeCamp }) {
             key={o.id} ativo={e.objetivo === o.id}
             onClick={() => set((p) => ({ objetivo: o.id, etapa: o.etapa, evento: o.meta.evento || '', angulosTocados: p.objetivo === o.id ? p.angulosTocados : false }))}
             titulo={t(`criarCampanha.objetivos.${o.id}.nome`)} desc={t(`criarCampanha.objetivos.${o.id}.desc`)}
-            extra={<span className="inline-block mt-2 text-[10px] font-bold tracking-wide rounded bg-rl-surface px-1.5 py-0.5 text-rl-muted">{o.etapa}</span>}
+            extra={<span className="inline-block mt-2 text-2xs font-bold tracking-wide rounded bg-rl-surface px-1.5 py-0.5 text-rl-muted">{o.etapa}</span>}
           />
         ))}
       </div>
@@ -1353,9 +1353,9 @@ function PainelVerba({ t, conta, project, verbaDia, imposto, exec, ativar }) {
 function Numero({ rotulo, valor, sub, destaque, alerta }) {
   return (
     <div className={`rounded-lg border px-3 py-2 ${alerta ? 'border-red-500/40 bg-red-500/5' : destaque ? 'border-rl-purple/40 bg-rl-purple/5' : 'border-rl-border'}`}>
-      <p className="text-[11px] text-rl-muted leading-tight">{rotulo}</p>
+      <p className="text-2xs text-rl-muted leading-tight">{rotulo}</p>
       <p className={`text-base font-semibold ${alerta ? 'text-red-500' : 'text-rl-text'}`}>{valor}</p>
-      {sub && <p className="text-[11px] text-rl-muted">{sub}</p>}
+      {sub && <p className="text-2xs text-rl-muted">{sub}</p>}
     </div>
   )
 }

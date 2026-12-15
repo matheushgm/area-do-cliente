@@ -74,8 +74,14 @@ export default {
       },
       boxShadow: {
         'card':   'var(--rl-shadow-card)',
-        'glow':   '0 0 24px rgba(42,37,240,0.20)',
+        // menu, popover, modal e painel: uma sombra só
+        'lg':     'var(--rl-shadow-float)',
+        'xl':     'var(--rl-shadow-float)',
+        '2xl':    'var(--rl-shadow-float)',
       },
+      // Escala de texto: 2xs 11 · xs 12 · 13 · sm 14 · base 16 · xl 20 · 2xl 24.
+      // 3xs (9px) só para iniciais e números dentro de um círculo pequeno.
+      fontSize: { '3xs': '9px', '2xs': '11px', '13': '13px' },
       fontFamily: {
         sans: ['Manrope', 'system-ui', 'sans-serif'],
         display: ['Sora', 'Manrope', 'system-ui', 'sans-serif'], // títulos e números grandes

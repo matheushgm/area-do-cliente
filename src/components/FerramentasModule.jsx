@@ -80,13 +80,13 @@ function ToolCard({ tool, onOpen }) {
       disabled={!clickable}
       className={`glass-card p-6 text-left transition-all duration-200 group relative w-full ${
         clickable
-          ? `hover:border-${color}/50 hover:shadow-glow cursor-pointer`
+          ? `hover:border-${color}/50 hover:shadow-xl cursor-pointer`
           : 'opacity-90 cursor-not-allowed'
       }`}
       aria-disabled={!clickable}
     >
       {comingSoon && (
-        <span className="absolute top-3 right-3 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rl-gold/10 text-rl-gold border border-rl-gold/30">
+        <span className="absolute top-3 right-3 inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full bg-rl-gold/10 text-rl-gold border border-rl-gold/30">
           <Clock className="w-3 h-3" /> {t('ferramentas.emBreve')}
         </span>
       )}

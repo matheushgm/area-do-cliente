@@ -208,15 +208,15 @@ export default function RoteirosExpressPublico() {
             return (
               <div key={idx} className="glass-card p-5 space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full text-rl-purple bg-rl-purple/10 border border-rl-purple/30">
+                  <span className="inline-flex items-center gap-1.5 text-2xs font-bold px-2.5 py-1 rounded-full text-rl-purple bg-rl-purple/10 border border-rl-purple/30">
                     <Clapperboard className="w-3 h-3" /> {t('roteirosPublico.roteiro', { n: idx + 1 })}
                   </span>
                   {script.refineUsed ? (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-rl-green">
+                    <span className="inline-flex items-center gap-1 text-2xs font-medium text-rl-green">
                       <CheckCircle2 className="w-3 h-3" /> {t('roteirosPublico.refinado')}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-[10px] text-rl-muted">
+                    <span className="inline-flex items-center gap-1 text-2xs text-rl-muted">
                       <Wand2 className="w-3 h-3" /> {t('roteirosPublico.refinoDisponivel')}
                     </span>
                   )}
@@ -227,13 +227,13 @@ export default function RoteirosExpressPublico() {
                 {!script.refineUsed && !busy && (
                   isRefiningThis ? (
                     <div className="rounded-xl border border-rl-purple/30 bg-rl-purple/5 p-3 space-y-2">
-                      <label className="text-[11px] font-bold text-rl-text flex items-center gap-1.5">
+                      <label className="text-2xs font-bold text-rl-text flex items-center gap-1.5">
                         <PenLine className="w-3.5 h-3.5 text-rl-purple" /> {t('roteirosPublico.oQueAjustar')}
                       </label>
                       <textarea autoFocus value={refineNote} onChange={(e) => setRefineNote(e.target.value)}
                         rows={3} placeholder={t('roteirosPublico.ajustePlaceholder')}
                         className="input-field w-full text-sm resize-none" />
-                      <p className="text-[10px] text-rl-muted">{t('roteirosPublico.umRefinoAntes')}<strong>{t('roteirosPublico.umRefino')}</strong>{t('roteirosPublico.umRefinoDepois')}</p>
+                      <p className="text-2xs text-rl-muted">{t('roteirosPublico.umRefinoAntes')}<strong>{t('roteirosPublico.umRefino')}</strong>{t('roteirosPublico.umRefinoDepois')}</p>
                       <div className="flex items-center gap-2">
                         <button onClick={() => applyRefine(idx)} disabled={!refineNote.trim()}
                           className="btn-primary flex items-center gap-1.5 text-xs px-3 py-1.5 disabled:opacity-50">
@@ -254,7 +254,7 @@ export default function RoteirosExpressPublico() {
                 )}
 
                 {script.refineUsed && (
-                  <div className="flex items-center gap-1.5 text-[11px] text-rl-muted">
+                  <div className="flex items-center gap-1.5 text-2xs text-rl-muted">
                     <Lock className="w-3 h-3" /> {t('roteirosPublico.refinoUsado')}
                   </div>
                 )}
@@ -273,12 +273,12 @@ export default function RoteirosExpressPublico() {
         {/* Progresso */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-rl-purple">
+            <span className="inline-flex items-center gap-1.5 text-2xs font-bold uppercase tracking-wider text-rl-purple">
               {section === 'produto' && <><Package className="w-3.5 h-3.5" /> {t('roteirosPublico.sobreProduto')}</>}
               {section === 'cliente' && <><Users className="w-3.5 h-3.5" /> {t('roteirosPublico.sobreCliente')}</>}
               {isContact && <><Sparkles className="w-3.5 h-3.5" /> {t('roteirosPublico.quaseLa')}</>}
             </span>
-            <span className="text-[11px] font-semibold text-rl-muted tabular-nums">
+            <span className="text-2xs font-semibold text-rl-muted tabular-nums">
               {t('roteirosPublico.passo', { atual: isContact ? total : current + 1, total })}
             </span>
           </div>
@@ -344,7 +344,7 @@ export default function RoteirosExpressPublico() {
           </div>
         </div>
 
-        <p className="text-center text-[11px] text-rl-muted mt-5">
+        <p className="text-center text-2xs text-rl-muted mt-5">
           {t('roteirosPublico.rodape')}
         </p>
       </div>

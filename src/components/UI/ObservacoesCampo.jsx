@@ -51,7 +51,7 @@ export function ObservacoesEditor({
         <button
           type="button"
           onClick={() => setAmpliado(true)}
-          className="flex items-center gap-1 text-[11px] px-2 py-1 rounded-lg text-rl-muted hover:text-rl-purple hover:bg-rl-surface transition-colors"
+          className="flex items-center gap-1 text-2xs px-2 py-1 rounded-lg text-rl-muted hover:text-rl-purple hover:bg-rl-surface transition-colors"
           title={t('ui.observacoes.ampliar')}
           aria-label={t('ui.observacoes.ampliarObservacoes')}
         >
@@ -66,7 +66,7 @@ export function ObservacoesEditor({
           placeholder={placeholder}
         />
       )}
-      {rodape && <p className="text-[11px] text-rl-muted mt-1">{rodape}</p>}
+      {rodape && <p className="text-2xs text-rl-muted mt-1">{rodape}</p>}
 
       {ampliado && (
         <Modal
@@ -85,7 +85,7 @@ export function ObservacoesEditor({
             />
           </div>
           <div className="flex items-center justify-between mt-3">
-            <p className="text-[11px] text-rl-muted">{rodape || ''}</p>
+            <p className="text-2xs text-rl-muted">{rodape || ''}</p>
             <button
               type="button"
               onClick={() => setAmpliado(false)}

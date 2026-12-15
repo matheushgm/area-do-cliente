@@ -40,9 +40,9 @@ function b2cWeeks(data, mk, year, month) {
 function Kpi({ label, value, sub }) {
   return (
     <div className="rounded-xl bg-rl-surface p-3">
-      <p className="text-[10px] uppercase tracking-wider text-rl-muted">{label}</p>
+      <p className="text-2xs uppercase tracking-wider text-rl-muted">{label}</p>
       <p className="text-lg font-bold text-rl-text tabular-nums mt-0.5">{value}</p>
-      {sub && <p className="text-[11px] text-rl-muted">{sub}</p>}
+      {sub && <p className="text-2xs text-rl-muted">{sub}</p>}
     </div>
   )
 }
@@ -100,7 +100,7 @@ export default function PortalResultados({ data }) {
         <div className="overflow-x-auto -mx-2">
           <table className="w-full text-sm min-w-[560px]">
             <thead>
-              <tr className="text-[10px] uppercase tracking-wider text-rl-muted">
+              <tr className="text-2xs uppercase tracking-wider text-rl-muted">
                 <th className="text-left px-2 py-2 font-semibold">{t('portal.resultados.semana')}</th>
                 {cols.map(([k, label]) => <th key={k} className="text-right px-2 py-2 font-semibold">{label}</th>)}
               </tr>
@@ -112,7 +112,7 @@ export default function PortalResultados({ data }) {
                   <tr key={i} className={filled ? '' : 'opacity-50'}>
                     <td className="px-2 py-2 text-rl-text">
                       <span className="font-medium">{w.label}</span>
-                      <span className="text-[11px] text-rl-muted ml-1.5">{String(w.start).padStart(2, '0')}–{String(w.end).padStart(2, '0')}</span>
+                      <span className="text-2xs text-rl-muted ml-1.5">{String(w.start).padStart(2, '0')}–{String(w.end).padStart(2, '0')}</span>
                       <span className="ml-1.5"><AutoBadge entry={w} /></span>
                     </td>
                     {cols.map(([k, , fmt]) => (

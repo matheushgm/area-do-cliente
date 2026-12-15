@@ -122,7 +122,7 @@ export default function MatrizObjecaoPublico() {
               <ShieldQuestion className="w-5 h-5 text-rl-purple" />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] uppercase tracking-wider text-rl-muted font-bold">{t('ferramentasPublicas.matriz.eyebrow')}</p>
+              <p className="text-2xs uppercase tracking-wider text-rl-muted font-bold">{t('ferramentasPublicas.matriz.eyebrow')}</p>
               <h1 className="text-base font-black text-rl-text leading-tight truncate">{company}</h1>
             </div>
           </div>
@@ -147,7 +147,7 @@ export default function MatrizObjecaoPublico() {
                 <tr className="bg-rl-surface/60 border-b border-rl-border">
                   {COLUMNS.map((c) => (
                     <th key={c.id} className="text-left px-3 py-2.5 min-w-[200px]">
-                      <span className="text-[11px] font-black uppercase tracking-wider text-rl-text">{t(c.label)}</span>
+                      <span className="text-2xs font-black uppercase tracking-wider text-rl-text">{t(c.label)}</span>
                     </th>
                   ))}
                   <th className="w-10 px-2" />

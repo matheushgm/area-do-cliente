@@ -20,7 +20,7 @@ export function AutoBadge({ entry }) {
     : null
   return (
     <span
-      className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-rl-cyan bg-rl-cyan/10 border border-rl-cyan/25 rounded-full px-1.5 py-0.5"
+      className="inline-flex items-center gap-1 text-2xs font-semibold uppercase tracking-wider text-rl-cyan bg-rl-cyan/10 border border-rl-cyan/25 rounded-full px-1.5 py-0.5"
       title={`${t('resultados.autofill.titulo')}${quando ? t('resultados.autofill.atualizadoEm', { quando }) : ''}${entry.parcial ? t('resultados.autofill.semanaEmCurso') : ''}`}
     >
       <Zap size={9} />

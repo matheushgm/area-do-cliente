@@ -208,7 +208,7 @@ export default function CompartilhamentoModule({ project, showToast }) {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="text-sm font-semibold text-rl-text truncate">{s.label}</h3>
-                      <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${st.cls}`}>{st.label}</span>
+                      <span className={`text-2xs font-medium px-2 py-0.5 rounded-full border ${st.cls}`}>{st.label}</span>
                     </div>
                     <p className="text-xs text-rl-muted mt-1">
                       {t('compartilhamento.modulosN', { count: mods.length })}
@@ -232,7 +232,7 @@ export default function CompartilhamentoModule({ project, showToast }) {
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1">
                   {mods.map((m) => (
-                    <span key={m.id} className={`text-[10px] px-2 py-0.5 rounded-full border ${s.permissions[m.id] === 'edit' ? 'text-rl-gold bg-rl-gold/10 border-rl-gold/30' : 'text-rl-cyan bg-rl-cyan/10 border-rl-cyan/30'}`}>
+                    <span key={m.id} className={`text-2xs px-2 py-0.5 rounded-full border ${s.permissions[m.id] === 'edit' ? 'text-rl-gold bg-rl-gold/10 border-rl-gold/30' : 'text-rl-cyan bg-rl-cyan/10 border-rl-cyan/30'}`}>
                       {rotuloModulo(m)}{s.permissions[m.id] === 'edit' ? ` · ${rotuloEdicao(m) || t('compartilhamento.editarMin')}` : ''}
                     </span>
                   ))}
@@ -283,13 +283,13 @@ export default function CompartilhamentoModule({ project, showToast }) {
                   <RefreshCw className="w-3.5 h-3.5" /> {t('compartilhamento.gerar')}
                 </button>
               </div>
-              <p className="text-[11px] text-rl-muted mt-1">{t('compartilhamento.senhaDica')}</p>
+              <p className="text-2xs text-rl-muted mt-1">{t('compartilhamento.senhaDica')}</p>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label className="label-field mb-0">{t('compartilhamento.modulosPermissoes')}</label>
-                <div className="flex gap-1 text-[11px]">
+                <div className="flex gap-1 text-2xs">
                   <button type="button" onClick={() => setAll('view')} className="px-2 py-1 rounded-lg text-rl-cyan hover:bg-rl-cyan/10">{t('compartilhamento.liberarTodos')}</button>
                   <button type="button" onClick={() => setAll('none')} className="px-2 py-1 rounded-lg text-rl-muted hover:bg-rl-surface">{t('comum.limpar')}</button>
                 </div>
@@ -314,7 +314,7 @@ export default function CompartilhamentoModule({ project, showToast }) {
                               disabled={disabled}
                               onClick={() => setPerm(m.id, lv)}
                               title={disabled ? t('compartilhamento.edicaoIndisponivel') : undefined}
-                              className={`text-[11px] px-2.5 py-1 rounded-lg border transition-all ${
+                              className={`text-2xs px-2.5 py-1 rounded-lg border transition-all ${
                                 active
                                   ? lv === 'none' ? 'bg-rl-surface border-rl-border text-rl-text' : lv === 'edit' ? 'bg-rl-gold/15 border-rl-gold/40 text-rl-gold' : 'bg-rl-cyan/15 border-rl-cyan/40 text-rl-cyan'
                                   : 'border-transparent text-rl-muted hover:bg-rl-surface'

@@ -30,15 +30,15 @@ const hora = (iso) => { const d = new Date(iso); return `${String(d.getHours()).
 const diaDe = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` }
 
 function Pilula({ tom = 'muted', children, title }) {
-  return <span title={title} className={`inline-flex items-center gap-1 h-5 px-2 rounded-full text-[11px] font-semibold whitespace-nowrap ${TOM[tom]}`}>{children}</span>
+  return <span title={title} className={`inline-flex items-center gap-1 h-5 px-2 rounded-full text-2xs font-semibold whitespace-nowrap ${TOM[tom]}`}>{children}</span>
 }
 
 function Tile({ icone: Icone, k, v, sub, tom, acao }) {
   return (
     <div className="ln-card px-4 py-3 min-w-0 flex flex-col gap-0.5">
-      <p className="text-[11px] uppercase tracking-wider text-ln-t4 font-bold inline-flex items-center gap-1.5"><Icone className="w-3.5 h-3.5" />{k}</p>
+      <p className="text-2xs uppercase tracking-wider text-ln-t4 font-bold inline-flex items-center gap-1.5"><Icone className="w-3.5 h-3.5" />{k}</p>
       <p className={`text-xl font-bold tabular vt-display truncate ${tom === 'red' ? 'text-ln-red' : tom === 'yellow' ? 'text-[#8a6a14] dark:text-ln-yellow' : 'text-ln-t1'}`}>{v}</p>
-      {sub && <p className="text-[11px] text-ln-t4 truncate" title={typeof sub === 'string' ? sub : undefined}>{sub}</p>}
+      {sub && <p className="text-2xs text-ln-t4 truncate" title={typeof sub === 'string' ? sub : undefined}>{sub}</p>}
       {acao}
     </div>
   )
@@ -72,7 +72,7 @@ function Mudancas({ campos, detalhe, ctx }) {
       {campos.map((c) => {
         const d = detalhe?.[c]
         return (
-          <span key={c} className="text-[12px] text-ln-t3">
+          <span key={c} className="text-xs text-ln-t3">
             <span className="text-ln-t2 font-medium">{rotuloCampo(c)}</span>
             {d ? <>: <span className="line-through decoration-ln-t4/60">{valorLegivel(c, d.de, ctx)}</span> → <span className="text-ln-t1">{valorLegivel(c, d.para, ctx)}</span></> : <span className="text-ln-t4"> {t('sincronizacao.alterada')}</span>}
           </span>
@@ -102,7 +102,7 @@ function NomeTarefa({ id, cu, ctx, className = '' }) {
   return (
     <span className={`min-w-0 inline-flex items-center gap-1.5 ${className}`}>
       <button type="button" onClick={() => ctx.onAbrirTarefa(t.id)} className={`truncate text-left text-ln-t1 hover:text-ln-accent rounded ${FOCO}`} title={tt('sincronizacao.abrirNome', { nome: t.titulo })}>{t.titulo}</button>
-      {pasta && <span className="hidden md:inline text-[11px] text-ln-t4 truncate max-w-[140px] shrink-0" title={`${pasta.nome} › ${lista.nome}`}>{pasta.nome}</span>}
+      {pasta && <span className="hidden md:inline text-2xs text-ln-t4 truncate max-w-[140px] shrink-0" title={`${pasta.nome} › ${lista.nome}`}>{pasta.nome}</span>}
       {t.arquivada && <Pilula>{tt('sincronizacao.arquivada')}</Pilula>}
       <button type="button" onClick={() => ctx.onFiltrarTarefa(t.id)} className={`ln-iconbtn !w-6 !h-6 shrink-0 ${FOCO}`} title={tt('sincronizacao.historicoDaTarefa')} aria-label={tt('sincronizacao.historicoDaTarefa')}><History className="w-3.5 h-3.5" /></button>
     </span>
@@ -124,28 +124,28 @@ function ItemFila({ it, ctx, mostrarTarefa = true }) {
   const rel = descreverRelacao(it)
   return (
     <div className="py-2.5 px-3 flex flex-col gap-1 border-t border-ln-ink/[0.06] first:border-t-0">
-      <div className="flex items-center gap-2 min-w-0 text-[13px]">
-        <span className="text-[11px] text-ln-t4 tabular w-10 shrink-0">{hora(it.created_at)}</span>
+      <div className="flex items-center gap-2 min-w-0 text-13">
+        <span className="text-2xs text-ln-t4 tabular w-10 shrink-0">{hora(it.created_at)}</span>
         <Pilula tom="muted">{rotuloOperacao(it.operacao)}</Pilula>
-        {mostrarTarefa ? <NomeTarefa id={it.tarefa_id} ctx={ctx} className="flex-1" /> : <span className="flex-1 text-ln-t3 text-[12px]">{it.campos?.length ? it.campos.map(rotuloCampo).join(', ') : it.operacao === 'criar' ? t('sincronizacao.tarefaInteira') : ''}</span>}
+        {mostrarTarefa ? <NomeTarefa id={it.tarefa_id} ctx={ctx} className="flex-1" /> : <span className="flex-1 text-ln-t3 text-xs">{it.campos?.length ? it.campos.map(rotuloCampo).join(', ') : it.operacao === 'criar' ? t('sincronizacao.tarefaInteira') : ''}</span>}
         <Pilula tom={s.tom} title={it.processed_at ? t('sincronizacao.ultimaTentativa', { data: fmtDataHora(it.processed_at) }) : undefined}>{s.rotulo}</Pilula>
-        {espera != null && <span className="hidden sm:inline text-[11px] text-ln-t4 tabular whitespace-nowrap" title={t('sincronizacao.tempoAteClickup')}>{t('sincronizacao.depois', { tempo: fmtDuracao(espera) })}</span>}
+        {espera != null && <span className="hidden sm:inline text-2xs text-ln-t4 tabular whitespace-nowrap" title={t('sincronizacao.tempoAteClickup')}>{t('sincronizacao.depois', { tempo: fmtDuracao(espera) })}</span>}
       </div>
-      {mostrarTarefa && it.campos?.length > 0 && <p className="pl-12 text-[12px] text-ln-t3">{it.campos.map(rotuloCampo).join(', ')}</p>}
+      {mostrarTarefa && it.campos?.length > 0 && <p className="pl-12 text-xs text-ln-t3">{it.campos.map(rotuloCampo).join(', ')}</p>}
       {rel && (
-        <p className="pl-12 text-[12px] text-ln-t3 flex items-center gap-1.5 min-w-0">
+        <p className="pl-12 text-xs text-ln-t3 flex items-center gap-1.5 min-w-0">
           <span className="shrink-0">{rel.rotulo}</span><NomeTarefa id={rel.outraId} ctx={ctx} className="min-w-0" />
           <span className="hidden sm:inline shrink-0 text-ln-t4">· {rel.clickup ? t('sincronizacao.viraNoClickup', { tipo: rel.clickup }) : t('sincronizacao.soNoVertaTask')}</span>
         </p>
       )}
       {it.erro && (
-        <div className="pl-12 text-[12px] flex flex-col gap-0.5">
+        <div className="pl-12 text-xs flex flex-col gap-0.5">
           <span className={it.status === 'erro' ? 'text-ln-red' : 'text-ln-t3'}>{traduzirErro(it.erro)}</span>
-          {traduzirErro(it.erro) !== it.erro && <span className="text-ln-t4 font-mono text-[11px] break-all">{it.erro}</span>}
+          {traduzirErro(it.erro) !== it.erro && <span className="text-ln-t4 font-mono text-2xs break-all">{it.erro}</span>}
         </div>
       )}
-      {it.avisos?.map((a, i) => <p key={i} className="pl-12 text-[12px] text-[#8a6a14] dark:text-ln-yellow inline-flex items-start gap-1.5"><AlertTriangle className="w-3.5 h-3.5 mt-px shrink-0" />{traduzirAviso(a)}</p>)}
-      {it.resolvido_por && <p className="pl-12 text-[11px] text-ln-t4">{t(it.status === 'cancelado' ? 'sincronizacao.ignoradoPor' : 'sincronizacao.reenviadoPor', { nome: ctx.membrosMap.get(it.resolvido_por)?.name || t('sincronizacao.valor.alguem'), quando: tempoRelativo(it.resolvido_em) })}</p>}
+      {it.avisos?.map((a, i) => <p key={i} className="pl-12 text-xs text-[#8a6a14] dark:text-ln-yellow inline-flex items-start gap-1.5"><AlertTriangle className="w-3.5 h-3.5 mt-px shrink-0" />{traduzirAviso(a)}</p>)}
+      {it.resolvido_por && <p className="pl-12 text-2xs text-ln-t4">{t(it.status === 'cancelado' ? 'sincronizacao.ignoradoPor' : 'sincronizacao.reenviadoPor', { nome: ctx.membrosMap.get(it.resolvido_por)?.name || t('sincronizacao.valor.alguem'), quando: tempoRelativo(it.resolvido_em) })}</p>}
       {it.status === 'erro' && (
         <div className="pl-12 flex gap-2 mt-0.5">
           <button type="button" disabled={ocupado} onClick={() => agir(ctx.sync.reenviar, t('sincronizacao.toast.deVolta'))} className="ln-pill !h-6 disabled:opacity-50"><RotateCcw className="w-3 h-3" /> {t('sincronizacao.tentarDeNovo')}</button>
@@ -174,13 +174,13 @@ function Lote({ lote, ctx, abertoInicial = false }) {
     <div className={`ln-card overflow-hidden border-l-[3px] ${BORDA[tom]}`}>
       <button type="button" onClick={() => setAberto((v) => !v)} aria-expanded={aberto} className={`w-full text-left px-3 py-2.5 flex items-center gap-3 hover:bg-ln-ink/[0.02] ${FOCO}`}>
         {aberto ? <ChevronDown className="w-4 h-4 text-ln-t4 shrink-0" /> : <ChevronRight className="w-4 h-4 text-ln-t4 shrink-0" />}
-        <span className="text-[12px] text-ln-t4 tabular w-10 shrink-0">{hora(lote.inicio)}</span>
+        <span className="text-xs text-ln-t4 tabular w-10 shrink-0">{hora(lote.inicio)}</span>
         <span className="min-w-0 flex-1 flex flex-col">
-          <span className="text-[13px] text-ln-t1 truncate">
+          <span className="text-13 text-ln-t1 truncate">
             <b className="font-semibold">{autor}</b>{' '}
             {lote.total === 1 ? <>· {rotuloOperacao(lote.itens[0].operacao).toLocaleLowerCase(locale)} <span className="text-ln-t2">{ctx.tarefas.get(lote.itens[0].tarefa_id)?.titulo || t('sincronizacao.lote.tarefa')}</span></> : <>· {t('sincronizacao.lote.alteracoesEm', { n: lote.total, tarefas: t('sincronizacao.lote.nTarefas', { count: lote.tarefas }) })}</>}
           </span>
-          <span className="text-[11px] text-ln-t4 truncate">{ops}{lote.campos.length ? ` · ${lote.campos.slice(0, 5).map(rotuloCampo).join(', ')}${lote.campos.length > 5 ? ` +${lote.campos.length - 5}` : ''}` : ''}{lote.avisos ? ` · ${t('sincronizacao.lote.comAviso', { count: lote.avisos })}` : ''}</span>
+          <span className="text-2xs text-ln-t4 truncate">{ops}{lote.campos.length ? ` · ${lote.campos.slice(0, 5).map(rotuloCampo).join(', ')}${lote.campos.length > 5 ? ` +${lote.campos.length - 5}` : ''}` : ''}{lote.avisos ? ` · ${t('sincronizacao.lote.comAviso', { count: lote.avisos })}` : ''}</span>
         </span>
         {lote.emAberto > 0 && lote.total > 1 && (
           <span className="hidden sm:block w-24 h-1.5 rounded-full bg-ln-ink/[0.08] overflow-hidden shrink-0" aria-hidden="true"><i className="block h-full bg-ln-accent" style={{ width: `${Math.round(lote.progresso * 100)}%` }} /></span>
@@ -191,7 +191,7 @@ function Lote({ lote, ctx, abertoInicial = false }) {
         <div className="border-t border-ln-ink/[0.08] bg-ln-ink/[0.012]">
           {comErro.length > 1 && (
             <div className="px-3 py-2 flex items-center gap-2 border-b border-ln-ink/[0.06]">
-              <span className="text-[12px] text-ln-red flex-1">{t('sincronizacao.lote.falharamNoLote', { count: comErro.length })}</span>
+              <span className="text-xs text-ln-red flex-1">{t('sincronizacao.lote.falharamNoLote', { count: comErro.length })}</span>
               <button type="button" onClick={async () => { const r = await ctx.sync.reenviar(comErro); ctx.onToast(r.error || t('sincronizacao.toast.nDeVolta', { count: comErro.length }), r.error ? 'error' : undefined) }} className="ln-pill !h-6"><RotateCcw className="w-3 h-3" /> {t('sincronizacao.tentarTodas')}</button>
             </div>
           )}
@@ -211,17 +211,17 @@ function LinhaLog({ l, ctx, mostrarTarefa = true }) {
   const [rot, Icone] = ORIGEM[l.origem] ? [t(`sincronizacao.origem.${ORIGEM[l.origem][0]}`), ORIGEM[l.origem][1]] : [l.origem, CircleDot]
   return (
     <div className="py-2.5 px-3 flex flex-col gap-0.5 border-t border-ln-ink/[0.06] first:border-t-0">
-      <div className="flex items-center gap-2 min-w-0 text-[13px]">
-        <span className="text-[11px] text-ln-t4 tabular w-10 shrink-0">{hora(l.created_at)}</span>
-        <span className="inline-flex items-center gap-1 text-[11px] text-ln-t4 w-[74px] shrink-0" title={l.evento || undefined}><Icone className="w-3 h-3" />{rot}</span>
+      <div className="flex items-center gap-2 min-w-0 text-13">
+        <span className="text-2xs text-ln-t4 tabular w-10 shrink-0">{hora(l.created_at)}</span>
+        <span className="inline-flex items-center gap-1 text-2xs text-ln-t4 w-[74px] shrink-0" title={l.evento || undefined}><Icone className="w-3 h-3" />{rot}</span>
         <Pilula tom={d.tom}>{d.rotulo}</Pilula>
         {mostrarTarefa && <NomeTarefa id={l.tarefa_id} cu={l.clickup_task_id} ctx={ctx} className="flex-1" />}
       </div>
       <div className="pl-[136px] max-sm:pl-12">
-        {l.motivo && <p className="text-[12px] text-ln-t3">{traduzirMotivo(l.motivo)}</p>}
+        {l.motivo && <p className="text-xs text-ln-t3">{traduzirMotivo(l.motivo)}</p>}
         {l.origem === 'clickup' && !l.acao?.startsWith('relacao_') && <Mudancas campos={l.campos} detalhe={l.detalhe} ctx={ctx} />}
         {l.acao?.startsWith('relacao_') && l.detalhe?.relacionada_id && (
-          <p className="text-[12px] text-ln-t3 flex items-center gap-1.5 min-w-0">
+          <p className="text-xs text-ln-t3 flex items-center gap-1.5 min-w-0">
             <span className="shrink-0">{rotuloRelacao(l.detalhe.tipo)}</span><NomeTarefa id={l.detalhe.relacionada_id} ctx={ctx} className="min-w-0" />
           </p>
         )}
@@ -249,10 +249,10 @@ function Rodada({ l }) {
   return (
     <div className={`ln-card overflow-hidden border-l-[3px] ${l.acao === 'erro' ? BORDA.red : r.puladas_conflito || r.incompleto || avisos.length ? BORDA.yellow : BORDA.green}`}>
       <button type="button" onClick={() => setAberto((v) => !v)} aria-expanded={aberto} disabled={!avisos.length && l.acao !== 'erro'} className={`w-full text-left px-3 py-2.5 flex items-center gap-3 ${FOCO}`}>
-        <span className="text-[12px] text-ln-t4 tabular w-10 shrink-0">{hora(l.created_at)}</span>
+        <span className="text-xs text-ln-t4 tabular w-10 shrink-0">{hora(l.created_at)}</span>
         <span className="min-w-0 flex-1 flex flex-col">
-          <span className="text-[13px] text-ln-t1">{t('sincronizacao.rodada.titulo', { via })}{r.duracao_s ? <span className="text-ln-t4"> · {Number(r.duracao_s).toLocaleString(locale)} s</span> : null}</span>
-          <span className="text-[11px] text-ln-t4">{l.acao === 'erro' ? (l.motivo || t('sincronizacao.rodada.falhou')) : [...numeros, ...push].map(([k, n]) => `${Number(n).toLocaleString(locale)} ${t(`sincronizacao.rodada.numeros.${k}`)}`).join(' · ') || t('sincronizacao.rodada.nadaNovo')}</span>
+          <span className="text-13 text-ln-t1">{t('sincronizacao.rodada.titulo', { via })}{r.duracao_s ? <span className="text-ln-t4"> · {Number(r.duracao_s).toLocaleString(locale)} s</span> : null}</span>
+          <span className="text-2xs text-ln-t4">{l.acao === 'erro' ? (l.motivo || t('sincronizacao.rodada.falhou')) : [...numeros, ...push].map(([k, n]) => `${Number(n).toLocaleString(locale)} ${t(`sincronizacao.rodada.numeros.${k}`)}`).join(' · ') || t('sincronizacao.rodada.nadaNovo')}</span>
         </span>
         {r.webhook && r.webhook.status !== 'active' && <Pilula tom="yellow" title={r.webhook.aviso}>{r.webhook.reativado ? t('sincronizacao.rodada.webhookReativado') : `webhook ${r.webhook.status}`}</Pilula>}
         {r.reconciliar && <Pilula tom="muted" title={t('sincronizacao.rodada.reconciliacaoTitle')}>{t('sincronizacao.rodada.reconciliacao')}</Pilula>}
@@ -260,7 +260,7 @@ function Rodada({ l }) {
         {l.acao === 'erro' ? <Pilula tom="red">{t('sincronizacao.rodada.falhou')}</Pilula> : r.incompleto ? <Pilula tom="yellow" title={t('sincronizacao.rodada.incompletaTitle')}>{t('sincronizacao.rodada.incompleta')}</Pilula> : <Pilula tom="green">{t('sincronizacao.rodada.ok')}</Pilula>}
       </button>
       {aberto && avisos.length > 0 && (
-        <ul className="border-t border-ln-ink/[0.08] px-4 py-2 flex flex-col gap-1 text-[12px] text-ln-t3">
+        <ul className="border-t border-ln-ink/[0.08] px-4 py-2 flex flex-col gap-1 text-xs text-ln-t3">
           {avisos.slice(0, 60).map((a, i) => <li key={i}>{traduzirAviso(a)}</li>)}
         </ul>
       )}
@@ -278,12 +278,12 @@ function ComoFunciona() {
   const [aberto, setAberto] = useState(false)
   return (
     <section className="ln-card overflow-hidden">
-      <button type="button" onClick={() => setAberto((v) => !v)} aria-expanded={aberto} className={`w-full text-left px-4 py-2.5 flex items-center gap-2 text-[13px] font-semibold text-ln-t1 ${FOCO}`}>
+      <button type="button" onClick={() => setAberto((v) => !v)} aria-expanded={aberto} className={`w-full text-left px-4 py-2.5 flex items-center gap-2 text-13 font-semibold text-ln-t1 ${FOCO}`}>
         <HelpCircle className="w-4 h-4 text-ln-accent" /> {t('sincronizacao.como.titulo')}
         {aberto ? <ChevronDown className="w-4 h-4 text-ln-t4 ml-auto" /> : <ChevronRight className="w-4 h-4 text-ln-t4 ml-auto" />}
       </button>
       {aberto && (
-        <div className="border-t border-ln-ink/[0.08] px-4 py-3 grid gap-3 md:grid-cols-2 text-[13px] text-ln-t2 leading-relaxed">
+        <div className="border-t border-ln-ink/[0.08] px-4 py-3 grid gap-3 md:grid-cols-2 text-13 text-ln-t2 leading-relaxed">
           <div>
             <p className="font-semibold text-ln-t1 inline-flex items-center gap-1.5 mb-1"><ArrowUpRight className="w-4 h-4 text-ln-accent" /> {t('sincronizacao.como.ida')}</p>
             <ul className="list-disc pl-5 flex flex-col gap-1">
@@ -311,7 +311,7 @@ function PorDia({ itens, render }) {
   }
   return grupos.map((g) => (
     <div key={g.k} className="flex flex-col gap-2">
-      <h3 className="text-[11px] uppercase tracking-wider text-ln-t4 font-bold mt-2">{fmtDataCurta(g.iso)}</h3>
+      <h3 className="text-2xs uppercase tracking-wider text-ln-t4 font-bold mt-2">{fmtDataCurta(g.iso)}</h3>
       {g.itens.map(render)}
     </div>
   ))
@@ -321,7 +321,7 @@ function PorDia({ itens, render }) {
 // chaves de sincronizacao.acaoCurta
 const ACAO_CURTA = new Set(['atualizada', 'criada', 'removida', 'sem_mudanca', 'ignorado', 'pulada_conflito', 'erro'])
 
-const Vazio = ({ children }) => <p className="ln-card px-4 py-8 text-center text-[13px] text-ln-t4">{children}</p>
+const Vazio = ({ children }) => <p className="ln-card px-4 py-8 text-center text-13 text-ln-t4">{children}</p>
 
 export default function SincronizacaoView({ membrosMap, listasMap, pastasMap, tarefaFiltro, onFiltrarTarefa, onAbrirTarefa, onToast }) {
   const { t, lang } = useI18n()
@@ -397,9 +397,9 @@ export default function SincronizacaoView({ membrosMap, listasMap, pastasMap, ta
 
   return (
     <div className="p-5 flex flex-col gap-4 max-w-6xl">
-      {sync.erro && <p className="text-[13px] text-ln-red">{t('sincronizacao.erroCarregar', { erro: sync.erro })}</p>}
+      {sync.erro && <p className="text-13 text-ln-red">{t('sincronizacao.erroCarregar', { erro: sync.erro })}</p>}
       {sync.logIndisponivel && (
-        <p className="ln-card px-4 py-2.5 text-[12px] text-[#8a6a14] dark:text-ln-yellow inline-flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" />{t('sincronizacao.logIndisponivel')}</p>
+        <p className="ln-card px-4 py-2.5 text-xs text-[#8a6a14] dark:text-ln-yellow inline-flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" />{t('sincronizacao.logIndisponivel')}</p>
       )}
 
       {/* ── saúde + números ── */}
@@ -407,8 +407,8 @@ export default function SincronizacaoView({ membrosMap, listasMap, pastasMap, ta
         <section className={`ln-card px-4 py-3 border-l-[3px] ${BORDA[saude.tom]} flex items-start gap-3`} aria-live="polite">
           {saude.tom === 'green' ? <CheckCircle2 className="w-5 h-5 text-ln-green shrink-0 mt-0.5" /> : saude.tom === 'accent' ? <Loader2 className="w-5 h-5 text-ln-accent animate-spin shrink-0 mt-0.5" /> : <AlertTriangle className={`w-5 h-5 shrink-0 mt-0.5 ${saude.tom === 'red' ? 'text-ln-red' : 'text-ln-yellow'}`} />}
           <div className="min-w-0">
-            <p className="text-[15px] font-bold text-ln-t1">{saude.titulo}</p>
-            <p className="text-[13px] text-ln-t3">{saude.texto}</p>
+            <p className="text-base font-bold text-ln-t1">{saude.titulo}</p>
+            <p className="text-13 text-ln-t3">{saude.texto}</p>
           </div>
         </section>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -429,7 +429,7 @@ export default function SincronizacaoView({ membrosMap, listasMap, pastasMap, ta
         <section className="flex flex-col gap-3">
           <div className="flex items-center gap-2 flex-wrap">
             <button type="button" onClick={() => onFiltrarTarefa(null)} className="ln-pill"><X className="w-3.5 h-3.5" /> {t('sincronizacao.historico.verTudo')}</button>
-            <h2 className="text-[15px] font-bold text-ln-t1 truncate flex-1 min-w-0">{t('sincronizacao.historico.titulo')}{tarefaAlvo ? <>: <span className="font-semibold">{tarefaAlvo.titulo}</span></> : ''}</h2>
+            <h2 className="text-base font-bold text-ln-t1 truncate flex-1 min-w-0">{t('sincronizacao.historico.titulo')}{tarefaAlvo ? <>: <span className="font-semibold">{tarefaAlvo.titulo}</span></> : ''}</h2>
             {tarefaAlvo && <button type="button" onClick={() => onAbrirTarefa(tarefaAlvo.id)} className="ln-pill">{t('sincronizacao.historico.abrirTarefa')}</button>}
             {tarefaAlvo?.clickup_url && <a href={tarefaAlvo.clickup_url} target="_blank" rel="noopener noreferrer" className="ln-pill">ClickUp <ExternalLink className="w-3 h-3" /></a>}
             {tarefaAlvo && (
@@ -444,22 +444,22 @@ export default function SincronizacaoView({ membrosMap, listasMap, pastasMap, ta
               ><Send className="w-3.5 h-3.5" /> {t('sincronizacao.historico.forcar')}</button>
             )}
           </div>
-          <p className="text-[12px] text-ln-t4">{t('sincronizacao.historico.ajuda')}</p>
+          <p className="text-xs text-ln-t4">{t('sincronizacao.historico.ajuda')}</p>
           {sync.carregando && !historico.length ? <div className="py-12 flex justify-center text-ln-t4"><Loader2 className="w-4 h-4 animate-spin" /></div>
             : !historico.length ? <Vazio>{t('sincronizacao.historico.vazio')}</Vazio>
               : (
                 <div className="flex flex-col gap-2">
                   <PorDia itens={historico} render={(h) => (
                     <div key={`${h.tipo}-${h.x.id}`} className="ln-card overflow-hidden flex">
-                      <span className={`w-[92px] shrink-0 px-2 py-2.5 text-[11px] font-semibold inline-flex items-start gap-1 ${h.tipo === 'edicao' ? 'text-ln-t3' : h.tipo === 'fila' ? 'text-ln-accent' : 'text-[#2a7a4f] dark:text-ln-green'}`}>
+                      <span className={`w-[92px] shrink-0 px-2 py-2.5 text-2xs font-semibold inline-flex items-start gap-1 ${h.tipo === 'edicao' ? 'text-ln-t3' : h.tipo === 'fila' ? 'text-ln-accent' : 'text-[#2a7a4f] dark:text-ln-green'}`}>
                         {h.tipo === 'edicao' ? <><CircleDot className="w-3 h-3 mt-px" />{t('sincronizacao.historico.edicaoAqui')}</> : h.tipo === 'fila' ? <><ArrowUpRight className="w-3 h-3 mt-px" />{t('sincronizacao.historico.paraClickup')}</> : <><ArrowDownLeft className="w-3 h-3 mt-px" />{t('sincronizacao.historico.doClickup')}</>}
                       </span>
                       <div className="flex-1 min-w-0">
                         {h.tipo === 'fila' ? <ItemFila it={h.x} ctx={ctx} mostrarTarefa={false} />
                           : h.tipo === 'log' ? <LinhaLog l={h.x} ctx={ctx} mostrarTarefa={false} />
                             : (
-                              <div className="py-2.5 px-3 text-[13px] flex items-center gap-2 min-w-0">
-                                <span className="text-[11px] text-ln-t4 tabular w-10 shrink-0">{hora(h.x.created_at)}</span>
+                              <div className="py-2.5 px-3 text-13 flex items-center gap-2 min-w-0">
+                                <span className="text-2xs text-ln-t4 tabular w-10 shrink-0">{hora(h.x.created_at)}</span>
                                 <span className="truncate"><b className="font-semibold text-ln-t1">{h.x.ator_nome || t('sincronizacao.valor.alguemMaiusculo')}</b> <EdicaoTexto a={h.x} ctx={ctx} /></span>
                               </div>
                             )}
@@ -474,7 +474,7 @@ export default function SincronizacaoView({ membrosMap, listasMap, pastasMap, ta
           <div className="flex items-center gap-1.5 flex-wrap">
             {ABAS.map(([k, rot, n]) => (
               <button key={k} type="button" onClick={() => setAba(k)} className={`ln-tab ${aba === k ? 'ln-tab-active' : ''}`} aria-pressed={aba === k}>
-                {rot}{n ? <span className={`ml-0.5 px-1.5 rounded-full text-[10px] tabular ${k === 'problemas' ? 'bg-ln-red/15 text-ln-red' : 'bg-ln-ink/10'}`}>{n}</span> : null}
+                {rot}{n ? <span className={`ml-0.5 px-1.5 rounded-full text-2xs tabular ${k === 'problemas' ? 'bg-ln-red/15 text-ln-red' : 'bg-ln-ink/10'}`}>{n}</span> : null}
               </button>
             ))}
             <span className="w-px h-5 bg-ln-ink/10 mx-1" />
@@ -508,13 +508,13 @@ export default function SincronizacaoView({ membrosMap, listasMap, pastasMap, ta
               <div className="flex flex-col gap-2">
                 {erros.length > 1 && (
                   <div className="ln-card px-3 py-2 flex items-center gap-2">
-                    <span className="text-[13px] text-ln-t2 flex-1">{t('sincronizacao.nComErro', { count: erros.length })}</span>
+                    <span className="text-13 text-ln-t2 flex-1">{t('sincronizacao.nComErro', { count: erros.length })}</span>
                     <button type="button" onClick={async () => { const r = await sync.reenviar(erros.map((i) => i.id)); onToast(r.error || t('sincronizacao.toast.nDeVolta', { count: erros.length }), r.error ? 'error' : undefined) }} className="ln-pill"><RotateCcw className="w-3.5 h-3.5" /> {t('sincronizacao.tentarTodas')}</button>
                   </div>
                 )}
                 <PorDia itens={problemas} render={(p) => (
                   <div key={`${p.tipo}-${p.x.id}`} className={`ln-card overflow-hidden border-l-[3px] ${p.tipo === 'fila' && p.x.status === 'erro' ? BORDA.red : BORDA.yellow}`}>
-                    <p className="px-3 pt-2 text-[11px] font-semibold text-ln-t4 inline-flex items-center gap-1">{p.tipo === 'fila' ? <><ArrowUpRight className="w-3 h-3" />{t('sincronizacao.como.ida')}</> : <><ArrowDownLeft className="w-3 h-3" />{t('sincronizacao.como.volta')}</>}</p>
+                    <p className="px-3 pt-2 text-2xs font-semibold text-ln-t4 inline-flex items-center gap-1">{p.tipo === 'fila' ? <><ArrowUpRight className="w-3 h-3" />{t('sincronizacao.como.ida')}</> : <><ArrowDownLeft className="w-3 h-3" />{t('sincronizacao.como.volta')}</>}</p>
                     {p.tipo === 'fila' ? <ItemFila it={p.x} ctx={ctx} /> : <LinhaLog l={p.x} ctx={ctx} />}
                   </div>
                 )} />
@@ -523,14 +523,14 @@ export default function SincronizacaoView({ membrosMap, listasMap, pastasMap, ta
           ) : aba === 'envios' ? (
             !lotes.length ? <Vazio>{t('sincronizacao.vazios.envios')}</Vazio> : (
               <div className="flex flex-col gap-2">
-                <p className="text-[12px] text-ln-t4">{t('sincronizacao.ajudaLotes')}</p>
+                <p className="text-xs text-ln-t4">{t('sincronizacao.ajudaLotes')}</p>
                 <PorDia itens={lotes.slice(0, 300)} render={(l) => <Lote key={l.id} lote={l} ctx={ctx} abertoInicial={l.cont.erro > 0 && l.total <= 5} />} />
               </div>
             )
           ) : aba === 'recebidos' ? (
             sync.logIndisponivel ? <Vazio>{t('sincronizacao.vazios.migration')}</Vazio> : !recebidos.length ? <Vazio>{t('sincronizacao.vazios.recebidos')}</Vazio> : (
               <div className="flex flex-col gap-2">
-                <p className="text-[12px] text-ln-t4">{negrito(t('sincronizacao.ajudaRecebidos'))}</p>
+                <p className="text-xs text-ln-t4">{negrito(t('sincronizacao.ajudaRecebidos'))}</p>
                 <PorDia itens={recebidos.slice(0, 500)} render={(l) => <div key={l.id} className="ln-card overflow-hidden"><LinhaLog l={l} ctx={ctx} /></div>} />
               </div>
             )
@@ -541,7 +541,7 @@ export default function SincronizacaoView({ membrosMap, listasMap, pastasMap, ta
           )}
         </section>
       )}
-      <p className="text-[11px] text-ln-t4 inline-flex items-center gap-1.5"><Clock className="w-3 h-3" />{t('sincronizacao.rodape')}</p>
+      <p className="text-2xs text-ln-t4 inline-flex items-center gap-1.5"><Clock className="w-3 h-3" />{t('sincronizacao.rodape')}</p>
     </div>
   )
 }

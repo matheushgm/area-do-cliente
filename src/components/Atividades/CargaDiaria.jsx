@@ -42,8 +42,8 @@ export default function CargaDiaria({ resumo = [], capacidade, hoje, sugestao = 
     <div>
       {legenda && (
         <div className="flex items-center justify-between mb-2">
-          <p className="text-[11px] text-ln-t4">{t('atividades.carga.legenda', { horas: fmtHoras(cap) })}</p>
-          <div className="flex items-center gap-3 text-[11px] text-ln-t4">
+          <p className="text-2xs text-ln-t4">{t('atividades.carga.legenda', { horas: fmtHoras(cap) })}</p>
+          <div className="flex items-center gap-3 text-2xs text-ln-t4">
             <span className="flex items-center gap-1"><i className="w-2 h-2 rounded-sm bg-ln-brand/70 inline-block" /> {t('atividades.carga.naAgenda')}</span>
             {temNova && <span className="flex items-center gap-1"><i className="w-2 h-2 rounded-sm bg-ln-accent inline-block" /> {t('atividades.carga.estaAtividade')}</span>}
             <span className="flex items-center gap-1"><i className="w-2 h-2 rounded-sm bg-ln-red/80 inline-block" /> {t('atividades.carga.estouro')}</span>
@@ -54,7 +54,7 @@ export default function CargaDiaria({ resumo = [], capacidade, hoje, sugestao = 
           base, sem os rótulos no meio (senão a barra sobe a altura do texto). */}
       <div className="relative flex items-end gap-1.5" style={{ height: altura }}>
         <div className="absolute left-0 right-0 border-t border-dashed border-ln-t4/50 pointer-events-none" style={{ bottom: `${(cap / maxBar) * 100}%` }}>
-          <span className="absolute right-0 -top-4 text-[10px] text-ln-t4 tabular">{fmtHoras(cap)}</span>
+          <span className="absolute right-0 -top-4 text-2xs text-ln-t4 tabular">{fmtHoras(cap)}</span>
         </div>
         {colunas.map((c) => {
           const Col = onSelecionarDia ? 'button' : 'div'
@@ -80,7 +80,7 @@ export default function CargaDiaria({ resumo = [], capacidade, hoje, sugestao = 
       {/* Rótulos dos dias, em linha própria, alinhados às colunas */}
       <div className="flex gap-1.5 mt-1.5">
         {colunas.map((c) => (
-          <p key={c.data} className={`flex-1 min-w-0 text-[10px] leading-tight text-center tabular ${c.selCol ? 'text-ln-t1 font-semibold' : c.entregaCol ? 'text-ln-accent font-semibold' : c.hojeCol ? 'text-ln-t1 font-medium' : 'text-ln-t4'}`}>
+          <p key={c.data} className={`flex-1 min-w-0 text-2xs leading-tight text-center tabular ${c.selCol ? 'text-ln-t1 font-semibold' : c.entregaCol ? 'text-ln-accent font-semibold' : c.hojeCol ? 'text-ln-t1 font-medium' : 'text-ln-t4'}`}>
             {nomeDiaCurto(c.diaSemana)}<br />{fmtCurta(c.data)}
           </p>
         ))}

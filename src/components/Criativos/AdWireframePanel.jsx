@@ -111,7 +111,7 @@ export default function AdWireframePanel({ project }) {
                 </option>
               ))}
             </select>
-            <p className="text-[10px] text-rl-muted mt-1">
+            <p className="text-2xs text-rl-muted mt-1">
               {t('criativosVisual.wireframes.preenchidos')}
             </p>
           </div>
@@ -129,7 +129,7 @@ export default function AdWireframePanel({ project }) {
                     onClick={() => setWireframeId(w.id)}
                     className={`group rounded-xl border overflow-hidden transition-all text-left ${
                       active
-                        ? 'border-rl-purple ring-2 ring-rl-purple/30 shadow-glow'
+                        ? 'border-rl-purple ring-2 ring-rl-purple/30'
                         : 'border-rl-border hover:border-rl-purple/40'
                     }`}
                   >
@@ -137,8 +137,8 @@ export default function AdWireframePanel({ project }) {
                       <img src={w.thumbnail} alt={w.name} className="w-full h-full block" />
                     </div>
                     <div className="px-2 py-1.5 bg-rl-surface">
-                      <p className={`text-[11px] font-semibold ${active ? 'text-rl-purple' : 'text-rl-text'}`}>{w.name}</p>
-                      <p className="text-[9px] text-rl-muted line-clamp-2">{w.description}</p>
+                      <p className={`text-2xs font-semibold ${active ? 'text-rl-purple' : 'text-rl-text'}`}>{w.name}</p>
+                      <p className="text-2xs text-rl-muted line-clamp-2">{w.description}</p>
                     </div>
                   </button>
                 )
@@ -169,7 +169,7 @@ export default function AdWireframePanel({ project }) {
                   maxLength={f.max}
                 />
               )}
-              {f.hint && <p className="text-[10px] text-rl-muted mt-1">{f.hint}</p>}
+              {f.hint && <p className="text-2xs text-rl-muted mt-1">{f.hint}</p>}
             </div>
           ))}
 
@@ -208,11 +208,11 @@ export default function AdWireframePanel({ project }) {
                       type="text"
                       value={values[f.key] || f.default}
                       onChange={setField(f.key)}
-                      className="input-field w-full font-mono text-[11px] uppercase px-2"
+                      className="input-field w-full font-mono text-2xs uppercase px-2"
                       maxLength={7}
                     />
                   </div>
-                  <p className="text-[9px] text-rl-muted mt-1">{f.label}</p>
+                  <p className="text-2xs text-rl-muted mt-1">{f.label}</p>
                 </div>
               ))}
             </div>
@@ -222,7 +222,7 @@ export default function AdWireframePanel({ project }) {
           <div className="flex flex-wrap gap-2 pt-2">
             <button
               onClick={handleDownloadCurrent}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rl-fill text-white shadow-glow hover:bg-rl-purple/90 transition-all"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rl-fill text-white hover:bg-rl-purple/90 transition-all"
             >
               <Download className="w-4 h-4" />
               {t('criativosVisual.wireframes.baixarHtml', { formato: format === 'feed' ? 'Feed' : 'Story' })}
@@ -247,7 +247,7 @@ export default function AdWireframePanel({ project }) {
                   key={f.id}
                   type="button"
                   onClick={() => setFormat(f.id)}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all ${
+                  className={`px-2.5 py-1 rounded-md text-2xs font-semibold transition-all ${
                     format === f.id
                       ? 'bg-rl-fill text-white shadow-sm'
                       : 'text-rl-muted hover:text-rl-text'
@@ -277,7 +277,7 @@ export default function AdWireframePanel({ project }) {
               />
             </div>
           </div>
-          <p className="text-[10px] text-rl-muted mt-2 text-center">
+          <p className="text-2xs text-rl-muted mt-2 text-center">
             {t('criativosVisual.previewEscala', { pct: Math.round(scale * 100), tamanho: `${fmtCfg.width}×${fmtCfg.height}` })}
           </p>
         </div>

@@ -55,11 +55,11 @@ export default function EntregaPainel({ item, carregarGrafo, gravar, confirmar, 
 
   return (
     <section aria-label={t('cascata.entrega.titulo')} className="rounded-lg border border-ln-ink/[0.08] bg-ln-ink/[0.02] p-3 flex flex-col gap-2.5">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-13">
         <span className="text-ln-t3">{t('cascata.entrega.titulo')}</span>
         <strong className="text-ln-t1 tabular">{fmtDia(raiz?.data_vencimento)}</strong>
         {raizId !== item.id && <span className="text-ln-t4 truncate max-w-[260px]" title={nome(raizId)}>· {nome(raizId)}</span>}
-        {!atrasadas.length && !conflitos.length && <span className="inline-flex h-5 items-center px-1.5 rounded text-[11px] font-medium bg-ln-green/10 text-ln-green">{t('cascata.entrega.emDia')}</span>}
+        {!atrasadas.length && !conflitos.length && <span className="inline-flex h-5 items-center px-1.5 rounded text-2xs font-medium bg-ln-green/10 text-ln-green">{t('cascata.entrega.emDia')}</span>}
       </div>
 
       {ehPai && atrasadas.length > 0 && (

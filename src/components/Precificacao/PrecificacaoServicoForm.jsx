@@ -69,11 +69,11 @@ export default function PrecificacaoServicoForm({ values, onChange }) {
           <label className="text-xs font-bold text-rl-text uppercase tracking-wide flex items-center gap-1.5">
             <Users className="w-3.5 h-3.5 text-rl-gold" /> {t('precificacao.servico.colaboradores')}
           </label>
-          <span className="text-[11px] text-rl-muted">
+          <span className="text-2xs text-rl-muted">
             {t('precificacao.servico.contagemColab', { count: colaboradores.length })}
           </span>
         </div>
-        <p className="text-[11px] text-rl-muted mb-2">
+        <p className="text-2xs text-rl-muted mb-2">
           {t('precificacao.servico.colaboradoresAjuda')}
         </p>
 
@@ -84,7 +84,7 @@ export default function PrecificacaoServicoForm({ values, onChange }) {
               className="rounded-xl border border-rl-border bg-rl-surface/40 p-3 space-y-3"
             >
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-rl-muted shrink-0">
+                <span className="text-2xs font-black uppercase tracking-wider text-rl-muted shrink-0">
                   #{idx + 1}
                 </span>
                 <input
@@ -150,7 +150,7 @@ export default function PrecificacaoServicoForm({ values, onChange }) {
               </div>
 
               <div className="flex items-center justify-between pt-1 border-t border-rl-border/60">
-                <span className="text-[10px] uppercase tracking-wide text-rl-muted font-semibold">
+                <span className="text-2xs uppercase tracking-wide text-rl-muted font-semibold">
                   {t('precificacao.servico.custoColab')}
                 </span>
                 <span className="text-sm font-bold text-rl-text tabular-nums">
@@ -216,7 +216,7 @@ function Field({ label, hint, children }) {
       <label className="text-xs font-bold text-rl-text uppercase tracking-wide mb-1 block">
         {label}
       </label>
-      {hint && <p className="text-[11px] text-rl-muted mb-1.5">{hint}</p>}
+      {hint && <p className="text-2xs text-rl-muted mb-1.5">{hint}</p>}
       {children}
     </div>
   )

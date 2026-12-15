@@ -40,10 +40,10 @@ export function CelulaCalor({ dia, hoje, selecionado = false, onSelecionar }) {
       aria-pressed={selecionado}
       className={`${CELULA} ${tom.bg} ${anel} ${FOCO}`}
     >
-      <span className={`text-[11px] leading-none truncate ${ehHoje ? 'text-ln-t2 font-medium' : 'text-ln-t4'}`}>{rotuloDia(dia.data)}</span>
+      <span className={`text-2xs leading-none truncate ${ehHoje ? 'text-ln-t2 font-medium' : 'text-ln-t4'}`}>{rotuloDia(dia.data)}</span>
       <span className="flex items-center gap-1 shrink-0">
         {estouram.length > 0 && (
-          <span className="text-[10px] leading-4 px-1 rounded bg-ln-red/20 text-ln-red font-semibold tabular" title={t('atividades.estouram', { nomes: estouram.join(', ') })}>
+          <span className="text-2xs leading-4 px-1 rounded bg-ln-red/20 text-ln-red font-semibold tabular" title={t('atividades.estouram', { nomes: estouram.join(', ') })}>
             {estouram.length}▲
           </span>
         )}
@@ -83,7 +83,7 @@ export default function TeamHeatLine({ pessoas = [], hoje, diaSelecionado = null
       ))}
       {vazias.map((id) => (
         <div key={id} className={`${CELULA} bg-ln-ink/[0.03] justify-center`} aria-hidden="true">
-          <span className="text-[11px] leading-none text-ln-t4">·</span>
+          <span className="text-2xs leading-none text-ln-t4">·</span>
         </div>
       ))}
     </div>

@@ -81,7 +81,7 @@ export function BuscaMenu({ valor, onChange, placeholder }) {
         value={valor}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder ?? t('comum.buscarPlaceholder')}
-        className="flex-1 min-w-0 bg-transparent outline-none text-[13px] text-ln-t1 placeholder:text-ln-t4"
+        className="flex-1 min-w-0 bg-transparent outline-none text-13 text-ln-t1 placeholder:text-ln-t4"
       />
     </div>
   )
@@ -92,7 +92,7 @@ export function ItemMenu({ ativo, onClick, children, className = '' }) {
     <button
       type="button"
       onClick={onClick}
-      className={`w-full flex items-center gap-2.5 h-8 px-2.5 text-[13px] text-left rounded-md transition-colors duration-150 hover:bg-ln-ink/5 ${ativo ? 'text-ln-t1' : 'text-ln-t2'} ${className}`}
+      className={`w-full flex items-center gap-2.5 h-8 px-2.5 text-13 text-left rounded-md transition-colors duration-150 hover:bg-ln-ink/5 ${ativo ? 'text-ln-t1' : 'text-ln-t2'} ${className}`}
     >
       {children}
       {ativo && <Check className="w-3.5 h-3.5 ml-auto text-ln-accent shrink-0" />}
@@ -121,7 +121,7 @@ export function ListasBusca({ grupos, valor, onEscolher, desabilitada }) {
       <div className="p-1 overflow-y-auto" role="listbox">
         {filtrados.map((g) => (
           <div key={g.pasta?.id || (g.pessoal ? 'pessoal' : 'soltas')}>
-            <div className="flex items-center gap-1.5 px-2.5 pt-2 pb-1 text-[11px] text-ln-t4">{g.pessoal ? <Lock className="w-3 h-3" /> : <Folder className="w-3 h-3" />}<span className="truncate">{g.rotulo || g.pasta?.nome || t('tarefaPainel.nova.semPasta')}</span></div>
+            <div className="flex items-center gap-1.5 px-2.5 pt-2 pb-1 text-2xs text-ln-t4">{g.pessoal ? <Lock className="w-3 h-3" /> : <Folder className="w-3 h-3" />}<span className="truncate">{g.rotulo || g.pasta?.nome || t('tarefaPainel.nova.semPasta')}</span></div>
             {g.listas.map((l) => (
               <ItemMenu key={l.id} ativo={l.id === valor} onClick={() => { if (l.id !== desabilitada) onEscolher(l.id) }} className={l.id === desabilitada ? 'opacity-50 cursor-default hover:!bg-transparent' : ''}>
                 <span className="truncate pl-4">{l.nome}</span>
@@ -281,10 +281,10 @@ export function ResponsavelCampo({ item, membros, membrosMap, onChange, size = 2
             )
           })}
           {(item.responsaveis_extra || []).length > 0 && (
-            <div className="px-2.5 pt-2 pb-1 text-[10px] uppercase tracking-wide text-ln-t4">{t('tarefaCampos.doClickupSemPerfil')}</div>
+            <div className="px-2.5 pt-2 pb-1 text-2xs uppercase tracking-wide text-ln-t4">{t('tarefaCampos.doClickupSemPerfil')}</div>
           )}
           {(item.responsaveis_extra || []).map((e) => (
-            <div key={e.clickup_id} className="flex items-center gap-2.5 h-8 px-2.5 text-[13px] text-ln-t3">
+            <div key={e.clickup_id} className="flex items-center gap-2.5 h-8 px-2.5 text-13 text-ln-t3">
               <Avatar pessoa={pessoaExtra(e)} size={18} />
               <span className="truncate flex-1">{e.nome}</span>
               <button type="button" className="ln-iconbtn !w-6 !h-6" title={t('comum.remover')} onClick={() => onChange(item.responsaveis || [], (item.responsaveis_extra || []).filter((x) => x.clickup_id !== e.clickup_id))}>

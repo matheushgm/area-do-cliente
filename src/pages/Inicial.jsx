@@ -77,7 +77,7 @@ const TONS = {
 function Segmento({ tom, opcoes, valor, onChange }) {
   const c = TONS[tom]
   return (
-    <div className={`inline-flex items-center rounded-full border p-0.5 text-[11px] font-medium ${c.seg}`}>
+    <div className={`inline-flex items-center rounded-full border p-0.5 text-2xs font-medium ${c.seg}`}>
       {opcoes.map((o) => (
         <button
           key={o.v}
@@ -136,12 +136,12 @@ function InfoRegra({ tom, titulo, itens, rodape, rotuloBotao }) {
           <span className="mt-2.5 block space-y-2.5">
             {itens.map((it) => (
               <span key={it.nome} className="block">
-                <span className="block text-[12px] font-medium text-white">{it.nome}</span>
-                <span className="block text-[11px] leading-relaxed text-neutral-400">{it.regra}</span>
+                <span className="block text-xs font-medium text-white">{it.nome}</span>
+                <span className="block text-2xs leading-relaxed text-neutral-400">{it.regra}</span>
               </span>
             ))}
           </span>
-          {rodape && <span className="mt-3 block border-t border-white/10 pt-2.5 text-[11px] leading-relaxed text-neutral-500">{rodape}</span>}
+          {rodape && <span className="mt-3 block border-t border-white/10 pt-2.5 text-2xs leading-relaxed text-neutral-500">{rodape}</span>}
         </span>
       )}
     </span>
@@ -164,7 +164,7 @@ function Bloco({ tom, Icon, rotulo, numero, unidade, descricao, controle, childr
   const a = tom === 'grafite' && acento ? ACENTOS[acento] : null
   return (
     <section
-      className={`relative flex flex-col min-w-0 rounded-[28px] p-5 sm:p-6 min-h-0 ${c.card} ${className}`}
+      className={`relative flex flex-col min-w-0 rounded-2xl p-5 sm:p-6 min-h-0 ${c.card} ${className}`}
     >
       <div className="relative flex flex-col flex-1 min-h-0">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -174,7 +174,7 @@ function Bloco({ tom, Icon, rotulo, numero, unidade, descricao, controle, childr
           {controle}
         </div>
         <div className="mt-6 flex items-center gap-2">
-          <p className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${a ? a.rotulo : c.eyebrow}`}>{rotulo}</p>
+          <p className={`text-2xs font-semibold uppercase tracking-[0.14em] ${a ? a.rotulo : c.eyebrow}`}>{rotulo}</p>
           {info}
         </div>
         {numero != null && (
@@ -199,7 +199,7 @@ function Lista({ tom, vazio, itens, render, max = 'max-h-[340px]' }) {
 }
 
 function Esqueleto({ className = '' }) {
-  return <div className={`rounded-[28px] bg-white/[.07] border border-white/10 animate-pulse ${className}`} />
+  return <div className={`rounded-2xl bg-white/[.07] border border-white/10 animate-pulse ${className}`} />
 }
 
 // ─── Página ─────────────────────────────────────────────────────────────────
@@ -312,7 +312,7 @@ export default function Inicial() {
           {/* Cabeçalho */}
           <header className="flex flex-wrap items-end justify-between gap-4 mb-6">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-indigo-200/70">{t('inicial.rotulo')}</p>
+              <p className="text-2xs font-medium uppercase tracking-[0.14em] text-indigo-200/70">{t('inicial.rotulo')}</p>
               <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white">{t('inicial.titulo')}</h1>
               <div className="mt-3"><VisoesInicial atual="resultados" /></div>
               {dados && (
@@ -388,7 +388,7 @@ export default function Inicial() {
                             <span className="grid place-items-center w-7 h-7 rounded-full bg-white shrink-0"><CanalLogo canal={f.canal} className="w-3.5 h-3.5" /></span>
                             <span className="min-w-0 flex-1">
                               <span className="block text-sm font-medium truncate">{nomeCli || f.conta}</span>
-                              <span className="block text-[11px] text-red-50/75 truncate">
+                              <span className="block text-2xs text-red-50/75 truncate">
                                 {nomeCli && nomeCli !== f.conta ? `${f.conta} · ` : ''}
                                 {f.campanhas[0]?.nome}
                                 {f.campanhas.length > 1 && ` ${t('inicial.fundo.maisCampanhas', { n: f.campanhas.length - 1 })}`}
@@ -396,7 +396,7 @@ export default function Inicial() {
                             </span>
                             <span className="text-right shrink-0 max-w-[42%]">
                               {f.parada ? (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-white text-[#A4252B] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-white text-[#A4252B] px-2 py-0.5 text-2xs font-bold uppercase tracking-wide">
                                   <span className="w-1.5 h-1.5 rounded-full bg-[#DC3F45] animate-pulse" aria-hidden="true" />
                                   {t('inicial.fundo.parou')}
                                 </span>
@@ -404,11 +404,11 @@ export default function Inicial() {
                                 <span className="block text-sm font-semibold tabular-nums">{brl(f.gasto)}</span>
                               )}
                               {f.parada && (
-                                <span className="block text-[10px] text-red-50/90 truncate mt-0.5">
+                                <span className="block text-2xs text-red-50/90 truncate mt-0.5">
                                   {t('inicial.fundo.ultimoGasto', { data: dataCurta(f.ultimoGasto) })}
                                 </span>
                               )}
-                              <span className="block text-[10px] text-red-50/75 truncate">
+                              <span className="block text-2xs text-red-50/75 truncate">
                                 {f.ultimaConversao
                                   ? t('inicial.fundo.ultima', { data: dataCurta(f.ultimaConversao) })
                                   : t('inicial.fundo.nunca', { data: dataCurta(base.primeiroDia) })}
@@ -442,13 +442,13 @@ export default function Inicial() {
                           <Canais canais={p.canais} />
                           <span className="min-w-0 flex-1">
                             <span className="block text-sm font-medium truncate">{nomeProjeto(p.projectId) || '-'}</span>
-                            <span className="block text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
+                            <span className="block text-2xs text-neutral-500 dark:text-neutral-400 truncate">
                               {p.cpl != null
                                 ? `${t('inicial.cpl.linha', { cpl: brl(p.cpl, 2), alvo: brl(p.alvo, 2) })} · ${t('inicial.cpl.detalhe', { conv: Math.round(p.conv), gasto: brl(p.gasto) })}`
                                 : t('inicial.cpl.semConv', { gasto: brl(p.gasto) })}
                             </span>
                           </span>
-                          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${p.razao == null || p.razao >= 1.5 ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300' : 'bg-amber-50 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300'}`}>
+                          <span className={`shrink-0 rounded-full px-2 py-0.5 text-2xs font-semibold tabular-nums ${p.razao == null || p.razao >= 1.5 ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300' : 'bg-amber-50 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300'}`}>
                             {p.razao == null ? '∞' : `+${Math.round((p.razao - 1) * 100)}%`}
                           </span>
                         </button>
@@ -480,15 +480,15 @@ export default function Inicial() {
                             <Canais canais={p.canais} claro />
                             <span className="min-w-0 flex-1">
                               <span className="block text-sm font-medium truncate">{nomeProjeto(p.projectId) || '-'}</span>
-                              <span className="block text-[11px] text-emerald-50/75 truncate">
+                              <span className="block text-2xs text-emerald-50/75 truncate">
                                 {t('inicial.cpl.linha', { cpl: brl(p.cpl, 2), alvo: brl(p.alvo, 2) })} · {t('inicial.cpl.detalhe', { conv: Math.round(p.conv), gasto: brl(p.gasto) })}
                               </span>
                             </span>
                             <span className="shrink-0 flex flex-col items-end gap-1">
-                              <span className="rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-[#16613F] tabular-nums">
+                              <span className="rounded-full bg-white/90 px-2 py-0.5 text-2xs font-semibold text-[#16613F] tabular-nums">
                                 −{Math.round((1 - p.razao) * 100)}%
                               </span>
-                              {pc && <span className="text-[10px] text-emerald-50/75 tabular-nums">{t('inicial.cpl.pace', { p: pct(pc.razao) })}</span>}
+                              {pc && <span className="text-2xs text-emerald-50/75 tabular-nums">{t('inicial.cpl.pace', { p: pct(pc.razao) })}</span>}
                             </span>
                           </button>
                         </li>
@@ -550,13 +550,13 @@ export default function Inicial() {
                             <span className="grid place-items-center w-7 h-7 rounded-full bg-white border border-neutral-200 dark:border-transparent shrink-0"><CanalLogo canal={l.canal} className="w-3.5 h-3.5" /></span>
                             <span className="min-w-0 flex-1">
                               <span className="block text-sm font-medium truncate">{nomeCli || l.conta}</span>
-                              <span className="block text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
+                              <span className="block text-2xs text-neutral-500 dark:text-neutral-400 truncate">
                                 {nomeCli && nomeCli !== l.conta ? `${l.conta} · ` : ''}
                                 {t(l.canal === 'meta' ? 'inicial.lp.linhaMeta' : 'inicial.lp.linhaGoogle', { v: Math.round(l.visitas).toLocaleString(locale), c: Math.round(l.conv).toLocaleString(locale) })}
                                 {pior && l.piores.length > 0 && ` · ${pior.nome}`}
                               </span>
                             </span>
-                            <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${l.taxa < TAXA_LP_MIN / 2 ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300' : 'bg-amber-50 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300'}`}>
+                            <span className={`shrink-0 rounded-full px-2 py-0.5 text-2xs font-semibold tabular-nums ${l.taxa < TAXA_LP_MIN / 2 ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300' : 'bg-amber-50 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300'}`}>
                               {l.taxa.toLocaleString(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 })}%
                             </span>
                           </button>
@@ -582,7 +582,7 @@ export default function Inicial() {
                       <button
                         type="button"
                         onClick={() => navigate('/otimizacoes')}
-                        className="inline-flex items-center gap-1 rounded-full border border-amber-200 dark:border-amber-300/30 bg-amber-50 dark:bg-amber-400/10 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-400/20 transition"
+                        className="inline-flex items-center gap-1 rounded-full border border-amber-200 dark:border-amber-300/30 bg-amber-50 dark:bg-amber-400/10 px-2.5 py-1 text-2xs font-medium text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-400/20 transition"
                       >
                         <AlertTriangle className="w-3 h-3" />
                         {t('inicial.alteracoes.criticas', { count: nCriticas })}
@@ -600,9 +600,9 @@ export default function Inicial() {
                   <p className="rounded-2xl border border-dashed border-neutral-300 dark:border-white/15 px-4 py-6 text-center text-xs text-neutral-500 dark:text-neutral-400">{t('inicial.alteracoes.vazio')}</p>
                 ) : (
                   <div className="overflow-auto -mx-1 max-h-[460px] inicial-scroll">
-                    <table className="w-full min-w-[860px] text-left text-[13px]">
+                    <table className="w-full min-w-[860px] text-left text-13">
                       <thead className="sticky top-0 z-10 bg-white dark:bg-[#161618]">
-                        <tr className="text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+                        <tr className="text-2xs uppercase tracking-[0.12em] text-neutral-500">
                           <th className="px-3 py-2 font-medium w-[110px]">{t('inicial.alteracoes.quando')}</th>
                           <th className="px-3 py-2 font-medium w-[190px]">{t('inicial.alteracoes.cliente')}</th>
                           <th className="px-3 py-2 font-medium w-[240px]">{t('inicial.alteracoes.onde')}</th>
@@ -629,7 +629,7 @@ export default function Inicial() {
                                   <CanalLogo canal={a.canal} className="w-3.5 h-3.5 mt-0.5" />
                                   <span className="min-w-0">
                                     <span className="block text-neutral-600 dark:text-neutral-300 truncate max-w-[210px]" title={a.campanha || ''}>{a.campanha || a.conta || '-'}</span>
-                                    {a.alvo && a.alvo !== a.campanha && <span className="block text-[11px] text-neutral-500 truncate max-w-[210px]" title={a.alvo}>{a.alvo}</span>}
+                                    {a.alvo && a.alvo !== a.campanha && <span className="block text-2xs text-neutral-500 truncate max-w-[210px]" title={a.alvo}>{a.alvo}</span>}
                                   </span>
                                 </span>
                               </td>
@@ -639,7 +639,7 @@ export default function Inicial() {
                                 </ul>
                               </td>
                               <td className="px-3 py-2.5">
-                                <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] ${a.agente ? 'bg-sky-50 dark:bg-sky-400/10 text-sky-700 dark:text-sky-200' : 'bg-neutral-100 dark:bg-white/[.06] text-neutral-600 dark:text-neutral-300'}`}>
+                                <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-2xs ${a.agente ? 'bg-sky-50 dark:bg-sky-400/10 text-sky-700 dark:text-sky-200' : 'bg-neutral-100 dark:bg-white/[.06] text-neutral-600 dark:text-neutral-300'}`}>
                                   {a.agente ? <Bot className="w-3 h-3" /> : <User className="w-3 h-3" />}
                                   <span className="truncate max-w-[130px]">{a.quem.replace(/\s*\(agente\)\s*/i, '') || '-'}</span>
                                 </span>
@@ -728,7 +728,7 @@ function LinhaPace({ p, tom, nome, onClick, t, brl, acima = false }) {
         <span className="flex items-center gap-3">
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium truncate">{nome || '-'}</span>
-            <span className={`block text-[11px] truncate ${c.fraco}`}>
+            <span className={`block text-2xs truncate ${c.fraco}`}>
               {t('inicial.pace.gastoDe', { gasto: brl(p.gasto), orc: brl(p.orcamento) })}
               {' · '}
               {p.restantes <= 0
@@ -742,7 +742,7 @@ function LinhaPace({ p, tom, nome, onClick, t, brl, acima = false }) {
           </span>
           <span className="text-right shrink-0">
             <span className={`block text-sm font-semibold tabular-nums ${amarelo ? '' : 'text-orange-600 dark:text-orange-300'}`}>{t('inicial.pace.previsto', { p: pct(p.razao) })}</span>
-            <span className={`block text-[10px] ${c.fraco}`}>{p.fonte === 'plano' ? t('inicial.pace.fontePlano') : t('inicial.pace.fonteRoi')}</span>
+            <span className={`block text-2xs ${c.fraco}`}>{p.fonte === 'plano' ? t('inicial.pace.fontePlano') : t('inicial.pace.fonteRoi')}</span>
           </span>
         </span>
         <span className={`relative mt-2.5 block h-1.5 rounded-full ${amarelo ? 'bg-yellow-950/15' : 'bg-neutral-200 dark:bg-white/10'}`} title={t('inicial.pace.esperado', { v: brl(p.esperado) })}>
@@ -797,7 +797,7 @@ function BlocoCriativos({ sugestoes, loading, erro, churn, visivel, t, nomeProje
       descricao={t('inicial.criativos.descricao')}
       controle={(
         <button type="button" onClick={() => navigate('/otimizacoes')}
-          className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] font-medium hover:bg-white/20 transition">
+          className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-2xs font-medium hover:bg-white/20 transition">
           {t('inicial.alteracoes.abrirCentral')}<ArrowUpRight className="w-3 h-3" />
         </button>
       )}
@@ -822,7 +822,7 @@ function BlocoCriativos({ sugestoes, loading, erro, churn, visivel, t, nomeProje
                   <span className="block text-sm font-medium truncate">{nomeProjeto(g.projectId) || g.contas[0] || '-'}</span>
                   <span className="mt-1 flex flex-wrap gap-1">
                     {g.motivos.map(([m, n]) => (
-                      <span key={m} className="rounded-full bg-white/15 px-1.5 py-px text-[10px] text-indigo-50">
+                      <span key={m} className="rounded-full bg-white/15 px-1.5 py-px text-2xs text-indigo-50">
                         {ROTULO_MOTIVO[m] ? t(ROTULO_MOTIVO[m]) : m}{n > 1 ? ` ×${n}` : ''}
                       </span>
                     ))}
@@ -830,7 +830,7 @@ function BlocoCriativos({ sugestoes, loading, erro, churn, visivel, t, nomeProje
                 </span>
                 <span className="shrink-0 text-right">
                   <span className="block text-sm font-semibold tabular-nums">{g.total}</span>
-                  <span className="block text-[10px] text-indigo-50/75">{t('inicial.criativos.sugestoes', { count: g.total })}</span>
+                  <span className="block text-2xs text-indigo-50/75">{t('inicial.criativos.sugestoes', { count: g.total })}</span>
                 </span>
               </button>
             </li>
@@ -855,9 +855,9 @@ function TabelaTendencia({ linhas, t, locale, brl, nomeProjeto, abrirDash }) {
   const int = (v) => Math.round(v).toLocaleString(locale)
   return (
     <div className="overflow-auto -mx-1 max-h-[420px] inicial-scroll">
-      <table className="w-full min-w-[760px] text-left text-[13px]">
+      <table className="w-full min-w-[760px] text-left text-13">
         <thead className="sticky top-0 z-10 bg-white dark:bg-[#161618]">
-          <tr className="text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+          <tr className="text-2xs uppercase tracking-[0.12em] text-neutral-500">
             <th className="px-3 py-2 font-medium">{t('inicial.tend.conta')}</th>
             <th className="px-3 py-2 font-medium text-right">{t('inicial.tend.conv3')}</th>
             <th className="px-3 py-2 font-medium text-right">{t('inicial.tend.cpl3')}</th>
@@ -879,7 +879,7 @@ function TabelaTendencia({ linhas, t, locale, brl, nomeProjeto, abrirDash }) {
                     <span className="grid place-items-center w-6 h-6 rounded-full bg-white border border-neutral-200 dark:border-transparent shrink-0"><CanalLogo canal={x.canal} className="w-3 h-3" /></span>
                     <span className="min-w-0">
                       <span className="block font-medium text-neutral-900 dark:text-neutral-100 truncate max-w-[260px]">{x.conta}</span>
-                      {nomeCli && nomeCli !== x.conta && <span className="block text-[11px] text-neutral-500 truncate max-w-[260px]">{nomeCli}</span>}
+                      {nomeCli && nomeCli !== x.conta && <span className="block text-2xs text-neutral-500 truncate max-w-[260px]">{nomeCli}</span>}
                     </span>
                   </span>
                 </td>
@@ -892,14 +892,14 @@ function TabelaTendencia({ linhas, t, locale, brl, nomeProjeto, abrirDash }) {
                     </span>
                     <span className="font-semibold tabular-nums text-neutral-900 dark:text-neutral-100">{int(x.conv3)}</span>
                   </span>
-                  <span className="block text-[10px] text-neutral-500 tabular-nums">{t('inicial.tend.antes', { n: int(x.conv0) })}</span>
+                  <span className="block text-2xs text-neutral-500 tabular-nums">{t('inicial.tend.antes', { n: int(x.conv0) })}</span>
                 </td>
                 <td className={`px-3 py-2.5 text-right tabular-nums font-medium ${x.alvo == null ? 'text-neutral-700 dark:text-neutral-200' : acimaAlvo ? 'text-rose-600 dark:text-rose-300' : 'text-emerald-600 dark:text-emerald-300'}`}>
                   {x.cpl3 != null ? brl(x.cpl3, 2) : '-'}
                 </td>
                 <td className="px-3 py-2.5 text-right tabular-nums text-neutral-500 dark:text-neutral-400">{x.alvo != null ? brl(x.alvo, 2) : '-'}</td>
                 <td className="px-3 py-2.5">
-                  <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${selo.cls}`}>
+                  <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-medium ${selo.cls}`}>
                     <selo.Icon className="w-3 h-3" />{t(selo.chave)}
                     {x.conv0 > 0 && (x.tendencia !== 'queda' || x.pct < 0) && <span className="tabular-nums opacity-80">{x.pct > 0 ? '+' : ''}{Math.round(x.pct)}%</span>}
                   </span>

@@ -71,10 +71,10 @@ function CabecalhoUnidade({ unidade, indice, onNome, onRemover, focar }) {
           onChange={onNome}
           placeholder={t('orcamentoUnidades.tabela.nomePlaceholder')}
           rotulo={t('orcamentoUnidades.tabela.nomeDaUnidade', { n: indice + 1 })}
-          className="!bg-transparent !border-transparent hover:!border-rl-border focus:!border-rl-purple font-bold uppercase tracking-wide !text-[12px]"
+          className="!bg-transparent !border-transparent hover:!border-rl-border focus:!border-rl-purple font-bold uppercase tracking-wide !text-xs"
         />
         {confirmando ? (
-          <span className="flex shrink-0 items-center gap-1 text-[11px]">
+          <span className="flex shrink-0 items-center gap-1 text-2xs">
             <button type="button" onClick={onRemover} className="rounded px-1.5 py-0.5 font-semibold text-red-500 hover:bg-red-500/10">
               {t('orcamentoUnidades.tabela.sim')}
             </button>
@@ -94,7 +94,7 @@ function CabecalhoUnidade({ unidade, indice, onNome, onRemover, focar }) {
           </button>
         )}
       </div>
-      {confirmando && <p className="px-2 pt-0.5 text-[11px] text-red-500">{t('orcamentoUnidades.tabela.removerConfirma')}</p>}
+      {confirmando && <p className="px-2 pt-0.5 text-2xs text-red-500">{t('orcamentoUnidades.tabela.removerConfirma')}</p>}
     </th>
   )
 }
@@ -133,7 +133,7 @@ export default function TabelaUnidades({ plano, calculo, onAlterar }) {
           onChange={(v) => mudar(u.id, { [linha.texto]: v })}
           placeholder={t('orcamentoUnidades.tabela.contaPlaceholder')}
           rotulo={rotuloCelula(linha, u, i)}
-          className="!text-[12px]"
+          className="!text-xs"
         />
       )
     }
@@ -162,7 +162,7 @@ export default function TabelaUnidades({ plano, calculo, onAlterar }) {
             rotulo={rotuloCelula(linha, u, i)}
           />
           {manual == null && (
-            <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-rl-muted">
+            <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-2xs font-medium text-rl-muted">
               {t('orcamentoUnidades.tabela.auto')}
             </span>
           )}
@@ -189,7 +189,7 @@ export default function TabelaUnidades({ plano, calculo, onAlterar }) {
   return (
     <div className="glass-card overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rl-border px-4 py-3">
-        <p className="text-[11px] text-rl-muted">{t('orcamentoUnidades.tabela.legenda')}</p>
+        <p className="text-2xs text-rl-muted">{t('orcamentoUnidades.tabela.legenda')}</p>
         <button type="button" onClick={adicionar} className="btn-secondary flex items-center gap-1.5 !px-3 !py-1.5 text-xs">
           <Plus className="h-3.5 w-3.5" /> {t('orcamentoUnidades.tabela.adicionar')}
         </button>
@@ -202,7 +202,7 @@ export default function TabelaUnidades({ plano, calculo, onAlterar }) {
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-[13px]">
+          <table className="w-full border-collapse text-13">
             <thead>
               <tr className="border-b border-rl-border">
                 <th scope="col" className="sticky left-0 z-10 w-[150px] min-w-[150px] bg-rl-card" />
@@ -216,7 +216,7 @@ export default function TabelaUnidades({ plano, calculo, onAlterar }) {
                     onRemover={() => remover(u.id)}
                   />
                 ))}
-                <th scope="col" className={`${COLUNA_GRUPO} min-w-[132px] px-4 pb-3 pt-3 text-right align-bottom text-[12px] font-bold uppercase tracking-wide text-rl-text`}>
+                <th scope="col" className={`${COLUNA_GRUPO} min-w-[132px] px-4 pb-3 pt-3 text-right align-bottom text-xs font-bold uppercase tracking-wide text-rl-text`}>
                   {t('orcamentoUnidades.tabela.grupo')}
                 </th>
               </tr>

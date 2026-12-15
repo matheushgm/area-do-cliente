@@ -30,7 +30,7 @@ export default function RatingSelector({ value, onChange }) {
           key={o.id}
           onClick={() => onChange(o.id === value ? null : o.id)}
           title={t(o.label)}
-          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border transition-all ${
+          className={`text-2xs font-bold px-2 py-0.5 rounded-full border transition-all ${
             value === o.id
               ? o.active
               : 'text-rl-muted bg-rl-surface border-rl-border hover:border-rl-muted/60 hover:text-rl-text'

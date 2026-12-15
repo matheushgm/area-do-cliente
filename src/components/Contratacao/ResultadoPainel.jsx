@@ -15,7 +15,7 @@ export function Selos({ porCompetencia, compacto = false }) {
             : 'border-rl-border bg-rl-surface text-rl-muted opacity-60'
         return (
           <span key={c.id} title={`${c.nome}: ${c.media == null ? 'sem nota' : `média ${c.media.toFixed(1)} de 3`}`}
-            className={`inline-flex items-center gap-1 rounded-full border font-semibold transition-all ${compacto ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-xs'} ${classe}`}>
+            className={`inline-flex items-center gap-1 rounded-full border font-semibold transition-all ${compacto ? 'px-2 py-0.5 text-2xs' : 'px-2.5 py-1 text-xs'} ${classe}`}>
             {ganho === 'ouro' ? <Award className="w-3.5 h-3.5" /> : <Medal className="w-3.5 h-3.5" />}
             {c.seloNome}
           </span>
@@ -38,18 +38,18 @@ export default function ResultadoPainel({ cargo, resultado, contexto = {}, suges
         <div className="flex items-center gap-6 flex-wrap">
           <div className="text-center">
             <div className={`text-6xl font-black tabular-nums leading-none ${cor.txt}`}>{resultado.pontuacao}</div>
-            <div className="text-[11px] text-rl-muted mt-1">de 100 pontos</div>
+            <div className="text-2xs text-rl-muted mt-1">de 100 pontos</div>
           </div>
           <div className="flex-1 min-w-[220px] space-y-2">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs text-rl-muted">Encaixe sugerido</span>
               <span className={`text-2xl font-black ${cor.txt}`}>{NIVEL_ROTULO[resultado.nivel]}</span>
               {sugestaoIA?.nivel && sugestaoIA.nivel !== resultado.nivel && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-rl-muted">IA: <NivelBadge nivel={sugestaoIA.nivel} /></span>
+                <span className="inline-flex items-center gap-1 text-2xs text-rl-muted">IA: <NivelBadge nivel={sugestaoIA.nivel} /></span>
               )}
             </div>
             <MedidorNivel pontuacao={resultado.pontuacao} regua={cargo.regua} nivel={resultado.nivel} />
-            <p className="text-[11px] text-rl-muted pt-1">
+            <p className="text-2xs text-rl-muted pt-1">
               {resultado.respondidas} de {resultado.total} atividades avaliadas.
               Júnior a partir de {cargo.regua.junior}, Pleno {cargo.regua.pleno}, Sênior {cargo.regua.senior}, com os portões abaixo.
             </p>

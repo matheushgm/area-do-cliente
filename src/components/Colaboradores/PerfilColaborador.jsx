@@ -38,14 +38,14 @@ function LinhaTarefa({ tarefa, hoje, t, mostrarCliente = false }) {
         className={`group flex items-start gap-2.5 rounded-2xl border px-3 py-2.5 transition ${LINHA}`}
       >
         <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-medium leading-snug line-clamp-2">
+          <span className="block text-13 font-medium leading-snug line-clamp-2">
             {urgente && <Flag className={`inline w-3 h-3 mr-1 -mt-0.5 ${tarefa.prioridade === 'urgent' ? 'text-rose-500' : 'text-amber-500'}`} aria-label={t(`colaboradores.tarefa.${tarefa.prioridade === 'urgent' ? 'urgente' : 'alta'}`)} />}
             {tarefa.titulo || t('colaboradores.tarefa.semTitulo')}
           </span>
-          <span className={`mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] ${FRACO}`}>
+          <span className={`mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-2xs ${FRACO}`}>
             <span className={atrasada ? 'font-medium text-rose-600 dark:text-rose-300' : ''}>{quando(tarefa, hoje, t)}</span>
             {mostrarCliente && <span className="truncate max-w-[140px]">{tarefa.cliente.nome}</span>}
-            {tarefa.status && !tarefa.fechada && <span className="uppercase tracking-[0.04em] text-[10px]">{tarefa.status}</span>}
+            {tarefa.status && !tarefa.fechada && <span className="uppercase tracking-[0.04em] text-2xs">{tarefa.status}</span>}
             <span className="tabular-nums" title={tarefa.estimada ? t('colaboradores.tarefa.horasEstimadas') : t('colaboradores.tarefa.horasPeloTipo')}>{fmtHoras(tarefa.horas)}{tarefa.estimada ? '' : '*'}</span>
           </span>
         </span>
@@ -65,7 +65,7 @@ function Coluna({ tom, Icone, rotulo, tarefas, vazio, hoje, t, controle }) {
         <div className="flex items-center gap-2.5">
           <span className={`grid place-items-center w-9 h-9 rounded-full border ${c.chip}`}><Icone className="w-4 h-4" /></span>
           <div>
-            <p className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${c.rotulo}`}>{rotulo}</p>
+            <p className={`text-2xs font-semibold uppercase tracking-[0.14em] ${c.rotulo}`}>{rotulo}</p>
             <p className="text-sm">
               <span className="text-xl font-semibold tabular-nums">{tarefas.length}</span>{' '}
               <span className={`text-xs ${FRACO}`}>{t('colaboradores.tarefas', { count: tarefas.length })}{tarefas.length > 0 && <> · {fmtHoras(horas)}</>}</span>
@@ -82,7 +82,7 @@ function Coluna({ tom, Icone, rotulo, tarefas, vazio, hoje, t, controle }) {
             <div key={g.cliente.chave}>
               <p className="flex items-baseline justify-between gap-2 px-1 mb-1.5">
                 <span className="text-xs font-semibold truncate">{g.cliente.nome}</span>
-                <span className={`text-[11px] tabular-nums shrink-0 ${FRACO}`}>{g.tarefas.length} · {fmtHoras(g.horas)}</span>
+                <span className={`text-2xs tabular-nums shrink-0 ${FRACO}`}>{g.tarefas.length} · {fmtHoras(g.horas)}</span>
               </p>
               <ul className="space-y-1.5">
                 {g.tarefas.map((x) => <LinhaTarefa key={x.id} tarefa={x} hoje={hoje} t={t} />)}
@@ -98,12 +98,12 @@ function Coluna({ tom, Icone, rotulo, tarefas, vazio, hoje, t, controle }) {
 function Numero({ rotulo, valor, sub, alerta, extra }) {
   return (
     <div className={`rounded-2xl border px-3.5 py-3 ${alerta ? 'bg-rose-50 border-rose-200 dark:bg-rose-500/10 dark:border-rose-400/25' : 'bg-neutral-50 border-neutral-200/80 dark:bg-white/[.04] dark:border-white/[.06]'}`}>
-      <p className={`text-[10px] font-medium uppercase tracking-[0.1em] ${alerta ? 'text-rose-700/80 dark:text-rose-300/80' : FRACO}`}>{rotulo}</p>
+      <p className={`text-2xs font-medium uppercase tracking-[0.1em] ${alerta ? 'text-rose-700/80 dark:text-rose-300/80' : FRACO}`}>{rotulo}</p>
       <p className="mt-0.5 flex items-center gap-1.5">
         <span className={`text-xl font-semibold tabular-nums ${alerta ? 'text-rose-700 dark:text-rose-300' : ''}`}>{valor}</span>
         {extra}
       </p>
-      {sub && <p className={`text-[11px] leading-tight ${FRACO}`}>{sub}</p>}
+      {sub && <p className={`text-2xs leading-tight ${FRACO}`}>{sub}</p>}
     </div>
   )
 }
@@ -181,7 +181,7 @@ export default function PerfilColaborador({ painel, pessoa, ordem, dias, setDias
           </div>
           <div className="min-w-0">
             <div className="flex items-baseline justify-between gap-2">
-              <span className={`text-[10px] font-medium uppercase tracking-[0.1em] ${FRACO}`}>{t('colaboradores.ocupacao10')}</span>
+              <span className={`text-2xs font-medium uppercase tracking-[0.1em] ${FRACO}`}>{t('colaboradores.ocupacao10')}</span>
               <span className="text-sm">
                 <span className="font-semibold tabular-nums">{temCarga ? `${ocup}%` : '-'}</span>
                 {temCarga && <span className={`ml-1.5 text-xs ${FRACO}`}>{t('colaboradores.perfil.horasDe', { horas: fmtHoras(carga.totais.horasProximosDias), capacidade: fmtHoras(carga.totais.capacidadeProximosDias) })}</span>}
@@ -191,13 +191,13 @@ export default function PerfilColaborador({ painel, pessoa, ordem, dias, setDias
               <>
                 <BarraOcupacao valor={ocup} className="mt-1.5" />
                 <div className="mt-3"><CargaDias resumo={carga.resumo} altura={48} rotulos /></div>
-                <p className={`mt-2 text-[11px] ${FRACO}`}>
+                <p className={`mt-2 text-2xs ${FRACO}`}>
                   {diaHoje && <>{t('colaboradores.perfil.cargaHoje', { horas: fmtHoras(diaHoje.carga), capacidade: fmtHoras(diaHoje.capacidade) })} · </>}
                   {carga.proximoDiaLivre ? t('colaboradores.perfil.proximoLivre', { dia: fmtDiaCurto(carga.proximoDiaLivre) }) : t('colaboradores.perfil.semDiaLivre')}
                 </p>
               </>
             ) : (
-              <div className={`mt-1.5 h-[72px] rounded-xl ${painel.cargaCarregando ? 'bg-neutral-100 dark:bg-white/[.06] animate-pulse' : `grid place-items-center border border-dashed text-[11px] ${DIVISOR} ${FRACO}`}`}>
+              <div className={`mt-1.5 h-[72px] rounded-xl ${painel.cargaCarregando ? 'bg-neutral-100 dark:bg-white/[.06] animate-pulse' : `grid place-items-center border border-dashed text-2xs ${DIVISOR} ${FRACO}`}`}>
                 {!painel.cargaCarregando && t('colaboradores.semLeitura')}
               </div>
             )}
@@ -212,7 +212,7 @@ export default function PerfilColaborador({ painel, pessoa, ordem, dias, setDias
           <Numero rotulo={t('colaboradores.prod.noPrazo')} valor={!entregasProntas ? espera : prod?.pctNoPrazo != null ? pct(prod.pctNoPrazo) : '-'} sub={entregasProntas && prod?.comPrazo ? t('colaboradores.perfil.deComPrazo', { n: prod.noPrazo, total: prod.comPrazo }) : null} alerta={entregasProntas && prod?.pctNoPrazo != null && prod.pctNoPrazo < 0.7} />
           <div className="rounded-2xl border px-3.5 py-3 bg-neutral-50 border-neutral-200/80 dark:bg-white/[.04] dark:border-white/[.06] flex flex-col justify-between gap-2">
             <div className="flex items-center justify-between gap-2">
-              <p className={`text-[10px] font-medium uppercase tracking-[0.1em] ${FRACO}`}>{t('colaboradores.prod.semanas', { n: SEMANAS })}</p>
+              <p className={`text-2xs font-medium uppercase tracking-[0.1em] ${FRACO}`}>{t('colaboradores.prod.semanas', { n: SEMANAS })}</p>
             </div>
             {prod && entregasProntas ? <Semanas valores={prod.semanas} altura={30} titulo={prod.semanas.join(' · ')} /> : <Pulso className="h-[30px] w-full" />}
           </div>
@@ -238,7 +238,7 @@ export default function PerfilColaborador({ painel, pessoa, ordem, dias, setDias
 
       {/* ── A daily: em atraso, hoje e próximos ─────────────────────────── */}
       {!pronto || !faixas ? (
-        <div className="grid gap-4 lg:grid-cols-3">{[0, 1, 2].map((k) => <div key={k} className="h-72 rounded-[28px] bg-white/[.07] border border-white/10 animate-pulse" />)}</div>
+        <div className="grid gap-4 lg:grid-cols-3">{[0, 1, 2].map((k) => <div key={k} className="h-72 rounded-2xl bg-white/[.07] border border-white/10 animate-pulse" />)}</div>
       ) : (
         <>
           <div className="grid gap-4 lg:grid-cols-3 items-start">
@@ -255,7 +255,7 @@ export default function PerfilColaborador({ painel, pessoa, ordem, dias, setDias
               <div className="flex items-center gap-2.5">
                 <span className={`grid place-items-center w-9 h-9 rounded-full border ${TOM.verde.chip}`}><CheckCircle2 className="w-4 h-4" /></span>
                 <div>
-                  <p className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${TOM.verde.rotulo}`}>{t('colaboradores.perfil.entregue')}</p>
+                  <p className={`text-2xs font-semibold uppercase tracking-[0.14em] ${TOM.verde.rotulo}`}>{t('colaboradores.perfil.entregue')}</p>
                   <p className={`text-xs ${FRACO}`}>{entregasProntas ? t('colaboradores.perfil.entregueSub', { count: so(recentes).length, dia: fmtDiaCurto(desdeRecentes) }) : <Pulso className="h-3.5 w-44" />}</p>
                 </div>
               </div>
@@ -275,7 +275,7 @@ export default function PerfilColaborador({ painel, pessoa, ordem, dias, setDias
                 <span className="flex items-center gap-2.5">
                   <span className={`grid place-items-center w-9 h-9 rounded-full border ${TOM.neutro.chip}`}><CircleDashed className="w-4 h-4" /></span>
                   <span>
-                    <span className={`block text-[11px] font-semibold uppercase tracking-[0.14em] ${TOM.neutro.rotulo}`}>{t('colaboradores.perfil.semData')}</span>
+                    <span className={`block text-2xs font-semibold uppercase tracking-[0.14em] ${TOM.neutro.rotulo}`}>{t('colaboradores.perfil.semData')}</span>
                     <span className={`block text-xs ${FRACO}`}>{t('colaboradores.perfil.semDataSub', { count: so(faixas.semData).length })}</span>
                   </span>
                 </span>
@@ -288,7 +288,7 @@ export default function PerfilColaborador({ painel, pessoa, ordem, dias, setDias
               )}
             </section>
           </div>
-          <p className="text-[11px] text-indigo-100/50">{t('colaboradores.perfil.notaHoras')}</p>
+          <p className="text-2xs text-indigo-100/50">{t('colaboradores.perfil.notaHoras')}</p>
         </>
       )}
     </div>

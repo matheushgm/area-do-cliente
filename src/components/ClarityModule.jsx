@@ -16,7 +16,7 @@ const corFrustracao = (v) => (v == null ? '' : v >= 8 ? 'text-rl-red' : v >= 3 ?
 function Kpi({ icon: Icon, label, valor, cor = '' }) {
   return (
     <div className="glass-card border border-rl-border/60 p-4">
-      <div className="flex items-center gap-1.5 text-[11px] text-rl-muted"><Icon className="w-3.5 h-3.5" />{label}</div>
+      <div className="flex items-center gap-1.5 text-2xs text-rl-muted"><Icon className="w-3.5 h-3.5" />{label}</div>
       <div className={`text-2xl font-bold tabular-nums mt-1 ${cor || 'text-rl-text'}`}>{valor}</div>
     </div>
   )
@@ -107,7 +107,7 @@ export default function ClarityModule({ project }) {
       <div className="flex flex-wrap items-center gap-2">
         <div className="mr-auto">
           <div className="font-semibold text-rl-text flex items-center gap-2"><MousePointerClick className="w-4 h-4 text-rl-purple" /> {t('clarity.titulo')}</div>
-          <div className="text-[11px] text-rl-muted">
+          <div className="text-2xs text-rl-muted">
             {t('clarity.janela')}{estado?.ultimo_sync ? t('clarity.atualizado', { quando: new Date(estado.ultimo_sync).toLocaleString(locale, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) }) : ''}
             {estado?.chamadas_restantes != null ? t('clarity.restantes', { n: estado.chamadas_restantes }) : ''}
           </div>
@@ -181,7 +181,7 @@ export default function ClarityModule({ project }) {
                     ))}
                   </tbody>
                 </table>
-                <p className="text-[11px] text-rl-muted mt-2">
+                <p className="text-2xs text-rl-muted mt-2">
                   {t('clarity.nota')}
                 </p>
               </div>
@@ -195,7 +195,7 @@ export default function ClarityModule({ project }) {
                 {evolucao.map((e) => (
                   <div key={e.dia} className="flex-1 flex flex-col items-center justify-end gap-1 h-full" title={t('clarity.barraTitulo', { dia: fmtDia(e.dia), n: fmtInt(e.sessoes), scroll: fmtPct(e.scroll) })}>
                     <div className="w-full rounded-t bg-rl-purple/70" style={{ height: `${Math.max(4, (e.sessoes / maxSessoes) * 100)}%` }} />
-                    <span className="text-[10px] text-rl-muted">{fmtDia(e.dia)}</span>
+                    <span className="text-2xs text-rl-muted">{fmtDia(e.dia)}</span>
                   </div>
                 ))}
               </div>

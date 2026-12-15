@@ -33,7 +33,7 @@ export function CargosGrid() {
               </div>
               <h3 className="text-lg font-black text-rl-text mt-4">{c.nome}</h3>
               <p className="text-xs text-rl-subtle mt-1">{c.descricao}</p>
-              <div className="flex items-center gap-3 mt-3 text-[11px] text-rl-muted">
+              <div className="flex items-center gap-3 mt-3 text-2xs text-rl-muted">
                 <span className="inline-flex items-center gap-1"><Users className="w-3.5 h-3.5" /> {n?.total || 0} no banco</span>
                 <span>{n?.disponiveis || 0} disponíveis</span>
                 <ArrowRight className="w-4 h-4 ml-auto text-rl-muted group-hover:text-rl-purple group-hover:translate-x-0.5 transition-all" />

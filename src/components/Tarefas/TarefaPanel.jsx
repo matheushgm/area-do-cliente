@@ -67,7 +67,7 @@ export function DepartamentoCampo({ valor = [], onChange, compacto = false, rend
       <Popover anchorRef={ref} open={open} onClose={() => setOpen(false)} width={230}>
         <div className="p-1">
           {DEPARTAMENTOS.map((d) => (
-            <button key={d} type="button" onClick={() => onChange(sel.has(d) ? valor.filter((x) => x !== d) : [...valor, d])} className="w-full flex items-center gap-2 h-8 px-2.5 rounded-md text-[13px] text-ln-t2 hover:bg-ln-ink/5">
+            <button key={d} type="button" onClick={() => onChange(sel.has(d) ? valor.filter((x) => x !== d) : [...valor, d])} className="w-full flex items-center gap-2 h-8 px-2.5 rounded-md text-13 text-ln-t2 hover:bg-ln-ink/5">
               {sel.has(d) ? <CheckSquare className="w-3.5 h-3.5 text-ln-accent" /> : <Square className="w-3.5 h-3.5 text-ln-t4" />}
               {rotuloDepartamento(d)}
             </button>
@@ -200,7 +200,7 @@ export function Descricao({ valor, onSalvar, rascunhoId = null }) {
         onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); salvar() } if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); salvar() } }}
       >
         {recuperado && (
-          <p className="mb-2 text-[12px] text-ln-t3 flex items-center gap-2">
+          <p className="mb-2 text-xs text-ln-t3 flex items-center gap-2">
             <span>{t('tarefaPainel.rascunhoRecuperado')}</span>
             <button type="button" onMouseDown={semRoubarFoco} onClick={cancelar} className="underline underline-offset-2 hover:text-ln-t2">{t('tarefaPainel.descartarRascunho')}</button>
           </p>
@@ -216,7 +216,7 @@ export function Descricao({ valor, onSalvar, rascunhoId = null }) {
         <div className="flex items-center gap-2 mt-2">
           <button type="button" onMouseDown={semRoubarFoco} onClick={salvar} className="ln-primary">{t('comum.salvar')}</button>
           <button type="button" onMouseDown={semRoubarFoco} onClick={cancelar} className="ln-pill">{t('comum.cancelar')}</button>
-          <span className="text-[11px] text-ln-t4 ml-auto flex items-center gap-1"><kbd className="ln-kbd">⌘</kbd><span>/</span><kbd className="ln-kbd">Ctrl</kbd>+<kbd className="ln-kbd">Enter</kbd> {t('tarefaPainel.atalhoSalva')} · {t('tarefaPainel.salvaAoSair')}</span>
+          <span className="text-2xs text-ln-t4 ml-auto flex items-center gap-1"><kbd className="ln-kbd">⌘</kbd><span>/</span><kbd className="ln-kbd">Ctrl</kbd>+<kbd className="ln-kbd">Enter</kbd> {t('tarefaPainel.atalhoSalva')} · {t('tarefaPainel.salvaAoSair')}</span>
         </div>
       </div>
     )
@@ -247,14 +247,14 @@ export function Checklists({ checklists = [], onChange }) {
           <div key={c.id} className="group/cl">
             <div className="flex items-center gap-2 h-6">
               <span className="text-xs font-medium text-ln-t2">{c.nome || t('tarefaPainel.checklist')}</span>
-              <span className="text-[11px] text-ln-t4 tabular">{p.feitos}/{p.total}</span>
+              <span className="text-2xs text-ln-t4 tabular">{p.feitos}/{p.total}</span>
               <button type="button" onClick={() => delLista(c.id)} className="ln-iconbtn !w-6 !h-6 ml-auto opacity-0 group-hover/cl:opacity-100 focus-visible:opacity-100 hover:!text-ln-red" title={t('tarefaPainel.excluirChecklist')} aria-label={t('tarefaPainel.excluirChecklist')}><Trash2 className="w-3 h-3" /></button>
             </div>
             <ul>
               {(c.itens || []).map((i) => (
                 <li key={i.id} className="group/ci flex items-center gap-2 h-7 -mx-1 px-1 rounded-md hover:bg-ln-ink/[0.03]">
-                  <button type="button" onClick={() => toggleItem(c.id, i.id)} className={`w-3.5 h-3.5 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors ${i.feito ? 'bg-ln-green border-ln-green text-white' : 'border-ln-t4/60'} ${FOCO}`} aria-label={i.feito ? t('tarefaPainel.desmarcar') : t('tarefaPainel.marcar')}>{i.feito && <Check className="w-2.5 h-2.5" />}</button>
-                  <span className={`text-[13px] flex-1 min-w-0 truncate ${i.feito ? 'line-through text-ln-t4' : 'text-ln-t2'}`}>{i.nome}</span>
+                  <button type="button" onClick={() => toggleItem(c.id, i.id)} className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 transition-colors ${i.feito ? 'bg-ln-green border-ln-green text-white' : 'border-ln-t4/60'} ${FOCO}`} aria-label={i.feito ? t('tarefaPainel.desmarcar') : t('tarefaPainel.marcar')}>{i.feito && <Check className="w-2.5 h-2.5" />}</button>
+                  <span className={`text-13 flex-1 min-w-0 truncate ${i.feito ? 'line-through text-ln-t4' : 'text-ln-t2'}`}>{i.nome}</span>
                   <button type="button" onClick={() => delItem(c.id, i.id)} className="ln-iconbtn !w-5 !h-5 opacity-0 group-hover/ci:opacity-100 focus-visible:opacity-100" aria-label={t('tarefaPainel.removerItem')}><X className="w-3 h-3" /></button>
                 </li>
               ))}
@@ -322,8 +322,8 @@ function Anexos({ item, onChange, onErro }) {
           <div key={a.path || a.url || a.id || i} className="group/an ln-card flex items-center gap-2 h-9 px-2.5 text-xs">
             {imagem ? <img src={a.thumbnail || a.url} alt="" className="w-6 h-6 rounded object-cover shrink-0" loading="lazy" /> : <Paperclip className="w-3.5 h-3.5 text-ln-t4 shrink-0" />}
             <button type="button" onClick={() => setAberto(i)} className={`flex-1 min-w-0 text-left truncate text-ln-t2 hover:text-ln-accent ${FOCO}`} title={t('tarefaPainel.preVisualizar')}>{nomeDoAnexo(a)}</button>
-            {!doClickUp && item.clickup_task_id && <span className="inline-flex items-center gap-1 text-[10px] text-ln-yellow shrink-0" title={t('tarefaPainel.indoClickup')}><CloudUpload className="w-3 h-3" /> {t('tarefaPainel.enviandoMin')}</span>}
-            <span className="text-[11px] text-ln-t4 tabular">{fmtBytes(a.size)}</span>
+            {!doClickUp && item.clickup_task_id && <span className="inline-flex items-center gap-1 text-2xs text-ln-yellow shrink-0" title={t('tarefaPainel.indoClickup')}><CloudUpload className="w-3 h-3" /> {t('tarefaPainel.enviandoMin')}</span>}
+            <span className="text-2xs text-ln-t4 tabular">{fmtBytes(a.size)}</span>
             {doClickUp && item.clickup_url && <a href={item.clickup_url} target="_blank" rel="noopener noreferrer" className="ln-iconbtn !w-5 !h-5 opacity-0 group-hover/an:opacity-100 focus-visible:opacity-100" title={t('tarefaPainel.excluirNoClickup')} aria-label={t('tarefaPainel.abrirClickupExcluir')}><ExternalLink className="w-3 h-3" /></a>}
             {!doClickUp && <button type="button" onClick={() => remover(a)} className="ln-iconbtn !w-5 !h-5 opacity-0 group-hover/an:opacity-100 focus-visible:opacity-100 hover:!text-ln-red" title={item.clickup_task_id ? t('tarefaPainel.cancelarEnvio') : t('tarefaPainel.removerAnexo')} aria-label={item.clickup_task_id ? t('tarefaPainel.cancelarEnvioAnexo') : t('tarefaPainel.removerAnexo')}><X className="w-3 h-3" /></button>}
           </div>
@@ -370,7 +370,7 @@ function Comentarios({ item, comentarios, user, membrosMap, onComentar, onExclui
             <div className="flex-1 min-w-0">
               <div className="flex items-baseline gap-2">
                 <span className="text-xs font-medium text-ln-t2">{nome}</span>
-                <span className="text-[11px] text-ln-t4 tabular">{fmtDataHora(c.created_at)}</span>
+                <span className="text-2xs text-ln-t4 tabular">{fmtDataHora(c.created_at)}</span>
                 {meu && <button type="button" onClick={() => onExcluir(c.id)} className="ln-iconbtn !w-5 !h-5 ml-auto opacity-0 group-hover/com:opacity-100 focus-visible:opacity-100 hover:!text-ln-red" title={t('comum.excluir')} aria-label={t('tarefaPainel.excluirComentario')}><Trash2 className="w-3 h-3" /></button>}
               </div>
               <MarkdownView content={destacarMencoes(c.texto, pessoas)} className="md-prose--13 text-ln-t2 mt-0.5" />
@@ -428,8 +428,8 @@ function Hierarquia({ item, subs, ancestrais, irmas, statuses, membrosMap, onAbr
         >
           {i > 0 && <CornerDownRight className="w-3 h-3 text-ln-t4 shrink-0" />}
           <StatusIcon status={a.status} statuses={statuses} />
-          <span className={`text-[13px] flex-1 min-w-0 truncate ${a.status_tipo === 'closed' ? 'line-through text-ln-t4' : 'text-ln-t3'}`}>{a.titulo || t('tarefaPainel.semTitulo')}</span>
-          {i === nivel - 1 && <span className="text-[11px] text-ln-t4 shrink-0">{t('tarefaPainel.pai')}</span>}
+          <span className={`text-13 flex-1 min-w-0 truncate ${a.status_tipo === 'closed' ? 'line-through text-ln-t4' : 'text-ln-t3'}`}>{a.titulo || t('tarefaPainel.semTitulo')}</span>
+          {i === nivel - 1 && <span className="text-2xs text-ln-t4 shrink-0">{t('tarefaPainel.pai')}</span>}
         </div>
       ))}
       {lista.map((s) => s.id === item.id ? (
@@ -437,8 +437,8 @@ function Hierarquia({ item, subs, ancestrais, irmas, statuses, membrosMap, onAbr
           <div className="flex items-center gap-2 h-8 -mx-2 pr-2 rounded-md bg-ln-accent/[0.07]" style={recuo(nivel)} aria-current="true">
             <CornerDownRight className="w-3 h-3 text-ln-accent shrink-0" />
             <StatusIcon status={s.status} statuses={statuses} />
-            <span className={`text-[13px] font-medium flex-1 min-w-0 truncate ${s.status_tipo === 'closed' ? 'line-through text-ln-t4' : 'text-ln-t1'}`}>{nomeDe(s, t)}</span>
-            <span className="text-[11px] text-ln-accent shrink-0">{t('tarefaPainel.estaTarefa')}</span>
+            <span className={`text-13 font-medium flex-1 min-w-0 truncate ${s.status_tipo === 'closed' ? 'line-through text-ln-t4' : 'text-ln-t1'}`}>{nomeDe(s, t)}</span>
+            <span className="text-2xs text-ln-accent shrink-0">{t('tarefaPainel.estaTarefa')}</span>
           </div>
           {subs.length > 0 && (
             <div style={{ paddingLeft: (nivel + 1) * RECUO }}>
@@ -457,7 +457,7 @@ function Hierarquia({ item, subs, ancestrais, irmas, statuses, membrosMap, onAbr
         >
           <CornerDownRight className="w-3 h-3 text-ln-t4 shrink-0" />
           {inicioSub(s, statuses, onMudarStatus)}
-          <span className={`text-[13px] flex-1 min-w-0 truncate ${s.status_tipo === 'closed' ? 'line-through text-ln-t4' : 'text-ln-t2'}`}>{nomeDe(s, t)}</span>
+          <span className={`text-13 flex-1 min-w-0 truncate ${s.status_tipo === 'closed' ? 'line-through text-ln-t4' : 'text-ln-t2'}`}>{nomeDe(s, t)}</span>
           <span className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>{fimSub(s, membrosMap, onAtualizar)}</span>
         </div>
       ))}
@@ -483,10 +483,10 @@ function ListaDaTarefa({ item, grupos, onMover }) {
     {g.pasta && <span className="text-ln-t4">/</span>}
     <span className="truncate">{lista.nome}</span>
   </>) : <span className="text-ln-t4">-</span>
-  if (item.parent_id || !onMover) return <span className="inline-flex items-center gap-1 min-w-0 text-[13px]" title={item.parent_id ? t('tarefaPainel.listaSegueOPai') : undefined}>{rotulo}</span>
+  if (item.parent_id || !onMover) return <span className="inline-flex items-center gap-1 min-w-0 text-13" title={item.parent_id ? t('tarefaPainel.listaSegueOPai') : undefined}>{rotulo}</span>
   return (
     <>
-      <button ref={ref} type="button" onClick={() => setOpen((v) => !v)} className={`inline-flex items-center gap-1 min-w-0 max-w-full h-7 px-1.5 -mx-1.5 rounded-md text-[13px] text-ln-t2 hover:bg-ln-ink/[0.04] ${FOCO}`} title={t('tarefaPainel.menu.moverLista')} aria-haspopup="listbox" aria-expanded={open}>
+      <button ref={ref} type="button" onClick={() => setOpen((v) => !v)} className={`inline-flex items-center gap-1 min-w-0 max-w-full h-7 px-1.5 -mx-1.5 rounded-md text-13 text-ln-t2 hover:bg-ln-ink/[0.04] ${FOCO}`} title={t('tarefaPainel.menu.moverLista')} aria-haspopup="listbox" aria-expanded={open}>
         {rotulo}
         <ChevronDown className="w-3 h-3 shrink-0 text-ln-t4" />
       </button>
@@ -513,7 +513,7 @@ export default function TarefaPanel({
     if (el) { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px` }
   }, [titulo])
 
-  if (!item) return <p className="p-4 text-[13px] text-ln-t4">{t('tarefaPainel.selecioneTarefa')}</p>
+  if (!item) return <p className="p-4 text-13 text-ln-t4">{t('tarefaPainel.selecioneTarefa')}</p>
   const subs = ordenarPorCriacao(subtarefas || [])
   const feitas = subs.filter((s) => s.status_tipo === 'closed').length
 
@@ -583,7 +583,7 @@ export default function TarefaPanel({
 
       <Secao
         titulo={item.parent_id ? t('tarefaPainel.secao.hierarquia') : t('tarefaPainel.secao.subtarefas')}
-        extra={subs.length > 0 && <span className="text-[11px] text-ln-t4 tabular" title={t('tarefaPainel.subtarefasConcluidas')}>{feitas}/{subs.length}</span>}
+        extra={subs.length > 0 && <span className="text-2xs text-ln-t4 tabular" title={t('tarefaPainel.subtarefasConcluidas')}>{feitas}/{subs.length}</span>}
       >
         {item.parent_id ? (
           <Hierarquia

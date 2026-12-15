@@ -13,7 +13,7 @@ export const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible
 // As classes .ln-* ficam depois das utilities no CSS, então uma utility não
 // sobrescreve o que elas definem (padding, borda, altura). Quando o campo
 // precisa de algo diferente do .ln-input, os tokens são repetidos aqui.
-const CAMPO_BASE = 'w-full rounded-md bg-ln-ink/[0.03] border border-ln-ink/[0.08] text-[13px] text-ln-t1 placeholder:text-ln-t4 outline-none transition-colors duration-150 focus:border-ln-accent/60 focus:bg-ln-ink/[0.04]'
+const CAMPO_BASE = 'w-full rounded-md bg-ln-ink/[0.03] border border-ln-ink/[0.08] text-13 text-ln-t1 placeholder:text-ln-t4 outline-none transition-colors duration-150 focus:border-ln-accent/60 focus:bg-ln-ink/[0.04]'
 export const SELECT_CLS = `${CAMPO_BASE} h-8 pl-2.5 pr-7 appearance-none disabled:opacity-50 disabled:cursor-not-allowed ${FOCO}`
 export const AREA_CLS = `${CAMPO_BASE} px-2.5 py-1.5 resize-none ${FOCO}`
 
@@ -45,11 +45,11 @@ export function CriadaCard({ criada, onNova }) {
   const { t } = useI18n()
   if (!criada) return null
   return (
-    <div className="bg-ln-card border border-ln-green/40 rounded-[9px] p-4" style={{ boxShadow: 'var(--ln-ring-card)' }}>
+    <div className="bg-ln-card border border-ln-green/40 rounded-xl p-4" style={{ boxShadow: 'var(--ln-ring-card)' }}>
       <div className="flex items-start gap-3">
         <CheckCircle2 className="w-5 h-5 text-ln-green shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-medium text-ln-t2">{t('atividadesPlanejador.tarefaCriada')}</p>
+          <p className="text-13 font-medium text-ln-t2">{t('atividadesPlanejador.tarefaCriada')}</p>
           {criada.titulo && <p className="text-sm text-ln-t1 mt-1.5 break-words">{criada.titulo}</p>}
           <p className="text-xs text-ln-t3 mt-1 tabular">
             {criada.responsavel || t('atividades.semResponsavel')}
@@ -140,7 +140,7 @@ export default function NovaAtividadePanel({ pl, responsavelInicial = null, onCa
             placeholder={t('atividadesPlanejador.nova.titulo')}
             aria-label={t('atividadesPlanejador.nova.titulo')}
             autoComplete="off"
-            className="w-full bg-transparent border-0 p-0 text-[20px] leading-7 font-semibold tracking-[-0.01em] text-ln-t2 placeholder:text-ln-t4 outline-none"
+            className="w-full bg-transparent border-0 p-0 text-xl leading-7 font-semibold tracking-[-0.01em] text-ln-t2 placeholder:text-ln-t4 outline-none"
           />
           {/* Briefing em markdown (o ClickUp recebe o mesmo texto) */}
           <MarkdownEditor
@@ -161,7 +161,7 @@ export default function NovaAtividadePanel({ pl, responsavelInicial = null, onCa
               <option value="">{t('atividadesPlanejador.nova.selecioneCliente')}</option>
               {clientes.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
             </Seletor>
-            {clientes.length === 0 && <p className="text-[11px] text-ln-yellow mt-1">{t('atividadesPlanejador.nova.semClientes')}</p>}
+            {clientes.length === 0 && <p className="text-2xs text-ln-yellow mt-1">{t('atividadesPlanejador.nova.semClientes')}</p>}
           </Campo>
 
           <Campo id={id('lista')} label={t('atividadesPlanejador.nova.lista')}>
@@ -183,7 +183,7 @@ export default function NovaAtividadePanel({ pl, responsavelInicial = null, onCa
                 {listas.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
               </Seletor>
             )}
-            {pl.listasErro && <p className="text-[11px] text-ln-red mt-1 break-words">{pl.listasErro}</p>}
+            {pl.listasErro && <p className="text-2xs text-ln-red mt-1 break-words">{pl.listasErro}</p>}
           </Campo>
 
           <Campo id={id('tipo')} label={t('atividadesPlanejador.nova.tipo')}>
@@ -254,12 +254,12 @@ export default function NovaAtividadePanel({ pl, responsavelInicial = null, onCa
       {/* Rodapé fixo */}
       <div className="sticky bottom-0 mt-auto border-t border-ln-ink/[0.08] bg-ln-panel/95 backdrop-blur-sm px-4 py-2.5 flex items-center justify-between gap-3">
         {formOk ? (
-          <p className="text-[11px] text-ln-t4 flex items-center gap-1">
+          <p className="text-2xs text-ln-t4 flex items-center gap-1">
             <kbd className="ln-kbd">⌘</kbd><span>/</span><kbd className="ln-kbd">Ctrl</kbd><span>+</span><kbd className="ln-kbd">Enter</kbd>
             <span className="ml-1">{t('atividadesPlanejador.nova.calcula')}</span>
           </p>
         ) : (
-          <p className="text-[11px] text-ln-t4">{t('atividadesPlanejador.nova.faltam')}</p>
+          <p className="text-2xs text-ln-t4">{t('atividadesPlanejador.nova.faltam')}</p>
         )}
         <button
           type="button"

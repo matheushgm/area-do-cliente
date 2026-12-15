@@ -6,7 +6,7 @@ import { rotuloNivel, fmtCurta, nomeDiaCurto, weekday } from '../../lib/atividad
 // Peças visuais do painel de Colaboradores. Mesmo bento da Inicial: cartões brancos (vidro
 // grafite no tema escuro) e cartões coloridos sobre o navy da Verta.
 
-export const CARTAO = 'rounded-[28px] bg-white text-neutral-900 border border-neutral-200 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_16px_40px_-24px_rgba(16,24,40,0.18)] dark:bg-transparent dark:bg-gradient-to-br dark:from-white/[.09] dark:to-white/[.03] dark:text-neutral-100 dark:border-white/10 dark:shadow-none dark:backdrop-blur'
+export const CARTAO = 'rounded-2xl bg-white text-neutral-900 border border-neutral-200 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_16px_40px_-24px_rgba(16,24,40,0.18)] dark:bg-transparent dark:bg-gradient-to-br dark:from-white/[.09] dark:to-white/[.03] dark:text-neutral-100 dark:border-white/10 dark:shadow-none dark:backdrop-blur'
 export const FRACO = 'text-neutral-500 dark:text-neutral-400'
 export const LINHA = 'bg-neutral-50 hover:bg-neutral-100 border-neutral-200/80 dark:bg-white/[.04] dark:hover:bg-white/[.08] dark:border-white/[.06]'
 export const DIVISOR = 'border-neutral-200/80 dark:border-white/10'
@@ -44,7 +44,7 @@ export function Avatar({ pessoa, size = 40, className = '' }) {
 export function PillSaude({ nivel, className = '' }) {
   const s = SAUDE[nivel] || SAUDE.sem_leitura
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap ${s.pill} ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-2xs font-medium whitespace-nowrap ${s.pill} ${className}`}>
       <span className={`w-1.5 h-1.5 rounded-full ${s.ponto}`} />
       {rotuloNivel(nivel)}
     </span>
@@ -59,7 +59,7 @@ export function Segmento({ opcoes, valor, onChange, sobre = 'claro', rotulo }) {
     navy: { caixa: 'bg-white/10 border-white/15', on: 'bg-white text-[#020027]', off: 'text-indigo-100/75 hover:text-white' },
   }[sobre]
   return (
-    <div role="radiogroup" aria-label={rotulo} className={`inline-flex items-center rounded-full border p-0.5 text-[11px] font-medium ${c.caixa}`}>
+    <div role="radiogroup" aria-label={rotulo} className={`inline-flex items-center rounded-full border p-0.5 text-2xs font-medium ${c.caixa}`}>
       {opcoes.map((o) => (
         <button
           key={o.v} type="button" role="radio" aria-checked={valor === o.v} onClick={() => onChange(o.v)}
@@ -94,10 +94,10 @@ export function CargaDias({ resumo = [], altura = 28, rotulos = false, sobre = '
         const cor = sobre === 'cor' ? (p >= 100 ? 'bg-[#FFB4B4]' : 'bg-white') : corOcupacao(p)
         return (
           <div key={d.data} className="flex-1 min-w-0 flex flex-col items-center gap-1" title={`${nomeDiaCurto(weekday(d.data))} ${fmtCurta(d.data)}: ${p}%`}>
-            <div className={`w-full rounded-[5px] flex items-end overflow-hidden ${trilho}`} style={{ height: altura }}>
-              <div className={`w-full rounded-[5px] ${cor}`} style={{ height: `${Math.max(p > 0 ? 8 : 0, Math.min(100, p))}%` }} />
+            <div className={`w-full rounded flex items-end overflow-hidden ${trilho}`} style={{ height: altura }}>
+              <div className={`w-full rounded ${cor}`} style={{ height: `${Math.max(p > 0 ? 8 : 0, Math.min(100, p))}%` }} />
             </div>
-            {rotulos && <span className={`text-[9px] leading-none uppercase ${sobre === 'cor' ? 'text-white/70' : FRACO}`}>{nomeDiaCurto(weekday(d.data)).slice(0, 1)}</span>}
+            {rotulos && <span className={`text-2xs leading-none uppercase ${sobre === 'cor' ? 'text-white/70' : FRACO}`}>{nomeDiaCurto(weekday(d.data)).slice(0, 1)}</span>}
           </div>
         )
       })}
@@ -115,7 +115,7 @@ export function Semanas({ valores = [], altura = 24, sobre = 'claro', titulo }) 
         const cor = sobre === 'cor'
           ? (ultima ? 'bg-white' : 'bg-white/45')
           : (ultima ? 'bg-[#2A25F0] dark:bg-indigo-400' : 'bg-indigo-200 dark:bg-indigo-400/35')
-        return <span key={i} className={`flex-1 min-w-[4px] rounded-[3px] ${cor}`} style={{ height: `${Math.max(v > 0 ? 12 : 4, (v / max) * 100)}%` }} />
+        return <span key={i} className={`flex-1 min-w-[4px] rounded-sm ${cor}`} style={{ height: `${Math.max(v > 0 ? 12 : 4, (v / max) * 100)}%` }} />
       })}
     </div>
   )
@@ -132,7 +132,7 @@ export function Variacao({ valor, sobre = 'claro', className = '' }) {
       ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'
       : 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300'
   return (
-    <span className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-medium tabular-nums ${cor} ${className}`}>
+    <span className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-2xs font-medium tabular-nums ${cor} ${className}`}>
       <Icone className="w-3 h-3" />
       {sobe ? '+' : ''}{Math.round(valor * 100)}%
     </span>
@@ -178,8 +178,8 @@ export function InfoRegra({ titulo, itens, rotuloBotao, sobre = 'claro' }) {
           <span className="mt-2.5 block space-y-2.5">
             {itens.map((it) => (
               <span key={it.nome} className="block">
-                <span className="block text-[12px] font-medium text-white">{it.nome}</span>
-                <span className="block text-[11px] font-normal leading-relaxed text-neutral-400">{it.regra}</span>
+                <span className="block text-xs font-medium text-white">{it.nome}</span>
+                <span className="block text-2xs font-normal leading-relaxed text-neutral-400">{it.regra}</span>
               </span>
             ))}
           </span>
@@ -195,5 +195,5 @@ export function Pulso({ className = '', sobre = 'claro' }) {
 }
 
 export function Esqueleto({ className = '' }) {
-  return <div className={`rounded-[28px] bg-white/[.07] border border-white/10 animate-pulse ${className}`} />
+  return <div className={`rounded-2xl bg-white/[.07] border border-white/10 animate-pulse ${className}`} />
 }

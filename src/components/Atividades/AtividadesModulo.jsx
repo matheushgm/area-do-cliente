@@ -288,7 +288,7 @@ export default function AtividadesModulo({ onAbrirMenu }) {
                 <div className="flex items-center gap-2 min-w-0">
                   <button onClick={openSidebar} aria-label={t('atividades.modulo.abrirMenu')} className="ln-iconbtn lg:hidden"><Menu className="w-4 h-4" /></button>
                   <h1 className="text-xl font-bold text-ln-t1 truncate">{t('atividades.modulo.titulo')}</h1>
-                  <div className="hidden sm:flex items-center gap-1.5 text-[13px] text-ln-t3 min-w-0">
+                  <div className="hidden sm:flex items-center gap-1.5 text-13 text-ln-t3 min-w-0">
                     <ChevronRight className="w-3 h-3 text-ln-t4 shrink-0" />
                     <span className="truncate text-ln-t2">{view === 'time' ? t('atividades.capacidadeTime') : view === 'concluidas' ? t('atividadesConcluidas.titulo') : t('atividades.atividadesPlanejadas')}</span>
                   </div>
@@ -335,11 +335,11 @@ export default function AtividadesModulo({ onAbrirMenu }) {
                       {periodo === 'custom' && (
                         <span className="inline-flex items-center gap-1.5 shrink-0 ml-1" role="group" aria-label={t('atividades.modulo.custom.aria')}>
                           <input type="date" value={custom.desde} max={custom.ate || hojeISO()} onChange={(e) => { setCustom((c) => ({ ...c, desde: e.target.value })); setFiltrosConcl((x) => ({ ...x, dia: null })) }} className="ln-input !w-auto !h-7 !text-xs tabular" aria-label={t('atividades.modulo.custom.inicial')} />
-                          <span className="text-[11px] text-ln-t4">{t('atividades.modulo.custom.ate')}</span>
+                          <span className="text-2xs text-ln-t4">{t('atividades.modulo.custom.ate')}</span>
                           <input type="date" value={custom.ate} min={custom.desde} max={hojeISO()} onChange={(e) => { setCustom((c) => ({ ...c, ate: e.target.value })); setFiltrosConcl((x) => ({ ...x, dia: null })) }} className="ln-input !w-auto !h-7 !text-xs tabular" aria-label={t('atividades.modulo.custom.final')} />
                           {customErro
-                            ? <span className="text-[11px] text-ln-red whitespace-nowrap" role="alert">{customErro}</span>
-                            : <span className="text-[11px] text-ln-t4 whitespace-nowrap tabular">{t('comum.dias', { count: diasEntre(custom.desde, custom.ate) })}</span>}
+                            ? <span className="text-2xs text-ln-red whitespace-nowrap" role="alert">{customErro}</span>
+                            : <span className="text-2xs text-ln-t4 whitespace-nowrap tabular">{t('comum.dias', { count: diasEntre(custom.desde, custom.ate) })}</span>}
                         </span>
                       )}
                     </>)

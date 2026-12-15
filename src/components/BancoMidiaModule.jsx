@@ -38,7 +38,7 @@ function ColorChip({ color, onDelete }) {
       <div className="w-6 h-6 rounded-lg border border-black/10 shrink-0" style={{ backgroundColor: color.hex }} />
       <div className="min-w-0">
         <p className="text-xs font-semibold text-rl-text">{color.hex.toUpperCase()}</p>
-        {color.nome && <p className="text-[10px] text-rl-muted truncate">{color.nome}</p>}
+        {color.nome && <p className="text-2xs text-rl-muted truncate">{color.nome}</p>}
       </div>
       <button
         onClick={onDelete}
@@ -84,7 +84,7 @@ function PhotoGrid({ fotos, urlMap, onDelete }) {
               </button>
             </div>
             <div className="absolute bottom-0 inset-x-0 bg-black/40 px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity">
-              <p className="text-[10px] text-white truncate">{f.name}</p>
+              <p className="text-2xs text-white truncate">{f.name}</p>
             </div>
           </div>
         )
@@ -179,7 +179,7 @@ function UploadZone({ accept, label, sublabel, onFiles, inputRef, uploading }) {
         <>
           <Upload className={`w-5 h-5 mx-auto mb-2 ${dragging ? 'text-rl-purple' : 'text-rl-muted'}`} />
           <p className="text-xs font-semibold text-rl-text">{label}</p>
-          <p className="text-[11px] text-rl-muted mt-0.5">{sublabel}</p>
+          <p className="text-2xs text-rl-muted mt-0.5">{sublabel}</p>
         </>
       )}
       <input ref={inputRef} type="file" accept={accept} multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
@@ -452,7 +452,7 @@ export default function BancoMidiaModule({ project }) {
             </p>
             <div className="space-y-2">
               <div>
-                <label className="text-[11px] text-rl-muted mb-1 block">{t('bancoMidia.fontePrincipal')}</label>
+                <label className="text-2xs text-rl-muted mb-1 block">{t('bancoMidia.fontePrincipal')}</label>
                 <input
                   type="text"
                   value={kit.fontePrincipal || ''}
@@ -462,7 +462,7 @@ export default function BancoMidiaModule({ project }) {
                 />
               </div>
               <div>
-                <label className="text-[11px] text-rl-muted mb-1 block">{t('bancoMidia.fonteSecundaria')}</label>
+                <label className="text-2xs text-rl-muted mb-1 block">{t('bancoMidia.fonteSecundaria')}</label>
                 <input
                   type="text"
                   value={kit.fonteSecundaria || ''}
@@ -472,7 +472,7 @@ export default function BancoMidiaModule({ project }) {
                 />
               </div>
               <div>
-                <label className="text-[11px] text-rl-muted mb-1 block">{t('bancoMidia.obsTipografia')}</label>
+                <label className="text-2xs text-rl-muted mb-1 block">{t('bancoMidia.obsTipografia')}</label>
                 <textarea
                   value={kit.fonteObs || ''}
                   onChange={(e) => saveKit({ fonteObs: e.target.value })}
@@ -495,7 +495,7 @@ export default function BancoMidiaModule({ project }) {
             </div>
             <div>
               <h3 className="text-sm font-bold text-rl-text">{t('bancoMidia.fotos')}</h3>
-              {fotos.length > 0 && <p className="text-[11px] text-rl-muted">{t('bancoMidia.fotosN', { count: fotos.length })}</p>}
+              {fotos.length > 0 && <p className="text-2xs text-rl-muted">{t('bancoMidia.fotosN', { count: fotos.length })}</p>}
             </div>
           </div>
         </div>
@@ -525,7 +525,7 @@ export default function BancoMidiaModule({ project }) {
             </div>
             <div>
               <h3 className="text-sm font-bold text-rl-text">{t('bancoMidia.videos')}</h3>
-              {videos.length > 0 && <p className="text-[11px] text-rl-muted">{t('bancoMidia.videosN', { count: videos.length })}</p>}
+              {videos.length > 0 && <p className="text-2xs text-rl-muted">{t('bancoMidia.videosN', { count: videos.length })}</p>}
             </div>
           </div>
         </div>
@@ -554,7 +554,7 @@ export default function BancoMidiaModule({ project }) {
           </div>
           <div>
             <h3 className="text-sm font-bold text-rl-text">{t('bancoMidia.evitar')}</h3>
-            <p className="text-[11px] text-rl-muted">{t('bancoMidia.evitarDica')}</p>
+            <p className="text-2xs text-rl-muted">{t('bancoMidia.evitarDica')}</p>
           </div>
         </div>
         <div className="glass-card p-4">
