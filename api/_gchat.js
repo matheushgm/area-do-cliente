@@ -53,7 +53,7 @@ export async function tokenChat(cred = credencialChat(), escopos = [ESCOPO_BOT],
     body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: await assinar(cred, escopo, sub) }),
   })
   const j = await r.json().catch(() => ({}))
-  if (!r.ok || !j.access_token) throw new Error(`token do Google ${r.status}: ${j.error_description || j.error || ''}`)
+  if (!r.ok || !j.access_token) { const e = new Error(`token do Google ${r.status}: ${j.error_description || j.error || ''}`); e.status = r.status; throw e }
   cacheToken.set(chave, { valor: j.access_token, ate: Date.now() + (j.expires_in || 3600) * 1000 })
   return j.access_token
 }

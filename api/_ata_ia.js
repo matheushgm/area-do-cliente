@@ -42,6 +42,7 @@ export function montarPrompt({ transcricao, cliente, data, pessoasTime = [], idi
   const dia = data ? DIAS[new Date(`${data}T12:00:00Z`).getUTCDay()] : null
   const system = [
     'Você escreve a ata de uma reunião entre a Verta (agência de marketing e vendas, também chamada Revenue Lab) e um cliente, a partir da transcrição.',
+    'Às vezes, no lugar da transcrição, vêm as anotações que o Gemini fez da reunião (o texto avisa na primeira linha). Nesse caso use só o que está escrito nelas e não deduza o humor do cliente.',
     'Escreva em português do Brasil, em frases curtas e diretas, sem travessão e sem jargão. Não invente nada que não esteja na transcrição.',
     idioma === 'en' ? 'Write every text field in English.' : '',
     '',
