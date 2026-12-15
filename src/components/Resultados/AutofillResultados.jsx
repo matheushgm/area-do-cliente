@@ -68,7 +68,7 @@ export function AutofillButton({ projectId, year, month, onFilled }) {
       <button
         onClick={run}
         disabled={state === 'loading'}
-        className="btn-secondary flex items-center gap-2 text-sm whitespace-nowrap disabled:opacity-60"
+        className="btn-secondary whitespace-nowrap"
         title={t('resultados.autofill.botaoTitulo')}
       >
         {state === 'loading' ? <Loader2 size={15} className="animate-spin" /> : <Zap size={15} />}

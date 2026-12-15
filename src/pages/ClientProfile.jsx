@@ -273,8 +273,8 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
       <div className="flex items-center justify-between">
         <p className="text-sm text-rl-muted">{t('cliente.dados.editeAbaixo')}</p>
         <div className="flex gap-2">
-          <button onClick={onCancel} className="btn-ghost text-sm">{t('comum.cancelar')}</button>
-          <button onClick={handleSave} className="btn-primary flex items-center gap-2 text-sm">
+          <button onClick={onCancel} className="btn-ghost">{t('comum.cancelar')}</button>
+          <button onClick={handleSave} className="btn-primary">
             <CheckCircle2 className="w-4 h-4" />
             {t('cliente.dados.salvarAlteracoes')}
           </button>
@@ -723,8 +723,8 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
 
       {/* Bottom action bar */}
       <div className="flex justify-end gap-3 pt-4 border-t border-rl-border">
-        <button onClick={onCancel} className="btn-ghost text-sm" disabled={savingFiles}>{t('comum.cancelar')}</button>
-        <button onClick={handleSave} className="btn-primary flex items-center gap-2" disabled={savingFiles}>
+        <button onClick={onCancel} className="btn-ghost" disabled={savingFiles}>{t('comum.cancelar')}</button>
+        <button onClick={handleSave} className="btn-primary" disabled={savingFiles}>
           <CheckCircle2 className="w-4 h-4" />
           {savingFiles ? t('comum.salvando') : t('cliente.dados.salvarAlteracoes')}
         </button>
@@ -797,14 +797,14 @@ function OnboardingContent({ project, onSave, showToast }) {
       <div className="flex justify-end gap-2">
         <button
           onClick={() => setIsEditing(true)}
-          className="btn-ghost flex items-center gap-2 text-sm"
+          className="btn-ghost"
         >
           <Pencil className="w-4 h-4" />
           {t('cliente.dados.editarDados')}
         </button>
         <button
           onClick={handleClientLink}
-          className="btn-ghost flex items-center gap-2 text-sm"
+          className="btn-ghost"
           title={t('cliente.dados.copiarLink')}
         >
           {clientLinkCopied ? <Check className="w-4 h-4 text-green-400" /> : <Link2 className="w-4 h-4" />}
@@ -812,7 +812,7 @@ function OnboardingContent({ project, onSave, showToast }) {
         </button>
         <button
           onClick={() => exportOnboardingPDF(project)}
-          className="btn-secondary flex items-center gap-2 text-sm"
+          className="btn-secondary"
           title={t('cliente.dados.exportarPdf')}
         >
           <FileDown className="w-4 h-4" />
@@ -1449,7 +1449,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
             <div className="flex justify-end">
               <button
                 onClick={() => exportProdutoServicoPDF(project)}
-                className="btn-secondary flex items-center gap-2 text-sm"
+                className="btn-secondary"
               >
                 <FileDown className="w-4 h-4" />
                 {t('cliente.dados.exportarPdf')}
@@ -1530,7 +1530,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
           )}
           <button
             onClick={() => setApresentando(true)}
-            className="flex-1 min-w-0 whitespace-nowrap flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rl-fill text-white text-sm font-semibold shadow-sm hover:opacity-90 transition-opacity"
+            className="btn-primary flex-1 min-w-0 whitespace-nowrap"
           >
             <Presentation className="w-4 h-4" /> {t('cliente.topo.modoApresentacao')}
           </button>
@@ -2169,7 +2169,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
                 showToast(t('cliente.churn.marcado'))
               }}
               disabled={!churnDateInput}
-              className="px-4 py-2 rounded-xl text-sm font-semibold bg-red-700/10 border border-red-700/40 text-red-600 hover:bg-red-700/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              className="btn-danger"
             >
               {t('cliente.churn.confirmar')}
             </button>

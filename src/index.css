@@ -153,23 +153,20 @@
            focus-visible:ring-2 focus-visible:ring-rl-purple focus-visible:ring-offset-1;
   }
 
-  .btn-primary {
-    @apply bg-rl-fill text-white font-semibold px-6 py-3 rounded-lg transition-all duration-200
-           hover:bg-rl-fill-hover active:scale-[0.98] cursor-pointer
+  /* Botões. Tamanho: o normal (38px), .btn-sm (30px) e .btn-lg (46px, a altura do input-field). */
+  .btn-primary, .btn-secondary, .btn-ghost, .btn-soft, .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-transparent
+           text-sm font-semibold cursor-pointer transition-colors duration-150
+           disabled:opacity-50 disabled:cursor-not-allowed
            focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rl-purple;
   }
-
-  .btn-secondary {
-    @apply bg-rl-card border border-rl-border text-rl-text font-semibold px-6 py-3 rounded-lg
-           transition-all duration-200 hover:bg-rl-surface hover:border-rl-muted/40 cursor-pointer
-           focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rl-purple;
-  }
-
-  .btn-ghost {
-    @apply text-rl-subtle font-medium px-4 py-2 rounded-lg transition-all duration-150
-           hover:bg-rl-surface hover:text-rl-text cursor-pointer
-           focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rl-purple;
-  }
+  .btn-primary { @apply bg-rl-fill text-white hover:bg-rl-fill-hover; }
+  .btn-secondary { @apply bg-rl-card border-rl-border text-rl-text hover:bg-rl-surface hover:border-rl-muted/40; }
+  .btn-ghost { @apply text-rl-subtle font-medium hover:bg-rl-surface hover:text-rl-text; }
+  .btn-soft { @apply bg-rl-purple/10 border-rl-purple/30 text-rl-purple hover:bg-rl-purple/20; }
+  .btn-danger { @apply bg-rl-red/10 border-rl-red/30 text-rl-red hover:bg-rl-red/20; }
+  .btn-sm { @apply gap-1.5 px-3 py-1.5 text-xs; }
+  .btn-lg { @apply px-6 py-3; }
 
   .step-indicator {
     @apply flex items-center justify-center w-9 h-9 rounded-full text-sm font-bold

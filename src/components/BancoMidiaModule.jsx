@@ -430,8 +430,8 @@ export default function BancoMidiaModule({ project }) {
                   className="input-field w-full py-1.5 text-xs"
                 />
                 <div className="flex gap-2">
-                  <button onClick={addColor} className="btn-primary flex-1 py-1.5 text-xs">{t('comum.adicionar')}</button>
-                  <button onClick={() => setShowAddColor(false)} className="btn-secondary flex-1 py-1.5 text-xs">{t('comum.cancelar')}</button>
+                  <button onClick={addColor} className="btn-primary btn-sm flex-1">{t('comum.adicionar')}</button>
+                  <button onClick={() => setShowAddColor(false)} className="btn-secondary btn-sm flex-1">{t('comum.cancelar')}</button>
                 </div>
               </div>
             ) : (

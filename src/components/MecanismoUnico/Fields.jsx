@@ -9,18 +9,9 @@ import { useI18n } from '../../i18n'
 
 export function Label({ children }) {
   return (
-    <p className="text-2xs uppercase tracking-wider font-bold text-rl-text mb-1">
+    <p className="label-field !mb-1.5">
       {children}
     </p>
-  )
-}
-
-export function Field({ label, children }) {
-  return (
-    <div>
-      <p className="text-2xs font-bold text-rl-text mb-1">{label}</p>
-      {children}
-    </div>
   )
 }
 
@@ -73,7 +64,7 @@ export function DynamicStringList({ title, hint, placeholder, items = [], onChan
             type="button"
             onClick={add}
             disabled={!draft.trim()}
-            className="flex items-center gap-1 text-xs font-semibold px-3 py-2 rounded-lg bg-rl-fill text-white hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-primary btn-sm"
           >
             <Plus className="w-3.5 h-3.5" /> {t('comum.adicionar')}
           </button>

@@ -8,7 +8,7 @@ import {
   AlertTriangle, Check, Lightbulb, Trophy, Building2, User, ChevronDown, ChevronUp,
 } from 'lucide-react'
 import MarkdownBlock from '../Criativos/MarkdownBlock'
-import { Label, Field, DynamicStringList, DynamicTable } from './Fields'
+import { Label, DynamicStringList, DynamicTable } from './Fields'
 import {
   VILOES, TIPOS_PROVA, FORMATOS_NOME, TECNICAS,
   CRITERIOS_VALIDACAO, TESTE_AMIGO, EXEMPLOS_CONEXAO,
@@ -16,6 +16,8 @@ import {
 } from './mecanismoUnicoData'
 import { buildPitch } from './mecanismoShared'
 import { useI18n } from '../../i18n'
+import Field from '../UI/Field'
+import Tabs from '../UI/Tabs'
 
 // ─── Caixinhas de apoio ─────────────────────────────────────────────────────
 function Ensino({ children }) {
@@ -46,8 +48,8 @@ function ExemplosConexao() {
   const exemplos = EXEMPLOS_CONEXAO[tipo] || []
 
   const TAGS = [
-    { id: 'b2b', label: 'B2B', hint: t('mecanismoPassos.wizard.b2bHint'), Icon: Building2 },
-    { id: 'b2c', label: 'B2C', hint: t('mecanismoPassos.wizard.b2cHint'), Icon: User },
+    { id: 'b2b', label: 'B2B', title: t('mecanismoPassos.wizard.b2bHint'), icon: Building2 },
+    { id: 'b2c', label: 'B2C', title: t('mecanismoPassos.wizard.b2cHint'), icon: User },
   ]
 
   // Fechado por padrão: o passo já é longo (conexão + prova) e os 10 exemplos
@@ -69,24 +71,7 @@ function ExemplosConexao() {
     <div className="space-y-3">
       <div className="flex items-center gap-2 flex-wrap">
         <p className="text-2xs font-bold uppercase tracking-wider text-rl-muted">{t('mecanismoPassos.wizard.exemplos')}</p>
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-rl-surface border border-rl-border">
-          {TAGS.map((tag) => {
-            const active = tipo === tag.id
-            return (
-              <button
-                key={tag.id}
-                type="button"
-                onClick={() => setTipo(tag.id)}
-                title={tag.hint}
-                className={`flex items-center gap-1.5 text-2xs font-bold px-2.5 py-1 rounded-md transition-all ${
-                  active ? 'bg-rl-fill text-white' : 'text-rl-muted hover:text-rl-text'
-                }`}
-              >
-                <tag.Icon className="w-3 h-3" /> {tag.label}
-              </button>
-            )
-          })}
-        </div>
+        <Tabs pequeno valor={tipo} onChange={setTipo} opcoes={TAGS} />
         <span className="text-2xs text-rl-muted">
           {tipo === 'b2b' ? t('mecanismoPassos.wizard.b2bDesc') : t('mecanismoPassos.wizard.b2cDesc')}
         </span>

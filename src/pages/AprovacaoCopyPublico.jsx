@@ -207,7 +207,7 @@ export default function AprovacaoCopyPublico({ modo = 'cliente' }) {
               {liberados > 0 && (
                 <button
                   onClick={copiarLinkCliente}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all"
+                  className="btn-primary btn-sm"
                 >
                   {linkCopiado ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
                   {linkCopiado ? t('aprovacaoCopy.linkCopiado') : t('aprovacaoCopy.copiarLinkCliente')}
@@ -230,7 +230,7 @@ export default function AprovacaoCopyPublico({ modo = 'cliente' }) {
           <button
             onClick={exportarLeva}
             disabled={itens.length === 0}
-            className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border border-rl-border text-rl-subtle hover:text-rl-text hover:bg-rl-surface transition-all disabled:opacity-50"
+            className="btn-secondary btn-sm"
           >
             <FileDown className="w-3.5 h-3.5" /> {t('aprovacaoCopy.exportarPdf')}
           </button>
@@ -484,7 +484,7 @@ function CopyCard({ item, index, token, onDecided, decided = false, tipo, compan
               <button
                 onClick={() => { setTexto(item.conteudo || ''); setMode('editando'); setError('') }}
                 disabled={submitting}
-                className="flex-1 min-w-[150px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-rl-purple/40 text-rl-purple text-sm font-bold hover:bg-rl-purple/10 transition-all disabled:opacity-50"
+                className="btn-soft flex-1 min-w-[150px]"
                 title={interno
                   ? t('aprovacaoCopy.editarLiberarDica')
                   : t('aprovacaoCopy.editarAprovarDica')}
@@ -494,7 +494,7 @@ function CopyCard({ item, index, token, onDecided, decided = false, tipo, compan
               <button
                 onClick={() => setMode('reprovando')}
                 disabled={submitting}
-                className="flex-1 min-w-[150px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-red-300 text-red-600 text-sm font-bold hover:bg-red-50 transition-all disabled:opacity-50"
+                className="btn-danger flex-1 min-w-[150px]"
               >
                 <XCircle className="w-4 h-4" /> {t('aprovacaoCopy.reprovar')}
               </button>
@@ -507,7 +507,7 @@ function CopyCard({ item, index, token, onDecided, decided = false, tipo, compan
                 <button
                   onClick={() => { setMode(null); setTexto(item.conteudo || ''); setError('') }}
                   disabled={submitting}
-                  className="text-xs px-4 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+                  className="btn-secondary btn-sm"
                 >
                   {t('comum.cancelar')}
                 </button>
@@ -555,7 +555,7 @@ function CopyCard({ item, index, token, onDecided, decided = false, tipo, compan
                 <button
                   onClick={() => { setMode(null); setError('') }}
                   disabled={submitting}
-                  className="text-xs px-4 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+                  className="btn-secondary btn-sm"
                 >
                   {t('comum.cancelar')}
                 </button>

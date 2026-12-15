@@ -120,7 +120,7 @@ export default function ProjectTrafficDashboard({ project, dash, viewerExtra = '
         {contas.length === 1 && (
           <span className="inline-flex items-center gap-2 text-sm text-rl-subtle"><CanalLogo canal={c.canal} className="w-3.5 h-3.5" /> {CHANNEL_LABEL[c.canal]} · {c.conta}</span>
         )}
-        <button onClick={() => setCheia(v => !v)} title={cheia ? t('resultados.dashboard.minimizarEsc') : t('resultados.dashboard.verTelaCheia')} className="btn-secondary text-xs flex items-center gap-1.5 !px-3 !py-1.5 ml-auto">
+        <button onClick={() => setCheia(v => !v)} title={cheia ? t('resultados.dashboard.minimizarEsc') : t('resultados.dashboard.verTelaCheia')} className="btn-secondary btn-sm ml-auto">
           {cheia ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}{cheia ? t('resultados.dashboard.minimizar') : t('resultados.dashboard.telaCheia')}
         </button>
       </div>

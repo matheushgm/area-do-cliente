@@ -4,7 +4,8 @@
 // de cada pessoa dividido por dia. Filtros de pessoa/cliente/dia vêm da página.
 import { useMemo, useState } from 'react'
 import { CheckCircle2, ChevronRight, CornerDownRight, ExternalLink, Loader2, RefreshCw, X, AlertTriangle } from 'lucide-react'
-import { Tile } from './KpiStrip'
+import { TOM_VALOR } from './KpiStrip'
+import Kpi from '../UI/Kpi'
 import { Avatar } from './IssueList'
 import { fmtCurta, fmtHoras, fmtHora, fmtRelativo, primeiroNome, rotuloOrigem } from '../../lib/atividadesCarga'
 import {
@@ -298,10 +299,10 @@ export default function RelatorioConcluidas({ rel, periodo, intervalo, filtros, 
         <>
           {/* KPIs */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-            <Tile label={t('atividadesConcluidas.kpi.concluidas')} valor={ag.totais.tarefas} sub={temFiltro ? t('atividadesConcluidas.kpi.deNoPeriodo', { n: base.totais.tarefas }) : `${textoPeriodo(periodo, intervalo)}`} />
-            <Tile label={t('atividadesConcluidas.kpi.horas')} valor={fmtHoras(ag.totais.horas)} sub={ag.totais.tarefas ? t('atividadesConcluidas.kpi.porTarefa', { horas: fmtHoras(ag.totais.horas / ag.totais.tarefas) }) : ''} title={t('atividadesConcluidas.kpi.horasTitle')} />
-            <Tile label={t('atividadesConcluidas.kpi.pessoas')} valor={ag.totais.pessoas} sub={ag.totais.semResponsavel ? t('atividadesConcluidas.kpi.semResponsavel', { n: ag.totais.semResponsavel }) : t('atividadesConcluidas.kpi.todasComResponsavel')} tom={ag.totais.semResponsavel ? 'ambar' : 'padrao'} />
-            <Tile label={t('atividadesConcluidas.kpi.clientes')} valor={ag.totais.clientes} sub={ag.porCliente[0] ? t('atividadesConcluidas.kpi.lidera', { nome: nomeCliente(ag.porCliente[0].nome), pct: ag.porCliente[0].pct }) : ''} />
+            <Kpi tipo="denso" label={t('atividadesConcluidas.kpi.concluidas')} valor={ag.totais.tarefas} sub={temFiltro ? t('atividadesConcluidas.kpi.deNoPeriodo', { n: base.totais.tarefas }) : `${textoPeriodo(periodo, intervalo)}`} />
+            <Kpi tipo="denso" label={t('atividadesConcluidas.kpi.horas')} valor={fmtHoras(ag.totais.horas)} sub={ag.totais.tarefas ? t('atividadesConcluidas.kpi.porTarefa', { horas: fmtHoras(ag.totais.horas / ag.totais.tarefas) }) : ''} title={t('atividadesConcluidas.kpi.horasTitle')} />
+            <Kpi tipo="denso" label={t('atividadesConcluidas.kpi.pessoas')} valor={ag.totais.pessoas} sub={ag.totais.semResponsavel ? t('atividadesConcluidas.kpi.semResponsavel', { n: ag.totais.semResponsavel }) : t('atividadesConcluidas.kpi.todasComResponsavel')} cor={TOM_VALOR[ag.totais.semResponsavel ? 'ambar' : 'padrao']} />
+            <Kpi tipo="denso" label={t('atividadesConcluidas.kpi.clientes')} valor={ag.totais.clientes} sub={ag.porCliente[0] ? t('atividadesConcluidas.kpi.lidera', { nome: nomeCliente(ag.porCliente[0].nome), pct: ag.porCliente[0].pct }) : ''} />
           </div>
 
           {(periodo === '7dias' || (periodo === 'custom' && diasEntre(intervalo.desde, intervalo.ate) > 1 && diasEntre(intervalo.desde, intervalo.ate) <= 31)) && (

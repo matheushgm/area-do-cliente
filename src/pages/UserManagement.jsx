@@ -16,6 +16,7 @@ import {
   ShieldCheck, User, Users2, Trash2, KeyRound, Eye, EyeOff,
   Layers, Check, ChevronDown, Search,
 } from 'lucide-react'
+import Tabs from '../components/UI/Tabs'
 
 async function callAdminAPI(action, payload) {
   try {
@@ -91,11 +92,11 @@ function PasswordModal({ user, onSave, onClose, saving }) {
       </div>
 
       <div className="flex gap-3">
-        <button onClick={onClose} className="flex-1 btn-ghost" disabled={saving}>{t('comum.cancelar')}</button>
+        <button onClick={onClose} className="btn-ghost flex-1" disabled={saving}>{t('comum.cancelar')}</button>
         <button
           onClick={() => onSave(password)}
           disabled={!valid || saving}
-          className="flex-1 btn-primary disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="btn-primary flex-1"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
           {t('usuarios.senha.salvar')}
@@ -334,13 +335,13 @@ function UserFormModal({ title, initial, onSave, onClose, saving, clickupMembers
 
         {/* Actions */}
         <div className="flex gap-3">
-          <button onClick={onClose} className="flex-1 btn-ghost" disabled={saving}>
+          <button onClick={onClose} className="btn-ghost flex-1" disabled={saving}>
             {t('comum.cancelar')}
           </button>
           <button
             onClick={() => onSave({ ...form, clientes: soVertaTask ? form.clientes : [] })}
             disabled={!valid || saving}
-            className="flex-1 btn-primary disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="btn-primary flex-1"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             {isCreate ? t('usuarios.form.criar') : t('usuarios.form.salvarAlteracoes')}
@@ -384,7 +385,7 @@ function ToggleConfirmModal({ user, onConfirm, onClose, saving }) {
         </div>
 
         <div className="flex gap-3">
-          <button onClick={onClose} className="flex-1 btn-ghost" disabled={saving}>
+          <button onClick={onClose} className="btn-ghost flex-1" disabled={saving}>
             {t('comum.cancelar')}
           </button>
           <button
@@ -550,11 +551,11 @@ function SquadFormModal({ initial, teamMembers, perfis, onSave, onClose, saving 
         </div>
 
         <div className="flex gap-3">
-          <button onClick={onClose} className="flex-1 btn-ghost" disabled={saving}>{t('comum.cancelar')}</button>
+          <button onClick={onClose} className="btn-ghost flex-1" disabled={saving}>{t('comum.cancelar')}</button>
           <button
             onClick={() => onSave(form)}
             disabled={!valid || saving}
-            className="flex-1 btn-primary disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="btn-primary flex-1"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             {isCreate ? t('usuarios.equipe.criar') : t('usuarios.form.salvarAlteracoes')}
@@ -600,11 +601,11 @@ function DeleteSquadModal({ squad, onConfirm, onClose, saving }) {
           <p className="text-sm font-bold text-rl-text">{squad.emoji} {squad.name}</p>
         </div>
         <div className="flex gap-3">
-          <button onClick={onClose} className="flex-1 btn-ghost" disabled={saving}>{t('comum.cancelar')}</button>
+          <button onClick={onClose} className="btn-ghost flex-1" disabled={saving}>{t('comum.cancelar')}</button>
           <button
             onClick={onConfirm}
             disabled={saving}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 transition-all disabled:opacity-40"
+            className="btn-danger flex-1"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
             {t('comum.excluir')}
@@ -704,8 +705,8 @@ function SquadDepartmentsModal({ squad, teamMembers, perfis, onSave, onClose, sa
       </div>
 
       <div className="flex gap-3 mt-5">
-        <button onClick={onClose} className="flex-1 btn-ghost" disabled={saving}>{t('comum.cancelar')}</button>
-        <button onClick={handleSave} disabled={saving} className="flex-1 btn-primary flex items-center justify-center gap-2">
+        <button onClick={onClose} className="btn-ghost flex-1" disabled={saving}>{t('comum.cancelar')}</button>
+        <button onClick={handleSave} disabled={saving} className="btn-primary flex-1">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
           {t('usuarios.departamentos.salvar')}
         </button>
@@ -956,7 +957,7 @@ export default function UserManagement() {
             {activeTab === 'users' ? (
               <button
                 onClick={() => setShowCreate(true)}
-                className="btn-primary flex items-center gap-2 whitespace-nowrap"
+                className="btn-primary whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
                 {t('usuarios.novoUsuario')}
@@ -964,7 +965,7 @@ export default function UserManagement() {
             ) : (
               <button
                 onClick={() => setShowCreateSquad(true)}
-                className="btn-primary flex items-center gap-2 whitespace-nowrap"
+                className="btn-primary whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
                 {t('usuarios.novaEquipe')}
@@ -973,30 +974,13 @@ export default function UserManagement() {
           </div>
 
           {/* Abas */}
-          <div className="flex gap-1 p-1 rounded-xl bg-rl-surface border border-rl-border w-fit animate-slide-up" style={{ animationDelay: '0.03s' }}>
-            <button
-              onClick={() => setActiveTab('users')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                activeTab === 'users'
-                  ? 'bg-rl-bg text-rl-text shadow-sm border border-rl-border'
-                  : 'text-rl-muted hover:text-rl-text'
-              }`}
-            >
-              <Users className="w-4 h-4" />
-              {t('usuarios.abas.usuarios')}
-            </button>
-            <button
-              onClick={() => setActiveTab('squads')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                activeTab === 'squads'
-                  ? 'bg-rl-bg text-rl-text shadow-sm border border-rl-border'
-                  : 'text-rl-muted hover:text-rl-text'
-              }`}
-            >
-              <Users2 className="w-4 h-4" />
-              {t('usuarios.abas.equipes')}
-            </button>
-          </div>
+          <Tabs
+            valor={activeTab} onChange={setActiveTab}
+            opcoes={[
+              { id: 'users', label: t('usuarios.abas.usuarios'), icon: Users },
+              { id: 'squads', label: t('usuarios.abas.equipes'), icon: Users2 },
+            ]}
+          />
 
           {/* Aba Usuários */}
           {activeTab === 'users' && (
@@ -1012,7 +996,7 @@ export default function UserManagement() {
                   <AlertTriangle className="w-5 h-5 shrink-0" />
                   <p className="text-sm">{error}</p>
                 </div>
-                <button onClick={loadUsers} className="btn-ghost text-sm text-rl-muted hover:text-rl-text">
+                <button onClick={loadUsers} className="btn-ghost text-rl-muted hover:text-rl-text">
                   {t('comum.tenteNovamente')}
                 </button>
               </div>
@@ -1122,7 +1106,7 @@ export default function UserManagement() {
                 <div className="glass-card flex flex-col items-center justify-center py-16 text-rl-muted">
                   <Users2 className="w-10 h-10 mb-3 opacity-30" />
                   <p className="text-sm">{t('usuarios.equipe.semEquipes')}</p>
-                  <button onClick={() => setShowCreateSquad(true)} className="mt-4 btn-ghost text-sm">
+                  <button onClick={() => setShowCreateSquad(true)} className="btn-ghost mt-4">
                     {t('usuarios.equipe.criarPrimeira')}
                   </button>
                 </div>

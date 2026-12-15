@@ -803,6 +803,10 @@ o nome do arquivo sugerido é o `<title>` do documento. Funções exportadas por
 
 ### Componentes UI reutilizáveis
 
+`src/components/UI/`: `Kpi` (número com rótulo), `Field` (campo com rótulo e dica), `Tabs` (grupo com uma opção ativa),
+`Pill` (selo), `Section` (cartão com título), `EmptyState` (lista vazia). Exemplos em `/dev/design`; props no topo de cada
+arquivo. Não crie `Field`, `Kpi`, `Tile` ou `Tabs` local.
+
 **`src/components/UI/Modal.jsx`** — modal base: overlay + Escape fecha; props: `onClose`, `maxWidth` (`sm/md/lg/xl/2xl`, default `md`), `className`. Usar para qualquer modal novo — não criar overlay/backdrop manualmente.
 
 **`src/components/UI/Toast.jsx`** + **`src/hooks/useToast.js`** — toast bottom-right com auto-dismiss. Suporta tipos `success` (default, ícone verde) e `error` (ícone/texto vermelho). Uso:
@@ -1164,12 +1168,12 @@ textos em português restam por arquivo; ao traduzir um arquivo, marque no check
 Tailwind CSS com design system próprio (`rl-*`). Classes utilitárias como `glass-card`, `btn-primary`, `bg-gradient-dark` são definidas em `src/index.css`.
 
 **Unificação em andamento (14/12/2026):** conviviam sete estilos (base `rl`, Fynix `fx`, Linear `ln`, Verta `vt`,
-bento da Inicial, viewer do Dashboard e telas sem tema). Ondas 1 a 4 feitas (15/12/2026): uma paleta só (Verta) e uma
+bento da Inicial, viewer do Dashboard e telas sem tema). Ondas 1 a 5 feitas (15/12/2026): uma paleta só (Verta) e uma
 fonte só (Sora em `h1`–`h3` e em `text-xl`+ em negrito, pela regra base; Manrope no resto) no app e no viewer, raio 8 nos
 controles e 16 no `glass-card`. O `fx` virou o padrão e saiu do código; o `ln` é a variante densa. **Texto só pelas classes
 `text-2xs` (11), `text-xs`, `text-13`, `text-sm`, `text-base`, `text-xl`, `text-2xl`** (`text-3xs` só para iniciais em
-círculo pequeno), nunca `text-[Npx]`; sombra `shadow-card` no cartão e `shadow-xl` no que flutua. Faltam os
-componentes de `UI/` e as ilhas com hex. Alvo, escalas e ordem das ondas em
+círculo pequeno), nunca `text-[Npx]`; sombra `shadow-card` no cartão e `shadow-xl` no que flutua. **Botão só por
+`btn-primary|secondary|ghost|soft|danger` + `btn-sm`/`btn-lg`**, sem `px-`/`py-`/`text-` por cima. Faltam as ilhas com hex. Alvo, escalas e ordem das ondas em
 `docs/design-system.md`; catálogo lado a lado em `/dev/design` (só em DEV). **Tela nova não inventa estilo:** cor só
 por token `rl-*` (nada de hex nem `gray-500` no JSX), controles pelas classes base ou `src/components/UI/`, modal pelo
 `<Modal>`. As descrições de "visual do Linear", "tema Fynix" e "bento" nas seções abaixo descrevem o que existe, não

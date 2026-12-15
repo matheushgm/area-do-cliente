@@ -6,23 +6,11 @@ import { supabase } from '../../lib/supabase'
 import { rotuloStatus, rotuloPrioridade } from '../../lib/tarefas'
 import { fmtDiaMes } from '../../lib/vertatask'
 import { useI18n } from '../../i18n'
+import Kpi from '../UI/Kpi'
+import Section from '../UI/Section'
 
 const PERIODOS = [7, 14, 30, 90]
 const COR_PRIO = { urgent: '#E2564B', high: '#C99A2E', normal: '#518CFF', low: '#9AA0B2', sem: '#C2C6D2' }
-
-function Tile({ k, v, sub, alerta }) {
-  return (
-    <div className="ln-card px-4 py-3 min-w-0">
-      <p className="text-2xs uppercase tracking-wider text-ln-t4 font-bold">{k}</p>
-      <p className={`text-2xl font-bold tabular vt-display ${alerta ? 'text-ln-red' : 'text-ln-t1'}`}>{v}</p>
-      {sub && <p className="text-2xs text-ln-t4 mt-0.5">{sub}</p>}
-    </div>
-  )
-}
-
-function Cartao({ titulo, children, className = '' }) {
-  return <section className={`ln-card p-4 ${className}`}><h3 className="text-13 font-bold text-ln-t1 mb-3">{titulo}</h3>{children}</section>
-}
 
 function BarrasH({ linhas, cor = 'rgb(var(--ln-accent))', vazio }) {
   const { t } = useI18n()
@@ -111,20 +99,20 @@ export default function AnalyticsView() {
       {d && (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-            <Tile k={t('analytics.tiles.abertas')} v={d.abertas} />
-            <Tile k={t('analytics.tiles.atrasadas')} v={d.atrasadas} alerta={d.atrasadas > 0} sub={d.abertas ? t('analytics.tiles.pctAbertas', { pct: Math.round((d.atrasadas / d.abertas) * 100) }) : ''} />
-            <Tile k={t('analytics.tiles.criadas')} v={d.criadas} sub={t('analytics.tiles.ultimosDias', { count: d.dias })} />
-            <Tile k={t('analytics.tiles.concluidas')} v={d.concluidas} sub={t('analytics.tiles.ultimosDias', { count: d.dias })} />
-            <Tile k={t('analytics.tiles.tempo')} v={d.tempo_medio_dias != null ? t('analytics.tiles.tempoValor', { n: Number(d.tempo_medio_dias).toLocaleString(locale) }) : '-'} sub={t('analytics.tiles.tempoSub')} />
+            <Kpi tipo="denso" label={t('analytics.tiles.abertas')} valor={d.abertas} />
+            <Kpi tipo="denso" label={t('analytics.tiles.atrasadas')} valor={d.atrasadas} cor={d.atrasadas > 0 ? 'text-rl-red' : undefined} sub={d.abertas ? t('analytics.tiles.pctAbertas', { pct: Math.round((d.atrasadas / d.abertas) * 100) }) : ''} />
+            <Kpi tipo="denso" label={t('analytics.tiles.criadas')} valor={d.criadas} sub={t('analytics.tiles.ultimosDias', { count: d.dias })} />
+            <Kpi tipo="denso" label={t('analytics.tiles.concluidas')} valor={d.concluidas} sub={t('analytics.tiles.ultimosDias', { count: d.dias })} />
+            <Kpi tipo="denso" label={t('analytics.tiles.tempo')} valor={d.tempo_medio_dias != null ? t('analytics.tiles.tempoValor', { n: Number(d.tempo_medio_dias).toLocaleString(locale) }) : '-'} sub={t('analytics.tiles.tempoSub')} />
           </div>
-          <Cartao titulo={t('analytics.cartoes.porDia')}><Serie serie={d.serie || []} /></Cartao>
+          <Section denso title={t('analytics.cartoes.porDia')}><Serie serie={d.serie || []} /></Section>
           <div className="grid gap-4 lg:grid-cols-2">
-            <Cartao titulo={t('analytics.cartoes.porStatus')}><BarrasH linhas={(d.por_status || []).slice(0, 10).map((s) => ({ rotulo: rotuloStatus(s.status), valor: s.total }))} /></Cartao>
-            <Cartao titulo={t('analytics.cartoes.porPrioridade')}><BarrasH linhas={(d.por_prioridade || []).map((p) => ({ rotulo: p.prioridade === 'sem' ? t('analytics.semPrioridade') : rotuloPrioridade(p.prioridade), valor: p.total, cor: COR_PRIO[p.prioridade] }))} /></Cartao>
-            <Cartao titulo={t('analytics.cartoes.porPessoa')}><BarrasDuplas linhas={(d.por_responsavel || []).map((r) => ({ rotulo: r.nome, a: r.abertas, b: r.concluidas }))} /></Cartao>
-            <Cartao titulo={t('analytics.cartoes.porCliente')}><BarrasDuplas linhas={(d.por_cliente || []).map((r) => ({ rotulo: r.nome, a: r.abertas, b: r.concluidas }))} /></Cartao>
+            <Section denso title={t('analytics.cartoes.porStatus')}><BarrasH linhas={(d.por_status || []).slice(0, 10).map((s) => ({ rotulo: rotuloStatus(s.status), valor: s.total }))} /></Section>
+            <Section denso title={t('analytics.cartoes.porPrioridade')}><BarrasH linhas={(d.por_prioridade || []).map((p) => ({ rotulo: p.prioridade === 'sem' ? t('analytics.semPrioridade') : rotuloPrioridade(p.prioridade), valor: p.total, cor: COR_PRIO[p.prioridade] }))} /></Section>
+            <Section denso title={t('analytics.cartoes.porPessoa')}><BarrasDuplas linhas={(d.por_responsavel || []).map((r) => ({ rotulo: r.nome, a: r.abertas, b: r.concluidas }))} /></Section>
+            <Section denso title={t('analytics.cartoes.porCliente')}><BarrasDuplas linhas={(d.por_cliente || []).map((r) => ({ rotulo: r.nome, a: r.abertas, b: r.concluidas }))} /></Section>
           </div>
-          <Cartao titulo={t('analytics.cartoes.ciclos')}>
+          <Section denso title={t('analytics.cartoes.ciclos')}>
             {(d.ciclos || []).length === 0 ? <p className="text-xs text-ln-t4">{t('analytics.semCiclos')}</p> : (
               <div className="flex flex-col gap-2.5">
                 {d.ciclos.map((c) => {
@@ -140,7 +128,7 @@ export default function AnalyticsView() {
                 })}
               </div>
             )}
-          </Cartao>
+          </Section>
         </>
       )}
     </div>

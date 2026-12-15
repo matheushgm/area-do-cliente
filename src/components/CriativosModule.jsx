@@ -63,6 +63,7 @@ import {
   etapasDosRoteiros,
   MODELO_ROTEIRO_VIDEO,
 } from '../lib/roteiroVideoHabilidade'
+import Tabs from './UI/Tabs'
 
 // ─── Auto-resize textarea ─────────────────────────────────────────────────────
 function AutoResizeTextarea({ value, onChange, className }) {
@@ -1185,7 +1186,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
           </div>
           <button
             onClick={openShare}
-            className="shrink-0 flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-rl-purple/10 border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/20 transition-all"
+            className="btn-soft btn-sm shrink-0"
           >
             <Share2 className="w-3.5 h-3.5" /> {t('criativos.modulo.compartilhar')}
           </button>
@@ -1255,7 +1256,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                       onKeyDown={(e) => e.key === 'Enter' && addUser()}
                       placeholder={t('criativos.modulo.senhaMin')} className="input-field flex-1 text-sm" />
                     <button onClick={addUser} disabled={userBusy}
-                      className="btn-primary flex items-center gap-1.5 text-xs px-3 py-2 disabled:opacity-50 shrink-0">
+                      className="btn-primary btn-sm shrink-0">
                       {userBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />} {t('comum.adicionar')}
                     </button>
                   </div>
@@ -1456,7 +1457,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                 generate()
               }}
               disabled={loading}
-              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all disabled:opacity-50"
+              className="btn-secondary btn-sm"
             >
               <RotateCcw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               {t('criativos.modulo.regerar')}
@@ -1714,7 +1715,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
         <button
           onClick={generate}
           disabled={loading}
-          className="btn-primary flex items-center gap-2 text-sm px-6 py-2.5 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="btn-primary"
         >
           {loading ? (
             <>
@@ -1733,52 +1734,15 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
   return (
     <div className="space-y-6">
       {/* Sub-tabs: Copy (fluxo atual) | Visual com IA (novo) */}
-      <div className="flex items-center gap-1 p-1 rounded-xl bg-rl-surface border border-rl-border w-fit">
-        <button
-          type="button"
-          onClick={() => setTopTab('copy')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-            topTab === 'copy'
-              ? 'bg-rl-fill text-white shadow-sm'
-              : 'text-rl-muted hover:text-rl-text'
-          }`}
-        >
-          Copy
-        </button>
-        <button
-          type="button"
-          onClick={() => setTopTab('visual')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
-            topTab === 'visual'
-              ? 'bg-rl-fill text-white shadow-sm'
-              : 'text-rl-muted hover:text-rl-text'
-          }`}
-        >
-          {t('criativos.modulo.abaVisual')}
-        </button>
-        <button
-          type="button"
-          onClick={() => setTopTab('wireframes')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
-            topTab === 'wireframes'
-              ? 'bg-rl-fill text-white shadow-sm'
-              : 'text-rl-muted hover:text-rl-text'
-          }`}
-        >
-          📐 Wireframes
-        </button>
-        <button
-          type="button"
-          onClick={() => setTopTab('roteiros')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
-            topTab === 'roteiros'
-              ? 'bg-rl-fill text-white shadow-sm'
-              : 'text-rl-muted hover:text-rl-text'
-          }`}
-        >
-          {t('criativos.modulo.abaRoteiros')}
-        </button>
-      </div>
+      <Tabs
+        valor={topTab} onChange={setTopTab}
+        opcoes={[
+          { id: 'copy', label: 'Copy' },
+          { id: 'visual', label: t('criativos.modulo.abaVisual') },
+          { id: 'wireframes', label: 'Wireframes' },
+          { id: 'roteiros', label: t('criativos.modulo.abaRoteiros') },
+        ]}
+      />
 
       {topTab === 'visual' && <CriativoVisualPanel project={project} />}
 
@@ -2071,7 +2035,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                               </button>
                               <button
                                 onClick={cancelDorEdit}
-                                className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+                                className="btn-secondary btn-sm"
                               >
                                 <X className="w-3 h-3" /> {t('comum.cancelar')}
                               </button>
@@ -2281,7 +2245,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                 qtdInsuficiente ||
                 selectedDores.length === 0 || dorsPendingType.length > 0 || loading
               }
-              className="btn-primary flex items-center gap-2 text-sm px-6 py-2.5 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="btn-primary"
             >
               {loading ? (
                 <>
@@ -2297,7 +2261,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
             <button
               onClick={nextWizardStep}
               disabled={!canAdvanceWizard(wizardStep)}
-              className="btn-primary flex items-center gap-2 text-sm px-6 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn-primary"
             >
               {wizardStep === 'funil' && !selectedFunil
                 ? t('criativos.modulo.escolhaFunil')
@@ -2343,7 +2307,7 @@ function ClientHistoryPanel({ history, busy, onLoad, openItem, setOpenItem }) {
           <h3 className="text-sm font-bold text-rl-text">{t('criativos.modulo.anunciosClientes')}</h3>
         </div>
         <button onClick={onLoad} disabled={busy}
-          className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all disabled:opacity-50">
+          className="btn-secondary btn-sm">
           {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />}
           {history === null ? t('criativos.modulo.carregar') : t('criativos.modulo.atualizar')}
         </button>
@@ -2456,7 +2420,7 @@ function RoteirosValidadosPanel({ project, onGerarVariacoes }) {
           </div>
         </div>
         <button type="button" onClick={load} disabled={busy}
-          className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rl-muted hover:text-rl-text border border-rl-border">
+          className="btn-secondary btn-sm shrink-0">
           {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />} {t('criativos.modulo.atualizar')}
         </button>
       </div>
@@ -2499,15 +2463,15 @@ function RoteirosValidadosPanel({ project, onGerarVariacoes }) {
                     <p className="text-13 leading-relaxed text-rl-text whitespace-pre-wrap">{it.transcription}</p>
                     <div className="flex items-center gap-2 mt-3 flex-wrap">
                       <button type="button" onClick={() => onGerarVariacoes(it)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-2xs font-bold text-white bg-rl-fill hover:bg-rl-purple/90">
+                        className="btn-primary btn-sm">
                         <Sparkles className="w-3.5 h-3.5" /> {t('criativos.modulo.gerarVariacoes')}
                       </button>
                       <button type="button" onClick={() => copy(it)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-2xs font-semibold text-rl-muted hover:text-rl-text border border-rl-border">
+                        className="btn-secondary btn-sm">
                         {copiedId === it.id ? <Check className="w-3.5 h-3.5 text-rl-green" /> : <Copy className="w-3.5 h-3.5" />} {copiedId === it.id ? t('criativos.modulo.copiado') : t('comum.copiar')}
                       </button>
                       <button type="button" onClick={() => remove(it.id)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-2xs font-semibold text-red-400 hover:text-red-300 border border-red-400/30">
+                        className="btn-danger btn-sm">
                         <Trash2 className="w-3.5 h-3.5" /> {t('comum.excluir')}
                       </button>
                     </div>
@@ -2546,7 +2510,7 @@ function AprovacaoButton({ creative, project, onClick }) {
     <button
       onClick={onClick}
       title={t('criativos.modulo.aprovacaoTitle')}
-      className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-rl-purple/10 border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/20 transition-all"
+      className="btn-soft btn-sm"
     >
       <Send className="w-3.5 h-3.5" /> {label}
     </button>

@@ -142,10 +142,10 @@ function LinkDaVaga({ cargoId }) {
         <p className="text-xs font-mono text-rl-muted mt-1 truncate">{link}</p>
       </div>
       <div className="flex items-center gap-2">
-        <button type="button" onClick={copiar} className="btn-secondary text-sm inline-flex items-center gap-1.5">
+        <button type="button" onClick={copiar} className="btn-secondary">
           {copiado ? <Check className="w-4 h-4 text-rl-green" /> : <Link2 className="w-4 h-4" />} {copiado ? 'Copiado' : 'Copiar link'}
         </button>
-        <a href={link} target="_blank" rel="noreferrer" className="btn-ghost text-sm inline-flex items-center gap-1.5"><ExternalLink className="w-4 h-4" /> Abrir</a>
+        <a href={link} target="_blank" rel="noreferrer" className="btn-ghost"><ExternalLink className="w-4 h-4" /> Abrir</a>
       </div>
     </section>
   )

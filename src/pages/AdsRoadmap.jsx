@@ -8,6 +8,7 @@ import {
   Gauge, Tag, Columns3, Info, RefreshCw, Loader2, CloudOff, Cloud, BarChart3,
   ZoomIn, ZoomOut, Maximize2, Minimize2, LocateFixed, Move,
 } from 'lucide-react'
+import Tabs from '../components/UI/Tabs'
 
 // ─── Árvore campanha → conjunto → anúncios ───────────────────────────────────
 // Desenho em HTML puro: cada linha é uma campanha; os conectores são bordas.
@@ -572,18 +573,6 @@ export default function AdsRoadmap() {
   const faixa = useMemo(() => faixas.find((f) => f.id === faixaId) || faixas[0], [faixas, faixaId])
   const est = faixa.estrutura
 
-  const segBtn = (id, label) => (
-    <button
-      key={id}
-      onClick={() => setSeg(id)}
-      className={`px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all ${
-        seg === id ? 'bg-rl-fill text-white' : 'text-rl-subtle hover:text-rl-text hover:bg-rl-surface'
-      }`}
-    >
-      {label}
-    </button>
-  )
-
   return (
     <>
 
@@ -639,11 +628,11 @@ export default function AdsRoadmap() {
                   onClick={() => carregar(true)}
                   disabled={atualizando}
                   title={t('adsRoadmap.reler')}
-                  className="btn-secondary !px-3 !py-2 text-xs flex items-center gap-1.5 disabled:opacity-50"
+                  className="btn-secondary btn-sm"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${atualizando ? 'animate-spin' : ''}`} /> {t('adsRoadmap.atualizar')}
                 </button>
-                <a href={remoto?.url || LINKS.roadmapClickUp} target="_blank" rel="noopener noreferrer" className="btn-secondary !px-4 !py-2 text-xs flex items-center gap-1.5">
+                <a href={remoto?.url || LINKS.roadmapClickUp} target="_blank" rel="noopener noreferrer" className="btn-secondary btn-sm flex">
                   {t('adsRoadmap.editarNoClickup')} <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
@@ -668,11 +657,10 @@ export default function AdsRoadmap() {
                     </button>
                   ))}
                 </div>
-                <div className="flex items-center gap-1 p-1 rounded-xl bg-rl-surface border border-rl-border">
-                  {segBtn('b2c', 'B2C')}
-                  {segBtn('b2b', 'B2B')}
-                  {segBtn('ambos', t('adsRoadmap.ladoALado'))}
-                </div>
+                <Tabs
+                  valor={seg} onChange={setSeg}
+                  opcoes={[{ id: 'b2c', label: 'B2C' }, { id: 'b2b', label: 'B2B' }, { id: 'ambos', label: t('adsRoadmap.ladoALado') }]}
+                />
               </div>
               <div className="flex items-start gap-2 text-sm text-rl-subtle">
                 <Info className="w-4 h-4 text-rl-cyan shrink-0 mt-0.5" />

@@ -6,6 +6,7 @@ import { calcularBurndown, faseDoCiclo, fmtDiaMes, fmtHoras, sugerirCiclo, rotul
 import { useI18n } from '../../i18n'
 import { FOCO } from './Campos'
 import { DataInput } from './Calendario'
+import Kpi from '../UI/Kpi'
 
 function Burndown({ bd, unidade, ciclo }) {
   const { t } = useI18n()
@@ -35,15 +36,6 @@ function Burndown({ bd, unidade, ciclo }) {
         </>
       )}
     </svg>
-  )
-}
-
-function Tile({ k, v, sub, alerta }) {
-  return (
-    <div className="ln-card px-3 py-2.5 min-w-0">
-      <p className="text-2xs uppercase tracking-wider text-ln-t4 font-medium">{k}</p>
-      <p className={`text-xl font-semibold tabular tracking-tight ${alerta ? 'text-ln-red' : 'text-ln-t1'}`}>{v}{sub && <span className="text-sm font-normal text-ln-t4"> {sub}</span>}</p>
-    </div>
   )
 }
 
@@ -144,10 +136,10 @@ export default function CiclosView({ ciclos, ciclo, itens, onSel, vt, onToast, u
             </div>
           )}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 max-w-4xl">
-            <Tile k={t('ciclos.tiles.progresso')} v={`${pct}%`} />
-            <Tile k={unidade === 'horas' ? t('ciclos.tiles.horasFeitas') : t('ciclos.tiles.tarefasFeitas')} v={fmt(bd.feito)} sub={`/ ${fmt(bd.total)}`} />
-            <Tile k={t('ciclos.tiles.diaDoCiclo')} v={String(diaAtual)} sub={`/ ${bd.dias}`} />
-            <Tile k={t('ciclos.tiles.atrasadas')} v={String(atrasadas)} alerta={atrasadas > 0} />
+            <Kpi tipo="denso" label={t('ciclos.tiles.progresso')} valor={`${pct}%`} />
+            <Kpi tipo="denso" label={unidade === 'horas' ? t('ciclos.tiles.horasFeitas') : t('ciclos.tiles.tarefasFeitas')} valor={fmt(bd.feito)} extra={`/ ${fmt(bd.total)}`} />
+            <Kpi tipo="denso" label={t('ciclos.tiles.diaDoCiclo')} valor={String(diaAtual)} extra={`/ ${bd.dias}`} />
+            <Kpi tipo="denso" label={t('ciclos.tiles.atrasadas')} valor={String(atrasadas)} cor={atrasadas > 0 ? 'text-rl-red' : undefined} />
           </div>
           <div className="ln-card p-3 max-w-4xl">
             <div className="flex items-center justify-between mb-1">

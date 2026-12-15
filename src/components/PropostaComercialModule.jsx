@@ -58,7 +58,7 @@ export default function PropostaComercialModule({ project }) {
         </div>
         <div className="flex items-center gap-3 shrink-0">
           <AutoSaveIndicator />
-          <button onClick={handleExport} className="btn-secondary flex items-center gap-2 text-sm">
+          <button onClick={handleExport} className="btn-secondary">
             <FileDown className="w-4 h-4" />
             {t('proposta.exportarPdf')}
           </button>
@@ -126,7 +126,7 @@ export default function PropostaComercialModule({ project }) {
       {/* ── Footer ─────────────────────────────────────────────────────────── */}
       <div className="flex items-center justify-end gap-3 pt-1">
         <AutoSaveIndicator />
-        <button onClick={handleExport} className="btn-primary flex items-center gap-2 text-sm">
+        <button onClick={handleExport} className="btn-primary">
           <FileDown className="w-4 h-4" />
           {t('proposta.exportarPdf')}
         </button>

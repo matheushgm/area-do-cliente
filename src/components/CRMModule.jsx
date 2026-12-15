@@ -124,10 +124,10 @@ function AddContactForm({ onAdd, onCancel }) {
         className="input-field w-full text-xs py-2"
       />
       <div className="flex gap-2">
-        <button type="submit" className="btn-primary flex-1 text-xs py-1.5 flex items-center justify-center gap-1">
+        <button type="submit" className="btn-primary btn-sm flex-1">
           <Check className="w-3 h-3" /> {t('comum.adicionar')}
         </button>
-        <button type="button" onClick={onCancel} className="btn-secondary text-xs py-1.5 px-3">
+        <button type="button" onClick={onCancel} className="btn-secondary btn-sm">
           <X className="w-3 h-3" />
         </button>
       </div>
@@ -187,7 +187,7 @@ function StageModal({ initial, onSave, onClose }) {
         </div>
         <div className="flex gap-2">
           <button type="submit" className="btn-primary flex-1">{t('comum.salvar')}</button>
-          <button type="button" onClick={onClose} className="btn-secondary px-4">{t('comum.cancelar')}</button>
+          <button type="button" onClick={onClose} className="btn-secondary">{t('comum.cancelar')}</button>
         </div>
       </form>
     </Modal>
@@ -387,14 +387,14 @@ export default function CRMModule({ project }) {
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={handleShare}
-            className="btn-secondary flex items-center gap-2 text-sm"
+            className="btn-secondary"
           >
             {copied ? <Check className="w-4 h-4 text-rl-green" /> : <Link2 className="w-4 h-4" />}
             {copied ? t('crm.linkCopiado') : t('crm.compartilhar')}
           </button>
           <button
             onClick={handleFullscreen}
-            className="btn-primary flex items-center gap-2 text-sm"
+            className="btn-primary"
           >
             <Maximize2 className="w-4 h-4" />
             {t('crm.telaCheia')}

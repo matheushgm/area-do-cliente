@@ -104,7 +104,7 @@ export default function ContasVinculadas({ project, dash, showToast }) {
           <p className="text-xs text-rl-muted">{t('resultados.contas.sub')}</p>
         </div>
         <div className="relative shrink-0">
-          <button onClick={() => setAbrir((v) => !v)} className="btn-secondary text-sm flex items-center gap-1.5 !px-3 !py-1.5">
+          <button onClick={() => setAbrir((v) => !v)} className="btn-secondary btn-sm">
             <Plus className="w-4 h-4" /> {t('resultados.contas.vincular')}
           </button>
           {abrir && <Seletor dash={dash} projectId={project.id} onVincular={vincular} onFechar={() => setAbrir(false)} />}

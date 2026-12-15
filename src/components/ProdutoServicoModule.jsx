@@ -265,7 +265,7 @@ Gere o documento de briefing completo baseado nessas informações.`
           <button
             onClick={generateSummary}
             disabled={generating}
-            className="btn-secondary flex items-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn-secondary"
           >
             {generating
               ? <><Loader2 className="w-4 h-4 animate-spin" />{t('produto.gerando')}</>
@@ -467,7 +467,7 @@ Gere o documento de briefing completo baseado nessas informações.`
         <div className="flex justify-end pt-2">
           <button
             onClick={() => onSave(produtos)}
-            className="btn-primary flex items-center gap-2"
+            className="btn-primary"
           >
             <CheckCircle2 className="w-4 h-4" />
             {t('produto.salvar')}

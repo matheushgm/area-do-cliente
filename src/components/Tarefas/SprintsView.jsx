@@ -8,7 +8,7 @@ import { useSearchParams } from 'react-router-dom'
 import { AlertTriangle, BookOpenCheck, Check, CheckCircle2, ChevronDown, Lock, Plus, Target, Trash2, Users, X, Loader2 } from 'lucide-react'
 import { Avatar, FOCO, ItemMenu, Popover } from './Campos'
 import { DataInput } from './Calendario'
-import { BarraCarga, CartaoBurndown, TEXTO_CARGA, Tile, fmtPct } from './SprintComum'
+import { BarraCarga, CartaoBurndown, TEXTO_CARGA, fmtPct } from './SprintComum'
 import SprintMetas from './SprintMetas'
 import SprintPlanejar from './SprintPlanejar'
 import SprintAcompanhar from './SprintAcompanhar'
@@ -20,6 +20,7 @@ import {
   nTarefas, participantesDaSprint, pessoasPadraoDoSquad, planoDeFechamento, resumoDaPessoa, resumoDasMetas, resumoDoTime, sprintPadrao, sugerirSprint, velocidadeDaPessoa,
 } from '../../lib/sprints'
 import { useI18n } from '../../i18n'
+import Kpi from '../UI/Kpi'
 
 const PREF_SQUAD = 'tarefas.sprints.squad'
 // modo da URL → chave do rótulo (sprints.modo.*)
@@ -144,19 +145,19 @@ function VisaoTime({ sprint, fase, modo, linhas, resumos, time, membrosMap, s, s
       {topo}
       {modo === 'planejar' && (
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
-          <Tile k={t('sprints.time.planejado')} v={fmtMin(time.planejadoMin)} sub={nTarefas(time.ativos)} />
-          <Tile k={t('sprints.tile.confirmadas')} v={`${time.confirmadas}/${linhas.length}`} tom={linhas.length && time.confirmadas === linhas.length ? 'green' : undefined} />
-          <Tile k={t('sprints.time.horasPeloTipo')} v={String(time.semEstimativa)} sub={t('sprints.time.semEstimativa')} dica={t('sprints.time.horasPeloTipoDica')} />
+          <Kpi tipo="denso" label={t('sprints.time.planejado')} valor={fmtMin(time.planejadoMin)} extra={nTarefas(time.ativos)} />
+          <Kpi tipo="denso" label={t('sprints.tile.confirmadas')} valor={`${time.confirmadas}/${linhas.length}`} cor={linhas.length && time.confirmadas === linhas.length ? 'text-rl-green' : undefined} />
+          <Kpi tipo="denso" label={t('sprints.time.horasPeloTipo')} valor={String(time.semEstimativa)} extra={t('sprints.time.semEstimativa')} title={t('sprints.time.horasPeloTipoDica')} />
         </div>
       )}
       {modo === 'acompanhar' && (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-2">
-            <Tile k={t('sprints.tile.combinado')} v={fmtMin(time.compromissoMin)} sub={nTarefas(time.compromissoTarefas)} />
-            <Tile k={t('sprints.tile.entregue')} v={fmtMin(time.feitoMin)} sub={nTarefas(time.feitoTarefas)} tom={time.feitoTarefas ? 'green' : undefined} />
-            <Tile k={t('sprints.tile.falta')} v={fmtMin(time.restanteMin)} sub={nTarefas(time.abertas)} />
-            <Tile k={t('sprints.tile.foraDoPlano')} v={fmtMin(time.foraMin)} sub={nTarefas(time.foras)} tom={time.foras ? 'yellow' : undefined} />
-            <Tile k={t('sprints.tile.sayDo')} v={fmtPct(time.sayDo)} />
+            <Kpi tipo="denso" label={t('sprints.tile.combinado')} valor={fmtMin(time.compromissoMin)} extra={nTarefas(time.compromissoTarefas)} />
+            <Kpi tipo="denso" label={t('sprints.tile.entregue')} valor={fmtMin(time.feitoMin)} extra={nTarefas(time.feitoTarefas)} cor={time.feitoTarefas ? 'text-rl-green' : undefined} />
+            <Kpi tipo="denso" label={t('sprints.tile.falta')} valor={fmtMin(time.restanteMin)} extra={nTarefas(time.abertas)} />
+            <Kpi tipo="denso" label={t('sprints.tile.foraDoPlano')} valor={fmtMin(time.foraMin)} extra={nTarefas(time.foras)} cor={time.foras ? 'text-rl-gold' : undefined} />
+            <Kpi tipo="denso" label={t('sprints.tile.sayDo')} valor={fmtPct(time.sayDo)} />
           </div>
           <CartaoBurndown bd={bd} nome={t('sprints.time.burndownNome', { nome: sprint.nome })} />
         </>

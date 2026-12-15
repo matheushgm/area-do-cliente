@@ -172,7 +172,7 @@ export default function CreativeTestModal({ project, onClose, onToast }) {
         {err && <p className="text-xs text-rl-red flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" />{err}</p>}
 
         <button onClick={submit} disabled={saving}
-          className="btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-60">
+          className="btn-primary btn-lg w-full">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <FlaskConical className="w-4 h-4" />}
           {saving ? t('central.teste.enviando') : t('central.teste.subir')}
         </button>

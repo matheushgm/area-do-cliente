@@ -4,6 +4,7 @@
 import { useMemo, useState } from 'react'
 import { BarChart3, TrendingUp, TrendingDown, Maximize2 } from 'lucide-react'
 import { Empty } from './PortalUI'
+import Kpi from '../UI/Kpi'
 
 const CANAL = { meta: 'Meta Ads', google: 'Google Ads' }
 const brl = (n) => (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: n >= 1000 ? 0 : 2 })
@@ -23,16 +24,6 @@ function Delta({ v, inverso = false }) {
     <span className={`inline-flex items-center gap-1 text-2xs font-semibold ${Math.abs(v) < 0.005 ? 'text-rl-muted' : bom ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`}>
       <Ic className="w-3.5 h-3.5" />{v >= 0 ? '+' : ''}{(v * 100).toFixed(0)}% vs mês passado
     </span>
-  )
-}
-
-function Kpi({ rotulo, valor, delta, inverso, dica }) {
-  return (
-    <div className="rounded-xl bg-rl-surface p-3 sm:p-4" title={dica}>
-      <p className="text-2xs sm:text-xs font-semibold text-rl-muted">{rotulo}</p>
-      <p className="text-xl sm:text-2xl font-bold text-rl-text tabular-nums mt-0.5">{valor}</p>
-      <div className="mt-1"><Delta v={delta} inverso={inverso} /></div>
-    </div>
   )
 }
 
@@ -102,10 +93,10 @@ export default function PortalDashboard({ data }) {
           <p className="text-2xs text-rl-muted">{contas.length > 1 ? `${contas.length} contas somadas` : `${CANAL[atual.canal]} · ${atual.conta}`}</p>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
-          <Kpi rotulo="Investimento" valor={brl(total.inv)} delta={variacao(total.inv, total.invAnt)} />
-          <Kpi rotulo="Conversões" valor={int(total.conv)} delta={variacao(total.conv, total.convAnt)} dica="Conversas no WhatsApp, leads e vendas no Meta; conversões no Google" />
-          <Kpi rotulo="Custo por conversão" valor={cpa ? brl(cpa) : '—'} delta={cpa && cpaAnt ? variacao(cpa, cpaAnt) : null} inverso />
-          <Kpi rotulo="Cliques" valor={int(total.cliques)} delta={variacao(total.cliques, total.cliquesAnt)} />
+          <Kpi tipo="interno" label="Investimento" valor={brl(total.inv)} extra={<Delta v={variacao(total.inv, total.invAnt)} />} />
+          <Kpi tipo="interno" label="Conversões" valor={int(total.conv)} extra={<Delta v={variacao(total.conv, total.convAnt)} />} title="Conversas no WhatsApp, leads e vendas no Meta; conversões no Google" />
+          <Kpi tipo="interno" label="Custo por conversão" valor={cpa ? brl(cpa) : '—'} extra={<Delta v={cpa && cpaAnt ? variacao(cpa, cpaAnt) : null} inverso />} />
+          <Kpi tipo="interno" label="Cliques" valor={int(total.cliques)} extra={<Delta v={variacao(total.cliques, total.cliquesAnt)} />} />
         </div>
         <div className="mt-4"><Barras diario={total.diario} ini={p.de} ate={p.ate} /></div>
         <p className="text-2xs text-rl-muted mt-2">A comparação usa o mesmo trecho do mês passado ({dia(p.anteriorDe)} a {dia(p.anteriorAte)}).</p>

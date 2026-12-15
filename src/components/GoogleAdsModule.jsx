@@ -454,7 +454,7 @@ Use as informações do CONTEXTO COMPLETO DO CLIENTE (empresa, produto, personas
           onClick={() => exportGoogleAdsPDF(project)}
           disabled={totalKeywords === 0}
           title={totalKeywords === 0 ? t('googleAds.exportarSemPalavras') : t('googleAds.exportarTitulo')}
-          className="flex items-center gap-2 px-3 py-2 rounded-xl border border-rl-border text-sm text-rl-muted hover:text-rl-purple hover:border-rl-purple/40 hover:bg-rl-purple/5 transition-all disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+          className="btn-secondary shrink-0"
         >
           <FileDown className="w-4 h-4" />
           {t('googleAds.exportarPdf')}
@@ -609,7 +609,7 @@ Use as informações do CONTEXTO COMPLETO DO CLIENTE (empresa, produto, personas
             <button
               onClick={generate}
               disabled={!canGenerate || loading}
-              className="btn-primary flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="btn-primary"
             >
               {loading
                 ? <><Loader2 className="w-4 h-4 animate-spin" /> {t('googleAds.gerando')}</>
@@ -644,7 +644,7 @@ Use as informações do CONTEXTO COMPLETO DO CLIENTE (empresa, produto, personas
             <button
               onClick={() => { setResult(null); generate() }}
               disabled={loading}
-              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+              className="btn-secondary btn-sm"
             >
               <RotateCcw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               {t('googleAds.regerar')}
@@ -655,7 +655,7 @@ Use as informações do CONTEXTO COMPLETO DO CLIENTE (empresa, produto, personas
 
           <button
             onClick={() => setResult(null)}
-            className="btn-secondary flex items-center gap-2 text-sm"
+            className="btn-secondary"
           >
             {t('googleAds.alterarConfig')}
           </button>

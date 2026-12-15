@@ -210,7 +210,7 @@ function Lista({ metodologias, padroes, carregando, erro, podeEditar, onAbrir, o
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-rl-muted px-1">{t('callsMetodologia.proprias')}</h3>
         {podeEditar && (
-          <button type="button" onClick={onNova} className="btn-secondary text-sm inline-flex items-center gap-1.5">
+          <button type="button" onClick={onNova} className="btn-secondary">
             <Plus className="w-4 h-4" /> {t('callsMetodologia.novaEmBranco')}
           </button>
         )}
@@ -355,7 +355,7 @@ function Editor({ chamar, inicial, podeEditar: podeEditarNivel, onVoltar, onSalv
         <div className="glass-card !p-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-rl-text flex items-start gap-2 min-w-0"><Lock className="w-4 h-4 mt-0.5 shrink-0 text-rl-muted" />{t(podeEditarNivel ? 'callsMetodologia.padraoAviso' : 'callsMetodologia.padraoAvisoLeitura')}</p>
           {podeEditarNivel && (
-            <button type="button" onClick={() => onDuplicar(duplicar(m, t('callsMetodologia.copiaDe', { nome: m.nome.replace(/\s*\(padrão\)$/, '') })))} className="btn-primary text-sm inline-flex items-center gap-1.5">
+            <button type="button" onClick={() => onDuplicar(duplicar(m, t('callsMetodologia.copiaDe', { nome: m.nome.replace(/\s*\(padrão\)$/, '') })))} className="btn-primary">
               <Copy className="w-4 h-4" /> {t('callsMetodologia.duplicar')}
             </button>
           )}
@@ -404,7 +404,7 @@ function Editor({ chamar, inicial, podeEditar: podeEditarNivel, onVoltar, onSalv
           <p className="text-xs text-rl-muted mt-0.5">{t('callsMetodologia.etapasDica')}</p>
         </div>
         {podeEditar && (
-          <button type="button" onClick={() => gerar('todas')} disabled={!!gerando || !m.criterios.some((c) => c.nome.trim())} className="btn-secondary text-sm inline-flex items-center gap-1.5">
+          <button type="button" onClick={() => gerar('todas')} disabled={!!gerando || !m.criterios.some((c) => c.nome.trim())} className="btn-secondary">
             {gerando === 'todas' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             {semRubrica.length ? t('callsMetodologia.gerarFaltam', { count: semRubrica.length }) : t('callsMetodologia.gerarTodas')}
           </button>
@@ -506,7 +506,7 @@ function Editor({ chamar, inicial, podeEditar: podeEditarNivel, onVoltar, onSalv
       {aviso && !erro && <p className="text-sm text-emerald-600 dark:text-emerald-400">{aviso}</p>}
       {podeEditar && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onClick={salvar} disabled={salvando || !sujo || !m.nome.trim()} className="btn-primary inline-flex items-center gap-2">
+          <button type="button" onClick={salvar} disabled={salvando || !sujo || !m.nome.trim()} className="btn-primary">
             {salvando && <Loader2 className="w-4 h-4 animate-spin" />} {t('callsMetodologia.salvar')}
           </button>
           {meta && (confirmando ? (

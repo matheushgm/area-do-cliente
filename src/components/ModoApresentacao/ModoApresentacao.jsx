@@ -287,11 +287,11 @@ function TelaTarefas({ project, config, showToast }) {
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <button onClick={() => setModal({ dependeCliente: true })} disabled={semPasta}
-            className="btn-secondary text-xs flex items-center gap-1.5 !px-3 !py-1.5 disabled:opacity-50" title={semPasta ? tr('apresentacao.semPasta') : ''}>
+            className="btn-secondary btn-sm" title={semPasta ? tr('apresentacao.semPasta') : ''}>
             <Hand className="w-3.5 h-3.5" /> {tr('apresentacao.novaDemanda')}
           </button>
           <button onClick={() => setModal({ dependeCliente: false })} disabled={semPasta}
-            className="btn-primary text-xs flex items-center gap-1.5 !px-3 !py-1.5 disabled:opacity-50" title={semPasta ? tr('apresentacao.semPasta') : ''}>
+            className="btn-primary btn-sm" title={semPasta ? tr('apresentacao.semPasta') : ''}>
             <Plus className="w-3.5 h-3.5" /> {tr('apresentacao.novaAtividade')}
           </button>
         </div>
@@ -414,7 +414,7 @@ export default function ModoApresentacao({ project, hub, config, showToast, onCl
             </button>
           ))}
         </nav>
-        <button onClick={onClose} className="btn-secondary text-xs flex items-center gap-1.5 !px-3 !py-1.5 shrink-0" title={t('apresentacao.sairTitulo')}>
+        <button onClick={onClose} className="btn-secondary btn-sm shrink-0" title={t('apresentacao.sairTitulo')}>
           <X className="w-3.5 h-3.5" /> {t('apresentacao.sair')}
         </button>
       </header>

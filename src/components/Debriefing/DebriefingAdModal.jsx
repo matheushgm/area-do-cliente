@@ -11,6 +11,7 @@ import {
   formatoDoArquivo, useUrlsAssinadas,
 } from './arquivosCriativo'
 import { t as tSolto, useI18n } from '../../i18n'
+import Field from '../UI/Field'
 
 const STATUS_ICON = {
   rascunho: FileText,
@@ -579,7 +580,7 @@ export default function DebriefingAdModal({
             <button
               type="button"
               onClick={autoSuggestNome}
-              className="text-xs font-semibold px-3 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/30 transition-all whitespace-nowrap"
+              className="btn-secondary btn-sm whitespace-nowrap"
               title={t('centralAnuncio.sugerirDica')}
             >
               {t('centralAnuncio.sugerir')}
@@ -788,14 +789,14 @@ export default function DebriefingAdModal({
       <div className="mt-4 pt-3 border-t border-rl-border flex items-center justify-end gap-2">
         <button
           onClick={onClose}
-          className="text-xs px-4 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+          className="btn-secondary btn-sm"
         >
           {t('comum.cancelar')}
         </button>
         <button
           onClick={handleSave}
           disabled={!canSave}
-          className="flex items-center gap-1.5 text-xs px-4 py-2 rounded-xl bg-rl-fill text-white font-semibold hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          className="btn-primary btn-sm"
         >
           <Check className="w-3.5 h-3.5" /> {initial ? t('centralAnuncio.salvarAlteracoes') : t('centralAnuncio.salvarAnuncio')}
         </button>
@@ -826,7 +827,7 @@ function AprovacaoStatus({ aprovacao, version = 1, versionHistory = [], onEnviar
     <button
       type="button"
       onClick={onEnviar}
-      className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border border-rl-purple/40 text-rl-purple hover:bg-rl-purple/10 transition-all"
+      className="btn-soft btn-sm"
     >
       <Send className="w-3.5 h-3.5" /> {label}
     </button>
@@ -984,14 +985,3 @@ function VersionHistory({ versionHistory, onOpenMedia }) {
   )
 }
 
-export function Field({ label, hint, required, children }) {
-  return (
-    <div>
-      <label className="text-xs font-bold text-rl-text uppercase tracking-wide mb-1 block">
-        {label} {required && <span className="text-rl-red">*</span>}
-      </label>
-      {hint && <p className="text-2xs text-rl-muted mb-1.5">{hint}</p>}
-      {children}
-    </div>
-  )
-}

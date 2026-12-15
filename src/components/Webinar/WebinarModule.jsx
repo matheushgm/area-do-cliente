@@ -118,7 +118,7 @@ export default function WebinarModule({ project, webinars: webinarsProp, onPersi
           </div>
           <button
             onClick={() => exportWebinarPDF(editing, project)}
-            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/30 transition-all shrink-0"
+            className="btn-secondary btn-sm shrink-0"
             title={t('webinar.baixarPdfTitulo')}
           >
             <Download className="w-3.5 h-3.5" /> {t('webinar.baixarPdf')}
@@ -194,11 +194,7 @@ export default function WebinarModule({ project, webinars: webinarsProp, onPersi
         {!publicMode && (
           <button
             onClick={handleShare}
-            className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl border transition-all shrink-0 ${
-              copied
-                ? 'bg-rl-green/10 border-rl-green/30 text-rl-green'
-                : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/30'
-            }`}
+            className={`btn-secondary btn-sm shrink-0 ${copied ? 'bg-rl-green/10 border-rl-green/30 text-rl-green' : ''}`}
             title={t('webinar.compartilharTitulo')}
           >
             {copied
@@ -209,7 +205,7 @@ export default function WebinarModule({ project, webinars: webinarsProp, onPersi
         )}
         <button
           onClick={createWebinar}
-          className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all shrink-0"
+          className="btn-primary shrink-0"
         >
           <Plus className="w-4 h-4" /> {t('webinar.novo')}
         </button>
@@ -224,7 +220,7 @@ export default function WebinarModule({ project, webinars: webinarsProp, onPersi
           </div>
           <button
             onClick={createWebinar}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all"
+            className="btn-primary"
           >
             <Plus className="w-4 h-4" /> {t('webinar.criarPrimeiro')}
           </button>
@@ -291,7 +287,7 @@ export default function WebinarModule({ project, webinars: webinarsProp, onPersi
 
                 <button
                   onClick={() => { setEditingId(w.id); setActiveEtapa('abertura') }}
-                  className="mt-3 w-full flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/30 transition-all"
+                  className="btn-secondary btn-sm mt-3 w-full"
                 >
                   {t('webinar.abrir')} <ChevronRight className="w-3.5 h-3.5" />
                 </button>

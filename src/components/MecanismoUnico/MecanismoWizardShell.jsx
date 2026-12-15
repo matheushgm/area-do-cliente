@@ -92,7 +92,7 @@ export default function MecanismoWizardShell({
         <button
           onClick={() => goTo(stepIndex - 1)}
           disabled={stepIndex === 0}
-          className="btn-secondary flex items-center gap-1.5 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+          className="btn-secondary"
         >
           <ChevronLeft className="w-4 h-4" /> {t('comum.voltar')}
         </button>
@@ -104,7 +104,7 @@ export default function MecanismoWizardShell({
             </button>
           )}
           {!isFinal ? (
-            <button onClick={() => goTo(stepIndex + 1)} className="btn-primary flex items-center gap-1.5">
+            <button onClick={() => goTo(stepIndex + 1)} className="btn-primary">
               {t('mecanismo.shell.continuar')} <ChevronRight className="w-4 h-4" />
             </button>
           ) : (

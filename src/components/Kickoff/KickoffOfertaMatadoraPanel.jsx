@@ -134,7 +134,7 @@ export default function KickoffOfertaMatadoraPanel({ value, onSave }) {
         <div className="flex items-center justify-between gap-3 pt-2 border-t border-rl-border/40">
           <button
             onClick={prevStep}
-            className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+            className="btn-secondary btn-sm"
           >
             <ChevronLeft className="w-3.5 h-3.5" /> {t('kickoff.anterior')}
           </button>
@@ -151,7 +151,7 @@ export default function KickoffOfertaMatadoraPanel({ value, onSave }) {
           ) : (
             <button
               onClick={finish}
-              className="flex items-center gap-1.5 text-sm font-semibold px-3 py-2 rounded-xl bg-rl-green text-white hover:bg-rl-green/90 transition-all"
+              className="btn-primary"
             >
               <Sparkles className="w-4 h-4" /> {t('kickoff.om.verVeredito')}
             </button>

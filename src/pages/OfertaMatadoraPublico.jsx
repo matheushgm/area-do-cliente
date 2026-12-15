@@ -161,7 +161,7 @@ export default function OfertaMatadoraPublico() {
             <div className="flex items-center justify-center gap-3 pt-2">
               <button
                 onClick={() => exportOfertaPDF(oferta, { companyName })}
-                className="btn-secondary flex items-center gap-2 text-sm"
+                className="btn-secondary"
               >
                 <FileDown className="w-4 h-4" /> {t('ferramentasPublicas.baixarRespostas')}
               </button>

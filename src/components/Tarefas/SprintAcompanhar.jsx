@@ -3,10 +3,11 @@
 import { useMemo } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { Avatar } from './Campos'
-import { CartaoBurndown, LinhaTarefa, Tile, fmtPct } from './SprintComum'
+import { CartaoBurndown, LinhaTarefa, fmtPct } from './SprintComum'
 import { pessoaDoPerfil } from '../../lib/tarefas'
 import { calcularBurndownSprint, fmtMin, nTarefas } from '../../lib/sprints'
 import { useI18n } from '../../i18n'
+import Kpi from '../UI/Kpi'
 
 function Grupo({ titulo, itens, ctx, editavel, etiqueta }) {
   if (!itens.length) return null
@@ -36,11 +37,11 @@ export default function SprintAcompanhar({ sprint, fase, linha, resumo, ctx, mem
         </div>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-2">
-        <Tile k={t('sprints.tile.combinado')} v={fmtMin(resumo.compromissoMin)} sub={nTarefas(resumo.compromissoTarefas)} dica={t('sprints.tile.combinadoDica')} />
-        <Tile k={t('sprints.tile.entregue')} v={fmtMin(resumo.feitoMin)} sub={nTarefas(resumo.feitoTarefas)} tom={resumo.feitoTarefas ? 'green' : undefined} />
-        <Tile k={t('sprints.tile.falta')} v={fmtMin(resumo.restanteMin)} sub={nTarefas(resumo.abertas.length)} />
-        <Tile k={t('sprints.tile.foraDoPlano')} v={fmtMin(resumo.foraMin)} sub={nTarefas(resumo.foras.length)} tom={resumo.foras.length ? 'yellow' : undefined} dica={t('sprints.foraDoPlanoDica')} />
-        <Tile k={t('sprints.tile.sayDo')} v={fmtPct(resumo.sayDo)} dica={t('sprints.tile.sayDoDica')} />
+        <Kpi tipo="denso" label={t('sprints.tile.combinado')} valor={fmtMin(resumo.compromissoMin)} extra={nTarefas(resumo.compromissoTarefas)} title={t('sprints.tile.combinadoDica')} />
+        <Kpi tipo="denso" label={t('sprints.tile.entregue')} valor={fmtMin(resumo.feitoMin)} extra={nTarefas(resumo.feitoTarefas)} cor={resumo.feitoTarefas ? 'text-rl-green' : undefined} />
+        <Kpi tipo="denso" label={t('sprints.tile.falta')} valor={fmtMin(resumo.restanteMin)} extra={nTarefas(resumo.abertas.length)} />
+        <Kpi tipo="denso" label={t('sprints.tile.foraDoPlano')} valor={fmtMin(resumo.foraMin)} extra={nTarefas(resumo.foras.length)} cor={resumo.foras.length ? 'text-rl-gold' : undefined} title={t('sprints.foraDoPlanoDica')} />
+        <Kpi tipo="denso" label={t('sprints.tile.sayDo')} valor={fmtPct(resumo.sayDo)} title={t('sprints.tile.sayDoDica')} />
       </div>
       <CartaoBurndown bd={bd} nome={`${sprint.nome}, ${membro?.name || ''}`} />
       <Grupo titulo={t('sprints.acompanhar.faltaEntregar')} itens={planejadas} ctx={ctx} editavel={editavel} etiqueta={(c) => c.transbordo ? <span className="ln-pill !h-5 !px-1.5 text-2xs shrink-0">{t('sprints.transbordo')}</span> : null} />

@@ -15,6 +15,7 @@ import {
 import { WIREFRAME_TYPES, getWireframe } from './Wireframes'
 import { setByPath } from './Wireframes/wireframePrimitives'
 import TextoEditavelIA from './Editor/TextoEditavelIA'
+import Tabs from './UI/Tabs'
 
 // ─── System Prompt (baseado na skill criador-de-landing-page) ─────────────────
 const LANDING_SYSTEM = `Você é um especialista em planejamento e criação de copy de alta taxa de conversão para landing pages, usando a metodologia Revenue Lab.
@@ -385,31 +386,20 @@ function CopyCard({ lp, index, onDelete, onRegenerate, onRatingChange, onRefineD
             <>
               {/* Toggle Wireframe / Texto + Editar */}
               <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
-                <div className="flex items-center gap-1 p-0.5 rounded-xl bg-rl-surface/60 border border-rl-border/40 w-fit">
-                  <button
-                    onClick={() => { setView('wireframe') }}
-                    className={`flex items-center gap-1.5 text-2xs font-semibold px-3 py-1.5 rounded-lg transition-all ${
-                      view === 'wireframe' ? 'bg-rl-green/15 text-rl-green' : 'text-rl-muted hover:text-rl-text'
-                    }`}
-                  >
-                    <LayoutTemplate className="w-3.5 h-3.5" /> {t('landingPage.wireframe')}
-                  </button>
-                  <button
-                    onClick={() => { setView('texto'); setEditing(false) }}
-                    className={`flex items-center gap-1.5 text-2xs font-semibold px-3 py-1.5 rounded-lg transition-all ${
-                      view === 'texto' ? 'bg-rl-green/15 text-rl-green' : 'text-rl-muted hover:text-rl-text'
-                    }`}
-                  >
-                    <FileText className="w-3.5 h-3.5" /> {t('landingPage.texto')}
-                  </button>
-                </div>
+                <Tabs
+                  pequeno valor={view} onChange={(id) => { setView(id); if (id === 'texto') setEditing(false) }}
+                  opcoes={[
+                    { id: 'wireframe', label: t('landingPage.wireframe'), icon: LayoutTemplate },
+                    { id: 'texto', label: t('landingPage.texto'), icon: FileText },
+                  ]}
+                />
                 {view === 'wireframe' && (
                   <div className="flex items-center gap-2">
                     <button
                       onClick={handleDownloadWireframe}
                       disabled={downloading}
                       title={t('landingPage.baixarPngTitulo')}
-                      className="flex items-center gap-1.5 text-2xs font-semibold px-3 py-1.5 rounded-lg border bg-rl-surface border-rl-border/40 text-rl-muted hover:text-rl-blue transition-all disabled:opacity-50"
+                      className="btn-secondary btn-sm"
                     >
                       {downloading
                         ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> {t('landingPage.gerando')}</>
@@ -419,7 +409,7 @@ function CopyCard({ lp, index, onDelete, onRegenerate, onRatingChange, onRefineD
                       onClick={handleDownloadHtml}
                       disabled={downloading}
                       title={t('landingPage.baixarHtmlTitulo')}
-                      className="flex items-center gap-1.5 text-2xs font-semibold px-3 py-1.5 rounded-lg border bg-rl-surface border-rl-border/40 text-rl-muted hover:text-rl-blue transition-all disabled:opacity-50"
+                      className="btn-secondary btn-sm"
                     >
                       <FileCode2 className="w-3.5 h-3.5" /> {t('landingPage.baixarHtml')}
                     </button>
@@ -838,14 +828,14 @@ Crie uma copy COMPLETA de landing page com as 6 dobras.${baseClause} Use APENAS 
         <button
           onClick={generate}
           disabled={loading}
-          className="btn-primary flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="btn-primary"
         >
           {loading
             ? <><Loader2 className="w-4 h-4 animate-spin" /> {t('landingPage.gerandoCopy')}</>
             : <><Sparkles className="w-4 h-4" /> {isRegen ? t('landingPage.regerarCopy') : t('landingPage.gerarCopy')}</>
           }
         </button>
-        <button onClick={onCancel} disabled={loading} className="btn-secondary text-sm">
+        <button onClick={onCancel} disabled={loading} className="btn-secondary">
           {t('landingPage.cancelar')}
         </button>
       </div>
@@ -990,7 +980,7 @@ Reescreva APENAS esta dobra aplicando a melhoria solicitada. Mantenha o mesmo ca
         {!showForm && (
           <button
             onClick={handleNewCopy}
-            className="btn-primary flex items-center gap-2 shrink-0 text-sm"
+            className="btn-primary shrink-0"
           >
             <Plus className="w-4 h-4" /> {t('landingPage.novaCopy')}
           </button>
@@ -1021,7 +1011,7 @@ Reescreva APENAS esta dobra aplicando a melhoria solicitada. Mantenha o mesmo ca
             {t('landingPage.vazioTexto')} <span className="text-rl-green font-semibold">VSL</span>{t('landingPage.vazioTextoFim')}
           </p>
           <div className="text-center">
-            <button onClick={handleNewCopy} className="btn-primary flex items-center gap-2 mx-auto">
+            <button onClick={handleNewCopy} className="btn-primary flex mx-auto">
               <Sparkles className="w-4 h-4" /> {t('landingPage.gerarPrimeira')}
             </button>
           </div>

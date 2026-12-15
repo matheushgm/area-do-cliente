@@ -6,6 +6,7 @@ import { downloadBlob, slugify } from '../../lib/htmlToJpg'
 import { useToast } from '../../hooks/useToast'
 import Toast from '../UI/Toast'
 import { useI18n } from '../../i18n'
+import Tabs from '../UI/Tabs'
 
 // Escala da preview por formato (largura do iframe é sempre 1080 nativo).
 const PREVIEW_SCALE = { feed: 0.5, story: 0.28 }
@@ -222,14 +223,14 @@ export default function AdWireframePanel({ project }) {
           <div className="flex flex-wrap gap-2 pt-2">
             <button
               onClick={handleDownloadCurrent}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rl-fill text-white hover:bg-rl-purple/90 transition-all"
+              className="btn-primary"
             >
               <Download className="w-4 h-4" />
               {t('criativosVisual.wireframes.baixarHtml', { formato: format === 'feed' ? 'Feed' : 'Story' })}
             </button>
             <button
               onClick={handleDownloadBoth}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-rl-border text-rl-muted hover:text-rl-text hover:border-rl-purple/30 transition-all"
+              className="btn-secondary"
             >
               <Download className="w-4 h-4" />
               {t('criativosVisual.wireframes.baixarDois')}
@@ -241,22 +242,7 @@ export default function AdWireframePanel({ project }) {
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label className="label-field mb-0">{t('criativosVisual.preview')}</label>
-            <div className="flex items-center gap-1 p-0.5 rounded-lg bg-rl-surface border border-rl-border">
-              {AD_FORMATS.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setFormat(f.id)}
-                  className={`px-2.5 py-1 rounded-md text-2xs font-semibold transition-all ${
-                    format === f.id
-                      ? 'bg-rl-fill text-white shadow-sm'
-                      : 'text-rl-muted hover:text-rl-text'
-                  }`}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
+            <Tabs pequeno valor={format} onChange={setFormat} opcoes={AD_FORMATS} />
           </div>
           <div className="rounded-xl border border-rl-border bg-rl-surface/30 p-4 flex items-center justify-center">
             <div

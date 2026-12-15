@@ -134,7 +134,7 @@ export default function PortalSolicitacoes({ projectId, token, pedidosEstado }) 
               <p className="text-base font-bold text-rl-text">Do que você precisa?</p>
               <p className="text-xs text-rl-muted">Cada pedido pergunta só o necessário para o time começar sem voltar com dúvida.</p>
             </div>
-            <button type="button" onClick={() => setNovo({ tipo: null })} className="btn-primary text-sm inline-flex items-center gap-1.5"><Plus className="w-4 h-4" /> Nova solicitação</button>
+            <button type="button" onClick={() => setNovo({ tipo: null })} className="btn-primary"><Plus className="w-4 h-4" /> Nova solicitação</button>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             {ATALHOS.map((id) => {

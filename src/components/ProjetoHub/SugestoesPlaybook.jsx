@@ -129,7 +129,7 @@ function Sugestao({ s, onAceitar, onDescartar }) {
         <button onClick={() => onAceitar(s)} className="flex items-center justify-center gap-1 text-xs font-semibold px-2.5 py-2 rounded-lg bg-rl-green/10 text-rl-green border border-rl-green/30" title={t('sugestoes.aceitarTitle')}>
           <Check className="w-3.5 h-3.5" /> {t('sugestoes.aceitar')}
         </button>
-        <button onClick={() => onDescartar(s)} className="flex items-center justify-center gap-1 text-xs font-semibold px-2.5 py-2 rounded-lg text-rl-muted border border-rl-border" title={t('sugestoes.descartarTitle')}>
+        <button onClick={() => onDescartar(s)} className="btn-secondary btn-sm" title={t('sugestoes.descartarTitle')}>
           <X className="w-3.5 h-3.5" /> {t('sugestoes.descartar')}
         </button>
       </div>

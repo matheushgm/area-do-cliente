@@ -326,7 +326,7 @@ export default function CriativoVisualPanel({ project }) {
                 <button
                   onClick={handleGenerateAI}
                   disabled={generating || !headline.trim()}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rl-fill text-white hover:bg-rl-purple/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  className="btn-primary"
                 >
                   {generating
                     ? <><Loader2 className="w-4 h-4 animate-spin" />{t('criativosVisual.visual.gerando')}</>
@@ -335,7 +335,7 @@ export default function CriativoVisualPanel({ project }) {
                 </button>
                 <button
                   onClick={handleApplyDirect}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-rl-border text-rl-muted hover:text-rl-text hover:border-rl-purple/30 transition-all"
+                  className="btn-secondary"
                   title={t('criativosVisual.visual.aplicarSemIaDica')}
                 >
                   {t('criativosVisual.visual.aplicarSemIa')}

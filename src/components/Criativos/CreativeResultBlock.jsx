@@ -323,7 +323,7 @@ function ChunkCard({ item, index, type, companyName, onChange, onRefine, onDelet
                 <button
                   onClick={submitRefine}
                   disabled={!refineNote.trim()}
-                  className="flex items-center gap-1.5 text-2xs px-3 py-1.5 rounded-lg bg-rl-purple/10 border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/20 transition-all disabled:opacity-50"
+                  className="btn-soft btn-sm"
                 >
                   <Sparkles className="w-3 h-3" /> {t('criativos.resultado.refinar')}
                 </button>
@@ -405,7 +405,7 @@ export default function CreativeResultBlock({ content, type, companyName, onChun
         </span>
         <button
           onClick={copyAll}
-          className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+          className="btn-secondary btn-sm"
         >
           {allCopied ? <CheckCheck className="w-3.5 h-3.5 text-rl-green" /> : <Copy className="w-3.5 h-3.5" />}
           {allCopied ? t('criativos.resultado.tudoCopiado') : t('criativos.resultado.copiarTudo')}

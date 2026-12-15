@@ -56,8 +56,8 @@ function EntrevistaItem({ cargo, e, aberta, onToggle, onAbrir, onExcluir }) {
             </details>
           )}
           <div className="flex gap-2 justify-end">
-            <button type="button" onClick={onExcluir} className="btn-ghost text-xs inline-flex items-center gap-1.5 hover:!text-rl-red"><Trash2 className="w-3.5 h-3.5" /> Excluir</button>
-            <button type="button" onClick={onAbrir} className="btn-secondary text-xs inline-flex items-center gap-1.5"><ClipboardList className="w-3.5 h-3.5" /> Abrir roteiro</button>
+            <button type="button" onClick={onExcluir} className="btn-ghost btn-sm hover:!text-rl-red"><Trash2 className="w-3.5 h-3.5" /> Excluir</button>
+            <button type="button" onClick={onAbrir} className="btn-secondary btn-sm"><ClipboardList className="w-3.5 h-3.5" /> Abrir roteiro</button>
           </div>
         </div>
       )}
@@ -299,7 +299,7 @@ export default function CandidatoPerfil({ cargoId, candidatoId, showToast }) {
                   <FileText className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{c.curriculo_nome || 'Abrir'}</span>
                 </button>
               ) : <span className="text-xs text-rl-muted">Nenhum anexado</span>}
-              <label className="ml-auto btn-ghost text-xs inline-flex items-center gap-1 cursor-pointer shrink-0">
+              <label className="btn-ghost btn-sm ml-auto shrink-0">
                 {enviando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                 {c.curriculo_path ? 'Trocar' : 'Anexar'}
                 <input type="file" className="hidden" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.txt" onChange={(e) => { trocarCurriculo(e.target.files?.[0]); e.target.value = '' }} />
@@ -321,7 +321,7 @@ export default function CandidatoPerfil({ cargoId, candidatoId, showToast }) {
 
       <div className="flex items-center gap-2">
         <h3 className="text-sm font-bold text-rl-text flex-1">Histórico de entrevistas</h3>
-        <button type="button" onClick={novaEntrevista} className="btn-primary text-sm inline-flex items-center gap-2">
+        <button type="button" onClick={novaEntrevista} className="btn-primary">
           <Plus className="w-4 h-4" /> Nova entrevista
         </button>
       </div>

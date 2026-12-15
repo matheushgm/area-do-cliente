@@ -19,11 +19,13 @@ import {
   countValidacao, vereditoValidacao,
 } from './mecanismoUnicoData'
 import { hydrateMecanismo, buildPitch } from './mecanismoShared'
-import { Label, Field, DynamicStringList, DynamicTable } from './Fields'
+import { Label, DynamicStringList, DynamicTable } from './Fields'
 import MecanismoWizardShell from './MecanismoWizardShell'
 import { StepPitchPreview } from './WizardSteps'
 import { useI18n } from '../../i18n'
 import { instrucaoDeIdioma } from '../../lib/claude'
+import Field from '../UI/Field'
+import Tabs from '../UI/Tabs'
 
 // Rótulo = mecanismo.secoes.<id>, traduzido no render.
 const SECOES = [
@@ -252,7 +254,7 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
         <button
           onClick={handleGenerateAI}
           disabled={aiLoading}
-          className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+          className="btn-secondary btn-sm"
         >
           <RotateCcw className="w-3.5 h-3.5" /> {t('mecanismo.regerarIA')}
         </button>
@@ -261,7 +263,7 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
         <button
           onClick={handleGenerateAI}
           disabled={aiLoading || !pitch}
-          className="flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          className="btn-primary btn-sm"
         >
           {aiLoading
             ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> {t('mecanismo.refinando')}</>
@@ -319,7 +321,7 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
           <button
             onClick={handleGeneratePositioning}
             disabled={posLoading}
-            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2.5 rounded-xl bg-rl-blue text-white hover:bg-rl-blue/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-primary"
           >
             <Target className="w-4 h-4" /> {t('mecanismo.construirPos')}
           </button>
@@ -348,7 +350,7 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
               <button
                 onClick={handleGeneratePositioning}
                 disabled={posLoading}
-                className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+                className="btn-secondary btn-sm"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> {t('mecanismo.regerar')}
               </button>
@@ -381,7 +383,7 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={copyClientLink}
-            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/30 transition-all"
+            className="btn-secondary btn-sm"
             title={t('mecanismo.linkTitle')}
           >
             {linkCopied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Link2 className="w-3.5 h-3.5" />}
@@ -389,7 +391,7 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
           </button>
           <button
             onClick={handleExportPDF}
-            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/30 transition-all"
+            className="btn-secondary btn-sm"
             title={t('mecanismo.pdfTitle')}
           >
             <FileDown className="w-3.5 h-3.5" /> {t('mecanismo.exportarPdf')}
@@ -398,26 +400,13 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
       </div>
 
       {/* Seletor de visão — guiado (passo-a-passo) ou seções (tudo na tela) */}
-      <div className="flex items-center gap-1 p-1 rounded-xl bg-rl-surface border border-rl-border w-fit">
-        {[
-          { id: 'guiado', label: t('mecanismo.visoes.guiado'), Icon: Footprints, hint: t('mecanismo.visoes.guiadoHint') },
-          { id: 'secoes', label: t('mecanismo.visoes.secoes'), Icon: LayoutList, hint: t('mecanismo.visoes.secoesHint') },
-        ].map((v) => {
-          const active = view === v.id
-          return (
-            <button
-              key={v.id}
-              onClick={() => setView(v.id)}
-              title={v.hint}
-              className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg transition-all ${
-                active ? 'bg-rl-fill text-white' : 'text-rl-muted hover:text-rl-text'
-              }`}
-            >
-              <v.Icon className="w-3.5 h-3.5" /> {v.label}
-            </button>
-          )
-        })}
-      </div>
+      <Tabs
+        valor={view} onChange={setView}
+        opcoes={[
+          { id: 'guiado', label: t('mecanismo.visoes.guiado'), icon: Footprints, title: t('mecanismo.visoes.guiadoHint') },
+          { id: 'secoes', label: t('mecanismo.visoes.secoes'), icon: LayoutList, title: t('mecanismo.visoes.secoesHint') },
+        ]}
+      />
 
       {/* Quote-blocks de introdução */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -449,7 +438,7 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
           finalFooter={
             <button
               onClick={() => setView('secoes')}
-              className="btn-secondary flex items-center gap-1.5 text-sm"
+              className="btn-secondary"
             >
               <LayoutList className="w-4 h-4" /> {t('mecanismo.verTudo')}
             </button>

@@ -379,13 +379,13 @@ ${sections.join('\n\n')}`
           <AutoSaveIndicator />
           <button
             onClick={() => exportPersonasPDF(personas, project)}
-            className="btn-secondary flex items-center gap-2 text-sm"
+            className="btn-secondary"
             title={t('personas.exportarPdf')}
           >
             <FileDown className="w-4 h-4" />
             PDF
           </button>
-          <button onClick={addPersona} className="btn-secondary flex items-center gap-2 text-sm">
+          <button onClick={addPersona} className="btn-secondary">
             <UserPlus className="w-4 h-4" />
             {t('personas.nova')}
           </button>
@@ -476,7 +476,7 @@ ${sections.join('\n\n')}`
             <button
               onClick={generate}
               disabled={!hasAnswers || loading}
-              className="btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn-primary btn-lg w-full"
             >
               {loading ? (
                 <><Loader2 className="w-4 h-4 animate-spin" /> {t('personas.gerando')}</>
@@ -526,7 +526,7 @@ ${sections.join('\n\n')}`
         <div className="flex justify-end pt-2">
           <button
             onClick={() => onSave(personas)}
-            className="btn-primary flex items-center gap-2"
+            className="btn-primary"
           >
             <CheckCircle2 className="w-4 h-4" />
             {t('personas.concluir')}

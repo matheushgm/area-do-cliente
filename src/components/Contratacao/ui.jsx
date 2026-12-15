@@ -3,6 +3,7 @@ import { useOutletContext, Link } from 'react-router-dom'
 import { Menu, ChevronRight } from 'lucide-react'
 import { NIVEL_ROTULO, NIVEL_COR, STATUS_CANDIDATO } from '../../lib/contratacao'
 import { RESULTADOS_TRIAGEM } from '../../lib/triagemVaga'
+import Pill from '../UI/Pill'
 
 // Classes literais (o Tailwind não enxerga classe montada por template).
 export const COR = {
@@ -12,15 +13,6 @@ export const COR = {
   green: { txt: 'text-rl-green', bg: 'bg-rl-green/10', borda: 'border-rl-green/40', solido: 'bg-rl-green' },
   purple: { txt: 'text-rl-purple', bg: 'bg-rl-purple/10', borda: 'border-rl-purple/40', solido: 'bg-rl-purple' },
   muted: { txt: 'text-rl-muted', bg: 'bg-rl-surface', borda: 'border-rl-border', solido: 'bg-rl-muted' },
-}
-
-export function Pill({ cor = 'muted', children, className = '' }) {
-  const c = COR[cor] || COR.muted
-  return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-semibold border ${c.txt} ${c.bg} ${c.borda} ${className}`}>
-      {children}
-    </span>
-  )
 }
 
 export function NivelBadge({ nivel, className = '' }) {

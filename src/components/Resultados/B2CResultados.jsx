@@ -14,6 +14,7 @@ import { getUnidades } from '../../lib/constants'
 import { investimentoPorUnidade } from '../../lib/roasPorUnidade'
 import { exportResultadosB2CPDF } from '../../utils/exportPDF'
 import { useI18n, localeAtual } from '../../i18n'
+import Tabs from '../UI/Tabs'
 
 // ─── Form compartilhado (dia e semana) ────────────────────────────────────────
 // B2C não tem MQL/SQL — o funil é Lead → Venda. O campo "Vendas (qtd)" é
@@ -64,8 +65,8 @@ function B2CEntryForm({ initial = {}, onSave, onCancel }) {
           </div>
         )}
         <div className="flex gap-2 ml-auto">
-          <button onClick={onCancel} className="btn-secondary flex items-center gap-1 text-sm"><X size={13} /> {t('comum.cancelar')}</button>
-          <button onClick={() => onSave(form)} className="btn-primary flex items-center gap-1.5 text-sm"><Check size={13} /> {t('comum.salvar')}</button>
+          <button onClick={onCancel} className="btn-secondary"><X size={13} /> {t('comum.cancelar')}</button>
+          <button onClick={() => onSave(form)} className="btn-primary"><Check size={13} /> {t('comum.salvar')}</button>
         </div>
       </div>
     </div>
@@ -362,11 +363,7 @@ export default function B2CView({ resultados, onUpdate, clientShareToken, getOrC
           {(clientShareToken || getOrCreateShareToken) && (
             <button
               onClick={copyLink}
-              className={`flex items-center gap-2 text-sm px-4 py-2 rounded-xl border font-medium transition-all ${
-                copied
-                  ? 'bg-rl-green/10 border-rl-green/30 text-rl-green'
-                  : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-text hover:border-rl-purple/30'
-              }`}
+              className={`btn-secondary ${copied ? 'bg-rl-green/10 border-rl-green/30 text-rl-green' : ''}`}
               title={t('resultados.acoes.tituloLinkB2c')}
             >
               {copied ? <CheckCircle2 size={14} /> : <Link2 size={14} />}
@@ -379,7 +376,7 @@ export default function B2CView({ resultados, onUpdate, clientShareToken, getOrC
               companyName, resultados, year, month, mode: mesAnual ? mesAnual.fonte : mode,
               weekRanges: weeks, unidades, plan, MONTH_NAMES,
             })}
-            className="btn-secondary flex items-center gap-2 text-sm whitespace-nowrap"
+            className="btn-secondary whitespace-nowrap"
             title={t('resultados.acoes.tituloPdf')}
           >
             <FileDown size={15} />
@@ -402,22 +399,16 @@ export default function B2CView({ resultados, onUpdate, clientShareToken, getOrC
 
       {/* ── Lançamentos: diário, semanal ou por unidade ──────────────────────────── */}
       <div className="space-y-3">
-        <div className="inline-flex p-1 rounded-xl bg-rl-surface border border-rl-border">
-          {[
-            { id: 'diario',   label: t('resultados.modos.diario') },
-            { id: 'semanal',  label: t('resultados.modos.semanal') },
-            { id: 'anual',    label: t('resultados.modos.anual') },
+        <Tabs
+          valor={mode}
+          onChange={(id) => { setMode(id); setEditing(null); setEditingWeek(null) }}
+          opcoes={[
+            { id: 'diario', label: t('resultados.modos.diario') },
+            { id: 'semanal', label: t('resultados.modos.semanal') },
+            { id: 'anual', label: t('resultados.modos.anual') },
             ...(unidades ? [{ id: 'unidades', label: t('resultados.modos.porLoja') }] : []),
-          ].map(opt => (
-            <button
-              key={opt.id}
-              onClick={() => { setMode(opt.id); setEditing(null); setEditingWeek(null) }}
-              className={`px-3.5 py-1.5 rounded-lg text-sm transition-colors ${mode === opt.id ? 'bg-rl-card text-rl-text font-semibold shadow-sm' : 'text-rl-subtle hover:text-rl-text'}`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
+          ]}
+        />
 
         {mode === 'diario' && (
           <TabelaPeriodos

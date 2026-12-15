@@ -557,13 +557,13 @@ export default function NewOnboarding() {
           </p>
 
           <div className="flex gap-3 justify-center">
-            <button onClick={() => navigate('/clientes')} className="btn-ghost flex items-center gap-2">
+            <button onClick={() => navigate('/clientes')} className="btn-ghost">
               <ArrowLeft className="w-4 h-4" /> {t('onboarding.dashboard')}
             </button>
             {createdId && (
               <button
                 onClick={() => navigate(cliente(createdId))}
-                className="btn-primary flex items-center gap-2"
+                className="btn-primary"
               >
                 {t('onboarding.verProjeto')} <ArrowRight className="w-4 h-4" />
               </button>
@@ -1182,7 +1182,7 @@ export default function NewOnboarding() {
 
           {/* ─── Navigation ────────────────────────────────────── */}
           <div className="flex items-center justify-between mt-8 pt-6 border-t border-rl-border">
-            <button onClick={prev} className="btn-secondary flex items-center gap-2">
+            <button onClick={prev} className="btn-secondary">
               <ArrowLeft className="w-4 h-4" />
               {step === 0 ? t('comum.cancelar') : t('onboarding.anterior')}
             </button>
@@ -1198,7 +1198,7 @@ export default function NewOnboarding() {
               ))}
             </div>
 
-            <button onClick={next} className="btn-primary flex items-center gap-2">
+            <button onClick={next} className="btn-primary">
               {step === STEPS.length - 1
                 ? <><Rocket className="w-4 h-4" /> {t('onboarding.criarProjeto')}</>
                 : <>{t('onboarding.proximo')} <ArrowRight className="w-4 h-4" /></>

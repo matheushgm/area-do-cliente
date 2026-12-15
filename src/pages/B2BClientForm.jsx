@@ -47,10 +47,10 @@ function WeekForm({ initial = {}, onSave, onCancel }) {
       </div>
       <div className="flex gap-2 pt-1">
         <button onClick={() => onSave(form)}
-          className="btn-primary flex-1 flex items-center justify-center gap-1.5 text-sm">
+          className="btn-primary flex-1">
           <Check size={13} /> {t('formB2b.salvar')}
         </button>
-        <button onClick={onCancel} className="btn-secondary flex items-center gap-1 text-sm" aria-label={t('formB2b.cancelar')} title={t('formB2b.cancelar')}>
+        <button onClick={onCancel} className="btn-secondary" aria-label={t('formB2b.cancelar')} title={t('formB2b.cancelar')}>
           <X size={13} />
         </button>
       </div>

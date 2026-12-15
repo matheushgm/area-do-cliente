@@ -280,7 +280,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
           <button
             onClick={addProblema}
             disabled={!problemaInput.trim() || problemas.length >= MAX_PROBLEMAS}
-            className="btn-primary px-4 py-2 text-sm flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-primary"
           >
             <Plus className="w-4 h-4" />
             {t('comum.adicionar')}
@@ -517,7 +517,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
         {/* Botão adicionar */}
         <button
           onClick={addConcorrente}
-          className="mt-4 btn-secondary flex items-center gap-2 text-sm"
+          className="btn-secondary mt-4"
         >
           <Plus className="w-4 h-4" />
           {t('estrategia.benchmark.adicionar')}
@@ -582,7 +582,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
           </div>
         )}
 
-        <button onClick={addRisco} className="btn-secondary flex items-center gap-2 text-sm">
+        <button onClick={addRisco} className="btn-secondary">
           <Plus className="w-4 h-4" />
           {t('estrategia.riscos.adicionar')}
         </button>
@@ -868,7 +868,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
       <div className="flex items-center justify-between gap-3 pt-2 border-t border-rl-border">
         <button
           onClick={handleExport}
-          className="btn-secondary flex items-center gap-2 text-sm"
+          className="btn-secondary"
         >
           <FileDown className="w-4 h-4" />
           {t('estrategia.exportarPdf')}
@@ -877,7 +877,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
           <AutoSaveIndicator />
           <button
             onClick={handleSave}
-            className="btn-primary flex items-center gap-2 text-sm"
+            className="btn-primary"
           >
             <Save className="w-4 h-4" />
             {t('estrategia.salvar')}

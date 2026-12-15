@@ -170,7 +170,7 @@ export default function RoteirosExpressPublico() {
           <h1 className="text-lg font-bold text-rl-text mb-1">{t('roteirosPublico.problema')}</h1>
           <p className="text-sm text-rl-muted mb-1">{error}</p>
           <p className="text-xs text-rl-muted mb-5">{t('roteirosPublico.respostasSalvas')}</p>
-          <button onClick={finish} className="btn-primary inline-flex items-center gap-2 text-sm px-5 py-2.5">
+          <button onClick={finish} className="btn-primary">
             <Sparkles className="w-4 h-4" /> {t('roteirosPublico.tentarNovamente')}
           </button>
         </div>
@@ -236,18 +236,18 @@ export default function RoteirosExpressPublico() {
                       <p className="text-2xs text-rl-muted">{t('roteirosPublico.umRefinoAntes')}<strong>{t('roteirosPublico.umRefino')}</strong>{t('roteirosPublico.umRefinoDepois')}</p>
                       <div className="flex items-center gap-2">
                         <button onClick={() => applyRefine(idx)} disabled={!refineNote.trim()}
-                          className="btn-primary flex items-center gap-1.5 text-xs px-3 py-1.5 disabled:opacity-50">
+                          className="btn-primary btn-sm">
                           <Send className="w-3.5 h-3.5" /> {t('roteirosPublico.aplicar')}
                         </button>
                         <button onClick={() => { setRefiningIdx(null); setRefineNote('') }}
-                          className="text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all">
+                          className="btn-secondary btn-sm">
                           {t('roteirosPublico.cancelar')}
                         </button>
                       </div>
                     </div>
                   ) : (
                     <button onClick={() => { setRefiningIdx(idx); setRefineNote(''); setRefineStream('') }}
-                      className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/40 transition-all">
+                      className="btn-secondary btn-sm">
                       <Wand2 className="w-3.5 h-3.5" /> {t('roteirosPublico.refinar')}
                     </button>
                   )
@@ -332,12 +332,12 @@ export default function RoteirosExpressPublico() {
 
             {!isContact ? (
               <button onClick={next} disabled={!canAdvance}
-                className="btn-primary flex items-center gap-2 text-sm px-6 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                className="btn-primary">
                 {t('roteirosPublico.continuar')} <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
               <button onClick={finish} disabled={!contactValid}
-                className="btn-primary flex items-center gap-2 text-sm px-6 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                className="btn-primary">
                 <Sparkles className="w-4 h-4" /> {t('roteirosPublico.gerar')}
               </button>
             )}

@@ -164,7 +164,7 @@ export default function CompartilhamentoModule({ project, showToast }) {
               </p>
             </div>
           </div>
-          <button onClick={openNew} className="btn-primary flex items-center gap-2 text-sm">
+          <button onClick={openNew} className="btn-primary">
             <Plus className="w-4 h-4" /> {t('compartilhamento.novaChave')}
           </button>
         </div>
@@ -172,11 +172,11 @@ export default function CompartilhamentoModule({ project, showToast }) {
         <div className="mt-4 flex items-center gap-2 flex-wrap">
           <span className="text-xs text-rl-muted">{t('compartilhamento.linkPortal')}</span>
           <code className="text-xs px-2.5 py-1.5 rounded-lg bg-rl-bg border border-rl-border text-rl-text truncate max-w-full">{url}</code>
-          <button onClick={copyUrl} className="btn-secondary flex items-center gap-1.5 text-xs px-2.5 py-1.5" title={t('compartilhamento.copiarLink')}>
+          <button onClick={copyUrl} className="btn-secondary btn-sm" title={t('compartilhamento.copiarLink')}>
             {copied ? <Check className="w-3.5 h-3.5 text-rl-green" /> : <Copy className="w-3.5 h-3.5" />}
             {copied ? t('compartilhamento.copiado') : t('comum.copiar')}
           </button>
-          <a href={url} target="_blank" rel="noreferrer" className="btn-secondary flex items-center gap-1.5 text-xs px-2.5 py-1.5" title={t('compartilhamento.abrirPortal')}>
+          <a href={url} target="_blank" rel="noreferrer" className="btn-secondary btn-sm flex" title={t('compartilhamento.abrirPortal')}>
             <ExternalLink className="w-3.5 h-3.5" /> {t('comum.abrir')}
           </a>
         </div>
@@ -279,7 +279,7 @@ export default function CompartilhamentoModule({ project, showToast }) {
                     {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                <button type="button" onClick={() => { setForm({ ...form, password: generatePassword() }); setShowPwd(true) }} className="btn-secondary flex items-center gap-1.5 text-xs px-3" title={t('compartilhamento.gerarSenha')}>
+                <button type="button" onClick={() => { setForm({ ...form, password: generatePassword() }); setShowPwd(true) }} className="btn-secondary btn-sm" title={t('compartilhamento.gerarSenha')}>
                   <RefreshCw className="w-3.5 h-3.5" /> {t('compartilhamento.gerar')}
                 </button>
               </div>
@@ -337,8 +337,8 @@ export default function CompartilhamentoModule({ project, showToast }) {
             </label>
 
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setForm(null)} disabled={saving} className="btn-secondary text-sm">{t('comum.cancelar')}</button>
-              <button type="submit" disabled={saving} className="btn-primary text-sm flex items-center gap-2">
+              <button type="button" onClick={() => setForm(null)} disabled={saving} className="btn-secondary">{t('comum.cancelar')}</button>
+              <button type="submit" disabled={saving} className="btn-primary">
                 {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                 {form.id ? t('comum.salvar') : t('compartilhamento.criarChave')}
               </button>
@@ -352,8 +352,8 @@ export default function CompartilhamentoModule({ project, showToast }) {
           <h3 className="text-base font-semibold text-rl-text">{t('compartilhamento.excluirTitulo', { nome: confirmDelete.label })}</h3>
           <p className="text-sm text-rl-muted mt-1">{t('compartilhamento.excluirDica')}</p>
           <div className="flex justify-end gap-2 mt-5">
-            <button onClick={() => setConfirmDelete(null)} className="btn-secondary text-sm">{t('comum.cancelar')}</button>
-            <button onClick={handleDelete} className="btn-primary !bg-red-500 hover:!bg-red-600 text-sm">{t('comum.excluir')}</button>
+            <button onClick={() => setConfirmDelete(null)} className="btn-secondary">{t('comum.cancelar')}</button>
+            <button onClick={handleDelete} className="btn-danger">{t('comum.excluir')}</button>
           </div>
         </Modal>
       )}

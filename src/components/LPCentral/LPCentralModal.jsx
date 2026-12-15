@@ -10,6 +10,7 @@ import Modal from '../UI/Modal'
 import { FUNNELS } from '../Kickoff/KickoffFunnelRecommendations'
 import { LP_STATUS_OPTIONS, LP_DEFAULT_STATUS, APROVACAO_BY_ID, rotuloAprovacao, fmtDataHoraLp } from './lpCentralData'
 import { useI18n } from '../../i18n'
+import Field from '../UI/Field'
 
 const STATUS_ICON = { em_producao: PenTool, no_ar: Globe, desativada: PowerOff }
 
@@ -220,14 +221,14 @@ export default function LPCentralModal({ initial, onSave, onClose }) {
       <div className="mt-4 pt-3 border-t border-rl-border flex items-center justify-end gap-2">
         <button
           onClick={onClose}
-          className="text-xs px-4 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+          className="btn-secondary btn-sm"
         >
           {t('lpCentral.modal.cancelar')}
         </button>
         <button
           onClick={handleSave}
           disabled={!canSave}
-          className="flex items-center gap-1.5 text-xs px-4 py-2 rounded-xl bg-rl-green text-white font-semibold hover:bg-rl-green/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          className="btn-primary btn-sm"
         >
           <Check className="w-3.5 h-3.5" /> {initial ? t('lpCentral.modal.salvarAlteracoes') : t('lpCentral.modal.salvarLp')}
         </button>
@@ -245,7 +246,7 @@ function AprovacaoStatus({ aprovacao, onEnviar }) {
     <button
       type="button"
       onClick={onEnviar}
-      className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border border-rl-purple/40 text-rl-purple hover:bg-rl-purple/10 transition-all"
+      className="btn-soft btn-sm"
     >
       <Send className="w-3.5 h-3.5" /> {label}
     </button>
@@ -309,14 +310,3 @@ function AprovacaoStatus({ aprovacao, onEnviar }) {
   )
 }
 
-function Field({ label, hint, required, children }) {
-  return (
-    <div>
-      <label className="text-xs font-bold text-rl-text uppercase tracking-wide mb-1 block">
-        {label} {required && <span className="text-rl-red">*</span>}
-      </label>
-      {hint && <p className="text-2xs text-rl-muted mb-1.5">{hint}</p>}
-      {children}
-    </div>
-  )
-}

@@ -242,7 +242,7 @@ export default function CopyAprovacaoModal({ project, creative, onClose, onToast
               {levas.length > 0 && (
                 <button
                   onClick={() => setNovaLeva(false)}
-                  className="text-xs px-4 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+                  className="btn-secondary btn-sm"
                 >
                   {t('comum.cancelar')}
                 </button>
@@ -250,7 +250,7 @@ export default function CopyAprovacaoModal({ project, creative, onClose, onToast
               <button
                 onClick={criarLeva}
                 disabled={busy || selected.size === 0}
-                className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2.5 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="btn-primary"
               >
                 {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Link2 className="w-4 h-4" />}
                 {t('criativos.aprovacao.gerarLink')}

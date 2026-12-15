@@ -55,8 +55,8 @@ function B2BWeekForm({ initial = {}, onSave, onCancel }) {
       <div className="flex items-center gap-3 flex-wrap">
         {preview.investido > 0 && <div className="flex-1 min-w-[280px] max-w-xl"><CostGrid {...preview} compact /></div>}
         <div className="flex gap-2 ml-auto">
-          <button onClick={onCancel} className="btn-secondary flex items-center gap-1 text-sm"><X size={13} /> {t('comum.cancelar')}</button>
-          <button onClick={() => onSave(form)} className="btn-primary flex items-center gap-1.5 text-sm"><Check size={13} /> {t('resultados.form.salvarSemana')}</button>
+          <button onClick={onCancel} className="btn-secondary"><X size={13} /> {t('comum.cancelar')}</button>
+          <button onClick={() => onSave(form)} className="btn-primary"><Check size={13} /> {t('resultados.form.salvarSemana')}</button>
         </div>
       </div>
     </div>
@@ -212,11 +212,7 @@ export default function B2BView({ resultados, onUpdate, companyName, roiCalc, ge
           {getOrCreateShareToken && (
             <button
               onClick={copyLink}
-              className={`flex items-center gap-2 text-sm px-4 py-2 rounded-xl border font-medium transition-all ${
-                copied
-                  ? 'bg-rl-green/10 border-rl-green/30 text-rl-green'
-                  : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-text hover:border-rl-purple/30'
-              }`}
+              className={`btn-secondary ${copied ? 'bg-rl-green/10 border-rl-green/30 text-rl-green' : ''}`}
               title={t('resultados.acoes.tituloLinkB2b')}
             >
               {copied ? <CheckCircle2 size={14} /> : <Link2 size={14} />}
@@ -225,7 +221,7 @@ export default function B2BView({ resultados, onUpdate, companyName, roiCalc, ge
           )}
           <button
             onClick={() => exportResultadosB2BPDF({ companyName, resultados, year, month, weekRanges, MONTH_NAMES })}
-            className="btn-secondary flex items-center gap-2 text-sm whitespace-nowrap"
+            className="btn-secondary whitespace-nowrap"
             title={t('resultados.acoes.tituloPdf')}
           >
             <FileDown size={15} />

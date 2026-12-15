@@ -41,7 +41,7 @@ function FileButton({ projectId, token, bucket, path, label }) {
     } catch { /* sem acesso ou arquivo ausente */ } finally { setBusy(false) }
   }
   return (
-    <button onClick={open} disabled={busy} className="btn-secondary inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5">
+    <button onClick={open} disabled={busy} className="btn-secondary btn-sm">
       {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ExternalLink className="w-3.5 h-3.5" />} {label || t('portal.abrir')}
     </button>
   )
@@ -356,7 +356,7 @@ function Debriefing({ data, projectId, token }) {
             {ad.observacao && <p className="text-sm text-rl-muted mt-2">{ad.observacao}</p>}
             {ad.copy && <div className="mt-3"><Details title={t('portal.anuncios.copy')}><MarkdownView content={ad.copy} /></Details></div>}
             <div className="flex flex-wrap gap-2 mt-3">
-              {ad.url && <ExtLink href={ad.url} className="btn-secondary inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 !no-underline"><ExternalLink className="w-3.5 h-3.5" /> {t('portal.anuncios.verPeca')}</ExtLink>}
+              {ad.url && <ExtLink href={ad.url} className="btn-secondary btn-sm !no-underline"><ExternalLink className="w-3.5 h-3.5" /> {t('portal.anuncios.verPeca')}</ExtLink>}
               {arquivosDoAd(ad).map((a, i, lista) => (
                 <FileButton
                   key={a.path}

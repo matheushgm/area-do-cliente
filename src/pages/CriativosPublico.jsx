@@ -313,7 +313,7 @@ export function CriativosTool({ auth, embedded = false }) {
             </div>
           )}
           <button onClick={login} disabled={!email.trim() || !password || busy}
-            className="btn-primary w-full mt-4 flex items-center justify-center gap-2 text-sm py-2.5 disabled:opacity-50">
+            className="btn-primary w-full mt-4">
             {busy ? <><Loader2 className="w-4 h-4 animate-spin" /> {t('criativosPublico.entrando')}</> : <>{t('criativosPublico.entrar')} <Sparkles className="w-4 h-4" /></>}
           </button>
         </div>
@@ -330,7 +330,7 @@ export function CriativosTool({ auth, embedded = false }) {
               {user?.name ? <>{t('criativosPublico.ola')} <span className="text-rl-text font-semibold">{user.name}</span> 👋</> : `${t('criativosPublico.bemVindo')} 👋`}
             </p>
             <button onClick={openHistory} disabled={busy}
-              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all disabled:opacity-50">
+              className="btn-secondary btn-sm">
               {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Layers className="w-3.5 h-3.5" />} {t('criativosPublico.meusAnuncios')}
             </button>
           </div>
@@ -388,7 +388,7 @@ export function CriativosTool({ auth, embedded = false }) {
               </button>
               <div className="flex items-center justify-end">
                 <button onClick={() => navigator.clipboard?.writeText(viewing.content || '')}
-                  className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all">
+                  className="btn-secondary btn-sm">
                   <Copy className="w-3.5 h-3.5" /> {t('comum.copiar')}
                 </button>
               </div>
@@ -444,7 +444,7 @@ export function CriativosTool({ auth, embedded = false }) {
           <AlertTriangle className="w-10 h-10 text-red-400 mx-auto mb-3" />
           <h1 className="text-lg font-bold text-rl-text mb-1">{t('criativosPublico.problema')}</h1>
           <p className="text-sm text-rl-muted mb-5">{error}</p>
-          <button onClick={() => (ctx ? setStatus('config') : login())} className="btn-primary inline-flex items-center gap-2 text-sm px-5 py-2.5">
+          <button onClick={() => (ctx ? setStatus('config') : login())} className="btn-primary">
             <RotateCcw className="w-4 h-4" /> {t('criativosPublico.tentarDeNovo')}
           </button>
         </div>
@@ -466,15 +466,15 @@ export function CriativosTool({ auth, embedded = false }) {
 
           <div className="flex items-center justify-end gap-2">
             <button onClick={copyResult}
-              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all">
+              className="btn-secondary btn-sm">
               {copied ? <><Check className="w-3.5 h-3.5 text-rl-green" /> {t('comum.copiado')}</> : <><Copy className="w-3.5 h-3.5" /> {t('criativosPublico.copiarTudo')}</>}
             </button>
             <button onClick={() => setStatus('config')}
-              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all">
+              className="btn-secondary btn-sm">
               <RotateCcw className="w-3.5 h-3.5" /> {t('criativosPublico.gerarMais')}
             </button>
             <button onClick={() => { resetConfig(); setMode(null); setStatus('select') }}
-              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all">
+              className="btn-secondary btn-sm">
               <ArrowLeft className="w-3.5 h-3.5" /> {t('criativosPublico.trocarFormato')}
             </button>
           </div>
@@ -738,7 +738,7 @@ export function CriativosTool({ auth, embedded = false }) {
                       <button onClick={confirmAddDor} className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-rl-green/10 border border-rl-green/30 text-rl-green hover:bg-rl-green/20 transition-all">
                         <Check className="w-3 h-3" /> {t('comum.adicionar')}
                       </button>
-                      <button onClick={() => { setAddingDor(false); setNewDorText('') }} className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all">
+                      <button onClick={() => { setAddingDor(false); setNewDorText('') }} className="btn-secondary btn-sm">
                         <X className="w-3 h-3" /> {t('comum.cancelar')}
                       </button>
                     </div>
@@ -787,12 +787,12 @@ export function CriativosTool({ auth, embedded = false }) {
           </button>
           {isLast ? (
             <button onClick={generate} disabled={!canGenerate}
-              className="btn-primary flex items-center gap-2 text-sm px-6 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed">
+              className="btn-primary">
               <Wand2 className="w-4 h-4" /> {totalPecas > 0 ? t(isVideo ? 'criativosPublico.gerarNRoteiros' : 'criativosPublico.gerarNHeadlines', { count: totalPecas }) : t('criativosPublico.gerarAnuncios')}
             </button>
           ) : (
             <button onClick={nextStep} disabled={!canAdvance(step)}
-              className="btn-primary flex items-center gap-2 text-sm px-6 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed">
+              className="btn-primary">
               {step === 'funil' && !funil
                 ? t('criativosPublico.escolhaFunil')
                 : step === 'nivel' && !nivel

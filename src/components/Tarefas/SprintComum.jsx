@@ -8,16 +8,6 @@ import { fmtDiaMes } from '../../lib/vertatask'
 import { FOLGA_RECOMENDADA, fmtMin, minutosDaTarefa, rotuloOrigemHoras } from '../../lib/sprints'
 import { useI18n } from '../../i18n'
 
-export function Tile({ k, v, sub, tom, dica }) {
-  const cor = tom === 'red' ? 'text-ln-red' : tom === 'green' ? 'text-ln-green' : tom === 'yellow' ? 'text-ln-yellow' : 'text-ln-t1'
-  return (
-    <div className="ln-card px-3 py-2.5 min-w-0" title={dica}>
-      <p className="text-2xs uppercase tracking-wider text-ln-t4 font-medium truncate">{k}</p>
-      <p className={`text-xl font-semibold tabular tracking-tight ${cor}`}>{v}{sub != null && <span className="text-sm font-normal text-ln-t4"> {sub}</span>}</p>
-    </div>
-  )
-}
-
 const COR_CARGA = { folga: 'bg-ln-green', justa: 'bg-ln-yellow', passou: 'bg-ln-red', vazia: 'bg-ln-ink/20' }
 export const TEXTO_CARGA = { folga: 'text-ln-green', justa: 'text-ln-yellow', passou: 'text-ln-red', vazia: 'text-ln-t4' }
 

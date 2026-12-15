@@ -150,7 +150,7 @@ export default function CalculadoraROI() {
                     {t('roi.pagina.descricao')}
                   </p>
                 </div>
-                <button onClick={criar} className="btn-primary flex items-center gap-2 text-sm">
+                <button onClick={criar} className="btn-primary">
                   <Plus className="w-4 h-4" /> {t('roi.pagina.nova')}
                 </button>
               </div>
@@ -160,7 +160,7 @@ export default function CalculadoraROI() {
               ) : lista.length === 0 ? (
                 <div className="glass-card p-10 text-center">
                   <p className="text-sm text-rl-muted mb-4">{t('roi.pagina.nenhuma')}</p>
-                  <button onClick={criar} className="btn-primary inline-flex items-center gap-2 text-sm">
+                  <button onClick={criar} className="btn-primary">
                     <Plus className="w-4 h-4" /> {t('roi.pagina.criarPrimeira')}
                   </button>
                 </div>

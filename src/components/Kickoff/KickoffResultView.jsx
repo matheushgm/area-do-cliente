@@ -63,26 +63,26 @@ export default function KickoffResultView({
         <div className="pl-3 mt-4 pt-4 border-t border-rl-border/60 flex items-center gap-2 flex-wrap">
           <button
             onClick={() => setAnswersModalOpen(true)}
-            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-purple/10 border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/15 transition-all font-semibold"
+            className="btn-soft btn-sm"
           >
             <ListChecks className="w-3.5 h-3.5" /> {t('kickoff.resultado.verRespostas')}
           </button>
           <button
             onClick={onEdit}
-            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+            className="btn-secondary btn-sm"
           >
             <Pencil className="w-3.5 h-3.5" /> {t('kickoff.resultado.editarRespostas')}
           </button>
           <button
             onClick={onRestart}
-            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+            className="btn-secondary btn-sm"
           >
             <RotateCcw className="w-3.5 h-3.5" /> {t('kickoff.refazer')}
           </button>
           <div className="flex-1" />
           <button
             onClick={onExportPdf}
-            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/30 transition-all"
+            className="btn-secondary btn-sm"
           >
             <FileDown className="w-3.5 h-3.5" /> {t('kickoff.resultado.exportarPdf')}
           </button>

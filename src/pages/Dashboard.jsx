@@ -12,7 +12,7 @@ import {
   CloudOff, Loader2, Menu, Search,
   ChevronUp, ChevronDown, ChevronsUpDown, Users2,
   Wallet, TrendingDown, TrendingUp, Building2, UserPlus,
-  Check, ShieldAlert, Target, ShieldCheck, ArrowRight,
+  Check, ShieldAlert, Target, ShieldCheck,
 } from 'lucide-react'
 import { cliente } from '../routes/paths'
 import { SQUAD_COLORS } from '../lib/constants'
@@ -24,6 +24,8 @@ import { CrescimentoView, fmtNet, PctNet } from '../components/Dashboard/Crescim
 import { netStats, monthName } from '../lib/growth'
 import OtimizacoesBanner from '../components/Dashboard/OtimizacoesBanner'
 import { useI18n } from '../i18n'
+import Kpi from '../components/UI/Kpi'
+import EmptyState from '../components/UI/EmptyState'
 
 // Base comum dos chips da lista (squad, risco, momento): mesma altura, raio e corpo.
 const CHIP = 'inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full text-2xs font-semibold whitespace-nowrap max-w-full'
@@ -347,34 +349,6 @@ const BIZ_MODEL_OPTIONS = [
 
 // ─── Indicador do topo ────────────────────────────────────────────────────────
 // Com `onClick`, o cartão inteiro vira botão e mostra a `acao` no rodapé.
-function Kpi({ icone: Icone, rotulo, valor, cor = 'text-rl-text', extra, title, onClick, acao, children }) {
-  const Tag = onClick ? 'button' : 'div'
-  return (
-    <Tag
-      type={onClick ? 'button' : undefined}
-      onClick={onClick}
-      title={title}
-      className={`glass-card p-4 sm:p-5 text-left flex flex-col min-w-0 ${onClick ? 'group/kpi hover:border-rl-purple/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-rl-purple' : ''}`}
-    >
-      <span className="flex items-center gap-2 text-xs text-rl-muted">
-        <Icone className="w-3.5 h-3.5 shrink-0" />
-        <span className="truncate">{rotulo}</span>
-      </span>
-      <span className="flex items-baseline gap-2 mt-1.5 min-w-0">
-        <span className={`text-xl sm:text-2xl font-bold tabular-nums leading-tight truncate ${cor}`}>{valor}</span>
-        {extra}
-      </span>
-      <span className="text-xs sm:text-sm text-rl-muted mt-1.5 tabular-nums">{children}</span>
-      {acao && (
-        <span className="mt-auto pt-2 inline-flex items-center gap-1 text-xs font-semibold text-rl-purple">
-          {acao}
-          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/kpi:translate-x-0.5" />
-        </span>
-      )}
-    </Tag>
-  )
-}
-
 // ─── List View ────────────────────────────────────────────────────────────────
 // `num`: alinhado à direita (números tabulares). `hide`: some no mobile.
 // `w`: largura fixa — cada grupo de risco é uma tabela própria, e sem largura
@@ -685,38 +659,19 @@ function DeleteConfirmModal({ project, onConfirm, onCancel }) {
 
         {/* Actions */}
         <div className="flex gap-3">
-          <button onClick={onCancel} className="flex-1 btn-ghost">
+          <button onClick={onCancel} className="btn-ghost flex-1">
             {t('comum.cancelar')}
           </button>
           <button
             onClick={onConfirm}
             disabled={!canDelete}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 font-semibold text-sm transition-all hover:bg-red-500/20 disabled:opacity-30 disabled:cursor-not-allowed"
+            className="btn-danger flex-1"
           >
             <Trash2 className="w-4 h-4" />
             {t('home.excluir.botao')}
           </button>
         </div>
     </Modal>
-  )
-}
-
-function EmptyState({ onNew }) {
-  const { t } = useI18n()
-  return (
-    <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
-      <div className="w-16 h-16 rounded-2xl bg-rl-purple/10 flex items-center justify-center mb-4 animate-float">
-        <Layers className="w-8 h-8 text-rl-purple/60" />
-      </div>
-      <h3 className="text-lg font-semibold text-rl-text mb-2">{t('home.vazio.titulo')}</h3>
-      <p className="text-rl-muted text-sm mb-6 max-w-xs">
-        {t('home.vazio.texto')}
-      </p>
-      <button onClick={onNew} className="btn-primary flex items-center gap-2">
-        <Plus className="w-4 h-4" />
-        {t('home.vazio.botao')}
-      </button>
-    </div>
   )
 }
 
@@ -935,7 +890,7 @@ const _now      = new Date()
               {canViewSquadsReport(user) && (
                 <button
                   onClick={() => navigate('/relatorio-squads')}
-                  className="btn-secondary inline-flex items-center gap-2 h-[38px] px-3 text-sm whitespace-nowrap"
+                  className="btn-secondary whitespace-nowrap"
                   title={t('home.dashboardSquadsDica')}
                 >
                   <Users2 className="w-4 h-4" />
@@ -944,7 +899,7 @@ const _now      = new Date()
               )}
               <button
                 onClick={() => navigate('/cliente/novo')}
-                className="btn-primary inline-flex items-center gap-2 h-[38px] px-4 py-0 text-sm whitespace-nowrap"
+                className="btn-primary whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
                 {t('home.novoCliente')}
@@ -955,25 +910,25 @@ const _now      = new Date()
           {/* Indicadores: a carteira hoje + o saldo do mês. O detalhe de
               entradas e saídas mora em `/?visao=crescimento`. */}
           <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 animate-slide-up" style={{ animationDelay: '0.05s' }}>
-            <Kpi icone={DollarSign} rotulo={t('home.kpi.mrr')} valor={fmtCurrency(totalMRR)}>
+            <Kpi icon={DollarSign} label={t('home.kpi.mrr')} valor={fmtCurrency(totalMRR)}>
               {t('home.kpi.contratoCheio')} <span className="font-semibold text-rl-text">{fmtCurrency(totalContract)}</span>
             </Kpi>
-            <Kpi icone={Users} rotulo={t('home.kpi.clientesAtivos')} valor={activeBase.length}>
+            <Kpi icon={Users} label={t('home.kpi.clientesAtivos')} valor={activeBase.length}>
               {billedClients.length > 0
                 ? <>{t('home.kpi.ticketMedio')} <span className="font-semibold text-rl-text">{fmtCurrency(avgTicketMRR)}</span>{t('home.kpi.porMes')}</>
                 : t('home.kpi.semValorContrato')}
             </Kpi>
             <Kpi
-              icone={Wallet}
-              rotulo={t('home.kpi.ltvMedio')}
+              icon={Wallet}
+              label={t('home.kpi.ltvMedio')}
               valor={ltvClients.length ? fmtCurrency(avgLTV) : '—'}
               title={t('home.kpi.ltvMedioDica')}
             >
               {t('home.kpi.ltvClientes', { count: ltvClients.length })}
             </Kpi>
             <Kpi
-              icone={net.net < 0 ? TrendingDown : TrendingUp}
-              rotulo={t('home.kpi.netMrr', { mes: monthLabel })}
+              icon={net.net < 0 ? TrendingDown : TrendingUp}
+              label={t('home.kpi.netMrr', { mes: monthLabel })}
               valor={fmtNet(net.net)}
               extra={<PctNet valor={net.growthPct} />}
               cor={net.net > 0 ? 'text-rl-green' : net.net < 0 ? 'text-rl-red' : 'text-rl-text'}
@@ -1113,7 +1068,11 @@ const _now      = new Date()
               </div>
             ) : visibleProjects.length === 0 && !query ? (
               <div className="grid grid-cols-1">
-                <EmptyState onNew={() => navigate('/cliente/novo')} />
+                <EmptyState
+                  className="col-span-full" icon={<Layers className="w-8 h-8" />}
+                  title={t('home.vazio.titulo')} subtitle={t('home.vazio.texto')}
+                  action={<button onClick={() => navigate('/cliente/novo')} className="btn-primary"><Plus className="w-4 h-4" /> {t('home.vazio.botao')}</button>}
+                />
               </div>
             ) : visibleProjects.length === 0 && query ? (
               <div className="flex flex-col items-center justify-center py-16 text-center">

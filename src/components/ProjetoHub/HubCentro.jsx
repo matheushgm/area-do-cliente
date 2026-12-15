@@ -184,7 +184,7 @@ export function ResultadosEmbed({ contas, ativa, onTrocar, loading, apresentacao
     </button>
   ))
   const botao = (
-    <button onClick={() => setCheia((v) => !v)} className="btn-secondary text-xs flex items-center gap-1.5 !px-3 !py-1.5 ml-auto" title={cheia ? t('hub.embed.minimizarEsc') : t('hub.embed.verTelaCheia')}>
+    <button onClick={() => setCheia((v) => !v)} className="btn-secondary btn-sm ml-auto" title={cheia ? t('hub.embed.minimizarEsc') : t('hub.embed.verTelaCheia')}>
       {cheia ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
       {cheia ? t('hub.embed.minimizar') : t('hub.embed.telaCheia')}
     </button>

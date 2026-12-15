@@ -169,7 +169,7 @@ export default function MecanismoUnicoPublico() {
             <div className="flex items-center justify-center gap-3 pt-2">
               <button
                 onClick={() => exportMecanismoUnicoPDF({ project: { companyName }, mecanismoUnico: data })}
-                className="btn-secondary flex items-center gap-2 text-sm"
+                className="btn-secondary"
               >
                 <FileDown className="w-4 h-4" /> {t('ferramentasPublicas.baixarRespostas')}
               </button>
@@ -212,7 +212,7 @@ export default function MecanismoUnicoPublico() {
                     <p className="text-sm text-rl-text font-semibold">{t('ferramentasPublicas.tudoPronto')}</p>
                     <button
                       onClick={submit}
-                      className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-sm bg-rl-fill text-white hover:opacity-90 transition-opacity"
+                      className="btn-primary btn-lg w-full"
                     >
                       <Send className="w-4 h-4" /> {t('ferramentasPublicas.enviarRevenueLab')}
                     </button>

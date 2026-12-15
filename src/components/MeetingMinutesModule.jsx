@@ -260,7 +260,7 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
         <button onClick={onCancel} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-rl-muted hover:text-rl-text hover:bg-rl-surface transition">
           <ArrowLeft className="w-4 h-4" /> {t('comum.voltar')}
         </button>
-        <button onClick={handleSave} disabled={saving || !title.trim() || !meetingDate} className="btn-primary inline-flex items-center gap-2 text-sm px-4 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+        <button onClick={handleSave} disabled={saving || !title.trim() || !meetingDate} className="btn-primary btn-sm">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {saving ? t('comum.salvando') : t('atas.salvarAta')}
         </button>
@@ -601,7 +601,7 @@ function SignaturesPanel({ minute, currentUser, onUpdate }) {
           <button
             onClick={() => signAs(role.id)}
             disabled={busyRole === role.id || !currentUser?.id}
-            className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-rl-fill text-white hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-primary btn-sm mt-1"
           >
             {busyRole === role.id
               ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> {t('atas.assinando')}</>
@@ -663,7 +663,7 @@ function MinuteView({ minute, currentUser, onEdit, onClose, onShare, onUpdate, c
               : <><Link2 className="w-4 h-4" /> {t('atas.compartilhar')}</>
             }
           </button>
-          <button onClick={onEdit} disabled={signed} className="btn-secondary inline-flex items-center gap-2 text-sm px-4 py-1.5 disabled:opacity-40 disabled:cursor-not-allowed" title={signed ? t('atas.naoEditavel') : t('atas.editarAta')}>
+          <button onClick={onEdit} disabled={signed} className="btn-secondary btn-sm" title={signed ? t('atas.naoEditavel') : t('atas.editarAta')}>
             <Edit2 className="w-4 h-4" /> {t('comum.editar')}
           </button>
         </div>
@@ -897,7 +897,7 @@ export default function MeetingMinutesModule({ project }) {
         </div>
         <button
           onClick={() => setView({ mode: 'edit', minute: null })}
-          className="btn-primary inline-flex items-center gap-2 text-sm px-3 py-1.5"
+          className="btn-primary btn-sm"
         >
           <Plus className="w-4 h-4" /> {t('atas.nova')}
         </button>
@@ -913,7 +913,7 @@ export default function MeetingMinutesModule({ project }) {
           <p className="text-sm text-rl-muted mb-4">{t('atas.vazio')}</p>
           <button
             onClick={() => setView({ mode: 'edit', minute: null })}
-            className="btn-primary inline-flex items-center gap-2 text-sm"
+            className="btn-primary"
           >
             <Plus className="w-4 h-4" /> {t('atas.criarPrimeira')}
           </button>
@@ -942,7 +942,7 @@ export default function MeetingMinutesModule({ project }) {
           </p>
           <div className="flex justify-end gap-2">
             <button onClick={() => setConfirmDel(null)} className="px-3 py-1.5 text-sm text-rl-muted hover:text-rl-text">{t('comum.cancelar')}</button>
-            <button onClick={() => handleDelete(confirmDel)} className="px-3 py-1.5 text-sm bg-red-500/10 border border-red-500/30 text-red-400 rounded-lg hover:bg-red-500/20 transition">
+            <button onClick={() => handleDelete(confirmDel)} className="btn-danger btn-sm">
               {t('comum.excluir')}
             </button>
           </div>

@@ -142,7 +142,7 @@ export default function RegistroModal({ registro = null, tipoInicial = 'otimizac
         </div>
         <div className="flex items-center gap-2">
           <button onClick={onClose} className="px-4 py-2 rounded-xl text-sm font-medium text-rl-muted hover:bg-rl-surface">{t('comum.cancelar')}</button>
-          <button onClick={salvar} disabled={!ok || salvando} className="btn-primary text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+          <button onClick={salvar} disabled={!ok || salvando} className="btn-primary">
             {salvando && <Loader2 className="w-4 h-4 animate-spin" />}
             {editando ? t('comum.salvar') : t('hub.registro.registrar')}
           </button>

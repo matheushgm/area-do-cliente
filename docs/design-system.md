@@ -1,7 +1,7 @@
 # Design system da Área do Cliente
 
-Estado em 15/12/2026: **ondas 0 a 4 feitas** (paleta Verta, `ln`/`vt` ligados a ela, `fx` virou o
-padrão do app, uma fonte só e uma escala de texto, raio e sombra). Este documento registra os estilos que conviviam, o alvo e a ordem da unificação. O catálogo visual fica em `/dev/design` (só em DEV:
+Estado em 15/12/2026: **ondas 0 a 5 feitas** (paleta Verta, `ln`/`vt` ligados a ela, `fx` virou o
+padrão do app, uma fonte só, uma escala de texto, raio e sombra e um jogo só de botões e componentes). Este documento registra os estilos que conviviam, o alvo e a ordem da unificação. O catálogo visual fica em `/dev/design` (só em DEV:
 `npm run dev` e abrir a rota); ele lê as cores do CSS real, então mostra o efeito de cada mudança.
 
 ## Por que há tantos estilos
@@ -124,13 +124,25 @@ parte) e os PDFs.
 
 ### Componentes (`src/components/UI/`)
 
-Hoje: `Modal`, `Toast`, `EmptyState`, `PessoaAvatar` e campos de valor. Entram, no lugar das
-cópias locais (medido em 14/12: `Cartao` em 10 arquivos, `Field` 8, `Tile` 7, `Campo` 7, `Kpi` 6,
-`Bloco` 6, `EmptyState` 5 cópias além da de `UI/`, `Chip` 4):
+**Botão é classe, não componente** (`src/index.css`), porque a mesma aparência vale em `<button>`,
+`<a>`, `<Link>` e `<label>`: `btn-primary` (a ação da tela), `btn-secondary`, `btn-ghost` (cancelar),
+`btn-soft` (IA, atalho) e `btn-danger` (apagar, recusar). Três tamanhos: normal (38 px), `btn-sm` (30 px) e
+`btn-lg` (46 px, a altura do `input-field`). A classe já traz flex, espaço do ícone, peso, foco e
+desabilitado: no JSX só entra layout (`w-full`, `flex-1`, `shrink-0`, `mt-2`).
 
-`Botao` (primário, secundário, fantasma, perigo; tamanhos normal e denso), `Cartao`, `Campo`
-(rótulo + controle + erro), `Selo` (pílula de status com as cores semânticas), `Abas`, `Kpi`.
-Cada um aparece no `/dev/design` antes de ser usado.
+| Componente | Para quê |
+|---|---|
+| `Kpi` | número com rótulo: `tipo` `cartao`, `interno` (dentro de cartão) ou `denso` (`ln`); `extra`, `sub`, `cor`, `onClick` |
+| `Field` | rótulo + controle + dica embaixo; `required`, `envolve` (um controle só), `id`, `denso` |
+| `Tabs` | grupo com uma opção ativa: abas, modo, filtro rápido; `opcoes=[{ id, label, icon, n, title }]` |
+| `Pill` | selo de status: `cor` `muted`, `purple`, `green`, `gold`, `red`, `cyan` |
+| `Section` | cartão com título, subtítulo e ação à direita; `denso` para o `ln` |
+| `EmptyState` | lista vazia; `caixa` põe a moldura tracejada |
+| `Modal`, `Toast`, `PessoaAvatar`, `MoneyInput`, `PercentInput` | já existiam (o `Modal` ganhou `role="dialog"`) |
+
+Todos estão no `/dev/design`. Ficaram locais, de propósito: botão tracejado ("+ adicionar"), opção em forma
+de cartão, seletor redondo, "aceitar" verde, as abas `ln-tab` e as abas sublinhadas; e as funções que só têm o
+mesmo nome (`Field` que exibe um dado, `Bloco` e `Cartao` de um item de lista).
 
 ## Ordem da unificação
 
@@ -149,7 +161,9 @@ Cada onda é um PR, conferido no claro e no escuro, com o `--resumo` antes e dep
 4. ✅ **Escalas** (15/12/2026): todo `text-[Npx]`, `rounded-[Npx]` e `shadow-glow` trocado pelas classes
    acima (texto fora da escala: 1.947 → 64). Os textos de 9 e 10 px subiram para 11. Os 64 que restam são
    dos `Wireframes/` (miniatura de página, onda 6). O viewer do Dashboard tem CSS próprio e ficou de fora.
-5. **Componentes de `UI/`** e troca das cópias locais, arquivo a arquivo.
+5. ✅ **Componentes de `UI/`** (15/12/2026): mais de 100 combinações de tamanho de `btn-*` viraram três, 129 botões
+   montados à mão passaram para as classes, e as cópias locais de campo, número, selo, seção, abas e
+   lista vazia saíram. O botão sem tamanho ficou mais baixo (48 → 38 px). As ilhas da onda 6 ficaram de fora.
 6. **Ilhas:** os arquivos do topo do inventário (`FunilCanvas`, `Inicial`, `NPSClientForm`,
    `PedidoPublico`, `Wireframes/`, `Colaboradores/`, `CRMPublico`, `BancoDadosPublico`…).
 7. **Guarda:** regra de ESLint contra hex e paleta crua em `className` e `style` (aviso primeiro,
@@ -158,7 +172,7 @@ Cada onda é um PR, conferido no claro e no escuro, com o `--resumo` antes e dep
 ## Regra para tela nova (já vale)
 
 - Cor só por token (`rl-*`); nada de hex nem `gray-500`/`blue-600` no JSX.
-- Botão, cartão, campo e modal pelas classes base (`btn-*`, `glass-card`, `input-field`) ou por
-  `src/components/UI/`; modal sempre pelo `<Modal>`.
+- Botão pelas classes `btn-*`, sem `px-`, `py-` nem `text-` por cima; número, campo, abas, selo, seção e lista
+  vazia pelos componentes de `src/components/UI/`; modal sempre pelo `<Modal>`.
 - Tamanho de texto e raio da escala acima.
 - Antes de terminar: `node scripts/design_inventario.mjs <arquivos alterados>` sem desvio novo.

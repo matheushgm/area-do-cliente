@@ -257,7 +257,7 @@ export default function OfertaWizardShell({
         <button
           onClick={prev}
           disabled={!canPrev}
-          className="btn-secondary flex items-center gap-1.5 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+          className="btn-secondary"
         >
           <ChevronLeft className="w-4 h-4" /> {t('comum.voltar')}
         </button>
@@ -269,7 +269,7 @@ export default function OfertaWizardShell({
             </button>
           )}
           {!isFinal ? (
-            <button onClick={next} className="btn-primary flex items-center gap-1.5">
+            <button onClick={next} className="btn-primary">
               {nextLabel} <ChevronRight className="w-4 h-4" />
             </button>
           ) : (

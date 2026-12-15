@@ -24,7 +24,7 @@ export function ResultBlock({ content }) {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <button onClick={copyAll} className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all">
+        <button onClick={copyAll} className="btn-secondary btn-sm">
           {allCopied ? <CheckCheck className="w-3.5 h-3.5 text-rl-green" /> : <Copy className="w-3.5 h-3.5" />}
           {allCopied ? t('googleAds.historico.tudoCopiado') : t('googleAds.historico.copiarTudo')}
         </button>

@@ -8,6 +8,7 @@ import { AutoSaveIndicator } from '../hooks/useAutoSave.jsx'
 import { useApp } from '../context/AppContext'
 import VideoGuide from './VideoGuide'
 import { useI18n, localeAtual } from '../i18n'
+import Tabs from './UI/Tabs'
 
 // ─── Formatters ───────────────────────────────────────────────────────────────
 function fmt(n) {
@@ -134,7 +135,7 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
               ? exportMetasSemanaisPDF(calc, result, project, numSemanas, mesAtual)
               : exportROIPDF(calc, result, project)}
             disabled={!result}
-            className="btn-secondary flex items-center gap-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-secondary"
             title={activeTab === 'metas' ? t('roi.calc.pdfMetas') : t('roi.calc.pdf')}
           >
             <FileDown className="w-4 h-4" />
@@ -144,25 +145,13 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
       </div>
 
       {/* ── Tabs ─────────────────────────────────────────── */}
-      <div className="flex gap-1 p-1 bg-rl-surface rounded-xl border border-rl-border w-fit">
-        {[
-          { id: 'calculadora', label: 'roi.calc.abas.calculadora', Icon: Calculator },
-          { id: 'metas',       label: 'roi.calc.abas.metas',       Icon: CalendarDays },
-        ].map(({ id, label, Icon }) => (
-          <button
-            key={id}
-            onClick={() => setActiveTab(id)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
-              activeTab === id
-                ? 'bg-gradient-rl text-white'
-                : 'text-rl-muted hover:text-rl-text'
-            }`}
-          >
-            <Icon className="w-3.5 h-3.5" />
-            {t(label)}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        valor={activeTab} onChange={setActiveTab}
+        opcoes={[
+          { id: 'calculadora', label: t('roi.calc.abas.calculadora'), icon: Calculator },
+          { id: 'metas', label: t('roi.calc.abas.metas'), icon: CalendarDays },
+        ]}
+      />
 
       {/* ── Metas Semanais Tab ────────────────────────────── */}
       {activeTab === 'metas' && (
@@ -345,20 +334,10 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
             <div>
               <div className="flex items-center justify-between gap-3">
                 <span className="text-2xs font-semibold text-rl-muted">{t('roi.calc.modeloFunil')}</span>
-                <div className="flex gap-1 p-0.5 bg-rl-surface rounded-lg border border-rl-border">
-                  {[['leads', 'roi.calc.funilLeads'], ['ecommerce', 'roi.calc.funilEcommerce']].map(([id, label]) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => set('funil', id)}
-                      className={`text-2xs font-bold px-2.5 py-1 rounded-md transition-all ${
-                        (ecom ? 'ecommerce' : 'leads') === id ? 'bg-rl-fill text-white' : 'text-rl-muted hover:text-rl-text'
-                      }`}
-                    >
-                      {t(label)}
-                    </button>
-                  ))}
-                </div>
+                <Tabs
+                  pequeno valor={ecom ? 'ecommerce' : 'leads'} onChange={(id) => set('funil', id)}
+                  opcoes={[{ id: 'leads', label: t('roi.calc.funilLeads') }, { id: 'ecommerce', label: t('roi.calc.funilEcommerce') }]}
+                />
               </div>
               {ecom && <p className="text-2xs text-rl-muted mt-1.5">{t('roi.calc.funilEcommerceDica')}</p>}
             </div>
@@ -523,7 +502,7 @@ export default function ROICalculator({ project, onSave, overrideCalc = undefine
         <div className="flex justify-end pt-2">
           <button
             onClick={() => onSave(calc, result)}
-            className="btn-primary flex items-center gap-2"
+            className="btn-primary"
           >
             <Save className="w-4 h-4" />
             {t('roi.calc.salvar')}

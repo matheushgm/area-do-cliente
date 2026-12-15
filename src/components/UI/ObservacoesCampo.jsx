@@ -89,7 +89,7 @@ export function ObservacoesEditor({
             <button
               type="button"
               onClick={() => setAmpliado(false)}
-              className="btn-primary text-sm"
+              className="btn-primary"
             >
               {t('ui.observacoes.concluir')}
             </button>

@@ -190,7 +190,7 @@ export default function TabelaUnidades({ plano, calculo, onAlterar }) {
     <div className="glass-card overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rl-border px-4 py-3">
         <p className="text-2xs text-rl-muted">{t('orcamentoUnidades.tabela.legenda')}</p>
-        <button type="button" onClick={adicionar} className="btn-secondary flex items-center gap-1.5 !px-3 !py-1.5 text-xs">
+        <button type="button" onClick={adicionar} className="btn-secondary btn-sm">
           <Plus className="h-3.5 w-3.5" /> {t('orcamentoUnidades.tabela.adicionar')}
         </button>
       </div>

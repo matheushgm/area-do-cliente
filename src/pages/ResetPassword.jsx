@@ -130,7 +130,7 @@ export default function ResetPassword() {
                 <button
                   type="submit"
                   disabled={!valid || loading}
-                  className="btn-primary w-full flex items-center justify-center gap-2 mt-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="btn-primary btn-lg w-full mt-2"
                 >
                   {loading ? (
                     <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

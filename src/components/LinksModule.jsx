@@ -269,7 +269,7 @@ export default function LinksModule({ project, onSave }) {
         <div className="flex justify-end pt-2">
           <button
             onClick={handleSave}
-            className="btn-primary flex items-center gap-2"
+            className="btn-primary"
           >
             <CheckCircle2 className="w-4 h-4" />
             {t('links.salvar')}

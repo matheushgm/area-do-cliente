@@ -4,12 +4,13 @@
 import { useMemo, useState } from 'react'
 import { Check, ChevronRight, CircleCheck, Flag, ListChecks, Plus, Target, Trash2, X, Lock, CornerDownRight } from 'lucide-react'
 import { Avatar, FOCO } from './Campos'
-import { BotaoDelegar, CampoTexto, LinhaTarefa, Tile } from './SprintComum'
+import { BotaoDelegar, CampoTexto, LinhaTarefa } from './SprintComum'
 import { DecisaoAtividade } from './SprintFechar'
 import SprintBacklog from './SprintBacklog'
 import { pessoaDoPerfil } from '../../lib/tarefas'
 import { progressoDaMeta, resumoDasMetas, nTarefas } from '../../lib/sprints'
 import { useI18n } from '../../i18n'
+import Kpi from '../UI/Kpi'
 
 function FormAtividade({ meta, linhas, membrosMap, opcoesLista, listaPadrao, onCriar, onFechar }) {
   const { t } = useI18n()
@@ -187,10 +188,10 @@ export default function SprintMetas({ sprint, fase, modo, metas, classificados, 
       <div className="min-h-0 xl:overflow-y-auto p-3 flex flex-col gap-3">
         {topo}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-          <Tile k={t('sprints.metas.batidas')} v={`${r.batidas}/${r.metas}`} tom={r.metas && r.batidas === r.metas ? 'green' : undefined} />
-          <Tile k={t('sprints.metas.andamento')} v={`${r.pct}%`} sub={t('sprints.xDeY', { x: r.feitas, y: r.total })} dica={t('sprints.metas.andamentoDica')} />
-          <Tile k={t('sprints.metas.semMetaTile')} v={String(semMeta.length)} tom={semMeta.length ? 'yellow' : undefined} dica={t('sprints.metas.semMetaDica')} />
-          <Tile k={t('sprints.tile.confirmadas')} v={`${linhas.length - linhas.filter((l) => !resumos.get(l.pessoa_id)?.confirmada).length}/${linhas.length}`} sub={t('sprints.metas.pessoas')} />
+          <Kpi tipo="denso" label={t('sprints.metas.batidas')} valor={`${r.batidas}/${r.metas}`} cor={r.metas && r.batidas === r.metas ? 'text-rl-green' : undefined} />
+          <Kpi tipo="denso" label={t('sprints.metas.andamento')} valor={`${r.pct}%`} extra={t('sprints.xDeY', { x: r.feitas, y: r.total })} title={t('sprints.metas.andamentoDica')} />
+          <Kpi tipo="denso" label={t('sprints.metas.semMetaTile')} valor={String(semMeta.length)} cor={semMeta.length ? 'text-rl-gold' : undefined} title={t('sprints.metas.semMetaDica')} />
+          <Kpi tipo="denso" label={t('sprints.tile.confirmadas')} valor={`${linhas.length - linhas.filter((l) => !resumos.get(l.pessoa_id)?.confirmada).length}/${linhas.length}`} extra={t('sprints.metas.pessoas')} />
         </div>
 
         {editavel && (

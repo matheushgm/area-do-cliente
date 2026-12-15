@@ -4,7 +4,14 @@
 // 2 e 3. Serve para aprovar o visual antes de qualquer tela mudar. As cores de cada estilo são lidas do CSS real (getComputedStyle no
 // escopo), então a página acompanha o que estiver no src/index.css. Ver docs/design-system.md.
 import { useEffect, useRef, useState } from 'react'
+import { Inbox, Plus, Target, Trash2, Wallet } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
+import EmptyState from '../components/UI/EmptyState'
+import Field from '../components/UI/Field'
+import Kpi from '../components/UI/Kpi'
+import Pill from '../components/UI/Pill'
+import Section from '../components/UI/Section'
+import Tabs from '../components/UI/Tabs'
 
 // Papel → variável de cada estilo. Mesma ordem em todos, para comparar linha a linha.
 const PAPEIS = ['Fundo', 'Superfície', 'Cartão', 'Borda', 'Texto 1', 'Texto 2', 'Texto 3', 'Marca', 'Sucesso', 'Alerta', 'Erro']
@@ -137,6 +144,62 @@ function Secao({ titulo, texto, children }) {
   )
 }
 
+const BOTOES = [['btn-primary', 'a ação da tela'], ['btn-secondary', 'as outras'], ['btn-ghost', 'cancelar, fechar'], ['btn-soft', 'IA, atalho'], ['btn-danger', 'apagar, recusar']]
+
+function Pecas() {
+  const [aba, setAba] = useState('a')
+  const opcoes = [{ id: 'a', label: 'Pendentes', n: 12 }, { id: 'b', label: 'Aprovados', n: 48 }, { id: 'c', label: 'Histórico' }]
+  return (
+    <>
+      <Secao titulo="Botões" texto="Classes do index.css (valem em <button>, <a> e <label>). Três tamanhos: btn-sm 30px, normal 38px, btn-lg 46px (a altura do campo). Classe extra só de layout: w-full, flex-1, shrink-0, mt-2.">
+        <div className="glass-card p-4 space-y-3">
+          {BOTOES.map(([classe, uso]) => (
+            <div key={classe} className="flex flex-wrap items-center gap-3">
+              <button className={`${classe} btn-sm`}><Plus className="w-3.5 h-3.5" /> Pequeno</button>
+              <button className={classe}><Plus className="w-4 h-4" /> Normal</button>
+              <button className={`${classe} btn-lg`}>Grande</button>
+              <button className={classe} disabled>Desabilitado</button>
+              <span className="text-xs text-rl-muted"><code>{classe}</code> · {uso}</span>
+            </div>
+          ))}
+        </div>
+      </Secao>
+
+      <Secao titulo="Kpi" texto="UI/Kpi: um número com rótulo. cartao (solto na página), interno (dentro de cartão), denso (VertaTask, Atividades). Com onClick vira botão.">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Kpi icon={Wallet} label="Investimento" valor="R$ 12.480" extra="+8%" sub="Meta R$ 9.100 · Google R$ 3.380" />
+          <Kpi tipo="interno" label="Conversões" valor="342">Meta do mês: 400</Kpi>
+          <Kpi tipo="denso" icon={Target} label="Em atraso" valor="7" cor="text-rl-red" sub="3 de ontem" onClick={() => {}} ativo />
+        </div>
+      </Secao>
+
+      <Secao titulo="Tabs" texto="UI/Tabs: grupo em que uma opção fica ativa (abas, modo, filtro rápido).">
+        <div className="flex flex-wrap items-center gap-4">
+          <Tabs label="Exemplo" valor={aba} onChange={setAba} opcoes={opcoes} />
+          <Tabs label="Exemplo pequeno" pequeno valor={aba} onChange={setAba} opcoes={opcoes} />
+        </div>
+      </Secao>
+
+      <Secao titulo="Pill" texto="UI/Pill: selo de status.">
+        <div className="flex flex-wrap gap-2">
+          {['muted', 'purple', 'green', 'gold', 'red', 'cyan'].map((c) => <Pill key={c} cor={c}>{c}</Pill>)}
+        </div>
+      </Secao>
+
+      <Secao titulo="Field, Section e EmptyState" texto="Campo com rótulo em cima e dica embaixo; cartão com título; lista vazia.">
+        <div className="grid gap-4 md:grid-cols-2">
+          <Section title="Dados da campanha" subtitle="Section" right={<button className="btn-danger btn-sm"><Trash2 className="w-3.5 h-3.5" /> Apagar</button>}>
+            <Field envolve required label="Nome" hint="Aparece no relatório do cliente.">
+              <input className="input-field" placeholder="Campo de texto" />
+            </Field>
+          </Section>
+          <EmptyState caixa icon={<Inbox className="w-8 h-8" />} title="Nenhum anúncio ainda" subtitle="Cadastre o primeiro para enviar ao cliente." action={<button className="btn-primary"><Plus className="w-4 h-4" /> Novo anúncio</button>} />
+        </div>
+      </Secao>
+    </>
+  )
+}
+
 export default function DevDesign() {
   const { theme, toggleTheme } = useTheme()
   const escuro = theme === 'dark'
@@ -177,6 +240,8 @@ export default function DevDesign() {
           {ESTILOS.map((e) => <Controles key={e.id} estilo={e} />)}
         </div>
       </Secao>
+
+      <Pecas />
 
       <Secao titulo="Fontes" texto="Sora em h1–h3 e nos números grandes (text-xl ou maior, em negrito); Manrope em todo o resto.">
         <div className="grid gap-3 md:grid-cols-2">

@@ -357,9 +357,7 @@ export default function MetaLabModule({ project }) {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all
-              bg-rl-surface border border-rl-border text-rl-text hover:border-rl-purple/40 hover:text-rl-purple
-              disabled:opacity-60 disabled:cursor-not-allowed"
+            className="btn-secondary"
           >
             {saving
               ? <><Loader2 className="w-4 h-4 animate-spin" />{t('comum.salvando')}</>
@@ -370,8 +368,7 @@ export default function MetaLabModule({ project }) {
             <button
               onClick={handleExportPDF}
               disabled={exporting}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all
-                bg-rl-fill text-white hover:bg-rl-purple/90 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="btn-primary"
             >
               {exporting
                 ? <><Loader2 className="w-4 h-4 animate-spin" />{t('metaLab.gerando')}</>

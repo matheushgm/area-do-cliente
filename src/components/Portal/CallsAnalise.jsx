@@ -97,7 +97,7 @@ function LimiteDiario({ chamar, teto, usadas, zerado, onMudou }) {
           />
         </label>
         {mudou && (
-          <button type="button" onClick={() => rodar('limite', { teto: numero })} disabled={ocupado} className="btn-primary !py-1.5 text-xs inline-flex items-center gap-1.5">
+          <button type="button" onClick={() => rodar('limite', { teto: numero })} disabled={ocupado} className="btn-primary btn-sm">
             {ocupado && <Loader2 className="w-3.5 h-3.5 animate-spin" />}{t('callsAnalise.limite.salvar')}
           </button>
         )}
@@ -157,7 +157,7 @@ function Historico({ estado, podeEditar, onNova, onAbrir, chamar }) {
         {podeEditar && (
           <div className="flex items-center gap-3">
             {teto != null && !gestao && <span className="text-xs text-rl-muted tabular-nums">{teto === 0 ? t('callsAnalise.pausadas') : t('callsAnalise.usadasHoje', { usadas: usadasHoje, teto })}</span>}
-            <button type="button" onClick={onNova} className="btn-primary text-sm inline-flex items-center gap-1.5"><Plus className="w-4 h-4" /> {t('callsAnalise.novaAnalise')}</button>
+            <button type="button" onClick={onNova} className="btn-primary"><Plus className="w-4 h-4" /> {t('callsAnalise.novaAnalise')}</button>
           </div>
         )}
       </div>
@@ -284,7 +284,7 @@ function NovaAnalise({ chamar, metodologias, inicial, onCriada, onVoltar }) {
         right={(
           <>
             <input ref={inputArquivo} type="file" accept={ACEITOS} onChange={escolherArquivo} className="hidden" />
-            <button type="button" onClick={() => inputArquivo.current?.click()} disabled={arquivo?.lendo} className="btn-secondary text-sm inline-flex items-center gap-1.5">
+            <button type="button" onClick={() => inputArquivo.current?.click()} disabled={arquivo?.lendo} className="btn-secondary">
               {arquivo?.lendo ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />} {t('callsAnalise.carregarArquivo')}
             </button>
           </>
@@ -305,7 +305,7 @@ function NovaAnalise({ chamar, metodologias, inicial, onCriada, onVoltar }) {
 
       {erro && <p className="flex items-center gap-2 text-sm text-red-500"><AlertCircle className="w-4 h-4 shrink-0" />{erro}</p>}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={!valido || enviando} className="btn-primary inline-flex items-center gap-2">
+        <button type="submit" disabled={!valido || enviando} className="btn-primary">
           {enviando && <Loader2 className="w-4 h-4 animate-spin" />} {t('callsAnalise.analisar')}
         </button>
         <span className="text-xs text-rl-muted">{t('callsAnalise.analisarDica')}</span>
@@ -400,7 +400,7 @@ function Detalhe({ chamar, id, podeEditar, onVoltar, onApagada, onRefazer }) {
           <AlertCircle className="w-7 h-7 mx-auto text-red-400 mb-2" />
           <p className="text-sm text-rl-text">{t(`callsAnalise.${erroDaAnalise(a.erro)}`)}</p>
           {podeEditar && (
-            <button type="button" onClick={() => onRefazer(a)} className="btn-secondary text-sm mt-4 inline-flex items-center gap-1.5"><RotateCcw className="w-4 h-4" /> {t('callsAnalise.tentarDeNovo')}</button>
+            <button type="button" onClick={() => onRefazer(a)} className="btn-secondary mt-4"><RotateCcw className="w-4 h-4" /> {t('callsAnalise.tentarDeNovo')}</button>
           )}
         </div>
       )}

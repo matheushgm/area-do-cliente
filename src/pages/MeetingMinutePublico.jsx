@@ -390,7 +390,7 @@ export default function MeetingMinutePublico() {
               <button
                 onClick={handleSign}
                 disabled={signing || !allChecked || !signName.trim()}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-black bg-rl-fill text-white hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="btn-primary btn-lg w-full"
               >
                 {signing
                   ? <><Loader2 className="w-4 h-4 animate-spin" /> {t('ataPublica.assinando')}</>

@@ -13,6 +13,7 @@ import LPCentralModal from './LPCentralModal'
 import { FUNNELS } from '../Kickoff/KickoffFunnelRecommendations'
 import { LP_STATUS_OPTIONS, LP_STATUS_BY_ID, APROVACAO_BY_ID, rotuloAprovacao, fmtDataLp, fmtDataHoraLp } from './lpCentralData'
 import { useI18n } from '../../i18n'
+import EmptyState from '../UI/EmptyState'
 
 const EMPTY = { lps: [] }
 const STATUS_ICON = { em_producao: PenTool, no_ar: Globe, desativada: PowerOff }
@@ -145,14 +146,14 @@ export default function LPCentralModule({ project }) {
         <div className="flex items-center gap-2">
           <button
             onClick={handleShareAprovacao}
-            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl border border-rl-border text-rl-subtle hover:text-rl-green hover:border-rl-green/40 transition-all"
+            className="btn-secondary"
             title={t('lpCentral.linkAprovacaoTitulo')}
           >
             <Link2 className="w-4 h-4" /> {t('lpCentral.linkAprovacao')}
           </button>
           <button
             onClick={() => setEditingLp({})}
-            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-green text-white hover:bg-rl-green/90 transition-all"
+            className="btn-primary"
           >
             <Plus className="w-4 h-4" /> {t('lpCentral.novaLp')}
           </button>
@@ -161,7 +162,7 @@ export default function LPCentralModule({ project }) {
 
       {/* Tabela */}
       {lps.length === 0 ? (
-        <EmptyState onCreate={() => setEditingLp({})} />
+        <Vazio onCreate={() => setEditingLp({})} />
       ) : visibleLps.length === 0 ? (
         <div className="rounded-xl border border-dashed border-rl-border bg-rl-surface/30 py-10 text-center">
           <p className="text-sm text-rl-muted">
@@ -340,25 +341,12 @@ function Td({ children, className = '' }) {
   return <td className={`px-3 py-2.5 align-middle ${className}`}>{children}</td>
 }
 
-function EmptyState({ onCreate }) {
+function Vazio({ onCreate }) {
   const { t } = useI18n()
   return (
-    <div className="rounded-xl border border-dashed border-rl-border bg-rl-surface/30 py-10 px-6 text-center space-y-3">
-      <LayoutTemplate className="w-8 h-8 text-rl-muted/40 mx-auto" />
-      <div>
-        <p className="text-sm font-semibold text-rl-text">
-          {t('lpCentral.vazioTitulo')}
-        </p>
-        <p className="text-xs text-rl-muted mt-1 max-w-md mx-auto">
-          {t('lpCentral.vazioTexto')}
-        </p>
-      </div>
-      <button
-        onClick={onCreate}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-green text-white hover:bg-rl-green/90 transition-all"
-      >
-        <Plus className="w-4 h-4" /> {t('lpCentral.vazioBotao')}
-      </button>
-    </div>
+    <EmptyState
+      caixa icon={<LayoutTemplate className="w-8 h-8" />} title={t('lpCentral.vazioTitulo')} subtitle={t('lpCentral.vazioTexto')}
+      action={<button type="button" onClick={onCreate} className="btn-primary"><Plus className="w-4 h-4" /> {t('lpCentral.vazioBotao')}</button>}
+    />
   )
 }

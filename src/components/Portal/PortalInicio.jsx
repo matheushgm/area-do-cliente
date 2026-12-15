@@ -93,7 +93,7 @@ export default function PortalInicio({ company, dashboard, central, podeAprovar,
                   </p>
                 ))}
                 {pedidos.podePedir && (
-                  <button type="button" onClick={() => onIr('solicitacoes')} className="mt-3 btn-secondary text-xs inline-flex items-center gap-1.5"><Plus className="w-3.5 h-3.5" /> Nova solicitação</button>
+                  <button type="button" onClick={() => onIr('solicitacoes')} className="btn-secondary btn-sm mt-3"><Plus className="w-3.5 h-3.5" /> Nova solicitação</button>
                 )}
               </>
             )}

@@ -505,7 +505,7 @@ export default function CampaignPlanner({ project, onSave }) {
           <AutoSaveIndicator />
           <button
             onClick={handleShare}
-            className={`btn-secondary flex items-center gap-2 text-sm ${
+            className={`btn-secondary flex ${
               copied ? 'text-rl-green border-rl-green/30' : ''
             }`}
             title={t('campanhas.linkTitulo')}
@@ -516,7 +516,7 @@ export default function CampaignPlanner({ project, onSave }) {
           <button
             onClick={() => exportCampaignPDF({ totalBudget, channels: channels.map(({ expanded, ...rest }) => rest) }, project)}
             disabled={channels.length === 0 || totalBudget === 0}
-            className="btn-secondary flex items-center gap-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-secondary"
             title={t('campanhas.exportarPdf')}
           >
             <FileDown className="w-4 h-4" />
@@ -682,7 +682,7 @@ export default function CampaignPlanner({ project, onSave }) {
           <button
             onClick={handlePullBudget}
             disabled={!canPull}
-            className="btn-secondary flex items-center gap-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-secondary"
             title={t('campanhas.puxarDadosTitulo')}
           >
             <DownloadCloud className="w-4 h-4" />
@@ -855,7 +855,7 @@ export default function CampaignPlanner({ project, onSave }) {
 
       {/* Save button */}
       <div className="flex justify-end pt-2">
-        <button onClick={handleSave} className="btn-primary flex items-center gap-2">
+        <button onClick={handleSave} className="btn-primary">
           <Save className="w-4 h-4" />
           {t('campanhas.salvarPlanejamento')}
         </button>

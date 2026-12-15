@@ -5,6 +5,7 @@ import { cargoPorId, NIVEL_ROTULO, STATUS_CANDIDATO } from '../../lib/contrataca
 import { abrirCurriculo, atualizarCandidato, listarCandidatos, ultimaEntrevista } from './data'
 import { Pagina, NivelBadge, StatusBadge, TriagemSeletor, fmtData } from './ui'
 import { RESULTADOS_TRIAGEM, resultadoTriagem } from '../../lib/triagemVaga'
+import Tabs from '../UI/Tabs'
 
 const ORDENS = [
   { id: 'pontuacao', rotulo: 'Maior pontuação' },
@@ -99,7 +100,7 @@ export default function BancoTalentos({ cargoId, showToast }) {
       titulo="Banco de talentos"
       migalhas={[{ rotulo: 'Contratação', to: '/contratacao' }, { rotulo: cargo.nome, to: `/contratacao/${cargo.id}` }, { rotulo: 'Banco de talentos' }]}
       acoes={
-        <button type="button" onClick={() => navigate(`/contratacao/${cargo.id}/nova`)} className="btn-primary text-sm inline-flex items-center gap-2">
+        <button type="button" onClick={() => navigate(`/contratacao/${cargo.id}/nova`)} className="btn-primary">
           <Plus className="w-4 h-4" /> Nova entrevista
         </button>
       }
@@ -109,14 +110,10 @@ export default function BancoTalentos({ cargoId, showToast }) {
           <Search className="w-4 h-4 text-rl-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input className="input-field pl-9 text-sm" placeholder="Buscar por nome, e-mail ou cidade" value={busca} onChange={(e) => setBusca(e.target.value)} />
         </div>
-        <div className="inline-flex rounded-xl border border-rl-border bg-rl-surface p-1">
-          {[['disponiveis', 'Disponíveis'], ['empregados', 'Empregados'], ['todos', 'Todos']].map(([id, r]) => (
-            <button key={id} type="button" onClick={() => setDisp(id)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${disp === id ? 'bg-rl-card text-rl-text shadow-sm' : 'text-rl-muted hover:text-rl-text'}`}>
-              {r}
-            </button>
-          ))}
-        </div>
+        <Tabs
+          valor={disp} onChange={setDisp}
+          opcoes={[{ id: 'disponiveis', label: 'Disponíveis' }, { id: 'empregados', label: 'Empregados' }, { id: 'todos', label: 'Todos' }]}
+        />
         <select className="input-field w-auto text-sm" value={nivel} onChange={(e) => setNivel(e.target.value)}>
           <option value="">Todos os níveis</option>
           {['senior', 'pleno', 'junior', 'abaixo'].map((n) => <option key={n} value={n}>{NIVEL_ROTULO[n]}</option>)}

@@ -248,7 +248,7 @@ export default function RoteirosExpress() {
               </div>
               {tab === 'criar' && step === 'result' && (
                 <button onClick={reset} disabled={loading}
-                  className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all disabled:opacity-50">
+                  className="btn-secondary btn-sm">
                   <RotateCcw className="w-3.5 h-3.5" /> {t('roteiros.novoRoteiro')}
                 </button>
               )}
@@ -272,7 +272,7 @@ export default function RoteirosExpress() {
                     className="input-field flex-1 text-xs font-mono !py-1.5 truncate"
                   />
                   <button onClick={copyLink}
-                    className="btn-primary flex items-center gap-1.5 text-xs px-3 py-2 shrink-0">
+                    className="btn-primary btn-sm shrink-0">
                     {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     {copied ? t('roteiros.link.copiado') : t('comum.copiar')}
                   </button>
@@ -309,7 +309,7 @@ export default function RoteirosExpress() {
                     {allFilled ? t('roteiros.form.tudoPreenchido') : t('roteiros.form.preencha')}
                   </p>
                   <button onClick={() => generate(answers, sourceResponseId)} disabled={!allFilled || loading}
-                    className="btn-primary flex items-center gap-2 text-sm px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                    className="btn-primary">
                     {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                     {t('roteiros.form.gerar')}
                   </button>
@@ -366,18 +366,18 @@ export default function RoteirosExpress() {
                             </p>
                             <div className="flex items-center gap-2">
                               <button onClick={() => applyRefine(idx)} disabled={!refineNote.trim()}
-                                className="btn-primary flex items-center gap-1.5 text-xs px-3 py-1.5 disabled:opacity-50">
+                                className="btn-primary btn-sm">
                                 <Send className="w-3.5 h-3.5" /> {t('roteiros.resultado.aplicar')}
                               </button>
                               <button onClick={() => { setRefiningIdx(null); setRefineNote('') }}
-                                className="text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all">
+                                className="btn-secondary btn-sm">
                                 {t('comum.cancelar')}
                               </button>
                             </div>
                           </div>
                         ) : (
                           <button onClick={() => startRefine(idx)}
-                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/40 transition-all">
+                            className="btn-secondary btn-sm">
                             <Wand2 className="w-3.5 h-3.5" /> {t('roteiros.resultado.refinar')}
                           </button>
                         )
@@ -480,7 +480,7 @@ export default function RoteirosExpress() {
 
                           <div className="flex items-center gap-2 pt-1">
                             <button onClick={() => runFromResponse(r)} disabled={loading}
-                              className="btn-primary flex items-center gap-1.5 text-xs px-3 py-1.5 disabled:opacity-50">
+                              className="btn-primary btn-sm">
                               <Sparkles className="w-3.5 h-3.5" />
                               {r.status === 'gerado' ? t('roteiros.respostas.gerarNovamente') : t('roteiros.respostas.gerar2')}
                             </button>

@@ -125,7 +125,7 @@ function Comentarios({ itens = [], onEnviar }) {
               placeholder={t('otimizacoes.comentarios.placeholder')}
               className="input-field w-full text-xs resize-y"
             />
-            <button onClick={enviar} disabled={!texto.trim() || enviando} className="flex items-center justify-center gap-1 text-xs font-semibold px-2.5 py-2 rounded-lg bg-rl-purple/10 text-rl-purple border border-rl-purple/30 hover:bg-rl-purple/20 disabled:opacity-50 shrink-0">
+            <button onClick={enviar} disabled={!texto.trim() || enviando} className="btn-soft btn-sm shrink-0">
               {enviando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />} {t('otimizacoes.comentarios.enviar')}
             </button>
           </div>
@@ -161,7 +161,7 @@ function Sugestao({ s, onAceitar, onRecusar, comentarios, onComentar, critica = 
       <button onClick={aceitar} disabled={salvando} className="flex items-center justify-center gap-1 text-xs font-semibold px-2.5 py-2 sm:py-1.5 rounded-lg bg-rl-green/10 text-rl-green border border-rl-green/30 hover:bg-rl-green/20 disabled:opacity-50" title={critica ? t('otimizacoes.critico.aprovarTitle') : t(agente ? 'otimizacoes.cartao.aceitarAgenteTitle' : 'otimizacoes.cartao.aceitarTitle')}>
         {salvando === 'aceita' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />} {critica ? t('otimizacoes.critico.aprovar') : t('otimizacoes.cartao.aceitar')}
       </button>
-      <button onClick={() => setRecusando(true)} disabled={salvando} className="flex items-center justify-center gap-1 text-xs font-semibold px-2.5 py-2 sm:py-1.5 rounded-lg text-rl-muted border border-rl-border hover:text-rl-red hover:border-rl-red/30 hover:bg-rl-red/10 disabled:opacity-50" title={t('otimizacoes.cartao.recusarTitle')}>
+      <button onClick={() => setRecusando(true)} disabled={salvando} className="btn-secondary btn-sm" title={t('otimizacoes.cartao.recusarTitle')}>
         <X className="w-3.5 h-3.5" /> {critica ? t('otimizacoes.critico.reprovar') : t('otimizacoes.cartao.recusar')}
       </button>
     </>
@@ -229,7 +229,7 @@ function Sugestao({ s, onAceitar, onRecusar, comentarios, onComentar, critica = 
                 className="input-field w-full text-xs resize-y"
               />
               <div className="flex items-center gap-2 mt-2">
-                <button onClick={recusar} disabled={!motivo.trim() || salvando} className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rl-red/10 text-rl-red border border-rl-red/30 hover:bg-rl-red/20 disabled:opacity-50">
+                <button onClick={recusar} disabled={!motivo.trim() || salvando} className="btn-danger btn-sm">
                   {salvando === 'recusada' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />} {t(critica ? 'otimizacoes.critico.confirmarReprova' : 'otimizacoes.cartao.confirmarRecusa')}
                 </button>
                 <button onClick={() => { setRecusando(false); setMotivo('') }} className="text-xs text-rl-muted hover:text-rl-text px-2 py-1.5">{t('comum.cancelar')}</button>
@@ -516,14 +516,14 @@ function Historico({ itens, onReabrir, onAbrir, onCriarTarefa, comentariosPorCha
                   </p>
                 )}
                 {d.status === 'aceita' && d.clickup_task_url && (
-                  <a href={d.clickup_task_url} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rl-purple/10 text-rl-purple border border-rl-purple/30 hover:bg-rl-purple/20">
+                  <a href={d.clickup_task_url} target="_blank" rel="noreferrer" className="btn-soft btn-sm mt-1.5">
                     {t('otimizacoes.abrirAtividade')} <ExternalLink className="w-3 h-3" />
                   </a>
                 )}
                 {d.status === 'aceita' && !d.clickup_task_url && !['pendente', 'executada'].includes(d.execucao_status) && (
                   <div className="mt-1.5 flex items-center gap-2 flex-wrap">
                     <span className="text-2xs text-rl-red [overflow-wrap:anywhere]">{t('otimizacoes.historico.semTarefa')}{d.execucao_log?.erro_tarefa ? `: ${d.execucao_log.erro_tarefa}` : ''}</span>
-                    <button onClick={() => onCriarTarefa(d)} className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rl-purple/10 text-rl-purple border border-rl-purple/30 hover:bg-rl-purple/20">{t('otimizacoes.historico.criarTarefa')}</button>
+                    <button onClick={() => onCriarTarefa(d)} className="btn-soft btn-sm">{t('otimizacoes.historico.criarTarefa')}</button>
                   </div>
                 )}
                 {onComentar && <Comentarios itens={comentariosPorChave?.get(`${d.project_id}|${d.chave}`)} onEnviar={(texto) => onComentar(d.project_id, d.chave, texto)} />}
@@ -683,7 +683,7 @@ export default function Otimizacoes() {
                   : t('otimizacoes.subtitulo')}
               </p>
             </div>
-            <button onClick={() => { dash.reload(); sg.recarregarDecisoes() }} className="btn-secondary text-xs flex items-center gap-1.5 !px-3 !py-2 shrink-0 self-start sm:self-auto" title={t('otimizacoes.recarregar')}>
+            <button onClick={() => { dash.reload(); sg.recarregarDecisoes() }} className="btn-secondary btn-sm shrink-0 self-start sm:self-auto" title={t('otimizacoes.recarregar')}>
               <RefreshCw className={`w-3.5 h-3.5 ${sg.loading ? 'animate-spin' : ''}`} /> {t('otimizacoes.recarregar')}
             </button>
           </div>
@@ -761,7 +761,7 @@ export default function Otimizacoes() {
                 <p className="text-xs text-rl-subtle [overflow-wrap:anywhere]">{criada.titulo}</p>
                 <p className="text-xs text-rl-muted mt-0.5">{criada.responsavel}{criada.data ? ` · ${t('otimizacoes.criada.entrega', { data: fmtDataCompleta(criada.data, lang) })}` : ''}</p>
                 {criada.aviso && <p className="text-xs text-rl-gold mt-1">{criada.aviso}</p>}
-                <a href={criada.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 mt-2 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rl-purple/10 text-rl-purple border border-rl-purple/30 hover:bg-rl-purple/20">
+                <a href={criada.url} target="_blank" rel="noreferrer" className="btn-soft btn-sm mt-2">
                   {t('otimizacoes.abrirAtividade')} <ExternalLink className="w-3 h-3" />
                 </a>
               </div>

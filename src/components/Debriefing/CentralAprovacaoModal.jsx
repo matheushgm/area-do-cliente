@@ -192,7 +192,7 @@ export default function CentralAprovacaoModal({ project, preselecionados = [], o
             <button
               onClick={criarLeva}
               disabled={selecionados.size === 0}
-              className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2.5 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              className="btn-primary"
             >
               <Link2 className="w-4 h-4" /> {t('central.levas.criar')}
             </button>

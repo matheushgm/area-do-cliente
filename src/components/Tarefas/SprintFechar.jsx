@@ -1,10 +1,11 @@
 // Fechamento da sprint de uma pessoa: combinado x entregue, decisão de cada tarefa aberta
 // (próxima sprint ou backlog, como o ClickUp pergunta ao fechar) e a retro curta. O % das metas fica em SprintMetas.
 import { Avatar, FOCO } from './Campos'
-import { CampoTexto, LinhaTarefa, Tile, fmtPct } from './SprintComum'
+import { CampoTexto, LinhaTarefa, fmtPct } from './SprintComum'
 import { pessoaDoPerfil } from '../../lib/tarefas'
 import { fmtMin, nTarefas } from '../../lib/sprints'
 import { useI18n } from '../../i18n'
+import Kpi from '../UI/Kpi'
 
 // valores de `resultado` gravados em tarefas_sprint_itens → chave do rótulo
 const ROTULO_RESULTADO = { concluida: 'entregue', transbordou: 'foiProxima', devolvida: 'voltouBacklog', antecipada: 'antesInicio' }
@@ -34,10 +35,10 @@ export default function SprintFechar({ fase, linha, resumo, s, ctx, membrosMap }
         <p className="text-sm font-semibold text-ln-t1">{t('sprints.fechar.fechamentoDe', { nome: membro?.name || '' })}</p>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-        <Tile k={t('sprints.tile.combinado')} v={fmtMin(resumo.compromissoMin)} sub={nTarefas(resumo.compromissoTarefas)} />
-        <Tile k={t('sprints.tile.entregue')} v={fmtMin(resumo.feitoMin)} sub={nTarefas(resumo.feitoTarefas)} tom={resumo.feitoTarefas ? 'green' : undefined} />
-        <Tile k={t('sprints.tile.sayDo')} v={fmtPct(resumo.sayDo)} />
-        <Tile k={t('sprints.tile.foraDoPlano')} v={fmtMin(resumo.foraMin)} sub={nTarefas(resumo.foras.length)} tom={resumo.foras.length ? 'yellow' : undefined} />
+        <Kpi tipo="denso" label={t('sprints.tile.combinado')} valor={fmtMin(resumo.compromissoMin)} extra={nTarefas(resumo.compromissoTarefas)} />
+        <Kpi tipo="denso" label={t('sprints.tile.entregue')} valor={fmtMin(resumo.feitoMin)} extra={nTarefas(resumo.feitoTarefas)} cor={resumo.feitoTarefas ? 'text-rl-green' : undefined} />
+        <Kpi tipo="denso" label={t('sprints.tile.sayDo')} valor={fmtPct(resumo.sayDo)} />
+        <Kpi tipo="denso" label={t('sprints.tile.foraDoPlano')} valor={fmtMin(resumo.foraMin)} extra={nTarefas(resumo.foras.length)} cor={resumo.foras.length ? 'text-rl-gold' : undefined} />
       </div>
 
       {!concluida && (

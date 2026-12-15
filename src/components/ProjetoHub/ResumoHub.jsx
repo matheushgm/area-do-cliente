@@ -9,6 +9,7 @@ import { fmtDiaMes as fmtBR } from '../../lib/vertatask'
 import { hojeISO } from '../../lib/atividadesCarga'
 import { useI18n, localeAtual } from '../../i18n'
 import ResumoCliente from './ResumoCliente'
+import Kpi from '../UI/Kpi'
 
 const fmtMoney = (n) => (n == null ? '—' : 'R$ ' + n.toLocaleString(localeAtual(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
 const fmtInt = (n) => Math.round(n ?? 0).toLocaleString(localeAtual())
@@ -20,22 +21,6 @@ function Variacao({ v, invertido = false }) {
   const bom = invertido ? v <= 0 : v >= 0
   const cls = Math.abs(v) < 1 ? 'bg-rl-surface text-rl-muted' : bom ? 'bg-[var(--fx-pos-bg)] text-[var(--fx-pos-fg)]' : 'bg-[var(--fx-neg-bg)] text-[var(--fx-neg-fg)]'
   return <span className={`text-2xs font-bold px-2 py-0.5 rounded-full ${cls}`}>{v >= 0 ? '+' : ''}{Math.round(v)}%</span>
-}
-
-function Kpi({ icon: Icon, label, valor, variacao, invertido, detalhe }) {
-  return (
-    <div className="glass-card p-4 flex flex-col gap-1.5 min-w-0">
-      <div className="flex items-center gap-2">
-        <span className="w-7 h-7 rounded-full fx-soft flex items-center justify-center shrink-0"><Icon className="w-3.5 h-3.5" /></span>
-        <span className="text-xs font-semibold text-rl-muted truncate">{label}</span>
-      </div>
-      <div className="flex items-baseline gap-2 flex-wrap">
-        <span className="text-2xl font-bold text-rl-text tabular-nums leading-tight">{valor}</span>
-        <Variacao v={variacao} invertido={invertido} />
-      </div>
-      {detalhe && <p className="text-2xs text-rl-muted truncate">{detalhe}</p>}
-    </div>
-  )
 }
 
 const KIND_ICON = { otimizacao: Wrench, anotacao: StickyNote, planejada: Kanban, tarefa: ListChecks, reuniao: Users }
@@ -101,9 +86,9 @@ export default function ResumoHub({ project, dash, timeline, sugestoesPendentes,
           <div className="glass-card p-4 text-sm text-rl-subtle">{t('hub.semConta')}</div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <Kpi icon={Wallet} label={t('hub.resumo.valorGasto')} valor={fmtMoney(kpis.total.spend)} variacao={kpis.total.varSpend} detalhe={detalhe('spend', fmtMoney)} />
-            <Kpi icon={Target} label={t('hub.resumo.conversoes')} valor={fmtInt(kpis.total.conv)} variacao={kpis.total.varConv} detalhe={detalhe('conv', fmtInt)} />
-            <Kpi icon={Coins} label={t('hub.resumo.custoConversao')} valor={fmtMoney(kpis.total.cpl)} variacao={kpis.total.varCpl} invertido detalhe={detalhe('cpl', fmtMoney)} />
+            <Kpi icon={Wallet} label={t('hub.resumo.valorGasto')} valor={fmtMoney(kpis.total.spend)} extra={<Variacao v={kpis.total.varSpend} />} sub={detalhe('spend', fmtMoney)} />
+            <Kpi icon={Target} label={t('hub.resumo.conversoes')} valor={fmtInt(kpis.total.conv)} extra={<Variacao v={kpis.total.varConv} />} sub={detalhe('conv', fmtInt)} />
+            <Kpi icon={Coins} label={t('hub.resumo.custoConversao')} valor={fmtMoney(kpis.total.cpl)} extra={<Variacao v={kpis.total.varCpl} invertido />} sub={detalhe('cpl', fmtMoney)} />
           </div>
         )}
       </div>

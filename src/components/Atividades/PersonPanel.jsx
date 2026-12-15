@@ -16,6 +16,7 @@ import { rotuloTipoTarefa, rotuloDepartamento, rotuloStatus } from '../../lib/ta
 import { addDias, rotuloDia } from '../../lib/atividadesConcluidas'
 import { useConcluidas } from '../../hooks/useConcluidas'
 import { TIPOS_TAREFA } from '../../hooks/usePlanejador'
+import Kpi from '../UI/Kpi'
 
 const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-ln-t2'
 
@@ -189,16 +190,6 @@ function Cabecalho({ pessoa, atualizadoEm }) {
   )
 }
 
-function Kpi({ label, valor, sub, tom = 'text-ln-t1', title }) {
-  return (
-    <div className="ln-card px-3 py-2 min-w-0" title={title}>
-      <p className="text-2xs text-ln-t4 truncate">{label}</p>
-      <p className={`mt-0.5 text-base font-semibold leading-5 tabular truncate ${tom}`}>{valor}</p>
-      {sub && <p className="text-2xs text-ln-t3 truncate">{sub}</p>}
-    </div>
-  )
-}
-
 function Kpis({ pessoa }) {
   const { t } = useI18n()
   const tot = pessoa.totais || {}
@@ -209,31 +200,31 @@ function Kpis({ pessoa }) {
   const fila = pessoa.filaProxima || []
   return (
     <div className="grid grid-cols-2 gap-2">
-      <Kpi
+      <Kpi tipo="denso"
         label={t('atividades.colunas.ocupacao10d')}
         valor={fmtPct(ocupacao)}
         sub={t('atividades.hDeH', { a: fmtHoras(tot.horasProximosDias), b: fmtHoras(tot.capacidadeProximosDias) })}
-        tom={tomOcupacao(ocupacao).text}
+        cor={tomOcupacao(ocupacao).text}
         title={t('atividades.pessoa.kpi.ocupacaoTitle')}
       />
-      <Kpi
+      <Kpi tipo="denso"
         label={t('atividades.colunas.fila')}
         valor={`${Number(tot.consideradas) || 0} · ${fmtHoras(tot.horasConsideradas)}`}
         sub={t('atividades.pessoa.kpi.filaSub', { n: fila.length })}
         title={t('atividades.pessoa.kpi.filaTitle')}
       />
-      <Kpi
+      <Kpi tipo="denso"
         label={t('atividades.colunas.atrasadas')}
         valor={`${atrasadas} · ${fmtHoras(tot.horasAtrasadas)}`}
         sub={t('atividades.caemEmHojeCalculo')}
-        tom={atrasadas > 0 ? TOM.ambar : TOM.neutro}
+        cor={atrasadas > 0 ? TOM.ambar : TOM.neutro}
         title={t('atividades.pessoa.kpi.atrasadasTitle')}
       />
-      <Kpi
+      <Kpi tipo="denso"
         label={t('atividades.foraDoCalculo')}
         valor={String(zumbis + semData)}
         sub={t('atividades.pessoa.kpi.foraSub', { zumbis, semData })}
-        tom={zumbis > 0 ? TOM.laranja : TOM.neutro}
+        cor={zumbis > 0 ? TOM.laranja : TOM.neutro}
         title={t('atividades.pessoa.kpi.foraTitle')}
       />
     </div>

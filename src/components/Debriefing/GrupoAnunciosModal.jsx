@@ -12,7 +12,8 @@ import {
 } from 'lucide-react'
 import Modal from '../UI/Modal'
 import { FUNNELS } from '../Kickoff/KickoffFunnelRecommendations'
-import { flattenCampaigns, TIPOS_ANUNCIO, Field } from './DebriefingAdModal'
+import { flattenCampaigns, TIPOS_ANUNCIO } from './DebriefingAdModal'
+import Field from '../UI/Field'
 import { STATUS_BY_ID, DEFAULT_STATUS, fmtDateBR, todayISO, normalizarPasta } from './debriefingData'
 import {
   ATTACHMENT_BUCKET, FORMATOS, midiaDoArquivo, lerMedidas, formatoDoArquivo, parearFeedStory,
@@ -524,14 +525,14 @@ export default function GrupoAnunciosModal({ projectId, campaignPlan, existingAd
           <button
             onClick={onClose}
             disabled={subindo}
-            className="text-sm font-semibold px-4 py-2 rounded-xl border border-rl-border text-rl-subtle hover:text-rl-text transition-all disabled:opacity-40"
+            className="btn-secondary"
           >
             {t('comum.cancelar')}
           </button>
           <button
             onClick={criar}
             disabled={!!bloqueio || subindo}
-            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn-primary"
           >
             {subindo && <Loader2 className="w-4 h-4 animate-spin" />}
             {planos.length > 1 ? t('central.grupo.criarN', { count: planos.length }) : t('central.grupo.criarUm')}

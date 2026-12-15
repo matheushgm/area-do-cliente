@@ -233,7 +233,7 @@ export default function KickoffModule({ project }) {
             </div>
             <button
               onClick={() => setPhase('result')}
-              className="text-xs px-3 py-1.5 rounded-lg bg-rl-fill text-white font-semibold hover:bg-rl-purple/90 transition-all"
+              className="btn-primary btn-sm"
             >
               {t('kickoff.intro.abrir')}
             </button>
@@ -295,7 +295,7 @@ export default function KickoffModule({ project }) {
           <button
             onClick={prevStep}
             disabled={safeStepIndex === 0}
-            className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-secondary btn-sm"
           >
             <ChevronLeft className="w-3.5 h-3.5" /> {t('kickoff.anterior')}
           </button>
@@ -307,14 +307,14 @@ export default function KickoffModule({ project }) {
           {safeStepIndex < questions.length - 1 ? (
             <button
               onClick={nextStep}
-              className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all"
+              className="btn-primary"
             >
               {t('kickoff.proxima')} <ChevronRight className="w-4 h-4" />
             </button>
           ) : (
             <button
               onClick={finish}
-              className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-green text-white hover:bg-rl-green/90 transition-all"
+              className="btn-primary"
             >
               <Sparkles className="w-4 h-4" /> {t('kickoff.verDiagnostico')}
             </button>

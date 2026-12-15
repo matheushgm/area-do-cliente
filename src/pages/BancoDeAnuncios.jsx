@@ -10,6 +10,7 @@ import {
   ChevronDown, Play, Film, Filter,
   Download, Maximize2, Menu, Zap,
 } from 'lucide-react'
+import Tabs from '../components/UI/Tabs'
 
 const fmtPctBR   = (n, locale) => (n == null ? '—' : `${Number(n).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`)
 const fmtMoneyBR = (n, locale) => (n == null ? '—' : Number(n).toLocaleString(locale, { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 }))
@@ -460,7 +461,7 @@ export default function BancoDeAnuncios() {
               <button
                 onClick={handleAdd}
                 disabled={!canAdd || saving}
-                className="btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="btn-primary btn-lg w-full"
               >
                 {saving
                   ? <><Loader2 className="w-4 h-4 animate-spin" /> {t('bancoAnuncios.form.enviando')}</>
@@ -486,7 +487,7 @@ export default function BancoDeAnuncios() {
 
             <button
               onClick={handleShare}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-rl-cyan/10 border border-rl-cyan/30 text-rl-cyan hover:bg-rl-cyan/20 transition-all"
+              className="btn-soft"
             >
               {copied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
               {copied ? t('bancoAnuncios.linkCopiado') : t('bancoAnuncios.compartilhar')}
@@ -495,25 +496,14 @@ export default function BancoDeAnuncios() {
 
           {/* Filters */}
           <div className="flex flex-wrap gap-2 items-center">
-            <div className="flex gap-1.5 p-1 bg-rl-surface rounded-xl border border-rl-border">
-              {[
-                { id: 'todos',    label: t('comum.todos') },
-                { id: 'video',    label: t('bancoAnuncios.tipos.video') },
+            <Tabs
+              valor={filterType} onChange={setFilterType}
+              opcoes={[
+                { id: 'todos', label: t('comum.todos') },
+                { id: 'video', label: t('bancoAnuncios.tipos.video') },
                 { id: 'estatico', label: t('bancoAnuncios.tipos.estatico') },
-              ].map(({ id, label }) => (
-                <button
-                  key={id}
-                  onClick={() => setFilterType(id)}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
-                    filterType === id
-                      ? 'bg-rl-purple/20 text-rl-purple'
-                      : 'text-rl-muted hover:text-rl-text'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+              ]}
+            />
 
             <div className="relative">
               <select

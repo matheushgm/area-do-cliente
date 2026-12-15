@@ -16,33 +16,15 @@ import {
 } from '../../lib/sincronizacao'
 import { useI18n, t as tr } from '../../i18n'
 import { FOCO } from './Campos'
+import Kpi from '../UI/Kpi'
+import Pill from '../UI/Pill'
 
 const PERIODOS = [1, 7, 30] // dias; 1 aparece como "24 h"
-const TOM = {
-  green: 'bg-ln-green/10 text-ln-green',
-  red: 'bg-ln-red/10 text-ln-red',
-  yellow: 'bg-ln-yellow/15 text-[#8a6a14] dark:text-ln-yellow',
-  accent: 'bg-ln-accent/10 text-ln-accent',
-  muted: 'bg-ln-ink/[0.06] text-ln-t3',
-}
+// Tom de src/lib/sincronizacao.js → cor do selo
+const COR_PILL = { green: 'green', red: 'red', yellow: 'gold', accent: 'purple', muted: 'muted' }
 const BORDA = { green: 'border-l-ln-green', red: 'border-l-ln-red', yellow: 'border-l-ln-yellow', accent: 'border-l-ln-accent', muted: 'border-l-ln-ink/20' }
 const hora = (iso) => { const d = new Date(iso); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }
 const diaDe = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` }
-
-function Pilula({ tom = 'muted', children, title }) {
-  return <span title={title} className={`inline-flex items-center gap-1 h-5 px-2 rounded-full text-2xs font-semibold whitespace-nowrap ${TOM[tom]}`}>{children}</span>
-}
-
-function Tile({ icone: Icone, k, v, sub, tom, acao }) {
-  return (
-    <div className="ln-card px-4 py-3 min-w-0 flex flex-col gap-0.5">
-      <p className="text-2xs uppercase tracking-wider text-ln-t4 font-bold inline-flex items-center gap-1.5"><Icone className="w-3.5 h-3.5" />{k}</p>
-      <p className={`text-xl font-bold tabular vt-display truncate ${tom === 'red' ? 'text-ln-red' : tom === 'yellow' ? 'text-[#8a6a14] dark:text-ln-yellow' : 'text-ln-t1'}`}>{v}</p>
-      {sub && <p className="text-2xs text-ln-t4 truncate" title={typeof sub === 'string' ? sub : undefined}>{sub}</p>}
-      {acao}
-    </div>
-  )
-}
 
 // ── valores legíveis do antes/depois ────────────────────────────────────────
 function valorLegivel(campo, v, ctx) {
@@ -103,7 +85,7 @@ function NomeTarefa({ id, cu, ctx, className = '' }) {
     <span className={`min-w-0 inline-flex items-center gap-1.5 ${className}`}>
       <button type="button" onClick={() => ctx.onAbrirTarefa(t.id)} className={`truncate text-left text-ln-t1 hover:text-ln-accent rounded ${FOCO}`} title={tt('sincronizacao.abrirNome', { nome: t.titulo })}>{t.titulo}</button>
       {pasta && <span className="hidden md:inline text-2xs text-ln-t4 truncate max-w-[140px] shrink-0" title={`${pasta.nome} › ${lista.nome}`}>{pasta.nome}</span>}
-      {t.arquivada && <Pilula>{tt('sincronizacao.arquivada')}</Pilula>}
+      {t.arquivada && <Pill>{tt('sincronizacao.arquivada')}</Pill>}
       <button type="button" onClick={() => ctx.onFiltrarTarefa(t.id)} className={`ln-iconbtn !w-6 !h-6 shrink-0 ${FOCO}`} title={tt('sincronizacao.historicoDaTarefa')} aria-label={tt('sincronizacao.historicoDaTarefa')}><History className="w-3.5 h-3.5" /></button>
     </span>
   )
@@ -126,9 +108,9 @@ function ItemFila({ it, ctx, mostrarTarefa = true }) {
     <div className="py-2.5 px-3 flex flex-col gap-1 border-t border-ln-ink/[0.06] first:border-t-0">
       <div className="flex items-center gap-2 min-w-0 text-13">
         <span className="text-2xs text-ln-t4 tabular w-10 shrink-0">{hora(it.created_at)}</span>
-        <Pilula tom="muted">{rotuloOperacao(it.operacao)}</Pilula>
+        <Pill cor="muted">{rotuloOperacao(it.operacao)}</Pill>
         {mostrarTarefa ? <NomeTarefa id={it.tarefa_id} ctx={ctx} className="flex-1" /> : <span className="flex-1 text-ln-t3 text-xs">{it.campos?.length ? it.campos.map(rotuloCampo).join(', ') : it.operacao === 'criar' ? t('sincronizacao.tarefaInteira') : ''}</span>}
-        <Pilula tom={s.tom} title={it.processed_at ? t('sincronizacao.ultimaTentativa', { data: fmtDataHora(it.processed_at) }) : undefined}>{s.rotulo}</Pilula>
+        <Pill cor={COR_PILL[s.tom]} title={it.processed_at ? t('sincronizacao.ultimaTentativa', { data: fmtDataHora(it.processed_at) }) : undefined}>{s.rotulo}</Pill>
         {espera != null && <span className="hidden sm:inline text-2xs text-ln-t4 tabular whitespace-nowrap" title={t('sincronizacao.tempoAteClickup')}>{t('sincronizacao.depois', { tempo: fmtDuracao(espera) })}</span>}
       </div>
       {mostrarTarefa && it.campos?.length > 0 && <p className="pl-12 text-xs text-ln-t3">{it.campos.map(rotuloCampo).join(', ')}</p>}
@@ -185,7 +167,7 @@ function Lote({ lote, ctx, abertoInicial = false }) {
         {lote.emAberto > 0 && lote.total > 1 && (
           <span className="hidden sm:block w-24 h-1.5 rounded-full bg-ln-ink/[0.08] overflow-hidden shrink-0" aria-hidden="true"><i className="block h-full bg-ln-accent" style={{ width: `${Math.round(lote.progresso * 100)}%` }} /></span>
         )}
-        <Pilula tom={tom}>{lote.emAberto ? <Loader2 className="w-3 h-3 animate-spin" /> : cont.erro ? <AlertTriangle className="w-3 h-3" /> : <CheckCircle2 className="w-3 h-3" />}{status}</Pilula>
+        <Pill cor={COR_PILL[tom]}>{lote.emAberto ? <Loader2 className="w-3 h-3 animate-spin" /> : cont.erro ? <AlertTriangle className="w-3 h-3" /> : <CheckCircle2 className="w-3 h-3" />}{status}</Pill>
       </button>
       {aberto && (
         <div className="border-t border-ln-ink/[0.08] bg-ln-ink/[0.012]">
@@ -214,7 +196,7 @@ function LinhaLog({ l, ctx, mostrarTarefa = true }) {
       <div className="flex items-center gap-2 min-w-0 text-13">
         <span className="text-2xs text-ln-t4 tabular w-10 shrink-0">{hora(l.created_at)}</span>
         <span className="inline-flex items-center gap-1 text-2xs text-ln-t4 w-[74px] shrink-0" title={l.evento || undefined}><Icone className="w-3 h-3" />{rot}</span>
-        <Pilula tom={d.tom}>{d.rotulo}</Pilula>
+        <Pill cor={COR_PILL[d.tom]}>{d.rotulo}</Pill>
         {mostrarTarefa && <NomeTarefa id={l.tarefa_id} cu={l.clickup_task_id} ctx={ctx} className="flex-1" />}
       </div>
       <div className="pl-[136px] max-sm:pl-12">
@@ -254,10 +236,10 @@ function Rodada({ l }) {
           <span className="text-13 text-ln-t1">{t('sincronizacao.rodada.titulo', { via })}{r.duracao_s ? <span className="text-ln-t4"> · {Number(r.duracao_s).toLocaleString(locale)} s</span> : null}</span>
           <span className="text-2xs text-ln-t4">{l.acao === 'erro' ? (l.motivo || t('sincronizacao.rodada.falhou')) : [...numeros, ...push].map(([k, n]) => `${Number(n).toLocaleString(locale)} ${t(`sincronizacao.rodada.numeros.${k}`)}`).join(' · ') || t('sincronizacao.rodada.nadaNovo')}</span>
         </span>
-        {r.webhook && r.webhook.status !== 'active' && <Pilula tom="yellow" title={r.webhook.aviso}>{r.webhook.reativado ? t('sincronizacao.rodada.webhookReativado') : `webhook ${r.webhook.status}`}</Pilula>}
-        {r.reconciliar && <Pilula tom="muted" title={t('sincronizacao.rodada.reconciliacaoTitle')}>{t('sincronizacao.rodada.reconciliacao')}</Pilula>}
-        {avisos.length > 0 && <Pilula tom="yellow">{t('sincronizacao.rodada.avisos', { count: avisos.length })}</Pilula>}
-        {l.acao === 'erro' ? <Pilula tom="red">{t('sincronizacao.rodada.falhou')}</Pilula> : r.incompleto ? <Pilula tom="yellow" title={t('sincronizacao.rodada.incompletaTitle')}>{t('sincronizacao.rodada.incompleta')}</Pilula> : <Pilula tom="green">{t('sincronizacao.rodada.ok')}</Pilula>}
+        {r.webhook && r.webhook.status !== 'active' && <Pill cor="gold" title={r.webhook.aviso}>{r.webhook.reativado ? t('sincronizacao.rodada.webhookReativado') : `webhook ${r.webhook.status}`}</Pill>}
+        {r.reconciliar && <Pill cor="muted" title={t('sincronizacao.rodada.reconciliacaoTitle')}>{t('sincronizacao.rodada.reconciliacao')}</Pill>}
+        {avisos.length > 0 && <Pill cor="gold">{t('sincronizacao.rodada.avisos', { count: avisos.length })}</Pill>}
+        {l.acao === 'erro' ? <Pill cor="red">{t('sincronizacao.rodada.falhou')}</Pill> : r.incompleto ? <Pill cor="gold" title={t('sincronizacao.rodada.incompletaTitle')}>{t('sincronizacao.rodada.incompleta')}</Pill> : <Pill cor="green">{t('sincronizacao.rodada.ok')}</Pill>}
       </button>
       {aberto && avisos.length > 0 && (
         <ul className="border-t border-ln-ink/[0.08] px-4 py-2 flex flex-col gap-1 text-xs text-ln-t3">
@@ -412,14 +394,15 @@ export default function SincronizacaoView({ membrosMap, listasMap, pastasMap, ta
           </div>
         </section>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <Tile icone={Send} k={t('sincronizacao.tiles.fila')} v={emAberto.length} tom={emAberto.length && Date.now() - Math.min(...emAberto.map((i) => new Date(i.created_at))) > FILA_ATRASADA_MS ? 'yellow' : undefined}
+          <Kpi tipo="denso" icon={Send} label={t('sincronizacao.tiles.fila')} valor={emAberto.length} cor={emAberto.length && Date.now() - Math.min(...emAberto.map((i) => new Date(i.created_at))) > FILA_ATRASADA_MS ? 'text-rl-gold' : undefined}
             sub={emAberto.length ? t('sincronizacao.tiles.maisAntiga', { quando: tempoRelativo(emAberto.reduce((m, i) => (i.created_at < m ? i.created_at : m), emAberto[0].created_at)) }) : t('sincronizacao.tiles.vazia')} />
-          <Tile icone={AlertTriangle} k={t('sincronizacao.tiles.comErro')} v={erros.length} tom={erros.length ? 'red' : undefined} sub={erros.length ? t('sincronizacao.tiles.naoChegaram') : t('sincronizacao.tiles.nenhum')} />
-          <Tile icone={Webhook} k={t('sincronizacao.tiles.ultimoEvento')} v={tempoRelativo(webhook?.ultimo_fim)} tom={webhook?.ultimo_ok === false || saudeWebhook ? 'yellow' : undefined}
+          <Kpi tipo="denso" icon={AlertTriangle} label={t('sincronizacao.tiles.comErro')} valor={erros.length} cor={erros.length ? 'text-rl-red' : undefined} sub={erros.length ? t('sincronizacao.tiles.naoChegaram') : t('sincronizacao.tiles.nenhum')} />
+          <Kpi tipo="denso" icon={Webhook} label={t('sincronizacao.tiles.ultimoEvento')} valor={tempoRelativo(webhook?.ultimo_fim)} cor={webhook?.ultimo_ok === false || saudeWebhook ? 'text-rl-gold' : undefined}
             sub={saudeWebhook ? (saudeWebhook.reativado ? t('sincronizacao.tiles.webhookReativado') : `webhook ${saudeWebhook.status}`) : webhook?.resumo ? `${webhook.resumo.evento || t('sincronizacao.tiles.evento')} · ${ACAO_CURTA.has(webhook.resumo.acao) ? t(`sincronizacao.acaoCurta.${webhook.resumo.acao}`) : webhook.resumo.acao || ''}` : 'webhook'} />
-          <Tile icone={RefreshCw} k={t('sincronizacao.tiles.ultimaRodada')} v={tempoRelativo(rodada?.ultimo_fim || rodada?.ultimo_inicio)} tom={rodada?.ultimo_ok === false ? 'yellow' : undefined}
-            sub={rodada?.ultimo_ok === false ? t('sincronizacao.tiles.comErroMinusculo') : rodada?.resumo?.incompleto ? t('sincronizacao.tiles.incompleta') : rodada?.resumo ? `${rodada.resumo.por?.nome ? `${t('sincronizacao.rodada.porNome', { nome: rodada.resumo.por.nome.split(' ')[0] })} · ` : ''}${t('sincronizacao.tiles.tarefasAtualizadas', { count: (rodada.resumo.criadas || 0) + (rodada.resumo.atualizadas || 0) })}` : ''}
-            acao={<button type="button" onClick={sincronizarAgora} disabled={rodando} className="ln-pill !h-6 mt-1 self-start disabled:opacity-50"><RefreshCw className={`w-3 h-3 ${rodando ? 'animate-spin' : ''}`} />{rodando ? t('comum.sincronizando') : t('sincronizacao.sincronizarAgora')}</button>} />
+          <Kpi tipo="denso" icon={RefreshCw} label={t('sincronizacao.tiles.ultimaRodada')} valor={tempoRelativo(rodada?.ultimo_fim || rodada?.ultimo_inicio)} cor={rodada?.ultimo_ok === false ? 'text-rl-gold' : undefined}
+            sub={rodada?.ultimo_ok === false ? t('sincronizacao.tiles.comErroMinusculo') : rodada?.resumo?.incompleto ? t('sincronizacao.tiles.incompleta') : rodada?.resumo ? `${rodada.resumo.por?.nome ? `${t('sincronizacao.rodada.porNome', { nome: rodada.resumo.por.nome.split(' ')[0] })} · ` : ''}${t('sincronizacao.tiles.tarefasAtualizadas', { count: (rodada.resumo.criadas || 0) + (rodada.resumo.atualizadas || 0) })}` : ''}>
+            <button type="button" onClick={sincronizarAgora} disabled={rodando} className="ln-pill !h-6 mt-1 self-start disabled:opacity-50"><RefreshCw className={`w-3 h-3 ${rodando ? 'animate-spin' : ''}`} />{rodando ? t('comum.sincronizando') : t('sincronizacao.sincronizarAgora')}</button>
+          </Kpi>
         </div>
         <ComoFunciona />
       </>)}

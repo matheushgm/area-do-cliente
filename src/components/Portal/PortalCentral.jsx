@@ -98,7 +98,7 @@ function Midia({ item }) {
       <div className="h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-rl-surface">
         <LayoutTemplate className="w-10 h-10 text-rl-muted" />
         {item.link ? (
-          <a href={item.link} target="_blank" rel="noreferrer" className="btn-primary inline-flex items-center gap-2 text-sm"><ExternalLink className="w-4 h-4" /> Abrir {item.kind === 'lp' ? 'a página' : 'a peça'}</a>
+          <a href={item.link} target="_blank" rel="noreferrer" className="btn-primary"><ExternalLink className="w-4 h-4" /> Abrir {item.kind === 'lp' ? 'a página' : 'a peça'}</a>
         ) : <p className="text-sm text-rl-muted">Sem arquivo para mostrar.</p>}
         {item.link && <p className="text-xs text-rl-muted break-all max-w-md">{item.link}</p>}
       </div>
@@ -111,7 +111,7 @@ function Midia({ item }) {
         ? <video key={a.url} src={a.url} controls playsInline className="max-h-full max-w-full" />
         : a.mediaKind === 'image'
           ? <img key={a.url} src={a.url} alt={a.name || ''} className="max-h-full max-w-full object-contain" />
-          : <a href={a.url} target="_blank" rel="noreferrer" className="btn-secondary inline-flex items-center gap-2 text-sm"><ExternalLink className="w-4 h-4" /> Abrir {a.name || 'arquivo'}</a>}
+          : <a href={a.url} target="_blank" rel="noreferrer" className="btn-secondary"><ExternalLink className="w-4 h-4" /> Abrir {a.name || 'arquivo'}</a>}
       {arqs.length > 1 && (
         <>
           <button type="button" onClick={() => setI((x) => (x - 1 + arqs.length) % arqs.length)} className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-black inline-flex items-center justify-center" aria-label="Arquivo anterior"><ChevronLeft className="w-5 h-5" /></button>
@@ -169,7 +169,7 @@ function Decisao({ item, podeDecidir, onDecidir }) {
         </label>
         {erro && <p className="text-xs font-semibold text-red-500">{erro}</p>}
         <div className="flex gap-2">
-          <button type="button" onClick={() => setModo(null)} className="btn-secondary text-sm flex-1">Voltar</button>
+          <button type="button" onClick={() => setModo(null)} className="btn-secondary flex-1">Voltar</button>
           <button type="button" disabled={enviando || !motivo.trim() || !sugestao.trim()} onClick={() => decidir('reprovado', { motivo: motivo.trim(), sugestao: sugestao.trim() })} className="flex-1 text-sm font-semibold rounded-xl px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white disabled:opacity-50 inline-flex items-center justify-center gap-2">
             {enviando && <Loader2 className="w-4 h-4 animate-spin" />} Enviar pedido de ajuste
           </button>
@@ -185,7 +185,7 @@ function Decisao({ item, podeDecidir, onDecidir }) {
         <p className="text-xs text-rl-muted">O time recebe o seu texto e mantém o original guardado.</p>
         {erro && <p className="text-xs font-semibold text-red-500">{erro}</p>}
         <div className="flex gap-2">
-          <button type="button" onClick={() => setModo(null)} className="btn-secondary text-sm flex-1">Cancelar</button>
+          <button type="button" onClick={() => setModo(null)} className="btn-secondary flex-1">Cancelar</button>
           <button type="button" disabled={enviando || !texto.trim()} onClick={() => decidir('aprovado', { conteudo: texto })} className="flex-1 text-sm font-semibold rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50 inline-flex items-center justify-center gap-2">
             {enviando && <Loader2 className="w-4 h-4 animate-spin" />} Aprovar com ajustes
           </button>
@@ -199,9 +199,9 @@ function Decisao({ item, podeDecidir, onDecidir }) {
         {enviando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" strokeWidth={3} />} Aprovar
       </button>
       {item.kind === 'copy' && (
-        <button type="button" onClick={() => setModo('editar')} className="w-full btn-secondary text-sm inline-flex items-center justify-center gap-2"><Pencil className="w-4 h-4" /> Editar o texto e aprovar</button>
+        <button type="button" onClick={() => setModo('editar')} className="btn-secondary btn-lg w-full"><Pencil className="w-4 h-4" /> Editar o texto e aprovar</button>
       )}
-      <button type="button" onClick={() => setModo('ajuste')} className="w-full text-sm font-semibold rounded-xl px-4 py-2.5 border border-red-500/30 text-red-600 hover:bg-red-500/10 inline-flex items-center justify-center gap-2"><MessageSquareWarning className="w-4 h-4" /> Pedir ajuste</button>
+      <button type="button" onClick={() => setModo('ajuste')} className="btn-danger btn-lg w-full"><MessageSquareWarning className="w-4 h-4" /> Pedir ajuste</button>
       {erro && <p className="text-xs font-semibold text-red-500">{erro}</p>}
       <p className="text-2xs text-rl-muted text-center pt-1">Atalhos: A aprova · ← → navegam · Esc fecha</p>
     </div>
@@ -329,7 +329,7 @@ export default function PortalCentral({ projectId, token, level, central }) {
       <div className="glass-card p-8 text-center space-y-3">
         <AlertCircle className="w-8 h-8 mx-auto text-red-400" />
         <p className="text-sm text-rl-text">{erro}</p>
-        <button type="button" onClick={recarregar} className="btn-secondary text-sm">Tentar de novo</button>
+        <button type="button" onClick={recarregar} className="btn-secondary">Tentar de novo</button>
       </div>
     )
   }

@@ -303,7 +303,7 @@ export default function Entrevista({ cargoId, entrevistaId, showToast }) {
             ))}
           </section>
           <div className="flex justify-end">
-            <button type="button" onClick={() => { setEtapa('atividades'); window.scrollTo({ top: 0 }) }} className="btn-primary text-sm inline-flex items-center gap-2">
+            <button type="button" onClick={() => { setEtapa('atividades'); window.scrollTo({ top: 0 }) }} className="btn-primary">
               Ir para as atividades <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -338,8 +338,8 @@ export default function Entrevista({ cargoId, entrevistaId, showToast }) {
             </div>
           </section>
           <div className="flex justify-between">
-            <button type="button" onClick={() => setEtapa('aquecimento')} className="btn-ghost text-sm inline-flex items-center gap-2"><ArrowLeft className="w-4 h-4" /> Aquecimento</button>
-            <button type="button" onClick={() => { setEtapa('ia'); window.scrollTo({ top: 0 }) }} className="btn-primary text-sm inline-flex items-center gap-2">
+            <button type="button" onClick={() => setEtapa('aquecimento')} className="btn-ghost"><ArrowLeft className="w-4 h-4" /> Aquecimento</button>
+            <button type="button" onClick={() => { setEtapa('ia'); window.scrollTo({ top: 0 }) }} className="btn-primary">
               Transcrição e IA <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -360,7 +360,7 @@ export default function Entrevista({ cargoId, entrevistaId, showToast }) {
             showToast={showToast}
           />
           <div className="flex justify-end">
-            <button type="button" onClick={() => { setEtapa('resultado'); window.scrollTo({ top: 0 }) }} className="btn-primary text-sm inline-flex items-center gap-2">
+            <button type="button" onClick={() => { setEtapa('resultado'); window.scrollTo({ top: 0 }) }} className="btn-primary">
               Ver resultado <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -385,13 +385,13 @@ export default function Entrevista({ cargoId, entrevistaId, showToast }) {
             </select>
             {ent.finalizada ? (
               <>
-                <button type="button" onClick={reabrir} className="btn-ghost text-sm">Reabrir</button>
-                <button type="button" onClick={() => navigate(`/contratacao/${cargo.id}/candidato/${cand.id}`)} className="btn-primary text-sm inline-flex items-center gap-2">
+                <button type="button" onClick={reabrir} className="btn-ghost">Reabrir</button>
+                <button type="button" onClick={() => navigate(`/contratacao/${cargo.id}/candidato/${cand.id}`)} className="btn-primary">
                   Ver perfil <ArrowRight className="w-4 h-4" />
                 </button>
               </>
             ) : (
-              <button type="button" onClick={finalizar} disabled={!resultado.respondidas} className="btn-primary text-sm inline-flex items-center gap-2">
+              <button type="button" onClick={finalizar} disabled={!resultado.respondidas} className="btn-primary">
                 <CheckCircle2 className="w-4 h-4" /> Finalizar entrevista
               </button>
             )}

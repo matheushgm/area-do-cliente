@@ -640,7 +640,7 @@ function MarcoFormModal({ marco, onSave, onClose }) {
           <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-sm text-rl-muted hover:text-rl-text transition-colors">
             {t('comum.cancelar')}
           </button>
-          <button type="submit" disabled={!podeSalvar} className="btn-primary text-sm disabled:opacity-40 disabled:cursor-not-allowed">
+          <button type="submit" disabled={!podeSalvar} className="btn-primary">
             {saving ? t('comum.salvando') : editando ? t('comum.salvar') : t('nps.modal.criar')}
           </button>
         </div>
@@ -717,7 +717,7 @@ export default function NPSModule({ project }) {
         </div>
         <button
           onClick={() => setEditing({})}
-          className="btn-primary flex items-center gap-2 text-sm shrink-0"
+          className="btn-primary shrink-0"
         >
           <Plus className="w-4 h-4" /> {t('nps.novoMarco')}
         </button>
@@ -774,7 +774,7 @@ export default function NPSModule({ project }) {
           <div className="glass-card p-8 text-center">
             <Star className="w-8 h-8 text-rl-muted/40 mx-auto mb-3" />
             <p className="text-sm text-rl-muted mb-3">{t('nps.semMarcos')}</p>
-            <button onClick={() => setEditing({})} className="btn-primary inline-flex items-center gap-2 text-sm">
+            <button onClick={() => setEditing({})} className="btn-primary">
               <Plus className="w-4 h-4" /> {t('nps.criarPrimeiro')}
             </button>
           </div>

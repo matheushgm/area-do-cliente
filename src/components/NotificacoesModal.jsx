@@ -72,7 +72,7 @@ export default function NotificacoesModal({ userId, onClose }) {
       {erro && <p className="text-xs text-red-400 mt-3">{t('notificacoes.erro', { erro })}</p>}
 
       <div className="flex justify-end mt-5">
-        <button onClick={onClose} className="btn-primary text-xs px-4 py-2">{t('comum.fechar')}</button>
+        <button onClick={onClose} className="btn-primary btn-sm">{t('comum.fechar')}</button>
       </div>
     </Modal>
   )

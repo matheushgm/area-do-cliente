@@ -102,7 +102,7 @@ export default function PaceCard({ accountNames, idealDaily, daysLeft, orcamento
         <button
           onClick={handleCheck}
           disabled={!canCheck || loading}
-          className="btn-secondary flex items-center gap-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+          className="btn-secondary"
           title={t('campanhas.pace.botaoTitulo')}
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />

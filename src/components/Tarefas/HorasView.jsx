@@ -10,6 +10,8 @@ import { PERIODOS, intervaloDoPeriodo, diasDoIntervalo, agregarHoras, fmtDuracao
 import { useAoMudarTempo, useAgora } from '../../hooks/useTimer'
 import { Avatar, FOCO } from './Campos'
 import { useI18n } from '../../i18n'
+import Kpi from '../UI/Kpi'
+import Section from '../UI/Section'
 
 const LOTE = 1000
 const COR_TIPO = new Map(TIPOS_TAREFA.map((x) => [x.key, x.cor]))
@@ -43,25 +45,6 @@ async function lerTarefas(ids) {
   const pais = [...new Set([...mapa.values()].filter((r) => !r.tipo_tarefa && r.parent_id && !mapa.has(r.parent_id)).map((r) => r.parent_id))]
   if (pais.length) await buscar(pais)
   return mapa
-}
-
-function Tile({ k, v, sub }) {
-  return (
-    <div className="ln-card px-4 py-3 min-w-0">
-      <p className="text-2xs uppercase tracking-wider text-ln-t4 font-bold">{k}</p>
-      <p className="text-2xl font-bold tabular vt-display text-ln-t1">{v}</p>
-      {sub && <p className="text-2xs text-ln-t4 mt-0.5">{sub}</p>}
-    </div>
-  )
-}
-
-function Cartao({ titulo, children, className = '', extra }) {
-  return (
-    <section className={`ln-card p-4 min-w-0 ${className}`}>
-      <div className="flex items-center justify-between gap-2 mb-3"><h3 className="text-13 font-bold text-ln-t1">{titulo}</h3>{extra}</div>
-      {children}
-    </section>
-  )
 }
 
 /** Barras horizontais clicáveis (o clique filtra o dashboard por aquela linha). */
@@ -254,40 +237,40 @@ export default function HorasView({ membros = [], membrosMap = new Map(), pastas
       {ag && (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-            <Tile k={t('horas.dash.kpi.total')} v={fmtHoras(ag.total)} sub={fmtDuracao(ag.total)} />
-            <Tile k={t('horas.dash.kpi.atividades')} v={ag.porTarefa.length} />
-            <Tile k={t('horas.dash.kpi.mediaDia')} v={fmtHoras(ag.total / diasUteisAteHoje(ini, fim))} />
-            <Tile k={t('horas.dash.kpi.pessoas')} v={ag.porPessoa.length} />
-            <Tile k={t('horas.dash.kpi.rodandoAgora')} v={filtradas.filter((e) => !e.fim).length} />
+            <Kpi tipo="denso" label={t('horas.dash.kpi.total')} valor={fmtHoras(ag.total)} sub={fmtDuracao(ag.total)} />
+            <Kpi tipo="denso" label={t('horas.dash.kpi.atividades')} valor={ag.porTarefa.length} />
+            <Kpi tipo="denso" label={t('horas.dash.kpi.mediaDia')} valor={fmtHoras(ag.total / diasUteisAteHoje(ini, fim))} />
+            <Kpi tipo="denso" label={t('horas.dash.kpi.pessoas')} valor={ag.porPessoa.length} />
+            <Kpi tipo="denso" label={t('horas.dash.kpi.rodandoAgora')} valor={filtradas.filter((e) => !e.fim).length} />
           </div>
 
           {!ag.total ? (
             <div className="ln-card p-10 text-center text-13 text-ln-t4">{t('horas.dash.vazio')}</div>
           ) : (
             <>
-              <Cartao titulo={t('horas.dash.porDia')}><ColunasDia dias={dias} porDia={ag.porDia} nomeDe={nomeDe} /></Cartao>
+              <Section denso title={t('horas.dash.porDia')}><ColunasDia dias={dias} porDia={ag.porDia} nomeDe={nomeDe} /></Section>
               <div className="grid gap-4 lg:grid-cols-2">
-                <Cartao titulo={t('horas.dash.porTipo')}>
+                <Section denso title={t('horas.dash.porTipo')}>
                   <BarrasHoras
                     total={ag.total} ativo={filtro.tipo} onFiltrar={(k) => setFiltro((f) => ({ ...f, tipo: k }))}
                     linhas={ag.porTipo.map((l) => ({ ...l, rotulo: rotuloTipo(l.chave), cor: COR_TIPO.get(l.chave) || (l.chave.startsWith('__') ? '#C2C6D2' : undefined) }))}
                   />
-                </Cartao>
-                <Cartao titulo={t('horas.dash.porPessoa')}>
+                </Section>
+                <Section denso title={t('horas.dash.porPessoa')}>
                   <BarrasHoras
                     total={ag.total} ativo={filtro.pessoa} onFiltrar={(k) => setFiltro((f) => ({ ...f, pessoa: k }))}
                     linhas={ag.porPessoa.map((l) => ({ ...l, rotulo: nomeDe(l.chave), icone: <Avatar pessoa={pessoaDe(l.chave)} size={16} />, cor: pessoaDe(l.chave).cor }))}
                   />
-                </Cartao>
-                <Cartao titulo={t('horas.dash.porCliente')} className="lg:col-span-2">
+                </Section>
+                <Section denso title={t('horas.dash.porCliente')} className="lg:col-span-2">
                   <BarrasHoras
                     total={ag.total} ativo={filtro.cliente} onFiltrar={(k) => setFiltro((f) => ({ ...f, cliente: k }))}
                     linhas={ag.porCliente.map((l) => ({ ...l, rotulo: rotuloCliente(l.chave), icone: l.chave === '__pessoal' || l.chave === '__privada' ? <Lock className="w-3 h-3 text-ln-t4" /> : null, cor: l.chave.startsWith('__') ? '#9AA0B2' : undefined }))}
                   />
-                </Cartao>
+                </Section>
               </div>
 
-              <Cartao titulo={t('horas.dash.atividades')}>
+              <Section denso title={t('horas.dash.atividades')}>
                 <div className="overflow-x-auto -mx-4">
                   <table className="w-full text-13 min-w-[720px]">
                     <thead>
@@ -337,7 +320,7 @@ export default function HorasView({ membros = [], membrosMap = new Map(), pastas
                 {ag.porTarefa.length > limite && (
                   <button type="button" onClick={() => setLimite((n) => n + 50)} className="mt-2 text-xs text-ln-accent hover:underline">{t('horas.dash.mostrarMais', { n: ag.porTarefa.length - limite })}</button>
                 )}
-              </Cartao>
+              </Section>
             </>
           )}
         </>

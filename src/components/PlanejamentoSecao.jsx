@@ -4,6 +4,7 @@ import { useI18n } from '../i18n'
 import CampaignPlanner from './CampaignPlanner'
 import OrcamentoUnidades from './OrcamentoUnidades/OrcamentoUnidades'
 import { temOrcamentoUnidades } from '../hooks/useOrcamentoUnidades'
+import Tabs from './UI/Tabs'
 
 // Seção Planejamento da página do cliente. Cliente com orçamento por unidade
 // (hoje a Nacional Kart; basta existir um mês em `orcamento_unidades`) ganha duas
@@ -44,23 +45,10 @@ export default function PlanejamentoSecao({ project, onSave }) {
 
   return (
     <div className="space-y-6">
-      <div role="tablist" className="inline-flex rounded-xl border border-rl-border bg-rl-surface p-1">
-        {ABAS.map(({ id, icone: Icone }) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={aba === id}
-            onClick={() => escolher(id)}
-            className={`flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors ${
-              aba === id ? 'bg-rl-card text-rl-text shadow-card' : 'text-rl-muted hover:text-rl-text'
-            }`}
-          >
-            <Icone className="h-4 w-4" />
-            {t(`orcamentoUnidades.abas.${id}`)}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        valor={aba} onChange={escolher}
+        opcoes={ABAS.map(({ id, icone }) => ({ id, icon: icone, label: t(`orcamentoUnidades.abas.${id}`) }))}
+      />
       {aba === 'unidades'
         ? <OrcamentoUnidades projectId={project.id} />
         : <CampaignPlanner project={project} onSave={onSave} />}

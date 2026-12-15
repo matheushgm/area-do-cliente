@@ -83,11 +83,7 @@ export default function MatrizObjecaoModule({ project }) {
         </div>
         <button
           onClick={handleShare}
-          className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl border transition-all shrink-0 ${
-            copied
-              ? 'bg-rl-green/10 border-rl-green/30 text-rl-green'
-              : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/30'
-          }`}
+          className={`btn-secondary btn-sm shrink-0 ${copied ? 'bg-rl-green/10 border-rl-green/30 text-rl-green' : ''}`}
           title={t('matrizObjecao.compartilharTitle')}
         >
           {copied

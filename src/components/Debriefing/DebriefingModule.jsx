@@ -23,6 +23,8 @@ import {
 import { linkDaLeva, linkDaRevisao, podeIrPraRevisao } from '../../lib/copyLevas'
 import CentralAprovacaoModal from './CentralAprovacaoModal'
 import { useI18n } from '../../i18n'
+import Tabs from '../UI/Tabs'
+import EmptyState from '../UI/EmptyState'
 
 const ATTACHMENT_BUCKET = 'attachments'
 
@@ -655,25 +657,10 @@ export default function DebriefingModule({ project }) {
       </div>
 
       {/* Abas: as duas visualizações da central */}
-      <div className="flex items-center gap-1 p-1 rounded-xl bg-rl-surface border border-rl-border w-fit max-w-full overflow-x-auto">
-        {ETAPAS.map((e) => (
-          <button
-            key={e.id}
-            onClick={() => setEtapa(e.id)}
-            title={e.desc}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
-              etapa === e.id
-                ? 'bg-rl-fill text-white shadow-sm'
-                : 'text-rl-muted hover:text-rl-text'
-            }`}
-          >
-            {e.label}
-            <span className={`ml-1.5 text-2xs font-bold ${etapa === e.id ? 'text-white/70' : 'text-rl-muted'}`}>
-              {contagemPorEtapa[e.id]}
-            </span>
-          </button>
-        ))}
-      </div>
+      <Tabs
+        valor={etapa} onChange={setEtapa}
+        opcoes={ETAPAS.map((e) => ({ id: e.id, label: e.label, title: e.desc, n: contagemPorEtapa[e.id] }))}
+      />
       <p className="-mt-3 text-xs text-rl-muted">
         {ETAPAS.find((e) => e.id === etapa)?.desc}
       </p>
@@ -751,12 +738,12 @@ export default function DebriefingModule({ project }) {
             {t('central.nAnuncios', { count: visibleAds.length })}
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           {/* Na aba de aprovação o que existe é copy: o link passa pela revisão
               do time. Peça pronta continua no link de sempre do cliente. */}
           <button
             onClick={isAprovacao ? () => setAprovacaoCopy({ ids: selecionadosVisiveis.map((ad) => ad.id) }) : handleShareAprovacao}
-            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl border border-rl-border text-rl-subtle hover:text-rl-purple hover:border-rl-purple/40 transition-all"
+            className="btn-secondary"
             title={isAprovacao
               ? t('central.linkAprovacaoDicaCopy')
               : t('central.linkAprovacaoDica')}
@@ -765,14 +752,14 @@ export default function DebriefingModule({ project }) {
           </button>
           <button
             onClick={() => setShowTest(true)}
-            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl border border-rl-purple/40 text-rl-purple hover:bg-rl-purple/10 transition-all"
+            className="btn-soft"
           >
             <FlaskConical className="w-4 h-4" /> {t('central.subirTeste')}
           </button>
           <div className="relative">
             <button
               onClick={() => setMenuNovo((v) => !v)}
-              className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all"
+              className="btn-primary"
             >
               <Plus className="w-4 h-4" /> {t('central.novoAnuncio')}
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${menuNovo ? 'rotate-180' : ''}`} />
@@ -822,14 +809,14 @@ export default function DebriefingModule({ project }) {
           <button
             onClick={() => moverParaPasta(pastaDestino)}
             disabled={!normalizarPasta(pastaDestino)}
-            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-rl-fill text-white hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-primary btn-sm"
           >
             <FolderOpen className="w-3.5 h-3.5" /> {t('central.mover')}
           </button>
           {selecionadosVisiveis.some((ad) => normalizarPasta(ad.pasta)) && (
             <button
               onClick={() => moverParaPasta('')}
-              className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-rl-border text-rl-subtle hover:text-rl-text transition-all"
+              className="btn-secondary btn-sm"
             >
               {t('central.tirarDaPasta')}
             </button>
@@ -837,7 +824,7 @@ export default function DebriefingModule({ project }) {
           {isAprovacao && selecionadosVisiveis.some(podeIrPraRevisao) && (
             <button
               onClick={() => setAprovacaoCopy({ ids: selecionadosVisiveis.filter(podeIrPraRevisao).map((ad) => ad.id) })}
-              className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-rl-purple/40 text-rl-purple hover:bg-rl-purple/10 transition-all"
+              className="btn-soft btn-sm"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               {t('central.enviarNAprovacao', { count: selecionadosVisiveis.filter(podeIrPraRevisao).length })}
@@ -854,7 +841,7 @@ export default function DebriefingModule({ project }) {
 
       {/* Tabela */}
       {ads.length === 0 ? (
-        <EmptyState onCreate={() => setEditingAd({})} />
+        <Vazio onCreate={() => setEditingAd({})} />
       ) : visibleAds.length === 0 ? (
         <div className="rounded-xl border border-dashed border-rl-border bg-rl-surface/30 py-10 text-center">
           <p className="text-sm text-rl-muted">
@@ -1200,25 +1187,12 @@ function InlineSelect({
   )
 }
 
-function EmptyState({ onCreate }) {
+function Vazio({ onCreate }) {
   const { t } = useI18n()
   return (
-    <div className="rounded-xl border border-dashed border-rl-border bg-rl-surface/30 py-10 px-6 text-center space-y-3">
-      <Megaphone className="w-8 h-8 text-rl-muted/40 mx-auto" />
-      <div>
-        <p className="text-sm font-semibold text-rl-text">
-          {t('central.vazioTitulo')}
-        </p>
-        <p className="text-xs text-rl-muted mt-1 max-w-md mx-auto">
-          {t('central.vazioTexto')}
-        </p>
-      </div>
-      <button
-        onClick={onCreate}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all"
-      >
-        <Plus className="w-4 h-4" /> {t('central.adicionarPrimeiro')}
-      </button>
-    </div>
+    <EmptyState
+      caixa icon={<Megaphone className="w-8 h-8" />} title={t('central.vazioTitulo')} subtitle={t('central.vazioTexto')}
+      action={<button type="button" onClick={onCreate} className="btn-primary"><Plus className="w-4 h-4" /> {t('central.adicionarPrimeiro')}</button>}
+    />
   )
 }

@@ -3,6 +3,7 @@ import { Loader2, RefreshCw, Plug, Unplug, MousePointerClick, AlertTriangle, Scr
 import { apiFetch } from '../lib/api'
 import { linhasDoSnapshot, agrupar, totalGeral, porPagina, porAnuncio, porCampanha, fmtSeg } from '../lib/clarity'
 import { useI18n, t, localeAtual } from '../i18n'
+import Kpi from './UI/Kpi'
 
 const fmtInt = (n) => Number(n || 0).toLocaleString(localeAtual())
 const fmtPct = (n) => (n == null ? '–' : `${n.toLocaleString(localeAtual(), { minimumFractionDigits: n < 10 ? 1 : 0, maximumFractionDigits: n < 10 ? 1 : 0 })}%`)
@@ -12,15 +13,6 @@ const fmtDia = (d) => { const [, m, dd] = d.split('-'); return localeAtual() ===
 // Cor do scroll médio: quanto da página o visitante realmente leu.
 const corScroll = (v) => (v == null ? '' : v >= 60 ? 'text-rl-green' : v >= 30 ? 'text-rl-gold' : 'text-rl-red')
 const corFrustracao = (v) => (v == null ? '' : v >= 8 ? 'text-rl-red' : v >= 3 ? 'text-rl-gold' : 'text-rl-subtle')
-
-function Kpi({ icon: Icon, label, valor, cor = '' }) {
-  return (
-    <div className="glass-card border border-rl-border/60 p-4">
-      <div className="flex items-center gap-1.5 text-2xs text-rl-muted"><Icon className="w-3.5 h-3.5" />{label}</div>
-      <div className={`text-2xl font-bold tabular-nums mt-1 ${cor || 'text-rl-text'}`}>{valor}</div>
-    </div>
-  )
-}
 
 // Rótulo e coluna saem de `clarity.visoes.<id>` e `clarity.colunas.<id>` no render.
 const VISOES = [
@@ -55,7 +47,7 @@ function Conectar({ projectId, onConectado }) {
         className="w-full bg-rl-surface border border-rl-border rounded-xl px-3 py-2 text-xs font-mono text-rl-text"
       />
       {erro && <div className="text-sm text-rl-red flex items-center gap-1.5"><AlertTriangle className="w-4 h-4" />{erro}</div>}
-      <button onClick={conectar} disabled={busy || token.trim().length < 40} className="btn-primary flex items-center gap-2 text-sm disabled:opacity-50">
+      <button onClick={conectar} disabled={busy || token.trim().length < 40} className="btn-primary">
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plug className="w-4 h-4" />} {t('clarity.conectar.botao')}
       </button>
     </div>
@@ -117,7 +109,7 @@ export default function ClarityModule({ project }) {
             {dias.map((d) => <option key={d} value={d}>{fmtDia(d)}</option>)}
           </select>
         )}
-        <button onClick={() => acao('sync')} disabled={busy} className="btn-secondary !px-3 !py-1.5 flex items-center gap-1.5 text-xs">
+        <button onClick={() => acao('sync')} disabled={busy} className="btn-secondary btn-sm">
           {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />} {t('clarity.atualizar')}
         </button>
         <button

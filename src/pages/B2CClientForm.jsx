@@ -10,6 +10,7 @@ import { getUnidades } from '../lib/constants'
 import useResultadosSave from '../hooks/useResultadosSave'
 import SaveBar, { SaveStatus, SaveButton } from '../components/Resultados/SaveBar'
 import { useI18n, idiomaAtual } from '../i18n'
+import Tabs from '../components/UI/Tabs'
 
 // ─── Day Form ──────────────────────────────────────────────────────────────────
 function DayForm({ initial = {}, onSave, onCancel }) {
@@ -79,10 +80,10 @@ function DayForm({ initial = {}, onSave, onCancel }) {
       )}
       <div className="flex gap-2">
         <button onClick={() => onSave(form)}
-          className="btn-primary flex-1 flex items-center justify-center gap-1.5 text-sm">
+          className="btn-primary flex-1">
           <Check size={13} /> {t('formB2c.salvar')}
         </button>
-        <button onClick={onCancel} className="btn-secondary flex items-center gap-1 text-sm" aria-label={t('formB2c.cancelar')} title={t('formB2c.cancelar')}>
+        <button onClick={onCancel} className="btn-secondary" aria-label={t('formB2c.cancelar')} title={t('formB2c.cancelar')}>
           <X size={13} />
         </button>
       </div>
@@ -158,10 +159,10 @@ function WeekForm({ initial = {}, onSave, onCancel }) {
       )}
       <div className="flex gap-2">
         <button onClick={() => onSave(form)}
-          className="btn-primary flex-1 flex items-center justify-center gap-1.5 text-sm">
+          className="btn-primary flex-1">
           <Check size={13} /> {t('formB2c.salvar')}
         </button>
-        <button onClick={onCancel} className="btn-secondary flex items-center gap-1 text-sm" aria-label={t('formB2c.cancelar')} title={t('formB2c.cancelar')}>
+        <button onClick={onCancel} className="btn-secondary" aria-label={t('formB2c.cancelar')} title={t('formB2c.cancelar')}>
           <X size={13} />
         </button>
       </div>
@@ -453,25 +454,15 @@ export default function B2CClientForm() {
         </div>
 
         {/* Mode toggle */}
-        <div className="flex items-center gap-2 bg-rl-surface border border-rl-border rounded-xl p-1 w-fit">
-          {[
-            { id: 'diario',  label: t('formB2c.modos.diario') },
+        <Tabs
+          valor={mode}
+          onChange={(id) => { setMode(id); setEditing(null); setEditingWeek(null) }}
+          opcoes={[
+            { id: 'diario', label: t('formB2c.modos.diario') },
             { id: 'semanal', label: t('formB2c.modos.semanal') },
             ...(unidades ? [{ id: 'unidades', label: t('formB2c.modos.unidades') }] : []),
-          ].map(opt => (
-            <button
-              key={opt.id}
-              onClick={() => { setMode(opt.id); setEditing(null); setEditingWeek(null) }}
-              className={`px-5 py-2 rounded-lg text-sm font-medium transition-all ${
-                mode === opt.id
-                  ? 'bg-gradient-rl text-white'
-                  : 'text-rl-muted hover:text-rl-text'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
+          ]}
+        />
 
         <MonthNav year={year} month={month} setYear={setYear} setMonth={setMonth} />
 

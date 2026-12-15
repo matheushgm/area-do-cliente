@@ -129,7 +129,7 @@ function AddItemRow({ value, onChange, onAdd, placeholder }) {
       <button
         onClick={onAdd}
         disabled={!value.trim()}
-        className="flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold bg-rl-purple/10 border border-rl-purple/25 text-rl-purple hover:bg-rl-purple/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+        className="btn-soft btn-sm"
       >
         <Plus className="w-3.5 h-3.5" />
         {t('comum.adicionar')}
@@ -274,13 +274,13 @@ function HeadlineCard({ block, index, editedData, onSaveEdit, onDelete, onRegene
             <>
               <button
                 onClick={saveEdit}
-                className="flex items-center gap-1.5 text-2xs px-2.5 py-1.5 rounded-lg bg-rl-fill text-white font-semibold hover:bg-rl-purple/90 transition-all"
+                className="btn-primary btn-sm"
               >
                 <Check className="w-3 h-3" /> {t('comum.salvar')}
               </button>
               <button
                 onClick={cancelEdit}
-                className="flex items-center gap-1.5 text-2xs px-2.5 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+                className="btn-secondary btn-sm"
               >
                 <X className="w-3 h-3" /> {t('comum.cancelar')}
               </button>
@@ -433,7 +433,7 @@ function ResultBlock({ content, editedBlocks, onSaveEdit, deletedBlocks, onDelet
         </div>
         <button
           onClick={copyAll}
-          className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+          className="btn-secondary btn-sm"
         >
           {allCopied ? <CheckCheck className="w-3.5 h-3.5 text-rl-green" /> : <Copy className="w-3.5 h-3.5" />}
           {allCopied ? t('promessa.tudoCopiado') : t('promessa.copiarTudo')}

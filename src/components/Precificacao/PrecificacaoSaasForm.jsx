@@ -4,6 +4,7 @@ import PercentInput from '../UI/PercentInput'
 import { calcularSaas } from './precificacaoMath'
 import { fmtMoney } from '../Resultados/resultadosHelpers'
 import { useI18n } from '../../i18n'
+import Field from '../UI/Field'
 
 // Formulário de inputs do modo SaaS.
 // Recebe os values + onChange(field, val) do parent — não cuida de cálculo
@@ -249,14 +250,3 @@ function ModeCard({ active, onClick, icon: Icon, title, desc }) {
   )
 }
 
-function Field({ label, hint, children }) {
-  return (
-    <div>
-      <label className="text-xs font-bold text-rl-text uppercase tracking-wide mb-1 block">
-        {label}
-      </label>
-      {hint && <p className="text-2xs text-rl-muted mb-1.5">{hint}</p>}
-      {children}
-    </div>
-  )
-}

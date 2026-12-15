@@ -104,7 +104,7 @@ export default function KickoffAnswersModal({ questions = [], answers = {}, onCl
       <div className="mt-4 pt-3 border-t border-rl-border flex items-center justify-end">
         <button
           onClick={onClose}
-          className="text-xs px-4 py-2 rounded-xl bg-rl-fill text-white font-semibold hover:bg-rl-purple/90 transition-all"
+          className="btn-primary btn-sm"
         >
           {t('comum.fechar')}
         </button>

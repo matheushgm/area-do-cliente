@@ -448,7 +448,7 @@ export default function BancoDeLPs() {
               <button
                 onClick={handleAdd}
                 disabled={!canAdd || saving}
-                className="btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="btn-primary btn-lg w-full"
               >
                 {saving
                   ? <><Loader2 className="w-4 h-4 animate-spin" /> {t('bancoLps.form.enviando')}</>
@@ -474,7 +474,7 @@ export default function BancoDeLPs() {
 
             <button
               onClick={handleShare}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-rl-cyan/10 border border-rl-cyan/30 text-rl-cyan hover:bg-rl-cyan/20 transition-all"
+              className="btn-soft"
             >
               {copied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
               {copied ? t('bancoLps.linkCopiado') : t('bancoLps.compartilhar')}

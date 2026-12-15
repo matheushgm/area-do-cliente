@@ -298,7 +298,7 @@ export default function ResumoCliente({ project, onNavigate }) {
             <ObservacoesEditor value={rascunhoObs} onChange={(e) => setRascunhoObs(e.target.value)} rows={5} placeholder={t('hub.resumoCliente.obsPlaceholder')} />
             <div className="flex justify-end gap-2 mt-2">
               <button onClick={() => setEditandoObs(false)} disabled={salvandoObs} className="px-3 py-1.5 rounded-lg text-xs text-rl-muted hover:text-rl-text hover:bg-rl-surface">{t('comum.cancelar')}</button>
-              <button onClick={salvarObs} disabled={salvandoObs} className="btn-primary px-3 py-1.5 text-xs flex items-center gap-1.5">
+              <button onClick={salvarObs} disabled={salvandoObs} className="btn-primary btn-sm">
                 {salvandoObs && <Loader2 className="w-3 h-3 animate-spin" />} {t('comum.salvar')}
               </button>
             </div>

@@ -68,8 +68,8 @@ export default function NovaTarefaClickUpModal({ project, sugestao = null, depen
           <p className="text-xs text-rl-muted mt-1">{pl.criada.responsavel} · {t('hub.tarefa.entrega', { data: fmtLonga(pl.criada.data) })}</p>
           {pl.criada.aviso && <p className="text-xs text-rl-gold mt-2">{pl.criada.aviso}</p>}
           <div className="flex items-center gap-2 mt-4">
-            {pl.criada.url && <a href={pl.criada.url} target="_blank" rel="noreferrer" className="btn-secondary text-sm flex items-center gap-1.5"><ExternalLink className="w-3.5 h-3.5" /> {t('hub.abrirClickup')}</a>}
-            <button onClick={onClose} className="btn-primary text-sm">{t('comum.fechar')}</button>
+            {pl.criada.url && <a href={pl.criada.url} target="_blank" rel="noreferrer" className="btn-secondary flex"><ExternalLink className="w-3.5 h-3.5" /> {t('hub.abrirClickup')}</a>}
+            <button onClick={onClose} className="btn-primary">{t('comum.fechar')}</button>
           </div>
         </div>
       ) : (
@@ -170,12 +170,12 @@ export default function NovaTarefaClickUpModal({ project, sugestao = null, depen
           <div className="flex items-center justify-end gap-2 pt-2">
             <button onClick={onClose} className="px-4 py-2 rounded-xl text-sm font-medium text-rl-muted hover:bg-rl-surface">{t('comum.cancelar')}</button>
             {!pl.resultado ? (
-              <button onClick={pl.calcular} disabled={!pl.formOk || pl.calculando} className="btn-primary text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              <button onClick={pl.calcular} disabled={!pl.formOk || pl.calculando} className="btn-primary">
                 {pl.calculando ? <Loader2 className="w-4 h-4 animate-spin" /> : <CalendarDays className="w-4 h-4" />}
                 {t('hub.tarefa.calcular')}
               </button>
             ) : (
-              <button onClick={pl.aprovar} disabled={!pl.podeCriar} className="btn-primary text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              <button onClick={pl.aprovar} disabled={!pl.podeCriar} className="btn-primary">
                 {pl.criando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Kanban className="w-4 h-4" />}
                 {t('hub.tarefa.criar')}
               </button>

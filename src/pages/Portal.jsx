@@ -126,7 +126,7 @@ function LoginScreen({ projectId, onLogged }) {
         {error && (
           <p className="flex items-center gap-2 text-sm text-red-400"><AlertTriangle className="w-4 h-4 shrink-0" />{error}</p>
         )}
-        <button type="submit" disabled={loading || !password} className="btn-primary w-full flex items-center justify-center gap-2">
+        <button type="submit" disabled={loading || !password} className="btn-primary btn-lg w-full">
           {loading && <Loader2 className="w-4 h-4 animate-spin" />} {t('portal.entrar')}
         </button>
       </form>
@@ -244,7 +244,7 @@ export default function Portal() {
     return (
       <Shell>
         <p className="flex items-center gap-2 text-sm text-red-400"><AlertTriangle className="w-4 h-4 shrink-0" />{error || t('portal.erroCarregar')}</p>
-        <button onClick={logout} className="btn-secondary w-full mt-4 text-sm">{t('portal.voltar')}</button>
+        <button onClick={logout} className="btn-secondary btn-lg w-full mt-4">{t('portal.voltar')}</button>
       </Shell>
     )
   }

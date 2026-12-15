@@ -38,7 +38,7 @@ export function SaveButton({ status, onClick, className = '' }) {
       type="button"
       onClick={onClick}
       disabled={busy}
-      className={`btn-primary flex items-center justify-center gap-1.5 text-sm disabled:opacity-60 ${className}`}
+      className={`btn-primary flex ${className}`}
     >
       {busy ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
       {status === 'error' ? t('resultados.save.tentarDeNovo') : t('comum.salvar')}

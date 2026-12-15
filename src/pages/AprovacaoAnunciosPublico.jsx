@@ -519,7 +519,7 @@ function AdCard({ ad, auth, onDecided, decided = false, readOnly = false }) {
               <button
                 onClick={() => setMode('reprovando')}
                 disabled={submitting}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-red-300 text-red-600 text-sm font-bold hover:bg-red-50 transition-all disabled:opacity-50"
+                className="btn-danger flex-1"
               >
                 <XCircle className="w-4 h-4" /> {t('aprovacao.reprovar')}
               </button>
@@ -555,7 +555,7 @@ function AdCard({ ad, auth, onDecided, decided = false, readOnly = false }) {
                 <button
                   onClick={() => { setMode(null); setError('') }}
                   disabled={submitting}
-                  className="text-xs px-4 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+                  className="btn-secondary btn-sm"
                 >
                   {t('comum.cancelar')}
                 </button>

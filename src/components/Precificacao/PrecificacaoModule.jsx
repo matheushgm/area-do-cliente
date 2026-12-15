@@ -6,6 +6,8 @@ import Toast from '../UI/Toast'
 import PrecificacaoCard from './PrecificacaoCard'
 import PrecificacaoItemModal from './PrecificacaoItemModal'
 import { useI18n } from '../../i18n'
+import Tabs from '../UI/Tabs'
+import EmptyState from '../UI/EmptyState'
 
 const EMPTY = { servicos: [], produtos: [], saas: [] }
 
@@ -77,11 +79,7 @@ export default function PrecificacaoModule({ project }) {
         </div>
         <button
           onClick={handleShare}
-          className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl border transition-all shrink-0 ${
-            copied
-              ? 'bg-rl-green/10 border-rl-green/30 text-rl-green'
-              : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-gold hover:border-rl-gold/30'
-          }`}
+          className={`btn-secondary btn-sm shrink-0 ${copied ? 'bg-rl-green/10 border-rl-green/30 text-rl-green' : ''}`}
           title={t('precificacao.compartilharTitle')}
         >
           {copied
@@ -92,29 +90,14 @@ export default function PrecificacaoModule({ project }) {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-1 p-1 rounded-xl bg-rl-surface border border-rl-border w-fit">
-        <TabButton
-          active={tab === 'servicos'}
-          onClick={() => setTab('servicos')}
-          icon={Briefcase}
-          label={t('precificacao.abas.servicos')}
-          count={persisted.servicos?.length || 0}
-        />
-        <TabButton
-          active={tab === 'produtos'}
-          onClick={() => setTab('produtos')}
-          icon={Package}
-          label={t('precificacao.abas.produtos')}
-          count={persisted.produtos?.length || 0}
-        />
-        <TabButton
-          active={tab === 'saas'}
-          onClick={() => setTab('saas')}
-          icon={Cloud}
-          label={t('precificacao.abas.saas')}
-          count={persisted.saas?.length || 0}
-        />
-      </div>
+      <Tabs
+        valor={tab} onChange={setTab}
+        opcoes={[
+          { id: 'servicos', label: t('precificacao.abas.servicos'), icon: Briefcase, n: persisted.servicos?.length || null },
+          { id: 'produtos', label: t('precificacao.abas.produtos'), icon: Package, n: persisted.produtos?.length || null },
+          { id: 'saas', label: t('precificacao.abas.saas'), icon: Cloud, n: persisted.saas?.length || null },
+        ]}
+      />
 
       {/* Botão novo item */}
       <div className="flex items-center justify-between gap-3">
@@ -123,7 +106,7 @@ export default function PrecificacaoModule({ project }) {
         </p>
         <button
           onClick={() => setEditingItem({})}
-          className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all"
+          className="btn-primary"
         >
           <Plus className="w-4 h-4" /> {t(`precificacao.novo.${tab}`)}
         </button>
@@ -131,7 +114,7 @@ export default function PrecificacaoModule({ project }) {
 
       {/* Lista */}
       {items.length === 0 ? (
-        <EmptyState mode={tab} onCreate={() => setEditingItem({})} />
+        <Vazio mode={tab} onCreate={() => setEditingItem({})} />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           {items.map((item) => (
@@ -162,52 +145,13 @@ export default function PrecificacaoModule({ project }) {
 }
 
 // ─── Subcomponentes ──────────────────────────────────────────────────────────
-function TabButton({ active, onClick, icon: Icon, label, count }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-        active
-          ? 'bg-rl-gold text-white shadow-sm'
-          : 'text-rl-muted hover:text-rl-text'
-      }`}
-    >
-      <Icon className="w-3.5 h-3.5" />
-      {label}
-      {count > 0 && (
-        <span className={`text-2xs font-bold px-1.5 py-0.5 rounded-full ${
-          active ? 'bg-white/20 text-white' : 'bg-rl-surface border border-rl-border text-rl-muted'
-        }`}>
-          {count}
-        </span>
-      )}
-    </button>
-  )
-}
-
-function EmptyState({ mode, onCreate }) {
+function Vazio({ mode, onCreate }) {
   const { t } = useI18n()
   const Icon = mode === 'servicos' ? Briefcase : mode === 'saas' ? Cloud : Package
   return (
-    <div className="rounded-xl border border-dashed border-rl-border bg-rl-surface/30 py-10 px-6 text-center space-y-3">
-      <Icon className="w-8 h-8 text-rl-muted/40 mx-auto" />
-      <div>
-        <p className="text-sm font-semibold text-rl-text">
-          {t(`precificacao.vazio.${mode}`)}
-        </p>
-        <p className="text-xs text-rl-muted mt-1 max-w-md mx-auto">
-          {mode === 'saas'
-            ? t('precificacao.vazioSaas')
-            : t('precificacao.vazioItem')}
-        </p>
-      </div>
-      <button
-        onClick={onCreate}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-fill text-white hover:bg-rl-purple/90 transition-all"
-      >
-        <Plus className="w-4 h-4" /> {t(`precificacao.adicionarPrimeiro.${mode}`)}
-      </button>
-    </div>
+    <EmptyState
+      caixa icon={<Icon className="w-8 h-8" />} title={t(`precificacao.vazio.${mode}`)} subtitle={mode === 'saas' ? t('precificacao.vazioSaas') : t('precificacao.vazioItem')}
+      action={<button type="button" onClick={onCreate} className="btn-primary"><Plus className="w-4 h-4" /> {t(`precificacao.adicionarPrimeiro.${mode}`)}</button>}
+    />
   )
 }
