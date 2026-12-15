@@ -12,7 +12,7 @@ const ESCOPO_BOT = 'https://www.googleapis.com/auth/chat.bot'
 // Criar espaço e pôr gente nele: escopos "chat.app.*", que o administrador do Workspace aprova uma
 // vez para o app no Admin Console. Sem a aprovação o Google recusa o token.
 export const ESCOPOS_ESPACO = ['https://www.googleapis.com/auth/chat.app.spaces.create', 'https://www.googleapis.com/auth/chat.app.memberships']
-const cacheToken = new Map() // escopos → { valor, ate }
+const cacheToken = new Map() // escopos (|sub) → { valor, ate }
 
 export function credencialChat(bruto = process.env.GCHAT_SA_KEY) {
   if (!bruto) return null
@@ -26,32 +26,35 @@ const b64url = (x) => {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
-async function assinar(cred, escopo) {
+async function assinar(cred, escopo, sub = null) {
   const pem = cred.private_key.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')
   const chave = await crypto.subtle.importKey('pkcs8', Uint8Array.from(atob(pem), (c) => c.charCodeAt(0)),
     { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign'])
   const agora = Math.floor(Date.now() / 1000)
   const cab = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))
   const corpo = b64url(JSON.stringify({
-    iss: cred.client_email, scope: escopo,
+    iss: cred.client_email, scope: escopo, ...(sub ? { sub } : {}),
     aud: 'https://oauth2.googleapis.com/token', iat: agora, exp: agora + 3600,
   }))
   const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', chave, new TextEncoder().encode(`${cab}.${corpo}`))
   return `${cab}.${corpo}.${b64url(new Uint8Array(sig))}`
 }
 
-export async function tokenChat(cred = credencialChat(), escopos = [ESCOPO_BOT]) {
+// `sub`: e-mail de uma pessoa do domínio, para agir como ela (delegação para o domínio, aprovada no
+// Admin Console com os escopos exatos; usada pela busca do Meet, api/_meet.js).
+export async function tokenChat(cred = credencialChat(), escopos = [ESCOPO_BOT], sub = null) {
   if (!cred) throw new Error('GCHAT_SA_KEY não configurada')
   const escopo = escopos.join(' ')
-  const cache = cacheToken.get(escopo)
+  const chave = sub ? `${escopo}|${sub}` : escopo
+  const cache = cacheToken.get(chave)
   if (cache && cache.ate > Date.now() + 60_000) return cache.valor
   const r = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: await assinar(cred, escopo) }),
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: await assinar(cred, escopo, sub) }),
   })
   const j = await r.json().catch(() => ({}))
   if (!r.ok || !j.access_token) throw new Error(`token do Google ${r.status}: ${j.error_description || j.error || ''}`)
-  cacheToken.set(escopo, { valor: j.access_token, ate: Date.now() + (j.expires_in || 3600) * 1000 })
+  cacheToken.set(chave, { valor: j.access_token, ate: Date.now() + (j.expires_in || 3600) * 1000 })
   return j.access_token
 }
 

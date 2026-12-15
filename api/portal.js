@@ -241,7 +241,7 @@ const LOADERS = {
     }))
   },
   atas: async (id) => {
-    const { data } = await sb(`/meeting_minutes?project_id=eq.${enc(id)}&select=*&order=created_at.desc`)
+    const { data } = await sb(`/meeting_minutes?project_id=eq.${enc(id)}&status=eq.revisada&select=*&order=created_at.desc`)
     return Array.isArray(data) ? data : []
   },
   anexos: async (id) => {

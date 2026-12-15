@@ -11,7 +11,7 @@ import { AprovacaoView } from '../../pages/AprovacaoAnunciosPublico'
 import { CriativosTool } from '../../pages/CriativosPublico'
 import { QUESTIONS as PERSONA_QUESTIONS } from '../../pages/PersonaCreator'
 import { QUESTIONS as PRODUTO_QUESTIONS } from '../ProdutoServicoModule'
-import { TEMPLATE_SECTIONS, ACTION_AREAS } from '../MeetingMinutesModule'
+import { TEMPLATE_SECTIONS, etiquetaDaAcao, RetratoAta } from '../MeetingMinutesModule'
 import { getQuestionsFor, PILLARS_BY_ID, STAGES, NEXT_STEPS } from '../Kickoff/KickoffQuestions'
 import KickoffRadar from '../Kickoff/KickoffRadar'
 import KickoffPillarBars from '../Kickoff/KickoffPillarBars'
@@ -592,12 +592,13 @@ function Atas({ data }) {
               {TEMPLATE_SECTIONS.filter((s) => tpl[s.id]).map((s) => (
                 <div key={s.id}><p className={`text-2xs font-semibold ${s.color || 'text-rl-muted'} mb-1`}>{s.title}</p><PreText text={tpl[s.id]} /></div>
               ))}
+              <RetratoAta retrato={tpl.retrato} />
               {actions.length > 0 && (
                 <div>
                   <p className="text-2xs font-semibold text-rl-muted mb-1.5">{t('portal.atas.proximasAcoes')}</p>
                   <ul className="space-y-1.5">
                     {actions.map((ac, i) => {
-                      const area = ACTION_AREAS.find((x) => x.value === ac.area)
+                      const area = etiquetaDaAcao(ac)
                       return (
                         <li key={ac.id || i} className={`text-sm flex items-start gap-2 ${ac.done ? 'line-through text-rl-muted' : 'text-rl-text'}`}>
                           <span className={`mt-0.5 w-2 h-2 rounded-full shrink-0 ${ac.done ? 'bg-rl-green' : 'bg-rl-gold'}`} />
