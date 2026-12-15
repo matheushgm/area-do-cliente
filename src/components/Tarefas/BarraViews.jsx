@@ -12,7 +12,7 @@ import {
 import { Popover, Avatar, FOCO } from './Campos'
 import ModelosMenu from './ModelosMenu'
 import { AGRUPAMENTOS, pessoaDoPerfil, rotuloAgrupamento } from '../../lib/tarefas'
-import { SUBTAREFAS, rotuloSubtarefas, descSubtarefas, SEM_RESPONSAVEL, nomeResponsavelFiltro } from '../../lib/viewsTarefas'
+import { SUBTAREFAS, rotuloSubtarefas, descSubtarefas, subtarefasEmVigor, SEM_RESPONSAVEL, nomeResponsavelFiltro } from '../../lib/viewsTarefas'
 import { useI18n } from '../../i18n'
 
 const ICONES_TIPO = { lista: List, quadro: KanbanSquare, calendario: CalendarDays, gantt: GanttChart }
@@ -72,13 +72,19 @@ export function ListaAgrupar({ valor, onChange }) {
   )
 }
 
-/** tipo = visualização; Expandidas só faz diferença na Lista (nas outras, igual a Recolhidas). */
-export function OpcoesSubtarefas({ valor, onChange, tipo = 'lista' }) {
+/**
+ * Expandidas só faz diferença na Lista (nas outras, igual a Recolhidas). Com filtro por data de
+ * conclusão vale sempre Separar (subtarefasEmVigor): as outras opções ficam travadas, com o motivo.
+ */
+export function OpcoesSubtarefas({ config, onChange }) {
   const { t } = useI18n()
-  return SUBTAREFAS.map((s) => {
+  const { tipo } = config
+  const valor = subtarefasEmVigor(config)
+  const travado = valor !== config.subtarefas
+  return <>{travado && <p className="px-2.5 pt-1.5 pb-1 text-2xs text-ln-t3 leading-snug">{t('tarefas.barra.separarPorConclusao')}</p>}{SUBTAREFAS.map((s) => {
     const soLista = s.key === 'expandidas' && tipo !== 'lista'
     return (
-    <button key={s.key} type="button" disabled={soLista} onClick={() => onChange(s.key)} title={soLista ? t('tarefas.barra.soNaListaTitulo') : undefined} className={`w-full flex items-start gap-2 px-2.5 py-2 rounded-md text-left enabled:hover:bg-ln-ink/5 disabled:opacity-45 disabled:cursor-not-allowed ${FOCO}`}>
+    <button key={s.key} type="button" disabled={soLista || (travado && s.key !== valor)} onClick={() => onChange(s.key)} title={soLista ? t('tarefas.barra.soNaListaTitulo') : undefined} className={`w-full flex items-start gap-2 px-2.5 py-2 rounded-md text-left enabled:hover:bg-ln-ink/5 disabled:opacity-45 disabled:cursor-not-allowed ${FOCO}`}>
       <span className="flex-1 min-w-0">
         <span className={`block text-13 ${valor === s.key ? 'text-ln-t1 font-medium' : 'text-ln-t2'}`}>{rotuloSubtarefas(s.key)} {s.extra && <span className="text-ln-t4 font-normal">{t('tarefas.subtarefas.padrao')}</span>}{soLista && <span className="text-ln-t4 font-normal">{t('tarefas.barra.soNaLista')}</span>}</span>
         <span className="block text-2xs text-ln-t4 leading-snug mt-0.5">{descSubtarefas(s.key)}</span>
@@ -86,7 +92,7 @@ export function OpcoesSubtarefas({ valor, onChange, tipo = 'lista' }) {
       {valor === s.key && <Check className="w-3.5 h-3.5 mt-0.5 text-ln-accent shrink-0" />}
     </button>
     )
-  })
+  })}</>
 }
 
 /** Seleção múltipla de pessoas: marcar não fecha o menu; nenhuma marcada = todos. */
@@ -159,17 +165,18 @@ function MenuAgrupar({ valor, onChange }) {
   )
 }
 
-function MenuSubtarefas({ valor, onChange, tipo }) {
+function MenuSubtarefas({ config, onChange }) {
   const { t } = useI18n()
+  const valor = subtarefasEmVigor(config)
   const ref = useRef(null)
   const [aberto, setAberto] = useState(false)
   return (
     <>
-      <Chip refBtn={ref} onClick={() => setAberto((x) => !x)} titulo={t('tarefas.barra.mostrarSubtarefas')}><ListTree className="w-3.5 h-3.5" /> {rotuloSubtarefas(valor === 'expandidas' && tipo !== 'lista' ? 'recolhidas' : valor)}</Chip>
+      <Chip refBtn={ref} onClick={() => setAberto((x) => !x)} titulo={t('tarefas.barra.mostrarSubtarefas')}><ListTree className="w-3.5 h-3.5" /> {rotuloSubtarefas(valor === 'expandidas' && config.tipo !== 'lista' ? 'recolhidas' : valor)}</Chip>
       <Popover anchorRef={ref} open={aberto} onClose={() => setAberto(false)} width={300}>
         <div className="p-1">
           <p className="px-2.5 pt-1.5 pb-1 text-2xs text-ln-t4">{t('tarefas.barra.mostrarSubtarefas')}</p>
-          <OpcoesSubtarefas valor={valor} tipo={tipo} onChange={(v) => { setAberto(false); onChange(v) }} />
+          <OpcoesSubtarefas config={config} onChange={(v) => { setAberto(false); onChange(v) }} />
         </div>
       </Popover>
     </>
@@ -265,7 +272,7 @@ export function FerramentasView({
     <div className="h-11 shrink-0 flex items-center justify-between gap-3 px-3 border-b border-ln-ink/5">
       <div className="flex items-center gap-1.5 min-w-0">
         <MenuAgrupar valor={config.agrupar} onChange={(agrupar) => onEditar({ agrupar })} />
-        <MenuSubtarefas valor={config.subtarefas} tipo={config.tipo} onChange={(subtarefas) => onEditar({ subtarefas })} />
+        <MenuSubtarefas config={config} onChange={(subtarefas) => onEditar({ subtarefas })} />
       </div>
       <div className="flex items-center gap-1 shrink-0">
         {persistente && alterada && <BotaoSalvar podeEditar={podeEditar} onSalvar={onSalvar} onNova={onSalvarNova} onReverter={onReverter} />}

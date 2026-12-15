@@ -104,6 +104,10 @@ export const MIN_CONV_MEDIA = 5 // conversões mínimas em 14 dias pra confiar n
 // desligar o anúncio E o conjunto e levar a verba pra esse conjunto; senão, trocar
 // o criativo (sobe o substituto, depois pausa).
 export const MIN_ADS_CONJUNTO = 1
+// Anúncio com CTR baixo (regra do Matheus, 15/12/2026): gastou 1× a régua de custo (o CPL
+// alvo) com CTR de link de 0,5% ou menos, sai sem esperar o gasto de 2× a meta. Só
+// entra quem não converteu: com conversão, quem decide é o custo (regra de custo alto).
+export const CTR_MIN_ANUNCIO = 0.5 // %
 
 export function reguaDeCusto(meta, media) {
   if (media != null && media > 0 && (!meta || media >= meta * DIVERGENCIA_MEDIA)) {
@@ -500,7 +504,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
     }
     return { pausar, desligarConj, trocar }
   }
-  const trocaChave = (chave, novo) => chave.replace(/^meta:(ad_sem_conv|ad_cpl_alto|topo_gancho):/, `meta:${novo}:`)
+  const trocaChave = (chave, novo) => chave.replace(/^meta:(ad_sem_conv|ad_cpl_alto|ad_ctr_baixo|topo_gancho):/, `meta:${novo}:`)
   // Card de troca: mesmo diagnóstico do card de pausa, ação de subir substituto antes.
   const cardTroca = (base, n, prioridade) => {
     const R = T.regras.adTrocar
@@ -560,7 +564,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
       : H.naoConverteu({ j: janelaAntTxt, gasto: fmtMoney(ant.spend) })
     return { frase, evid, bom }
   }
-  const semConv = [], cplAlto = []
+  const semConv = [], cplAlto = [], ctrBaixo = []
   for (const [k, rs] of porAd) {
     if (isPaused(ultimoStatus(rs, '_d', META_STATUS_AD))) continue
     const a = aggMeta(rs)
@@ -581,14 +585,16 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
     const corte = rg ? rg.valor * rg.fator : null
     if (a.conv === 0 && a.spend >= gastoMin) semConv.push(item)
     else if (corte && a.conv > 0 && a.cpl >= corte && a.spend >= corte) cplAlto.push(item)
+    else if (rg && a.spend >= rg.valor && a.ctr != null && a.ctr <= CTR_MIN_ANUNCIO && a.conv === 0) ctrBaixo.push(item)
   }
-  // Sem conversão é pior que custo alto: entra primeiro na fila da trava do conjunto.
+  // Sem conversão é pior que custo alto, que é pior que CTR baixo: ordem da trava do conjunto.
   semConv.sort((x, y) => y.a.spend - x.a.spend)
   cplAlto.sort((x, y) => y.a.cpl / y.rg.valor - x.a.cpl / x.rg.valor)
-  const ehSemConv = new Set(semConv)
+  ctrBaixo.sort((x, y) => x.a.ctr - y.a.ctr || y.a.spend - x.a.spend)
+  const ehSemConv = new Set(semConv), ehCtrBaixo = new Set(ctrBaixo)
   // Recebe a verba: outro conjunto com conversão, custo menor que o deste anúncio e
   // abaixo do corte da régua (não manda verba pra um conjunto que também está caro)
-  const { pausar, desligarConj, trocar } = separarPausaTroca([...semConv, ...cplAlto], (it) => (x) => {
+  const { pausar, desligarConj, trocar } = separarPausaTroca([...semConv, ...cplAlto, ...ctrBaixo], (it) => (x) => {
     const corte = it.rg ? it.rg.valor * it.rg.fator : Infinity
     const melhor = x.aConv.conv > 0 && x.aConv.cpl < corte && (it.a.conv === 0 || x.aConv.cpl < it.a.cpl)
     return melhor ? x.aConv.cpl : null
@@ -644,16 +650,45 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
       horas: 0.5,
     }
   }
+  const cardCtrBaixo = ({ nome, camp, conj, adId, link, ids, a, ant, metrica, meta, rg }) => {
+    const lbl = T.metrica[metrica]
+    const h = historico(ant, rg, lbl)
+    const R = T.regras.adCtrBaixo
+    return {
+      chave: `meta:ad_ctr_baixo:${adId || `${camp}::${conj}::${nome}`}`, canal, prioridade: 'alta', entidade: nome,
+      titulo: `${pref}${R.titulo({ nome, ctr: fmtPct(a.ctr), gasto: fmtMoney(a.spend) })}`,
+      acao: R.acao({ ctr: fmtPct(a.ctr) }),
+      caminho: contaCam({ campanha: camp, conjunto: conj, anuncio: nome, adId, link, ...ids }),
+      regra: R.regra,
+      contexto: R.contexto({ conj, camp, ctr: fmtPct(a.ctr), gasto: fmtMoney(a.spend), dias: a.dias, j: janelaTxt, lbl, ref: fmtMoney(rg.valor), media: rg.fonte === 'media', frase: h.frase, nota: notaRegua(rg, lbl) }),
+      evidencias: [
+        { label: T.ev.janela, valor: janelaTxt },
+        { label: T.ev.ctrLink, valor: fmtPct(a.ctr) },
+        { label: T.ev.gasto, valor: fmtMoney(a.spend) },
+        ...(meta ? [{ label: T.metricaMeta[metrica], valor: fmtMoney(meta) }] : []),
+        ...evidMedia(rg, lbl),
+        { label: T.ev.conversoes, valor: fmtInt(a.conv) },
+        ...h.evid,
+      ],
+      passos: R.passos(),
+      horas: 0.5,
+    }
+  }
+  const cardDoAnuncio = (it) => {
+    const o = it.orig || it
+    return ehSemConv.has(o) ? cardSemConv(it) : ehCtrBaixo.has(o) ? cardCtrBaixo(it) : cardCplAlto(it)
+  }
   // Só os 5 piores de cada regra viram sugestão
   for (const it of pausar.filter((i) => ehSemConv.has(i)).slice(0, 5)) out.push(sugestao(cardSemConv(it)))
-  for (const it of pausar.filter((i) => !ehSemConv.has(i)).slice(0, 5)) out.push(sugestao(cardCplAlto(it)))
+  for (const it of pausar.filter((i) => !ehSemConv.has(i) && !ehCtrBaixo.has(i)).slice(0, 5)) out.push(sugestao(cardCplAlto(it)))
+  for (const it of pausar.filter((i) => ehCtrBaixo.has(i)).slice(0, 5)) out.push(sugestao(cardCtrBaixo(it)))
   for (const it of trocar.slice(0, 5)) {
-    out.push(cardTroca(ehSemConv.has(it.orig) ? cardSemConv(it) : cardCplAlto(it), it.ativosConj, 'alta'))
+    out.push(cardTroca(cardDoAnuncio(it), it.ativosConj, 'alta'))
   }
   for (const it of desligarConj.slice(0, 5)) {
     const d = it.dest.aConv
     const destRes = T.regras.conjDesligar.resConv({ lbl: T.metrica[it.metrica], cpl: fmtMoney(d.cpl), conv: fmtInt(d.conv) })
-    out.push(cardDesligarConj(ehSemConv.has(it.orig) ? cardSemConv(it) : cardCplAlto(it), it, 'alta', destRes))
+    out.push(cardDesligarConj(cardDoAnuncio(it), it, 'alta', destRes))
   }
 
   // ─── Remanejar verba entre conjuntos (pedido do Matheus, 21/11/2026) ──────────

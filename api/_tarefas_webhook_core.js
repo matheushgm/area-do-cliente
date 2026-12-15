@@ -20,7 +20,7 @@
 //    tarefas, sem mudar o date_updated delas; toda tarefa lida tem as relações reconciliadas
 //    (api/_tarefas_relacoes.js), mesmo quando a tarefa em si não mudou.
 // Sem HTTP nem env; `clickup` pode ser injetado (testes).
-import { STATUSES_PADRAO, mapStatuses, mapTarefa, mapComentario, mapAnexos, comAnexosDoClickup, mesmosAnexosDoClickup, mapLista, mapPasta, fazPerfilDe, projetoDaPasta } from './_tarefas_clickup_map.js'
+import { STATUSES_PADRAO, mapStatuses, mapTarefa, mapComentario, mapAnexos, comAnexosDoClickup, mesmosAnexosDoClickup, mapLista, mapPasta, fazPerfilDe, projetoDaPasta, posicaoNaSync } from './_tarefas_clickup_map.js'
 import { fazClickup, SPACES_PADRAO } from './_tarefas_sync_core.js'
 import { reconciliarRelacoes } from './_tarefas_relacoes.js'
 
@@ -145,7 +145,7 @@ async function gravarTarefa(t, ctx, profundidade) {
     }
   }
 
-  const COLS = 'id, lista_id, parent_id, updated_at, clickup_sync_at, clickup_updated_at, arquivada, anexos'
+  const COLS = 'id, lista_id, parent_id, updated_at, clickup_sync_at, clickup_updated_at, arquivada, anexos, posicao'
   let { data: ex } = await sb.from('tarefas_itens').select(COLS).eq('clickup_task_id', String(t.id)).maybeSingle()
   // Push em andamento para esta tarefa (vale também para o pai buscado aqui): quem grava é ele.
   const emCurso = await pushEmCurso(sb, t.id, agora)
@@ -182,7 +182,7 @@ async function gravarTarefa(t, ctx, profundidade) {
   }
 
   const linha = {
-    ...row, id: ex?.id || globalThis.crypto.randomUUID(), lista_id: lista.id, parent_id: parentId,
+    ...row, posicao: posicaoNaSync(ex, row), id: ex?.id || globalThis.crypto.randomUUID(), lista_id: lista.id, parent_id: parentId,
     anexos: comAnexosDoClickup(ex?.anexos, anexosCu), clickup_sync_at: agora, updated_at: agora,
   }
   // quem criou a linha continua sendo o autor (o upsert antigo trocava pelo dono do token)

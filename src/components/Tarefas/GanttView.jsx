@@ -12,7 +12,7 @@ import { ReactGanttChart } from '@jaeungkim/gantt-chart'
 import '@jaeungkim/gantt-chart/style.css'
 import { CalendarCheck, ChevronsDownUp, ChevronsUpDown, Columns3, Maximize2, Undo2 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
-import { acharStatus, ordenarItens, ordenarPorCampo } from '../../lib/tarefas'
+import { acharStatus, ordenarItens, ordenarPorCampo, posicoesEmOrdem, PASSO_POSICAO } from '../../lib/tarefas'
 import { paraTasks, patchesDeDatas, chavesDependencias } from '../../lib/gantt'
 import { COLUNAS_GANTT, OCULTAS_GANTT, colunasDaView, rotuloColuna } from '../../lib/viewsTarefas'
 import { useI18n } from '../../i18n'
@@ -35,7 +35,7 @@ const ORDENS = [{ v: 'inicio', l: 'Início' }, { v: 'venc', l: 'Vencimento' }, {
 const COLUNAS_CURTAS = new Set(['inicio', 'venc', 'duracao', 'estim', 'tipo', 'concluida', 'criada'])
 const ORDEM_PADRAO = { campo: 'inicio', dir: 1 }
 const posDe = (it) => Number(it?.posicao) || 0
-const PASSO = 1000
+const PASSO = PASSO_POSICAO
 
 // Tokens da biblioteca a partir dos --ln-* (seguem .vt e .dark sozinhos).
 const TEMA = {
@@ -266,7 +266,7 @@ export default function GanttView({
     const nova = [...sem.slice(0, c.toIndex), mapa[c.taskId], ...sem.slice(c.toIndex)]
     grupos.set(c.fromParentId, nova)
     const gravarPos = []
-    const renumerar = (lista) => lista.forEach((x, k) => { const p = (k + 1) * PASSO; if (posDe(x) !== p) gravarPos.push([x, p]) })
+    const renumerar = (lista) => { const ps = posicoesEmOrdem(lista); lista.forEach((x, k) => { if (posDe(x) !== ps[k]) gravarPos.push([x, ps[k]]) }) }
     if (!manual) {
       // congela a tela: cada grupo cuja ordem na tela não é a manual é renumerado
       for (const lista of grupos.values()) {

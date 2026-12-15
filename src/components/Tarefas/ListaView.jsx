@@ -32,7 +32,7 @@ import { useI18n } from '../../i18n'
 import EditorColunas from './ColunasLista'
 import { ChevronRight, ChevronDown, ArrowUp, ArrowDown, CornerDownRight, MessageSquare, ListChecks, Plus, MoreHorizontal, Hourglass, CloudUpload, GripVertical } from 'lucide-react'
 import { IconeRelacao } from './SecoesTarefa'
-import { ordenarItens, ordenarPorCampo, fmtDataNumerica, fmtVencimentoClickUp, progressoChecklists, rotuloStatus, rotuloPrioridade, rotuloTipoTarefa, PRIORIDADES, TIPOS_TAREFA, pessoasDaTarefa, deInputDate, paraInputDate, COR_NEUTRA } from '../../lib/tarefas'
+import { ordenarItens, ordenarPorCampo, posicoesEmOrdem, moverSubtarefa, saoIrmas, PASSO_POSICAO, fmtDataNumerica, fmtVencimentoClickUp, progressoChecklists, rotuloStatus, rotuloPrioridade, rotuloTipoTarefa, PRIORIDADES, TIPOS_TAREFA, pessoasDaTarefa, deInputDate, paraInputDate, COR_NEUTRA } from '../../lib/tarefas'
 import {
   StatusCampo, StatusIcon, ResponsavelCampo, DataCampo, limitesVencimento, propsRecorrencia, PrioridadeCampo, PrioridadeIcon, TipoTarefaCampo, EstimativaCampo, AdicionarInline, Popover, ItemMenu, FOCO,
 } from './Campos'
@@ -79,7 +79,7 @@ const grid = (cols, larguraNome) => `${larguraNome ? `${larguraNome}px` : `minma
 // própria marca `editavel: true`.
 const EDITAVEIS = new Set(['status', 'tipo', 'resp', 'venc', 'prio', 'sprint', 'estim'])
 const INTERATIVO = 'button, input, select, textarea, a, [contenteditable="true"]'
-function cliqueNaCelula(e, editavel) {
+export function cliqueNaCelula(e, editavel) {
   const alvo = e.target.closest(INTERATIVO)
   if (alvo || editavel) e.stopPropagation() // não abre a tarefa
   if (!editavel || alvo) return
@@ -206,11 +206,12 @@ function ResponsavelCU({ item, ctx }) {
 // seta "congela" a ordem que está na tela como ordem manual (renumera o que aparece, em
 // cada grupo), tira a ordenação por coluna e só então move.
 const posDe = (it) => Number(it.posicao) || 0
-const PASSO = 1000
+const PASSO = PASSO_POSICAO
 
 /** Grava `posicao` em sequência na ordem dada (só onde mudou). */
 function renumerar(lista, ctx) {
-  lista.forEach((x, k) => { const p = (k + 1) * PASSO; if (posDe(x) !== p) ctx.onAtualizar(x.id, { posicao: p }) })
+  const ps = posicoesEmOrdem(lista)
+  lista.forEach((x, k) => { if (posDe(x) !== ps[k]) ctx.onAtualizar(x.id, { posicao: ps[k] }) })
 }
 function trocar(lista, i, j) {
   const nova = [...lista]
@@ -228,6 +229,11 @@ function mover(item, irmas, dir, ctx) {
     for (const lista of ctx.ordemVisivel || []) if (!lista.some((x) => x.id === item.id)) renumerar(lista, ctx)
     renumerar(trocar(irmas, i, j), ctx)
     ctx.onOrdenar?.(null)
+    return
+  }
+  // subtarefas da mesma mãe: a mesma ordem manual do painel da tarefa
+  if (saoIrmas(irmas)) {
+    for (const p of moverSubtarefa(irmas, i, j)) ctx.onAtualizar(p.id, { posicao: p.posicao })
     return
   }
   const viz = irmas[j]
@@ -481,7 +487,7 @@ const rolavel = (el) => { const o = getComputedStyle(el).overflowY; return (o ==
  * Fim do que o grupo desenhou: quando chega a ~600 px da área visível, pede mais linhas
  * (onMais). O botão fica de reserva (sem IntersectionObserver, ou para quem usa teclado).
  */
-function MaisLinhas({ restantes, onMais, ctx }) {
+export function MaisLinhas({ restantes, onMais, ctx }) {
   const { t } = useI18n()
   const ref = useRef(null)
   useEffect(() => {
@@ -504,7 +510,7 @@ function MaisLinhas({ restantes, onMais, ctx }) {
 }
 
 // Título da coluna: clicável quando a lista aceita ordenar (ctx.onOrdenar) e a coluna é padrão.
-const ORDENAVEIS = new Set(['nome', 'status', 'tipo', 'resp', 'criada', 'venc', 'concluida', 'prio', 'sprint', 'estim', 'cliente'])
+const ORDENAVEIS = new Set(['nome', 'status', 'tipo', 'resp', 'criada', 'venc', 'concluida', 'prio', 'sprint', 'estim', 'cliente', 'dificuldade', 'departamento', 'etiquetas'])
 /** Alça na borda direita do cabeçalho do Nome: arrastar muda a largura ao vivo (todos os grupos) e grava ao soltar. */
 function AlcaNome({ ctx }) {
   const { t } = useI18n()
@@ -566,7 +572,7 @@ function MaisColunas({ ctx }) {
   )
 }
 
-function TituloColuna({ k, label, ctx, ordenavel = true }) {
+export function TituloColuna({ k, label, ctx, ordenavel = true }) {
   const { t } = useI18n()
   if (!ctx.onOrdenar || !ordenavel || !ORDENAVEIS.has(k)) return <span className="truncate" aria-hidden="true">{label}</span>
   const ativo = ctx.ordenar?.campo === k

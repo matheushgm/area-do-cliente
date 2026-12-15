@@ -112,7 +112,7 @@ export function PainelConfigView({ v, config, podeEditar, souDono, membros, resp
           </Bloco>
         )}
         <Bloco titulo={t('tarefas.painelView.subtarefas')}>
-          <div className="rounded-lg border border-ln-ink/[0.08] p-1"><OpcoesSubtarefas valor={config.subtarefas} tipo={config.tipo} onChange={(subtarefas) => onEditar({ subtarefas })} /></div>
+          <div className="rounded-lg border border-ln-ink/[0.08] p-1"><OpcoesSubtarefas config={config} onChange={(subtarefas) => onEditar({ subtarefas })} /></div>
         </Bloco>
         <Bloco titulo={t('tarefas.painelView.agrupamentoFiltros')}>
           <div className="flex flex-col gap-1.5">

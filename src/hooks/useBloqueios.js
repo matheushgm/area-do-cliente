@@ -21,6 +21,8 @@ async function lerBloqueios(sb, ids) {
   return out
 }
 
+// tarefa concluída não mostra o bloqueio: fica fora da leitura (em "Todas" são ~14 mil, ~90 consultas)
+const idsAbertos = (itens) => Object.keys(itens || {}).filter((id) => itens[id].status_tipo !== 'closed')
 const aberta = (t) => !!t && t.status_tipo !== 'closed' && !t.arquivada
 
 /** itens: { id: tarefa }. Devolve { [id]: [{ id, titulo }] } só das tarefas bloqueadas. */
@@ -32,7 +34,7 @@ export function useBloqueios(sb, itens) {
   useEffect(() => {
     atuais.current = itens
     if (!sb || !itens) return
-    const novos = Object.keys(itens).filter((id) => !consultados.current.has(id))
+    const novos = idsAbertos(itens).filter((id) => !consultados.current.has(id))
     if (!novos.length) return
     for (const id of novos) consultados.current.add(id)
     // sem cancelar na troca de `itens` (muda a cada edição): os ids já estão marcados como lidos
@@ -56,7 +58,7 @@ export function useBloqueios(sb, itens) {
       clearTimeout(timer)
       timer = setTimeout(async () => {
         // só o que está carregado agora (trocar de pasta não deixa a releitura crescer)
-        const ids = Object.keys(atuais.current || {})
+        const ids = idsAbertos(atuais.current)
         consultados.current = new Set(ids)
         if (!ids.length) return
         try {

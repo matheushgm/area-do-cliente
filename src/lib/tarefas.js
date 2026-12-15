@@ -482,9 +482,10 @@ export function agruparItens(itens, modo, { statuses = [], membrosMap = new Map(
 /**
  * Ordena por uma coluna da Lista (cabeçalho clicável), ordenar = { campo, dir: 1|-1 }.
  * Vazios ficam sempre no fim, nos dois sentidos; empate cai na ordem manual (posição).
- * ctx: statusesDe/statuses, membrosMap, ciclos, listasMap, pastasMap, projetosMap.
+ * ctx: statusesDe/statuses, membrosMap, ciclos, etiquetasMap, listasMap, pastasMap, projetosMap.
+ * ordemBase: a ordem de desempate (as subtarefas do painel usam ordenarSubtarefas).
  */
-export function ordenarPorCampo(itens, ordenar, ctx = {}) {
+export function ordenarPorCampo(itens, ordenar, ctx = {}, ordemBase = ordenarItens) {
   const ordemPrio = Object.fromEntries(PRIORIDADES.map((p, i) => [p.key, i]))
   const valor = (it) => {
     switch (ordenar.campo) {
@@ -503,6 +504,9 @@ export function ordenarPorCampo(itens, ordenar, ctx = {}) {
       case 'prio': return it.prioridade ? ordemPrio[it.prioridade] ?? null : null
       case 'sprint': return (ctx.ciclos || []).find((c) => c.id === it.ciclo_id)?.nome?.toLocaleLowerCase('pt-BR') || null
       case 'estim': return it.estimativa_min ?? null
+      case 'dificuldade': { const i = DIFICULDADES.findIndex((d) => d.key === it.dificuldade); return i < 0 ? null : i }
+      case 'departamento': return (it.departamento || []).map(rotuloDepartamento).sort((a, b) => a.localeCompare(b))[0]?.toLocaleLowerCase('pt-BR') || null
+      case 'etiquetas': return (it.etiquetas || []).map((id) => ctx.etiquetasMap?.get(id)?.nome).filter(Boolean).sort((a, b) => a.localeCompare(b))[0]?.toLocaleLowerCase('pt-BR') || null
       case 'cliente': {
         const lista = ctx.listasMap?.get(it.lista_id)
         const pasta = lista ? ctx.pastasMap?.get(lista.pasta_id) : null
@@ -512,7 +516,7 @@ export function ordenarPorCampo(itens, ordenar, ctx = {}) {
       default: return null
     }
   }
-  const base = ordenarItens(itens)
+  const base = ordemBase(itens)
   const pos = new Map(base.map((it, i) => [it.id, i]))
   const vs = new Map(base.map((it) => [it.id, valor(it)]))
   return base.sort((a, b) => {
@@ -542,6 +546,51 @@ export function ordenarPorCriacao(itens) {
   })
 }
 
+// ── Ordem manual das subtarefas ───────────────────────────────────────────────
+// No painel da tarefa as subtarefas seguem a criação até alguém arrastar uma delas. Ao arrastar, as
+// irmãs são numeradas com `posicao` de -1000 para baixo (a última é -1000): é a marca de "posta à mão".
+// O ClickUp também manda orderindex negativo, mas pequeno (até -10 no banco), e tarefa criada aqui nasce
+// com Date.now(), então quem chega depois entra no fim. A Lista ordena por `posicao` e mostra a mesma ordem.
+// A sincronização não sobrescreve posição posta à mão (posicaoNaSync, em api/_tarefas_clickup_map.js).
+export const PASSO_POSICAO = 1000
+const postaAMao = (it) => Number(it.posicao) <= -PASSO_POSICAO
+
+/** Todas as tarefas da lista são subtarefas da mesma mãe. */
+export const saoIrmas = (lista) => lista.length > 0 && !!lista[0].parent_id && lista.every((x) => x.parent_id === lista[0].parent_id)
+
+/** Ordem das subtarefas: as postas à mão primeiro, na ordem delas; o resto por criação. */
+export function ordenarSubtarefas(itens) {
+  const mao = itens.filter(postaAMao).sort((a, b) => Number(a.posicao) - Number(b.posicao))
+  return [...mao, ...ordenarPorCriacao(itens.filter((x) => !postaAMao(x)))]
+}
+
+/** `posicao` de cada tarefa para a lista ficar nesta ordem: subtarefas com a marca de ordem manual. */
+export function posicoesEmOrdem(lista) {
+  const irmas = saoIrmas(lista)
+  return lista.map((_, k) => (irmas ? k - lista.length : k + 1) * PASSO_POSICAO)
+}
+
+/**
+ * Move a subtarefa do índice `de` para o `para`; `lista` é a ordem da tela. Devolve [{ id, posicao }] só com
+ * o que muda: uma linha quando as irmãs já estão na ordem manual, senão (ou com `congelar`, quando a tela
+ * está ordenada por coluna) todas, e a ordem da tela vira a manual.
+ */
+export function moverSubtarefa(lista, de, para, { congelar = false } = {}) {
+  if (de === para || !lista[de] || !lista[para]) return []
+  const nova = [...lista]
+  const [it] = nova.splice(de, 1)
+  nova.splice(para, 0, it)
+  const prox = nova[para + 1]
+  if (!congelar && prox && nova.every((x) => x === it || postaAMao(x))) {
+    const ant = nova[para - 1]
+    const b = Number(prox.posicao)
+    const posicao = ant ? (Number(ant.posicao) + b) / 2 : b - PASSO_POSICAO
+    if (posicao < b && (!ant || posicao > Number(ant.posicao))) return [{ id: it.id, posicao }]
+  }
+  const ps = posicoesEmOrdem(nova)
+  return nova.map((x, k) => ({ id: x.id, posicao: ps[k], antes: Number(x.posicao) })).filter((x) => x.posicao !== x.antes).map(({ id, posicao }) => ({ id, posicao }))
+}
+
 export function filtrarItens(itens, { busca = '', responsavel = 'todos', mostrarConcluidas = false, userId = null } = {}) {
   const q = busca.trim().toLowerCase()
   return itens.filter((it) => {
@@ -569,12 +618,13 @@ export function progressoChecklists(checklists) {
  * por lista, por ciclo, de "Todas" (abertas) e de "Minhas" (responsável): cada carga nova precisa
  * de uma condição aqui, senão as tarefas novas dela só aparecem ao recarregar a página.
  */
-export function tarefaEntraNaCarga(row, { itens, listas, ciclos, abertas, minhasDe }) {
+export function tarefaEntraNaCarga(row, { itens, listas, ciclos, abertas, concluidas, minhasDe }) {
   return listas.has(row.lista_id)
     || !!itens[row.id]
     || (!!row.parent_id && !!itens[row.parent_id])
     || (!!row.ciclo_id && ciclos.has(row.ciclo_id))
     || (abertas && row.status_tipo !== 'closed')
+    || (!!concluidas && row.status_tipo === 'closed')
     || (!!minhasDe && (row.responsaveis || []).includes(minhasDe))
 }
 

@@ -161,6 +161,10 @@ export function mapTarefa(t, perfilDe) {
   }
 }
 
+// Ordem manual das subtarefas (posicao <= -1000, ver moverSubtarefa em src/lib/tarefas.js): não vai para o
+// ClickUp, então o orderindex de lá não pode sobrescrevê-la. `ex` é a linha que já existe aqui.
+export const posicaoNaSync = (ex, row) => (ex && Number(ex.posicao) <= -1000 ? Number(ex.posicao) : row.posicao)
+
 // Anexos do ClickUp (só vêm no GET /task/{id}) no formato da coluna `anexos`.
 export const mapAnexos = (attachments) => (attachments || []).map((a) => ({
   source: 'clickup', id: String(a.id), name: a.title || a.name || 'arquivo', url: a.url, size: Number(a.size) || null,

@@ -80,6 +80,13 @@ export default {
   pai: 'parent',
   estaTarefa: 'this task',
   adicionarSubtarefa: 'Add subtask',
+  tabelaSubs: {
+    colunas: 'Subtask columns',
+    adicionarColuna: 'Add or remove columns',
+    mover: 'Move {titulo} (up and down arrows)',
+    arraste: 'Drag to change the order',
+    arrasteOrdenada: 'Drag to change the order (the order on screen becomes the manual one)',
+  },
   nenhumaSubtarefa: 'No subtasks.',
   removerNome: 'Remove {nome}',
   nenhumaEtiqueta: 'none',
