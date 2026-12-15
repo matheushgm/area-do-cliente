@@ -78,7 +78,7 @@ export async function POST(req) {
     if (!reuniao || reuniao.status !== 'sem_cliente') return erro(msg(req, { pt: 'Essa reunião já foi tratada.', en: 'That meeting was already handled.' }), 409)
     if (!admin && reuniao.organizador_id !== auth.user.id) return erro(msg(req, { pt: 'Só quem organizou a reunião pode fazer isso.', en: 'Only the meeting organizer can do this.' }), 403)
     if (action === 'ignorar') {
-      await sb(`/meet_reunioes?id=eq.${enc(reuniaoId)}`, { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ status: 'interna', transcricao: null, updated_at: new Date().toISOString() }) })
+      await sb(`/meet_reunioes?id=eq.${enc(reuniaoId)}`, { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ status: 'interna', transcricao: null, anotacoes: null, links: null, updated_at: new Date().toISOString() }) })
       return json({ ok: true })
     }
     if (!uuid(projectId)) return erro('projectId', 400)

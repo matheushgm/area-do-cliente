@@ -7,12 +7,12 @@
 //   pronta sem cliente → `sem_cliente` (convidado de fora) ou `interna` (só gente da casa)
 //   sem transcrição: usa as anotações do Gemini, se houver (lidas só depois de saber que não é reunião interna)
 //   sem nenhuma das duas 1 h depois do fim, ou não ficou pronta em 24 h → `sem_transcricao`
-//   com anotações que o Drive não deixou ler → `sem_transcricao` com `erro` começando por SEM_ACESSO
+//   com anotações que o Google não deixou ler → `sem_transcricao` com `erro` começando por SEM_ACESSO
 // No máximo MAX_ATAS atas por rodada (cada uma leva de 20 s a 1 min na IA); o resto fica para a próxima.
 import { sb } from './_http.js'
 import {
   tokenDe, reunioesEncerradas, detalhesDaReuniao, transcricaoDaReuniao, criarAtaDaReuniao,
-  perfisAtivos, dominiosExternos, clienteDaReuniao, participantesDaReuniao, anotacoesDaReuniao, textoDasAnotacoes,
+  perfisAtivos, dominiosExternos, clienteDaReuniao, participantesDaReuniao, anotacoesDaReuniao, textoDasAnotacoes, gravacoesDaReuniao, AVISO_ANOTACOES,
 } from './_meet.js'
 
 const MAX_ATAS = 3
@@ -67,41 +67,55 @@ export async function varrerMeet() {
     try {
       const token = await tokenDe(r.organizador_email)
       const rec = { name: r.conferencia, startTime: r.inicio }
-      let t = await transcricaoDaReuniao(token, rec)
-      let documentos = null
-      if (t.estado === 'nenhuma') {
-        const a = await anotacoesDaReuniao(token, rec)
-        t = { estado: a.estado }
-        if (a.estado === 'pronta') documentos = a.documentos
-      }
+      const t = await transcricaoDaReuniao(token, rec)
+      const temTranscricao = t.estado === 'pronta'
+      // com a transcrição em mãos, falhar nas anotações ou na gravação não impede a ata
+      const opcional = (vazio) => (e) => { console.warn('[meet] extra:', r.conferencia, e.message); return vazio }
+      const a = await anotacoesDaReuniao(token, rec).catch((e) => { if (!temTranscricao) throw e; return opcional({ estado: 'nenhuma', documentos: [] })(e) })
+      const g = await gravacoesDaReuniao(token, rec).catch(opcional({ estado: 'nenhuma', urls: [] }))
+      const pronta = temTranscricao || a.estado === 'pronta'
       const passou = agora - new Date(r.fim).getTime()
-      if (t.estado !== 'pronta') {
-        if ((t.estado === 'nenhuma' && passou > 3600e3) || passou > 24 * 3600e3) { await marcar(r, { status: 'sem_transcricao' }); resumo.sem_transcricao++ } else resumo.aguardando++
-        continue
-      }
+      // já dá para gerar, mas falta o resto ficar pronto: espera até 2 h para a ata sair com todos os links
+      const gerando = [t, a, g].some((x) => x.estado === 'aguardando')
+      if ((gerando && passou < (pronta ? 2 : 24) * 3600e3) || (!pronta && !gerando && passou < 3600e3)) { resumo.aguardando++; continue }
+      if (!pronta) { await marcar(r, { status: 'sem_transcricao' }); resumo.sem_transcricao++; continue }
+
       const dominios = dominiosExternos(r.convidados || [], casa)
       const projectId = clienteDaReuniao({ dominios, titulo: r.titulo }, mapa, projetos || [])
-      if (documentos && (projectId || dominios.length)) {
-        if (projectId && resumo.atas >= MAX_ATAS) { resumo.aguardando++; continue }
+      if (!projectId && !dominios.length) { await marcar(r, { status: 'interna' }); resumo.internas++; continue }
+      if (projectId && resumo.atas >= MAX_ATAS) { resumo.aguardando++; continue }
+
+      let anotacoes = null
+      if (a.estado === 'pronta') {
         try {
-          t.texto = await textoDasAnotacoes(r.organizador_email, documentos)
+          anotacoes = await textoDasAnotacoes(r.organizador_email, a.documentos.map((d) => d.id)) || null
+          if (anotacoes) resumo.anotacoes++
         } catch (e) {
-          // 4xx (fora 429): escopo não liberado, API do Drive desligada ou documento apagado. Tentar de novo não muda.
-          if (!(e.status >= 400 && e.status < 500 && e.status !== 429)) throw e
-          await marcar(r, { status: 'sem_transcricao', erro: `${SEM_ACESSO}: ${e.message}`.slice(0, 500) })
           resumo.anotacoes_sem_acesso++
-          continue
+          if (temTranscricao) opcional(null)(e)
+          // 4xx (fora 429): escopo não liberado, API do Docs desligada ou documento apagado. Tentar de novo não muda.
+          else if (e.status >= 400 && e.status < 500 && e.status !== 429) {
+            await marcar(r, { status: 'sem_transcricao', erro: `${SEM_ACESSO}: ${e.message}`.slice(0, 500) })
+            continue
+          } else throw e
         }
-        if (!t.texto) { await marcar(r, { status: 'sem_transcricao' }); resumo.sem_transcricao++; continue }
-        t.nomes = [...new Set(Object.values(await participantesDaReuniao(token, rec)))]
-        resumo.anotacoes++
       }
-      if (!projectId) {
-        if (dominios.length) { await marcar(r, { status: 'sem_cliente', transcricao: t.texto }); resumo.sem_cliente++ } else { await marcar(r, { status: 'interna' }); resumo.internas++ }
-        continue
+      if (!temTranscricao && !anotacoes) { await marcar(r, { status: 'sem_transcricao' }); resumo.sem_transcricao++; continue }
+      const pronto = {
+        transcricao: temTranscricao ? t.texto : `${AVISO_ANOTACOES}\n\n${anotacoes}`,
+        anotacoes,
+        links: {
+          gravacao: g.urls[0] || null,
+          documentos: [
+            ...a.documentos.map((d) => ({ tipo: 'anotacoes', url: d.url })),
+            ...(t.documentos || []).map((url) => ({ tipo: 'transcricao', url })),
+            ...g.urls.slice(1).map((url) => ({ tipo: 'gravacao', url })),
+          ],
+        },
       }
-      if (resumo.atas >= MAX_ATAS) { resumo.aguardando++; continue }
-      await criarAtaDaReuniao({ ...r, transcricao: t.texto }, projectId, { nomes: t.nomes })
+      if (!projectId) { await marcar(r, { status: 'sem_cliente', ...pronto }); resumo.sem_cliente++; continue }
+      const nomes = t.nomes || [...new Set(Object.values(await participantesDaReuniao(token, rec)))]
+      await criarAtaDaReuniao({ ...r, ...pronto }, projectId, { nomes })
       resumo.atas++
     } catch (e) {
       await marcar(r, { status: 'erro', erro: String(e.message).slice(0, 500), tentativas: (r.tentativas || 0) + 1 })

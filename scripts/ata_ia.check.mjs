@@ -2,7 +2,7 @@
 // Rodar: node scripts/ata_ia.check.mjs   (sem saída = tudo certo)
 import assert from 'node:assert/strict'
 import { paraAta, pessoaPeloNome, montarPrompt } from '../api/_ata_ia.js'
-import { anotacoesDaReuniao, transcricaoDaReuniao, textoDasAnotacoes, AVISO_ANOTACOES, cardDaAta, clienteDaReuniao, dominiosExternos, textoDaTranscricao } from '../api/_meet.js'
+import { anotacoesDaReuniao, transcricaoDaReuniao, textoDasAnotacoes, gravacoesDaReuniao, cardDaAta, clienteDaReuniao, dominiosExternos, textoDaTranscricao } from '../api/_meet.js'
 
 const membros = [
   { id: 'a', name: 'Matheus Martins' }, { id: 'b', name: 'Matheus de Assis' }, { id: 'c', name: 'Bárbara Luiza' },
@@ -64,21 +64,29 @@ assert.ok(!/<a |<b>|<i>m/.test(card))
 // Anotações do Gemini, com o Google simulado.
 const { generateKeyPairSync } = await import('node:crypto')
 process.env.GCHAT_SA_KEY = JSON.stringify({ client_email: 'x@y', private_key: generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' }) })
-let drive = 200
+let docs = 200
+const par = (texto, bullet) => ({ paragraph: { elements: [{ textRun: { content: `${texto}\n` } }], bullet } })
+const documento = { body: { content: [{ sectionBreak: {} }, par('Resumo'), par('Ponto', { listId: 'l' }), par('Filho', { nestingLevel: 1 }),
+  { table: { tableRows: [{ tableCells: [{ content: [par('A')] }, { content: [par('B')] }] }] } }, { paragraph: { elements: [{ person: { personProperties: { name: 'Ana' } } }, { textRun: { content: ' envia\n' } }] } }] } }
 globalThis.fetch = async (url) => {
   const u = String(url)
   if (u.includes('oauth2')) return Response.json({ access_token: 't', expires_in: 3600 })
-  if (u.includes('/export')) return new Response(drive === 200 ? '\uFEFFResumo da reunião' : 'negado', { status: drive })
+  if (u.includes('docs.googleapis')) return docs === 200 ? Response.json(documento) : Response.json({ error: { message: 'negado' } }, { status: docs })
+  if (u.includes('pronta/recordings')) return Response.json({ recordings: [{ state: 'FILE_GENERATED', driveDestination: { exportUri: 'https://v' } }] })
+  if (u.includes('gerando/recordings')) return Response.json({ recordings: [{ state: 'ENDED' }] })
   if (u.includes('pronta/smartNotes')) return Response.json({ smartNotes: [{ state: 'FILE_GENERATED', docsDestination: { document: 'd1' } }] })
   if (u.includes('gerando/smartNotes')) return Response.json({ smartNotes: [{ state: 'ENDED' }] })
   if (u.includes('muda/transcripts/1/entries')) return Response.json({})
   if (u.includes('muda/transcripts')) return Response.json({ transcripts: [{ name: 'muda/transcripts/1', state: 'FILE_GENERATED' }] })
   return Response.json({})
 }
-assert.deepEqual(await anotacoesDaReuniao('t', { name: 'pronta' }), { estado: 'pronta', documentos: ['d1'] })
+assert.deepEqual(await anotacoesDaReuniao('t', { name: 'pronta' }), { estado: 'pronta', documentos: [{ id: 'd1', url: 'https://docs.google.com/document/d/d1/view' }] })
 assert.equal((await anotacoesDaReuniao('t', { name: 'gerando' })).estado, 'aguardando')
 assert.equal((await anotacoesDaReuniao('t', { name: 'nada' })).estado, 'nenhuma')
 assert.equal((await transcricaoDaReuniao('t', { name: 'muda', startTime: '2026-12-14T13:00:00Z' })).estado, 'nenhuma')
-assert.equal(await textoDasAnotacoes('a@b', ['d1']), `${AVISO_ANOTACOES}\n\nResumo da reunião`)
-drive = 403
+assert.equal(await textoDasAnotacoes('a@b', ['d1']), 'Resumo\n• Ponto\n  • Filho\nA | B\nAna envia')
+assert.deepEqual(await gravacoesDaReuniao('t', { name: 'pronta' }), { estado: 'pronta', urls: ['https://v'] })
+assert.equal((await gravacoesDaReuniao('t', { name: 'gerando' })).estado, 'aguardando')
+assert.equal((await gravacoesDaReuniao('t', { name: 'nada' })).estado, 'nenhuma')
+docs = 403
 await assert.rejects(textoDasAnotacoes('a@b', ['d1']), (e) => e.status === 403)

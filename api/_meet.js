@@ -20,9 +20,10 @@ export const ESCOPOS_MEET = [
   'https://www.googleapis.com/auth/meetings.space.readonly',
   'https://www.googleapis.com/auth/calendar.events.readonly',
 ]
-// Anotações do Gemini ("Fazer anotações para mim"): a Meet API diz qual é o documento, o texto sai do Drive.
+// Anotações do Gemini ("Fazer anotações para mim"): a Meet API diz qual é o documento, o texto sai do
+// Google Docs. O drive.meet.readonly não serve: o Drive responde 403 para esses documentos (testado em 15/12/2026).
 // Escopo à parte, com token próprio: sem ele na delegação, a busca pelas transcrições segue funcionando.
-export const ESCOPO_ANOTACOES = 'https://www.googleapis.com/auth/drive.meet.readonly'
+export const ESCOPO_ANOTACOES = 'https://www.googleapis.com/auth/documents.readonly'
 export const AVISO_ANOTACOES = '[Anotações do Gemini: a reunião não teve transcrição]'
 const MEET = 'https://meet.googleapis.com/v2'
 const AGENDA = 'https://www.googleapis.com/calendar/v3'
@@ -63,6 +64,21 @@ export function textoDaTranscricao(entradas, nomes, inicio) {
     .filter((e) => String(e.text || '').trim())
     .map((e) => `[${mmss(new Date(e.startTime).getTime() - t0)}] ${nomes[e.participant] || '?'}: ${e.text.trim()}`)
     .join('\n')
+}
+
+/** Documento da Docs API → texto (parágrafos, listas com "• ", tabelas com " | "). Só a 1ª aba, que é a das anotações. */
+export function textoDoDocumento(doc) {
+  const trecho = (e) => e.textRun?.content ?? e.person?.personProperties?.name ?? e.richLink?.richLinkProperties?.title
+    ?? e.dateElement?.dateElementProperties?.displayText ?? ''
+  const bloco = (b) => {
+    if (b.paragraph) {
+      const texto = (b.paragraph.elements || []).map(trecho).join('').replace(/\v/g, '\n').trimEnd()
+      return texto.trim() && b.paragraph.bullet ? `${'  '.repeat(b.paragraph.bullet.nestingLevel || 0)}• ${texto.trim()}` : texto
+    }
+    return (b.table?.tableRows || []).map((l) => (l.tableCells || [])
+      .map((c) => (c.content || []).map(bloco).join(' ').trim()).filter(Boolean).join(' | ')).join('\n')
+  }
+  return (doc.body?.content || []).map(bloco).join('\n').replace(/\n{3,}/g, '\n\n').trim()
 }
 
 /** Dia da reunião em São Paulo (AAAA-MM-DD). */
@@ -122,7 +138,7 @@ export async function participantesDaReuniao(token, rec) {
     p.signedinUser?.displayName || p.anonymousUser?.displayName || p.phoneUser?.displayName || '?']))
 }
 
-/** { estado: 'pronta' | 'aguardando' | 'nenhuma', texto, nomes } da transcrição da reunião. */
+/** { estado: 'pronta' | 'aguardando' | 'nenhuma', texto, nomes, documentos: [url] } da transcrição da reunião. */
 export async function transcricaoDaReuniao(token, rec) {
   const transcricoes = await todasAsPaginas(token, `${MEET}/${rec.name}/transcripts`, 'transcripts')
   if (!transcricoes.length) return { estado: 'nenhuma' }
@@ -133,31 +149,36 @@ export async function transcricaoDaReuniao(token, rec) {
   for (const t of transcricoes) entradas.push(...await todasAsPaginas(token, `${MEET}/${t.name}/entries`, 'transcriptEntries'))
   entradas.sort((a, b) => String(a.startTime).localeCompare(String(b.startTime)))
   const texto = textoDaTranscricao(entradas, nomes, rec.startTime)
+  const documentos = transcricoes.map((x) => x.docsDestination?.exportUri).filter(Boolean)
   // ligada e sem fala nenhuma: vale como se não houvesse
-  return texto ? { estado: 'pronta', texto, nomes: [...new Set(Object.values(nomes))] } : { estado: 'nenhuma' }
+  return texto ? { estado: 'pronta', texto, documentos, nomes: [...new Set(Object.values(nomes))] } : { estado: 'nenhuma' }
 }
 
-/** { estado: 'pronta' | 'aguardando' | 'nenhuma', documentos: [id] } das anotações do Gemini. */
+/** { estado, urls } das gravações da reunião. */
+export async function gravacoesDaReuniao(token, rec) {
+  const gravacoes = await todasAsPaginas(token, `${MEET}/${rec.name}/recordings`, 'recordings')
+  return {
+    estado: !gravacoes.length ? 'nenhuma' : gravacoes.some((g) => g.state !== 'FILE_GENERATED') ? 'aguardando' : 'pronta',
+    urls: gravacoes.map((g) => g.driveDestination?.exportUri).filter(Boolean),
+  }
+}
+
+/** { estado: 'pronta' | 'aguardando' | 'nenhuma', documentos: [{ id, url }] } das anotações do Gemini. */
 export async function anotacoesDaReuniao(token, rec) {
   const notas = await todasAsPaginas(token, `${MEET}/${rec.name}/smartNotes`, 'smartNotes')
   if (!notas.length) return { estado: 'nenhuma', documentos: [] }
   if (notas.some((n) => n.state !== 'FILE_GENERATED')) return { estado: 'aguardando', documentos: [] }
-  const documentos = notas.map((n) => n.docsDestination?.document).filter(Boolean)
+  const documentos = notas.filter((n) => n.docsDestination?.document)
+    .map(({ docsDestination: d }) => ({ id: d.document, url: d.exportUri || `https://docs.google.com/document/d/${d.document}/view` }))
   return { estado: documentos.length ? 'pronta' : 'nenhuma', documentos }
 }
 
 /** Texto dos documentos das anotações, lido como quem organizou a reunião. Erro sai com `status`. */
-export async function textoDasAnotacoes(email, documentos) {
+export async function textoDasAnotacoes(email, ids) {
   const token = await tokenChat(credencialChat(), [ESCOPO_ANOTACOES], email)
   const partes = []
-  for (const id of documentos) {
-    const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}/export?mimeType=text%2Fplain`, { headers: { Authorization: `Bearer ${token}` } })
-    const corpo = await r.text()
-    if (!r.ok) { const e = new Error(`Drive ${r.status}: ${corpo.slice(0, 300)}`); e.status = r.status; throw e }
-    partes.push(corpo.replace(/^\uFEFF/, '').trim())
-  }
-  const texto = partes.filter(Boolean).join('\n\n')
-  return texto ? `${AVISO_ANOTACOES}\n\n${texto}` : ''
+  for (const id of ids) partes.push(textoDoDocumento(await google(token, `https://docs.googleapis.com/v1/documents/${encodeURIComponent(id)}`)))
+  return partes.filter(Boolean).join('\n\n')
 }
 
 // ─── Ata ──────────────────────────────────────────────────────────────────────
@@ -196,16 +217,17 @@ export async function criarAtaDaReuniao(reuniao, projectId, { avisar = true, nom
       next_actions: r.ata.passos,
       status: 'rascunho',
       origem: 'meet',
-      ia: { modelo: r.modelo, gerada_em: new Date().toISOString(), mudancas: r.ata.mudancas, reuniao_id: reuniao.id, fonte: reuniao.transcricao.startsWith(AVISO_ANOTACOES) ? 'anotacoes' : 'transcricao' },
+      recording_url: reuniao.links?.gravacao || null,
+      ia: { documentos: reuniao.links?.documentos || [], modelo: r.modelo, gerada_em: new Date().toISOString(), mudancas: r.ata.mudancas, reuniao_id: reuniao.id, fonte: reuniao.transcricao.startsWith(AVISO_ANOTACOES) ? 'anotacoes' : 'transcricao' },
       created_by: reuniao.organizador_id || null,
     }),
   })
   const ata = Array.isArray(criadas) ? criadas[0] : null
   if (!ok || !ata) throw new Error(`gravar ata: ${JSON.stringify(criadas).slice(0, 200)}`)
-  await sb('/meeting_transcricoes', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify({ minute_id: ata.id, project_id: projectId, texto: reuniao.transcricao, fonte: 'meet' }) })
+  await sb('/meeting_transcricoes', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify({ minute_id: ata.id, project_id: projectId, texto: reuniao.transcricao, anotacoes: reuniao.anotacoes || null, fonte: 'meet' }) })
   await sb(`/meet_reunioes?id=eq.${enc(reuniao.id)}`, {
     method: 'PATCH', prefer: 'return=minimal',
-    body: JSON.stringify({ status: 'ata', project_id: projectId, minute_id: ata.id, transcricao: null, erro: null, updated_at: new Date().toISOString() }),
+    body: JSON.stringify({ status: 'ata', project_id: projectId, minute_id: ata.id, transcricao: null, anotacoes: null, links: null, erro: null, updated_at: new Date().toISOString() }),
   })
   if (avisar) await avisarAccountManager({ ata, projeto, reuniao, membros, mudancas: r.ata.mudancas }).catch((e) => console.warn('[meet] aviso:', e.message))
   return ata

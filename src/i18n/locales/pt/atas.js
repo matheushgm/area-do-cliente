@@ -80,6 +80,18 @@ export default {
     rascunhoTitulo: 'Rascunho gerado pela IA',
     rascunhoTexto: 'Saiu da transcrição do Meet. Confira, corrija e salve: só depois disso dá para criar as tarefas e enviar ao cliente.',
     rascunhoTextoAnotacoes: 'Saiu das anotações do Gemini, porque a reunião não teve transcrição: pode faltar detalhe. Confira, corrija e salve: só depois disso dá para criar as tarefas e enviar ao cliente.',
+    documentos: {
+      anotacoes: 'Anotações do Gemini',
+      transcricao: 'Transcrição no Google Docs',
+      gravacao: 'Outra parte da gravação',
+    },
+    integra: {
+      titulo: 'Anotações do Gemini na íntegra',
+      ajuda: 'Troca o resumo, as decisões e os pontos de atenção pelo texto completo das anotações. Os próximos passos ficam.',
+      emUso: 'A ata está com o texto completo das anotações. Ele vai para o cliente quando você compartilhar a ata: revise antes.',
+      usar: 'Usar na íntegra',
+      voltar: 'Voltar ao texto anterior',
+    },
     revisar: 'Revisar',
     revisarAntes: 'Revise e salve a ata antes',
   },
