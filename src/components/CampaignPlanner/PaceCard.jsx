@@ -95,14 +95,14 @@ export default function PaceCard({ accountNames, idealDaily, daysLeft, orcamento
         <div className="flex items-center gap-2">
           <Gauge className="w-4 h-4 text-rl-purple" />
           <p className="text-sm font-semibold text-rl-text">{t('campanhas.pace.titulo')}</p>
-          <span className="text-[11px] text-rl-muted">
+          <span className="text-2xs text-rl-muted">
             {t('campanhas.pace.subtitulo')}
           </span>
         </div>
         <button
           onClick={handleCheck}
           disabled={!canCheck || loading}
-          className="btn-secondary flex items-center gap-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+          className="btn-secondary"
           title={t('campanhas.pace.botaoTitulo')}
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -111,7 +111,7 @@ export default function PaceCard({ accountNames, idealDaily, daysLeft, orcamento
       </div>
 
       {!data && !loading && (
-        <p className="text-[11px] text-rl-muted">
+        <p className="text-2xs text-rl-muted">
           {canCheck
             ? t('campanhas.pace.dicaComparar')
             : t('campanhas.pace.dicaPreencher')}
@@ -123,14 +123,14 @@ export default function PaceCard({ accountNames, idealDaily, daysLeft, orcamento
           {/* Ideal vs. configurado */}
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-lg bg-rl-bg/60 border border-rl-border px-3 py-2">
-              <p className="text-[10px] text-rl-muted">{t('campanhas.pace.idealPorDia')}</p>
+              <p className="text-2xs text-rl-muted">{t('campanhas.pace.idealPorDia')}</p>
               <p className="text-base font-bold text-rl-text">{fmtBRL(idealDaily)}</p>
-              <p className="text-[10px] text-rl-muted/60">{t('campanhas.pace.disponivelDividido', { count: daysLeft })}</p>
+              <p className="text-2xs text-rl-muted/60">{t('campanhas.pace.disponivelDividido', { count: daysLeft })}</p>
             </div>
             <div className="rounded-lg bg-rl-bg/60 border border-rl-border px-3 py-2">
-              <p className="text-[10px] text-rl-muted">{t('campanhas.pace.configurado')}</p>
+              <p className="text-2xs text-rl-muted">{t('campanhas.pace.configurado')}</p>
               <p className="text-base font-bold text-rl-text">{fmtBRL(configured)}</p>
-              <p className="text-[10px] text-rl-muted/60">
+              <p className="text-2xs text-rl-muted/60">
                 {hasMeta || hasGoogle
                   ? t('campanhas.pace.porCanal', { meta: fmtBRL(data.perChannel.meta), google: fmtBRL(data.perChannel.google) })
                   : ''}
@@ -162,20 +162,20 @@ export default function PaceCard({ accountNames, idealDaily, daysLeft, orcamento
           )}
 
           {data.googleConfigured === false && (
-            <div className="flex items-center gap-2 text-[11px] text-rl-muted">
+            <div className="flex items-center gap-2 text-2xs text-rl-muted">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
               {t('campanhas.pace.googleFora')}
             </div>
           )}
 
           {data.unchecked?.length > 0 && (
-            <p className="text-[11px] text-rl-muted pl-[22px]">
+            <p className="text-2xs text-rl-muted pl-[22px]">
               {t('campanhas.pace.naoVerificadas', { lista: data.unchecked.join(', ') })}
             </p>
           )}
 
           {data.unresolved?.length > 0 && (
-            <div className="flex items-center gap-2 text-[11px] text-rl-gold">
+            <div className="flex items-center gap-2 text-2xs text-rl-gold">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
               {t('campanhas.pace.semAcesso', { lista: data.unresolved.join(', ') })}
             </div>
@@ -186,7 +186,7 @@ export default function PaceCard({ accountNames, idealDaily, daysLeft, orcamento
             <div>
               <button
                 onClick={() => setExpanded((v) => !v)}
-                className="flex items-center gap-1 text-[11px] text-rl-muted hover:text-rl-text transition-colors"
+                className="flex items-center gap-1 text-2xs text-rl-muted hover:text-rl-text transition-colors"
               >
                 {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                 {expanded ? t('campanhas.pace.esconder') : t('campanhas.pace.verCampanhas')}
@@ -199,22 +199,22 @@ export default function PaceCard({ accountNames, idealDaily, daysLeft, orcamento
                         <p className="text-rl-text truncate">
                           {c.name}
                           {c.limited && (
-                            <span className="ml-1.5 text-[10px] text-rl-gold" title={t('campanhas.pace.limitadaTitulo')}>
+                            <span className="ml-1.5 text-2xs text-rl-gold" title={t('campanhas.pace.limitadaTitulo')}>
                               {t('campanhas.pace.limitada')}
                             </span>
                           )}
                         </p>
-                        {multiAccount && <p className="text-[10px] text-rl-muted/60 truncate">{c.account}</p>}
+                        {multiAccount && <p className="text-2xs text-rl-muted/60 truncate">{c.account}</p>}
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${
+                        <span className={`text-2xs font-semibold px-1.5 py-0.5 rounded border ${
                           c.channel === 'google'
                             ? 'bg-rl-green/10 border-rl-green/20 text-rl-green'
                             : 'bg-rl-blue/10 border-rl-blue/20 text-rl-blue'
                         }`}>
                           {c.channel === 'google' ? 'Google' : 'Meta'}
                         </span>
-                        <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${
+                        <span className={`text-2xs font-semibold px-1.5 py-0.5 rounded border ${
                           c.budgetMode === 'CBO' || c.budgetMode === 'Diário'
                             ? 'bg-rl-purple/10 border-rl-purple/20 text-rl-purple'
                             : 'bg-rl-cyan/10 border-rl-cyan/20 text-rl-cyan'
@@ -231,7 +231,7 @@ export default function PaceCard({ accountNames, idealDaily, daysLeft, orcamento
                     </div>
                   ))}
                   {hasEstimate && (
-                    <p className="text-[10px] text-rl-muted/60 pl-1">
+                    <p className="text-2xs text-rl-muted/60 pl-1">
                       {t('campanhas.pace.notaEstimativa')}
                     </p>
                   )}

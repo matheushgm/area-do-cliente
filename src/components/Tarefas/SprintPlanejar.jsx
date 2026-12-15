@@ -34,14 +34,14 @@ export default function SprintPlanejar({ sprint, anterior, fase, linha, resumo, 
     <div className="h-full flex flex-col min-h-0">
       <div className="shrink-0 p-3 flex flex-col gap-2 border-b border-ln-ink/[0.06]">
         {combinadoAnterior && (
-          <p className="ln-card !border-ln-accent/30 px-3 py-2 text-[13px] text-ln-t2 flex items-start gap-2"><History className="w-4 h-4 text-ln-accent mt-0.5 shrink-0" /><span><strong className="font-semibold">{t('sprints.planejar.combinadoRetro')}</strong> {combinadoAnterior}</span></p>
+          <p className="ln-card !border-ln-accent/30 px-3 py-2 text-13 text-ln-t2 flex items-start gap-2"><History className="w-4 h-4 text-ln-accent mt-0.5 shrink-0" /><span><strong className="font-semibold">{t('sprints.planejar.combinadoRetro')}</strong> {combinadoAnterior}</span></p>
         )}
         <div className="grid gap-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(320px,1fr)]">
           <div className="ln-card p-3 flex flex-col gap-2 min-w-0">
             <div className="flex items-center gap-2">
               {membro && <Avatar pessoa={pessoaDoPerfil(membro)} size={24} />}
-              <p className="text-[14px] font-semibold text-ln-t1 truncate">{t('sprints.nomeNestaSprint', { nome: membro?.name || t('sprints.pessoa') })}</p>
-              {confirmada && <span className="ln-pill !h-5 !px-1.5 text-[11px] !text-ln-green inline-flex items-center gap-1"><Lock className="w-3 h-3" /> {t('sprints.confirmada')}</span>}
+              <p className="text-sm font-semibold text-ln-t1 truncate">{t('sprints.nomeNestaSprint', { nome: membro?.name || t('sprints.pessoa') })}</p>
+              {confirmada && <span className="ln-pill !h-5 !px-1.5 text-2xs !text-ln-green inline-flex items-center gap-1"><Lock className="w-3 h-3" /> {t('sprints.confirmada')}</span>}
               {!somenteLeitura && !confirmada && !resumo.lista.length && (
                 <button type="button" onClick={() => acoes.removerPessoa(linha)} className="ln-iconbtn !w-6 !h-6 ml-auto hover:!text-ln-red" title={t('sprints.planejar.tirarDoSquad')} aria-label={t('sprints.planejar.tirarNomeDoSquad', { nome })}><Trash2 className="w-3.5 h-3.5" /></button>
               )}
@@ -93,18 +93,18 @@ export default function SprintPlanejar({ sprint, anterior, fase, linha, resumo, 
 
         <div className={`flex flex-col min-h-0 ${somenteLeitura ? 'xl:col-span-2' : ''}`}>
           <div className="shrink-0 flex items-center justify-between gap-2 px-3 h-11 border-b border-ln-ink/[0.06]">
-            <p className="text-[13px] font-semibold text-ln-t1">{t('sprints.planejar.naSprint')} <span className="text-ln-t4 font-normal tabular">{resumo.ativos.length} · {fmtMin(resumo.planejadoMin)}</span></p>
-            {resumo.semEstimativa > 0 && <p className="text-[11px] text-ln-t4" title={t('sprints.planejar.horasPeloTipoDica')}>{t('sprints.planejar.horasPeloTipo', { n: resumo.semEstimativa })}</p>}
+            <p className="text-13 font-semibold text-ln-t1">{t('sprints.planejar.naSprint')} <span className="text-ln-t4 font-normal tabular">{resumo.ativos.length} · {fmtMin(resumo.planejadoMin)}</span></p>
+            {resumo.semEstimativa > 0 && <p className="text-2xs text-ln-t4" title={t('sprints.planejar.horasPeloTipoDica')}>{t('sprints.planejar.horasPeloTipo', { n: resumo.semEstimativa })}</p>}
           </div>
           <div className="flex-1 min-h-[240px] overflow-y-auto">
             {resumo.ativos.map((c) => (
               <LinhaTarefa
                 key={c.item.id} tarefa={c.tarefa} titulo={c.titulo} ctx={ctx} editavel={!somenteLeitura}
                 etiqueta={<>
-                  {c.transbordo && <span className="ln-pill !h-5 !px-1.5 text-[10px] shrink-0" title={t('sprints.transbordoDica')}>{t('sprints.transbordo')}</span>}
-                  {c.fora && <span className="ln-pill !h-5 !px-1.5 text-[10px] !text-ln-orange shrink-0" title={t('sprints.foraDoPlanoDica')}>{t('sprints.tile.foraDoPlano')}</span>}
+                  {c.transbordo && <span className="ln-pill !h-5 !px-1.5 text-2xs shrink-0" title={t('sprints.transbordoDica')}>{t('sprints.transbordo')}</span>}
+                  {c.fora && <span className="ln-pill !h-5 !px-1.5 text-2xs !text-ln-orange shrink-0" title={t('sprints.foraDoPlanoDica')}>{t('sprints.tile.foraDoPlano')}</span>}
                   {!somenteLeitura && metas.length > 0 && (
-                    <select value={c.item.meta_id || ''} onClick={(e) => e.stopPropagation()} onChange={(e) => s.vincularMeta(c.item, e.target.value || null)} aria-label={t('sprints.planejar.metaDe', { titulo: c.titulo })} className={`ln-input !h-6 !w-[110px] !px-1 text-[11px] shrink-0 ${c.item.meta_id ? '' : '!text-ln-t4'}`}>
+                    <select value={c.item.meta_id || ''} onClick={(e) => e.stopPropagation()} onChange={(e) => s.vincularMeta(c.item, e.target.value || null)} aria-label={t('sprints.planejar.metaDe', { titulo: c.titulo })} className={`ln-input !h-6 !w-[110px] !px-1 text-2xs shrink-0 ${c.item.meta_id ? '' : '!text-ln-t4'}`}>
                       <option value="">{t('sprints.semMeta')}</option>
                       {metas.map((m) => <option key={m.id} value={m.id}>{m.titulo}</option>)}
                     </select>
@@ -118,10 +118,10 @@ export default function SprintPlanejar({ sprint, anterior, fase, linha, resumo, 
                 )}
               />
             ))}
-            {!resumo.ativos.length && <p className="py-10 px-6 text-center text-[13px] text-ln-t4">{somenteLeitura ? t('sprints.nenhumaTarefa') : t('sprints.planejar.vazio')}</p>}
+            {!resumo.ativos.length && <p className="py-10 px-6 text-center text-13 text-ln-t4">{somenteLeitura ? t('sprints.nenhumaTarefa') : t('sprints.planejar.vazio')}</p>}
             {resumo.lista.some((c) => c.antecipada) && (
               <div className="border-t border-ln-ink/[0.05]">
-                <p className="px-3 pt-2 pb-1 text-[11px] text-ln-t4">{t('sprints.planejar.antecipadas')}</p>
+                <p className="px-3 pt-2 pb-1 text-2xs text-ln-t4">{t('sprints.planejar.antecipadas')}</p>
                 {resumo.lista.filter((c) => c.antecipada).map((c) => <LinhaTarefa key={c.item.id} tarefa={c.tarefa} titulo={c.titulo} ctx={ctx} apagada />)}
               </div>
             )}

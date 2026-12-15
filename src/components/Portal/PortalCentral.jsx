@@ -17,7 +17,7 @@ const ICONE_CAT = { roteiro: FileText, imagem: ImageIcon, video: Film, lp: Layou
 function StatusPill({ status, editado }) {
   const s = STATUS[status] || STATUS.pendente
   return (
-    <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap" style={{ color: s.cor, background: s.fundo }}>
+    <span className="inline-flex items-center gap-1 text-2xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap" style={{ color: s.cor, background: s.fundo }}>
       {status === 'aprovado' ? <Check className="w-3 h-3" strokeWidth={3} /> : status === 'reprovado' ? <MessageSquareWarning className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
       {s.label}{status === 'aprovado' && editado ? ' c/ ajustes' : ''}
     </span>
@@ -31,7 +31,7 @@ function Miniatura({ item }) {
     const texto = copyParaCliente(item.conteudo).replace(/[*#>_`|]/g, '').replace(/\n{2,}/g, '\n').trim()
     return (
       <div className="h-full bg-rl-surface p-3.5 overflow-hidden relative">
-        <p className="text-[12.5px] leading-relaxed text-rl-text/80 whitespace-pre-line line-clamp-[8]">{texto || 'Sem texto.'}</p>
+        <p className="text-13 leading-relaxed text-rl-text/80 whitespace-pre-line line-clamp-[8]">{texto || 'Sem texto.'}</p>
         <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-rl-surface to-transparent" />
       </div>
     )
@@ -60,7 +60,7 @@ function Cartao({ item, onAbrir, podeDecidir, onAprovarRapido, decidindo }) {
         <div className="flex items-start justify-between gap-2">
           <button type="button" onClick={onAbrir} className="min-w-0 text-left">
             <p className="text-sm font-semibold text-rl-text leading-snug line-clamp-2">{item.titulo}</p>
-            <p className="text-[11px] text-rl-muted mt-0.5 truncate">{[item.formato, item.arquivos?.length > 1 ? `${item.arquivos.length} arquivos` : null, item.versao > 1 ? `versão ${item.versao}` : null, dataCurta(item.enviadoEm)].filter(Boolean).join(' · ')}</p>
+            <p className="text-2xs text-rl-muted mt-0.5 truncate">{[item.formato, item.arquivos?.length > 1 ? `${item.arquivos.length} arquivos` : null, item.versao > 1 ? `versão ${item.versao}` : null, dataCurta(item.enviadoEm)].filter(Boolean).join(' · ')}</p>
           </button>
         </div>
         <div className="mt-auto flex items-center justify-between gap-2">
@@ -68,7 +68,7 @@ function Cartao({ item, onAbrir, podeDecidir, onAprovarRapido, decidindo }) {
           {item.status === 'pendente' && podeDecidir ? (
             <div className="flex items-center gap-1.5">
               <button type="button" onClick={onAbrir} className="text-xs font-semibold px-2.5 py-1.5 rounded-lg text-rl-muted hover:text-rl-text hover:bg-rl-surface">Ver</button>
-              <button type="button" disabled={decidindo} onClick={onAprovarRapido} className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center gap-1 disabled:opacity-60">
+              <button type="button" disabled={decidindo} onClick={onAprovarRapido} className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rl-green-fill hover:brightness-110 text-white inline-flex items-center gap-1 disabled:opacity-60">
                 {decidindo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" strokeWidth={3} />} Aprovar
               </button>
             </div>
@@ -98,7 +98,7 @@ function Midia({ item }) {
       <div className="h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-rl-surface">
         <LayoutTemplate className="w-10 h-10 text-rl-muted" />
         {item.link ? (
-          <a href={item.link} target="_blank" rel="noreferrer" className="btn-primary inline-flex items-center gap-2 text-sm"><ExternalLink className="w-4 h-4" /> Abrir {item.kind === 'lp' ? 'a página' : 'a peça'}</a>
+          <a href={item.link} target="_blank" rel="noreferrer" className="btn-primary"><ExternalLink className="w-4 h-4" /> Abrir {item.kind === 'lp' ? 'a página' : 'a peça'}</a>
         ) : <p className="text-sm text-rl-muted">Sem arquivo para mostrar.</p>}
         {item.link && <p className="text-xs text-rl-muted break-all max-w-md">{item.link}</p>}
       </div>
@@ -111,7 +111,7 @@ function Midia({ item }) {
         ? <video key={a.url} src={a.url} controls playsInline className="max-h-full max-w-full" />
         : a.mediaKind === 'image'
           ? <img key={a.url} src={a.url} alt={a.name || ''} className="max-h-full max-w-full object-contain" />
-          : <a href={a.url} target="_blank" rel="noreferrer" className="btn-secondary inline-flex items-center gap-2 text-sm"><ExternalLink className="w-4 h-4" /> Abrir {a.name || 'arquivo'}</a>}
+          : <a href={a.url} target="_blank" rel="noreferrer" className="btn-secondary"><ExternalLink className="w-4 h-4" /> Abrir {a.name || 'arquivo'}</a>}
       {arqs.length > 1 && (
         <>
           <button type="button" onClick={() => setI((x) => (x - 1 + arqs.length) % arqs.length)} className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-black inline-flex items-center justify-center" aria-label="Arquivo anterior"><ChevronLeft className="w-5 h-5" /></button>
@@ -145,8 +145,8 @@ function Decisao({ item, podeDecidir, onDecidir }) {
         {item.decididoEm && <p className="text-xs text-rl-muted">Decidido em {dataCurta(item.decididoEm)}</p>}
         {item.status === 'reprovado' && (
           <div className="rounded-xl bg-rl-surface p-3 space-y-2 text-sm">
-            {item.motivo && <div><p className="text-[11px] font-semibold text-rl-muted">O que não ficou bom</p><p className="text-rl-text whitespace-pre-line">{item.motivo}</p></div>}
-            {item.sugestao && <div><p className="text-[11px] font-semibold text-rl-muted">Como deveria ficar</p><p className="text-rl-text whitespace-pre-line">{item.sugestao}</p></div>}
+            {item.motivo && <div><p className="text-2xs font-semibold text-rl-muted">O que não ficou bom</p><p className="text-rl-text whitespace-pre-line">{item.motivo}</p></div>}
+            {item.sugestao && <div><p className="text-2xs font-semibold text-rl-muted">Como deveria ficar</p><p className="text-rl-text whitespace-pre-line">{item.sugestao}</p></div>}
             <p className="text-xs text-rl-muted">O time já recebeu e manda uma nova versão para você aprovar.</p>
           </div>
         )}
@@ -160,17 +160,17 @@ function Decisao({ item, podeDecidir, onDecidir }) {
       <div className="space-y-3">
         <p className="text-sm font-semibold text-rl-text">Pedir ajuste</p>
         <label className="block">
-          <span className="text-[12px] font-semibold text-rl-muted">O que não ficou bom?</span>
+          <span className="text-xs font-semibold text-rl-muted">O que não ficou bom?</span>
           <textarea autoFocus rows={3} value={motivo} onChange={(e) => setMotivo(e.target.value)} className="input-field w-full mt-1 text-sm" placeholder="Ex.: a cor do fundo não combina com a marca" />
         </label>
         <label className="block">
-          <span className="text-[12px] font-semibold text-rl-muted">Como deveria ficar?</span>
+          <span className="text-xs font-semibold text-rl-muted">Como deveria ficar?</span>
           <textarea rows={3} value={sugestao} onChange={(e) => setSugestao(e.target.value)} className="input-field w-full mt-1 text-sm" placeholder="Ex.: usar o azul do logo e trocar a foto pela da loja" />
         </label>
-        {erro && <p className="text-xs font-semibold text-red-500">{erro}</p>}
+        {erro && <p className="text-xs font-semibold text-rl-red">{erro}</p>}
         <div className="flex gap-2">
-          <button type="button" onClick={() => setModo(null)} className="btn-secondary text-sm flex-1">Voltar</button>
-          <button type="button" disabled={enviando || !motivo.trim() || !sugestao.trim()} onClick={() => decidir('reprovado', { motivo: motivo.trim(), sugestao: sugestao.trim() })} className="flex-1 text-sm font-semibold rounded-xl px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white disabled:opacity-50 inline-flex items-center justify-center gap-2">
+          <button type="button" onClick={() => setModo(null)} className="btn-secondary flex-1">Voltar</button>
+          <button type="button" disabled={enviando || !motivo.trim() || !sugestao.trim()} onClick={() => decidir('reprovado', { motivo: motivo.trim(), sugestao: sugestao.trim() })} className="flex-1 text-sm font-semibold rounded-xl px-4 py-2.5 bg-rl-red-fill hover:brightness-110 text-white disabled:opacity-50 inline-flex items-center justify-center gap-2">
             {enviando && <Loader2 className="w-4 h-4 animate-spin" />} Enviar pedido de ajuste
           </button>
         </div>
@@ -183,10 +183,10 @@ function Decisao({ item, podeDecidir, onDecidir }) {
         <p className="text-sm font-semibold text-rl-text">Ajuste o texto e aprove</p>
         <textarea autoFocus rows={12} value={texto} onChange={(e) => setTexto(e.target.value)} className="input-field w-full text-sm font-mono leading-relaxed" />
         <p className="text-xs text-rl-muted">O time recebe o seu texto e mantém o original guardado.</p>
-        {erro && <p className="text-xs font-semibold text-red-500">{erro}</p>}
+        {erro && <p className="text-xs font-semibold text-rl-red">{erro}</p>}
         <div className="flex gap-2">
-          <button type="button" onClick={() => setModo(null)} className="btn-secondary text-sm flex-1">Cancelar</button>
-          <button type="button" disabled={enviando || !texto.trim()} onClick={() => decidir('aprovado', { conteudo: texto })} className="flex-1 text-sm font-semibold rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50 inline-flex items-center justify-center gap-2">
+          <button type="button" onClick={() => setModo(null)} className="btn-secondary flex-1">Cancelar</button>
+          <button type="button" disabled={enviando || !texto.trim()} onClick={() => decidir('aprovado', { conteudo: texto })} className="flex-1 text-sm font-semibold rounded-xl px-4 py-2.5 bg-rl-green-fill hover:brightness-110 text-white disabled:opacity-50 inline-flex items-center justify-center gap-2">
             {enviando && <Loader2 className="w-4 h-4 animate-spin" />} Aprovar com ajustes
           </button>
         </div>
@@ -195,15 +195,15 @@ function Decisao({ item, podeDecidir, onDecidir }) {
   }
   return (
     <div className="space-y-2.5">
-      <button type="button" disabled={enviando} onClick={() => decidir('aprovado')} className="w-full text-sm font-semibold rounded-xl px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center justify-center gap-2 disabled:opacity-60">
+      <button type="button" disabled={enviando} onClick={() => decidir('aprovado')} className="w-full text-sm font-semibold rounded-xl px-4 py-3 bg-rl-green-fill hover:brightness-110 text-white inline-flex items-center justify-center gap-2 disabled:opacity-60">
         {enviando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" strokeWidth={3} />} Aprovar
       </button>
       {item.kind === 'copy' && (
-        <button type="button" onClick={() => setModo('editar')} className="w-full btn-secondary text-sm inline-flex items-center justify-center gap-2"><Pencil className="w-4 h-4" /> Editar o texto e aprovar</button>
+        <button type="button" onClick={() => setModo('editar')} className="btn-secondary btn-lg w-full"><Pencil className="w-4 h-4" /> Editar o texto e aprovar</button>
       )}
-      <button type="button" onClick={() => setModo('ajuste')} className="w-full text-sm font-semibold rounded-xl px-4 py-2.5 border border-red-500/30 text-red-600 hover:bg-red-500/10 inline-flex items-center justify-center gap-2"><MessageSquareWarning className="w-4 h-4" /> Pedir ajuste</button>
-      {erro && <p className="text-xs font-semibold text-red-500">{erro}</p>}
-      <p className="text-[11px] text-rl-muted text-center pt-1">Atalhos: A aprova · ← → navegam · Esc fecha</p>
+      <button type="button" onClick={() => setModo('ajuste')} className="btn-danger btn-lg w-full"><MessageSquareWarning className="w-4 h-4" /> Pedir ajuste</button>
+      {erro && <p className="text-xs font-semibold text-rl-red">{erro}</p>}
+      <p className="text-2xs text-rl-muted text-center pt-1">Atalhos: A aprova · ← → navegam · Esc fecha</p>
     </div>
   )
 }
@@ -242,14 +242,14 @@ function Detalhe({ item, posicao, total, onFechar, onAnterior, onProxima, podeDe
           </div>
           <div className="p-5 space-y-4 overflow-y-auto flex-1">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-rl-muted inline-flex items-center gap-1.5"><Ic className="w-3.5 h-3.5" />{item.formato || CATEGORIAS.find((c) => c.id === item.categoria)?.singular}</p>
+              <p className="text-2xs font-semibold uppercase tracking-wider text-rl-muted inline-flex items-center gap-1.5"><Ic className="w-3.5 h-3.5" />{item.formato || CATEGORIAS.find((c) => c.id === item.categoria)?.singular}</p>
               <h3 className="text-lg font-bold text-rl-text leading-snug mt-1">{item.titulo}</h3>
               <p className="text-xs text-rl-muted mt-1">{[item.grupo, item.enviadoEm && `enviado em ${dataCurta(item.enviadoEm)}`, item.versao > 1 && `versão ${item.versao}`].filter(Boolean).join(' · ')}</p>
             </div>
             {item.observacao && <p className="text-sm text-rl-text bg-rl-surface rounded-xl p-3 whitespace-pre-line">{item.observacao}</p>}
             {item.copy && (
               <details className="rounded-xl bg-rl-surface p-3 group" open>
-                <summary className="text-[12px] font-semibold text-rl-muted cursor-pointer select-none">Texto do anúncio</summary>
+                <summary className="text-xs font-semibold text-rl-muted cursor-pointer select-none">Texto do anúncio</summary>
                 <div className="mt-2 text-sm"><MarkdownView content={item.copy} codigo={false} /></div>
               </details>
             )}
@@ -257,7 +257,7 @@ function Detalhe({ item, posicao, total, onFechar, onAnterior, onProxima, podeDe
             <Decisao item={item} podeDecidir={podeDecidir} onDecidir={onDecidir} />
             {item.historico?.length > 0 && (
               <div className="pt-2 border-t border-rl-border">
-                <p className="text-[11px] font-semibold text-rl-muted mb-1.5">Versões anteriores</p>
+                <p className="text-2xs font-semibold text-rl-muted mb-1.5">Versões anteriores</p>
                 <ul className="space-y-1.5">
                   {item.historico.map((v) => (
                     <li key={v.version} className="text-xs text-rl-muted">
@@ -327,9 +327,9 @@ export default function PortalCentral({ projectId, token, level, central }) {
   if (erro && !itens.length) {
     return (
       <div className="glass-card p-8 text-center space-y-3">
-        <AlertCircle className="w-8 h-8 mx-auto text-red-400" />
+        <AlertCircle className="w-8 h-8 mx-auto text-rl-red" />
         <p className="text-sm text-rl-text">{erro}</p>
-        <button type="button" onClick={recarregar} className="btn-secondary text-sm">Tentar de novo</button>
+        <button type="button" onClick={recarregar} className="btn-secondary">Tentar de novo</button>
       </div>
     )
   }
@@ -352,20 +352,20 @@ export default function PortalCentral({ projectId, token, level, central }) {
           </button>
         </div>
         <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-4">
-          <div className="rounded-xl p-3 sm:p-4" style={{ background: 'rgba(245, 158, 11, 0.10)' }}>
-            <p className="text-[11px] sm:text-xs font-semibold text-amber-700 dark:text-amber-400">Esperando você</p>
+          <div className="rounded-xl p-3 sm:p-4 bg-rl-gold/10">
+            <p className="text-2xs sm:text-xs font-semibold text-rl-gold">Esperando você</p>
             <p className="text-2xl sm:text-3xl font-bold text-rl-text tabular-nums mt-0.5">{totalPend}</p>
           </div>
-          <div className="rounded-xl p-3 sm:p-4" style={{ background: 'rgba(16, 185, 129, 0.10)' }}>
-            <p className="text-[11px] sm:text-xs font-semibold text-emerald-700 dark:text-emerald-400">Aprovados{mes ? ` em ${nomeDoMes(mes, { curto: true }).toLowerCase()}` : ''}</p>
+          <div className="rounded-xl p-3 sm:p-4 bg-rl-green/10">
+            <p className="text-2xs sm:text-xs font-semibold text-rl-green">Aprovados{mes ? ` em ${nomeDoMes(mes, { curto: true }).toLowerCase()}` : ''}</p>
             <p className="text-2xl sm:text-3xl font-bold text-rl-text tabular-nums mt-0.5">{contagem.todos.aprovado}</p>
           </div>
           <div className="rounded-xl p-3 sm:p-4 bg-rl-surface">
-            <p className="text-[11px] sm:text-xs font-semibold text-rl-muted">Ajustes pedidos</p>
+            <p className="text-2xs sm:text-xs font-semibold text-rl-muted">Ajustes pedidos</p>
             <p className="text-2xl sm:text-3xl font-bold text-rl-text tabular-nums mt-0.5">{contagem.todos.reprovado}</p>
           </div>
         </div>
-        <p className="text-[11px] text-rl-muted mt-2.5">O que espera aprovação aparece em qualquer mês; aprovados e ajustes contam no mês da decisão.</p>
+        <p className="text-2xs text-rl-muted mt-2.5">O que espera aprovação aparece em qualquer mês; aprovados e ajustes contam no mês da decisão.</p>
       </div>
 
       {/* Abas por tipo */}
@@ -381,12 +381,12 @@ export default function PortalCentral({ projectId, token, level, central }) {
               className={`text-left rounded-2xl border p-2.5 sm:p-4 transition min-w-0 ${ativo ? 'border-rl-purple bg-rl-purple/[0.06] ring-1 ring-rl-purple' : 'border-rl-border bg-rl-card hover:border-rl-purple/40'}`}
             >
               <span className="flex items-center gap-2">
-                <span className={`hidden sm:inline-flex w-8 h-8 rounded-lg items-center justify-center shrink-0 ${ativo ? 'bg-rl-purple text-white' : 'bg-rl-surface text-rl-muted'}`}><Ic className="w-4 h-4" /></span>
-                <span className="text-sm sm:text-[15px] font-bold text-rl-text">{c.label}</span>
+                <span className={`hidden sm:inline-flex w-8 h-8 rounded-lg items-center justify-center shrink-0 ${ativo ? 'bg-rl-fill text-white' : 'bg-rl-surface text-rl-muted'}`}><Ic className="w-4 h-4" /></span>
+                <span className="text-sm sm:text-base font-bold text-rl-text">{c.label}</span>
               </span>
-              <span className="mt-2 sm:mt-2.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs">
-                <span className={`inline-flex items-center gap-1 font-semibold whitespace-nowrap ${n.pendente ? 'text-amber-700 dark:text-amber-400' : 'text-rl-muted'}`}><Clock className="w-3.5 h-3.5 shrink-0" /><b className="tabular-nums">{n.pendente}</b> <span className="sm:hidden">pendentes</span><span className="hidden sm:inline">para aprovar</span></span>
-                <span className="inline-flex items-center gap-1 font-semibold whitespace-nowrap text-emerald-700 dark:text-emerald-400"><CheckCircle2 className="w-3.5 h-3.5 shrink-0" /><b className="tabular-nums">{n.aprovado}</b> {n.aprovado === 1 ? 'aprovado' : 'aprovados'}</span>
+              <span className="mt-2 sm:mt-2.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-3 gap-y-1 text-2xs sm:text-xs">
+                <span className={`inline-flex items-center gap-1 font-semibold whitespace-nowrap ${n.pendente ? 'text-rl-gold' : 'text-rl-muted'}`}><Clock className="w-3.5 h-3.5 shrink-0" /><b className="tabular-nums">{n.pendente}</b> <span className="sm:hidden">pendentes</span><span className="hidden sm:inline">para aprovar</span></span>
+                <span className="inline-flex items-center gap-1 font-semibold whitespace-nowrap text-rl-green"><CheckCircle2 className="w-3.5 h-3.5 shrink-0" /><b className="tabular-nums">{n.aprovado}</b> {n.aprovado === 1 ? 'aprovado' : 'aprovados'}</span>
               </span>
             </button>
           )
@@ -437,7 +437,7 @@ export default function PortalCentral({ projectId, token, level, central }) {
 
       {aviso && (
         <div className="fixed bottom-5 right-5 z-[60] glass-card px-4 py-3 shadow-xl flex items-center gap-2 text-sm text-rl-text animate-slide-up">
-          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" /> {aviso}
+          <CheckCircle2 className="w-4 h-4 text-rl-green shrink-0" /> {aviso}
         </div>
       )}
     </div>

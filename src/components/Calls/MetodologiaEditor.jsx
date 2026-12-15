@@ -41,10 +41,10 @@ const criterioNovo = (etapaId) => ({ id: novoId(), etapa_id: etapaId, nome: '', 
 const rubricaVazia = (r) => !r || FAIXAS.every((f) => !String(r[f] || '').trim())
 // Cor de cada faixa da rubrica (vermelho → verde), na leitura e na edição.
 const COR_FAIXA = {
-  band1_3: { caixa: 'border-red-500/25 bg-red-500/[0.06]', ponto: 'bg-red-500', nota: 'text-red-600 dark:text-red-400' },
-  band4_6: { caixa: 'border-amber-500/30 bg-amber-500/[0.07]', ponto: 'bg-amber-500', nota: 'text-amber-600 dark:text-amber-400' },
-  band7_8: { caixa: 'border-blue-500/25 bg-blue-500/[0.06]', ponto: 'bg-blue-500', nota: 'text-blue-600 dark:text-blue-400' },
-  band9_10: { caixa: 'border-emerald-500/25 bg-emerald-500/[0.06]', ponto: 'bg-emerald-500', nota: 'text-emerald-600 dark:text-emerald-400' },
+  band1_3: { caixa: 'border-rl-red/25 bg-rl-red/[0.06]', ponto: 'bg-rl-red', nota: 'text-rl-red' },
+  band4_6: { caixa: 'border-rl-gold/30 bg-rl-gold/[0.07]', ponto: 'bg-rl-gold', nota: 'text-rl-gold' },
+  band7_8: { caixa: 'border-rl-blue/25 bg-rl-blue/[0.06]', ponto: 'bg-rl-blue', nota: 'text-rl-blue' },
+  band9_10: { caixa: 'border-rl-green/25 bg-rl-green/[0.06]', ponto: 'bg-rl-green', nota: 'text-rl-green' },
 }
 const BTN_ICONE = 'p-1.5 rounded-lg text-rl-muted hover:text-rl-text hover:bg-rl-surface disabled:opacity-30 disabled:hover:bg-transparent'
 
@@ -54,7 +54,7 @@ function Bloco({ icone: Icone, cor, titulo, onAdicionar, children }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <h4 className="text-[13px] font-semibold text-rl-text inline-flex items-center gap-1.5"><Icone className={`w-4 h-4 ${cor}`} />{titulo}</h4>
+        <h4 className="text-13 font-semibold text-rl-text inline-flex items-center gap-1.5"><Icone className={`w-4 h-4 ${cor}`} />{titulo}</h4>
         {onAdicionar && (
           <button type="button" onClick={onAdicionar} className="text-xs font-semibold text-rl-purple hover:underline inline-flex items-center gap-1">
             <Plus className="w-3.5 h-3.5" /> {t('callsMetodologia.adicionar')}
@@ -77,7 +77,7 @@ function Itens({ itens, editar, onMudar, vazio }) {
         <div key={i} className="flex items-start gap-2">
           <span className="mt-2.5 w-5 shrink-0 text-xs text-rl-muted tabular-nums">{i + 1}.</span>
           <textarea value={x} rows={2} maxLength={500} onChange={(ev) => onMudar(mudar(itens, i, () => ev.target.value))} className="input-field w-full text-sm" />
-          <button type="button" onClick={() => onMudar(tirar(itens, i))} className={`${BTN_ICONE} mt-1.5 hover:!text-red-500`} aria-label={t('callsMetodologia.tirarItem')}><Trash2 className="w-4 h-4" /></button>
+          <button type="button" onClick={() => onMudar(tirar(itens, i))} className={`${BTN_ICONE} mt-1.5 hover:!text-rl-red`} aria-label={t('callsMetodologia.tirarItem')}><Trash2 className="w-4 h-4" /></button>
         </div>
       ))}
     </div>
@@ -94,7 +94,7 @@ function Criterio({ c, editar, etapas, onMudar, onTirar, aberta, onAlternar, ger
   )
   const rubrica = aberta && (
     <div className="space-y-2 pt-1">
-      <p className="text-[11px] text-rl-muted">{t('callsMetodologia.rubricaDica')}</p>
+      <p className="text-2xs text-rl-muted">{t('callsMetodologia.rubricaDica')}</p>
       <div className="grid sm:grid-cols-2 gap-3">
         {FAIXAS.map((f) => (
           <label key={f} className={`block rounded-xl border p-2.5 ${COR_FAIXA[f].caixa}`}>
@@ -105,11 +105,11 @@ function Criterio({ c, editar, etapas, onMudar, onTirar, aberta, onAlternar, ger
             </span>
             {editar ? (
               <textarea
-                value={c.rubrica?.[f] || ''} rows={6} maxLength={1000} className="input-field w-full text-[13px]"
+                value={c.rubrica?.[f] || ''} rows={6} maxLength={1000} className="input-field w-full text-13"
                 onChange={(ev) => onMudar('rubrica', { ...Object.fromEntries(FAIXAS.map((x) => [x, c.rubrica?.[x] || ''])), [f]: ev.target.value })}
               />
             ) : (
-              <span className="block rounded-lg border border-rl-border/60 bg-rl-card/70 px-3 py-2 text-[13px] leading-relaxed text-rl-text">{c.rubrica?.[f] || '—'}</span>
+              <span className="block rounded-lg border border-rl-border/60 bg-rl-card/70 px-3 py-2 text-13 leading-relaxed text-rl-text">{c.rubrica?.[f] || '—'}</span>
             )}
           </label>
         ))}
@@ -128,17 +128,17 @@ function Criterio({ c, editar, etapas, onMudar, onTirar, aberta, onAlternar, ger
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-semibold text-rl-text">{c.nome}</span>
-          <span className="rounded-full border border-rl-border px-2 py-0.5 text-[11px] text-rl-muted tabular-nums">{t('callsMetodologia.pesoChip', { peso: c.peso })}</span>
+          <span className="rounded-full border border-rl-border px-2 py-0.5 text-2xs text-rl-muted tabular-nums">{t('callsMetodologia.pesoChip', { peso: c.peso })}</span>
           {c.critico && (
-            <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1">
+            <span className="rounded-full bg-rl-gold/10 px-2 py-0.5 text-2xs font-semibold text-rl-gold inline-flex items-center gap-1">
               <AlertTriangle className="w-3 h-3" /> {t('callsMetodologia.campos.critico')}
             </span>
           )}
           {botaoRubrica}
         </div>
         {c.descricao && <p className="text-xs text-rl-muted">{c.descricao}</p>}
-        {c.sinais && <p className="text-xs text-emerald-600 dark:text-emerald-400 flex items-start gap-1"><Check className="w-3.5 h-3.5 mt-px shrink-0" />{c.sinais}</p>}
-        {c.erros && <p className="text-xs text-red-500 flex items-start gap-1"><X className="w-3.5 h-3.5 mt-px shrink-0" />{c.erros}</p>}
+        {c.sinais && <p className="text-xs text-rl-green flex items-start gap-1"><Check className="w-3.5 h-3.5 mt-px shrink-0" />{c.sinais}</p>}
+        {c.erros && <p className="text-xs text-rl-red flex items-start gap-1"><X className="w-3.5 h-3.5 mt-px shrink-0" />{c.erros}</p>}
         {rubrica}
       </div>
     )
@@ -153,26 +153,26 @@ function Criterio({ c, editar, etapas, onMudar, onTirar, aberta, onAlternar, ger
         />
         <button
           type="button" role="switch" aria-checked={!!c.critico} onClick={() => onMudar('critico', !c.critico)} title={t('callsMetodologia.criticoDica')}
-          className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${c.critico ? 'border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'border-rl-border text-rl-muted hover:text-rl-text'}`}
+          className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${c.critico ? 'border-rl-gold/40 bg-rl-gold/10 text-rl-gold' : 'border-rl-border text-rl-muted hover:text-rl-text'}`}
         >
           <AlertTriangle className="w-3.5 h-3.5" /> {t('callsMetodologia.campos.critico')}
         </button>
-        <button type="button" onClick={onTirar} className={`${BTN_ICONE} hover:!text-red-500`} aria-label={t('callsMetodologia.tirarCriterio')}><Trash2 className="w-4 h-4" /></button>
+        <button type="button" onClick={onTirar} className={`${BTN_ICONE} hover:!text-rl-red`} aria-label={t('callsMetodologia.tirarCriterio')}><Trash2 className="w-4 h-4" /></button>
       </div>
       {c.descricao && (
         <label className="block">
           <span className="label-field">{t('callsMetodologia.campos.criterioDescricao')}</span>
-          <input value={c.descricao} onChange={(ev) => onMudar('descricao', ev.target.value)} maxLength={1000} className="input-field w-full text-[13px]" />
+          <input value={c.descricao} onChange={(ev) => onMudar('descricao', ev.target.value)} maxLength={1000} className="input-field w-full text-13" />
         </label>
       )}
       <div className="grid sm:grid-cols-2 gap-3">
         <label className="block">
           <span className="label-field">{t('callsMetodologia.campos.sinais')}</span>
-          <textarea value={c.sinais || ''} onChange={(ev) => onMudar('sinais', ev.target.value)} rows={3} maxLength={1000} className="input-field w-full text-[13px]" placeholder={t('callsMetodologia.campos.sinaisEx')} />
+          <textarea value={c.sinais || ''} onChange={(ev) => onMudar('sinais', ev.target.value)} rows={3} maxLength={1000} className="input-field w-full text-13" placeholder={t('callsMetodologia.campos.sinaisEx')} />
         </label>
         <label className="block">
           <span className="label-field">{t('callsMetodologia.campos.erros')}</span>
-          <textarea value={c.erros || ''} onChange={(ev) => onMudar('erros', ev.target.value)} rows={3} maxLength={1000} className="input-field w-full text-[13px]" placeholder={t('callsMetodologia.campos.errosEx')} />
+          <textarea value={c.erros || ''} onChange={(ev) => onMudar('erros', ev.target.value)} rows={3} maxLength={1000} className="input-field w-full text-13" placeholder={t('callsMetodologia.campos.errosEx')} />
         </label>
       </div>
       <div className="flex flex-wrap items-end gap-3">
@@ -210,7 +210,7 @@ function Lista({ metodologias, padroes, carregando, erro, podeEditar, onAbrir, o
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-rl-muted px-1">{t('callsMetodologia.proprias')}</h3>
         {podeEditar && (
-          <button type="button" onClick={onNova} className="btn-secondary text-sm inline-flex items-center gap-1.5">
+          <button type="button" onClick={onNova} className="btn-secondary">
             <Plus className="w-4 h-4" /> {t('callsMetodologia.novaEmBranco')}
           </button>
         )}
@@ -218,7 +218,7 @@ function Lista({ metodologias, padroes, carregando, erro, podeEditar, onAbrir, o
       {carregando && !metodologias.length ? (
         <div className="glass-card p-10 flex justify-center text-rl-muted"><Loader2 className="w-5 h-5 animate-spin" /></div>
       ) : erro && !metodologias.length ? (
-        <div className="glass-card p-8 text-center text-sm text-rl-text"><AlertCircle className="w-7 h-7 mx-auto text-red-400 mb-2" />{erro}</div>
+        <div className="glass-card p-8 text-center text-sm text-rl-text"><AlertCircle className="w-7 h-7 mx-auto text-rl-red mb-2" />{erro}</div>
       ) : metodologias.length ? (
         <div className="space-y-2">
           {metodologias.map((m) => <Cartao key={m.id} m={m} onAbrir={() => onAbrir(m)} />)}
@@ -236,7 +236,7 @@ function Cartao({ m, padrao, onAbrir }) {
     <button type="button" onClick={onAbrir} className="glass-card !p-4 w-full text-left flex items-start gap-3 hover:border-rl-purple transition">
       <span className="w-10 h-10 shrink-0 rounded-xl bg-rl-purple/10 text-rl-purple inline-flex items-center justify-center"><ListChecks className="w-5 h-5" /></span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-semibold text-rl-text leading-snug truncate">{m.nome}</span>
+        <span className="block text-base font-semibold text-rl-text leading-snug truncate">{m.nome}</span>
         <span className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-rl-muted">
           <span className="font-semibold uppercase tracking-wider">{t(`callsMetodologia.tipos.${m.tipo}`)}</span>
           <span>{t('callsMetodologia.nCriterios', { count: m.criterios?.length || 0 })}</span>
@@ -355,7 +355,7 @@ function Editor({ chamar, inicial, podeEditar: podeEditarNivel, onVoltar, onSalv
         <div className="glass-card !p-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-rl-text flex items-start gap-2 min-w-0"><Lock className="w-4 h-4 mt-0.5 shrink-0 text-rl-muted" />{t(podeEditarNivel ? 'callsMetodologia.padraoAviso' : 'callsMetodologia.padraoAvisoLeitura')}</p>
           {podeEditarNivel && (
-            <button type="button" onClick={() => onDuplicar(duplicar(m, t('callsMetodologia.copiaDe', { nome: m.nome.replace(/\s*\(padrão\)$/, '') })))} className="btn-primary text-sm inline-flex items-center gap-1.5">
+            <button type="button" onClick={() => onDuplicar(duplicar(m, t('callsMetodologia.copiaDe', { nome: m.nome.replace(/\s*\(padrão\)$/, '') })))} className="btn-primary">
               <Copy className="w-4 h-4" /> {t('callsMetodologia.duplicar')}
             </button>
           )}
@@ -404,7 +404,7 @@ function Editor({ chamar, inicial, podeEditar: podeEditarNivel, onVoltar, onSalv
           <p className="text-xs text-rl-muted mt-0.5">{t('callsMetodologia.etapasDica')}</p>
         </div>
         {podeEditar && (
-          <button type="button" onClick={() => gerar('todas')} disabled={!!gerando || !m.criterios.some((c) => c.nome.trim())} className="btn-secondary text-sm inline-flex items-center gap-1.5">
+          <button type="button" onClick={() => gerar('todas')} disabled={!!gerando || !m.criterios.some((c) => c.nome.trim())} className="btn-secondary">
             {gerando === 'todas' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             {semRubrica.length ? t('callsMetodologia.gerarFaltam', { count: semRubrica.length }) : t('callsMetodologia.gerarTodas')}
           </button>
@@ -435,7 +435,7 @@ function Editor({ chamar, inicial, podeEditar: podeEditarNivel, onVoltar, onSalv
                 />
               ) : (
                 <button type="button" onClick={alternar} className="flex-1 min-w-0 text-left">
-                  <span className="block text-[15px] font-semibold text-rl-text leading-snug">{e.nome}</span>
+                  <span className="block text-base font-semibold text-rl-text leading-snug">{e.nome}</span>
                   {e.objetivo && <span className="block text-xs text-rl-muted mt-0.5">{e.objetivo}</span>}
                 </button>
               )}
@@ -446,7 +446,7 @@ function Editor({ chamar, inicial, podeEditar: podeEditarNivel, onVoltar, onSalv
               </button>
               {podeEditar && (
                 // O critério da etapa removida fica em "Critérios gerais" (o servidor faz o mesmo).
-                <button type="button" onClick={() => editar((v) => ({ ...v, etapas: tirar(v.etapas, i), criterios: v.criterios.map((c) => (c.etapa_id === e.id ? { ...c, etapa_id: null } : c)) }))} className={`${BTN_ICONE} hover:!text-red-500`} aria-label={t('callsMetodologia.tirarEtapa')}>
+                <button type="button" onClick={() => editar((v) => ({ ...v, etapas: tirar(v.etapas, i), criterios: v.criterios.map((c) => (c.etapa_id === e.id ? { ...c, etapa_id: null } : c)) }))} className={`${BTN_ICONE} hover:!text-rl-red`} aria-label={t('callsMetodologia.tirarEtapa')}>
                   <Trash2 className="w-4 h-4" />
                 </button>
               )}
@@ -471,12 +471,12 @@ function Editor({ chamar, inicial, podeEditar: podeEditarNivel, onVoltar, onSalv
                   </Bloco>
                 )}
                 {(podeEditar || e.perguntas.length > 0) && (
-                  <Bloco icone={HelpCircle} cor="text-emerald-500" titulo={t('callsMetodologia.perguntasChave')} onAdicionar={podeEditar ? () => setEtapa(i, 'perguntas', [...e.perguntas, '']) : null}>
+                  <Bloco icone={HelpCircle} cor="text-rl-green" titulo={t('callsMetodologia.perguntasChave')} onAdicionar={podeEditar ? () => setEtapa(i, 'perguntas', [...e.perguntas, '']) : null}>
                     <Itens itens={e.perguntas} editar={podeEditar} onMudar={(l) => setEtapa(i, 'perguntas', l)} vazio={t('callsMetodologia.semPerguntas')} />
                   </Bloco>
                 )}
                 {(podeEditar || daEtapa.length > 0) && (
-                  <Bloco icone={Target} cor="text-amber-500" titulo={t('callsMetodologia.criterios')} onAdicionar={podeEditar ? () => addCriterio(e.id) : null}>
+                  <Bloco icone={Target} cor="text-rl-gold" titulo={t('callsMetodologia.criterios')} onAdicionar={podeEditar ? () => addCriterio(e.id) : null}>
                     {criterios(daEtapa)}
                   </Bloco>
                 )}
@@ -489,7 +489,7 @@ function Editor({ chamar, inicial, podeEditar: podeEditarNivel, onVoltar, onSalv
 
       {(gerais.length > 0 || podeEditar) && (
         <div className="glass-card p-4 space-y-3">
-          <Bloco icone={Target} cor="text-amber-500" titulo={t('callsMetodologia.criteriosGerais')} onAdicionar={podeEditar ? () => addCriterio(null) : null}>
+          <Bloco icone={Target} cor="text-rl-gold" titulo={t('callsMetodologia.criteriosGerais')} onAdicionar={podeEditar ? () => addCriterio(null) : null}>
             <p className="text-xs text-rl-muted -mt-1">{t('callsMetodologia.criteriosGeraisDica')}</p>
             {criterios(gerais)}
           </Bloco>
@@ -502,21 +502,21 @@ function Editor({ chamar, inicial, podeEditar: podeEditarNivel, onVoltar, onSalv
         </button>
       )}
 
-      {erro && <p className="flex items-center gap-2 text-sm text-red-500"><AlertCircle className="w-4 h-4 shrink-0" />{erro}</p>}
-      {aviso && !erro && <p className="text-sm text-emerald-600 dark:text-emerald-400">{aviso}</p>}
+      {erro && <p className="flex items-center gap-2 text-sm text-rl-red"><AlertCircle className="w-4 h-4 shrink-0" />{erro}</p>}
+      {aviso && !erro && <p className="text-sm text-rl-green">{aviso}</p>}
       {podeEditar && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onClick={salvar} disabled={salvando || !sujo || !m.nome.trim()} className="btn-primary inline-flex items-center gap-2">
+          <button type="button" onClick={salvar} disabled={salvando || !sujo || !m.nome.trim()} className="btn-primary">
             {salvando && <Loader2 className="w-4 h-4 animate-spin" />} {t('callsMetodologia.salvar')}
           </button>
           {meta && (confirmando ? (
             <span className="inline-flex items-center gap-2 text-sm">
               <span className="text-rl-muted">{t('callsMetodologia.confirmarApagar')}</span>
-              <button type="button" onClick={apagar} disabled={salvando} className="font-semibold text-red-500 hover:underline">{t('callsMetodologia.simApagar')}</button>
+              <button type="button" onClick={apagar} disabled={salvando} className="font-semibold text-rl-red hover:underline">{t('callsMetodologia.simApagar')}</button>
               <button type="button" onClick={() => setConfirmando(false)} className="font-semibold text-rl-muted hover:text-rl-text">{t('callsMetodologia.cancelar')}</button>
             </span>
           ) : (
-            <button type="button" onClick={() => setConfirmando(true)} className="text-sm font-semibold text-rl-muted hover:text-red-500 inline-flex items-center gap-1.5"><Trash2 className="w-4 h-4" /> {t('callsMetodologia.apagar')}</button>
+            <button type="button" onClick={() => setConfirmando(true)} className="text-sm font-semibold text-rl-muted hover:text-rl-red inline-flex items-center gap-1.5"><Trash2 className="w-4 h-4" /> {t('callsMetodologia.apagar')}</button>
           ))}
         </div>
       )}

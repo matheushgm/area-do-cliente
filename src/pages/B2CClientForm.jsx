@@ -10,6 +10,7 @@ import { getUnidades } from '../lib/constants'
 import useResultadosSave from '../hooks/useResultadosSave'
 import SaveBar, { SaveStatus, SaveButton } from '../components/Resultados/SaveBar'
 import { useI18n, idiomaAtual } from '../i18n'
+import Tabs from '../components/UI/Tabs'
 
 // ─── Day Form ──────────────────────────────────────────────────────────────────
 function DayForm({ initial = {}, onSave, onCancel }) {
@@ -79,10 +80,10 @@ function DayForm({ initial = {}, onSave, onCancel }) {
       )}
       <div className="flex gap-2">
         <button onClick={() => onSave(form)}
-          className="btn-primary flex-1 flex items-center justify-center gap-1.5 text-sm">
+          className="btn-primary flex-1">
           <Check size={13} /> {t('formB2c.salvar')}
         </button>
-        <button onClick={onCancel} className="btn-secondary flex items-center gap-1 text-sm" aria-label={t('formB2c.cancelar')} title={t('formB2c.cancelar')}>
+        <button onClick={onCancel} className="btn-secondary" aria-label={t('formB2c.cancelar')} title={t('formB2c.cancelar')}>
           <X size={13} />
         </button>
       </div>
@@ -158,10 +159,10 @@ function WeekForm({ initial = {}, onSave, onCancel }) {
       )}
       <div className="flex gap-2">
         <button onClick={() => onSave(form)}
-          className="btn-primary flex-1 flex items-center justify-center gap-1.5 text-sm">
+          className="btn-primary flex-1">
           <Check size={13} /> {t('formB2c.salvar')}
         </button>
-        <button onClick={onCancel} className="btn-secondary flex items-center gap-1 text-sm" aria-label={t('formB2c.cancelar')} title={t('formB2c.cancelar')}>
+        <button onClick={onCancel} className="btn-secondary" aria-label={t('formB2c.cancelar')} title={t('formB2c.cancelar')}>
           <X size={13} />
         </button>
       </div>
@@ -416,7 +417,7 @@ export default function B2CClientForm() {
     return (
       <div className="min-h-screen bg-rl-dark flex items-center justify-center p-6">
         <div className="glass-card p-8 max-w-md w-full text-center space-y-4">
-          <AlertTriangle className="w-10 h-10 text-red-400 mx-auto" />
+          <AlertTriangle className="w-10 h-10 text-rl-red mx-auto" />
           <h2 className="text-lg font-bold text-rl-text">{t('formB2c.linkInvalido')}</h2>
           <p className="text-sm text-rl-muted">{error}</p>
         </div>
@@ -453,25 +454,15 @@ export default function B2CClientForm() {
         </div>
 
         {/* Mode toggle */}
-        <div className="flex items-center gap-2 bg-rl-surface border border-rl-border rounded-xl p-1 w-fit">
-          {[
-            { id: 'diario',  label: t('formB2c.modos.diario') },
+        <Tabs
+          valor={mode}
+          onChange={(id) => { setMode(id); setEditing(null); setEditingWeek(null) }}
+          opcoes={[
+            { id: 'diario', label: t('formB2c.modos.diario') },
             { id: 'semanal', label: t('formB2c.modos.semanal') },
             ...(unidades ? [{ id: 'unidades', label: t('formB2c.modos.unidades') }] : []),
-          ].map(opt => (
-            <button
-              key={opt.id}
-              onClick={() => { setMode(opt.id); setEditing(null); setEditingWeek(null) }}
-              className={`px-5 py-2 rounded-lg text-sm font-medium transition-all ${
-                mode === opt.id
-                  ? 'bg-gradient-rl text-white shadow-glow'
-                  : 'text-rl-muted hover:text-rl-text'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
+          ]}
+        />
 
         <MonthNav year={year} month={month} setYear={setYear} setMonth={setMonth} />
 
@@ -486,7 +477,7 @@ export default function B2CClientForm() {
               { id: 'roas',      label: t('formB2c.roas'),      value: roas > 0 ? roas.toFixed(2) + 'x' : '—', color: roas >= 3 ? 'rl-green' : roas >= 1.5 ? 'rl-gold' : 'rl-purple' },
             ].map(c => (
               <div key={c.id} className={`glass-card p-4 text-center border border-${c.color}/20`}>
-                <p className="text-[10px] text-rl-muted uppercase tracking-wide mb-1">{c.label}</p>
+                <p className="text-2xs text-rl-muted uppercase tracking-wide mb-1">{c.label}</p>
                 <p className={`text-sm font-bold text-${c.color}`}>{c.value}</p>
               </div>
             ))}
@@ -621,15 +612,15 @@ export default function B2CClientForm() {
                   ) : w ? (
                     <div className="grid grid-cols-3 gap-2">
                       <div className="bg-rl-gold/5 border border-rl-gold/20 rounded-xl p-3 text-center">
-                        <p className="text-[10px] text-rl-muted uppercase tracking-wide mb-1">{t('formB2c.investido')}</p>
+                        <p className="text-2xs text-rl-muted uppercase tracking-wide mb-1">{t('formB2c.investido')}</p>
                         <p className="text-sm font-bold text-rl-gold">{fmtMoney(w.investido)}</p>
                       </div>
                       <div className="bg-rl-blue/5 border border-rl-blue/20 rounded-xl p-3 text-center">
-                        <p className="text-[10px] text-rl-muted uppercase tracking-wide mb-1">{t('formB2c.leads')}</p>
+                        <p className="text-2xs text-rl-muted uppercase tracking-wide mb-1">{t('formB2c.leads')}</p>
                         <p className="text-sm font-bold text-rl-blue">{w.leads}</p>
                       </div>
                       <div className="bg-rl-green/5 border border-rl-green/20 rounded-xl p-3 text-center">
-                        <p className="text-[10px] text-rl-muted uppercase tracking-wide mb-1">{t('formB2c.vendas')}</p>
+                        <p className="text-2xs text-rl-muted uppercase tracking-wide mb-1">{t('formB2c.vendas')}</p>
                         <p className="text-sm font-bold text-rl-green">{fmtMoney(w.valorVendas)}</p>
                       </div>
                       {(wCpl > 0 || wRoas > 0) && (

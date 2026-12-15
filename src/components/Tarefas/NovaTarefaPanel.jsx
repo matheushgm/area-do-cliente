@@ -43,7 +43,7 @@ function ListaCampo({ grupos, valor, onChange }) {
 function SugestaoVencimento({ capacidade, valor, min, onUsar }) {
   const { t } = useI18n()
   if (!capacidade) return null
-  if (capacidade.carregando) return <span className="text-[11px] text-ln-t4 ln-shimmer">{t('tarefaPainel.nova.lendoCarga')}</span>
+  if (capacidade.carregando) return <span className="text-2xs text-ln-t4 ln-shimmer">{t('tarefaPainel.nova.lendoCarga')}</span>
   const sug = capacidade.sugerida
   // já escolhida, ou antes do início (o calendário bloquearia)
   if (!sug || paraInputDate(valor) === sug || (min && sug < paraInputDate(min))) return null
@@ -51,7 +51,7 @@ function SugestaoVencimento({ capacidade, valor, min, onUsar }) {
     <button
       type="button" onClick={() => onUsar(sug)}
       title={t('tarefaPainel.nova.maisFactivelTitulo', { nomes: capacidade.nomes.join(', '), horas: fmtHoras(capacidade.horas) })}
-      className={`inline-flex items-center gap-1.5 h-6 px-2 rounded-md text-[11px] font-medium text-ln-t3 border border-ln-ink/[0.08] hover:text-ln-accent hover:border-ln-accent/40 hover:bg-ln-accent/[0.05] ${FOCO}`}
+      className={`inline-flex items-center gap-1.5 h-6 px-2 rounded-md text-2xs font-medium text-ln-t3 border border-ln-ink/[0.08] hover:text-ln-accent hover:border-ln-accent/40 hover:bg-ln-accent/[0.05] ${FOCO}`}
     >
       <span className={`w-1.5 h-1.5 rounded-full ${COR_PONTO[capacidade.nivelSugerida] || 'bg-ln-green'}`} aria-hidden="true" />
       {t('tarefaPainel.nova.maisFactivel', { data: fmtCurto(sug) })}
@@ -180,7 +180,7 @@ export default function NovaTarefaPanel({ grupos, listasMap, inicial, membros, m
 
       <div className="shrink-0 flex items-center gap-2 px-4 py-3 border-t border-ln-ink/[0.06]">
         {erro && <span className="text-xs text-ln-red truncate" role="alert">{erro}</span>}
-        <span className="ml-auto text-[11px] text-ln-t4 hidden sm:inline-flex items-center gap-1"><kbd className="ln-kbd">Ctrl</kbd>+<kbd className="ln-kbd">Enter</kbd></span>
+        <span className="ml-auto text-2xs text-ln-t4 hidden sm:inline-flex items-center gap-1"><kbd className="ln-kbd">Ctrl</kbd>+<kbd className="ln-kbd">Enter</kbd></span>
         <button type="button" onClick={onCancelar} className="ln-pill">{t('comum.cancelar')}</button>
         <button type="button" onClick={criar} disabled={salvando} className="ln-primary inline-flex items-center gap-1.5 disabled:opacity-60">
           {salvando && <Loader2 className="w-3.5 h-3.5 animate-spin" />} {t('tarefaPainel.nova.criarTarefa')}

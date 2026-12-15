@@ -158,7 +158,7 @@ export default function ResultBlock({ content, type, companyName, onChunkChange,
         <span className="text-xs text-rl-muted">
           {t('criativos.resultado.nAnuncios', { count: adChunks.length })}
         </span>
-        <button onClick={copyAll} className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all">
+        <button onClick={copyAll} className="btn-secondary btn-sm">
           {allCopied ? <CheckCheck className="w-3.5 h-3.5 text-rl-green" /> : <Copy className="w-3.5 h-3.5" />}
           {allCopied ? t('criativos.resultado.tudoCopiado') : t('criativos.resultado.copiarTudo')}
         </button>

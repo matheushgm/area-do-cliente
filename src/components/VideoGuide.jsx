@@ -15,25 +15,25 @@ export default function VideoGuide({
 
   return (
     <div className={`rounded-2xl border transition-all overflow-hidden ${
-      open ? 'border-blue-700/50 bg-rl-surface/60' : 'border-blue-800/60 bg-rl-surface/30'
+      open ? 'border-rl-purple/30 bg-rl-surface/60' : 'border-rl-purple/20 bg-rl-surface/30'
     }`}>
       {/* Toggle button */}
       <button
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-5 py-3.5 text-left group bg-blue-900/80 hover:bg-blue-800/90 transition-colors"
+        className="w-full flex items-center justify-between px-5 py-3.5 text-left group bg-rl-purple/[0.07] hover:bg-rl-purple/[0.12] transition-colors"
       >
         <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-8 h-8 rounded-full bg-blue-700/50 group-hover:bg-blue-600/60 transition-all">
-            <PlayCircle className="w-4 h-4 text-blue-200" />
+          <div className="flex items-center justify-center w-8 h-8 rounded-full bg-rl-purple/10 group-hover:bg-rl-purple/20 transition-all">
+            <PlayCircle className="w-4 h-4 text-rl-purple" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-white">{label}</p>
-            <p className="text-xs text-blue-300">{open ? t('ui.video.fechar') : t('ui.video.assista')}</p>
+            <p className="text-sm font-semibold text-rl-text">{label}</p>
+            <p className="text-xs text-rl-muted">{open ? t('ui.video.fechar') : t('ui.video.assista')}</p>
           </div>
         </div>
         {open
-          ? <X className="w-4 h-4 text-blue-300 shrink-0" />
-          : <ChevronDown className="w-4 h-4 text-blue-300 shrink-0 group-hover:text-white transition-colors" />
+          ? <X className="w-4 h-4 text-rl-muted shrink-0" />
+          : <ChevronDown className="w-4 h-4 text-rl-muted shrink-0 group-hover:text-rl-text transition-colors" />
         }
       </button>
 

@@ -127,7 +127,7 @@ export default function PrecificacaoItemModal({
       {/* Header */}
       <div className="flex items-start justify-between gap-4 mb-4 pb-4 border-b border-rl-border">
         <div className="flex-1 min-w-0">
-          <p className="text-[10px] uppercase tracking-wider text-rl-muted font-bold mb-1">
+          <p className="text-2xs uppercase tracking-wider text-rl-muted font-bold mb-1">
             {t(`precificacao.modal.${modoRotulo}.singular`)} · {initial ? t('precificacao.editando') : t('precificacao.novoItem')}
           </p>
           <h3 className="text-lg font-black text-rl-text leading-tight">
@@ -155,9 +155,9 @@ export default function PrecificacaoItemModal({
       {/* Preview ao vivo */}
       <div className="mt-4 pt-4 border-t border-rl-border">
         {result.erro ? (
-          <div className="flex items-start gap-2 p-3 rounded-xl bg-red-400/10 border border-red-400/30">
-            <AlertTriangle className="w-4 h-4 text-red-400 mt-0.5 shrink-0" />
-            <p className="text-xs text-red-400 font-medium">{result.erro}</p>
+          <div className="flex items-start gap-2 p-3 rounded-xl bg-rl-red/10 border border-rl-red/30">
+            <AlertTriangle className="w-4 h-4 text-rl-red mt-0.5 shrink-0" />
+            <p className="text-xs text-rl-red font-medium">{result.erro}</p>
           </div>
         ) : isSaas ? (
           <SaasPreviewBlock result={result} />
@@ -170,14 +170,14 @@ export default function PrecificacaoItemModal({
       <div className="mt-4 pt-3 border-t border-rl-border flex items-center justify-end gap-2">
         <button
           onClick={onClose}
-          className="text-xs px-4 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+          className="btn-secondary btn-sm"
         >
           {t('comum.cancelar')}
         </button>
         <button
           onClick={handleSave}
           disabled={!canSave}
-          className="flex items-center gap-1.5 text-xs px-4 py-2 rounded-xl bg-rl-purple text-white font-semibold hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          className="btn-primary btn-sm"
         >
           <Check className="w-3.5 h-3.5" /> {initial ? t('precificacao.salvarAlteracoes') : t('precificacao.salvarItem')}
         </button>
@@ -193,7 +193,7 @@ function PreviewBlock({ result, isServico }) {
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <TrendingUp className="w-3.5 h-3.5 text-rl-green" />
-        <p className="text-[10px] uppercase tracking-wider text-rl-subtle font-bold">
+        <p className="text-2xs uppercase tracking-wider text-rl-subtle font-bold">
           {t('precificacao.calculoAoVivo')}
         </p>
       </div>
@@ -201,10 +201,10 @@ function PreviewBlock({ result, isServico }) {
       {/* Preço de venda — destaque */}
       <div className="flex items-center justify-between p-4 rounded-xl bg-rl-green/8 border border-rl-green/30">
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-rl-green font-bold mb-0.5">
+          <p className="text-2xs uppercase tracking-wider text-rl-green font-bold mb-0.5">
             {t('precificacao.precoRecomendado')}
           </p>
-          <p className="text-[10px] text-rl-subtle">
+          <p className="text-2xs text-rl-subtle">
             {t('precificacao.precoRecomendadoAjuda')}
           </p>
         </div>
@@ -235,7 +235,7 @@ function SaasPreviewBlock({ result }) {
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <TrendingUp className="w-3.5 h-3.5 text-rl-green" />
-        <p className="text-[10px] uppercase tracking-wider text-rl-subtle font-bold">
+        <p className="text-2xs uppercase tracking-wider text-rl-subtle font-bold">
           {t('precificacao.calculoAoVivo')}
         </p>
       </div>
@@ -243,24 +243,24 @@ function SaasPreviewBlock({ result }) {
       {/* Headlines — mensalidade + implantação */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <div className="p-4 rounded-xl bg-rl-green/8 border border-rl-green/30">
-          <p className="text-[10px] uppercase tracking-wider text-rl-green font-bold mb-0.5 flex items-center gap-1">
+          <p className="text-2xs uppercase tracking-wider text-rl-green font-bold mb-0.5 flex items-center gap-1">
             <Repeat className="w-3 h-3" /> {t('precificacao.mensalidadeRecomendada')}
           </p>
           <p className="text-2xl font-black text-rl-green tabular-nums">
             {fmtMoney(result.mensalidade)}<span className="text-xs font-semibold text-rl-green/70">{t('precificacao.porMes')}</span>
           </p>
           {result.porUsuario && (
-            <p className="text-[10px] text-rl-subtle mt-0.5">
+            <p className="text-2xs text-rl-subtle mt-0.5">
               {t('precificacao.porUsuarioSeats', { valor: fmtMoney(result.precoPorUsuario), count: result.numUsuarios })}
             </p>
           )}
           {!result.porUsuario && (
-            <p className="text-[10px] text-rl-subtle mt-0.5">{t('precificacao.usuariosIlimitados')}</p>
+            <p className="text-2xs text-rl-subtle mt-0.5">{t('precificacao.usuariosIlimitados')}</p>
           )}
         </div>
 
         <div className={`p-4 rounded-xl border ${result.temImplantacao ? 'bg-rl-gold/8 border-rl-gold/30' : 'bg-rl-surface/40 border-rl-border'}`}>
-          <p className="text-[10px] uppercase tracking-wider text-rl-gold font-bold mb-0.5 flex items-center gap-1">
+          <p className="text-2xs uppercase tracking-wider text-rl-gold font-bold mb-0.5 flex items-center gap-1">
             <Wrench className="w-3 h-3" /> {t('precificacao.implantacaoUnica')}
           </p>
           {result.temImplantacao ? (
@@ -268,7 +268,7 @@ function SaasPreviewBlock({ result }) {
               <p className="text-2xl font-black text-rl-gold tabular-nums">
                 {fmtMoney(result.precoImplantacao)}
               </p>
-              <p className="text-[10px] text-rl-subtle mt-0.5">
+              <p className="text-2xs text-rl-subtle mt-0.5">
                 {t('precificacao.custoValor', { valor: fmtMoney(result.custoImplantacao) })}
               </p>
             </>
@@ -280,7 +280,7 @@ function SaasPreviewBlock({ result }) {
 
       {/* Ciclo de vida — LTV */}
       <div className="p-3 rounded-xl bg-rl-purple/8 border border-rl-purple/25">
-        <p className="text-[10px] uppercase tracking-wider text-rl-purple font-bold mb-2">
+        <p className="text-2xs uppercase tracking-wider text-rl-purple font-bold mb-2">
           {t('precificacao.projecaoCiclo', { count: result.mesesAtivo })}
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -305,7 +305,7 @@ function SaasPreviewBlock({ result }) {
 function MiniCard({ label, value, colorClass = 'text-rl-text' }) {
   return (
     <div className="bg-rl-surface/50 border border-rl-border rounded-lg p-2.5">
-      <p className="text-[10px] uppercase tracking-wide text-rl-muted font-semibold mb-0.5">
+      <p className="text-2xs uppercase tracking-wide text-rl-muted font-semibold mb-0.5">
         {label}
       </p>
       <p className={`text-sm font-bold tabular-nums ${colorClass}`}>{value}</p>

@@ -37,7 +37,7 @@ function SeletorOpcoes({ opcoes, valor, onChange }) {
   const alternar = (v) => onChange(valor.includes(v) ? valor.filter((x) => x !== v) : [...valor, v])
   return (
     <>
-      <button ref={ref} type="button" onClick={() => setAberto((x) => !x)} className={`ln-input !h-8 flex-1 min-w-[120px] flex items-center gap-1.5 text-left text-[12.5px] ${!sel.length ? INCOMPLETO : ''} ${aberto ? '!border-ln-accent' : ''}`}>
+      <button ref={ref} type="button" onClick={() => setAberto((x) => !x)} className={`ln-input !h-8 flex-1 min-w-[120px] flex items-center gap-1.5 text-left text-13 ${!sel.length ? INCOMPLETO : ''} ${aberto ? '!border-ln-accent' : ''}`}>
         {sel.length ? (
           <span className="flex items-center gap-1.5 min-w-0 flex-1">
             {sel.slice(0, 2).map((o) => <span key={o.value} className="inline-flex items-center gap-1 min-w-0"><Marcador o={o} /><span className="truncate text-ln-t1">{o.label}</span>{o.detalhe && <span className="truncate text-ln-t4">· {o.detalhe}</span>}</span>)}
@@ -48,13 +48,13 @@ function SeletorOpcoes({ opcoes, valor, onChange }) {
       </button>
       <Popover anchorRef={ref} open={aberto} onClose={() => { setAberto(false); setBusca('') }} width={comDetalhe ? 320 : 260} align="right">
         {opcoes.length > 6 && (
-          <div className="flex items-center gap-2 h-9 px-3 border-b border-ln-ink/5 shrink-0"><Search className="w-3.5 h-3.5 text-ln-t4" /><input autoFocus value={busca} onChange={(e) => setBusca(e.target.value)} placeholder={comDetalhe ? t('tarefasFiltros.buscarListaCliente') : t('comum.buscarPlaceholder')} className="flex-1 bg-transparent outline-none text-[13px] text-ln-t1 placeholder:text-ln-t4" /></div>
+          <div className="flex items-center gap-2 h-9 px-3 border-b border-ln-ink/5 shrink-0"><Search className="w-3.5 h-3.5 text-ln-t4" /><input autoFocus value={busca} onChange={(e) => setBusca(e.target.value)} placeholder={comDetalhe ? t('tarefasFiltros.buscarListaCliente') : t('comum.buscarPlaceholder')} className="flex-1 bg-transparent outline-none text-13 text-ln-t1 placeholder:text-ln-t4" /></div>
         )}
         <div className="p-1 overflow-y-auto">
           {visiveis.map((o) => {
             const marcado = valor.includes(o.value)
             return (
-              <button key={o.value} type="button" role="menuitemcheckbox" aria-checked={marcado} onClick={() => alternar(o.value)} className={`w-full flex items-center gap-2.5 h-8 px-2.5 rounded-md text-[13px] hover:bg-ln-ink/5 ${marcado ? 'text-ln-t1' : 'text-ln-t2'}`}>
+              <button key={o.value} type="button" role="menuitemcheckbox" aria-checked={marcado} onClick={() => alternar(o.value)} className={`w-full flex items-center gap-2.5 h-8 px-2.5 rounded-md text-13 hover:bg-ln-ink/5 ${marcado ? 'text-ln-t1' : 'text-ln-t2'}`}>
                 <span className={`w-4 h-4 rounded grid place-items-center shrink-0 border ${marcado ? 'bg-ln-accent border-ln-accent text-white' : 'border-ln-ink/25'}`}>{marcado && <Check className="w-3 h-3" />}</span>
                 <Marcador o={o} /><span className="truncate">{o.label}</span>
                 {o.detalhe && <span className="ml-auto pl-2 truncate text-xs text-ln-t4 max-w-[55%]" title={o.detalhe}>{o.detalhe}</span>}
@@ -70,22 +70,22 @@ function SeletorOpcoes({ opcoes, valor, onChange }) {
 
 function ValorRegra({ r, campo, ctx, onChange }) {
   const { t } = useI18n()
-  if (!campo || !r.operador) return <span className="ln-input !h-8 flex-1 min-w-[120px] flex items-center text-[12.5px] text-ln-t4 opacity-60">—</span>
+  if (!campo || !r.operador) return <span className="ln-input !h-8 flex-1 min-w-[120px] flex items-center text-13 text-ln-t4 opacity-60">—</span>
   if (SEM_VALOR.has(r.operador)) return <span className="flex-1 min-w-[120px]" />
   const incompleto = regraCompleta(r) ? '' : INCOMPLETO
   if (campo.tipo === 'opcao' || campo.tipo === 'multi') return <SeletorOpcoes opcoes={opcoesDoCampo(campo.key, ctx)} valor={r.valor || []} onChange={onChange} />
   if (campo.tipo === 'data' && r.operador === 'e') {
     return (
-      <select value={r.valor || ''} onChange={(e) => onChange(e.target.value)} className={`ln-input !h-8 flex-1 min-w-[120px] !text-[12.5px] ${incompleto}`} aria-label={t('tarefasFiltros.periodoAria')}>
+      <select value={r.valor || ''} onChange={(e) => onChange(e.target.value)} className={`ln-input !h-8 flex-1 min-w-[120px] !text-13 ${incompleto}`} aria-label={t('tarefasFiltros.periodoAria')}>
         <option value="" disabled>{t('tarefasFiltros.escolhaPeriodo')}</option>
         {PERIODOS.map(([k]) => <option key={k} value={k}>{rotuloPeriodo(k)}</option>)}
       </select>
     )
   }
-  if (campo.tipo === 'data') return <DataInput value={r.valor || ''} onChange={onChange} placeholder={t('tarefasFiltros.escolhaData')} className={`!h-8 flex-1 min-w-[120px] !text-[12.5px] ${incompleto}`} aria-label={t('tarefasFiltros.dataAria')} />
+  if (campo.tipo === 'data') return <DataInput value={r.valor || ''} onChange={onChange} placeholder={t('tarefasFiltros.escolhaData')} className={`!h-8 flex-1 min-w-[120px] !text-13 ${incompleto}`} aria-label={t('tarefasFiltros.dataAria')} />
   return (
     <input value={r.valor ?? ''} onChange={(e) => onChange(e.target.value)} type={campo.tipo === 'numero' ? 'number' : 'text'} min="0" step="0.5"
-      placeholder={campo.tipo === 'numero' ? t('tarefasFiltros.horas') : t('tarefasFiltros.texto')} aria-label={t('tarefasFiltros.valorAria')} className={`ln-input !h-8 flex-1 min-w-[120px] !text-[12.5px] ${incompleto}`} />
+      placeholder={campo.tipo === 'numero' ? t('tarefasFiltros.horas') : t('tarefasFiltros.texto')} aria-label={t('tarefasFiltros.valorAria')} className={`ln-input !h-8 flex-1 min-w-[120px] !text-13 ${incompleto}`} />
   )
 }
 
@@ -96,10 +96,10 @@ function Conector({ indice, valor, onChange, nivel = 'grupo' }) {
   const { t } = useI18n()
   const [larg, largSel] = LARG_CONECTOR[nivel]
   if (indice !== 1) {
-    return <span className={`${larg} block shrink-0 text-right pr-2 text-[12px] ${indice === 0 ? 'text-ln-t3' : 'text-ln-t4 font-medium'}`}>{indice === 0 ? t('tarefasFiltros.onde') : valor === 'ou' ? t('tarefasFiltros.ou') : t('tarefasFiltros.e')}</span>
+    return <span className={`${larg} block shrink-0 text-right pr-2 text-xs ${indice === 0 ? 'text-ln-t3' : 'text-ln-t4 font-medium'}`}>{indice === 0 ? t('tarefasFiltros.onde') : valor === 'ou' ? t('tarefasFiltros.ou') : t('tarefasFiltros.e')}</span>
   }
   return (
-    <select value={valor} onChange={(e) => onChange(e.target.value)} className={`ln-input !h-8 ${largSel} shrink-0 !px-2 !text-[12px] font-medium`} aria-label={t('tarefasFiltros.ligarAria')}>
+    <select value={valor} onChange={(e) => onChange(e.target.value)} className={`ln-input !h-8 ${largSel} shrink-0 !px-2 !text-xs font-medium`} aria-label={t('tarefasFiltros.ligarAria')}>
       <option value="e">{t('tarefasFiltros.e')}</option><option value="ou">{t('tarefasFiltros.ou')}</option>
     </select>
   )
@@ -123,19 +123,19 @@ function RegraFiltro({ r, ctx, indice, opGrupo, onOpGrupo, onChange, onRemover, 
       <div className="flex items-center gap-1.5 flex-wrap">
         <Conector indice={indice} valor={opGrupo} onChange={onOpGrupo} nivel="regra" />
         <select ref={campoRef} value={r.campo} onChange={(e) => { const c = campoFiltro(e.target.value); onChange({ campo: c.key, operador: operadoresDe(c)[0][0], valor: null }) }}
-          className={`ln-input !h-8 !w-[136px] shrink-0 !text-[12.5px] ${!r.campo ? `${INCOMPLETO} text-ln-t4` : ''}`} aria-label={t('tarefasFiltros.campoAria')}>
+          className={`ln-input !h-8 !w-[136px] shrink-0 !text-13 ${!r.campo ? `${INCOMPLETO} text-ln-t4` : ''}`} aria-label={t('tarefasFiltros.campoAria')}>
           <option value="" disabled>{t('tarefasFiltros.escolhaCampo')}</option>
           {camposDoEscopo(ctx.escopo).map((c) => <option key={c.key} value={c.key}>{rotuloCampoFiltro(c.key)}</option>)}
         </select>
         <select value={r.operador} disabled={!campo} onChange={(e) => onChange({ operador: e.target.value, valor: campo.tipo === 'opcao' || campo.tipo === 'multi' ? r.valor : null })}
-          className="ln-input !h-8 !w-[112px] shrink-0 !text-[12.5px] disabled:opacity-50" aria-label={t('tarefasFiltros.condicaoAria')}>
+          className="ln-input !h-8 !w-[112px] shrink-0 !text-13 disabled:opacity-50" aria-label={t('tarefasFiltros.condicaoAria')}>
           {!campo && <option value="">—</option>}
           {ops.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
         <ValorRegra r={r} campo={campo} ctx={ctx} onChange={(valor) => onChange({ valor })} />
         <button type="button" onClick={onRemover} className="ln-iconbtn !w-7 !h-7 shrink-0 hover:!text-ln-red" aria-label={t('tarefasFiltros.removerCondicao')} title={t('tarefasFiltros.removerCondicao')}><Trash2 className="w-3.5 h-3.5" /></button>
       </div>
-      {incompleta && <p className="pl-[58px] text-[11px] text-ln-orange">{!r.campo ? t('tarefasFiltros.escolhaUmCampo') : t('tarefasFiltros.escolhaUmValor')} {t('tarefasFiltros.naoFiltraAinda')}</p>}
+      {incompleta && <p className="pl-[58px] text-2xs text-ln-orange">{!r.campo ? t('tarefasFiltros.escolhaUmCampo') : t('tarefasFiltros.escolhaUmValor')} {t('tarefasFiltros.naoFiltraAinda')}</p>}
     </div>
   )
 }
@@ -154,23 +154,23 @@ export default function PainelFiltros({ filtros, onChange, ctx, barra, total, mo
   return (
     <>
       <CabecalhoPainel
-        titulo={<>{t('tarefasFiltros.titulo')}{n > 0 && <span className="ml-2 h-5 min-w-5 px-1.5 rounded-full bg-ln-accent/15 text-ln-accent text-[11px] tabular inline-grid place-items-center">{n}</span>}</>}
+        titulo={<>{t('tarefasFiltros.titulo')}{n > 0 && <span className="ml-2 h-5 min-w-5 px-1.5 rounded-full bg-ln-accent/15 text-ln-accent text-2xs tabular inline-grid place-items-center">{n}</span>}</>}
         icone={ListFilter} onFechar={onFechar}
-        extra={<span className="text-[11px] text-ln-t4 tabular">{t('tarefasFiltros.mostrandoDe', { mostrando, total })}</span>}
+        extra={<span className="text-2xs text-ln-t4 tabular">{t('tarefasFiltros.mostrandoDe', { mostrando, total })}</span>}
       />
 
       <div className="flex-1 min-h-0 overflow-y-auto p-4 flex flex-col gap-3">
         {barra.length > 0 && (
           <div className="rounded-lg bg-ln-ink/[0.035] px-3 py-2 flex flex-col gap-1.5">
-            <span className="text-[11px] text-ln-t3">{t('tarefasFiltros.somamComBarra')}</span>
-            <span className="flex flex-wrap gap-1">{barra.map((b) => <span key={b} className="h-6 px-2 rounded-md bg-ln-panel border border-ln-ink/[0.08] text-[11.5px] text-ln-t2 inline-flex items-center">{b}</span>)}</span>
+            <span className="text-2xs text-ln-t3">{t('tarefasFiltros.somamComBarra')}</span>
+            <span className="flex flex-wrap gap-1">{barra.map((b) => <span key={b} className="h-6 px-2 rounded-md bg-ln-panel border border-ln-ink/[0.08] text-xs text-ln-t2 inline-flex items-center">{b}</span>)}</span>
           </div>
         )}
 
         {filtros.grupos.length === 0 ? (
           <div className="flex flex-col items-center text-center gap-2 py-10 px-6">
             <span className="w-10 h-10 rounded-full bg-ln-ink/[0.05] grid place-items-center"><ListFilter className="w-5 h-5 text-ln-t3" /></span>
-            <p className="text-[13px] text-ln-t1 font-medium">{t('tarefasFiltros.nenhumFiltro')}</p>
+            <p className="text-13 text-ln-t1 font-medium">{t('tarefasFiltros.nenhumFiltro')}</p>
             <p className="text-xs text-ln-t4 leading-relaxed">{t('tarefasFiltros.explicacao')}{persistente ? t('tarefasFiltros.ficamSalvos') : ''}</p>
             <button type="button" onClick={addGrupo} className="ln-primary !h-8 mt-1"><Plus className="w-3.5 h-3.5" /> {t('tarefasFiltros.adicionarFiltro')}</button>
           </div>
@@ -195,7 +195,7 @@ export default function PainelFiltros({ filtros, onChange, ctx, barra, total, mo
         {filtros.grupos.length > 0 && (
           <div className="flex items-start gap-1.5">
             <span className={`${LARG_CONECTOR.grupo[0]} shrink-0`} aria-hidden="true" />
-            <button type="button" onClick={addGrupo} className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-dashed border-ln-ink/[0.15] text-[13px] text-ln-t2 hover:text-ln-t1 hover:bg-ln-ink/5 ${FOCO}`}><Plus className="w-3.5 h-3.5" /> {t('tarefasFiltros.adicionarGrupo')}</button>
+            <button type="button" onClick={addGrupo} className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-dashed border-ln-ink/[0.15] text-13 text-ln-t2 hover:text-ln-t1 hover:bg-ln-ink/5 ${FOCO}`}><Plus className="w-3.5 h-3.5" /> {t('tarefasFiltros.adicionarGrupo')}</button>
           </div>
         )}
 
@@ -207,14 +207,14 @@ export default function PainelFiltros({ filtros, onChange, ctx, barra, total, mo
       {filtros.grupos.length > 0 && (
         <div className="shrink-0 border-t border-ln-ink/[0.06]">
           {persistente && alterados && (
-            <div className="flex items-center gap-1.5 px-4 py-2 bg-ln-orange/[0.06] text-[11.5px] text-ln-t2 border-b border-ln-ink/[0.06]">
+            <div className="flex items-center gap-1.5 px-4 py-2 bg-ln-orange/[0.06] text-xs text-ln-t2 border-b border-ln-ink/[0.06]">
               <i className="w-1.5 h-1.5 rounded-full bg-ln-orange shrink-0" /><span className="flex-1">{t('tarefasFiltros.diferentesDosSalvos')}</span>
               <button type="button" onClick={onReverter} className="h-6 px-2 rounded-md hover:bg-ln-ink/5 text-ln-t3">{t('tarefasFiltros.reverter')}</button>
               {podeEditar && <button type="button" onClick={onSalvar} className="h-6 px-2 rounded-md bg-ln-orange/15 text-ln-orange font-medium hover:bg-ln-orange/20">{t('comum.salvar')}</button>}
             </div>
           )}
           <div className="p-3 flex items-center justify-end">
-            <button type="button" onClick={() => onChange(FILTROS_VAZIOS)} className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-ln-red/40 text-[13px] text-ln-red hover:bg-ln-red/10 ${FOCO}`}>{t('tarefasFiltros.apagarTudo')}</button>
+            <button type="button" onClick={() => onChange(FILTROS_VAZIOS)} className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-ln-red/40 text-13 text-ln-red hover:bg-ln-red/10 ${FOCO}`}>{t('tarefasFiltros.apagarTudo')}</button>
           </div>
         </div>
       )}

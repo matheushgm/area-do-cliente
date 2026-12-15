@@ -49,7 +49,7 @@ export default function ValueInput({ value, parentBudget, onChange, className = 
 
   return (
     <div className={`relative ${className}`}>
-      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-rl-muted text-[11px] font-semibold pointer-events-none">R$</span>
+      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-rl-muted text-2xs font-semibold pointer-events-none">R$</span>
       <input
         type="text"
         inputMode="decimal"

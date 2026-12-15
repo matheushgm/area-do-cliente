@@ -14,6 +14,7 @@ import { CampoNumero, CampoTexto } from './campos'
 import TabelaUnidades from './TabelaUnidades'
 import BoletosDoMes from './BoletosDoMes'
 import HistoricoOrcamento from './HistoricoOrcamento'
+import Kpi from '../UI/Kpi'
 
 // Orçamento por unidade: o planejamento mensal de um cliente com várias unidades
 // (pedido do Matheus em 09/12/2026 para a Nacional Kart, a partir da planilha
@@ -22,16 +23,6 @@ import HistoricoOrcamento from './HistoricoOrcamento'
 // src/lib/orcamentoUnidades.js e o histórico é gravado pelo banco (migration 164).
 
 const moeda = (v) => fmtCurrency(v, 2)
-
-function Cartao({ rotulo, valor, sub, destaque }) {
-  return (
-    <div className="glass-card px-4 py-3">
-      <p className="text-xs text-rl-muted">{rotulo}</p>
-      <p className={`mt-0.5 text-xl font-bold tabular-nums ${destaque || 'text-rl-text'}`}>{valor}</p>
-      {sub && <p className="mt-0.5 truncate text-[11px] tabular-nums text-rl-muted">{sub}</p>}
-    </div>
-  )
-}
 
 function Situacao({ o }) {
   const { t, locale } = useI18n()
@@ -45,7 +36,7 @@ function Situacao({ o }) {
   }
   if (o.status === 'erro') {
     return (
-      <span className="flex flex-wrap items-center gap-2 text-xs text-red-500" role="alert">
+      <span className="flex flex-wrap items-center gap-2 text-xs text-rl-red" role="alert">
         <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
         {t('orcamentoUnidades.status.erro', { erro: o.erro || '' })}
         <button type="button" onClick={o.salvarAgora} className="font-semibold underline">
@@ -84,7 +75,7 @@ export default function OrcamentoUnidades({ projectId, fonte: fonteExterna }) {
   }
   if (o.erroCarga) {
     return (
-      <div className="glass-card flex items-start gap-2 px-4 py-6 text-sm text-red-500" role="alert">
+      <div className="glass-card flex items-start gap-2 px-4 py-6 text-sm text-rl-red" role="alert">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
         {t('orcamentoUnidades.erroCarregar', { erro: o.erroCarga })}
       </div>
@@ -147,7 +138,7 @@ export default function OrcamentoUnidades({ projectId, fonte: fonteExterna }) {
           <p className="min-w-0 flex-1 text-sm text-rl-text">
             {t('orcamentoUnidades.herdado.texto', { mes: mesRotulo, origem: rotuloMes(o.herdadoDe, locale) })}
           </p>
-          <button type="button" onClick={o.salvarAgora} className="btn-secondary !px-3 !py-1.5 text-xs">
+          <button type="button" onClick={o.salvarAgora} className="btn-secondary btn-sm">
             {t('orcamentoUnidades.herdado.confirmar', { mes: mesRotulo })}
           </button>
         </div>
@@ -155,20 +146,20 @@ export default function OrcamentoUnidades({ projectId, fonte: fonteExterna }) {
 
       {/* Resumo do mês */}
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Cartao rotulo={t('orcamentoUnidades.resumo.total')} valor={moeda(grupo.total)} sub={t('orcamentoUnidades.resumo.totalSub')} />
-        <Cartao
-          rotulo={t('orcamentoUnidades.resumo.trafego')}
+        <Kpi label={t('orcamentoUnidades.resumo.total')} valor={moeda(grupo.total)} sub={t('orcamentoUnidades.resumo.totalSub')} />
+        <Kpi
+          label={t('orcamentoUnidades.resumo.trafego')}
           valor={moeda(grupo.trafegoMensal)}
           sub={t('orcamentoUnidades.resumo.porSemana', { valor: moeda(grupo.trafegoSemanal) })}
         />
-        <Cartao
-          rotulo={t('orcamentoUnidades.resumo.boletos')}
+        <Kpi
+          label={t('orcamentoUnidades.resumo.boletos')}
           valor={moeda(boletos.total)}
           sub={t('orcamentoUnidades.resumo.contas', { count: boletos.linhas.length })}
-          destaque="text-rl-green"
+          cor="text-rl-green"
         />
-        <Cartao
-          rotulo={t('orcamentoUnidades.resumo.leads')}
+        <Kpi
+          label={t('orcamentoUnidades.resumo.leads')}
           valor={fmtNum(Math.round(grupo.leads))}
           sub={t('orcamentoUnidades.resumo.leadsSub', { meta: fmtNum(Math.round(grupo.meta.leads)), google: fmtNum(Math.round(grupo.google.leads)) })}
         />
@@ -183,7 +174,7 @@ export default function OrcamentoUnidades({ projectId, fonte: fonteExterna }) {
             onChange={(v) => o.alterar((p) => ({ ...p, custoWhatsapp: v }))}
             rotulo={t('orcamentoUnidades.parametros.custoWhatsapp')}
           />
-          <span className="mt-1 block text-[11px] text-rl-muted">{t('orcamentoUnidades.parametros.porAtendimento')}</span>
+          <span className="mt-1 block text-2xs text-rl-muted">{t('orcamentoUnidades.parametros.porAtendimento')}</span>
         </label>
         <label className="block">
           <span className="mb-1 block text-xs font-medium text-rl-subtle">{t('orcamentoUnidades.parametros.custoToken')}</span>
@@ -192,7 +183,7 @@ export default function OrcamentoUnidades({ projectId, fonte: fonteExterna }) {
             onChange={(v) => o.alterar((p) => ({ ...p, custoToken: v }))}
             rotulo={t('orcamentoUnidades.parametros.custoToken')}
           />
-          <span className="mt-1 block text-[11px] text-rl-muted">{t('orcamentoUnidades.parametros.porAtendimento')}</span>
+          <span className="mt-1 block text-2xs text-rl-muted">{t('orcamentoUnidades.parametros.porAtendimento')}</span>
         </label>
         <label className="block">
           <span className="mb-1 block text-xs font-medium text-rl-subtle">{t('orcamentoUnidades.parametros.contaMeta')}</span>
@@ -202,7 +193,7 @@ export default function OrcamentoUnidades({ projectId, fonte: fonteExterna }) {
             placeholder={t('orcamentoUnidades.parametros.contaMetaPlaceholder')}
             rotulo={t('orcamentoUnidades.parametros.contaMeta')}
           />
-          <span className="mt-1 block text-[11px] text-rl-muted">{t('orcamentoUnidades.parametros.contaMetaDica')}</span>
+          <span className="mt-1 block text-2xs text-rl-muted">{t('orcamentoUnidades.parametros.contaMetaDica')}</span>
         </label>
       </div>
 

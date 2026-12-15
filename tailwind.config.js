@@ -14,6 +14,14 @@ export default {
           'card':     'rgb(var(--rl-card) / <alpha-value>)',     // cards elevados
           'border':   'rgb(var(--rl-border) / <alpha-value>)',   // borda sutil
           'purple':   'rgb(var(--rl-purple) / <alpha-value>)',   // azul da marca
+          'fill':     'rgb(var(--rl-fill) / <alpha-value>)',     // azul de botão preenchido (texto branco por cima)
+          'fill-hover': 'rgb(var(--rl-fill-hover) / <alpha-value>)',
+          'navy':     'rgb(var(--rl-navy) / <alpha-value>)',     // navy Verta, fundo de destaque
+          // preenchimento com texto branco por cima: não clareiam no escuro
+          'red-fill':   'rgb(var(--rl-red-fill) / <alpha-value>)',
+          'green-fill': 'rgb(var(--rl-green-fill) / <alpha-value>)',
+          'gold-fill':  'rgb(var(--rl-gold-fill) / <alpha-value>)',
+          'yellow':     'rgb(var(--rl-yellow) / <alpha-value>)',   // cartão amarelo, com texto navy
           'blue':     'rgb(var(--rl-blue) / <alpha-value>)',     // azul secundário
           'cyan':     'rgb(var(--rl-cyan) / <alpha-value>)',     // ciano informativo
           'gold':     'rgb(var(--rl-gold) / <alpha-value>)',     // âmbar / alertas
@@ -51,7 +59,7 @@ export default {
         }
       },
       backgroundImage: {
-        'gradient-rl':   'linear-gradient(135deg, #164496 0%, #1B5DD6 100%)',
+        'gradient-rl':   'linear-gradient(135deg, rgb(var(--rl-fill)) 0%, rgb(var(--rl-fill)) 100%)',
         'gradient-gold': 'linear-gradient(135deg, #D97706 0%, #F59E0B 100%)',
         'gradient-dark': 'linear-gradient(180deg, rgb(var(--rl-grad-from)) 0%, rgb(var(--rl-grad-to)) 100%)',
       },
@@ -66,15 +74,22 @@ export default {
         slideUp:   { from: { opacity: 0, transform: 'translateY(24px)' }, to: { opacity: 1, transform: 'translateY(0)' } },
         slideIn:   { from: { opacity: 0, transform: 'translateX(30px)' }, to: { opacity: 1, transform: 'translateX(0)' } },
         fadeIn:    { from: { opacity: 0 }, to: { opacity: 1 } },
-        pulseGlow: { '0%,100%': { boxShadow: '0 0 8px rgba(22,68,150,0.18)' }, '50%': { boxShadow: '0 0 24px rgba(22,68,150,0.42)' } },
+        pulseGlow: { '0%,100%': { boxShadow: '0 0 8px rgba(42,37,240,0.18)' }, '50%': { boxShadow: '0 0 24px rgba(42,37,240,0.42)' } },
         float:     { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-6px)' } },
       },
       boxShadow: {
-        'card':   '0 1px 3px rgba(15,23,42,0.06), 0 6px 20px rgba(15,23,42,0.05), 0 0 0 1px rgba(22,68,150,0.05)',
-        'glow':   '0 0 24px rgba(22,68,150,0.20)',
+        'card':   'var(--rl-shadow-card)',
+        // menu, popover, modal e painel: uma sombra só
+        'lg':     'var(--rl-shadow-float)',
+        'xl':     'var(--rl-shadow-float)',
+        '2xl':    'var(--rl-shadow-float)',
       },
+      // Escala de texto: 2xs 11 · xs 12 · 13 · sm 14 · base 16 · xl 20 · 2xl 24.
+      // 3xs (9px) só para iniciais e números dentro de um círculo pequeno.
+      fontSize: { '3xs': '9px', '2xs': '11px', '13': '13px' },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Manrope', 'system-ui', 'sans-serif'],
+        display: ['Sora', 'Manrope', 'system-ui', 'sans-serif'], // títulos e números grandes
       },
     },
   },

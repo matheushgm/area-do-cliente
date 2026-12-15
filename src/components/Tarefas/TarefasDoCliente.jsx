@@ -64,7 +64,7 @@ export default function TarefasDoCliente({ project }) {
     window.open(`/tarefas?lista=${id}${tarefaId ? `&tarefa=${tarefaId}` : ''}`, '_blank', 'noopener')
   }, [listas, escolherLista])
 
-  const pilula = (ativa) => `h-7 px-2.5 rounded-md text-[12.5px] whitespace-nowrap transition-colors ${ativa ? 'bg-ln-ink/[0.07] text-ln-t1 font-medium' : 'text-ln-t3 hover:text-ln-t1 hover:bg-ln-ink/[0.04]'} ${FOCO}`
+  const pilula = (ativa) => `h-7 px-2.5 rounded-md text-13 whitespace-nowrap transition-colors ${ativa ? 'bg-ln-ink/[0.07] text-ln-t1 font-medium' : 'text-ln-t3 hover:text-ln-t1 hover:bg-ln-ink/[0.04]'} ${FOCO}`
 
   const cabecalho = (api) => (
     <header className="min-h-[52px] shrink-0 flex items-center justify-between gap-3 px-4 py-2 border-b border-ln-ink/[0.08]">
@@ -89,11 +89,11 @@ export default function TarefasDoCliente({ project }) {
   return (
     <div ref={quadroRef} style={{ height: altura ?? undefined }} className="ln vt h-[calc(100vh-200px)] rounded-2xl border border-ln-ink/[0.08] overflow-hidden bg-ln-panel flex">
       {t.loadingEstrutura ? (
-        <div className="flex-1 flex items-center justify-center gap-2 text-[13px] text-ln-t4"><Loader2 className="w-4 h-4 animate-spin" /> {tr('comum.carregando')}</div>
+        <div className="flex-1 flex items-center justify-center gap-2 text-13 text-ln-t4"><Loader2 className="w-4 h-4 animate-spin" /> {tr('comum.carregando')}</div>
       ) : !pasta ? (
         <div className="flex-1 flex flex-col items-center justify-center gap-2 text-center px-6">
           <FolderX className="w-6 h-6 text-ln-t4" />
-          <p className="text-[13px] text-ln-t1 font-medium">{tr('hub.tarefasCliente.semPasta')}</p>
+          <p className="text-13 text-ln-t1 font-medium">{tr('hub.tarefasCliente.semPasta')}</p>
           <p className="text-xs text-ln-t4 max-w-sm">{tr('hub.tarefasCliente.semPastaDica')}</p>
           <Link to="/tarefas" className="ln-primary mt-1">{tr('hub.tarefasCliente.abrirVertaTask')}</Link>
         </div>

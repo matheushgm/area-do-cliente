@@ -63,6 +63,7 @@ import {
   etapasDosRoteiros,
   MODELO_ROTEIRO_VIDEO,
 } from '../lib/roteiroVideoHabilidade'
+import Tabs from './UI/Tabs'
 
 // ─── Auto-resize textarea ─────────────────────────────────────────────────────
 function AutoResizeTextarea({ value, onChange, className }) {
@@ -1097,7 +1098,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span
-                className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                className={`inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border ${
                   c.type === 'video'
                     ? 'text-rl-purple bg-rl-purple/10 border-rl-purple/30'
                     : 'text-rl-blue bg-rl-blue/10 border-rl-blue/30'
@@ -1115,7 +1116,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                 {c.adTypeLabels.map((label) => (
                   <span
                     key={label}
-                    className="text-[9px] px-1.5 py-0.5 rounded bg-rl-surface border border-rl-border text-rl-muted"
+                    className="text-2xs px-1.5 py-0.5 rounded bg-rl-surface border border-rl-border text-rl-muted"
                   >
                     {label}
                   </span>
@@ -1142,7 +1143,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
             <button
               onClick={handleDelete}
               title={t('comum.excluir')}
-              className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+              className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -1185,7 +1186,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
           </div>
           <button
             onClick={openShare}
-            className="shrink-0 flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-rl-purple/10 border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/20 transition-all"
+            className="btn-soft btn-sm shrink-0"
           >
             <Share2 className="w-3.5 h-3.5" /> {t('criativos.modulo.compartilhar')}
           </button>
@@ -1220,7 +1221,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
 
               {/* Usuários */}
               <div>
-                <label className="text-[11px] font-bold text-rl-text block mb-2 uppercase tracking-wide">{t('criativos.modulo.usuariosAcesso')}</label>
+                <label className="text-2xs font-bold text-rl-text block mb-2 uppercase tracking-wide">{t('criativos.modulo.usuariosAcesso')}</label>
                 <div className="space-y-1.5 mb-3">
                   {users.length === 0 && (
                     <p className="text-xs text-rl-muted">{t('criativos.modulo.semUsuarios')}</p>
@@ -1229,14 +1230,14 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                     <div key={u.id} className="flex items-center gap-2 rounded-lg border border-rl-border bg-rl-surface px-3 py-2">
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-semibold text-rl-text truncate">{u.name || u.email}</p>
-                        <p className="text-[10px] text-rl-muted truncate">{u.email} · {t('criativos.modulo.nAnuncios', { count: u.generations || 0 })}</p>
+                        <p className="text-2xs text-rl-muted truncate">{u.email} · {t('criativos.modulo.nAnuncios', { count: u.generations || 0 })}</p>
                       </div>
                       <button onClick={() => toggleUser(u)}
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${u.active ? 'text-rl-green bg-rl-green/10 border-rl-green/30' : 'text-rl-muted bg-rl-surface border-rl-border'}`}>
+                        className={`text-2xs font-bold px-2 py-0.5 rounded-full border ${u.active ? 'text-rl-green bg-rl-green/10 border-rl-green/30' : 'text-rl-muted bg-rl-surface border-rl-border'}`}>
                         {u.active ? t('criativos.modulo.ativo') : t('criativos.modulo.inativo')}
                       </button>
                       <button onClick={() => deleteUser(u)} title={t('comum.remover')}
-                        className="p-1 rounded text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all shrink-0">
+                        className="p-1 rounded text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all shrink-0">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1255,7 +1256,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                       onKeyDown={(e) => e.key === 'Enter' && addUser()}
                       placeholder={t('criativos.modulo.senhaMin')} className="input-field flex-1 text-sm" />
                     <button onClick={addUser} disabled={userBusy}
-                      className="btn-primary flex items-center gap-1.5 text-xs px-3 py-2 disabled:opacity-50 shrink-0">
+                      className="btn-primary btn-sm shrink-0">
                       {userBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />} {t('comum.adicionar')}
                     </button>
                   </div>
@@ -1263,9 +1264,9 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
               </div>
 
               {shareError && (
-                <div className="flex items-start gap-2 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2">
-                  <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                  <p className="text-sm text-red-400">{shareError}</p>
+                <div className="flex items-start gap-2 rounded-lg border border-rl-red/30 bg-rl-red/10 px-3 py-2">
+                  <AlertTriangle className="w-4 h-4 text-rl-red shrink-0 mt-0.5" />
+                  <p className="text-sm text-rl-red">{shareError}</p>
                 </div>
               )}
             </div>
@@ -1311,7 +1312,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                 setError(null)
                 setStepIndex(0)
               }}
-              className={`glass-card p-6 text-left hover:border-${color}/50 hover:shadow-glow transition-all duration-200 group`}
+              className={`glass-card p-6 text-left hover:border-${color}/50 hover:shadow-xl transition-all duration-200 group`}
             >
               <div
                 className={`w-12 h-12 rounded-2xl bg-${color}/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}
@@ -1324,7 +1325,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                 {tags.map((tag) => (
                   <span
                     key={tag}
-                    className={`text-[10px] px-2 py-0.5 rounded-full bg-${color}/10 text-${color} border border-${color}/20 font-medium`}
+                    className={`text-2xs px-2 py-0.5 rounded-full bg-${color}/10 text-${color} border border-${color}/20 font-medium`}
                   >
                     {tag}
                   </span>
@@ -1384,7 +1385,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span
-                className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                className={`inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border ${
                   isVideo
                     ? 'text-rl-purple bg-rl-purple/10 border-rl-purple/30'
                     : 'text-rl-blue bg-rl-blue/10 border-rl-blue/30'
@@ -1402,7 +1403,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                 {adTypeLabels.map((label) => (
                   <span
                     key={label}
-                    className="text-[9px] px-1.5 py-0.5 rounded bg-rl-surface border border-rl-border text-rl-muted"
+                    className="text-2xs px-1.5 py-0.5 rounded bg-rl-surface border border-rl-border text-rl-muted"
                   >
                     {label}
                   </span>
@@ -1444,7 +1445,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                     setLastCreativeId(null)
                   }}
                   title={t('comum.excluir')}
-                  className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                  className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -1456,7 +1457,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                 generate()
               }}
               disabled={loading}
-              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all disabled:opacity-50"
+              className="btn-secondary btn-sm"
             >
               <RotateCcw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               {t('criativos.modulo.regerar')}
@@ -1488,7 +1489,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
   // ── Peças da tela de configuração (o vídeo usa numa tela só) ────────────────
   const selectProduto = productList.length > 0 && (
     <div>
-      <label className="text-[11px] font-bold text-rl-text block mb-1">{t('criativos.modulo.produtoServico')}</label>
+      <label className="text-2xs font-bold text-rl-text block mb-1">{t('criativos.modulo.produtoServico')}</label>
       <select
         value={selectedProductId}
         onChange={(e) => setSelectedProductId(e.target.value)}
@@ -1506,7 +1507,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
   )
   const selectPersona = personaList.length > 0 && (
     <div>
-      <label className="text-[11px] font-bold text-rl-text block mb-1">{t('criativos.modulo.personaPublico')}</label>
+      <label className="text-2xs font-bold text-rl-text block mb-1">{t('criativos.modulo.personaPublico')}</label>
       <select
         value={selectedPersonaId}
         onChange={(e) => setSelectedPersonaId(e.target.value)}
@@ -1522,7 +1523,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
   )
   const selectOferta = ofertaList.length > 0 && (
     <div>
-      <label className="text-[11px] font-bold text-rl-text block mb-1">{t('criativos.modulo.oferta')}</label>
+      <label className="text-2xs font-bold text-rl-text block mb-1">{t('criativos.modulo.oferta')}</label>
       <select
         value={selectedOfertaId}
         onChange={(e) => setSelectedOfertaId(e.target.value)}
@@ -1547,7 +1548,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                 >
                   <span className="text-xs font-semibold text-rl-muted flex-1">{t('criativos.modulo.solicitacao')}</span>
                   {instructionOverride !== null && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-rl-blue/10 border border-rl-blue/20 text-rl-blue font-medium">
+                    <span className="text-2xs px-1.5 py-0.5 rounded-full bg-rl-blue/10 border border-rl-blue/20 text-rl-blue font-medium">
                       {t('criativos.modulo.editado')}
                     </span>
                   )}
@@ -1571,7 +1572,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                         </p>
                         <button
                           onClick={() => setInstructionOverride(null)}
-                          className="flex items-center gap-1 text-[10px] text-rl-muted hover:text-rl-blue transition-colors"
+                          className="flex items-center gap-1 text-2xs text-rl-muted hover:text-rl-blue transition-colors"
                         >
                           <RotateCcw className="w-3 h-3" /> {t('criativos.modulo.restaurarAuto')}
                         </button>
@@ -1589,7 +1590,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                 >
                   <span className="text-xs font-semibold text-rl-muted flex-1">System Prompt</span>
                   {(metodologiaOverride !== null || diretrizesOverride !== null) && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-rl-blue/10 border border-rl-blue/20 text-rl-blue font-medium">
+                    <span className="text-2xs px-1.5 py-0.5 rounded-full bg-rl-blue/10 border border-rl-blue/20 text-rl-blue font-medium">
                       {t('criativos.modulo.editado')}
                     </span>
                   )}
@@ -1606,7 +1607,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                       <div className="border-t border-rl-border divide-y divide-rl-border/60">
                         {/* Metodologia — editável */}
                         <div className="px-4 py-3 space-y-2">
-                          <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wide">
+                          <p className="text-2xs font-bold text-rl-muted uppercase tracking-wide">
                             {isVideo ? t('criativos.modulo.habilidade') : t('criativos.modulo.metodologia')}
                           </p>
                           <AutoResizeTextarea
@@ -1621,7 +1622,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                               </p>
                               <button
                                 onClick={() => setMetodologiaOverride(null)}
-                                className="flex items-center gap-1 text-[10px] text-rl-muted hover:text-rl-blue transition-colors"
+                                className="flex items-center gap-1 text-2xs text-rl-muted hover:text-rl-blue transition-colors"
                               >
                                 <RotateCcw className="w-3 h-3" /> {t('criativos.modulo.restaurarPadrao')}
                               </button>
@@ -1630,7 +1631,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                         </div>
                         {/* Diretrizes — editável + linha bloqueada */}
                         <div className="px-4 py-3 space-y-2">
-                          <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wide">
+                          <p className="text-2xs font-bold text-rl-muted uppercase tracking-wide">
                             {t('criativos.modulo.diretrizes')}
                           </p>
                           <AutoResizeTextarea
@@ -1649,7 +1650,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                               </p>
                               <button
                                 onClick={() => setDiretrizesOverride(null)}
-                                className="flex items-center gap-1 text-[10px] text-rl-muted hover:text-rl-blue transition-colors"
+                                className="flex items-center gap-1 text-2xs text-rl-muted hover:text-rl-blue transition-colors"
                               >
                                 <RotateCcw className="w-3 h-3" /> {t('criativos.modulo.restaurarPadrao')}
                               </button>
@@ -1658,7 +1659,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                         </div>
                         {/* Estrutura — somente leitura */}
                         <div className="px-4 py-3 space-y-2">
-                          <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wide">
+                          <p className="text-2xs font-bold text-rl-muted uppercase tracking-wide">
                             {isVideo ? t('criativos.modulo.formatoTela') : t('criativos.modulo.estrutura')}
                           </p>
                           <pre className="text-xs text-rl-muted font-mono leading-relaxed whitespace-pre-wrap bg-rl-surface/60 rounded-lg px-3 py-2.5 border border-rl-border/40">
@@ -1675,7 +1676,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
 
               {/* Error */}
               {error && (
-                <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 text-red-400 text-sm">
+                <div className="flex items-start gap-2 bg-rl-red/10 border border-rl-red/20 rounded-xl px-4 py-3 text-rl-red text-sm">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{error}</span>
                 </div>
@@ -1687,7 +1688,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
   const videoSetup = (
     <div className="space-y-4">
       <div className="rounded-xl border border-rl-border bg-rl-surface/40 p-3 space-y-3">
-        <p className="text-[11px] text-rl-muted leading-snug">
+        <p className="text-2xs text-rl-muted leading-snug">
           {t('criativos.modulo.videoIntro')}
         </p>
         {productList.length || personaList.length || ofertaList.length ? (
@@ -1697,7 +1698,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
             {selectOferta}
           </div>
         ) : (
-          <p className="text-[11px] text-rl-muted leading-snug">
+          <p className="text-2xs text-rl-muted leading-snug">
             {t('criativos.modulo.semCadastro')}
           </p>
         )}
@@ -1707,14 +1708,14 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
 
       <div className="flex items-center justify-end gap-3 pt-1">
         {loading && (
-          <p className="text-[11px] text-rl-muted leading-snug text-right">
+          <p className="text-2xs text-rl-muted leading-snug text-right">
             {t('criativos.modulo.demora')}
           </p>
         )}
         <button
           onClick={generate}
           disabled={loading}
-          className="btn-primary flex items-center gap-2 text-sm px-6 py-2.5 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="btn-primary"
         >
           {loading ? (
             <>
@@ -1733,52 +1734,15 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
   return (
     <div className="space-y-6">
       {/* Sub-tabs: Copy (fluxo atual) | Visual com IA (novo) */}
-      <div className="flex items-center gap-1 p-1 rounded-xl bg-rl-surface border border-rl-border w-fit">
-        <button
-          type="button"
-          onClick={() => setTopTab('copy')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-            topTab === 'copy'
-              ? 'bg-rl-purple text-white shadow-sm'
-              : 'text-rl-muted hover:text-rl-text'
-          }`}
-        >
-          Copy
-        </button>
-        <button
-          type="button"
-          onClick={() => setTopTab('visual')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
-            topTab === 'visual'
-              ? 'bg-rl-purple text-white shadow-sm'
-              : 'text-rl-muted hover:text-rl-text'
-          }`}
-        >
-          {t('criativos.modulo.abaVisual')}
-        </button>
-        <button
-          type="button"
-          onClick={() => setTopTab('wireframes')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
-            topTab === 'wireframes'
-              ? 'bg-rl-purple text-white shadow-sm'
-              : 'text-rl-muted hover:text-rl-text'
-          }`}
-        >
-          📐 Wireframes
-        </button>
-        <button
-          type="button"
-          onClick={() => setTopTab('roteiros')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
-            topTab === 'roteiros'
-              ? 'bg-rl-purple text-white shadow-sm'
-              : 'text-rl-muted hover:text-rl-text'
-          }`}
-        >
-          {t('criativos.modulo.abaRoteiros')}
-        </button>
-      </div>
+      <Tabs
+        valor={topTab} onChange={setTopTab}
+        opcoes={[
+          { id: 'copy', label: 'Copy' },
+          { id: 'visual', label: t('criativos.modulo.abaVisual') },
+          { id: 'wireframes', label: 'Wireframes' },
+          { id: 'roteiros', label: t('criativos.modulo.abaRoteiros') },
+        ]}
+      />
 
       {topTab === 'visual' && <CriativoVisualPanel project={project} />}
 
@@ -1852,7 +1816,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
               <p className="text-xs font-bold text-rl-text">
                 {t('criativos.modulo.variacoesCampeao')} <span className="text-rl-purple">{variacaoRef.adName || t('criativos.modulo.semNome')}</span>
               </p>
-              <p className="text-[11px] text-rl-muted mt-0.5">
+              <p className="text-2xs text-rl-muted mt-0.5">
                 {t('criativos.modulo.variacoesDesc')}
               </p>
             </div>
@@ -1860,7 +1824,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
               type="button"
               onClick={() => setVariacaoRef(null)}
               title={t('criativos.modulo.removerReferencia')}
-              className="p-1 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all shrink-0"
+              className="p-1 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all shrink-0"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -1873,10 +1837,10 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
       <div className="space-y-4">
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-rl-muted">
+            <span className="text-2xs font-bold uppercase tracking-wider text-rl-muted">
               {t(`criativos.modulo.passos.${wizardStep}`)}
             </span>
-            <span className="ml-auto text-[11px] font-semibold text-rl-muted tabular-nums">
+            <span className="ml-auto text-2xs font-semibold text-rl-muted tabular-nums">
               {t('criativos.modulo.pergunta', { n: stepIndex + 1, total: wizardSteps.length })}
             </span>
           </div>
@@ -1892,7 +1856,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
           {/* ── Escopo de produto + persona (opcional) ─────────────────────── */}
           {wizardStep === 'escopo' && (
             <div className="rounded-xl border border-rl-border bg-rl-surface/40 p-3 space-y-3">
-              <p className="text-[11px] text-rl-muted leading-snug">
+              <p className="text-2xs text-rl-muted leading-snug">
                 {t('criativos.modulo.escopoAjuda')}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1900,7 +1864,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                 {selectPersona}
               </div>
               {!isVideo && selectedPersona && (
-                <p className="text-[11px] text-rl-blue leading-snug">
+                <p className="text-2xs text-rl-blue leading-snug">
                   {t('criativos.modulo.doresDaPersona')} <strong>{selectedPersona.name}</strong>.
                 </p>
               )}
@@ -1910,7 +1874,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
           {/* ── Funil (obrigatório) — define objetivo e CTA do anúncio ──────── */}
           {wizardStep === 'funil' && (
             <div className="space-y-2.5">
-              <p className="text-[11px] text-rl-muted leading-snug">
+              <p className="text-2xs text-rl-muted leading-snug">
                 {t('criativos.modulo.funilAjuda')}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1922,7 +1886,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                       <span className="text-base leading-none mt-0.5">{f.icon}</span>
                       <span className="min-w-0">
                         <span className={`block text-xs font-bold leading-tight ${on ? 'text-rl-blue' : 'text-rl-text'}`}>{rotuloFunil(f.id)}</span>
-                        <span className="block text-[10px] text-rl-muted leading-tight mt-0.5">{metaFunil(f.id)}</span>
+                        <span className="block text-2xs text-rl-muted leading-tight mt-0.5">{metaFunil(f.id)}</span>
                       </span>
                     </button>
                   )
@@ -1934,7 +1898,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
           {/* ── Nível de consciência (obrigatório) ───────────────────────────── */}
           {wizardStep === 'nivel' && (
             <div className="space-y-2.5">
-              <p className="text-[11px] text-rl-muted leading-snug">
+              <p className="text-2xs text-rl-muted leading-snug">
                 {t('criativos.modulo.nivelAjuda')}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1943,12 +1907,12 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                   return (
                     <button key={n.id} onClick={() => setNivel(on ? '' : n.id)}
                       className={`flex items-start gap-2 rounded-lg p-2.5 text-left border transition-all ${on ? 'bg-rl-purple/10 border-rl-purple/50' : 'bg-rl-surface border-rl-border hover:border-rl-purple/30'}`}>
-                      <span className={`text-[10px] font-bold leading-none mt-0.5 w-4 h-4 shrink-0 rounded-full flex items-center justify-center ${on ? 'bg-rl-purple text-white' : 'bg-rl-border/60 text-rl-muted'}`}>
+                      <span className={`text-3xs font-bold leading-none mt-0.5 w-4 h-4 shrink-0 rounded-full flex items-center justify-center ${on ? 'bg-rl-fill text-white' : 'bg-rl-border/60 text-rl-muted'}`}>
                         {n.num}
                       </span>
                       <span className="min-w-0">
                         <span className={`block text-xs font-bold leading-tight ${on ? 'text-rl-purple' : 'text-rl-text'}`}>{rotuloNivel(n.id)}</span>
-                        <span className="block text-[10px] text-rl-muted leading-tight mt-0.5">{dicaNivel(n.id)}</span>
+                        <span className="block text-2xs text-rl-muted leading-tight mt-0.5">{dicaNivel(n.id)}</span>
                       </span>
                     </button>
                   )
@@ -1968,12 +1932,12 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                     {isVideo ? t('criativos.modulo.quantosRoteiros') : t('criativos.modulo.quantosHeadlines')}
                   </label>
                   {blocosAtuais > 0 && (
-                    <span className="ml-auto text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-rl-blue/15 text-rl-blue border border-rl-blue/30">
+                    <span className="ml-auto text-2xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-rl-blue/15 text-rl-blue border border-rl-blue/30">
                       {t('criativos.modulo.emBlocos', { qtd: quantidade, count: blocosAtuais })}
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-rl-muted leading-snug">
+                <p className="text-2xs text-rl-muted leading-snug">
                   {isVideo ? t('criativos.modulo.distribuidoVideo') : t('criativos.modulo.distribuidoEstatico')}
                 </p>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -1990,7 +1954,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                       {q}
                     </button>
                   ))}
-                  <span className="text-[10px] text-rl-muted px-1">{t('comum.ou')}</span>
+                  <span className="text-2xs text-rl-muted px-1">{t('comum.ou')}</span>
                   <input
                     type="number"
                     min={1}
@@ -2004,7 +1968,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                   />
                 </div>
                 {qtdInsuficiente && (
-                  <p className="text-[11px] text-red-400 leading-snug">
+                  <p className="text-2xs text-rl-red leading-snug">
                     {t(isVideo ? 'criativos.modulo.insuficienteVideo' : 'criativos.modulo.insuficienteEstatico', { qtd: quantidade, blocos: blocosAtuais })}
                   </p>
                 )}
@@ -2017,7 +1981,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                     <label className="label-field">
                       {t('criativos.modulo.dores')}
                       {selectedDores.length > 0 && (
-                        <span className="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rl-purple/20 text-rl-purple border border-rl-purple/30">
+                        <span className="ml-2 text-2xs font-bold px-2 py-0.5 rounded-full bg-rl-purple/20 text-rl-purple border border-rl-purple/30">
                           {t('criativos.modulo.nSelecionadas', { count: selectedDores.length })} ·{' '}
                           {t('criativos.modulo.nHeadlines', { count: staticTotalQty })}
                         </span>
@@ -2071,7 +2035,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                               </button>
                               <button
                                 onClick={cancelDorEdit}
-                                className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+                                className="btn-secondary btn-sm"
                               >
                                 <X className="w-3 h-3" /> {t('comum.cancelar')}
                               </button>
@@ -2109,10 +2073,10 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                               </p>
                               <div className="flex items-center gap-1.5 mt-0.5">
                                 {dor.personaName && (
-                                  <p className="text-[10px] text-rl-muted">{dor.personaName === 'Personalizada' ? t('criativos.modulo.personalizada') : dor.personaName}</p>
+                                  <p className="text-2xs text-rl-muted">{dor.personaName === 'Personalizada' ? t('criativos.modulo.personalizada') : dor.personaName}</p>
                                 )}
                                 {isCustom && (
-                                  <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-rl-blue/10 border border-rl-blue/20 text-rl-blue font-medium">
+                                  <span className="text-2xs px-1.5 py-0.5 rounded-full bg-rl-blue/10 border border-rl-blue/20 text-rl-blue font-medium">
                                     {t('criativos.modulo.personalizada')}
                                   </span>
                                 )}
@@ -2139,7 +2103,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                                     deleteCustomDor(dor.id)
                                   }}
                                   title={t('comum.remover')}
-                                  className="p-1 rounded hover:bg-red-400/10 transition-all text-rl-muted hover:text-red-400"
+                                  className="p-1 rounded hover:bg-rl-red/10 transition-all text-rl-muted hover:text-rl-red"
                                 >
                                   <X className="w-3 h-3" />
                                 </button>
@@ -2162,12 +2126,12 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                                     <span className="text-xs font-medium text-rl-purple flex-1 leading-tight">
                                       {t(`criativos.modulo.tipos.${type.id}`)}
                                     </span>
-                                    <span className="text-[10px] font-bold text-rl-purple/80 shrink-0">
+                                    <span className="text-2xs font-bold text-rl-purple/80 shrink-0">
                                       {t('criativos.modulo.nHeadlines', { count: staticQtyByBlock[`${dor.id}::${typeId}`] ?? 0 })}
                                     </span>
                                     <button
                                       onClick={() => toggleDorType(dor.id, typeId)}
-                                      className="p-0.5 rounded text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all shrink-0"
+                                      className="p-0.5 rounded text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all shrink-0"
                                       title={t('comum.remover')}
                                     >
                                       <X className="w-3 h-3" />
@@ -2209,7 +2173,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
 
                               {Object.keys(cfg.typeQtys || {}).length === 0 &&
                                 openTypeSelectorDorId !== dor.id && (
-                                  <p className="text-[10px] text-red-400">
+                                  <p className="text-2xs text-rl-red">
                                     {t('criativos.modulo.selecioneTipo')}
                                   </p>
                                 )}
@@ -2236,7 +2200,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
           {wizardStep === 'obs' && (
             <div className="space-y-4">
               {/* Resumo das escolhas */}
-              <div className="rounded-xl border border-rl-border bg-rl-surface/40 p-3 text-[11px] text-rl-muted space-y-0.5">
+              <div className="rounded-xl border border-rl-border bg-rl-surface/40 p-3 text-2xs text-rl-muted space-y-0.5">
                 <p><span className="text-rl-text font-semibold">{t('criativos.modulo.resumoFunil')}</span> {selectedFunil ? rotuloFunil(selectedFunil) : '—'}</p>
                 <p><span className="text-rl-text font-semibold">{t('criativos.modulo.resumoNivel')}</span> {nivel ? t('criativos.modulo.nivelN', { num: NIVEIS_BY_ID[nivel].num, rotulo: rotuloNivel(nivel) }) : '—'}</p>
                 <p><span className="text-rl-text font-semibold">{t('criativos.modulo.resumoTotal')}</span> {t('criativos.modulo.totalHeadlines', { qtd: staticTotalQty, blocos: blocosAtuais })}</p>
@@ -2249,7 +2213,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                 <label className="label-field !mb-0">
                   {t('criativos.modulo.detalhes')} <span className="text-rl-muted font-normal">{t('criativos.modulo.opcional')}</span>
                 </label>
-                <p className="text-[11px] text-rl-muted leading-snug">
+                <p className="text-2xs text-rl-muted leading-snug">
                   {t('criativos.modulo.detalhesAjuda')}
                 </p>
                 <AutoResizeTextarea
@@ -2257,7 +2221,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                   onChange={(e) => setExtraDetails(e.target.value.slice(0, 5000))}
                   className="input-field w-full text-sm min-h-[64px]"
                 />
-                <p className="text-[11px] text-rl-muted text-right tabular-nums">{extraDetails.length} / 5000</p>
+                <p className="text-2xs text-rl-muted text-right tabular-nums">{extraDetails.length} / 5000</p>
               </div>
             </div>
           )}
@@ -2281,7 +2245,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                 qtdInsuficiente ||
                 selectedDores.length === 0 || dorsPendingType.length > 0 || loading
               }
-              className="btn-primary flex items-center gap-2 text-sm px-6 py-2.5 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="btn-primary"
             >
               {loading ? (
                 <>
@@ -2297,7 +2261,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
             <button
               onClick={nextWizardStep}
               disabled={!canAdvanceWizard(wizardStep)}
-              className="btn-primary flex items-center gap-2 text-sm px-6 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn-primary"
             >
               {wizardStep === 'funil' && !selectedFunil
                 ? t('criativos.modulo.escolhaFunil')
@@ -2343,7 +2307,7 @@ function ClientHistoryPanel({ history, busy, onLoad, openItem, setOpenItem }) {
           <h3 className="text-sm font-bold text-rl-text">{t('criativos.modulo.anunciosClientes')}</h3>
         </div>
         <button onClick={onLoad} disabled={busy}
-          className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all disabled:opacity-50">
+          className="btn-secondary btn-sm">
           {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />}
           {history === null ? t('criativos.modulo.carregar') : t('criativos.modulo.atualizar')}
         </button>
@@ -2360,7 +2324,7 @@ function ClientHistoryPanel({ history, busy, onLoad, openItem, setOpenItem }) {
             <div key={g.email}>
               <div className="flex items-center gap-2 mb-1.5">
                 <span className="text-xs font-bold text-rl-text">{g.name || g.email}</span>
-                <span className="text-[10px] text-rl-muted">{g.email} · {t('criativos.modulo.nAnuncios', { count: g.items.length })}</span>
+                <span className="text-2xs text-rl-muted">{g.email} · {t('criativos.modulo.nAnuncios', { count: g.items.length })}</span>
               </div>
               <div className="space-y-1.5">
                 {g.items.map((h) => {
@@ -2369,16 +2333,16 @@ function ClientHistoryPanel({ history, busy, onLoad, openItem, setOpenItem }) {
                     <div key={h.id} className="rounded-lg border border-rl-border bg-rl-surface overflow-hidden">
                       <button onClick={() => setOpenItem(open ? null : h.id)}
                         className="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-rl-surface/70 transition-all">
-                        <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${h.mode === 'video' ? 'text-rl-purple bg-rl-purple/10 border-rl-purple/30' : 'text-rl-blue bg-rl-blue/10 border-rl-blue/30'}`}>
+                        <span className={`inline-flex items-center gap-1 text-2xs font-bold px-1.5 py-0.5 rounded-full border ${h.mode === 'video' ? 'text-rl-purple bg-rl-purple/10 border-rl-purple/30' : 'text-rl-blue bg-rl-blue/10 border-rl-blue/30'}`}>
                           {h.mode === 'video' ? '🎬' : '🖼️'}
                         </span>
-                        {h.funil_label && <span className="text-[10px] px-1.5 py-0.5 rounded bg-rl-surface border border-rl-border text-rl-muted truncate max-w-[40%]">{h.funil_label}</span>}
-                        <span className="text-[10px] text-rl-muted ml-auto shrink-0">{fmt(h.created_at)}</span>
+                        {h.funil_label && <span className="text-2xs px-1.5 py-0.5 rounded bg-rl-surface border border-rl-border text-rl-muted truncate max-w-[40%]">{h.funil_label}</span>}
+                        <span className="text-2xs text-rl-muted ml-auto shrink-0">{fmt(h.created_at)}</span>
                         {open ? <ChevronUp className="w-3.5 h-3.5 text-rl-muted shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 text-rl-muted shrink-0" />}
                       </button>
                       {open && (
                         <div className="px-3 pb-3 pt-1 border-t border-rl-border">
-                          {h.detalhes && <p className="text-[11px] text-rl-muted italic mb-2">{t('criativos.modulo.detalhesItem', { texto: h.detalhes })}</p>}
+                          {h.detalhes && <p className="text-2xs text-rl-muted italic mb-2">{t('criativos.modulo.detalhesItem', { texto: h.detalhes })}</p>}
                           <MarkdownBlock content={h.content || ''} />
                         </div>
                       )}
@@ -2456,15 +2420,15 @@ function RoteirosValidadosPanel({ project, onGerarVariacoes }) {
           </div>
         </div>
         <button type="button" onClick={load} disabled={busy}
-          className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rl-muted hover:text-rl-text border border-rl-border">
+          className="btn-secondary btn-sm shrink-0">
           {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />} {t('criativos.modulo.atualizar')}
         </button>
       </div>
 
       {error && (
-        <div className="flex items-start gap-2 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 mb-3">
-          <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-          <p className="text-xs text-red-400">{error}</p>
+        <div className="flex items-start gap-2 rounded-lg border border-rl-red/30 bg-rl-red/10 px-3 py-2 mb-3">
+          <AlertTriangle className="w-4 h-4 text-rl-red shrink-0 mt-0.5" />
+          <p className="text-xs text-rl-red">{error}</p>
         </div>
       )}
 
@@ -2486,28 +2450,28 @@ function RoteirosValidadosPanel({ project, onGerarVariacoes }) {
                   className="w-full flex items-center gap-2 px-3 py-2.5 text-left hover:bg-rl-surface">
                   <Video className="w-4 h-4 text-rl-purple shrink-0" />
                   <span className="text-xs font-semibold text-rl-text truncate flex-1">{it.ad_name || t('criativos.modulo.anuncioSemNome')}</span>
-                  <span className="text-[10px] text-rl-muted shrink-0">{fmt(it.created_at)}</span>
+                  <span className="text-2xs text-rl-muted shrink-0">{fmt(it.created_at)}</span>
                   {open ? <ChevronUp className="w-3.5 h-3.5 text-rl-muted shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 text-rl-muted shrink-0" />}
                 </button>
                 {open && (
                   <div className="px-3 pb-3 pt-1 border-t border-rl-border">
                     {(it.account || it.user_name) && (
-                      <p className="text-[11px] text-rl-muted italic mb-2">
+                      <p className="text-2xs text-rl-muted italic mb-2">
                         {it.account ? t('criativos.modulo.conta', { conta: it.account }) : ''}{it.account && it.user_name ? ' · ' : ''}{it.user_name ? t('criativos.modulo.salvoPor', { nome: it.user_name }) : ''}
                       </p>
                     )}
-                    <p className="text-[13px] leading-relaxed text-rl-text whitespace-pre-wrap">{it.transcription}</p>
+                    <p className="text-13 leading-relaxed text-rl-text whitespace-pre-wrap">{it.transcription}</p>
                     <div className="flex items-center gap-2 mt-3 flex-wrap">
                       <button type="button" onClick={() => onGerarVariacoes(it)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-white bg-rl-purple hover:bg-rl-purple/90">
+                        className="btn-primary btn-sm">
                         <Sparkles className="w-3.5 h-3.5" /> {t('criativos.modulo.gerarVariacoes')}
                       </button>
                       <button type="button" onClick={() => copy(it)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-rl-muted hover:text-rl-text border border-rl-border">
+                        className="btn-secondary btn-sm">
                         {copiedId === it.id ? <Check className="w-3.5 h-3.5 text-rl-green" /> : <Copy className="w-3.5 h-3.5" />} {copiedId === it.id ? t('criativos.modulo.copiado') : t('comum.copiar')}
                       </button>
                       <button type="button" onClick={() => remove(it.id)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-red-400 hover:text-red-300 border border-red-400/30">
+                        className="btn-danger btn-sm">
                         <Trash2 className="w-3.5 h-3.5" /> {t('comum.excluir')}
                       </button>
                     </div>
@@ -2546,7 +2510,7 @@ function AprovacaoButton({ creative, project, onClick }) {
     <button
       onClick={onClick}
       title={t('criativos.modulo.aprovacaoTitle')}
-      className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-rl-purple/10 border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/20 transition-all"
+      className="btn-soft btn-sm"
     >
       <Send className="w-3.5 h-3.5" /> {label}
     </button>

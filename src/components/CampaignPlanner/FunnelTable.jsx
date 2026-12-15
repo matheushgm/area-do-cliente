@@ -16,7 +16,7 @@ export default function FunnelTable({
   const { t } = useI18n()
   return (
     <div>
-      <div className={`${FUNNEL_GRID} !hidden sm:!grid px-2 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-rl-muted`}>
+      <div className={`${FUNNEL_GRID} !hidden sm:!grid px-2 pb-1.5 text-2xs font-semibold uppercase tracking-wider text-rl-muted`}>
         <span>{t('campanhas.tabela.etapaCampanha')}</span>
         <span className="text-right">%</span>
         <span className="text-right">{t('campanhas.tabela.valor')}</span>

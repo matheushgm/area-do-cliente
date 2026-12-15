@@ -106,7 +106,7 @@ export default function DevEditor() {
           <summary className="text-xs text-rl-muted cursor-pointer">Markdown atual (vídeo)</summary>
           <pre
             data-testid="md-video"
-            className="text-[11px] whitespace-pre-wrap bg-rl-surface border border-rl-border rounded-xl p-3 mt-2"
+            className="text-2xs whitespace-pre-wrap bg-rl-surface border border-rl-border rounded-xl p-3 mt-2"
           >
             {video}
           </pre>
@@ -127,7 +127,7 @@ export default function DevEditor() {
           </summary>
           <pre
             data-testid="md-estatico"
-            className="text-[11px] whitespace-pre-wrap bg-rl-surface border border-rl-border rounded-xl p-3 mt-2"
+            className="text-2xs whitespace-pre-wrap bg-rl-surface border border-rl-border rounded-xl p-3 mt-2"
           >
             {estatico}
           </pre>
@@ -147,7 +147,7 @@ export default function DevEditor() {
           </summary>
           <pre
             data-testid="md-analise"
-            className="text-[11px] whitespace-pre-wrap bg-rl-surface border border-rl-border rounded-xl p-3 mt-2"
+            className="text-2xs whitespace-pre-wrap bg-rl-surface border border-rl-border rounded-xl p-3 mt-2"
           >
             {analise}
           </pre>
@@ -165,7 +165,7 @@ export default function DevEditor() {
             rodape="Salva automaticamente (simulado)"
           />
           <div className="border-t border-rl-border pt-3">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-rl-muted mb-1">
+            <p className="text-2xs font-semibold uppercase tracking-wider text-rl-muted mb-1">
               Leitura (HubInformacoes)
             </p>
             <ObservacoesLeitura texto={obs} />
@@ -212,14 +212,14 @@ export default function DevEditor() {
           placeholder="Digite…"
         />
         <div className="rounded-xl border border-rl-blue/30 bg-rl-blue/5 px-4 py-3">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-rl-blue mb-2">
+          <p className="text-2xs font-bold uppercase tracking-wider text-rl-blue mb-2">
             MarkdownView (12px, como na Central)
           </p>
           <MarkdownView content={livre} className="md-prose--xs" />
         </div>
         <pre
           data-testid="md-livre"
-          className="text-[11px] whitespace-pre-wrap bg-rl-surface border border-rl-border rounded-xl p-3"
+          className="text-2xs whitespace-pre-wrap bg-rl-surface border border-rl-border rounded-xl p-3"
         >
           {livre}
         </pre>

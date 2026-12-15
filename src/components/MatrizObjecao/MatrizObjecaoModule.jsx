@@ -83,11 +83,7 @@ export default function MatrizObjecaoModule({ project }) {
         </div>
         <button
           onClick={handleShare}
-          className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl border transition-all shrink-0 ${
-            copied
-              ? 'bg-rl-green/10 border-rl-green/30 text-rl-green'
-              : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/30'
-          }`}
+          className={`btn-secondary btn-sm shrink-0 ${copied ? 'bg-rl-green/10 border-rl-green/30 text-rl-green' : ''}`}
           title={t('matrizObjecao.compartilharTitle')}
         >
           {copied
@@ -105,8 +101,8 @@ export default function MatrizObjecaoModule({ project }) {
               <tr className="bg-rl-surface/60 border-b border-rl-border">
                 {COLUMNS.map((c) => (
                   <th key={c.id} className="text-left px-3 py-2.5 align-top min-w-[200px]">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-rl-text">{c.label}</span>
-                    <span className="block text-[10px] text-rl-muted font-normal normal-case mt-0.5">{c.hint}</span>
+                    <span className="text-2xs font-black uppercase tracking-wider text-rl-text">{c.label}</span>
+                    <span className="block text-2xs text-rl-muted font-normal normal-case mt-0.5">{c.hint}</span>
                   </th>
                 ))}
                 <th className="w-10 px-2" />
@@ -136,7 +132,7 @@ export default function MatrizObjecaoModule({ project }) {
                     <td className="px-1 py-2 text-center">
                       <button
                         onClick={() => removeRow(row.id)}
-                        className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                        className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
                         title={t('matrizObjecao.removerLinha')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -159,7 +155,7 @@ export default function MatrizObjecaoModule({ project }) {
       </div>
 
       {rows.length > 0 && (
-        <p className="text-[11px] text-rl-muted text-center">
+        <p className="text-2xs text-rl-muted text-center">
           {t('matrizObjecao.contagem', { count: filledCount })}
         </p>
       )}

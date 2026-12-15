@@ -71,7 +71,7 @@ function SingleSelect({ question = {}, options = [], value, onChange }) {
               onClick={() => setValue(opt.value)}
               className={`w-full text-left px-4 py-3 rounded-xl border transition-all flex items-center gap-3 ${
                 selected
-                  ? 'bg-rl-purple/10 border-rl-purple/50 text-rl-purple shadow-glow'
+                  ? 'bg-rl-purple/10 border-rl-purple/50 text-rl-purple'
                   : 'bg-rl-surface border-rl-border text-rl-text hover:border-rl-purple/30 hover:bg-rl-surface/80'
               }`}
             >
@@ -156,7 +156,7 @@ function YesNo({ question = {}, options = [], value, onChange }) {
               onClick={() => setValue(opt.value)}
               className={`px-4 py-4 rounded-xl border text-sm font-semibold transition-all ${
                 selected
-                  ? 'bg-rl-purple/10 border-rl-purple/50 text-rl-purple shadow-glow'
+                  ? 'bg-rl-purple/10 border-rl-purple/50 text-rl-purple'
                   : 'bg-rl-surface border-rl-border text-rl-text hover:border-rl-purple/30'
               }`}
             >
@@ -266,7 +266,7 @@ function Scale({ options = [], value, onChange }) {
             title={opt.label}
             className={`flex-1 px-2 py-3 rounded-xl border text-sm font-bold transition-all ${
               selected
-                ? 'bg-rl-purple/10 border-rl-purple/50 text-rl-purple shadow-glow'
+                ? 'bg-rl-purple/10 border-rl-purple/50 text-rl-purple'
                 : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-text hover:border-rl-purple/30'
             }`}
           >

@@ -1,0 +1,21 @@
+# Só avisa (X vermelho no commit ou no PR): não impede o push nem o deploy da Vercel.
+name: Lint
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint -- --quiet
+      - run: node scripts/design_inventario.mjs --check

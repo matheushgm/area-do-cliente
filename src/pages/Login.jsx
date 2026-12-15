@@ -68,7 +68,7 @@ export default function Login() {
   }
 
   return (
-    <div className="fx min-h-screen bg-gradient-dark flex items-center justify-center px-4 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-dark flex items-center justify-center px-4 relative overflow-hidden">
       {/* Background orbs */}
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-rl-purple/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-rl-blue/10 rounded-full blur-3xl pointer-events-none" />
@@ -82,7 +82,12 @@ export default function Login() {
           <img
             src="/verta/logo-vertical.png"
             alt={t('login.logoAlt')}
-            className="h-28 w-auto mx-auto mb-4 animate-float object-contain"
+            className="h-28 w-auto mx-auto mb-4 animate-float object-contain dark:hidden"
+          />
+          <img
+            src="/verta/logo-branca.png"
+            alt={t('login.logoAlt')}
+            className="h-10 w-auto mx-auto mb-6 animate-float object-contain hidden dark:block"
           />
           <p className="text-rl-muted text-sm mt-1">{t('login.subtitulo')}</p>
         </div>
@@ -123,7 +128,7 @@ export default function Login() {
                   </div>
 
                   {forgotError && (
-                    <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3 text-red-400 text-sm">
+                    <div className="flex items-center gap-2 bg-rl-red/10 border border-rl-red/30 rounded-xl px-4 py-3 text-rl-red text-sm">
                       <span className="shrink-0">⚠</span>
                       {forgotError}
                     </div>
@@ -132,7 +137,7 @@ export default function Login() {
                   <button
                     type="submit"
                     disabled={forgotLoading}
-                    className="btn-primary w-full flex items-center justify-center gap-2 mt-2"
+                    className="btn-primary btn-lg w-full mt-2"
                   >
                     {forgotLoading ? (
                       <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -208,7 +213,7 @@ export default function Login() {
 
                 {/* Error */}
                 {(error || authError) && (
-                  <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3 text-red-400 text-sm animate-fade-in">
+                  <div className="flex items-center gap-2 bg-rl-red/10 border border-rl-red/30 rounded-xl px-4 py-3 text-rl-red text-sm animate-fade-in">
                     <span className="w-4 h-4 shrink-0">⚠</span>
                     {authError || error}
                   </div>
@@ -218,7 +223,7 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={loading || loadingGoogle}
-                  className="btn-primary w-full flex items-center justify-center gap-2 mt-2"
+                  className="btn-primary btn-lg w-full mt-2"
                 >
                   {loading ? (
                     <>
@@ -245,7 +250,7 @@ export default function Login() {
                     type="button"
                     onClick={handleGoogle}
                     disabled={loading || loadingGoogle}
-                    className="w-full flex items-center justify-center gap-3 px-4 py-2.5 rounded-xl border border-rl-border bg-rl-surface hover:bg-rl-surface/80 text-rl-text text-sm font-medium transition-colors disabled:opacity-50"
+                    className="btn-secondary btn-lg w-full"
                   >
                     {loadingGoogle ? (
                       <span className="w-4 h-4 border-2 border-rl-muted/30 border-t-rl-muted rounded-full animate-spin" />

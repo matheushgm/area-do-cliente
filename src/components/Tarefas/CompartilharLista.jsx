@@ -55,7 +55,7 @@ export default function CompartilharLista({ listaId = null, pastaId = null, nome
     <>
       <button
         ref={ref} type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="dialog" aria-expanded={open}
-        className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md bg-ln-accent text-white text-[12px] font-semibold shrink-0 hover:brightness-110 ${FOCO}`}
+        className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md bg-ln-accent text-white text-xs font-semibold shrink-0 hover:brightness-110 ${FOCO}`}
       >
         <Share2 className="w-3.5 h-3.5" /> {t('tarefas.compartilhar.botao')}
       </button>
@@ -64,8 +64,8 @@ export default function CompartilharLista({ listaId = null, pastaId = null, nome
           <div className="flex items-start gap-2.5">
             <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-ln-accent/10 text-ln-accent shrink-0"><Globe className="w-4 h-4" /></span>
             <div className="min-w-0">
-              <p className="text-[14px] font-semibold text-ln-t1">{t('tarefas.compartilhar.titulo')}</p>
-              <p className="text-[12px] text-ln-t3 leading-snug mt-0.5">{t(listaId ? 'tarefas.compartilhar.explicaLista' : 'tarefas.compartilhar.explicaPasta', { nome })}</p>
+              <p className="text-sm font-semibold text-ln-t1">{t('tarefas.compartilhar.titulo')}</p>
+              <p className="text-xs text-ln-t3 leading-snug mt-0.5">{t(listaId ? 'tarefas.compartilhar.explicaLista' : 'tarefas.compartilhar.explicaPasta', { nome })}</p>
             </div>
           </div>
           {link === undefined && <div className="flex justify-center py-3 text-ln-t4"><Loader2 className="w-4 h-4 animate-spin" /></div>}
@@ -76,20 +76,20 @@ export default function CompartilharLista({ listaId = null, pastaId = null, nome
           )}
           {link && (<>
             <div className="flex items-center gap-1.5">
-              <input readOnly value={urlListaPublica(link.token)} onFocus={(e) => e.target.select()} className="ln-input h-9 flex-1 min-w-0 text-[12px]" aria-label={t('tarefas.compartilhar.link')} />
+              <input readOnly value={urlListaPublica(link.token)} onFocus={(e) => e.target.select()} className="ln-input h-9 flex-1 min-w-0 text-xs" aria-label={t('tarefas.compartilhar.link')} />
               <button type="button" onClick={() => copiar(link.token)} className={`ln-primary h-9 px-3 shrink-0 ${FOCO}`}>
                 {copiado ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copiado ? t('tarefas.compartilhar.copiado') : t('tarefas.compartilhar.copiar')}
               </button>
             </div>
-            <div className="flex items-center justify-between gap-2 text-[12px]">
+            <div className="flex items-center justify-between gap-2 text-xs">
               <a href={urlListaPublica(link.token)} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1 text-ln-accent hover:underline rounded ${FOCO}`}>
                 <ExternalLink className="w-3.5 h-3.5" /> {t('tarefas.compartilhar.abrir')}
               </a>
               <span className="text-ln-t4 tabular">{t('tarefas.compartilhar.acessos', { count: link.acessos || 0 })}</span>
             </div>
             <div className="border-t border-ln-ink/5 pt-3 flex items-center justify-between gap-2">
-              <p className="text-[11px] text-ln-t4 leading-snug">{t('tarefas.compartilhar.semDetalhes')}</p>
-              <button type="button" onClick={desativar} disabled={ocupado} className={`shrink-0 text-[12px] font-medium text-ln-red hover:underline rounded disabled:opacity-50 ${FOCO}`}>{t('tarefas.compartilhar.desativar')}</button>
+              <p className="text-2xs text-ln-t4 leading-snug">{t('tarefas.compartilhar.semDetalhes')}</p>
+              <button type="button" onClick={desativar} disabled={ocupado} className={`shrink-0 text-xs font-medium text-ln-red hover:underline rounded disabled:opacity-50 ${FOCO}`}>{t('tarefas.compartilhar.desativar')}</button>
             </div>
           </>)}
         </div>

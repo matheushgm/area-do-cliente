@@ -19,11 +19,13 @@ import {
   countValidacao, vereditoValidacao,
 } from './mecanismoUnicoData'
 import { hydrateMecanismo, buildPitch } from './mecanismoShared'
-import { Label, Field, DynamicStringList, DynamicTable } from './Fields'
+import { Label, DynamicStringList, DynamicTable } from './Fields'
 import MecanismoWizardShell from './MecanismoWizardShell'
 import { StepPitchPreview } from './WizardSteps'
 import { useI18n } from '../../i18n'
 import { instrucaoDeIdioma } from '../../lib/claude'
+import Field from '../UI/Field'
+import Tabs from '../UI/Tabs'
 
 // Rótulo = mecanismo.secoes.<id>, traduzido no render.
 const SECOES = [
@@ -252,7 +254,7 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
         <button
           onClick={handleGenerateAI}
           disabled={aiLoading}
-          className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+          className="btn-secondary btn-sm"
         >
           <RotateCcw className="w-3.5 h-3.5" /> {t('mecanismo.regerarIA')}
         </button>
@@ -261,7 +263,7 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
         <button
           onClick={handleGenerateAI}
           disabled={aiLoading || !pitch}
-          className="flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-xl bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          className="btn-primary btn-sm"
         >
           {aiLoading
             ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> {t('mecanismo.refinando')}</>
@@ -307,7 +309,7 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
           <h3 className="text-sm font-bold text-rl-text">
             {t('mecanismo.posTitulo')}
           </h3>
-          <span className="text-[10px] text-rl-muted ml-auto">
+          <span className="text-2xs text-rl-muted ml-auto">
             {t('mecanismo.posUsa')}
           </span>
         </div>
@@ -319,7 +321,7 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
           <button
             onClick={handleGeneratePositioning}
             disabled={posLoading}
-            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2.5 rounded-xl bg-rl-blue text-white shadow-glow hover:bg-rl-blue/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-primary"
           >
             <Target className="w-4 h-4" /> {t('mecanismo.construirPos')}
           </button>
@@ -348,7 +350,7 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
               <button
                 onClick={handleGeneratePositioning}
                 disabled={posLoading}
-                className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+                className="btn-secondary btn-sm"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> {t('mecanismo.regerar')}
               </button>
@@ -381,15 +383,15 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={copyClientLink}
-            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/30 transition-all"
+            className="btn-secondary btn-sm"
             title={t('mecanismo.linkTitle')}
           >
-            {linkCopied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Link2 className="w-3.5 h-3.5" />}
+            {linkCopied ? <Check className="w-3.5 h-3.5 text-rl-green" /> : <Link2 className="w-3.5 h-3.5" />}
             {linkCopied ? t('mecanismo.linkCopiado') : t('mecanismo.linkCliente')}
           </button>
           <button
             onClick={handleExportPDF}
-            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/30 transition-all"
+            className="btn-secondary btn-sm"
             title={t('mecanismo.pdfTitle')}
           >
             <FileDown className="w-3.5 h-3.5" /> {t('mecanismo.exportarPdf')}
@@ -398,36 +400,23 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
       </div>
 
       {/* Seletor de visão — guiado (passo-a-passo) ou seções (tudo na tela) */}
-      <div className="flex items-center gap-1 p-1 rounded-xl bg-rl-surface border border-rl-border w-fit">
-        {[
-          { id: 'guiado', label: t('mecanismo.visoes.guiado'), Icon: Footprints, hint: t('mecanismo.visoes.guiadoHint') },
-          { id: 'secoes', label: t('mecanismo.visoes.secoes'), Icon: LayoutList, hint: t('mecanismo.visoes.secoesHint') },
-        ].map((v) => {
-          const active = view === v.id
-          return (
-            <button
-              key={v.id}
-              onClick={() => setView(v.id)}
-              title={v.hint}
-              className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg transition-all ${
-                active ? 'bg-rl-purple text-white' : 'text-rl-muted hover:text-rl-text'
-              }`}
-            >
-              <v.Icon className="w-3.5 h-3.5" /> {v.label}
-            </button>
-          )
-        })}
-      </div>
+      <Tabs
+        valor={view} onChange={setView}
+        opcoes={[
+          { id: 'guiado', label: t('mecanismo.visoes.guiado'), icon: Footprints, title: t('mecanismo.visoes.guiadoHint') },
+          { id: 'secoes', label: t('mecanismo.visoes.secoes'), icon: LayoutList, title: t('mecanismo.visoes.secoesHint') },
+        ]}
+      />
 
       {/* Quote-blocks de introdução */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="rounded-xl border border-rl-red/30 bg-rl-red/5 p-4">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-rl-red mb-1">{t('mecanismo.parte', { n: 1 })}</p>
+          <p className="text-2xs font-bold uppercase tracking-wider text-rl-red mb-1">{t('mecanismo.parte', { n: 1 })}</p>
           <p className="text-sm font-bold text-rl-text">{t('mecanismo.secoes.problema')}</p>
           <p className="text-xs text-rl-subtle mt-1">{t('mecanismo.parte1Desc')}</p>
         </div>
         <div className="rounded-xl border border-rl-green/30 bg-rl-green/5 p-4">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-rl-green mb-1">{t('mecanismo.parte', { n: 2 })}</p>
+          <p className="text-2xs font-bold uppercase tracking-wider text-rl-green mb-1">{t('mecanismo.parte', { n: 2 })}</p>
           <p className="text-sm font-bold text-rl-text">{t('mecanismo.secoes.solucao')}</p>
           <p className="text-xs text-rl-subtle mt-1">{t('mecanismo.parte2Desc')}</p>
         </div>
@@ -449,7 +438,7 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
           finalFooter={
             <button
               onClick={() => setView('secoes')}
-              className="btn-secondary flex items-center gap-1.5 text-sm"
+              className="btn-secondary"
             >
               <LayoutList className="w-4 h-4" /> {t('mecanismo.verTudo')}
             </button>
@@ -472,7 +461,7 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
                 <Icon className={`w-4 h-4 text-${s.color}`} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] uppercase tracking-wider text-rl-muted font-bold">{t('mecanismo.secao', { n: SECOES.indexOf(s) + 1 })}</p>
+                <p className="text-2xs uppercase tracking-wider text-rl-muted font-bold">{t('mecanismo.secao', { n: SECOES.indexOf(s) + 1 })}</p>
                 <h3 className="text-sm font-bold text-rl-text">{t(`mecanismo.secoes.${s.id}`)}</h3>
               </div>
               {isOpen
@@ -501,7 +490,7 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
             <div className="flex items-center gap-2">
               <Trophy className="w-4 h-4 text-rl-gold" />
               <h3 className="text-sm font-bold text-rl-text">{t('mecanismo.pitchAoVivo')}</h3>
-              <span className="text-[10px] text-rl-muted ml-auto">{t('mecanismo.pitchAtualiza')}</span>
+              <span className="text-2xs text-rl-muted ml-auto">{t('mecanismo.pitchAtualiza')}</span>
             </div>
             {pitch ? (
               <div className="rounded-xl bg-rl-surface/50 border border-rl-border p-4">
@@ -628,7 +617,7 @@ function SecaoProblema({ data, set, setNested }) {
 
       <div>
         <Label>{t('mecanismo.problemaPasso1')}</Label>
-        <p className="text-[11px] text-rl-muted mb-2">{t('mecanismoPassos.campos.quemCulpar')}</p>
+        <p className="text-2xs text-rl-muted mb-2">{t('mecanismoPassos.campos.quemCulpar')}</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {VILOES.map((v) => {
             const checked = viloesSelected.has(v.id)
@@ -677,7 +666,7 @@ function SecaoProblema({ data, set, setNested }) {
 
       <div>
         <Label>{t('mecanismo.problemaPasso2')}</Label>
-        <p className="text-[11px] text-rl-muted mb-2">
+        <p className="text-2xs text-rl-muted mb-2">
           {t('mecanismoPassos.campos.cadeia')}
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -707,7 +696,7 @@ function SecaoProblema({ data, set, setNested }) {
 
       <div>
         <Label>{t('mecanismo.problemaPasso3')}</Label>
-        <p className="text-[11px] text-rl-muted mb-2">
+        <p className="text-2xs text-rl-muted mb-2">
           {t('mecanismoPassos.campos.qualProva')}
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3">
@@ -718,7 +707,7 @@ function SecaoProblema({ data, set, setNested }) {
                 key={p.id}
                 type="button"
                 onClick={() => toggleProva(p.id)}
-                className={`text-center px-2 py-2 rounded-lg border text-[11px] font-semibold transition-all ${
+                className={`text-center px-2 py-2 rounded-lg border text-2xs font-semibold transition-all ${
                   checked
                     ? 'bg-rl-purple/10 border-rl-purple/50 text-rl-purple'
                     : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-text hover:border-rl-purple/30'
@@ -763,7 +752,7 @@ function SecaoSolucao({ data, set, setNested }) {
 
       <div>
         <Label>{t('mecanismo.solucaoPasso2')}</Label>
-        <p className="text-[11px] text-rl-muted mb-2">{t('mecanismo.solucaoFormato')}</p>
+        <p className="text-2xs text-rl-muted mb-2">{t('mecanismo.solucaoFormato')}</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
           {FORMATOS_NOME.map((f) => {
             const active = data.formatoNome === f.id
@@ -779,7 +768,7 @@ function SecaoSolucao({ data, set, setNested }) {
                 }`}
               >
                 <div className="font-bold">{f.label}</div>
-                <div className="text-[10px] text-rl-muted">{t('mecanismoPassos.campos.exemploCurto', { texto: f.exemplo })}</div>
+                <div className="text-2xs text-rl-muted">{t('mecanismoPassos.campos.exemploCurto', { texto: f.exemplo })}</div>
               </button>
             )
           })}
@@ -798,11 +787,11 @@ function SecaoSolucao({ data, set, setNested }) {
 
       <div>
         <Label>{t('mecanismo.solucaoPasso3')}</Label>
-        <p className="text-[11px] text-rl-muted mb-2">{t('mecanismo.solucaoTecnicas')}</p>
+        <p className="text-2xs text-rl-muted mb-2">{t('mecanismo.solucaoTecnicas')}</p>
         <div className="space-y-3">
           {TECNICAS.map((tc) => (
             <div key={tc.id}>
-              <p className="text-[11px] font-bold text-rl-text mb-1">{tc.label}</p>
+              <p className="text-2xs font-bold text-rl-text mb-1">{tc.label}</p>
               <textarea
                 value={(data.tecnicas || {})[tc.id] || ''}
                 onChange={(e) => setNested('tecnicas', tc.id, e.target.value)}
@@ -999,7 +988,7 @@ function SecaoValidacao({ data, set, count, veredito }) {
           borderLeftColor: veredito.color,
         }}
       >
-        <p className="text-[10px] uppercase tracking-wider font-bold mb-1" style={{ color: veredito.color }}>
+        <p className="text-2xs uppercase tracking-wider font-bold mb-1" style={{ color: veredito.color }}>
           {t('mecanismoPassos.campos.veredito', { count })}
         </p>
         <p className="text-sm font-bold" style={{ color: veredito.color }}>
@@ -1009,7 +998,7 @@ function SecaoValidacao({ data, set, count, veredito }) {
 
       <div>
         <Label>{t('mecanismoPassos.campos.testeAmigo')}</Label>
-        <p className="text-[11px] text-rl-muted mb-2">
+        <p className="text-2xs text-rl-muted mb-2">
           {t('mecanismoPassos.campos.testeAmigoHint')}
         </p>
         <div className="space-y-2">
@@ -1029,7 +1018,7 @@ function SecaoValidacao({ data, set, count, veredito }) {
                 }`}
               >
                 <span className="text-sm">{ta.label}</span>
-                <span className={`text-[10px] font-bold uppercase tracking-wider ${
+                <span className={`text-2xs font-bold uppercase tracking-wider ${
                   active
                     ? ta.id === 'aprovado' ? 'text-rl-green' : 'text-rl-red'
                     : 'text-rl-muted'

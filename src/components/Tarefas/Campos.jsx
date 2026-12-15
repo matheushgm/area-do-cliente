@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom'
 import { Check, Search, X, Clock3, Plus, User, Flag, CalendarDays, Folder, Lock } from 'lucide-react'
 import {
   PRIORIDADES, TIPOS_TAREFA, DIFICULDADES, rotuloStatus, rotuloPrioridade, rotuloTipoTarefa, rotuloDificuldade, statusInicial, pessoasDaTarefa, pessoaDoPerfil, pessoaExtra,
-  fmtDataNumerica, fmtDataCurta, paraInputDate, deInputDate, fmtEstimativa, parseEstimativa, paraData, inicioDoDia,
+  fmtDataNumerica, fmtDataCurta, paraInputDate, deInputDate, fmtEstimativa, parseEstimativa, paraData, inicioDoDia, COR_NEUTRA,
 } from '../../lib/tarefas'
 import { PopoverCalendario } from './Calendario'
 import { IconeRecorrencia } from './Recorrencia'
@@ -81,7 +81,7 @@ export function BuscaMenu({ valor, onChange, placeholder }) {
         value={valor}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder ?? t('comum.buscarPlaceholder')}
-        className="flex-1 min-w-0 bg-transparent outline-none text-[13px] text-ln-t1 placeholder:text-ln-t4"
+        className="flex-1 min-w-0 bg-transparent outline-none text-13 text-ln-t1 placeholder:text-ln-t4"
       />
     </div>
   )
@@ -92,7 +92,7 @@ export function ItemMenu({ ativo, onClick, children, className = '' }) {
     <button
       type="button"
       onClick={onClick}
-      className={`w-full flex items-center gap-2.5 h-8 px-2.5 text-[13px] text-left rounded-md transition-colors duration-150 hover:bg-ln-ink/5 ${ativo ? 'text-ln-t1' : 'text-ln-t2'} ${className}`}
+      className={`w-full flex items-center gap-2.5 h-8 px-2.5 text-13 text-left rounded-md transition-colors duration-150 hover:bg-ln-ink/5 ${ativo ? 'text-ln-t1' : 'text-ln-t2'} ${className}`}
     >
       {children}
       {ativo && <Check className="w-3.5 h-3.5 ml-auto text-ln-accent shrink-0" />}
@@ -121,7 +121,7 @@ export function ListasBusca({ grupos, valor, onEscolher, desabilitada }) {
       <div className="p-1 overflow-y-auto" role="listbox">
         {filtrados.map((g) => (
           <div key={g.pasta?.id || (g.pessoal ? 'pessoal' : 'soltas')}>
-            <div className="flex items-center gap-1.5 px-2.5 pt-2 pb-1 text-[11px] text-ln-t4">{g.pessoal ? <Lock className="w-3 h-3" /> : <Folder className="w-3 h-3" />}<span className="truncate">{g.rotulo || g.pasta?.nome || t('tarefaPainel.nova.semPasta')}</span></div>
+            <div className="flex items-center gap-1.5 px-2.5 pt-2 pb-1 text-2xs text-ln-t4">{g.pessoal ? <Lock className="w-3 h-3" /> : <Folder className="w-3 h-3" />}<span className="truncate">{g.rotulo || g.pasta?.nome || t('tarefaPainel.nova.semPasta')}</span></div>
             {g.listas.map((l) => (
               <ItemMenu key={l.id} ativo={l.id === valor} onClick={() => { if (l.id !== desabilitada) onEscolher(l.id) }} className={l.id === desabilitada ? 'opacity-50 cursor-default hover:!bg-transparent' : ''}>
                 <span className="truncate pl-4">{l.nome}</span>
@@ -140,7 +140,7 @@ export function ListasBusca({ grupos, valor, onEscolher, desabilitada }) {
 /** Círculo de status como no Linear: vazio (aberto), meio (em andamento), check (concluído). */
 export function StatusIcon({ status, statuses, size = 16, className = '' }) {
   useI18n() // redesenha o rótulo na troca de idioma
-  const s = statuses?.find((x) => x.key === status) || { key: status, label: status, cor: '#87909e', tipo: 'custom' }
+  const s = statuses?.find((x) => x.key === status) || { key: status, label: status, cor: COR_NEUTRA, tipo: 'custom' }
   const label = nomeStatus(s)
   return (
     <svg viewBox="0 0 16 16" width={size} height={size} role="img" aria-label={label} className={`shrink-0 ${className}`} style={{ color: s.cor }}>
@@ -148,7 +148,7 @@ export function StatusIcon({ status, statuses, size = 16, className = '' }) {
       {s.tipo === 'closed' ? (
         <>
           <circle cx="8" cy="8" r="6.5" fill="currentColor" />
-          <path d="M5 8.2l2 2 4-4.2" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M5 8.2l2 2 4-4.2" fill="none" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </>
       ) : s.tipo === 'open' ? (
         <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2.2 2" />
@@ -164,7 +164,7 @@ export function StatusIcon({ status, statuses, size = 16, className = '' }) {
 
 export function StatusPill({ status, statuses, className = '' }) {
   useI18n()
-  const s = statuses?.find((x) => x.key === status) || { key: status, label: status, cor: '#87909e', tipo: 'custom' }
+  const s = statuses?.find((x) => x.key === status) || { key: status, label: status, cor: COR_NEUTRA, tipo: 'custom' }
   return (
     <span className={`inline-flex items-center gap-1.5 h-6 px-2 rounded-full ring-1 ring-inset ring-ln-line text-xs text-ln-t2 whitespace-nowrap max-w-full ${className}`} title={nomeStatus(s)}>
       <StatusIcon status={status} statuses={statuses} size={13} />
@@ -281,10 +281,10 @@ export function ResponsavelCampo({ item, membros, membrosMap, onChange, size = 2
             )
           })}
           {(item.responsaveis_extra || []).length > 0 && (
-            <div className="px-2.5 pt-2 pb-1 text-[10px] uppercase tracking-wide text-ln-t4">{t('tarefaCampos.doClickupSemPerfil')}</div>
+            <div className="px-2.5 pt-2 pb-1 text-2xs uppercase tracking-wide text-ln-t4">{t('tarefaCampos.doClickupSemPerfil')}</div>
           )}
           {(item.responsaveis_extra || []).map((e) => (
-            <div key={e.clickup_id} className="flex items-center gap-2.5 h-8 px-2.5 text-[13px] text-ln-t3">
+            <div key={e.clickup_id} className="flex items-center gap-2.5 h-8 px-2.5 text-13 text-ln-t3">
               <Avatar pessoa={pessoaExtra(e)} size={18} />
               <span className="truncate flex-1">{e.nome}</span>
               <button type="button" className="ln-iconbtn !w-6 !h-6" title={t('comum.remover')} onClick={() => onChange(item.responsaveis || [], (item.responsaveis_extra || []).filter((x) => x.clickup_id !== e.clickup_id))}>
@@ -431,7 +431,7 @@ export function Chip({ texto, cor, className = '' }) {
   if (!texto) return null
   return (
     <span className={`inline-flex items-center gap-1.5 h-6 px-2 rounded-full ring-1 ring-inset ring-ln-line text-xs text-ln-t3 max-w-full ${className}`} title={texto}>
-      <i className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: cor || '#87909e' }} />
+      <i className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: cor || COR_NEUTRA }} />
       <span className="truncate">{texto}</span>
     </span>
   )
@@ -442,7 +442,7 @@ export function OpcaoCampo({ valor, opcoes, onChange, placeholder, render = null
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
-  const atual = opcoes.find((o) => o.key === valor) || (valor ? { key: valor, cor: '#87909e' } : null)
+  const atual = opcoes.find((o) => o.key === valor) || (valor ? { key: valor, cor: COR_NEUTRA } : null)
   return (
     <>
       <button ref={ref} type="button" onClick={(e) => { e.stopPropagation(); setOpen((v) => !v) }} className={`inline-flex items-center max-w-full rounded-md ${FOCO} ${className}`}>

@@ -150,7 +150,7 @@ export default function CalculadoraROI() {
                     {t('roi.pagina.descricao')}
                   </p>
                 </div>
-                <button onClick={criar} className="btn-primary flex items-center gap-2 text-sm">
+                <button onClick={criar} className="btn-primary">
                   <Plus className="w-4 h-4" /> {t('roi.pagina.nova')}
                 </button>
               </div>
@@ -160,7 +160,7 @@ export default function CalculadoraROI() {
               ) : lista.length === 0 ? (
                 <div className="glass-card p-10 text-center">
                   <p className="text-sm text-rl-muted mb-4">{t('roi.pagina.nenhuma')}</p>
-                  <button onClick={criar} className="btn-primary inline-flex items-center gap-2 text-sm">
+                  <button onClick={criar} className="btn-primary">
                     <Plus className="w-4 h-4" /> {t('roi.pagina.criarPrimeira')}
                   </button>
                 </div>
@@ -175,13 +175,13 @@ export default function CalculadoraROI() {
                             ? t('roi.pagina.resumo', { vendas: c.result.vendasNecessarias, leads: c.result.leadsNecessarios })
                             : t('roi.pagina.semCalculo')}
                         </p>
-                        <p className="text-[11px] text-rl-muted/70 mt-2">
+                        <p className="text-2xs text-rl-muted/70 mt-2">
                           {t('roi.pagina.atualizadaEm', { data: new Date(c.updated_at).toLocaleDateString(locale) })}
                         </p>
                       </button>
                       <button
                         onClick={() => excluir(c.id)}
-                        className="absolute top-3 right-3 p-1 rounded text-rl-muted opacity-0 group-hover:opacity-100 hover:text-red-400 hover:bg-red-400/10 transition-all"
+                        className="absolute top-3 right-3 p-1 rounded text-rl-muted opacity-0 group-hover:opacity-100 hover:text-rl-red hover:bg-rl-red/10 transition-all"
                         title={t('comum.excluir')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />

@@ -16,7 +16,7 @@ function Item({ pg, nivel, filhosDe, ativaId, onAbrir, busca }) {
   const filhos = (filhosDe.get(pg.id) || []).filter((f) => !f.arquivada)
   return (
     <div>
-      <div className={`flex items-center gap-1 h-8 rounded-lg pr-2 text-[13px] ${ativaId === pg.id ? 'bg-ln-accent/10 text-ln-accent font-semibold' : 'text-ln-t2 hover:bg-ln-ink/[0.04]'}`} style={{ paddingLeft: 6 + nivel * 14 }}>
+      <div className={`flex items-center gap-1 h-8 rounded-lg pr-2 text-13 ${ativaId === pg.id ? 'bg-ln-accent/10 text-ln-accent font-semibold' : 'text-ln-t2 hover:bg-ln-ink/[0.04]'}`} style={{ paddingLeft: 6 + nivel * 14 }}>
         <button type="button" onClick={() => setAberto((v) => !v)} className={`w-4 h-4 inline-flex items-center justify-center ${filhos.length ? '' : 'opacity-0 pointer-events-none'}`} aria-label={t('paginas.expandirSubpaginas')}><ChevronRight className={`w-3 h-3 transition-transform ${aberto || busca ? 'rotate-90' : ''}`} /></button>
         <button type="button" onClick={() => onAbrir(pg.id)} className={`flex-1 min-w-0 flex items-center gap-1.5 text-left ${FOCO}`}>
           <FileText className="w-3.5 h-3.5 shrink-0 text-ln-t4" /><span className="truncate">{pg.titulo || t('paginas.semTitulo')}</span>
@@ -116,7 +116,7 @@ export default function PaginasView({ pg: hook, projetos, user, paginaId, onSele
 
       <section className="flex-1 min-w-0 flex flex-col min-h-0 bg-ln-bg">
         {!meta || !aberta ? (
-          <div className="flex-1 flex items-center justify-center text-ln-t4 text-[13px] text-center px-6">
+          <div className="flex-1 flex items-center justify-center text-ln-t4 text-13 text-center px-6">
             <div><FileText className="w-8 h-8 mx-auto mb-2 opacity-40" />{t('paginas.escolha')}</div>
           </div>
         ) : (
@@ -131,7 +131,7 @@ export default function PaginasView({ pg: hook, projetos, user, paginaId, onSele
                 <button type="button" onClick={async () => setVersoes(versoes ? null : await hook.versoes(meta.id))} className="ln-pill"><History className="w-3.5 h-3.5" /> {t('paginas.historico')}</button>
                 {!travada && <button type="button" onClick={() => patch({ arquivada: !meta.arquivada })} className="ln-pill">{meta.arquivada ? <><ArchiveRestore className="w-3.5 h-3.5" /> {t('paginas.restaurar')}</> : <><Archive className="w-3.5 h-3.5" /> {t('paginas.arquivar')}</>}</button>}
                 {souDono && <button type="button" onClick={async () => { if (window.confirm(t('paginas.confirmarExcluir'))) { const r = await hook.excluir(meta.id); if (r.error) onToast(r.error, 'error'); else onSelecionar(null) } }} className="ln-iconbtn hover:!text-ln-red" aria-label={t('paginas.excluir')} title={t('comum.excluir')}><Trash2 className="w-3.5 h-3.5" /></button>}
-                <span className="ml-auto text-[11px] text-ln-t4">{travada ? t('paginas.bloqueadaPeloDono') : salvo ? t('paginas.salvoEm', { data: fmtDataHora(meta.updated_at) }) : t('comum.salvando')}</span>
+                <span className="ml-auto text-2xs text-ln-t4">{travada ? t('paginas.bloqueadaPeloDono') : salvo ? t('paginas.salvoEm', { data: fmtDataHora(meta.updated_at) }) : t('comum.salvando')}</span>
               </div>
             </div>
             {versoes && (
@@ -139,7 +139,7 @@ export default function PaginasView({ pg: hook, projetos, user, paginaId, onSele
                 <p className="ln-label">{t('paginas.versoesAnteriores')}</p>
                 {!versoes.length && <p className="text-xs text-ln-t4">{t('paginas.semVersoes')}</p>}
                 {versoes.map((v) => (
-                  <div key={v.id} className="flex items-center gap-3 h-8 text-[13px] text-ln-t2">
+                  <div key={v.id} className="flex items-center gap-3 h-8 text-13 text-ln-t2">
                     <span className="tabular text-ln-t4 w-[130px]">{fmtDataHora(v.created_at)}</span>
                     <span className="flex-1 truncate">{v.titulo}</span>
                     {!travada && <button type="button" className="ln-pill" onClick={() => { sujo.current = true; setTitulo(v.titulo || ''); setTexto(v.conteudo || ''); setModo('editar'); setVersoes(null); onToast(t('paginas.versaoCarregada')) }}>{t('paginas.restaurar')}</button>}
@@ -166,9 +166,9 @@ export default function PaginasView({ pg: hook, projetos, user, paginaId, onSele
             <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
               <div className="max-w-3xl mx-auto">
                 {modo === 'editar' ? (
-                  <textarea ref={taRef} value={texto} disabled={travada} onChange={(e) => { sujo.current = true; setTexto(e.target.value) }} placeholder={t('paginas.placeholderTexto')} className="w-full min-h-[60vh] bg-transparent outline-none resize-none text-[15px] leading-relaxed text-ln-t2 font-[inherit]" />
+                  <textarea ref={taRef} value={texto} disabled={travada} onChange={(e) => { sujo.current = true; setTexto(e.target.value) }} placeholder={t('paginas.placeholderTexto')} className="w-full min-h-[60vh] bg-transparent outline-none resize-none text-base leading-relaxed text-ln-t2 font-[inherit]" />
                 ) : texto.trim() ? (
-                  <div className="prose-tarefa text-[15px] text-ln-t2 leading-relaxed"><ReactMarkdown>{texto}</ReactMarkdown></div>
+                  <div className="prose-tarefa text-base text-ln-t2 leading-relaxed"><ReactMarkdown>{texto}</ReactMarkdown></div>
                 ) : <p className="text-ln-t4 text-sm">{t('paginas.vazia')}</p>}
               </div>
             </div>

@@ -4,6 +4,7 @@ import { PILLARS_BY_ID } from './KickoffQuestions'
 import { extractScore } from './KickoffScorer'
 import { formatAnswer, severityColor } from './kickoffViewHelpers'
 import { useI18n } from '../../i18n'
+import { corToken } from '../../lib/utils'
 
 // Lista única com todas as perguntas + respostas do questionário, em ordem.
 // Conta também respostas em branco (mostradas com "— sem resposta —").
@@ -52,7 +53,7 @@ export default function KickoffAnswersModal({ questions = [], answers = {}, onCl
           const formatted = formatAnswer(q, raw)
           const partial = extractScore(q, raw)
           const isAnswered = partial != null
-          const partialColor = isAnswered ? severityColor(partial) : '#94A3B8'
+          const partialColor = isAnswered ? severityColor(partial) : corToken('muted')
           const pillarLabels = (q.pillarIds || [])
             .map((pid) => PILLARS_BY_ID[pid]?.short || pid)
             .join(' · ')
@@ -65,12 +66,12 @@ export default function KickoffAnswersModal({ questions = [], answers = {}, onCl
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <span className="text-[10px] font-bold text-rl-muted">#{i + 1}</span>
-                    <span className="text-[9px] uppercase tracking-wide text-rl-muted font-semibold">
+                    <span className="text-2xs font-bold text-rl-muted">#{i + 1}</span>
+                    <span className="text-2xs uppercase tracking-wide text-rl-muted font-semibold">
                       {q.type}
                     </span>
                     {pillarLabels && (
-                      <span className="text-[9px] uppercase tracking-wide font-bold px-1.5 py-0.5 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/20">
+                      <span className="text-2xs uppercase tracking-wide font-bold px-1.5 py-0.5 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/20">
                         {pillarLabels}
                       </span>
                     )}
@@ -81,11 +82,11 @@ export default function KickoffAnswersModal({ questions = [], answers = {}, onCl
                   <div className="text-sm font-black tabular-nums" style={{ color: partialColor }}>
                     {isAnswered ? partial : '—'}
                   </div>
-                  <div className="text-[9px] text-rl-muted font-bold">/ 100</div>
+                  <div className="text-2xs text-rl-muted font-bold">/ 100</div>
                 </div>
               </div>
               <div className="mt-2 pt-2 border-t border-rl-border/60">
-                <p className="text-[10px] uppercase tracking-wide text-rl-muted font-semibold mb-0.5">
+                <p className="text-2xs uppercase tracking-wide text-rl-muted font-semibold mb-0.5">
                   {t('kickoff.respostas.resposta')}
                 </p>
                 {isAnswered ? (
@@ -104,7 +105,7 @@ export default function KickoffAnswersModal({ questions = [], answers = {}, onCl
       <div className="mt-4 pt-3 border-t border-rl-border flex items-center justify-end">
         <button
           onClick={onClose}
-          className="text-xs px-4 py-2 rounded-xl bg-rl-purple text-white font-semibold hover:bg-rl-purple/90 transition-all"
+          className="btn-primary btn-sm"
         >
           {t('comum.fechar')}
         </button>

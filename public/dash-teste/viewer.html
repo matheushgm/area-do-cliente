@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="./vendor/dashboard.css">
 <!-- Novo visual: tema "Fynix" (recolorido no azul Revenue Lab) escopado por classe.
      Desde 2026-09-19 entra na página de TODAS as contas (bloco "Novo visual" no
-     script); a home segue no visual antigo. A fonte Urbanist é injetada por
+     script); a home segue no visual antigo. As fontes (Manrope e Sora) são injetadas por
      setNewLook() só quando o tema entra, para a home seguir sem dependência de
      terceiro nem CSS bloqueando a pintura. -->
 <link rel="stylesheet" href="./vendor/theme-fynix.css">
@@ -484,7 +484,7 @@
    planejada — senão o card em evidência parece ser o valor gasto. */
 .dt-root .mg-tile-spend{ background:linear-gradient(135deg,rgb(var(--dt-navy)) 0%,rgb(var(--rl-purple)) 100%); border-color:rgb(var(--rl-purple)); }
 .dt-root .mg-tile-spend .mg-tile-label{ color:rgba(255,255,255,0.75); }
-.dt-root .mg-tile-spend .mg-tile-value{ color:rgb(var(--rl-card)); overflow:visible; }
+.dt-root .mg-tile-spend .mg-tile-value{ color:#fff; overflow:visible; }
 .dt-root .mg-tile-alvo{ font-size:10.5px; font-weight:600; margin-top:4px; color:rgb(var(--rl-muted)); }
 .dt-root .mg-tile-alvo.ok{ color:rgb(var(--rl-green)); }
 .dt-root .mg-tile-alvo.over{ color:rgb(var(--rl-red)); }
@@ -1249,12 +1249,12 @@ const PRESET_STRINGS = new Set(['today','yesterday','today_yesterday','this_week
 const newLookFor = () => true
 // Selo "novo visual" da home: sem sentido com o tema em todas as contas.
 const newLookChip = () => ''
-const FX_FONT_URL = 'https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap'
-// Redesenha os gráficos abertos quando a Urbanist termina de carregar: o canvas
+const FX_FONT_URL = 'https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Sora:wght@500..800&display=swap'
+// Redesenha os gráficos abertos quando a Manrope termina de carregar: o canvas
 // usa a fonte disponível na hora do draw e o Chart.js não observa document.fonts.
 function redrawChartsWhenFontLoads() {
   if (!state.newLook || !document.fonts?.load) return
-  document.fonts.load('600 12px Urbanist')
+  document.fonts.load('600 12px Manrope')
     .then(() => { if (state.newLook) state._charts.forEach(c => { try { c.update('none') } catch (e) {} }) })
     .catch(() => {})
 }
@@ -1376,7 +1376,7 @@ const PAL_DEFAULT = { spend:'#D97706', spendFill:'rgba(217,119,6,0.12)', conv:'#
 // 2026-09-19; ver cabeçalho do theme-fynix.css).
 const PAL_FYNIX = { spend:'#2F6BD4', spendFill:'rgba(47,107,212,0.22)', conv:'#5B8DF0', convFill:'rgba(91,141,240,0.22)',
   prev:'#020027', prevBar:'#C9CED2', ctr:'#2F6BD4', ctrFill:'rgba(47,107,212,0.18)', leads:'#020027', mql:'#2F6BD4',
-  grid:'#EEF0F2', tick:'#6F6F6F', legend:'#020027', font:"'Urbanist', 'Inter', system-ui, sans-serif" }
+  grid:'#EEF0F2', tick:'#6F6F6F', legend:'#020027', font:"'Manrope', system-ui, sans-serif" }
 // Lê um token da paleta (os mesmos do app) no formato que o Chart.js aceita.
 const cssCor = (nome) => {
   const v = getComputedStyle(document.documentElement).getPropertyValue(nome).trim()
@@ -1386,9 +1386,11 @@ const temaEscuro = () => document.documentElement.classList.contains('dark')
 const pal = () => {
   const base = state.newLook ? PAL_FYNIX : PAL_DEFAULT
   if (!temaEscuro()) return base
-  // As cores de SÉRIE são dado e não mudam. O que muda é a moldura do gráfico:
+  // As cores de SÉRIE são dado e não mudam (fora o navy das conversões, que some no
+  // escuro). O que muda é a moldura do gráfico:
   // grade, eixo e legenda eram tons claros, ilegíveis sobre fundo escuro.
   return { ...base,
+    leads:   state.newLook ? cssCor('--rl-text') : base.leads,
     grid:    cssCor('--rl-border')   || base.grid,
     tick:    cssCor('--dt-text-2')   || base.tick,
     legend:  cssCor('--rl-text')     || base.legend,

@@ -12,7 +12,7 @@ function Campo({ label, valor }) {
   if (valor == null || valor === '') return null
   return (
     <div className="py-2 border-b border-rl-border/50 last:border-0">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-rl-muted">{label}</p>
+      <p className="text-2xs font-semibold uppercase tracking-wider text-rl-muted">{label}</p>
       <p className="text-sm text-rl-text mt-0.5 break-words">{valor}</p>
     </div>
   )
@@ -44,7 +44,7 @@ export default function HubInformacoes({ project, onEditar }) {
       <div className="flex items-center gap-2 px-4 py-3">
         <Info className="w-4 h-4 text-rl-cyan" />
         <span className="text-sm font-semibold text-rl-text flex-1">{t('hub.info.titulo')}</span>
-        <span className="text-[11px] text-rl-muted">({campos.length})</span>
+        <span className="text-2xs text-rl-muted">({campos.length})</span>
         <button onClick={onEditar} className="flex items-center gap-1 text-xs text-rl-subtle hover:text-rl-purple px-1.5 py-1 rounded-md hover:bg-rl-surface" title={t('hub.info.editarEmDados')}>
           <Pencil className="w-3 h-3" /> {t('comum.editar')}
         </button>
@@ -57,7 +57,7 @@ export default function HubInformacoes({ project, onEditar }) {
           {campos.map(([l, v]) => <Campo key={l} label={l} valor={v} />)}
           {project.observacoes && (
             <div className="py-2">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-rl-muted">{t('hub.info.observacoes')}</p>
+              <p className="text-2xs font-semibold uppercase tracking-wider text-rl-muted">{t('hub.info.observacoes')}</p>
               <ObservacoesLeitura texto={project.observacoes} />
             </div>
           )}

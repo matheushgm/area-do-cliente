@@ -14,7 +14,7 @@ const CANAIS = [
 ]
 
 const INPUT = 'w-full px-3 py-2 rounded-lg bg-rl-surface border border-rl-border text-sm text-rl-text placeholder:text-rl-muted focus:outline-none focus:border-rl-purple/50 transition-colors'
-const LABEL = 'block text-[11px] font-semibold uppercase tracking-wider text-rl-muted mb-1'
+const LABEL = 'block text-2xs font-semibold uppercase tracking-wider text-rl-muted mb-1'
 
 export default function RegistroModal({ registro = null, tipoInicial = 'otimizacao', preset = {}, onSalvar, onExcluir, onClose }) {
   const { t } = useI18n()
@@ -78,8 +78,8 @@ export default function RegistroModal({ registro = null, tipoInicial = 'otimizac
         </div>
         {!editando && (
           <div className="flex rounded-lg border border-rl-border overflow-hidden text-xs">
-            <button onClick={() => setTipo('otimizacao')} className={`px-3 py-1.5 ${ehOtimizacao ? 'bg-rl-purple text-white' : 'text-rl-subtle hover:bg-rl-surface'}`}>{t('hub.tipos.otimizacao')}</button>
-            <button onClick={() => setTipo('anotacao')} className={`px-3 py-1.5 ${!ehOtimizacao ? 'bg-rl-purple text-white' : 'text-rl-subtle hover:bg-rl-surface'}`}>{t('hub.tipos.anotacao')}</button>
+            <button onClick={() => setTipo('otimizacao')} className={`px-3 py-1.5 ${ehOtimizacao ? 'bg-rl-fill text-white' : 'text-rl-subtle hover:bg-rl-surface'}`}>{t('hub.tipos.otimizacao')}</button>
+            <button onClick={() => setTipo('anotacao')} className={`px-3 py-1.5 ${!ehOtimizacao ? 'bg-rl-fill text-white' : 'text-rl-subtle hover:bg-rl-surface'}`}>{t('hub.tipos.anotacao')}</button>
           </div>
         )}
       </div>
@@ -142,7 +142,7 @@ export default function RegistroModal({ registro = null, tipoInicial = 'otimizac
         </div>
         <div className="flex items-center gap-2">
           <button onClick={onClose} className="px-4 py-2 rounded-xl text-sm font-medium text-rl-muted hover:bg-rl-surface">{t('comum.cancelar')}</button>
-          <button onClick={salvar} disabled={!ok || salvando} className="btn-primary text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+          <button onClick={salvar} disabled={!ok || salvando} className="btn-primary">
             {salvando && <Loader2 className="w-4 h-4 animate-spin" />}
             {editando ? t('comum.salvar') : t('hub.registro.registrar')}
           </button>

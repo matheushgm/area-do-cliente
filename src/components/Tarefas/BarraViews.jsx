@@ -23,7 +23,7 @@ const rotuloAgrupar = rotuloAgrupamento
 
 function Aba({ tipo, ativa, onClick, extra, children }) {
   return (
-    <button type="button" onClick={onClick} className={`shrink-0 inline-flex items-center gap-1.5 h-10 px-2.5 -mb-px border-b-2 text-[13px] font-medium whitespace-nowrap transition-colors ${ativa ? 'border-ln-t1 text-ln-t1' : 'border-transparent text-ln-t3 hover:text-ln-t1'} ${FOCO}`}>
+    <button type="button" onClick={onClick} className={`shrink-0 inline-flex items-center gap-1.5 h-10 px-2.5 -mb-px border-b-2 text-13 font-medium whitespace-nowrap transition-colors ${ativa ? 'border-ln-t1 text-ln-t1' : 'border-transparent text-ln-t3 hover:text-ln-t1'} ${FOCO}`}>
       <span className={ativa ? 'text-ln-accent' : ''}>{iconeTipo(tipo)}</span>
       <span className="max-w-[180px] truncate">{children}</span>
       {extra}
@@ -48,7 +48,7 @@ export function AbasViews({ padrao, salvas, ativaChave, tipoAtivo, alterada, onA
       {salvas.length > 0 && <span className="w-px h-4 bg-ln-line mx-1.5 mb-3 shrink-0" />}
       {salvas.map(aba)}
       {onNova && (
-        <button type="button" onClick={onNova} className={`shrink-0 inline-flex items-center gap-1.5 h-10 px-2.5 text-[13px] font-medium text-ln-t3 hover:text-ln-t1 ${FOCO}`}>
+        <button type="button" onClick={onNova} className={`shrink-0 inline-flex items-center gap-1.5 h-10 px-2.5 text-13 font-medium text-ln-t3 hover:text-ln-t1 ${FOCO}`}>
           <Plus className="w-3.5 h-3.5" /> {t('tarefas.barra.visualizacao')}
         </button>
       )}
@@ -62,9 +62,9 @@ export function ListaAgrupar({ valor, onChange }) {
   const { t } = useI18n()
   return (
     <div className="p-1">
-      <p className="px-2.5 pt-1.5 pb-1 text-[11px] text-ln-t4">{t('tarefas.barra.agruparPor')}</p>
+      <p className="px-2.5 pt-1.5 pb-1 text-2xs text-ln-t4">{t('tarefas.barra.agruparPor')}</p>
       {AGRUPAMENTOS.map((a) => (
-        <button key={a.value} type="button" onClick={() => onChange(a.value)} className={`w-full flex items-center h-8 px-2.5 rounded-md text-[13px] hover:bg-ln-ink/5 ${a.value === valor ? 'text-ln-t1' : 'text-ln-t2'}`}>
+        <button key={a.value} type="button" onClick={() => onChange(a.value)} className={`w-full flex items-center h-8 px-2.5 rounded-md text-13 hover:bg-ln-ink/5 ${a.value === valor ? 'text-ln-t1' : 'text-ln-t2'}`}>
           {rotuloAgrupamento(a.value)}{a.value === valor && <Check className="w-3.5 h-3.5 ml-auto text-ln-accent" />}
         </button>
       ))}
@@ -81,13 +81,13 @@ export function OpcoesSubtarefas({ config, onChange }) {
   const { tipo } = config
   const valor = subtarefasEmVigor(config)
   const travado = valor !== config.subtarefas
-  return <>{travado && <p className="px-2.5 pt-1.5 pb-1 text-[11px] text-ln-t3 leading-snug">{t('tarefas.barra.separarPorConclusao')}</p>}{SUBTAREFAS.map((s) => {
+  return <>{travado && <p className="px-2.5 pt-1.5 pb-1 text-2xs text-ln-t3 leading-snug">{t('tarefas.barra.separarPorConclusao')}</p>}{SUBTAREFAS.map((s) => {
     const soLista = s.key === 'expandidas' && tipo !== 'lista'
     return (
     <button key={s.key} type="button" disabled={soLista || (travado && s.key !== valor)} onClick={() => onChange(s.key)} title={soLista ? t('tarefas.barra.soNaListaTitulo') : undefined} className={`w-full flex items-start gap-2 px-2.5 py-2 rounded-md text-left enabled:hover:bg-ln-ink/5 disabled:opacity-45 disabled:cursor-not-allowed ${FOCO}`}>
       <span className="flex-1 min-w-0">
-        <span className={`block text-[13px] ${valor === s.key ? 'text-ln-t1 font-medium' : 'text-ln-t2'}`}>{rotuloSubtarefas(s.key)} {s.extra && <span className="text-ln-t4 font-normal">{t('tarefas.subtarefas.padrao')}</span>}{soLista && <span className="text-ln-t4 font-normal">{t('tarefas.barra.soNaLista')}</span>}</span>
-        <span className="block text-[11px] text-ln-t4 leading-snug mt-0.5">{descSubtarefas(s.key)}</span>
+        <span className={`block text-13 ${valor === s.key ? 'text-ln-t1 font-medium' : 'text-ln-t2'}`}>{rotuloSubtarefas(s.key)} {s.extra && <span className="text-ln-t4 font-normal">{t('tarefas.subtarefas.padrao')}</span>}{soLista && <span className="text-ln-t4 font-normal">{t('tarefas.barra.soNaLista')}</span>}</span>
+        <span className="block text-2xs text-ln-t4 leading-snug mt-0.5">{descSubtarefas(s.key)}</span>
       </span>
       {valor === s.key && <Check className="w-3.5 h-3.5 mt-0.5 text-ln-accent shrink-0" />}
     </button>
@@ -102,14 +102,14 @@ export function ListaResponsaveis({ valor, membros, onChange }) {
   return (
     <div className="flex flex-col min-h-0">
       <div className="flex items-center justify-between px-3 pt-2.5 pb-1">
-        <span className="text-[11px] font-medium text-ln-t4">{valor.length ? t('tarefas.barra.selecionados', { count: valor.length }) : t('tarefas.barra.todosResponsaveis')}</span>
-        {valor.length > 0 && <button type="button" onClick={() => onChange([])} className="text-[11px] text-ln-accent hover:underline">{t('comum.limpar')}</button>}
+        <span className="text-2xs font-medium text-ln-t4">{valor.length ? t('tarefas.barra.selecionados', { count: valor.length }) : t('tarefas.barra.todosResponsaveis')}</span>
+        {valor.length > 0 && <button type="button" onClick={() => onChange([])} className="text-2xs text-ln-accent hover:underline">{t('comum.limpar')}</button>}
       </div>
       <div className="p-1 overflow-y-auto">
         {(() => {
           const marcado = valor.includes(SEM_RESPONSAVEL)
           return (
-            <button type="button" role="menuitemcheckbox" aria-checked={marcado} onClick={() => alternar(SEM_RESPONSAVEL)} className={`w-full flex items-center gap-2.5 h-8 px-2.5 rounded-md text-[13px] hover:bg-ln-ink/5 ${marcado ? 'text-ln-t1' : 'text-ln-t2'}`}>
+            <button type="button" role="menuitemcheckbox" aria-checked={marcado} onClick={() => alternar(SEM_RESPONSAVEL)} className={`w-full flex items-center gap-2.5 h-8 px-2.5 rounded-md text-13 hover:bg-ln-ink/5 ${marcado ? 'text-ln-t1' : 'text-ln-t2'}`}>
               <span className={`w-4 h-4 rounded grid place-items-center shrink-0 border ${marcado ? 'bg-ln-accent border-ln-accent text-white' : 'border-ln-ink/25'}`}>{marcado && <Check className="w-3 h-3" />}</span>
               <span className="w-[18px] h-[18px] rounded-full border border-dashed border-ln-ink/30 grid place-items-center shrink-0"><User className="w-2.5 h-2.5 text-ln-t4" /></span>
               <span className="truncate">{t('tarefasCampos.grupo.semResponsavel')}</span>
@@ -120,7 +120,7 @@ export function ListaResponsaveis({ valor, membros, onChange }) {
         {membros.filter((m) => !m.disabled).map((m) => {
           const marcado = valor.includes(m.id)
           return (
-            <button key={m.id} type="button" role="menuitemcheckbox" aria-checked={marcado} onClick={() => alternar(m.id)} className={`w-full flex items-center gap-2.5 h-8 px-2.5 rounded-md text-[13px] hover:bg-ln-ink/5 ${marcado ? 'text-ln-t1' : 'text-ln-t2'}`}>
+            <button key={m.id} type="button" role="menuitemcheckbox" aria-checked={marcado} onClick={() => alternar(m.id)} className={`w-full flex items-center gap-2.5 h-8 px-2.5 rounded-md text-13 hover:bg-ln-ink/5 ${marcado ? 'text-ln-t1' : 'text-ln-t2'}`}>
               <span className={`w-4 h-4 rounded grid place-items-center shrink-0 border ${marcado ? 'bg-ln-accent border-ln-accent text-white' : 'border-ln-ink/25'}`}>{marcado && <Check className="w-3 h-3" />}</span>
               <Avatar pessoa={pessoaDoPerfil(m)} size={18} />
               <span className="truncate">{m.name}</span>
@@ -145,7 +145,7 @@ export function IconeBtn({ ativo, onClick, titulo, children, refBtn }) {
 
 function Chip({ refBtn, onClick, titulo, children }) {
   return (
-    <button ref={refBtn} type="button" onClick={onClick} title={titulo} className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[12.5px] font-medium bg-ln-accent/10 text-ln-accent ring-1 ring-inset ring-ln-accent/25 hover:bg-ln-accent/15 whitespace-nowrap ${FOCO}`}>
+    <button ref={refBtn} type="button" onClick={onClick} title={titulo} className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-13 font-medium bg-ln-accent/10 text-ln-accent ring-1 ring-inset ring-ln-accent/25 hover:bg-ln-accent/15 whitespace-nowrap ${FOCO}`}>
       {children}<ChevronDown className="w-3 h-3 opacity-70" />
     </button>
   )
@@ -175,7 +175,7 @@ function MenuSubtarefas({ config, onChange }) {
       <Chip refBtn={ref} onClick={() => setAberto((x) => !x)} titulo={t('tarefas.barra.mostrarSubtarefas')}><ListTree className="w-3.5 h-3.5" /> {rotuloSubtarefas(valor === 'expandidas' && config.tipo !== 'lista' ? 'recolhidas' : valor)}</Chip>
       <Popover anchorRef={ref} open={aberto} onClose={() => setAberto(false)} width={300}>
         <div className="p-1">
-          <p className="px-2.5 pt-1.5 pb-1 text-[11px] text-ln-t4">{t('tarefas.barra.mostrarSubtarefas')}</p>
+          <p className="px-2.5 pt-1.5 pb-1 text-2xs text-ln-t4">{t('tarefas.barra.mostrarSubtarefas')}</p>
           <OpcoesSubtarefas config={config} onChange={(v) => { setAberto(false); onChange(v) }} />
         </div>
       </Popover>
@@ -223,9 +223,9 @@ function MenuResponsaveis({ valor, membros, onChange, bloqueado }) {
 
 function ItemSalvar({ icone, onClick, fechar, atalho, children, desabilitado }) {
   return (
-    <button type="button" disabled={desabilitado} onClick={() => { fechar(); onClick() }} className="w-full flex items-center gap-2.5 h-9 px-2.5 rounded-md text-[13px] text-ln-t1 hover:bg-ln-ink/5 disabled:opacity-40 disabled:hover:bg-transparent">
+    <button type="button" disabled={desabilitado} onClick={() => { fechar(); onClick() }} className="w-full flex items-center gap-2.5 h-9 px-2.5 rounded-md text-13 text-ln-t1 hover:bg-ln-ink/5 disabled:opacity-40 disabled:hover:bg-transparent">
       {createElement(icone, { className: 'w-4 h-4 text-ln-t3' })}<span className="flex-1 text-left">{children}</span>
-      {atalho && <span className="text-[11px] text-ln-t4">{atalho}</span>}
+      {atalho && <span className="text-2xs text-ln-t4">{atalho}</span>}
     </button>
   )
 }

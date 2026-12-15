@@ -265,7 +265,7 @@ Gere o documento de briefing completo baseado nessas informações.`
           <button
             onClick={generateSummary}
             disabled={generating}
-            className="btn-secondary flex items-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn-secondary"
           >
             {generating
               ? <><Loader2 className="w-4 h-4 animate-spin" />{t('produto.gerando')}</>
@@ -286,7 +286,7 @@ Gere o documento de briefing completo baseado nessas informações.`
               onClick={() => setActiveIdx(i)}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                 activeIdx === i
-                  ? 'bg-gradient-rl text-white shadow-glow'
+                  ? 'bg-gradient-rl text-white'
                   : 'bg-rl-surface text-rl-muted hover:text-rl-text'
               }`}
             >
@@ -296,7 +296,7 @@ Gere o documento de briefing completo baseado nessas informações.`
               <button
                 onClick={() => removeProduto(i)}
                 aria-label={t('produto.remover')}
-                className="p-1 rounded text-rl-muted/50 hover:text-red-400 transition-colors"
+                className="p-1 rounded text-rl-muted/50 hover:text-rl-red transition-colors"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -420,7 +420,7 @@ Gere o documento de briefing completo baseado nessas informações.`
 
       {/* Error */}
       {genError && (
-        <div className="flex items-start gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400">
+        <div className="flex items-start gap-3 p-4 rounded-xl bg-rl-red/10 border border-rl-red/20 text-rl-red">
           <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
           <p className="text-sm">{genError}</p>
         </div>
@@ -467,7 +467,7 @@ Gere o documento de briefing completo baseado nessas informações.`
         <div className="flex justify-end pt-2">
           <button
             onClick={() => onSave(produtos)}
-            className="btn-primary flex items-center gap-2"
+            className="btn-primary"
           >
             <CheckCircle2 className="w-4 h-4" />
             {t('produto.salvar')}

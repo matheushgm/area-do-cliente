@@ -21,7 +21,7 @@ npm run build
 npm run preview
 
 # Linting e formatação
-npm run lint       # ESLint em src/ (0 errors esperados; warnings são informativos)
+npm run lint       # ESLint em src/ (0 errors esperados; warnings são informativos); dá erro em cor fixa e texto fora da escala
 npm run lint:fix   # ESLint com autocorreção automática
 npm run format     # Prettier em src/
 ```
@@ -125,9 +125,10 @@ ocupa a tela toda em monitores grandes. A coluna esquerda do `ClientProfile` tem
 
 Página de entrada da operação, no bento da referência `cool-dashboard` do Banco de referências, sobre o
 navy da Verta (`#020027`, com brilho do azul `#2A25F0` no alto; pedido do Matheus em 27/11). Cartões
-vermelho/verde/roxo/amarelo e brancos limpos; cada branco tem a cor do assunto só no ícone e no rótulo (`acento`
-do `Bloco`, mapa `ACENTOS`: rosa no acima do CPL, azul na tendência, céu na LP, turquesa nas alterações,
-laranja no acima do pace). No tema escuro do app os brancos viram o vidro grafite (`dark:`). Ordem: fundo sem
+vermelho/verde/azul/amarelo e brancos limpos; cada branco tem a cor do assunto só no ícone e no rótulo (`acento`
+do `Bloco`, mapa `ACENTOS`). Tudo por token `rl-*`; no escuro os brancos viram o cartão do app. As peças do bento
+(fundo, cartão, `Segmento`, `InfoRegra`, `Esqueleto`) são de `src/components/Inicial/bento.jsx`, usadas também em
+Colaboradores. Ordem: fundo sem
 conversão, acima do CPL e podem escalar no topo (3 colunas só a partir de 1440 px, abaixo 2 com o verde na linha
 inteira), depois tendência, criativos e LP, alterações e pace. Tela em `src/pages/Inicial.jsx`, dados em
 `src/hooks/useInicial.js` (lê direto do Supabase com o token do usuário), regras puras em `src/lib/inicial.js`.
@@ -803,6 +804,10 @@ o nome do arquivo sugerido é o `<title>` do documento. Funções exportadas por
 
 ### Componentes UI reutilizáveis
 
+`src/components/UI/`: `Kpi` (número com rótulo), `Field` (campo com rótulo e dica), `Tabs` (grupo com uma opção ativa),
+`Pill` (selo), `Section` (cartão com título), `EmptyState` (lista vazia). Exemplos em `/dev/design`; props no topo de cada
+arquivo. Não crie `Field`, `Kpi`, `Tile` ou `Tabs` local.
+
 **`src/components/UI/Modal.jsx`** — modal base: overlay + Escape fecha; props: `onClose`, `maxWidth` (`sm/md/lg/xl/2xl`, default `md`), `className`. Usar para qualquer modal novo — não criar overlay/backdrop manualmente.
 
 **`src/components/UI/Toast.jsx`** + **`src/hooks/useToast.js`** — toast bottom-right com auto-dismiss. Suporta tipos `success` (default, ícone verde) e `error` (ícone/texto vermelho). Uso:
@@ -1004,8 +1009,9 @@ o app Linear (frame com raio 8, barra superior de 44px com breadcrumb e contador
 views com filter tabs, listas densas de 13px, painel lateral de 480px e painel flutuante do
 "agente"); o `AppSidebar` global não muda.
 
-- **Tokens:** `.ln` em `src/index.css` define as CSS vars `--ln-*` (claro por padrão, `.dark .ln`
-  escuro) com os valores medidos no Linear; o Tailwind expõe como `ln-*` (`bg-ln-panel`,
+- **Tokens:** `.ln` em `src/index.css` define as CSS vars `--ln-*`, que desde 14/12/2026 são apelidos
+  dos `--rl-*` (paleta Verta e escuro único do app; ver `docs/design-system.md`, onda 2); próprios do
+  `.ln` ficam só a densidade e as cores de status amarelo/laranja/verde-água. O Tailwind expõe como `ln-*` (`bg-ln-panel`,
   `text-ln-t3`, `bg-ln-ink/5` para hovers translúcidos, `ln-accent`, `ln-brand`, status
   `ln-green/yellow/red/orange/teal`). Classes prontas: `.ln-card`, `.ln-iconbtn`, `.ln-pill`,
   `.ln-tab`/`.ln-tab-active`, `.ln-primary`, `.ln-input`, `.ln-label`, `.ln-row-hover`,
@@ -1080,25 +1086,22 @@ A classe `.dark` no `<html>` é a fonte única; `index.html` traz um script anti
 aplica antes da pintura, e `useTheme` (`src/hooks/useTheme.js`) persiste em `localStorage`
 na chave `rl_theme`. O toggle fica no menu do avatar da `AppSidebar`.
 
-**No claro existem duas paletas; no escuro, uma só.**
+**Uma paleta no claro e uma no escuro (paleta Verta, desde 14/12/2026; `docs/design-system.md`).**
 
 | Onde | Claro | Escuro |
 |---|---|---|
-| App em geral | `:root` (`src/index.css`) | `.dark` |
-| Telas com a classe `fx` (tema Fynix) | `html:not(.dark) .fx` | herda o `.dark` |
+| App em geral, `.ln` (Atividades, VertaTask) incluído | `:root` (`src/index.css`) | `.dark` |
 | Dashboard de Tráfego (`public/dash-teste/`) | `:root` do `dashboard.css` + `body.th-fynix` do `theme-fynix.css` | `.dark` e `html.dark body.th-fynix` |
 
-No claro, o **`:root` do app e o `dashboard.css` são a mesma paleta** de propósito (o cabeçalho
-do `dashboard.css` diz isso) — não os desencontre; o `theme-fynix.css` é a outra, a do rebrand
-Verta, replicada pelo `.fx`.
+O tema `.fx` deixou de existir em 15/12/2026: virou o padrão (ver "Estilo"). O `.ln` aponta para os
+`--rl-*`. O viewer do Dashboard é HTML estático e tem **cópia** dos valores: `:root`/`.dark`
+do `dashboard.css` e os `--fx-*` do `theme-fynix.css`. Mudou um token no app, mude nos dois.
+Botão preenchido com texto branco usa `rl-fill` (`bg-rl-fill`, `--fx-fill`), não `rl-purple`: no
+escuro o `rl-purple` (#6C82FF) é claro demais para texto branco (3.4:1).
 
 No escuro é **um escuro só** (neutros com tom azulado, derivados do navy do Fynix), declarado
 em três lugares que precisam andar juntos: `.dark` do `src/index.css`, `.dark` do
 `dashboard.css` e `html.dark body.th-fynix` do `theme-fynix.css`.
-
-⚠️ Os tokens claros do `fx` são escopados em `html:not(.dark)` **de propósito**. Se voltarem
-para um `.fx` solto, vencem o `.dark` (são mais específicos no elemento) e todas as telas `fx`
-voltam a ficar claras no tema escuro.
 
 **Dashboard de Tráfego:** era hex cravado (356 literais) e preso no claro. Agora é todo
 `rgb(var(--token))`, e `viewer.html` tem um script que lê `localStorage.rl_theme` (mesma
@@ -1163,7 +1166,22 @@ textos em português restam por arquivo; ao traduzir um arquivo, marque no check
 
 ### Estilo
 
-Tailwind CSS com design system próprio (`rl-*`). Classes utilitárias como `glass-card`, `btn-primary`, `bg-gradient-dark`, `shadow-glow` são definidas em `src/index.css`.
+Tailwind CSS com design system próprio (`rl-*`). Classes utilitárias como `glass-card`, `btn-primary`, `bg-gradient-dark` são definidas em `src/index.css`.
+
+**Unificação em andamento (14/12/2026):** conviviam sete estilos (base `rl`, Fynix `fx`, Linear `ln`, Verta `vt`,
+bento da Inicial, viewer do Dashboard e telas sem tema). Ondas 1 a 7 feitas (15/12/2026): uma paleta só (Verta) e uma
+fonte só (Sora em `h1`–`h3` e em `text-xl`+ em negrito, pela regra base; Manrope no resto) no app e no viewer, raio 8 nos
+controles e 16 no `glass-card`. O `fx` virou o padrão e saiu do código; o `ln` é a variante densa. **Texto só pelas classes
+`text-2xs` (11), `text-xs`, `text-13`, `text-sm`, `text-base`, `text-xl`, `text-2xl`** (`text-3xs` só para iniciais em
+círculo pequeno), nunca `text-[Npx]`; sombra `shadow-card` no cartão e `shadow-xl` no que flutua. **Botão só por
+`btn-primary|secondary|ghost|soft|danger` + `btn-sm`/`btn-lg`**, sem `px-`/`py-`/`text-` por cima. **Texto branco só sobre
+`rl-fill`, `rl-red-fill`, `rl-green-fill`, `rl-gold-fill` ou `rl-navy`** (`rl-red`, `rl-green`… clareiam no escuro); barra ou
+ponto âmbar é `rl-yellow`. Em `style`/SVG, `corToken('purple', 0.12)` de `src/lib/utils.js`, nunca `${cor}15`. Alvo, escalas e ordem das ondas em
+`docs/design-system.md`; catálogo lado a lado em `/dev/design` (só em DEV). **Tela nova não inventa estilo:** cor só
+por token `rl-*` (nada de hex nem `gray-500` no JSX), controles pelas classes base ou `src/components/UI/`, modal pelo
+`<Modal>`. As descrições de "visual do Linear", "tema Fynix" e "bento" nas seções abaixo descrevem o que existe, não
+um padrão a copiar. Conferir: `npm run lint` dá erro em hex, `rgb()` fixo, paleta crua, `text-[Npx]` e `rounded-[Npx]` (também
+no GitHub Actions). Não use `eslint-disable`: exceção vai em `ISENTOS` de `scripts/design_regras.mjs`, com o motivo.
 
 ### Sidebar global recolhível
 
@@ -1385,10 +1403,10 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
 - **Quem alimenta o Intake hoje:** só o botão "Novo pedido". Ligar a reprovação de anúncio
   (`api/anuncios-aprovacao.js`), a Central de Otimizações e o playbook é a próxima etapa (inserir em
   `tarefas_intake` com `origem` e `origem_ref`).
-- **Visual:** a página usa `ln vt`. O escopo `.vt` (em `src/index.css`, logo depois do `.ln`) troca
-  os tokens `--ln-*` pela paleta da Verta (azul `#2A25F0`, neutros frios, Sora nos títulos e Manrope
-  no corpo, cartões brancos de borda 1px e raio 12) e redefine `ln-card`, `ln-pill`, `ln-tab`,
-  `ln-primary` e `ln-input` com o look do protótipo; no escuro só o azul muda. Lista agrupada em
+- **Visual:** a página usa `ln vt`. O visual da Verta (Sora nos títulos e Manrope no corpo, cartões
+  brancos de borda 1px e raio 12, `ln-card`, `ln-pill`, `ln-tab`, `ln-primary` e `ln-input` com o look
+  do protótipo) era do escopo `.vt` e desde 14/12/2026 vale para todo `.ln`; a classe `vt` ficou no JSX
+  sem efeito. As cores são as do app (`--ln-*` = `--rl-*`). Lista agrupada em
   cartões sobre fundo `ln-bg`. Os componentes continuam usando só `ln-*`.
 - **Estrutura igual à do protótipo:** a coluna esquerda (`TarefasSidebar`) tem a marca, a navegação
   (Intake com contador, Minhas tarefas, Todas as tarefas, Cycles, Templates) e a
@@ -2478,15 +2496,9 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
   (`src/dev/mockResultados.js`): alterna Tráfego/Funil, B2B/B2C e claro/escuro. O tráfego vem de
   `public/dash-teste/mock/*.csv`, gerados por `scripts/gerar_mock_dash.mjs` no `predev` (gitignored; datas até
   ontem); o viewer lê esses arquivos com `?mock=1` (ignora a sessão). Edições e vínculos ficam em memória.
-- **Tema visual**: a página inteira usa a classe `fx` (`src/index.css`), que replica o tema
-  Fynix do dashboard (tokens `rl-*` redefinidos, Urbanist, cards raio 16, hero azul
-  `.fx-hero`, círculo azul-suave `.fx-soft`). Além de `/cliente/:id`, `/` e `/dev/hub`,
-  também está no login, no portal e nas páginas públicas.
-  O `fx` tem **duas variantes**: `.fx` (claro) e `.dark .fx` (escuro, neutros com tom
-  azulado e azul de ação clareado para contraste). Era só-claro até então, o que fazia o
-  botão de tema não surtir efeito nessas telas. Valores que antes estavam cravados nas
-  regras (`#fff`, `#123C86`, `#E5EDFB`, as pílulas de variação do `ResumoHub`) viraram
-  variáveis `--fx-*`, então **uma cor nova se declara nos dois blocos, não na regra**.
+- **Tema visual**: o do app. Dois utilitários nasceram aqui: `.fx-hero` (faixa azul do cartão do cliente) e
+  `.fx-soft` (fundo azul suave com ícone). As variáveis `--fx-*` deles ficam no `:root` e no `.dark`: cor nova se
+  declara nos dois, não na regra.
 - **Preview sem login**: `/dev/hub` (só em DEV) renderiza `ClientProfile` com projeto
   fictício, `AppContext` falso e fixture `src/dev/fixtures/hub_meta.json` (gitignored;
   gerar com `json_agg(data)` de `dash_insights` de uma conta). `useProjetoHub` e o dash

@@ -10,6 +10,7 @@ import KickoffAnswersModal from './KickoffAnswersModal'
 import KickoffFunnelRecommendationsPanel from './KickoffFunnelRecommendationsPanel'
 import { PILLARS_BY_ID } from './KickoffQuestions'
 import { useI18n } from '../../i18n'
+import { corToken } from '../../lib/utils'
 
 export default function KickoffResultView({
   project,
@@ -23,7 +24,7 @@ export default function KickoffResultView({
 }) {
   const { t } = useI18n()
   const [answersModalOpen, setAnswersModalOpen] = useState(false)
-  const stageColor = kickoff.stageColor || '#7C3AED'
+  const stageColor = kickoff.stageColor || corToken('fill')
   const businessLabel = ['b2b', 'b2c', 'hibrido'].includes(kickoff.businessType)
     ? t(`kickoff.tipos.${kickoff.businessType}.completo`)
     : kickoff.businessType
@@ -38,7 +39,7 @@ export default function KickoffResultView({
         />
         <div className="pl-3 flex items-start justify-between gap-4 flex-wrap">
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] uppercase tracking-wider text-rl-muted font-semibold mb-1">
+            <p className="text-2xs uppercase tracking-wider text-rl-muted font-semibold mb-1">
               {t('kickoff.resultado.tag', { tipo: businessLabel })}
             </p>
             <h2 className="text-2xl font-black text-rl-text leading-tight">
@@ -63,26 +64,26 @@ export default function KickoffResultView({
         <div className="pl-3 mt-4 pt-4 border-t border-rl-border/60 flex items-center gap-2 flex-wrap">
           <button
             onClick={() => setAnswersModalOpen(true)}
-            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-purple/10 border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/15 transition-all font-semibold"
+            className="btn-soft btn-sm"
           >
             <ListChecks className="w-3.5 h-3.5" /> {t('kickoff.resultado.verRespostas')}
           </button>
           <button
             onClick={onEdit}
-            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+            className="btn-secondary btn-sm"
           >
             <Pencil className="w-3.5 h-3.5" /> {t('kickoff.resultado.editarRespostas')}
           </button>
           <button
             onClick={onRestart}
-            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+            className="btn-secondary btn-sm"
           >
             <RotateCcw className="w-3.5 h-3.5" /> {t('kickoff.refazer')}
           </button>
           <div className="flex-1" />
           <button
             onClick={onExportPdf}
-            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/30 transition-all"
+            className="btn-secondary btn-sm"
           >
             <FileDown className="w-3.5 h-3.5" /> {t('kickoff.resultado.exportarPdf')}
           </button>
@@ -108,7 +109,7 @@ export default function KickoffResultView({
           <div className="flex items-center gap-2 mb-3">
             <Target className="w-4 h-4 text-rl-gold" />
             <h3 className="text-sm font-bold text-rl-text">{t('kickoff.resultado.mapaFraquezas')}</h3>
-            <span className="text-[10px] text-rl-muted ml-auto">{t('kickoff.resultado.ordenado')}</span>
+            <span className="text-2xs text-rl-muted ml-auto">{t('kickoff.resultado.ordenado')}</span>
           </div>
           <KickoffPillarBars
             pillarScores={kickoff.scores}
@@ -123,7 +124,7 @@ export default function KickoffResultView({
         <div className="flex items-center gap-2 mb-4">
           <Sparkles className="w-4 h-4 text-rl-purple" />
           <h3 className="text-sm font-bold text-rl-text">{t('kickoff.resultado.proximosPassos')}</h3>
-          <span className="text-[10px] text-rl-muted ml-auto">{t('kickoff.resultado.tresFracos')}</span>
+          <span className="text-2xs text-rl-muted ml-auto">{t('kickoff.resultado.tresFracos')}</span>
         </div>
         <ol className="space-y-3">
           {kickoff.nextSteps?.map((step, i) => {
@@ -136,7 +137,7 @@ export default function KickoffResultView({
                 </div>
                 <div>
                   {pillar && (
-                    <p className="text-[10px] uppercase tracking-wide text-rl-muted font-semibold mb-0.5">
+                    <p className="text-2xs uppercase tracking-wide text-rl-muted font-semibold mb-0.5">
                       {t('kickoff.resultado.pilarScore', { pilar: pillar.label, score: kickoff.scores?.[weakness] ?? 0 })}
                     </p>
                   )}

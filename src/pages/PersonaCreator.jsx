@@ -192,7 +192,7 @@ function MultiAnswerInput({ answers, onChange }) {
     <div className="space-y-2">
       {answers.map((ans, i) => (
         <div key={i} className="flex items-center gap-2">
-          <span className="text-[11px] text-rl-muted w-4 text-right shrink-0">{i + 1}.</span>
+          <span className="text-2xs text-rl-muted w-4 text-right shrink-0">{i + 1}.</span>
           <input
             type="text"
             value={ans}
@@ -379,13 +379,13 @@ ${sections.join('\n\n')}`
           <AutoSaveIndicator />
           <button
             onClick={() => exportPersonasPDF(personas, project)}
-            className="btn-secondary flex items-center gap-2 text-sm"
+            className="btn-secondary"
             title={t('personas.exportarPdf')}
           >
             <FileDown className="w-4 h-4" />
             PDF
           </button>
-          <button onClick={addPersona} className="btn-secondary flex items-center gap-2 text-sm">
+          <button onClick={addPersona} className="btn-secondary">
             <UserPlus className="w-4 h-4" />
             {t('personas.nova')}
           </button>
@@ -404,7 +404,7 @@ ${sections.join('\n\n')}`
                 onClick={() => setActiveIdx(i)}
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                   activeIdx === i
-                    ? 'bg-gradient-rl text-white shadow-glow'
+                    ? 'bg-gradient-rl text-white'
                     : 'bg-rl-surface text-rl-muted hover:text-rl-text'
                 }`}
               >
@@ -476,7 +476,7 @@ ${sections.join('\n\n')}`
             <button
               onClick={generate}
               disabled={!hasAnswers || loading}
-              className="btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn-primary btn-lg w-full"
             >
               {loading ? (
                 <><Loader2 className="w-4 h-4 animate-spin" /> {t('personas.gerando')}</>
@@ -526,7 +526,7 @@ ${sections.join('\n\n')}`
         <div className="flex justify-end pt-2">
           <button
             onClick={() => onSave(personas)}
-            className="btn-primary flex items-center gap-2"
+            className="btn-primary"
           >
             <CheckCircle2 className="w-4 h-4" />
             {t('personas.concluir')}

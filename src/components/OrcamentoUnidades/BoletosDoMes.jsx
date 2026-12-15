@@ -34,18 +34,18 @@ function Linha({ linha }) {
           {CANAL[linha.canal]}
           <span className="font-normal text-rl-muted"> · {linha.conta || t('orcamentoUnidades.boletos.semConta')}</span>
           {linha.canal === 'meta' && (
-            <span className="ml-2 rounded-full bg-rl-purple/10 px-2 py-0.5 text-[10px] font-semibold text-rl-purple">
+            <span className="ml-2 rounded-full bg-rl-purple/10 px-2 py-0.5 text-2xs font-semibold text-rl-purple">
               {t('orcamentoUnidades.boletos.contaUnica')}
             </span>
           )}
         </p>
-        <p className="truncate text-[11px] text-rl-muted">
+        <p className="truncate text-2xs text-rl-muted">
           {linha.unidades.map((u) => `${u.nome || '?'} ${moeda(u.valor)}`).join(' + ')}
         </p>
       </div>
       <div className="text-right">
         <p className="text-base font-bold tabular-nums text-rl-text">{moeda(linha.valor)}</p>
-        <p className="text-[11px] tabular-nums text-rl-muted">
+        <p className="text-2xs tabular-nums text-rl-muted">
           {t('orcamentoUnidades.boletos.credito', { plataforma: moeda(linha.plataforma), imposto: moeda(linha.imposto) })}
         </p>
       </div>
@@ -89,7 +89,7 @@ export default function BoletosDoMes({ boletos, rotuloDoMes }) {
               <p className="text-lg font-bold tabular-nums text-rl-green">{moeda(boletos.total)}</p>
             </div>
             {boletos.fora.total > 0 && (
-              <p className="mt-1 text-[11px] text-rl-muted">
+              <p className="mt-1 text-2xs text-rl-muted">
                 {t('orcamentoUnidades.boletos.fora', {
                   valor: moeda(boletos.fora.total),
                   disparo: moeda(boletos.fora.disparo),

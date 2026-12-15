@@ -111,7 +111,7 @@ export function AprovacaoView({ auth, readOnly = false, embedded = false }) {
     return (
       <div className={`${embedded ? 'py-8' : 'min-h-screen bg-rl-bg p-6'} flex items-center justify-center`}>
         <div className="glass-card p-8 max-w-md w-full text-center space-y-4">
-          <AlertTriangle className="w-10 h-10 text-red-400 mx-auto" />
+          <AlertTriangle className="w-10 h-10 text-rl-red mx-auto" />
           <h2 className="text-lg font-bold text-rl-text">{embedded ? t('aprovacao.naoCarregou') : t('aprovacao.linkInvalido')}</h2>
           <p className="text-sm text-rl-muted">{error}</p>
         </div>
@@ -163,7 +163,7 @@ export function AprovacaoView({ auth, readOnly = false, embedded = false }) {
     return (
       <div className="space-y-6">
         {pendentes.length > 0 && (
-          <span className="inline-flex items-center gap-1.5 bg-rl-gold/10 border border-rl-gold/30 px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-rl-gold">
+          <span className="inline-flex items-center gap-1.5 bg-rl-gold/10 border border-rl-gold/30 px-2.5 py-0.5 rounded-full text-2xs font-semibold text-rl-gold">
             <Clock className="w-3 h-3" />
             {t('aprovacao.pendentes', { count: pendentes.length })}
           </span>
@@ -183,14 +183,14 @@ export function AprovacaoView({ auth, readOnly = false, embedded = false }) {
               <Megaphone className="w-5 h-5 text-rl-purple" />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] uppercase tracking-wider text-rl-muted font-bold">
+              <p className="text-2xs uppercase tracking-wider text-rl-muted font-bold">
                 {t('aprovacao.titulo')}
               </p>
               <h1 className="text-base font-black text-rl-text leading-tight truncate">{company}</h1>
             </div>
           </div>
           {pendentes.length > 0 && (
-            <span className="inline-flex items-center gap-1.5 bg-rl-gold/10 border border-rl-gold/30 px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-rl-gold shrink-0">
+            <span className="inline-flex items-center gap-1.5 bg-rl-gold/10 border border-rl-gold/30 px-2.5 py-0.5 rounded-full text-2xs font-semibold text-rl-gold shrink-0">
               <Clock className="w-3 h-3" />
               {t('aprovacao.pendentes', { count: pendentes.length })}
             </span>
@@ -380,23 +380,23 @@ function AdCard({ ad, auth, onDecided, decided = false, readOnly = false }) {
           <p className="font-mono text-sm font-bold text-rl-text truncate flex items-center gap-2">
             {ad.nome || t('aprovacao.criativo')}
             {!isLp && (ad.version || 1) > 1 && (
-              <span className="font-sans shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/30">
+              <span className="font-sans shrink-0 text-2xs font-bold px-1.5 py-0.5 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/30">
                 {t('aprovacao.versao', { n: ad.version })}
               </span>
             )}
           </p>
-          <p className="text-[11px] text-rl-muted mt-0.5 flex items-center gap-2">
+          <p className="text-2xs text-rl-muted mt-0.5 flex items-center gap-2">
             <span className="inline-flex items-center gap-1"><TipoIcon className="w-3 h-3" /> {tipo.label}</span>
             {ad.createdAt && <span>· {fmtDate(ad.createdAt)}</span>}
           </p>
         </div>
         {decided && (
           st === 'aprovado' ? (
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-300 shrink-0">
+            <span className="inline-flex items-center gap-1.5 text-2xs font-bold px-2.5 py-1 rounded-full bg-rl-green/10 text-rl-green border border-rl-green/30 shrink-0">
               <CheckCircle2 className="w-3.5 h-3.5" /> {t('aprovacao.aprovado')}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-700 border border-red-300 shrink-0">
+            <span className="inline-flex items-center gap-1.5 text-2xs font-bold px-2.5 py-1 rounded-full bg-rl-red/10 text-rl-red border border-rl-red/30 shrink-0">
               <XCircle className="w-3.5 h-3.5" /> {t('aprovacao.reprovado')}
             </span>
           )
@@ -486,18 +486,18 @@ function AdCard({ ad, auth, onDecided, decided = false, readOnly = false }) {
       {/* Decisão já tomada — mostra o registro */}
       {decided && st === 'reprovado' && (
         <div className="px-5 pb-4 space-y-2">
-          <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-3 py-2.5">
-            <p className="text-[10px] uppercase tracking-wider font-bold text-red-500">{t('aprovacao.motivoReprovacao')}</p>
+          <div className="rounded-xl bg-rl-red/10 border border-rl-red/30 px-3 py-2.5">
+            <p className="text-2xs uppercase tracking-wider font-bold text-rl-red">{t('aprovacao.motivoReprovacao')}</p>
             <p className="text-sm text-rl-text mt-1 whitespace-pre-wrap">{ad.aprovacao.motivo}</p>
           </div>
           <div className="rounded-xl bg-rl-surface/60 border border-rl-border px-3 py-2.5">
-            <p className="text-[10px] uppercase tracking-wider font-bold text-rl-muted">{t('aprovacao.comoDeveria')}</p>
+            <p className="text-2xs uppercase tracking-wider font-bold text-rl-muted">{t('aprovacao.comoDeveria')}</p>
             <p className="text-sm text-rl-text mt-1 whitespace-pre-wrap">{ad.aprovacao.sugestao}</p>
           </div>
         </div>
       )}
       {decided && ad.aprovacao.decididoEm && (
-        <p className="px-5 pb-4 text-[10px] text-rl-muted">
+        <p className="px-5 pb-4 text-2xs text-rl-muted">
           {t(st === 'aprovado' ? 'aprovacao.aprovadoEm' : 'aprovacao.reprovadoEm', { quando: fmtDateTime(ad.aprovacao.decididoEm) })}
           {ad.aprovacao.enviadoEm && <> · {t('aprovacao.enviadoEm', { quando: fmtDateTime(ad.aprovacao.enviadoEm) })}</>}
         </p>
@@ -511,7 +511,7 @@ function AdCard({ ad, auth, onDecided, decided = false, readOnly = false }) {
               <button
                 onClick={() => decide('aprovado')}
                 disabled={submitting}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-all disabled:opacity-50"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rl-green-fill text-white text-sm font-bold hover:brightness-110 transition-all disabled:opacity-50"
               >
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                 {t('aprovacao.aprovar')}
@@ -519,16 +519,16 @@ function AdCard({ ad, auth, onDecided, decided = false, readOnly = false }) {
               <button
                 onClick={() => setMode('reprovando')}
                 disabled={submitting}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-red-300 text-red-600 text-sm font-bold hover:bg-red-50 transition-all disabled:opacity-50"
+                className="btn-danger flex-1"
               >
                 <XCircle className="w-4 h-4" /> {t('aprovacao.reprovar')}
               </button>
             </div>
           ) : (
-            <div className="space-y-3 rounded-xl border border-red-500/30 bg-red-500/5 p-4">
+            <div className="space-y-3 rounded-xl border border-rl-red/30 bg-rl-red/5 p-4">
               <div>
                 <label className="text-xs font-bold text-rl-text uppercase tracking-wide mb-1 block">
-                  {t('aprovacao.porQue')} <span className="text-red-500">*</span>
+                  {t('aprovacao.porQue')} <span className="text-rl-red">*</span>
                 </label>
                 <textarea
                   value={motivo}
@@ -540,7 +540,7 @@ function AdCard({ ad, auth, onDecided, decided = false, readOnly = false }) {
               </div>
               <div>
                 <label className="text-xs font-bold text-rl-text uppercase tracking-wide mb-1 block">
-                  {isLp ? t('aprovacao.comoLp') : t('aprovacao.comoAnuncio')} <span className="text-red-500">*</span>
+                  {isLp ? t('aprovacao.comoLp') : t('aprovacao.comoAnuncio')} <span className="text-rl-red">*</span>
                 </label>
                 <textarea
                   value={sugestao}
@@ -550,19 +550,19 @@ function AdCard({ ad, auth, onDecided, decided = false, readOnly = false }) {
                   className="input-field w-full resize-none"
                 />
               </div>
-              {error && <p className="text-xs text-red-500">{error}</p>}
+              {error && <p className="text-xs text-rl-red">{error}</p>}
               <div className="flex items-center justify-end gap-2">
                 <button
                   onClick={() => { setMode(null); setError('') }}
                   disabled={submitting}
-                  className="text-xs px-4 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+                  className="btn-secondary btn-sm"
                 >
                   {t('comum.cancelar')}
                 </button>
                 <button
                   onClick={() => decide('reprovado')}
                   disabled={submitting || !canReprovar}
-                  className="flex items-center gap-1.5 text-xs px-4 py-2 rounded-xl bg-red-600 text-white font-bold hover:bg-red-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1.5 text-xs px-4 py-2 rounded-xl bg-rl-red-fill text-white font-bold hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                   {t('aprovacao.enviarReprovacao')}
@@ -570,7 +570,7 @@ function AdCard({ ad, auth, onDecided, decided = false, readOnly = false }) {
               </div>
             </div>
           )}
-          {error && mode !== 'reprovando' && <p className="text-xs text-red-500 mt-2">{error}</p>}
+          {error && mode !== 'reprovando' && <p className="text-xs text-rl-red mt-2">{error}</p>}
         </div>
       )}
     </div>
@@ -608,7 +608,7 @@ function ArquivosGaleria({ arquivos, nome, onAmpliar, compacta = false }) {
               <Paperclip className="w-3.5 h-3.5" /> {a.name ? t('aprovacao.abrirNome', { nome: a.name }) : t('aprovacao.abrirArquivo')}
             </a>
           )}
-          <figcaption className="text-[10px] font-bold uppercase tracking-wide text-rl-muted text-center">
+          <figcaption className="text-2xs font-bold uppercase tracking-wide text-rl-muted text-center">
             {carrossel ? t('aprovacao.card', { n: i + 1 }) : FORMATO_LABEL[a.formato] || t('aprovacao.arquivoN', { n: i + 1 })}
           </figcaption>
         </figure>
@@ -632,7 +632,7 @@ function VersionCompare({ versions }) {
         <span className="flex items-center gap-1.5">
           <History className="w-3.5 h-3.5" /> {t('aprovacao.comparar', { count: sorted.length })}
         </span>
-        <span className="text-[10px] text-rl-muted">{open ? t('aprovacao.ocultar') : t('aprovacao.ver')}</span>
+        <span className="text-2xs text-rl-muted">{open ? t('aprovacao.ocultar') : t('aprovacao.ver')}</span>
       </button>
 
       {open && (
@@ -640,9 +640,9 @@ function VersionCompare({ versions }) {
           {sorted.map((v) => (
             <div key={v.version} className="rounded-xl border border-rl-border bg-rl-surface/30 overflow-hidden">
               <div className="px-3 py-2 flex items-center justify-between gap-2 border-b border-rl-border/60">
-                <span className="text-[11px] font-bold text-rl-text">{t('aprovacao.versao', { n: v.version })}</span>
+                <span className="text-2xs font-bold text-rl-text">{t('aprovacao.versao', { n: v.version })}</span>
                 {v.aprovacao?.status === 'reprovado' && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-300">
+                  <span className="inline-flex items-center gap-1 text-2xs font-bold px-1.5 py-0.5 rounded-full bg-rl-red/10 text-rl-red border border-rl-red/30">
                     <XCircle className="w-3 h-3" /> {t('aprovacao.reprovado')}
                   </span>
                 )}
@@ -666,7 +666,7 @@ function VersionCompare({ versions }) {
                   </a>
                 )}
                 {v.aprovacao?.status === 'reprovado' && v.aprovacao?.motivo && (
-                  <p className="text-[11px] text-rl-muted whitespace-pre-wrap">
+                  <p className="text-2xs text-rl-muted whitespace-pre-wrap">
                     <span className="font-semibold text-rl-subtle">{t('aprovacao.motivoReprovacao')}:</span> {v.aprovacao.motivo}
                   </p>
                 )}

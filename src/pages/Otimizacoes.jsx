@@ -75,7 +75,7 @@ function SeloModo({ s }) {
   const modo = modoDoAgente(s)
   const Icone = MODO_ICONE[modo]
   return (
-    <span title={t(`otimizacoes.modo.${modo}Title`)} className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${MODO_CLS[modo]}`}>
+    <span title={t(`otimizacoes.modo.${modo}Title`)} className={`inline-flex items-center gap-1 text-2xs font-semibold px-2 py-0.5 rounded-full border ${MODO_CLS[modo]}`}>
       <Icone className="w-3 h-3" /> {t(`otimizacoes.modo.${modo}`)}
     </span>
   )
@@ -96,7 +96,7 @@ function Comentarios({ itens = [], onEnviar }) {
   }
   return (
     <div className="mt-2 min-w-0">
-      <button onClick={() => setAberto((v) => !v)} className="max-w-full text-[11px] text-rl-purple flex items-center gap-1 hover:underline text-left">
+      <button onClick={() => setAberto((v) => !v)} className="max-w-full text-2xs text-rl-purple flex items-center gap-1 hover:underline text-left">
         <MessageSquare className="w-3.5 h-3.5 shrink-0" />
         <span className="shrink-0">{t('otimizacoes.comentarios.n', { count: itens.length })}</span>
         {!aberto && ultimo && (
@@ -107,7 +107,7 @@ function Comentarios({ itens = [], onEnviar }) {
         <div className="mt-2 space-y-2.5 pl-3 border-l-2 border-rl-border">
           {itens.map((c) => (
             <div key={c.id} className="text-xs min-w-0">
-              <p className="text-[11px] text-rl-muted flex items-center gap-1 flex-wrap">
+              <p className="text-2xs text-rl-muted flex items-center gap-1 flex-wrap">
                 {c.autor_tipo === 'agente' ? <Bot className="w-3 h-3 text-rl-purple" /> : <User className="w-3 h-3" />}
                 <span className="font-semibold text-rl-text">{c.autor_nome || '-'}</span>
                 <span>· {fmtDataHora(c.created_at, locale)}</span>
@@ -125,7 +125,7 @@ function Comentarios({ itens = [], onEnviar }) {
               placeholder={t('otimizacoes.comentarios.placeholder')}
               className="input-field w-full text-xs resize-y"
             />
-            <button onClick={enviar} disabled={!texto.trim() || enviando} className="flex items-center justify-center gap-1 text-xs font-semibold px-2.5 py-2 rounded-lg bg-rl-purple/10 text-rl-purple border border-rl-purple/30 hover:bg-rl-purple/20 disabled:opacity-50 shrink-0">
+            <button onClick={enviar} disabled={!texto.trim() || enviando} className="btn-soft btn-sm shrink-0">
               {enviando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />} {t('otimizacoes.comentarios.enviar')}
             </button>
           </div>
@@ -161,7 +161,7 @@ function Sugestao({ s, onAceitar, onRecusar, comentarios, onComentar, critica = 
       <button onClick={aceitar} disabled={salvando} className="flex items-center justify-center gap-1 text-xs font-semibold px-2.5 py-2 sm:py-1.5 rounded-lg bg-rl-green/10 text-rl-green border border-rl-green/30 hover:bg-rl-green/20 disabled:opacity-50" title={critica ? t('otimizacoes.critico.aprovarTitle') : t(agente ? 'otimizacoes.cartao.aceitarAgenteTitle' : 'otimizacoes.cartao.aceitarTitle')}>
         {salvando === 'aceita' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />} {critica ? t('otimizacoes.critico.aprovar') : t('otimizacoes.cartao.aceitar')}
       </button>
-      <button onClick={() => setRecusando(true)} disabled={salvando} className="flex items-center justify-center gap-1 text-xs font-semibold px-2.5 py-2 sm:py-1.5 rounded-lg text-rl-muted border border-rl-border hover:text-rl-red hover:border-rl-red/30 hover:bg-rl-red/10 disabled:opacity-50" title={t('otimizacoes.cartao.recusarTitle')}>
+      <button onClick={() => setRecusando(true)} disabled={salvando} className="btn-secondary btn-sm" title={t('otimizacoes.cartao.recusarTitle')}>
         <X className="w-3.5 h-3.5" /> {critica ? t('otimizacoes.critico.reprovar') : t('otimizacoes.cartao.recusar')}
       </button>
     </>
@@ -175,10 +175,10 @@ function Sugestao({ s, onAceitar, onRecusar, comentarios, onComentar, critica = 
         </button>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-x-2 gap-y-1 flex-wrap mb-1">
-            <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${PRI_CLS[s.prioridade]}`}>{rotuloPrioridade(s.prioridade)}</span>
-            <span className="text-[11px] text-rl-muted">{CANAL_LABEL[s.canal] || s.canal}</span>
-            {s.conta && <span className="text-[11px] text-rl-muted truncate max-w-[45vw] sm:max-w-none">· {s.conta}</span>}
-            <span className="text-[11px] text-rl-muted hidden sm:inline">· {rotuloTipo(s.tipo)}</span>
+            <span className={`text-2xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${PRI_CLS[s.prioridade]}`}>{rotuloPrioridade(s.prioridade)}</span>
+            <span className="text-2xs text-rl-muted">{CANAL_LABEL[s.canal] || s.canal}</span>
+            {s.conta && <span className="text-2xs text-rl-muted truncate max-w-[45vw] sm:max-w-none">· {s.conta}</span>}
+            <span className="text-2xs text-rl-muted hidden sm:inline">· {rotuloTipo(s.tipo)}</span>
             {!critica && <SeloModo s={s} />}
           </div>
           {critica && (
@@ -197,14 +197,14 @@ function Sugestao({ s, onAceitar, onRecusar, comentarios, onComentar, critica = 
           {s.evidencias?.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mt-2">
               {s.evidencias.map((e) => (
-                <span key={e.label} className="text-[11px] px-2 py-0.5 rounded-md bg-rl-surface border border-rl-border text-rl-subtle max-w-full [overflow-wrap:anywhere]">
+                <span key={e.label} className="text-2xs px-2 py-0.5 rounded-md bg-rl-surface border border-rl-border text-rl-subtle max-w-full [overflow-wrap:anywhere]">
                   {e.label}: <span className="text-rl-text font-medium">{e.valor}</span>
                 </span>
               ))}
             </div>
           )}
           {onComentar && <Comentarios itens={comentarios} onEnviar={(texto) => onComentar(s.projectId, s.chave, texto)} />}
-          <button onClick={() => setAberta((v) => !v)} className="sm:hidden mt-2 text-[11px] text-rl-purple flex items-center gap-1">
+          <button onClick={() => setAberta((v) => !v)} className="sm:hidden mt-2 text-2xs text-rl-purple flex items-center gap-1">
             {aberta ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />} {aberta ? t('otimizacoes.cartao.esconderPassos') : t('otimizacoes.cartao.verPassos')}
           </button>
           {aberta && (
@@ -219,7 +219,7 @@ function Sugestao({ s, onAceitar, onRecusar, comentarios, onComentar, critica = 
           )}
           {recusando && (
             <div className="mt-3 p-3 rounded-lg bg-rl-red/5 border border-rl-red/20">
-              <label className="text-[11px] font-semibold text-rl-text block mb-1">{t(critica ? 'otimizacoes.critico.porQueReprovar' : 'otimizacoes.cartao.porQueRecusar')}</label>
+              <label className="text-2xs font-semibold text-rl-text block mb-1">{t(critica ? 'otimizacoes.critico.porQueReprovar' : 'otimizacoes.cartao.porQueRecusar')}</label>
               <textarea
                 value={motivo}
                 onChange={(e) => setMotivo(e.target.value)}
@@ -229,7 +229,7 @@ function Sugestao({ s, onAceitar, onRecusar, comentarios, onComentar, critica = 
                 className="input-field w-full text-xs resize-y"
               />
               <div className="flex items-center gap-2 mt-2">
-                <button onClick={recusar} disabled={!motivo.trim() || salvando} className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rl-red/10 text-rl-red border border-rl-red/30 hover:bg-rl-red/20 disabled:opacity-50">
+                <button onClick={recusar} disabled={!motivo.trim() || salvando} className="btn-danger btn-sm">
                   {salvando === 'recusada' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />} {t(critica ? 'otimizacoes.critico.confirmarReprova' : 'otimizacoes.cartao.confirmarRecusa')}
                 </button>
                 <button onClick={() => { setRecusando(false); setMotivo('') }} className="text-xs text-rl-muted hover:text-rl-text px-2 py-1.5">{t('comum.cancelar')}</button>
@@ -272,9 +272,9 @@ function GrupoCliente({ g, onAceitar, onRecusar, onAbrir, comentariosPorChave, o
         </button>
         <div className="flex items-center gap-1.5 flex-wrap basis-full sm:basis-auto">
           {g.responsavel && <span className="text-xs text-rl-muted hidden sm:inline">· {g.responsavel}</span>}
-          <span className="text-[11px] px-2 py-0.5 rounded-full bg-rl-surface border border-rl-border text-rl-subtle">{t('otimizacoes.grupo.sugestoes', { count: g.sugestoes.length })}</span>
-          {urg > 0 && <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border bg-rl-red/10 text-rl-red border-rl-red/30">{t('otimizacoes.grupo.urgentes', { count: urg })}</span>}
-          {alta > 0 && <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border bg-rl-gold/10 text-rl-gold border-rl-gold/30">{t('otimizacoes.grupo.altas', { count: alta })}</span>}
+          <span className="text-2xs px-2 py-0.5 rounded-full bg-rl-surface border border-rl-border text-rl-subtle">{t('otimizacoes.grupo.sugestoes', { count: g.sugestoes.length })}</span>
+          {urg > 0 && <span className="text-2xs font-bold uppercase px-2 py-0.5 rounded-full border bg-rl-red/10 text-rl-red border-rl-red/30">{t('otimizacoes.grupo.urgentes', { count: urg })}</span>}
+          {alta > 0 && <span className="text-2xs font-bold uppercase px-2 py-0.5 rounded-full border bg-rl-gold/10 text-rl-gold border-rl-gold/30">{t('otimizacoes.grupo.altas', { count: alta })}</span>}
         </div>
       </div>
       {aberto && (
@@ -313,9 +313,9 @@ const STATUS_FILTROS = [
   ['descartada', 'otimizacoes.historico.statusAdiadas'],
 ]
 const STATUS_CHIP_ATIVO = {
-  todos: 'bg-rl-purple text-white border-rl-purple',
-  aceita: 'bg-rl-green text-white border-rl-green',
-  recusada: 'bg-rl-red text-white border-rl-red',
+  todos: 'bg-rl-fill text-white border-rl-purple',
+  aceita: 'bg-rl-green-fill text-white border-rl-green',
+  recusada: 'bg-rl-red-fill text-white border-rl-red',
   descartada: 'bg-rl-muted text-white border-rl-muted',
 }
 const ehAdiada = (d) => !['aceita', 'recusada'].includes(d.status)
@@ -323,7 +323,7 @@ const ehAdiada = (d) => !['aceita', 'recusada'].includes(d.status)
 function Chip({ ativo, clsAtivo, onClick, children }) {
   return (
     <button onClick={onClick}
-      className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors whitespace-nowrap ${ativo ? clsAtivo || 'bg-rl-purple text-white border-rl-purple' : 'bg-rl-card text-rl-subtle border-rl-border hover:text-rl-text'}`}>
+      className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors whitespace-nowrap ${ativo ? clsAtivo || 'bg-rl-fill text-white border-rl-purple' : 'bg-rl-card text-rl-subtle border-rl-border hover:text-rl-text'}`}>
       {children}
     </button>
   )
@@ -366,15 +366,15 @@ function LupaCliente({ clientes, selecionado, onSelecionar }) {
       />
       {aberta && (
         <div className="absolute z-30 mt-1 left-0 right-0 max-h-72 overflow-auto rounded-xl border border-rl-border bg-rl-card shadow-lg py-1">
-          <p className="px-3 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-rl-muted">{t('otimizacoes.historico.maisOtimizacoesPrimeiro')}</p>
+          <p className="px-3 pt-1 pb-1.5 text-2xs font-bold uppercase tracking-wider text-rl-muted">{t('otimizacoes.historico.maisOtimizacoesPrimeiro')}</p>
           {lista.length === 0 && <p className="px-3 py-2 text-xs text-rl-muted">{t('otimizacoes.historico.semClienteComNome')}</p>}
           {lista.map((c) => (
             <button key={c.id} onMouseDown={(e) => e.preventDefault()} onClick={() => { onSelecionar(c.id); setTexto(''); setAberta(false) }}
               className="w-full flex items-center gap-2 px-3 py-1.5 text-left text-sm text-rl-text hover:bg-rl-surface">
               <span className="flex-1 truncate">{c.nome}</span>
-              {c.aceitas > 0 && <span className="text-[10px] font-semibold text-rl-green tabular-nums" title={t('otimizacoes.historico.statusAceitas')}>{c.aceitas}✓</span>}
-              {c.recusadas > 0 && <span className="text-[10px] font-semibold text-rl-red tabular-nums" title={t('otimizacoes.historico.statusRecusadas')}>{c.recusadas}✕</span>}
-              <span className="text-[11px] font-bold min-w-[24px] text-center px-1.5 py-0.5 rounded-full bg-rl-surface border border-rl-border text-rl-subtle tabular-nums">{c.n}</span>
+              {c.aceitas > 0 && <span className="text-2xs font-semibold text-rl-green tabular-nums" title={t('otimizacoes.historico.statusAceitas')}>{c.aceitas}✓</span>}
+              {c.recusadas > 0 && <span className="text-2xs font-semibold text-rl-red tabular-nums" title={t('otimizacoes.historico.statusRecusadas')}>{c.recusadas}✕</span>}
+              <span className="text-2xs font-bold min-w-[24px] text-center px-1.5 py-0.5 rounded-full bg-rl-surface border border-rl-border text-rl-subtle tabular-nums">{c.n}</span>
             </button>
           ))}
         </div>
@@ -476,54 +476,54 @@ function Historico({ itens, onReabrir, onAbrir, onCriarTarefa, comentariosPorCha
           {cabecalho && (
             <div className={`flex items-center gap-2 px-1 flex-wrap ${i > 0 ? 'pt-4' : ''}`}>
               <button onClick={() => setClienteId(d.project_id)} className="text-base font-bold text-rl-text hover:text-rl-purple truncate" title={t('otimizacoes.historico.verSoCliente')}>{d.nomeCliente}</button>
-              <span className="text-[11px] px-2 py-0.5 rounded-full bg-rl-surface border border-rl-border text-rl-subtle tabular-nums">{t('otimizacoes.historico.nOtimizacoes', { count: resumo?.n || 0 })}</span>
-              {resumo?.aceitas > 0 && <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border bg-rl-green/10 text-rl-green border-rl-green/30">{t('otimizacoes.historico.nAceitas', { count: resumo.aceitas })}</span>}
-              {resumo?.recusadas > 0 && <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border bg-rl-red/10 text-rl-red border-rl-red/30">{t('otimizacoes.historico.nRecusadas', { count: resumo.recusadas })}</span>}
+              <span className="text-2xs px-2 py-0.5 rounded-full bg-rl-surface border border-rl-border text-rl-subtle tabular-nums">{t('otimizacoes.historico.nOtimizacoes', { count: resumo?.n || 0 })}</span>
+              {resumo?.aceitas > 0 && <span className="text-2xs font-bold uppercase px-2 py-0.5 rounded-full border bg-rl-green/10 text-rl-green border-rl-green/30">{t('otimizacoes.historico.nAceitas', { count: resumo.aceitas })}</span>}
+              {resumo?.recusadas > 0 && <span className="text-2xs font-bold uppercase px-2 py-0.5 rounded-full border bg-rl-red/10 text-rl-red border-rl-red/30">{t('otimizacoes.historico.nRecusadas', { count: resumo.recusadas })}</span>}
             </div>
           )}
           <div className="glass-card border border-rl-border/60 p-3">
             <div className="flex items-start gap-3">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap mb-1">
-                  <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${STATUS_CLS[d.status] || STATUS_CLS.descartada}`}>{STATUSES.includes(d.status) ? t(`otimizacoes.status.${d.status}`) : d.status}</span>
+                  <span className={`text-2xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${STATUS_CLS[d.status] || STATUS_CLS.descartada}`}>{STATUSES.includes(d.status) ? t(`otimizacoes.status.${d.status}`) : d.status}</span>
                   <button onClick={() => onAbrir(d.project_id)} className="text-xs font-semibold text-rl-text hover:text-rl-purple truncate">{d.nomeCliente}</button>
-                  {d.canal && <span className="text-[11px] text-rl-muted">· {CANAL_LABEL[d.canal] || d.canal}</span>}
-                  <span className="text-[11px] text-rl-muted flex items-center gap-1"><Clock className="w-3 h-3" /> {fmtDataHora(d.decidida_em || d.created_at, locale)}{d.decidida_por ? ` · ${d.decidida_por}` : ''}</span>
+                  {d.canal && <span className="text-2xs text-rl-muted">· {CANAL_LABEL[d.canal] || d.canal}</span>}
+                  <span className="text-2xs text-rl-muted flex items-center gap-1"><Clock className="w-3 h-3" /> {fmtDataHora(d.decidida_em || d.created_at, locale)}{d.decidida_por ? ` · ${d.decidida_por}` : ''}</span>
                 </div>
                 <p className="text-sm text-rl-text [overflow-wrap:anywhere]">{d.titulo || d.chave}</p>
                 {(d.acao || d.payload?.acao) && <p className="text-xs text-rl-subtle mt-0.5"><span className="font-semibold text-rl-text">{t('otimizacoes.historico.otimizacao')}</span> {d.acao || d.payload?.acao}</p>}
                 {niveis.length > 0 && (
-                  <p className="text-[11px] text-rl-muted mt-1 break-words">
+                  <p className="text-2xs text-rl-muted mt-1 break-words">
                     {niveis.map(([l, v], i) => <span key={l}>{i > 0 ? ' › ' : ''}<span className="text-rl-subtle">{l}:</span> {v}</span>)}
                     {(d.ad_id || cam.adId) && <span className="font-mono"> (ID {d.ad_id || cam.adId})</span>}
                   </p>
                 )}
                 {cam.url && (
-                  <a href={cam.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11px] text-rl-purple hover:underline mt-1">
+                  <a href={cam.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-2xs text-rl-purple hover:underline mt-1">
                     {t('sugestoes.abrirNo', { nome: cam.url.includes('ads.google.com') ? 'Google Ads' : t('sugestoes.gerenciador') })} <ExternalLink className="w-3 h-3" />
                   </a>
                 )}
                 {d.motivo && <p className="text-xs text-rl-subtle mt-1"><span className="font-semibold text-rl-text">{t('otimizacoes.historico.motivo')}</span> {d.motivo}</p>}
                 {d.aprovada_por && (
-                  <p className="text-[11px] text-rl-muted mt-1 flex items-center gap-1"><ShieldAlert className="w-3 h-3" /> {t(d.status === 'recusada' ? 'otimizacoes.historico.reprovadaPor' : 'otimizacoes.historico.aprovadaPor', { nome: d.aprovada_por })}{d.aprovada_em ? ` · ${fmtDataHora(d.aprovada_em, locale)}` : ''}</p>
+                  <p className="text-2xs text-rl-muted mt-1 flex items-center gap-1"><ShieldAlert className="w-3 h-3" /> {t(d.status === 'recusada' ? 'otimizacoes.historico.reprovadaPor' : 'otimizacoes.historico.aprovadaPor', { nome: d.aprovada_por })}{d.aprovada_em ? ` · ${fmtDataHora(d.aprovada_em, locale)}` : ''}</p>
                 )}
-                {d.execucao_status === 'erro' && d.execucao_log?.erro && <p className="text-[11px] text-rl-red mt-1 [overflow-wrap:anywhere]">{d.execucao_log.erro}</p>}
+                {d.execucao_status === 'erro' && d.execucao_log?.erro && <p className="text-2xs text-rl-red mt-1 [overflow-wrap:anywhere]">{d.execucao_log.erro}</p>}
                 {d.status === 'aceita' && (
-                  <p className={`text-[11px] mt-1 flex items-center gap-1 ${EXEC_CLS[d.execucao_status] || 'text-rl-muted'}`}>
+                  <p className={`text-2xs mt-1 flex items-center gap-1 ${EXEC_CLS[d.execucao_status] || 'text-rl-muted'}`}>
                     {d.execucao_status === 'executada' ? <CheckCircle2 className="w-3 h-3" /> : d.execucao_status === 'erro' ? <XCircle className="w-3 h-3" /> : <Bot className="w-3 h-3" />}
                     {d.execucao_status ? (EXEC_STATUS.includes(d.execucao_status) ? t(`otimizacoes.execucao.${d.execucao_status}`) : d.execucao_status) : t('otimizacoes.execucao.manual')}
                     {d.executada_em ? ` · ${fmtDataHora(d.executada_em, locale)}` : ''}
                   </p>
                 )}
                 {d.status === 'aceita' && d.clickup_task_url && (
-                  <a href={d.clickup_task_url} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rl-purple/10 text-rl-purple border border-rl-purple/30 hover:bg-rl-purple/20">
+                  <a href={d.clickup_task_url} target="_blank" rel="noreferrer" className="btn-soft btn-sm mt-1.5">
                     {t('otimizacoes.abrirAtividade')} <ExternalLink className="w-3 h-3" />
                   </a>
                 )}
                 {d.status === 'aceita' && !d.clickup_task_url && !['pendente', 'executada'].includes(d.execucao_status) && (
                   <div className="mt-1.5 flex items-center gap-2 flex-wrap">
-                    <span className="text-[11px] text-rl-red [overflow-wrap:anywhere]">{t('otimizacoes.historico.semTarefa')}{d.execucao_log?.erro_tarefa ? `: ${d.execucao_log.erro_tarefa}` : ''}</span>
-                    <button onClick={() => onCriarTarefa(d)} className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rl-purple/10 text-rl-purple border border-rl-purple/30 hover:bg-rl-purple/20">{t('otimizacoes.historico.criarTarefa')}</button>
+                    <span className="text-2xs text-rl-red [overflow-wrap:anywhere]">{t('otimizacoes.historico.semTarefa')}{d.execucao_log?.erro_tarefa ? `: ${d.execucao_log.erro_tarefa}` : ''}</span>
+                    <button onClick={() => onCriarTarefa(d)} className="btn-soft btn-sm">{t('otimizacoes.historico.criarTarefa')}</button>
                   </div>
                 )}
                 {onComentar && <Comentarios itens={comentariosPorChave?.get(`${d.project_id}|${d.chave}`)} onEnviar={(texto) => onComentar(d.project_id, d.chave, texto)} />}
@@ -665,7 +665,7 @@ export default function Otimizacoes() {
   const filtrando = squad !== 'todos' || prioridade !== 'todas' || canal !== 'todos' || !!q
 
   return (
-    <div className="fx flex-1 min-w-0 flex flex-col">
+    <div className="flex-1 min-w-0 flex flex-col">
       {/* Mobile top bar */}
       <div className="lg:hidden sticky top-0 z-40 flex items-center gap-3 px-4 h-14 border-b border-rl-border bg-rl-bg/90 backdrop-blur-xl">
         <button onClick={openSidebar} aria-label={t('otimizacoes.abrirMenu')} className="p-2 rounded-lg text-rl-muted hover:text-rl-text hover:bg-rl-surface transition-all"><Menu className="w-5 h-5" /></button>
@@ -683,7 +683,7 @@ export default function Otimizacoes() {
                   : t('otimizacoes.subtitulo')}
               </p>
             </div>
-            <button onClick={() => { dash.reload(); sg.recarregarDecisoes() }} className="btn-secondary text-xs flex items-center gap-1.5 !px-3 !py-2 shrink-0 self-start sm:self-auto" title={t('otimizacoes.recarregar')}>
+            <button onClick={() => { dash.reload(); sg.recarregarDecisoes() }} className="btn-secondary btn-sm shrink-0 self-start sm:self-auto" title={t('otimizacoes.recarregar')}>
               <RefreshCw className={`w-3.5 h-3.5 ${sg.loading ? 'animate-spin' : ''}`} /> {t('otimizacoes.recarregar')}
             </button>
           </div>
@@ -700,7 +700,7 @@ export default function Otimizacoes() {
                 <span className="w-8 h-8 rounded-full fx-soft hidden sm:flex items-center justify-center shrink-0"><Icon className={`w-4 h-4 ${cls}`} /></span>
                 <div className="min-w-0">
                   <p className="text-xl font-bold text-rl-text leading-tight tabular-nums">{sg.loading && n === 0 ? '…' : n}</p>
-                  <p className="text-[11px] text-rl-muted truncate">{label}</p>
+                  <p className="text-2xs text-rl-muted truncate">{label}</p>
                 </div>
               </div>
             ))}
@@ -710,9 +710,9 @@ export default function Otimizacoes() {
           <div className="glass-card border border-rl-border/60 p-2 flex flex-col sm:flex-row sm:items-center gap-2">
             <div className="flex items-center gap-1">
               {[['pendentes', t('otimizacoes.abas.pendentes'), Inbox, filtrando ? t('otimizacoes.abas.nDeTotal', { n: totalFiltrado, total: sg.pendentes.length }) : sg.pendentes.length], ['critico', t('otimizacoes.abas.critico'), ShieldAlert, sg.criticas.length], ['historico', t('otimizacoes.abas.historico'), History, sg.historico.length]].map(([id, label, Icon, n]) => (
-                <button key={id} onClick={() => setTab(id)} className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-sm transition-colors ${tab === id ? 'bg-rl-purple text-white font-semibold' : 'text-rl-subtle hover:text-rl-text hover:bg-rl-surface'}`}>
+                <button key={id} onClick={() => setTab(id)} className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-sm transition-colors ${tab === id ? 'bg-rl-fill text-white font-semibold' : 'text-rl-subtle hover:text-rl-text hover:bg-rl-surface'}`}>
                   <Icon className="w-4 h-4" /> {label}
-                  <span className={`text-[10px] font-bold min-w-[18px] h-[18px] px-1.5 rounded-full flex items-center justify-center whitespace-nowrap ${tab === id ? 'bg-white/20 text-white' : id === 'critico' && n > 0 ? 'bg-rl-red text-white' : 'bg-rl-surface text-rl-muted'}`}>{n}</span>
+                  <span className={`text-2xs font-bold min-w-[18px] h-[18px] px-1.5 rounded-full flex items-center justify-center whitespace-nowrap ${tab === id ? 'bg-white/20 text-white' : id === 'critico' && n > 0 ? 'bg-rl-red-fill text-white' : 'bg-rl-surface text-rl-muted'}`}>{n}</span>
                 </button>
               ))}
             </div>
@@ -761,7 +761,7 @@ export default function Otimizacoes() {
                 <p className="text-xs text-rl-subtle [overflow-wrap:anywhere]">{criada.titulo}</p>
                 <p className="text-xs text-rl-muted mt-0.5">{criada.responsavel}{criada.data ? ` · ${t('otimizacoes.criada.entrega', { data: fmtDataCompleta(criada.data, lang) })}` : ''}</p>
                 {criada.aviso && <p className="text-xs text-rl-gold mt-1">{criada.aviso}</p>}
-                <a href={criada.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 mt-2 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rl-purple/10 text-rl-purple border border-rl-purple/30 hover:bg-rl-purple/20">
+                <a href={criada.url} target="_blank" rel="noreferrer" className="btn-soft btn-sm mt-2">
                   {t('otimizacoes.abrirAtividade')} <ExternalLink className="w-3 h-3" />
                 </a>
               </div>

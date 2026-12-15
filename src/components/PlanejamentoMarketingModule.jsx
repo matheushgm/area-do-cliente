@@ -8,6 +8,7 @@ import {
 import { downloadBlob, slugify } from '../lib/htmlToJpg'
 import { exportPlanejamentoMarketingPDF } from '../utils/exportPDF'
 import { t as tAgora, useI18n, localeAtual } from '../i18n'
+import Tabs from './UI/Tabs'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 // Nomes curtos dos meses no idioma de agora (planejamentoMarketing.mesesCurtos).
@@ -409,14 +410,14 @@ export default function PlanejamentoMarketingModule({ project }) {
           <button
             type="button"
             onClick={handleExportCSV}
-            className="btn-secondary inline-flex items-center gap-1.5 text-xs px-3 py-2"
+            className="btn-secondary btn-sm"
           >
             <Download className="w-3.5 h-3.5" /> {t('planejamentoMarketing.exportarCsv')}
           </button>
           <button
             type="button"
             onClick={handleExportPDF}
-            className="btn-secondary inline-flex items-center gap-1.5 text-xs px-3 py-2"
+            className="btn-secondary btn-sm"
           >
             <FileDown className="w-3.5 h-3.5" /> {t('planejamentoMarketing.baixarPdf')}
           </button>
@@ -477,20 +478,12 @@ export default function PlanejamentoMarketingModule({ project }) {
           <h3 className="text-sm font-semibold text-rl-text">📅 {t('planejamentoMarketing.planoMes')}</h3>
           <div className="flex items-center gap-2">
             <span className="text-xs text-rl-muted">{t('planejamentoMarketing.distribuicao')}</span>
-            <div className="flex items-center gap-0.5 bg-rl-surface rounded-lg p-0.5 border border-rl-border">
-              {[
-                { k: 'composto' },
-                { k: 'linear' },
-                { k: 'igual' },
-              ].map(o => (
-                <button key={o.k} type="button" title={t(`planejamentoMarketing.dist.${o.k}.dica`)} onClick={() => set('distribuicao', o.k)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all ${
-                    (data.distribuicao || 'composto') === o.k ? 'bg-rl-cyan text-white shadow-glow' : 'text-rl-muted hover:text-rl-text'
-                  }`}>
-                  {t(`planejamentoMarketing.dist.${o.k}.rotulo`)}
-                </button>
-              ))}
-            </div>
+            <Tabs
+              pequeno valor={data.distribuicao || 'composto'} onChange={(id) => set('distribuicao', id)}
+              opcoes={['composto', 'linear', 'igual'].map((id) => ({
+                id, label: t(`planejamentoMarketing.dist.${id}.rotulo`), title: t(`planejamentoMarketing.dist.${id}.dica`),
+              }))}
+            />
           </div>
         </div>
         <p className="text-xs text-rl-muted mb-3">
@@ -535,7 +528,7 @@ export default function PlanejamentoMarketingModule({ project }) {
             </tbody>
           </table>
         </div>
-        <p className="text-[11px] text-rl-muted mt-3 flex items-center gap-1.5">
+        <p className="text-2xs text-rl-muted mt-3 flex items-center gap-1.5">
           <Users2 className="w-3 h-3 shrink-0" />
           {t('planejamentoMarketing.rodape1')}
           {' '}{t('planejamentoMarketing.rodape2')}

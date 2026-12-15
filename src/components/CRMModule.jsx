@@ -52,7 +52,7 @@ function ContactCard({ contact, onDelete, onDragStart }) {
           onClick={() => onDelete(contact.id)}
           title={t('crm.removerContato')}
           aria-label={t('crm.removerContato')}
-          className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-rl-muted hover:text-red-400 transition-all shrink-0"
+          className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-rl-muted hover:text-rl-red transition-all shrink-0"
         >
           <X className="w-3 h-3" />
         </button>
@@ -61,12 +61,12 @@ function ContactCard({ contact, onDelete, onDragStart }) {
         <p className="text-xs font-bold text-rl-green mt-1">{fmtCurrency(contact.valor)}</p>
       )}
       {contact.email && (
-        <p className="text-[11px] text-rl-muted flex items-center gap-1 mt-1 truncate">
+        <p className="text-2xs text-rl-muted flex items-center gap-1 mt-1 truncate">
           <Mail className="w-3 h-3 shrink-0" />{contact.email}
         </p>
       )}
       {contact.telefone && (
-        <p className="text-[11px] text-rl-muted flex items-center gap-1 truncate">
+        <p className="text-2xs text-rl-muted flex items-center gap-1 truncate">
           <Phone className="w-3 h-3 shrink-0" />{contact.telefone}
         </p>
       )}
@@ -124,10 +124,10 @@ function AddContactForm({ onAdd, onCancel }) {
         className="input-field w-full text-xs py-2"
       />
       <div className="flex gap-2">
-        <button type="submit" className="btn-primary flex-1 text-xs py-1.5 flex items-center justify-center gap-1">
+        <button type="submit" className="btn-primary btn-sm flex-1">
           <Check className="w-3 h-3" /> {t('comum.adicionar')}
         </button>
-        <button type="button" onClick={onCancel} className="btn-secondary text-xs py-1.5 px-3">
+        <button type="button" onClick={onCancel} className="btn-secondary btn-sm">
           <X className="w-3 h-3" />
         </button>
       </div>
@@ -187,7 +187,7 @@ function StageModal({ initial, onSave, onClose }) {
         </div>
         <div className="flex gap-2">
           <button type="submit" className="btn-primary flex-1">{t('comum.salvar')}</button>
-          <button type="button" onClick={onClose} className="btn-secondary px-4">{t('comum.cancelar')}</button>
+          <button type="button" onClick={onClose} className="btn-secondary">{t('comum.cancelar')}</button>
         </div>
       </form>
     </Modal>
@@ -218,7 +218,7 @@ function KanbanColumn({ stage, contacts, draggingId, onDragStart, onDrop, onAddC
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: stage.color }} />
             <span className="text-sm font-bold text-rl-text truncate">{stage.name}</span>
-            <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-rl-surface border border-rl-border text-rl-muted shrink-0">
+            <span className="text-2xs font-bold px-1.5 py-0.5 rounded-full bg-rl-surface border border-rl-border text-rl-muted shrink-0">
               {contacts.length}
             </span>
           </div>
@@ -226,16 +226,16 @@ function KanbanColumn({ stage, contacts, draggingId, onDragStart, onDrop, onAddC
             <button onClick={() => onEditStage(stage)} title={t('crm.etapa.editar')} aria-label={t('crm.etapa.editar')} className="p-1 rounded text-rl-muted hover:text-rl-text transition-colors">
               <Edit2 className="w-3 h-3" />
             </button>
-            <button onClick={() => onDeleteStage(stage.id)} title={t('crm.etapa.excluir')} aria-label={t('crm.etapa.excluir')} className="p-1 rounded text-rl-muted hover:text-red-400 transition-colors">
+            <button onClick={() => onDeleteStage(stage.id)} title={t('crm.etapa.excluir')} aria-label={t('crm.etapa.excluir')} className="p-1 rounded text-rl-muted hover:text-rl-red transition-colors">
               <Trash2 className="w-3 h-3" />
             </button>
           </div>
         </div>
-        <div className={`mt-1.5 text-[10px] px-2 py-0.5 rounded-full w-fit ${cat.bg} ${cat.text} border ${cat.border}`}>
+        <div className={`mt-1.5 text-2xs px-2 py-0.5 rounded-full w-fit ${cat.bg} ${cat.text} border ${cat.border}`}>
           {t(`crm.categorias.${cat.id}`)}
         </div>
         {total > 0 && (
-          <p className="text-[11px] font-semibold text-rl-green mt-1">{fmtCurrency(total)}</p>
+          <p className="text-2xs font-semibold text-rl-green mt-1">{fmtCurrency(total)}</p>
         )}
       </div>
 
@@ -255,7 +255,7 @@ function KanbanColumn({ stage, contacts, draggingId, onDragStart, onDrop, onAddC
         ) : (
           <button
             onClick={() => setAdding(true)}
-            className="w-full text-[11px] text-rl-muted hover:text-rl-text border border-dashed border-rl-border hover:border-rl-purple/40 rounded-xl py-2 transition-all flex items-center justify-center gap-1"
+            className="w-full text-2xs text-rl-muted hover:text-rl-text border border-dashed border-rl-border hover:border-rl-purple/40 rounded-xl py-2 transition-all flex items-center justify-center gap-1"
           >
             <Plus className="w-3 h-3" /> {t('crm.novoContato')}
           </button>
@@ -271,9 +271,9 @@ function MetricCard({ cat, count, valor }) {
   const { t } = useI18n()
   return (
     <div className={`glass-card p-4 border ${cat.border} flex flex-col gap-1`}>
-      <p className={`text-[10px] font-bold uppercase tracking-wider ${cat.text}`}>{t(`crm.categorias.${cat.id}`)}</p>
+      <p className={`text-2xs font-bold uppercase tracking-wider ${cat.text}`}>{t(`crm.categorias.${cat.id}`)}</p>
       <p className={`text-3xl font-black ${cat.text}`}>{count}</p>
-      {valor > 0 && <p className="text-[11px] text-rl-muted">{fmtCurrency(valor)}</p>}
+      {valor > 0 && <p className="text-2xs text-rl-muted">{fmtCurrency(valor)}</p>}
     </div>
   )
 }
@@ -387,14 +387,14 @@ export default function CRMModule({ project }) {
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={handleShare}
-            className="btn-secondary flex items-center gap-2 text-sm"
+            className="btn-secondary"
           >
             {copied ? <Check className="w-4 h-4 text-rl-green" /> : <Link2 className="w-4 h-4" />}
             {copied ? t('crm.linkCopiado') : t('crm.compartilhar')}
           </button>
           <button
             onClick={handleFullscreen}
-            className="btn-primary flex items-center gap-2 text-sm"
+            className="btn-primary"
           >
             <Maximize2 className="w-4 h-4" />
             {t('crm.telaCheia')}

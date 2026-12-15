@@ -14,6 +14,7 @@ import { useState, useEffect } from 'react'
 import { Edit2, Plus, Check, X, Store, TrendingUp, TrendingDown } from 'lucide-react'
 import { fmtMoney, parseMoney, getDaysInMonth, getWeekRanges, weekdayShort, nomeMes, diaMes } from './resultadosHelpers'
 import { useI18n } from '../../i18n'
+import Tabs from '../UI/Tabs'
 
 const UNIT_STYLE = [
   { text: 'text-rl-blue',   bg: 'bg-rl-blue/5',   border: 'border-rl-blue/20',   bar: 'rgb(var(--rl-blue))'   },
@@ -181,7 +182,7 @@ function ResumoSemanal({ unidades, month, data, semanas }) {
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-semibold text-rl-text">{week.label}</span>
                       {parcial && (
-                        <span className="text-[11px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-rl-gold/10 text-rl-gold font-semibold">
+                        <span className="text-2xs uppercase tracking-wide px-1.5 py-0.5 rounded bg-rl-gold/10 text-rl-gold font-semibold">
                           {t('resultados.unidades.parcial')}
                         </span>
                       )}
@@ -406,24 +407,14 @@ export default function VendasPorUnidade({
       {/* Toggle Diário / Semanal — lançamento direto por semana evita ter que
           abrir cada um dos ~7 dias quando o cliente só fecha a planilha semanal. */}
       {canWeekly && (
-        <div className="inline-flex p-1 rounded-xl bg-rl-surface border border-rl-border">
-          {[
-            { id: 'diario',  label: t('resultados.modos.diario') },
+        <Tabs
+          pequeno valor={granularity}
+          onChange={(id) => { setGranularity(id); setEditing(null); setEditingWeek(null) }}
+          opcoes={[
+            { id: 'diario', label: t('resultados.modos.diario') },
             { id: 'semanal', label: t('resultados.modos.semanal') },
-          ].map(opt => (
-            <button
-              key={opt.id}
-              onClick={() => { setGranularity(opt.id); setEditing(null); setEditingWeek(null) }}
-              className={`px-3 py-1 rounded-lg text-xs transition-colors ${
-                granularity === opt.id
-                  ? 'bg-rl-card text-rl-text font-semibold shadow-sm'
-                  : 'text-rl-subtle hover:text-rl-text'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
+          ]}
+        />
       )}
 
       {/* Resumo do mês por unidade */}

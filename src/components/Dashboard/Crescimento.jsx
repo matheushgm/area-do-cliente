@@ -7,6 +7,8 @@ import { ArrowLeft, TrendingUp, TrendingDown } from 'lucide-react'
 import { fmtCurrency, mrrValue, entryDate } from '../../lib/utils'
 import { netStats, netSeries, monthOptions, monthKey } from '../../lib/growth'
 import { useI18n, localeAtual } from '../../i18n'
+import Kpi from '../UI/Kpi'
+import Tabs from '../UI/Tabs'
 
 const MESES = 12
 
@@ -58,28 +60,15 @@ function NetBars({ series, selKey, onSelect }) {
             <div className="w-full h-16 flex items-start justify-center px-1">
               {!up && !flat && <div className={`w-full max-w-[36px] rounded-b ${cor} ${sel ? '' : 'opacity-60'}`} style={{ height: `${Math.max(pct, 4)}%` }} />}
             </div>
-            <span className={`text-[10px] mt-1 truncate w-full text-center ${sel ? 'text-rl-text font-semibold' : 'text-rl-muted'}`}>
+            <span className={`text-2xs mt-1 truncate w-full text-center ${sel ? 'text-rl-text font-semibold' : 'text-rl-muted'}`}>
               {s.labelShort}
             </span>
-            <span className={`hidden sm:block text-[10px] tabular-nums leading-none mt-0.5 ${flat ? 'text-rl-muted' : corNet(s.net)}`}>
+            <span className={`hidden sm:block text-2xs tabular-nums leading-none mt-0.5 ${flat ? 'text-rl-muted' : corNet(s.net)}`}>
               {flat ? '—' : fmtNet(s.net)}
             </span>
           </button>
         )
       })}
-    </div>
-  )
-}
-
-function Tile({ rotulo, valor, cor = 'text-rl-text', extra, children }) {
-  return (
-    <div className="glass-card p-4">
-      <p className="text-xs text-rl-muted">{rotulo}</p>
-      <p className="flex items-baseline gap-2 mt-1">
-        <span className={`text-xl font-bold tabular-nums leading-tight ${cor}`}>{valor}</span>
-        {extra}
-      </p>
-      {children && <p className="text-xs sm:text-sm text-rl-muted mt-1.5">{children}</p>}
     </div>
   )
 }
@@ -157,26 +146,26 @@ export function CrescimentoView({ projects, squads, yyyy, mm, mes, aba = 'novos'
 
       {/* O mês escolhido */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Tile rotulo={t('crescimento.mrrInicio')} valor={fmtCurrency(cur.mrrInicial)}>
+        <Kpi label={t('crescimento.mrrInicio')} valor={fmtCurrency(cur.mrrInicial)}>
           {sel.key === options[0].key ? t('crescimento.hoje') : t('crescimento.fechouEm')} <span className="font-semibold text-rl-text">{fmtCurrency(cur.mrrFinal)}</span>
-        </Tile>
-        <Tile rotulo={t('crescimento.entraramN', { count: cur.novos.count })} valor={`+${fmtCurrency(cur.novos.mrr)}`} cor={cur.novos.mrr ? 'text-rl-green' : 'text-rl-text'}>
+        </Kpi>
+        <Kpi label={t('crescimento.entraramN', { count: cur.novos.count })} valor={`+${fmtCurrency(cur.novos.mrr)}`} cor={cur.novos.mrr ? 'text-rl-green' : 'text-rl-text'}>
           <Delta valor={cur.novos.mrr - prev.novos.mrr} bom="sobe" />
-        </Tile>
-        <Tile rotulo={t('crescimento.sairamN', { count: cur.churn.count })} valor={`−${fmtCurrency(cur.churn.mrr)}`} cor={cur.churn.mrr ? 'text-rl-red' : 'text-rl-text'}>
+        </Kpi>
+        <Kpi label={t('crescimento.sairamN', { count: cur.churn.count })} valor={`−${fmtCurrency(cur.churn.mrr)}`} cor={cur.churn.mrr ? 'text-rl-red' : 'text-rl-text'}>
           {cur.churnRatePct != null ? t('crescimento.daBase', { pct: fmtPct(cur.churnRatePct).replace('+', '') }) : ''}
           <Delta valor={cur.churn.mrr - prev.churn.mrr} bom="desce" />
-        </Tile>
-        <Tile rotulo={t('crescimento.netMrrMes', { mes: cur.label })} valor={fmtNet(cur.net)} cor={corNet(cur.net)} extra={<PctNet valor={cur.growthPct} />}>
+        </Kpi>
+        <Kpi label={t('crescimento.netMrrMes', { mes: cur.label })} valor={fmtNet(cur.net)} cor={corNet(cur.net)} extra={<PctNet valor={cur.growthPct} />}>
           {t('crescimento.crescimentoSobreInicio')}
-        </Tile>
+        </Kpi>
       </div>
 
       {/* Série */}
       <section className="glass-card p-5" aria-label={t('crescimento.netPorMes')}>
         <div className="flex items-baseline justify-between gap-3 mb-3">
           <h2 className="text-sm font-semibold text-rl-text">{t('crescimento.netPorMes')}</h2>
-          <span className="text-[11px] text-rl-muted">{t('crescimento.netPorMesDica', { meses: MESES })}</span>
+          <span className="text-2xs text-rl-muted">{t('crescimento.netPorMesDica', { meses: MESES })}</span>
         </div>
         <NetBars series={series} selKey={sel.key} onSelect={onMes} />
       </section>
@@ -186,7 +175,7 @@ export function CrescimentoView({ projects, squads, yyyy, mm, mes, aba = 'novos'
         <div className="overflow-x-auto">
           <table className="w-full min-w-[40rem] text-sm">
             <thead>
-              <tr className="bg-rl-surface/60 border-b border-rl-border text-[11px] font-semibold uppercase tracking-wider text-rl-muted">
+              <tr className="bg-rl-surface/60 border-b border-rl-border text-2xs font-semibold uppercase tracking-wider text-rl-muted">
                 <th className="text-left px-4 py-2.5">{t('crescimento.colunas.mes')}</th>
                 <th className="text-right px-4 py-2.5">{t('crescimento.colunas.mrrInicio')}</th>
                 <th className="text-right px-4 py-2.5">{t('crescimento.colunas.entraram')}</th>
@@ -229,26 +218,13 @@ export function CrescimentoView({ projects, squads, yyyy, mm, mes, aba = 'novos'
       <section className="glass-card overflow-hidden" aria-label={t('crescimento.clientesDe', { mes: cur.label })}>
         <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-rl-border">
           <h2 className="text-sm font-semibold text-rl-text mr-auto">{cur.label}</h2>
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-rl-surface border border-rl-border" role="tablist">
-            {[
-              { id: 'novos', rotulo: t('crescimento.entraram'), n: cur.novos.count },
-              { id: 'churn', rotulo: t('crescimento.sairam'),   n: cur.churn.count },
-            ].map(tab => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={aba === tab.id}
-                onClick={() => onAba(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
-                  aba === tab.id ? 'bg-rl-card text-rl-text shadow-sm' : 'text-rl-muted hover:text-rl-text'
-                }`}
-              >
-                {tab.rotulo}
-                <span className="tabular-nums text-rl-muted">{tab.n}</span>
-              </button>
-            ))}
-          </div>
+          <Tabs
+            pequeno valor={aba} onChange={onAba}
+            opcoes={[
+              { id: 'novos', label: t('crescimento.entraram'), n: cur.novos.count },
+              { id: 'churn', label: t('crescimento.sairam'), n: cur.churn.count },
+            ]}
+          />
         </div>
 
         {lista.length === 0 ? (
@@ -268,14 +244,14 @@ export function CrescimentoView({ projects, squads, yyyy, mm, mes, aba = 'novos'
                   >
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-rl-text truncate">{p.companyName || '—'}</p>
-                      <p className="text-[11px] text-rl-muted truncate">
+                      <p className="text-2xs text-rl-muted truncate">
                         {sq ? `${sq.emoji ? sq.emoji + ' ' : ''}${sq.name}` : t('crescimento.semSquad')} ·{' '}
                         {aba === 'churn' ? t('crescimento.saiuEm', { data: fmtData(dataChurn(p)) }) : t('crescimento.entrouEm', { data: fmtData(entryDate(p)) })}
                       </p>
                     </div>
                     <div className="text-right tabular-nums shrink-0">
-                      <p className={`text-sm font-bold ${aba === 'churn' ? 'text-rl-red' : 'text-rl-green'}`}>{fmtCurrency(mrrValue(p))}<span className="text-[11px] font-medium text-rl-muted">{t('crescimento.porMes')}</span></p>
-                      <p className="text-[11px] text-rl-muted">{t('crescimento.contrato', { valor: fmtCurrency(Number(p.contractValue) || 0) })}</p>
+                      <p className={`text-sm font-bold ${aba === 'churn' ? 'text-rl-red' : 'text-rl-green'}`}>{fmtCurrency(mrrValue(p))}<span className="text-2xs font-medium text-rl-muted">{t('crescimento.porMes')}</span></p>
+                      <p className="text-2xs text-rl-muted">{t('crescimento.contrato', { valor: fmtCurrency(Number(p.contractValue) || 0) })}</p>
                     </div>
                   </button>
                 </li>

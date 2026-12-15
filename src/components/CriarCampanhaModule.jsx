@@ -19,6 +19,7 @@ import {
   nomeCampanha, nomeConjunto, nomeAnuncio, hojeISO, rotuloPublico, calcularRemanejamento,
   diasRestantesNoMes, montarPlano,
 } from '../lib/criarCampanha'
+import Field from './UI/Field'
 
 // Seção "Criar campanha" do cliente: passo a passo que monta campanha, conjuntos
 // e anúncios no Meta. O caminho principal (10/12/2026) é "Enviar para o gestor": grava
@@ -380,7 +381,7 @@ export default function CriarCampanhaModule({ project }) {
           </h2>
           <p className="text-sm text-rl-muted mt-1 max-w-2xl">{t('criarCampanha.subtitulo')}</p>
         </div>
-        <button onClick={carregar} disabled={ctx.loading || travado} className="btn-secondary flex items-center gap-2 text-sm">
+        <button onClick={carregar} disabled={ctx.loading || travado} className="btn-secondary">
           <RefreshCw className={`w-4 h-4 ${ctx.loading ? 'animate-spin' : ''}`} /> {t('criarCampanha.recarregar')}
         </button>
       </div>
@@ -412,12 +413,12 @@ export default function CriarCampanhaModule({ project }) {
 
             {passo < PASSOS.length - 1 && (
               <div className="mt-6 pt-4 border-t border-rl-border flex flex-wrap items-center justify-between gap-3">
-                <button onClick={() => setPasso((p) => Math.max(0, p - 1))} disabled={passo === 0} className="btn-secondary flex items-center gap-1 text-sm disabled:opacity-40">
+                <button onClick={() => setPasso((p) => Math.max(0, p - 1))} disabled={passo === 0} className="btn-secondary">
                   <ChevronLeft className="w-4 h-4" /> {t('criarCampanha.voltar')}
                 </button>
                 <div className="flex items-center gap-3">
                   {faltaAgora && <span className="text-xs text-rl-muted">{t('criarCampanha.obrigatorio', { campo: faltaAgora })}</span>}
-                  <button onClick={() => setPasso((p) => p + 1)} disabled={!!faltaAgora} className="btn-primary flex items-center gap-1 text-sm disabled:opacity-40">
+                  <button onClick={() => setPasso((p) => p + 1)} disabled={!!faltaAgora} className="btn-primary">
                     {t('criarCampanha.continuar')} <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -425,7 +426,7 @@ export default function CriarCampanhaModule({ project }) {
             )}
             {passo === PASSOS.length - 1 && exec.fase === 'idle' && (
               <div className="mt-6 pt-4 border-t border-rl-border">
-                <button onClick={() => setPasso((p) => p - 1)} className="btn-secondary flex items-center gap-1 text-sm">
+                <button onClick={() => setPasso((p) => p - 1)} className="btn-secondary">
                   <ChevronLeft className="w-4 h-4" /> {t('criarCampanha.voltar')}
                 </button>
               </div>
@@ -475,8 +476,8 @@ export default function CriarCampanhaModule({ project }) {
 
 function Aviso({ tom = 'aviso', children }) {
   const cls = tom === 'erro'
-    ? 'border-red-500/30 bg-red-500/5 text-red-500'
-    : tom === 'ok' ? 'border-rl-green/30 bg-rl-green/5 text-rl-green' : 'border-amber-500/30 bg-amber-500/5 text-amber-600 dark:text-amber-400'
+    ? 'border-rl-red/30 bg-rl-red/5 text-rl-red'
+    : tom === 'ok' ? 'border-rl-green/30 bg-rl-green/5 text-rl-green' : 'border-rl-gold/30 bg-rl-gold/5 text-rl-gold'
   const Icon = tom === 'ok' ? CheckCircle2 : AlertTriangle
   return (
     <div className={`rounded-xl border px-4 py-3 text-sm flex items-start gap-2 ${cls}`}>
@@ -515,16 +516,6 @@ function Titulo({ children }) {
   return <h3 className="text-lg font-semibold text-rl-text mb-4">{children}</h3>
 }
 
-function Campo({ label, dica, children }) {
-  return (
-    <label className="block">
-      <span className="label-field">{label}</span>
-      {children}
-      {dica && <span className="block text-xs text-rl-muted mt-1">{dica}</span>}
-    </label>
-  )
-}
-
 function Cartao({ ativo, onClick, titulo, desc, extra, disabled }) {
   return (
     <button
@@ -547,7 +538,7 @@ function Chip({ children, onRemove }) {
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-rl-purple/10 text-rl-purple text-xs px-2.5 py-1">
       {children}
-      {onRemove && <button type="button" onClick={onRemove} className="hover:text-red-500"><X className="w-3 h-3" /></button>}
+      {onRemove && <button type="button" onClick={onRemove} className="hover:text-rl-red"><X className="w-3 h-3" /></button>}
     </span>
   )
 }
@@ -583,20 +574,20 @@ function PassoObjetivo({ t, e, set, nomeCamp }) {
             key={o.id} ativo={e.objetivo === o.id}
             onClick={() => set((p) => ({ objetivo: o.id, etapa: o.etapa, evento: o.meta.evento || '', angulosTocados: p.objetivo === o.id ? p.angulosTocados : false }))}
             titulo={t(`criarCampanha.objetivos.${o.id}.nome`)} desc={t(`criarCampanha.objetivos.${o.id}.desc`)}
-            extra={<span className="inline-block mt-2 text-[10px] font-bold tracking-wide rounded bg-rl-surface px-1.5 py-0.5 text-rl-muted">{o.etapa}</span>}
+            extra={<span className="inline-block mt-2 text-2xs font-bold tracking-wide rounded bg-rl-surface px-1.5 py-0.5 text-rl-muted">{o.etapa}</span>}
           />
         ))}
       </div>
       {e.objetivo && (
         <div className="grid sm:grid-cols-[180px_1fr] gap-4 mt-6">
-          <Campo label={t('criarCampanha.objetivo.etapa')}>
+          <Field envolve label={t('criarCampanha.objetivo.etapa')}>
             <select className="input-field" value={e.etapa} onChange={(ev) => set({ etapa: ev.target.value })}>
               {ETAPAS.map((x) => <option key={x} value={x}>{x}</option>)}
             </select>
-          </Campo>
-          <Campo label={t('criarCampanha.objetivo.descricao')} dica={t('criarCampanha.objetivo.etapaDica')}>
+          </Field>
+          <Field envolve label={t('criarCampanha.objetivo.descricao')} hint={t('criarCampanha.objetivo.etapaDica')}>
             <input className="input-field" value={e.descricao} maxLength={60} placeholder={t('criarCampanha.objetivo.descricaoPh')} onChange={(ev) => set({ descricao: ev.target.value })} />
-          </Campo>
+          </Field>
           <div className="sm:col-span-2 text-sm">
             <span className="text-rl-muted">{t('criarCampanha.objetivo.nomeFinal')}: </span>
             <code className="font-mono text-rl-text">{nomeCamp}</code>
@@ -617,27 +608,27 @@ function PassoAtivos({ t, locale, e, set, conta, contasMeta, objetivo }) {
       <Titulo>{t('criarCampanha.passos.ativos')}</Titulo>
       <p className="text-sm text-rl-muted mb-4">{t('criarCampanha.ativos.intro')}</p>
       <div className="grid sm:grid-cols-2 gap-4">
-        <Campo label={t('criarCampanha.ativos.conta')}>
+        <Field envolve label={t('criarCampanha.ativos.conta')}>
           <select className="input-field" value={e.actId} onChange={(ev) => set({ actId: ev.target.value, paginaId: '', instagramId: '', pixelId: '', whatsapp: '', formularioId: '' })}>
             {contasMeta.map((c) => <option key={c.actId} value={c.actId}>{c.nome} ({c.actId})</option>)}
           </select>
-        </Campo>
-        <Campo label={t('criarCampanha.ativos.pagina')}>
+        </Field>
+        <Field envolve label={t('criarCampanha.ativos.pagina')}>
           <select className="input-field" value={e.paginaId} onChange={(ev) => set({ paginaId: ev.target.value })}>
             {!conta?.paginas?.length && nenhum}
             {(conta?.paginas || []).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
           </select>
-        </Campo>
-        <Campo label={t('criarCampanha.ativos.instagram')}>
+        </Field>
+        <Field envolve label={t('criarCampanha.ativos.instagram')}>
           <select className="input-field" value={e.instagramId} onChange={(ev) => set({ instagramId: ev.target.value })}>
             <option value="">{t('criarCampanha.ativos.semInstagram')}</option>
             {(conta?.instagrams || []).map((p) => <option key={p.id} value={p.id}>@{p.nome}</option>)}
           </select>
-        </Campo>
+        </Field>
 
         {precisa.includes('pixel') && (
           <>
-            <Campo label={t('criarCampanha.ativos.pixel')}>
+            <Field envolve label={t('criarCampanha.ativos.pixel')}>
               <select className="input-field" value={e.pixelId} onChange={(ev) => set({ pixelId: ev.target.value })}>
                 {!conta?.pixels?.length && nenhum}
                 {(conta?.pixels || []).map((p) => (
@@ -646,19 +637,19 @@ function PassoAtivos({ t, locale, e, set, conta, contasMeta, objetivo }) {
                   </option>
                 ))}
               </select>
-            </Campo>
-            <Campo label={t('criarCampanha.ativos.evento')}>
+            </Field>
+            <Field envolve label={t('criarCampanha.ativos.evento')}>
               <select className="input-field" value={e.evento || objetivo.meta.evento} onChange={(ev) => set({ evento: ev.target.value })}>
                 {EVENTOS_PIXEL.map((x) => (
                   <option key={x} value={x}>{x}{conta?.eventosUsados?.includes(x) ? ` · ${t('criarCampanha.ativos.eventoUsado')}` : ''}</option>
                 ))}
               </select>
-            </Campo>
+            </Field>
           </>
         )}
 
         {precisa.includes('formulario') && (
-          <Campo label={t('criarCampanha.ativos.formulario')} dica={t('criarCampanha.ativos.formularioDica')}>
+          <Field envolve label={t('criarCampanha.ativos.formulario')} hint={t('criarCampanha.ativos.formularioDica')}>
             <div className="space-y-2">
               {!!conta?.formularios?.length && (
                 <select className="input-field" value={conta.formularios.some((f) => f.id === e.formularioId) ? e.formularioId : ''} onChange={(ev) => set({ formularioId: ev.target.value })}>
@@ -668,11 +659,11 @@ function PassoAtivos({ t, locale, e, set, conta, contasMeta, objetivo }) {
               )}
               <input className="input-field font-mono" placeholder={t('criarCampanha.ativos.formularioId')} value={e.formularioId} onChange={(ev) => set({ formularioId: ev.target.value.replace(/\D/g, '') })} />
             </div>
-          </Campo>
+          </Field>
         )}
 
         {precisa.includes('whatsapp') && (
-          <Campo label={t('criarCampanha.ativos.whatsapp')} dica={t('criarCampanha.ativos.whatsappDica')}>
+          <Field envolve label={t('criarCampanha.ativos.whatsapp')} hint={t('criarCampanha.ativos.whatsappDica')}>
             <div className="space-y-2">
               {(conta?.whatsapps || []).length > 1 && (
                 <select className="input-field" value={e.whatsapp} onChange={(ev) => set({ whatsapp: ev.target.value })}>
@@ -681,13 +672,13 @@ function PassoAtivos({ t, locale, e, set, conta, contasMeta, objetivo }) {
               )}
               <input className="input-field font-mono" inputMode="numeric" value={e.whatsapp} onChange={(ev) => set({ whatsapp: ev.target.value.replace(/\D/g, '') })} />
             </div>
-          </Campo>
+          </Field>
         )}
 
         {(precisa.includes('link') || objetivo?.id === 'video_view') && (
-          <Campo label={precisa.includes('link') ? t('criarCampanha.ativos.link') : t('criarCampanha.ativos.linkVideo')} dica={t('criarCampanha.ativos.linkDica')}>
+          <Field envolve label={precisa.includes('link') ? t('criarCampanha.ativos.link') : t('criarCampanha.ativos.linkVideo')} hint={t('criarCampanha.ativos.linkDica')}>
             <input className="input-field" type="url" placeholder={t('criarCampanha.ativos.linkPh')} value={e.link} onChange={(ev) => set({ link: ev.target.value })} />
-          </Campo>
+          </Field>
         )}
       </div>
       {conta?.somenteLeitura && <div className="mt-4"><Aviso tom="erro">{t('criarCampanha.ativos.somenteLeitura')}</Aviso></div>}
@@ -717,13 +708,13 @@ function PassoVerba({ t, e, set, objetivo, custoIdeal, minimo, cabem, verbaDia, 
       </div>
 
       <div className="grid sm:grid-cols-2 gap-4">
-        <Campo label={t('criarCampanha.verba.verbaDia')} dica={verbaDia > 0 ? t('criarCampanha.verba.noCartao', { valor: fmtBRL(cartaoMeta(verbaDia, imposto)), pct: fmtNum(imposto) }) : null}>
+        <Field envolve label={t('criarCampanha.verba.verbaDia')} hint={verbaDia > 0 ? t('criarCampanha.verba.noCartao', { valor: fmtBRL(cartaoMeta(verbaDia, imposto)), pct: fmtNum(imposto) }) : null}>
           <input className="input-field" type="number" min={PISO_META_DIA} step="1" value={e.verbaDia} onChange={(ev) => set({ verbaDia: ev.target.value })} />
-        </Campo>
+        </Field>
         {topo || !custoIdeal ? (
-          <Campo label={t('criarCampanha.verba.pisoTopo')}>
+          <Field envolve label={t('criarCampanha.verba.pisoTopo')}>
             <input className="input-field" type="number" min={PISO_META_DIA} step="1" value={e.pisoTopo} onChange={(ev) => set({ pisoTopo: ev.target.value })} />
-          </Campo>
+          </Field>
         ) : (
           <div>
             <span className="label-field">{t('criarCampanha.verba.custoIdeal')}</span>
@@ -956,13 +947,13 @@ function PassoRegiao({ t, e, set, project, objetivo }) {
             >
               {[1, 5, 10, 15, 20, 30, 40, 50, 80].map((km) => <option key={km} value={km}>{t('criarCampanha.regiao.raio', { km })}</option>)}
             </select>
-            <button type="button" onClick={() => setReg((x) => ({ cidades: x.cidades.filter((y) => y.key !== c.key) }))} className="hover:text-red-500"><X className="w-3 h-3" /></button>
+            <button type="button" onClick={() => setReg((x) => ({ cidades: x.cidades.filter((y) => y.key !== c.key) }))} className="hover:text-rl-red"><X className="w-3 h-3" /></button>
           </span>
         ))}
       </div>
 
       <div className="grid sm:grid-cols-2 gap-4">
-        <Campo label={t('criarCampanha.regiao.idade')} dica={e.publico.modo === 'advantage' ? t('criarCampanha.regiao.idadeAdvantage') : null}>
+        <Field envolve label={t('criarCampanha.regiao.idade')} hint={e.publico.modo === 'advantage' ? t('criarCampanha.regiao.idadeAdvantage') : null}>
           <div className="flex items-center gap-2">
             <select className="input-field" value={e.idade.min} onChange={(ev) => set((p) => ({ idade: { ...p.idade, min: Number(ev.target.value) } }))}>
               {idades.map((n) => <option key={n} value={n}>{n}</option>)}
@@ -972,8 +963,8 @@ function PassoRegiao({ t, e, set, project, objetivo }) {
               {idades.map((n) => <option key={n} value={n}>{n === 65 ? '65+' : n}</option>)}
             </select>
           </div>
-        </Campo>
-        <Campo label={t('criarCampanha.regiao.genero')}>
+        </Field>
+        <Field envolve label={t('criarCampanha.regiao.genero')}>
           <div className="flex gap-2">
             {['todos', 'homens', 'mulheres'].map((g) => (
               <button key={g} type="button" onClick={() => set({ genero: g })}
@@ -982,17 +973,17 @@ function PassoRegiao({ t, e, set, project, objetivo }) {
               </button>
             ))}
           </div>
-        </Campo>
+        </Field>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={estimar} disabled={alcance.carregando} className="btn-secondary text-sm flex items-center gap-2">
+        <button type="button" onClick={estimar} disabled={alcance.carregando} className="btn-secondary">
           {alcance.carregando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Users className="w-4 h-4" />} {t('criarCampanha.regiao.alcance')}
         </button>
         {alcance.valor?.min != null && (
           <span className="text-sm text-rl-text">{t('criarCampanha.regiao.alcanceValor', { min: fmtNum(alcance.valor.min), max: fmtNum(alcance.valor.max) })}</span>
         )}
-        {alcance.erro && <span className="text-sm text-red-500">{t('criarCampanha.regiao.alcanceErro', { erro: alcance.erro })}</span>}
+        {alcance.erro && <span className="text-sm text-rl-red">{t('criarCampanha.regiao.alcanceErro', { erro: alcance.erro })}</span>}
       </div>
     </div>
   )
@@ -1055,11 +1046,11 @@ function PassoCriativos({ t, e, set, objetivo, anunciosPorConj }) {
               <input className="input-field flex-1" placeholder={t('criarCampanha.criativos.drive')} value={c.drive}
                 onChange={(ev) => setCria(a, { drive: ev.target.value })}
                 onKeyDown={(ev) => { if (ev.key === 'Enter' && c.drive.trim()) ler(a) }} />
-              <button type="button" onClick={() => ler(a)} disabled={!c.drive.trim() || c.lendo} className="btn-secondary text-sm flex items-center gap-2 shrink-0">
+              <button type="button" onClick={() => ler(a)} disabled={!c.drive.trim() || c.lendo} className="btn-secondary shrink-0">
                 {c.lendo ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />} {c.lendo ? t('criarCampanha.criativos.lendo') : t('criarCampanha.criativos.ler')}
               </button>
             </div>
-            {c.erro && <p className="text-sm text-red-500">{c.erro}</p>}
+            {c.erro && <p className="text-sm text-rl-red">{c.erro}</p>}
             {!!c.arquivos.length && (
               <div>
                 <p className="text-xs text-rl-muted mb-1">{t('criarCampanha.criativos.arquivos', { count: c.arquivos.length })}</p>
@@ -1083,21 +1074,21 @@ function PassoCriativos({ t, e, set, objetivo, anunciosPorConj }) {
             )}
 
             <div className="grid sm:grid-cols-2 gap-4">
-              <Campo label={t('criarCampanha.criativos.texto')}>
+              <Field envolve label={t('criarCampanha.criativos.texto')}>
                 <textarea className="input-field min-h-[110px]" placeholder={t('criarCampanha.criativos.textoPh')} value={c.texto} onChange={(ev) => setCria(a, { texto: ev.target.value })} />
-              </Campo>
+              </Field>
               <div className="space-y-3">
-                <Campo label={t('criarCampanha.criativos.tituloCampo')}>
+                <Field envolve label={t('criarCampanha.criativos.tituloCampo')}>
                   <input className="input-field" maxLength={60} placeholder={t('criarCampanha.criativos.tituloPh')} value={c.titulo} onChange={(ev) => setCria(a, { titulo: ev.target.value })} />
-                </Campo>
-                <Campo label={t('criarCampanha.criativos.descricao')}>
+                </Field>
+                <Field envolve label={t('criarCampanha.criativos.descricao')}>
                   <input className="input-field" maxLength={60} value={c.descricao} onChange={(ev) => setCria(a, { descricao: ev.target.value })} />
-                </Campo>
-                <Campo label={t('criarCampanha.criativos.cta')}>
+                </Field>
+                <Field envolve label={t('criarCampanha.criativos.cta')}>
                   <select className="input-field" value={ctas.includes(c.cta) ? c.cta : ctas[0]} onChange={(ev) => setCria(a, { cta: ev.target.value })}>
                     {ctas.map((x) => <option key={x} value={x}>{t(`criarCampanha.criativos.ctas.${x}`)}</option>)}
                   </select>
-                </Campo>
+                </Field>
               </div>
             </div>
             {!!anunciosPorConj[i]?.length && (
@@ -1162,7 +1153,7 @@ function PassoRevisao(props) {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <button onClick={enviarAoGestor} disabled={!totalAnuncios || exec.fase === 'enviando'} className="btn-primary flex items-center gap-2 disabled:opacity-40">
+            <button onClick={enviarAoGestor} disabled={!totalAnuncios || exec.fase === 'enviando'} className="btn-primary">
               {exec.fase === 'enviando' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               {exec.fase === 'enviando' ? t('criarCampanha.gestor.enviando') : t('criarCampanha.gestor.enviar')}
             </button>
@@ -1176,7 +1167,7 @@ function PassoRevisao(props) {
       {exec.fase === 'enviado' && (
         <div className="space-y-3">
           <Aviso tom="ok">{t('criarCampanha.gestor.enviado')}</Aviso>
-          <button onClick={recomecar} className="btn-secondary flex items-center gap-2 text-sm">
+          <button onClick={recomecar} className="btn-secondary">
             <Plus className="w-4 h-4" /> {t('criarCampanha.revisao.novaCampanha')}
           </button>
         </div>
@@ -1185,7 +1176,7 @@ function PassoRevisao(props) {
       {exec.log.length > 0 && (
         <ul className="rounded-xl bg-rl-surface/60 border border-rl-border p-3 text-xs space-y-1 max-h-64 overflow-y-auto">
           {exec.log.map((l, i) => (
-            <li key={i} className={`flex items-start gap-2 ${l.tipo === 'erro' ? 'text-red-500' : l.tipo === 'ok' ? 'text-rl-green' : 'text-rl-muted'}`}>
+            <li key={i} className={`flex items-start gap-2 ${l.tipo === 'erro' ? 'text-rl-red' : l.tipo === 'ok' ? 'text-rl-green' : 'text-rl-muted'}`}>
               {l.tipo === 'erro' ? <X className="w-3.5 h-3.5 shrink-0" /> : l.tipo === 'ok' ? <Check className="w-3.5 h-3.5 shrink-0" />
                 : i === exec.log.length - 1 && subindo ? <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" /> : <Check className="w-3.5 h-3.5 shrink-0" />}
               <span>{l.texto}</span>
@@ -1201,11 +1192,11 @@ function PassoRevisao(props) {
       {['pausada', 'ativa', 'erro'].includes(exec.fase) && (
         <div className="flex flex-wrap gap-3">
           {exec.campanhaId && (
-            <a href={linkMeta(e.actId, exec.campanhaId)} target="_blank" rel="noreferrer" className="btn-secondary flex items-center gap-2 text-sm">
+            <a href={linkMeta(e.actId, exec.campanhaId)} target="_blank" rel="noreferrer" className="btn-secondary flex">
               <ExternalLink className="w-4 h-4" /> {t('criarCampanha.revisao.abrirMeta')}
             </a>
           )}
-          <button onClick={recomecar} className="btn-secondary flex items-center gap-2 text-sm">
+          <button onClick={recomecar} className="btn-secondary">
             <Plus className="w-4 h-4" /> {t('criarCampanha.revisao.novaCampanha')}
           </button>
         </div>
@@ -1312,7 +1303,7 @@ function PainelVerba({ t, conta, project, verbaDia, imposto, exec, ativar }) {
                         {ajs.length ? (
                           <>
                             <span className="text-rl-muted line-through mr-1">{fmtBRL(c.daily)}</span>
-                            <span className="font-semibold text-amber-600 dark:text-amber-400">{fmtBRL(novo)}</span>
+                            <span className="font-semibold text-rl-gold">{fmtBRL(novo)}</span>
                           </>
                         ) : (
                           <span className="text-rl-muted">{fmtBRL(c.daily)} · {t('criarCampanha.revisao.semMudanca')}</span>
@@ -1337,7 +1328,7 @@ function PainelVerba({ t, conta, project, verbaDia, imposto, exec, ativar }) {
               <button
                 onClick={() => ativar(r.ajustes, { orcamentoMes, gastoMes: gasto.total, dias, idealDia: r.idealDia, atualDia: r.atualDia, novaDia: r.novaCartao, depoisDia: r.depoisDia, ajustes: r.ajustes })}
                 disabled={!confirmo || ativando || !r.cabe}
-                className="btn-primary flex items-center gap-2 disabled:opacity-40"
+                className="btn-primary"
               >
                 {ativando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Power className="w-4 h-4" />}
                 {ativando ? t('criarCampanha.revisao.ativando') : t('criarCampanha.revisao.ativar')}
@@ -1352,10 +1343,10 @@ function PainelVerba({ t, conta, project, verbaDia, imposto, exec, ativar }) {
 
 function Numero({ rotulo, valor, sub, destaque, alerta }) {
   return (
-    <div className={`rounded-lg border px-3 py-2 ${alerta ? 'border-red-500/40 bg-red-500/5' : destaque ? 'border-rl-purple/40 bg-rl-purple/5' : 'border-rl-border'}`}>
-      <p className="text-[11px] text-rl-muted leading-tight">{rotulo}</p>
-      <p className={`text-base font-semibold ${alerta ? 'text-red-500' : 'text-rl-text'}`}>{valor}</p>
-      {sub && <p className="text-[11px] text-rl-muted">{sub}</p>}
+    <div className={`rounded-lg border px-3 py-2 ${alerta ? 'border-rl-red/40 bg-rl-red/5' : destaque ? 'border-rl-purple/40 bg-rl-purple/5' : 'border-rl-border'}`}>
+      <p className="text-2xs text-rl-muted leading-tight">{rotulo}</p>
+      <p className={`text-base font-semibold ${alerta ? 'text-rl-red' : 'text-rl-text'}`}>{valor}</p>
+      {sub && <p className="text-2xs text-rl-muted">{sub}</p>}
     </div>
   )
 }
@@ -1363,8 +1354,8 @@ function Numero({ rotulo, valor, sub, destaque, alerta }) {
 function Historico({ t, locale, itens, onLigar, ligandoId }) {
   if (!itens.length) return null
   const cor = {
-    pedido: 'text-rl-purple', criando: 'text-rl-muted', pausada: 'text-amber-600 dark:text-amber-400', ativa: 'text-rl-green',
-    erro: 'text-red-500', devolvida: 'text-red-500',
+    pedido: 'text-rl-purple', criando: 'text-rl-muted', pausada: 'text-rl-gold', ativa: 'text-rl-green',
+    erro: 'text-rl-red', devolvida: 'text-rl-red',
   }
   return (
     <div className="glass-card p-5">
@@ -1399,12 +1390,12 @@ function Historico({ t, locale, itens, onLigar, ligandoId }) {
               )}
               {h.status === 'criando' && ultimo && <span className="basis-full text-xs text-rl-muted">{ultimo.texto}</span>}
               {h.gestor_nota && (
-                <span className={`basis-full text-xs ${h.status === 'devolvida' ? 'text-red-500' : 'text-rl-muted'}`}>
+                <span className={`basis-full text-xs ${h.status === 'devolvida' ? 'text-rl-red' : 'text-rl-muted'}`}>
                   <strong>{t('criarCampanha.historico.gestorDisse')}</strong> {h.gestor_nota}
                 </span>
               )}
-              {falhas > 0 && <span className="basis-full text-xs text-amber-600 dark:text-amber-400">{t('criarCampanha.historico.falhas', { count: falhas })}</span>}
-              {h.erro && <span className="basis-full text-xs text-red-500">{h.erro}</span>}
+              {falhas > 0 && <span className="basis-full text-xs text-rl-gold">{t('criarCampanha.historico.falhas', { count: falhas })}</span>}
+              {h.erro && <span className="basis-full text-xs text-rl-red">{h.erro}</span>}
             </li>
           )
         })}

@@ -36,7 +36,7 @@ const mascaraDinheiro = (s) => {
   return n ? n.toLocaleString('pt-BR') : ''
 }
 
-const inputCls = (erro) => `w-full rounded-lg border bg-white px-3 text-base sm:text-sm text-[#0B0B14] placeholder:text-[#9AA0B2] outline-none transition focus:border-[#2A25F0] focus:ring-2 focus:ring-[#2A25F0]/20 ${erro ? 'border-[#E2564B]' : 'border-[#E4E7F0]'}`
+const inputCls = (erro) => `w-full rounded-lg border bg-rl-card px-3 text-base sm:text-sm text-rl-text placeholder:text-rl-muted outline-none transition focus:border-rl-purple focus:ring-2 focus:ring-rl-purple/20 ${erro ? 'border-rl-red' : 'border-rl-border'}`
 
 function Opcoes({ p, valor, onChange, erro }) {
   const multi = p.tipo === 'multi'
@@ -52,11 +52,11 @@ function Opcoes({ p, valor, onChange, erro }) {
         const on = marcado(o.v)
         return (
           <button key={o.v} type="button" role={multi ? 'checkbox' : 'radio'} aria-checked={on} onClick={() => alternar(o.v)}
-            className={`text-left rounded-lg border transition flex items-center gap-2.5 px-3.5 min-h-10 py-2 ${on ? 'border-[#2A25F0] bg-[#2A25F0]/[0.06] ring-1 ring-[#2A25F0]' : `${erro ? 'border-[#E2564B]/60' : 'border-[#E4E7F0]'} bg-white hover:border-[#B9BCF7]`}`}>
-            <span className={`shrink-0 w-4 h-4 inline-flex items-center justify-center border ${multi ? 'rounded' : 'rounded-full'} ${on ? 'bg-[#2A25F0] border-[#2A25F0] text-white' : 'border-[#C9CDDA] bg-white'}`}>
+            className={`text-left rounded-lg border transition flex items-center gap-2.5 px-3.5 min-h-10 py-2 ${on ? 'border-rl-purple bg-rl-purple/[0.06] ring-1 ring-rl-purple' : `${erro ? 'border-rl-red/60' : 'border-rl-border'} bg-rl-card hover:border-rl-purple/40`}`}>
+            <span className={`shrink-0 w-4 h-4 inline-flex items-center justify-center border ${multi ? 'rounded' : 'rounded-full'} ${on ? 'bg-rl-fill border-rl-purple text-white' : 'border-rl-muted/40 bg-rl-card'}`}>
               {on && (multi ? <Check className="w-3 h-3" strokeWidth={3} /> : <span className="w-1.5 h-1.5 rounded-full bg-white" />)}
             </span>
-            <span className="text-sm text-[#0B0B14]">{o.r}</span>
+            <span className="text-sm text-rl-text">{o.r}</span>
           </button>
         )
       })}
@@ -72,12 +72,12 @@ function Campo({ id, rotulo, ajuda, obrigatorio, erro: erroPt, children }) {
   }
   return (
     <div id={`campo-${id}`} className="space-y-2 scroll-mt-6">
-      <label htmlFor={id} className="block text-sm font-semibold text-[#0B0B14]">
-        {rotulo}{obrigatorio && <span className="text-[#E2564B]"> *</span>}
+      <label htmlFor={id} className="block text-sm font-semibold text-rl-text">
+        {rotulo}{obrigatorio && <span className="text-rl-red"> *</span>}
       </label>
-      {ajuda && <p className="text-xs text-[#767C8E] -mt-1">{ajuda}</p>}
+      {ajuda && <p className="text-xs text-rl-muted -mt-1">{ajuda}</p>}
       {children}
-      {erro && <p className="text-xs text-[#E2564B] flex items-center gap-1"><AlertCircle className="w-3.5 h-3.5" /> {erro}</p>}
+      {erro && <p className="text-xs text-rl-red flex items-center gap-1"><AlertCircle className="w-3.5 h-3.5" /> {erro}</p>}
     </div>
   )
 }
@@ -159,36 +159,36 @@ export default function VagaPublica() {
   const tituloFonte = { fontFamily: "'Sora', sans-serif" }
 
   return (
-    <div className="min-h-screen bg-[#F8F9FC] text-[#0B0B14]" style={{ fontFamily: "'Manrope', system-ui, sans-serif", colorScheme: 'light' }}>
+    <div className="min-h-screen bg-rl-bg text-rl-text" style={{ fontFamily: "'Manrope', system-ui, sans-serif", colorScheme: 'light' }}>
       <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:py-10">
         <header className="flex items-center gap-2.5 mb-6">
           <img src="/vertatask-simbolo.png" alt="" className="w-7 h-7" />
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2A25F0]">{t('vaga.marca')}</p>
-          {triagem && !enviado && <p className="ml-auto text-xs font-semibold text-[#767C8E] tabular-nums">{t('vaga.progresso', { ok: respondidas[0], total: respondidas[1] })}</p>}
+          <p className="text-2xs font-bold uppercase tracking-[0.14em] text-rl-purple">{t('vaga.marca')}</p>
+          {triagem && !enviado && <p className="ml-auto text-xs font-semibold text-rl-muted tabular-nums">{t('vaga.progresso', { ok: respondidas[0], total: respondidas[1] })}</p>}
         </header>
 
         {!triagem ? (
-          <div className="bg-white border border-[#E4E7F0] rounded-2xl p-8 text-center"><AlertCircle className="w-9 h-9 mx-auto text-[#E2564B] mb-2" /><p className="text-sm">{t('vaga.naoExiste')}</p></div>
+          <div className="bg-rl-card border border-rl-border rounded-2xl p-8 text-center"><AlertCircle className="w-9 h-9 mx-auto text-rl-red mb-2" /><p className="text-sm">{t('vaga.naoExiste')}</p></div>
         ) : enviado ? (
-          <div className="bg-white border border-[#E4E7F0] rounded-2xl p-8 text-center shadow-sm">
-            <CheckCircle2 className="w-11 h-11 mx-auto text-[#1F8A5B] mb-3" />
+          <div className="bg-rl-card border border-rl-border rounded-2xl p-8 text-center shadow-sm">
+            <CheckCircle2 className="w-11 h-11 mx-auto text-rl-green mb-3" />
             <h1 className="text-xl font-bold" style={tituloFonte}>{t('vaga.enviadoTitulo')}</h1>
-            <p className="mt-2 text-sm text-[#5A6072] max-w-md mx-auto">
+            <p className="mt-2 text-sm text-rl-muted max-w-md mx-auto">
               {r.nome ? t('vaga.enviadoTextoNome', { nome: r.nome.trim().split(/\s+/)[0] }) : t('vaga.enviadoTexto')}
             </p>
           </div>
         ) : !info ? (
-          <div className="py-24 flex justify-center text-[#767C8E]"><Loader2 className="w-5 h-5 animate-spin" /></div>
+          <div className="py-24 flex justify-center text-rl-muted"><Loader2 className="w-5 h-5 animate-spin" /></div>
         ) : (
           <form onSubmit={enviar} noValidate className="space-y-5">
-            <section className="bg-white border border-[#E4E7F0] rounded-2xl p-5 sm:p-7 shadow-sm">
-              <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight leading-tight" style={tituloFonte}>{triagem.titulo}</h1>
-              <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[#2A25F0]"><MapPin className="w-4 h-4" /> {triagem.local}</p>
-              <p className="mt-3 text-sm text-[#5A6072] leading-relaxed">{triagem.intro}</p>
-              {info.respondido && <p className="mt-3 text-xs rounded-lg bg-[#FFF6E5] border border-[#F2D49B] text-[#7A5410] px-3 py-2">{t('vaga.jaRespondeu')}</p>}
+            <section className="bg-rl-card border border-rl-border rounded-2xl p-5 sm:p-7 shadow-sm">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight" style={tituloFonte}>{triagem.titulo}</h1>
+              <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-rl-purple"><MapPin className="w-4 h-4" /> {triagem.local}</p>
+              <p className="mt-3 text-sm text-rl-muted leading-relaxed">{triagem.intro}</p>
+              {info.respondido && <p className="mt-3 text-xs rounded-lg bg-rl-gold/10 border border-rl-gold/30 text-rl-gold px-3 py-2">{t('vaga.jaRespondeu')}</p>}
             </section>
 
-            <section className="bg-white border border-[#E4E7F0] rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+            <section className="bg-rl-card border border-rl-border rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
               <h2 className="text-base font-bold" style={tituloFonte}>{t('vaga.seusDados')}</h2>
               {CAMPOS_CONTATO.map((c) => (
                 <Campo key={c.k} id={c.k} rotulo={t(`vaga.campos.${c.k}`) === `vaga.campos.${c.k}` ? c.rotulo : t(`vaga.campos.${c.k}`)} ajuda={c.ajuda === 'Opcional' ? t('vaga.campos.opcional') : c.ajuda} obrigatorio={c.obrigatorio} erro={erros[c.k]}>
@@ -203,7 +203,7 @@ export default function VagaPublica() {
               ))}
             </section>
 
-            <section className="bg-white border border-[#E4E7F0] rounded-2xl p-5 sm:p-7 shadow-sm space-y-6">
+            <section className="bg-rl-card border border-rl-border rounded-2xl p-5 sm:p-7 shadow-sm space-y-6">
               <h2 className="text-base font-bold" style={tituloFonte}>{t('vaga.suaExperiencia')}</h2>
               {triagem.perguntas.map((p) => (
                 <Campo key={p.k} id={p.k} rotulo={p.rotulo} ajuda={p.ajuda || (p.tipo === 'multi' ? t('vaga.maisDeUma') : null)} obrigatorio={p.obrigatorio} erro={erros[p.k]}>
@@ -212,11 +212,11 @@ export default function VagaPublica() {
                   ) : p.tipo === 'textarea' ? (
                     <>
                       <textarea id={p.k} className={`${inputCls(erros[p.k])} py-2.5 min-h-[120px]`} maxLength={p.max} value={r[p.k] || ''} onChange={(e) => set(p.k, e.target.value)} />
-                      <p className="text-[11px] text-[#9AA0B2] text-right tabular-nums">{(r[p.k] || '').length} / {p.max}</p>
+                      <p className="text-2xs text-rl-muted text-right tabular-nums">{(r[p.k] || '').length} / {p.max}</p>
                     </>
                   ) : p.tipo === 'dinheiro' ? (
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#767C8E]">R$</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-rl-muted">R$</span>
                       <input id={p.k} inputMode="numeric" className={`${inputCls(erros[p.k])} h-11 pl-9`} placeholder="3.000"
                         value={mascaraDinheiro(r[p.k])} onChange={(e) => set(p.k, e.target.value.replace(/\D/g, ''))} />
                     </div>
@@ -230,12 +230,12 @@ export default function VagaPublica() {
                 className="absolute -left-[9999px] w-px h-px opacity-0" />
             </section>
 
-            {erroGeral && <p className="text-sm text-[#E2564B] flex items-center gap-1.5"><AlertCircle className="w-4 h-4" /> {msg(erroGeral)}</p>}
+            {erroGeral && <p className="text-sm text-rl-red flex items-center gap-1.5"><AlertCircle className="w-4 h-4" /> {msg(erroGeral)}</p>}
             <button type="submit" disabled={enviando}
-              className="w-full h-12 rounded-xl bg-[#2A25F0] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#1F1BC4] disabled:opacity-60 transition">
+              className="w-full h-12 rounded-xl bg-rl-fill text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-rl-fill-hover disabled:opacity-60 transition">
               {enviando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} {t('vaga.enviar')}
             </button>
-            <p className="text-[11px] text-center text-[#9AA0B2]">{t('vaga.privacidade')}</p>
+            <p className="text-2xs text-center text-rl-muted">{t('vaga.privacidade')}</p>
           </form>
         )}
       </div>

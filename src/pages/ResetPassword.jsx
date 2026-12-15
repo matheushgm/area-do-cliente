@@ -51,7 +51,7 @@ export default function ResetPassword() {
       <div className="relative z-10 w-full max-w-md animate-slide-up">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-rl mb-4 shadow-glow animate-float">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-rl mb-4 animate-float">
             <Zap className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-2xl font-bold text-rl-text">Revenue Lab</h1>
@@ -121,7 +121,7 @@ export default function ResetPassword() {
                 </div>
 
                 {error && (
-                  <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3 text-red-400 text-sm">
+                  <div className="flex items-center gap-2 bg-rl-red/10 border border-rl-red/30 rounded-xl px-4 py-3 text-rl-red text-sm">
                     <span className="shrink-0">⚠</span>
                     {error}
                   </div>
@@ -130,7 +130,7 @@ export default function ResetPassword() {
                 <button
                   type="submit"
                   disabled={!valid || loading}
-                  className="btn-primary w-full flex items-center justify-center gap-2 mt-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="btn-primary btn-lg w-full mt-2"
                 >
                   {loading ? (
                     <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

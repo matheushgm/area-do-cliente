@@ -3,7 +3,8 @@ import { Sparkles, Loader2, Upload, Wand2, Square, RefreshCw } from 'lucide-reac
 import MarkdownView from '../Editor/MarkdownView'
 import { streamClaude } from '../../lib/claude'
 import { MODELO_RESUMO, NIVEL_ROTULO, NOTAS, promptResumo, separarResumo } from '../../lib/contratacao'
-import { NivelBadge, Pill } from './ui'
+import { NivelBadge } from './ui'
+import Pill from '../UI/Pill'
 
 // Tira a "sujeira" de legenda (.vtt / .srt): cabeçalho, numeração e tempos.
 function limparLegenda(texto) {
@@ -98,7 +99,7 @@ export default function ResumoIA({ cargo, candidato, entrevista, onSalvar, onApl
               Ver / editar transcrição
             </button>
           )}
-          <label className="btn-ghost text-xs inline-flex items-center gap-1.5 cursor-pointer">
+          <label className="btn-ghost btn-sm">
             <Upload className="w-3.5 h-3.5" /> Anexar arquivo
             <input type="file" className="hidden" accept=".txt,.vtt,.srt,.md" onChange={(e) => { lerArquivo(e.target.files?.[0]); e.target.value = '' }} />
           </label>
@@ -117,11 +118,11 @@ export default function ResumoIA({ cargo, candidato, entrevista, onSalvar, onApl
         )}
         <div className="flex items-center gap-2 justify-end">
           {gerando ? (
-            <button type="button" onClick={() => abortRef.current?.abort()} className="btn-secondary text-sm inline-flex items-center gap-2">
+            <button type="button" onClick={() => abortRef.current?.abort()} className="btn-secondary">
               <Square className="w-3.5 h-3.5" /> Parar
             </button>
           ) : (
-            <button type="button" onClick={gerar} className="btn-primary text-sm inline-flex items-center gap-2">
+            <button type="button" onClick={gerar} className="btn-primary">
               {entrevista.resumo_ia ? <RefreshCw className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
               {entrevista.resumo_ia ? 'Gerar o resumo de novo' : 'Gerar resumo com IA'}
             </button>
@@ -159,15 +160,15 @@ export default function ResumoIA({ cargo, candidato, entrevista, onSalvar, onApl
                 })}
               </div>
               <div className="flex gap-2 flex-wrap">
-                <button type="button" onClick={() => onAplicarNotas(notasIA, false)} className="btn-secondary text-xs inline-flex items-center gap-1.5">
+                <button type="button" onClick={() => onAplicarNotas(notasIA, false)} className="btn-secondary btn-sm">
                   <Wand2 className="w-3.5 h-3.5" /> Usar nas perguntas sem nota
                 </button>
                 <button type="button" onClick={() => { if (window.confirm('Trocar todas as suas notas pelas da IA?')) onAplicarNotas(notasIA, true) }}
-                  className="btn-ghost text-xs">
+                  className="btn-ghost btn-sm">
                   Substituir todas
                 </button>
               </div>
-              {sugestao?.nivel && <p className="text-[11px] text-rl-muted">Nível sugerido pela IA: {NIVEL_ROTULO[sugestao.nivel] || sugestao.nivel}. A decisão final é sua.</p>}
+              {sugestao?.nivel && <p className="text-2xs text-rl-muted">Nível sugerido pela IA: {NIVEL_ROTULO[sugestao.nivel] || sugestao.nivel}. A decisão final é sua.</p>}
             </div>
           )}
         </section>

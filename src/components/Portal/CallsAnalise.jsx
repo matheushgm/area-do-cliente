@@ -20,18 +20,18 @@ const MAX = 200000
 const CONSULTA_MS = 3000
 
 const COR_ROTULO = {
-  excellent: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
-  strong: 'text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/30',
-  average: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/30',
-  critical: 'text-red-600 dark:text-red-400 bg-red-500/10 border-red-500/30',
+  excellent: 'text-rl-green bg-rl-green/10 border-rl-green/30',
+  strong: 'text-rl-cyan bg-rl-cyan/10 border-rl-cyan/30',
+  average: 'text-rl-gold bg-rl-gold/10 border-rl-gold/30',
+  critical: 'text-rl-red bg-rl-red/10 border-rl-red/30',
 }
 // Mesmas faixas do servidor (rotuloNota em api/_calls_prompt.js), na escala 0–10.
-const corBarra = (n) => (n >= 8.5 ? 'bg-emerald-500' : n >= 7 ? 'bg-sky-500' : n >= 5 ? 'bg-amber-500' : 'bg-red-500')
+const corBarra = (n) => (n >= 8.5 ? 'bg-rl-green' : n >= 7 ? 'bg-rl-cyan' : n >= 5 ? 'bg-rl-gold' : 'bg-rl-red')
 const GRUPOS = [
-  { tipo: 'strength', Icone: ThumbsUp, cor: 'text-emerald-500' },
-  { tipo: 'improvement', Icone: TrendingUp, cor: 'text-sky-500' },
-  { tipo: 'critical_moment', Icone: AlertTriangle, cor: 'text-red-500' },
-  { tipo: 'missed_question', Icone: HelpCircle, cor: 'text-amber-500' },
+  { tipo: 'strength', Icone: ThumbsUp, cor: 'text-rl-green' },
+  { tipo: 'improvement', Icone: TrendingUp, cor: 'text-rl-cyan' },
+  { tipo: 'critical_moment', Icone: AlertTriangle, cor: 'text-rl-red' },
+  { tipo: 'missed_question', Icone: HelpCircle, cor: 'text-rl-gold' },
   { tipo: 'next_step', Icone: ArrowRight, cor: 'text-rl-purple' },
 ]
 const diaSP = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(d))
@@ -40,13 +40,13 @@ const erroDaAnalise = (codigo) => ({ sobrecarga: 'erroSobrecarga', recusa: 'erro
 function Rotulo({ a }) {
   const { t } = useI18n()
   if (a.status === 'processing') {
-    return <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rl-muted"><Loader2 className="w-3.5 h-3.5 animate-spin" />{t('callsAnalise.analisando')}</span>
+    return <span className="inline-flex items-center gap-1 text-2xs font-semibold text-rl-muted"><Loader2 className="w-3.5 h-3.5 animate-spin" />{t('callsAnalise.analisando')}</span>
   }
   if (a.status === 'failed') {
-    return <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-500"><AlertCircle className="w-3.5 h-3.5" />{t('callsAnalise.falhou')}</span>
+    return <span className="inline-flex items-center gap-1 text-2xs font-semibold text-rl-red"><AlertCircle className="w-3.5 h-3.5" />{t('callsAnalise.falhou')}</span>
   }
   return (
-    <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2 py-0.5 rounded-full border ${COR_ROTULO[a.score_label] || ''}`}>
+    <span className={`inline-flex items-center gap-1.5 text-2xs font-bold px-2 py-0.5 rounded-full border ${COR_ROTULO[a.score_label] || ''}`}>
       <span className="tabular-nums">{a.overall_score}</span>{t(`callsAnalise.rotulos.${a.score_label}`)}
     </span>
   )
@@ -97,7 +97,7 @@ function LimiteDiario({ chamar, teto, usadas, zerado, onMudou }) {
           />
         </label>
         {mudou && (
-          <button type="button" onClick={() => rodar('limite', { teto: numero })} disabled={ocupado} className="btn-primary !py-1.5 text-xs inline-flex items-center gap-1.5">
+          <button type="button" onClick={() => rodar('limite', { teto: numero })} disabled={ocupado} className="btn-primary btn-sm">
             {ocupado && <Loader2 className="w-3.5 h-3.5 animate-spin" />}{t('callsAnalise.limite.salvar')}
           </button>
         )}
@@ -119,10 +119,10 @@ function LimiteDiario({ chamar, teto, usadas, zerado, onMudou }) {
         )}
       </div>
       <p className="text-xs text-rl-muted">
-        {valido ? t('callsAnalise.limite.dica') : <span className="text-red-500">{t('callsAnalise.limite.invalido')}</span>}
+        {valido ? t('callsAnalise.limite.dica') : <span className="text-rl-red">{t('callsAnalise.limite.invalido')}</span>}
         {zerado && <> · {t('callsAnalise.limite.zeradoPor', { hora: fmtDateTime(zerado.em), nome: zerado.por || '—' })}</>}
       </p>
-      {erro && <p className="text-xs text-red-500">{erro}</p>}
+      {erro && <p className="text-xs text-rl-red">{erro}</p>}
     </div>
   )
 }
@@ -157,7 +157,7 @@ function Historico({ estado, podeEditar, onNova, onAbrir, chamar }) {
         {podeEditar && (
           <div className="flex items-center gap-3">
             {teto != null && !gestao && <span className="text-xs text-rl-muted tabular-nums">{teto === 0 ? t('callsAnalise.pausadas') : t('callsAnalise.usadasHoje', { usadas: usadasHoje, teto })}</span>}
-            <button type="button" onClick={onNova} className="btn-primary text-sm inline-flex items-center gap-1.5"><Plus className="w-4 h-4" /> {t('callsAnalise.novaAnalise')}</button>
+            <button type="button" onClick={onNova} className="btn-primary"><Plus className="w-4 h-4" /> {t('callsAnalise.novaAnalise')}</button>
           </div>
         )}
       </div>
@@ -165,14 +165,14 @@ function Historico({ estado, podeEditar, onNova, onAbrir, chamar }) {
       {carregando && !analises.length ? (
         <div className="glass-card p-10 flex justify-center text-rl-muted"><Loader2 className="w-5 h-5 animate-spin" /></div>
       ) : erro && !analises.length ? (
-        <div className="glass-card p-8 text-center text-sm text-rl-text"><AlertCircle className="w-7 h-7 mx-auto text-red-400 mb-2" />{erro}</div>
+        <div className="glass-card p-8 text-center text-sm text-rl-text"><AlertCircle className="w-7 h-7 mx-auto text-rl-red mb-2" />{erro}</div>
       ) : lista.length ? (
         <div className="space-y-2">
           {lista.map((a) => (
             <button key={a.id} type="button" onClick={() => onAbrir(a.id)} className="glass-card !p-4 w-full text-left flex items-start gap-3 hover:border-rl-purple transition">
               <span className="w-10 h-10 shrink-0 rounded-xl bg-rl-purple/10 text-rl-purple inline-flex items-center justify-center"><Mic className="w-5 h-5" /></span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold text-rl-text leading-snug truncate">{a.titulo}</span>
+                <span className="block text-base font-semibold text-rl-text leading-snug truncate">{a.titulo}</span>
                 <span className="mt-1 block"><Meta a={a} /></span>
               </span>
               <span className="shrink-0 mt-0.5"><Rotulo a={a} /></span>
@@ -284,28 +284,28 @@ function NovaAnalise({ chamar, metodologias, inicial, onCriada, onVoltar }) {
         right={(
           <>
             <input ref={inputArquivo} type="file" accept={ACEITOS} onChange={escolherArquivo} className="hidden" />
-            <button type="button" onClick={() => inputArquivo.current?.click()} disabled={arquivo?.lendo} className="btn-secondary text-sm inline-flex items-center gap-1.5">
+            <button type="button" onClick={() => inputArquivo.current?.click()} disabled={arquivo?.lendo} className="btn-secondary">
               {arquivo?.lendo ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />} {t('callsAnalise.carregarArquivo')}
             </button>
           </>
         )}
       >
         {arquivo && !arquivo.lendo && (
-          <p className={`mb-2 text-xs inline-flex items-center gap-1.5 ${arquivo.erro ? 'text-red-500' : 'text-rl-muted'}`}>
+          <p className={`mb-2 text-xs inline-flex items-center gap-1.5 ${arquivo.erro ? 'text-rl-red' : 'text-rl-muted'}`}>
             {arquivo.erro ? <AlertCircle className="w-3.5 h-3.5" /> : <FileText className="w-3.5 h-3.5" />}
             {arquivo.erro || t('callsAnalise.arquivoLido', { nome: arquivo.nome })}
           </p>
         )}
-        <textarea value={f.transcricao} onChange={set('transcricao')} rows={12} className="input-field w-full font-mono text-[13px]" placeholder={t('callsAnalise.transcricaoEx')} />
-        <p className={`mt-1 text-xs tabular-nums ${n > MAX ? 'text-red-500' : 'text-rl-muted'}`}>
+        <textarea value={f.transcricao} onChange={set('transcricao')} rows={12} className="input-field w-full font-mono text-13" placeholder={t('callsAnalise.transcricaoEx')} />
+        <p className={`mt-1 text-xs tabular-nums ${n > MAX ? 'text-rl-red' : 'text-rl-muted'}`}>
           {t('callsAnalise.caracteres', { n: n.toLocaleString(locale), max: MAX.toLocaleString(locale) })}
           {n > 0 && n < MIN && ` · ${t('callsAnalise.curtaDemais')}`}
         </p>
       </Section>
 
-      {erro && <p className="flex items-center gap-2 text-sm text-red-500"><AlertCircle className="w-4 h-4 shrink-0" />{erro}</p>}
+      {erro && <p className="flex items-center gap-2 text-sm text-rl-red"><AlertCircle className="w-4 h-4 shrink-0" />{erro}</p>}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={!valido || enviando} className="btn-primary inline-flex items-center gap-2">
+        <button type="submit" disabled={!valido || enviando} className="btn-primary">
           {enviando && <Loader2 className="w-4 h-4 animate-spin" />} {t('callsAnalise.analisar')}
         </button>
         <span className="text-xs text-rl-muted">{t('callsAnalise.analisarDica')}</span>
@@ -347,7 +347,7 @@ function Detalhe({ chamar, id, podeEditar, onVoltar, onApagada, onRefazer }) {
       <div className="space-y-4">
         {voltar}
         <div className="glass-card p-10 flex justify-center text-rl-muted">
-          {erro ? <span className="text-sm text-red-500 inline-flex items-center gap-2"><AlertCircle className="w-4 h-4" />{erro}</span> : <Loader2 className="w-5 h-5 animate-spin" />}
+          {erro ? <span className="text-sm text-rl-red inline-flex items-center gap-2"><AlertCircle className="w-4 h-4" />{erro}</span> : <Loader2 className="w-5 h-5 animate-spin" />}
         </div>
       </div>
     )
@@ -364,11 +364,11 @@ function Detalhe({ chamar, id, podeEditar, onVoltar, onApagada, onRefazer }) {
           confirmando ? (
             <span className="inline-flex items-center gap-2 text-sm">
               <span className="text-rl-muted">{t('callsAnalise.confirmarApagar')}</span>
-              <button type="button" onClick={apagar} disabled={apagando} className="font-semibold text-red-500 hover:underline inline-flex items-center gap-1">{apagando && <Loader2 className="w-3.5 h-3.5 animate-spin" />}{t('callsAnalise.simApagar')}</button>
+              <button type="button" onClick={apagar} disabled={apagando} className="font-semibold text-rl-red hover:underline inline-flex items-center gap-1">{apagando && <Loader2 className="w-3.5 h-3.5 animate-spin" />}{t('callsAnalise.simApagar')}</button>
               <button type="button" onClick={() => setConfirmando(false)} className="font-semibold text-rl-muted hover:text-rl-text">{t('callsAnalise.cancelar')}</button>
             </span>
           ) : (
-            <button type="button" onClick={() => setConfirmando(true)} className="text-sm font-semibold text-rl-muted hover:text-red-500 inline-flex items-center gap-1.5"><Trash2 className="w-4 h-4" /> {t('callsAnalise.apagar')}</button>
+            <button type="button" onClick={() => setConfirmando(true)} className="text-sm font-semibold text-rl-muted hover:text-rl-red inline-flex items-center gap-1.5"><Trash2 className="w-4 h-4" /> {t('callsAnalise.apagar')}</button>
           )
         )}
       </div>
@@ -377,13 +377,13 @@ function Detalhe({ chamar, id, podeEditar, onVoltar, onApagada, onRefazer }) {
         {a.status === 'completed' && (
           <div className={`w-20 h-20 shrink-0 rounded-2xl border flex flex-col items-center justify-center ${COR_ROTULO[a.score_label] || ''}`}>
             <span className="text-3xl font-bold tabular-nums leading-none">{a.overall_score}</span>
-            <span className="text-[10px] font-bold uppercase tracking-wider mt-1">{t(`callsAnalise.rotulos.${a.score_label}`)}</span>
+            <span className="text-2xs font-bold uppercase tracking-wider mt-1">{t(`callsAnalise.rotulos.${a.score_label}`)}</span>
           </div>
         )}
         <div className="min-w-0 flex-1">
           <h3 className="text-lg font-bold text-rl-text leading-snug">{a.titulo}</h3>
           <div className="mt-1"><Meta a={a} /></div>
-          {a.status === 'completed' && <p className="mt-1 text-[11px] text-rl-muted">{t('callsAnalise.notaGeralDica')}</p>}
+          {a.status === 'completed' && <p className="mt-1 text-2xs text-rl-muted">{t('callsAnalise.notaGeralDica')}</p>}
         </div>
       </div>
 
@@ -397,10 +397,10 @@ function Detalhe({ chamar, id, podeEditar, onVoltar, onApagada, onRefazer }) {
 
       {a.status === 'failed' && (
         <div className="glass-card p-6 text-center">
-          <AlertCircle className="w-7 h-7 mx-auto text-red-400 mb-2" />
+          <AlertCircle className="w-7 h-7 mx-auto text-rl-red mb-2" />
           <p className="text-sm text-rl-text">{t(`callsAnalise.${erroDaAnalise(a.erro)}`)}</p>
           {podeEditar && (
-            <button type="button" onClick={() => onRefazer(a)} className="btn-secondary text-sm mt-4 inline-flex items-center gap-1.5"><RotateCcw className="w-4 h-4" /> {t('callsAnalise.tentarDeNovo')}</button>
+            <button type="button" onClick={() => onRefazer(a)} className="btn-secondary mt-4"><RotateCcw className="w-4 h-4" /> {t('callsAnalise.tentarDeNovo')}</button>
           )}
         </div>
       )}
@@ -414,7 +414,7 @@ function Detalhe({ chamar, id, podeEditar, onVoltar, onApagada, onRefazer }) {
               {(a.scores || []).map((s) => (
                 <div key={s.criterio}>
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-sm font-semibold text-rl-text">{s.criterio}{pesos[s.criterio] > 1 && <span className="ml-1.5 text-[10px] font-semibold text-rl-muted">{t('callsAnalise.pesoX', { peso: pesos[s.criterio] })}</span>}</span>
+                    <span className="text-sm font-semibold text-rl-text">{s.criterio}{pesos[s.criterio] > 1 && <span className="ml-1.5 text-2xs font-semibold text-rl-muted">{t('callsAnalise.pesoX', { peso: pesos[s.criterio] })}</span>}</span>
                     <span className="text-sm font-bold tabular-nums text-rl-text">{s.nota}<span className="text-rl-muted font-medium">/10</span></span>
                   </div>
                   <div className="mt-1.5 h-2 rounded-full bg-rl-surface overflow-hidden"><div className={`h-full rounded-full ${corBarra(s.nota)}`} style={{ width: `${s.nota * 10}%` }} /></div>

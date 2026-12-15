@@ -301,7 +301,7 @@ export default function BancoDeDadosModule({ project }) {
             {t('bancoDados.subtitulo')}
           </p>
         </div>
-        <button onClick={() => setShowCreate(true)} className="btn-primary flex items-center gap-2 text-sm py-2 px-4">
+        <button onClick={() => setShowCreate(true)} className="btn-primary">
           <Plus className="w-4 h-4" /> {t('bancoDados.novoBanco')}
         </button>
       </div>
@@ -315,7 +315,7 @@ export default function BancoDeDadosModule({ project }) {
           <Database className="w-10 h-10 text-rl-muted mx-auto mb-3 opacity-50" />
           <p className="text-rl-text font-medium">{t('bancoDados.vazio.titulo')}</p>
           <p className="text-sm text-rl-muted mt-1 mb-4">{t('bancoDados.vazio.texto')}</p>
-          <button onClick={() => setShowCreate(true)} className="btn-primary inline-flex items-center gap-2 text-sm py-2 px-4">
+          <button onClick={() => setShowCreate(true)} className="btn-primary">
             <Plus className="w-4 h-4" /> {t('bancoDados.criarBanco')}
           </button>
         </div>
@@ -349,7 +349,7 @@ export default function BancoDeDadosModule({ project }) {
                     }`}>
                     <Icon className="w-4 h-4" />{label}
                     {id === 'webhook' && camposDetectados.length > 0 && (
-                      <span className="ml-1 text-[9px] font-bold bg-rl-gold/20 text-rl-gold rounded-full px-1.5">
+                      <span className="ml-1 text-2xs font-bold bg-rl-gold/20 text-rl-gold rounded-full px-1.5">
                         {camposDetectados.length}
                       </span>
                     )}
@@ -360,7 +360,7 @@ export default function BancoDeDadosModule({ project }) {
                 ))}
                 <div className="flex-1" />
                 <button onClick={() => excluirBanco(selected)} title={t('bancoDados.excluirBanco')}
-                  className="p-2 text-rl-muted hover:text-red-400 transition-all">
+                  className="p-2 text-rl-muted hover:text-rl-red transition-all">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
@@ -429,7 +429,7 @@ export default function BancoDeDadosModule({ project }) {
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button onClick={() => setShowCreate(false)} className="px-4 py-2 text-sm text-rl-muted hover:text-rl-text">{t('comum.cancelar')}</button>
-              <button onClick={criarBanco} disabled={!novoNome.trim()} className="btn-primary text-sm py-2 px-4 disabled:opacity-40">{t('bancoDados.criar.criar')}</button>
+              <button onClick={criarBanco} disabled={!novoNome.trim()} className="btn-primary">{t('bancoDados.criar.criar')}</button>
             </div>
           </div>
         </Modal>
@@ -482,18 +482,18 @@ function ShareModal({ banco, campos, onSave, onClose }) {
 
         {!banco.share_token ? (
           <button onClick={() => run({ share_token: novoShareToken() })} disabled={salvando}
-            className="btn-primary flex items-center gap-2 text-sm py-2 px-4 disabled:opacity-50">
+            className="btn-primary">
             {salvando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Link2 className="w-4 h-4" />} {t('bancoDados.share.gerar')}
           </button>
         ) : (
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <code className="flex-1 min-w-0 truncate bg-rl-bg border border-rl-border rounded-lg px-3 py-2 text-xs text-rl-green font-mono">{url}</code>
-              <button onClick={copiar} className="shrink-0 flex items-center gap-1.5 text-sm border border-rl-border rounded-lg px-3 py-2 text-rl-muted hover:text-rl-text">
+              <button onClick={copiar} className="btn-secondary shrink-0">
                 {copiado ? <Check className="w-4 h-4 text-rl-green" /> : <Copy className="w-4 h-4" />} {t('comum.copiar')}
               </button>
               <a href={url} target="_blank" rel="noreferrer" title={t('bancoDados.share.abrirComoCliente')}
-                className="shrink-0 flex items-center text-sm border border-rl-border rounded-lg px-3 py-2 text-rl-muted hover:text-rl-text">
+                className="btn-secondary shrink-0 flex">
                 <Eye className="w-4 h-4" />
               </a>
             </div>
@@ -503,7 +503,7 @@ function ShareModal({ banco, campos, onSave, onClose }) {
                 <RotateCcw className="w-3.5 h-3.5" /> {t('bancoDados.share.gerarOutro')}
               </button>
               <button onClick={() => window.confirm(t('bancoDados.share.confirmarDesativar')) && run({ share_token: null })}
-                disabled={salvando} className="flex items-center gap-1 text-red-400 hover:text-red-500">
+                disabled={salvando} className="flex items-center gap-1 text-rl-red hover:text-rl-red">
                 <X className="w-3.5 h-3.5" /> {t('bancoDados.share.desativar')}
               </button>
             </div>
@@ -529,7 +529,7 @@ function ShareModal({ banco, campos, onSave, onClose }) {
               })}
             </div>
           )}
-          <p className="text-[11px] text-rl-muted mt-1.5">{t('bancoDados.share.dica')}</p>
+          <p className="text-2xs text-rl-muted mt-1.5">{t('bancoDados.share.dica')}</p>
         </div>
 
         <div className="flex justify-end pt-1">
@@ -556,7 +556,7 @@ function PlanilhaTab({ campos, registros, loadingReg, busca, setBusca, onAddLinh
         <Columns3 className="w-8 h-8 text-rl-muted mx-auto mb-2 opacity-50" />
         <p className="text-rl-text font-medium">{t('bancoDados.planilha.semColunas')}</p>
         <p className="text-sm text-rl-muted mt-1 mb-3">{t('bancoDados.planilha.semColunasTexto')}</p>
-        <button onClick={onGoCampos} className="btn-primary inline-flex items-center gap-2 text-sm py-2 px-4">
+        <button onClick={onGoCampos} className="btn-primary">
           <Columns3 className="w-4 h-4" /> {t('bancoDados.planilha.configurarCampos')}
         </button>
       </div>
@@ -572,7 +572,7 @@ function PlanilhaTab({ campos, registros, loadingReg, busca, setBusca, onAddLinh
         </div>
         {customizado && (
           <button onClick={reset} title={t('bancoDados.planilha.larguraPadraoDica')}
-            className="flex items-center gap-1.5 text-sm text-rl-muted hover:text-rl-text border border-rl-border rounded-lg px-3 py-2">
+            className="btn-secondary">
             <Columns3 className="w-4 h-4" /> {t('bancoDados.planilha.larguraPadrao')}
           </button>
         )}
@@ -582,10 +582,10 @@ function PlanilhaTab({ campos, registros, loadingReg, busca, setBusca, onAddLinh
           }`}>
           <Link2 className="w-4 h-4" /> {t('bancoDados.share.titulo')}
         </button>
-        <button onClick={onExport} className="flex items-center gap-1.5 text-sm text-rl-muted hover:text-rl-text border border-rl-border rounded-lg px-3 py-2">
+        <button onClick={onExport} className="btn-secondary">
           <Download className="w-4 h-4" /> CSV
         </button>
-        <button onClick={onAddLinha} className="btn-primary flex items-center gap-1.5 text-sm py-2 px-3">
+        <button onClick={onAddLinha} className="btn-primary">
           <Plus className="w-4 h-4" /> {t('bancoDados.planilha.linha')}
         </button>
       </div>
@@ -626,18 +626,18 @@ function PlanilhaTab({ campos, registros, loadingReg, busca, setBusca, onAddLinh
                   </td>
                 ))}
                 <td className="px-3 py-1.5 whitespace-nowrap overflow-hidden">
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full border ${
+                  <span className={`text-2xs px-1.5 py-0.5 rounded-full border ${
                     r.origem === 'webhook' ? 'text-rl-green border-rl-green/30 bg-rl-green/10' : 'text-rl-muted border-rl-border'
                   }`}>{ORIGENS.includes(r.origem) ? t(`bancoDados.origens.${r.origem}`) : r.origem}</span>
                   {r.crm_status && (
-                    <span title={r.crm_response || ''} className={`ml-1 text-[10px] px-1.5 py-0.5 rounded-full border ${
-                      r.crm_status === 'ok' ? 'text-rl-green border-rl-green/30 bg-rl-green/10' : 'text-red-400 border-red-400/30 bg-red-400/10'
+                    <span title={r.crm_response || ''} className={`ml-1 text-2xs px-1.5 py-0.5 rounded-full border ${
+                      r.crm_status === 'ok' ? 'text-rl-green border-rl-green/30 bg-rl-green/10' : 'text-rl-red border-rl-red/30 bg-rl-red/10'
                     }`}>CRM {r.crm_status}</span>
                   )}
                 </td>
                 <td className="px-3 py-1.5 text-rl-muted text-xs whitespace-nowrap overflow-hidden text-ellipsis">{fmtDateTime(r.created_at)}</td>
                 <td className="px-1">
-                  <button onClick={() => onDelete(r.id)} title={t('bancoDados.planilha.excluirLinha')} aria-label={t('bancoDados.planilha.excluirLinha')} className="p-1 text-rl-muted/40 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all">
+                  <button onClick={() => onDelete(r.id)} title={t('bancoDados.planilha.excluirLinha')} aria-label={t('bancoDados.planilha.excluirLinha')} className="p-1 text-rl-muted/40 hover:text-rl-red opacity-0 group-hover:opacity-100 transition-all">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </td>
@@ -696,11 +696,11 @@ function CamposTab({ campos, onSave }) {
         {local.map((c, i) => (
           <div key={i} className="flex items-start gap-2 flex-wrap sm:flex-nowrap bg-rl-surface/50 rounded-lg p-2 border border-rl-border">
             <div className="flex flex-col pt-1.5">
-              <button onClick={() => move(i, -1)} title={t('bancoDados.campos.subir')} aria-label={t('bancoDados.campos.subir')} className="text-rl-muted hover:text-rl-text text-[10px] leading-none">▲</button>
-              <button onClick={() => move(i, 1)} title={t('bancoDados.campos.descer')} aria-label={t('bancoDados.campos.descer')} className="text-rl-muted hover:text-rl-text text-[10px] leading-none">▼</button>
+              <button onClick={() => move(i, -1)} title={t('bancoDados.campos.subir')} aria-label={t('bancoDados.campos.subir')} className="text-rl-muted hover:text-rl-text text-2xs leading-none">▲</button>
+              <button onClick={() => move(i, 1)} title={t('bancoDados.campos.descer')} aria-label={t('bancoDados.campos.descer')} className="text-rl-muted hover:text-rl-text text-2xs leading-none">▼</button>
             </div>
             <div className="flex-1 min-w-[120px]">
-              <label className="text-[10px] text-rl-muted">{t('bancoDados.campos.rotuloLabel')}</label>
+              <label className="text-2xs text-rl-muted">{t('bancoDados.campos.rotuloLabel')}</label>
               <input value={c.label} onChange={(e) => {
                 const label = e.target.value
                 const auto = !c.key || c.key === slugify(c.label)
@@ -709,21 +709,21 @@ function CamposTab({ campos, onSave }) {
                 className="w-full bg-rl-bg border border-rl-border rounded-md px-2 py-1.5 text-sm text-rl-text outline-none focus:border-rl-purple" />
             </div>
             <div className="flex-1 min-w-[120px]">
-              <label className="text-[10px] text-rl-muted">{t('bancoDados.campos.chaveLabel')}</label>
+              <label className="text-2xs text-rl-muted">{t('bancoDados.campos.chaveLabel')}</label>
               <input value={c.key} onChange={(e) => update(i, { key: slugify(e.target.value) })} placeholder={t('bancoDados.campos.chavePlaceholder')}
                 className="w-full bg-rl-bg border border-rl-border rounded-md px-2 py-1.5 text-sm text-rl-text font-mono outline-none focus:border-rl-purple" />
             </div>
             <div className="min-w-[130px]">
-              <label className="text-[10px] text-rl-muted">{t('bancoDados.campos.tipo')}</label>
+              <label className="text-2xs text-rl-muted">{t('bancoDados.campos.tipo')}</label>
               <select value={c.type} onChange={(e) => update(i, { type: e.target.value })}
                 className="w-full bg-rl-bg border border-rl-border rounded-md px-2 py-1.5 text-sm text-rl-text outline-none focus:border-rl-purple">
                 {FIELD_TYPES.map((ft) => <option key={ft.id} value={ft.id}>{t(`bancoDados.tipos.${ft.id}`)}</option>)}
               </select>
             </div>
-            <button onClick={() => remove(i)} title={t('bancoDados.campos.remover')} aria-label={t('bancoDados.campos.remover')} className="p-1.5 mt-4 text-rl-muted hover:text-red-400"><Trash2 className="w-4 h-4" /></button>
+            <button onClick={() => remove(i)} title={t('bancoDados.campos.remover')} aria-label={t('bancoDados.campos.remover')} className="p-1.5 mt-4 text-rl-muted hover:text-rl-red"><Trash2 className="w-4 h-4" /></button>
             {c.type === 'select' && (
               <div className="w-full">
-                <label className="text-[10px] text-rl-muted">{t('bancoDados.campos.opcoes')}</label>
+                <label className="text-2xs text-rl-muted">{t('bancoDados.campos.opcoes')}</label>
                 <textarea rows={3} value={(c.options || []).join('\n')}
                   onChange={(e) => update(i, { options: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean) })}
                   placeholder={t('bancoDados.campos.opcoesPlaceholder')}
@@ -739,7 +739,7 @@ function CamposTab({ campos, onSave }) {
           <Plus className="w-4 h-4" /> {t('bancoDados.campos.adicionar')}
         </button>
         <button onClick={() => onSave(local)} disabled={!dirty}
-          className="btn-primary text-sm py-2 px-4 disabled:opacity-40">{t('bancoDados.campos.salvar')}</button>
+          className="btn-primary">{t('bancoDados.campos.salvar')}</button>
       </div>
     </div>
   )
@@ -812,7 +812,7 @@ Regra final: não altere nada visual — apenas a lógica de envio (submit) do f
         <label className="text-xs font-semibold text-rl-muted uppercase tracking-wide">{t('bancoDados.webhook.url')}</label>
         <div className="flex items-center gap-2">
           <code className="flex-1 min-w-0 truncate bg-rl-bg border border-rl-border rounded-lg px-3 py-2 text-xs text-rl-green font-mono">{url}</code>
-          <button onClick={() => onCopy(url, 'url')} title={t('comum.copiar')} aria-label={t('comum.copiar')} className="shrink-0 flex items-center gap-1.5 text-sm border border-rl-border rounded-lg px-3 py-2 text-rl-muted hover:text-rl-text">
+          <button onClick={() => onCopy(url, 'url')} title={t('comum.copiar')} aria-label={t('comum.copiar')} className="btn-secondary shrink-0">
             {copied === 'url' ? <Check className="w-4 h-4 text-rl-green" /> : <Copy className="w-4 h-4" />}
           </button>
         </div>
@@ -827,7 +827,7 @@ Regra final: não altere nada visual — apenas a lógica de envio (submit) do f
             <span key={c.key} className="text-xs font-mono bg-rl-surface border border-rl-border rounded-md pl-2 pr-1 py-1 text-rl-text flex items-center gap-1">
               {c.key}
               <button onClick={() => onRemoveCampo(c.key)} title={t('bancoDados.campos.remover')}
-                className="text-rl-muted/50 hover:text-red-400 transition-colors">
+                className="text-rl-muted/50 hover:text-rl-red transition-colors">
                 <X className="w-3 h-3" />
               </button>
             </span>
@@ -841,11 +841,11 @@ Regra final: não altere nada visual — apenas a lógica de envio (submit) do f
             placeholder={t('bancoDados.webhook.novaChave')}
             className="flex-1 min-w-0 bg-rl-bg border border-rl-border rounded-md px-2 py-1.5 text-sm text-rl-text font-mono outline-none focus:border-rl-purple" />
           <button type="submit" disabled={!novoCampo.trim()}
-            className="btn-primary text-sm py-1.5 px-3 flex items-center gap-1 disabled:opacity-40">
+            className="btn-primary btn-sm">
             <Plus className="w-3.5 h-3.5" /> {t('comum.adicionar')}
           </button>
         </form>
-        <p className="text-[11px] text-rl-muted mt-1.5">
+        <p className="text-2xs text-rl-muted mt-1.5">
           {t('bancoDados.webhook.dica1')}<strong className="text-rl-text">{t('bancoDados.abas.campos')}</strong>{t('bancoDados.webhook.dica2')}<strong className="text-rl-text">{t('bancoDados.campos.chave')}</strong>{t('bancoDados.webhook.dica3')}<code className="text-rl-text">name</code>{t('bancoDados.webhook.dica4')}
         </p>
       </div>
@@ -868,22 +868,22 @@ Regra final: não altere nada visual — apenas a lógica de envio (submit) do f
       <div className="glass-card p-4 space-y-2 border border-rl-purple/30">
         <div className="flex items-center justify-between">
           <label className="text-xs font-semibold text-rl-purple uppercase tracking-wide flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5" /> {t('bancoDados.webhook.prompt')}</label>
-          <button onClick={() => onCopy(promptText, 'prompt')} className="flex items-center gap-1.5 text-sm border border-rl-border rounded-lg px-3 py-1.5 text-rl-muted hover:text-rl-text">
+          <button onClick={() => onCopy(promptText, 'prompt')} className="btn-secondary btn-sm">
             {copied === 'prompt' ? <Check className="w-4 h-4 text-rl-green" /> : <Copy className="w-4 h-4" />} {t('comum.copiar')}
           </button>
         </div>
         <p className="text-xs text-rl-muted">{t('bancoDados.webhook.promptAjuda1')}<strong className="text-rl-text">{t('bancoDados.webhook.promptAjuda2')}</strong>{t('bancoDados.webhook.promptAjuda3')}</p>
-        <pre className="bg-rl-bg border border-rl-border rounded-lg p-3 text-[11px] text-rl-text/90 whitespace-pre-wrap overflow-x-auto">{promptText}</pre>
+        <pre className="bg-rl-bg border border-rl-border rounded-lg p-3 text-2xs text-rl-text/90 whitespace-pre-wrap overflow-x-auto">{promptText}</pre>
       </div>
 
       <div className="glass-card p-4 space-y-2">
         <div className="flex items-center justify-between">
           <label className="text-xs font-semibold text-rl-muted uppercase tracking-wide flex items-center gap-1.5"><Code2 className="w-3.5 h-3.5" /> {t('bancoDados.webhook.snippet')}</label>
-          <button onClick={() => onCopy(snippet, 'snippet')} className="flex items-center gap-1.5 text-sm border border-rl-border rounded-lg px-3 py-1.5 text-rl-muted hover:text-rl-text">
+          <button onClick={() => onCopy(snippet, 'snippet')} className="btn-secondary btn-sm">
             {copied === 'snippet' ? <Check className="w-4 h-4 text-rl-green" /> : <Copy className="w-4 h-4" />} {t('comum.copiar')}
           </button>
         </div>
-        <pre className="bg-rl-bg border border-rl-border rounded-lg p-3 text-[11px] text-rl-text/90 font-mono overflow-x-auto">{snippet}</pre>
+        <pre className="bg-rl-bg border border-rl-border rounded-lg p-3 text-2xs text-rl-text/90 font-mono overflow-x-auto">{snippet}</pre>
       </div>
     </div>
   )
@@ -960,7 +960,7 @@ function CrmTab({ cfgInicial, campos, amostra, onSave }) {
           </span>
         </label>
         {!podeAtivar && (
-          <p className="w-full text-[11px] text-rl-gold flex items-center gap-1.5">
+          <p className="w-full text-2xs text-rl-gold flex items-center gap-1.5">
             <AlertTriangle className="w-3.5 h-3.5" /> {t('bancoDados.crm.configureParaAtivar')}
           </p>
         )}
@@ -982,7 +982,7 @@ function CrmTab({ cfgInicial, campos, amostra, onSave }) {
           className="w-full bg-rl-bg border border-rl-border rounded-md px-3 py-2 text-sm text-rl-text outline-none focus:border-rl-purple resize-y" />
         <div className="flex items-center gap-3 flex-wrap">
           <button onClick={gerarComIa} disabled={loadingIa || (!cfg.docsText.trim() && !cfg.docsUrl.trim())}
-            className="btn-primary flex items-center gap-2 text-sm py-2 px-4 disabled:opacity-40">
+            className="btn-primary">
             {loadingIa ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wand2 className="w-4 h-4" />}
             {loadingIa ? t('bancoDados.crm.lendoDocs') : t('bancoDados.crm.gerarIa')}
           </button>
@@ -1010,7 +1010,7 @@ function CrmTab({ cfgInicial, campos, amostra, onSave }) {
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] text-rl-muted">{t('bancoDados.crm.headers')}</span>
+            <span className="text-2xs text-rl-muted">{t('bancoDados.crm.headers')}</span>
             <button onClick={addHeader} className="text-xs text-rl-purple hover:underline flex items-center gap-1">
               <Plus className="w-3.5 h-3.5" /> Header
             </button>
@@ -1022,10 +1022,10 @@ function CrmTab({ cfgInicial, campos, amostra, onSave }) {
                 className="flex-1 min-w-0 bg-rl-bg border border-rl-border rounded-md px-2 py-1.5 text-sm text-rl-text font-mono outline-none focus:border-rl-purple" />
               <input value={h.value} onChange={(e) => setHeader(i, { value: e.target.value })} placeholder={t('bancoDados.crm.bearerPlaceholder')}
                 className="flex-1 min-w-0 bg-rl-bg border border-rl-border rounded-md px-2 py-1.5 text-sm text-rl-text font-mono outline-none focus:border-rl-purple" />
-              <button onClick={() => rmHeader(i)} title={t('comum.remover')} aria-label={t('comum.remover')} className="p-1.5 text-rl-muted hover:text-red-400"><Trash2 className="w-4 h-4" /></button>
+              <button onClick={() => rmHeader(i)} title={t('comum.remover')} aria-label={t('comum.remover')} className="p-1.5 text-rl-muted hover:text-rl-red"><Trash2 className="w-4 h-4" /></button>
             </div>
           ))}
-          <p className="text-[11px] text-rl-muted flex items-center gap-1.5">
+          <p className="text-2xs text-rl-muted flex items-center gap-1.5">
             <AlertTriangle className="w-3.5 h-3.5 text-rl-gold shrink-0" />
             {t('bancoDados.crm.avisoChave1')}<code className="text-rl-text">&lt;SUA_API_KEY&gt;</code>{t('bancoDados.crm.avisoChave2')}
           </p>
@@ -1041,14 +1041,14 @@ function CrmTab({ cfgInicial, campos, amostra, onSave }) {
         <div className="flex flex-wrap gap-1.5">
           {campos.map((c) => (
             <button key={c.key} onClick={() => copiar(`{{${c.key}}}`, c.key)} title={t('bancoDados.crm.copiarMarcador')}
-              className="text-[11px] font-mono bg-rl-surface border border-rl-border rounded-md px-2 py-1 text-rl-text hover:border-rl-purple">
+              className="text-2xs font-mono bg-rl-surface border border-rl-border rounded-md px-2 py-1 text-rl-text hover:border-rl-purple">
               {copiado === c.key ? <Check className="w-3 h-3 inline text-rl-green" /> : `{{${c.key}}}`}
             </button>
           ))}
         </div>
         <textarea rows={8} value={cfg.bodyTemplate} onChange={(e) => set({ bodyTemplate: e.target.value })}
           placeholder={'{\n  "name": "{{nome}}",\n  "email": "{{email}}",\n  "phone": "{{whatsapp}}"\n}'}
-          className="w-full bg-rl-bg border border-rl-border rounded-md px-3 py-2 text-[12px] text-rl-text font-mono outline-none focus:border-rl-purple resize-y" />
+          className="w-full bg-rl-bg border border-rl-border rounded-md px-3 py-2 text-xs text-rl-text font-mono outline-none focus:border-rl-purple resize-y" />
       </div>
 
       {/* Testar */}
@@ -1059,7 +1059,7 @@ function CrmTab({ cfgInicial, campos, amostra, onSave }) {
             <p className="text-xs text-rl-muted mt-0.5">{t('bancoDados.crm.testarTexto')}</p>
           </div>
           <button onClick={testar} disabled={loadingTest || !cfg.endpoint?.trim()}
-            className="flex items-center gap-2 text-sm border border-rl-border rounded-lg px-3 py-2 text-rl-text hover:border-rl-purple disabled:opacity-40">
+            className="btn-secondary">
             {loadingTest ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} {t('bancoDados.crm.testar')}
           </button>
         </div>
@@ -1067,24 +1067,24 @@ function CrmTab({ cfgInicial, campos, amostra, onSave }) {
         {teste && (
           <div className="space-y-2">
             {teste.error ? (
-              <p className="text-sm text-red-400 flex items-center gap-1.5"><AlertTriangle className="w-4 h-4" />{teste.error}</p>
+              <p className="text-sm text-rl-red flex items-center gap-1.5"><AlertTriangle className="w-4 h-4" />{teste.error}</p>
             ) : (
               <span className={`inline-block text-xs px-2 py-1 rounded-full border ${
-                teste.ok ? 'text-rl-green border-rl-green/30 bg-rl-green/10' : 'text-red-400 border-red-400/30 bg-red-400/10'
+                teste.ok ? 'text-rl-green border-rl-green/30 bg-rl-green/10' : 'text-rl-red border-rl-red/30 bg-rl-red/10'
               }`}>
                 {teste.ok ? t('bancoDados.crm.sucesso') : t('bancoDados.crm.falhou')} — HTTP {teste.status}
               </span>
             )}
             {teste.sent && (
               <div>
-                <p className="text-[11px] text-rl-muted mb-1">{t('bancoDados.crm.corpoEnviado')}</p>
-                <pre className="bg-rl-bg border border-rl-border rounded-md p-2 text-[11px] text-rl-text/90 font-mono overflow-x-auto">{teste.sent}</pre>
+                <p className="text-2xs text-rl-muted mb-1">{t('bancoDados.crm.corpoEnviado')}</p>
+                <pre className="bg-rl-bg border border-rl-border rounded-md p-2 text-2xs text-rl-text/90 font-mono overflow-x-auto">{teste.sent}</pre>
               </div>
             )}
             {teste.response && (
               <div>
-                <p className="text-[11px] text-rl-muted mb-1">{t('bancoDados.crm.resposta')}</p>
-                <pre className="bg-rl-bg border border-rl-border rounded-md p-2 text-[11px] text-rl-text/90 font-mono overflow-x-auto whitespace-pre-wrap">{teste.response}</pre>
+                <p className="text-2xs text-rl-muted mb-1">{t('bancoDados.crm.resposta')}</p>
+                <pre className="bg-rl-bg border border-rl-border rounded-md p-2 text-2xs text-rl-text/90 font-mono overflow-x-auto whitespace-pre-wrap">{teste.response}</pre>
               </div>
             )}
           </div>
@@ -1092,7 +1092,7 @@ function CrmTab({ cfgInicial, campos, amostra, onSave }) {
       </div>
 
       <div className="flex justify-end">
-        <button onClick={() => onSave(cfg)} className="btn-primary text-sm py-2 px-5">{t('bancoDados.crm.salvar')}</button>
+        <button onClick={() => onSave(cfg)} className="btn-primary">{t('bancoDados.crm.salvar')}</button>
       </div>
     </div>
   )

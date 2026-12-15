@@ -49,7 +49,7 @@ function tituloCriacao(iso) {
 export default function AtividadePanel({ registro, nomeProjeto, nomeMembro, agora = undefined }) {
   const { t } = useI18n()
   if (!registro) {
-    return <p className="p-4 text-[13px] text-ln-t4">{t('atividades.atividade.selecione')}</p>
+    return <p className="p-4 text-13 text-ln-t4">{t('atividades.atividade.selecione')}</p>
   }
 
   const r = registro
@@ -70,7 +70,7 @@ export default function AtividadePanel({ registro, nomeProjeto, nomeMembro, agor
           <StatusIcon registro={r} />
           <span className="tabular">{chaveAtividade(r.id)}</span>
           {badge && (
-            <span className={`inline-flex items-center h-5 px-1.5 rounded-full text-[11px] font-medium ${badge.cls}`}>{t(`atividades.atividade.badge.${r.status}`)}</span>
+            <span className={`inline-flex items-center h-5 px-1.5 rounded-full text-2xs font-medium ${badge.cls}`}>{t(`atividades.atividade.badge.${r.status}`)}</span>
           )}
         </div>
         <h2 className="mt-1.5 text-xl font-semibold text-ln-t2 tracking-[-0.01em] leading-tight break-words">
@@ -142,7 +142,7 @@ export default function AtividadePanel({ registro, nomeProjeto, nomeMembro, agor
             {r.data_escolhida ? (
               <>
                 <span className={`tabular ${r.sobrecarga ? 'text-ln-red font-medium' : ''}`}>{fmtDiaCurto(r.data_escolhida)}</span>
-                {r.sobrecarga && <span className="text-[10px] font-semibold uppercase tracking-wide text-ln-red">{t('atividades.atividade.forcada')}</span>}
+                {r.sobrecarga && <span className="text-2xs font-semibold uppercase tracking-wide text-ln-red">{t('atividades.atividade.forcada')}</span>}
               </>
             ) : <Vazio>{t('atividades.semDataMinusc')}</Vazio>}
           </Propriedade>
@@ -183,7 +183,7 @@ export default function AtividadePanel({ registro, nomeProjeto, nomeMembro, agor
               altura={100}
             />
             {totais && (
-              <p className="mt-2 text-[11px] text-ln-t4 tabular">
+              <p className="mt-2 text-2xs text-ln-t4 tabular">
                 {t('atividades.atividade.agendaLida', { nome: responsavel || t('atividades.atividade.responsavelMinusc'), dia: fmtDiaCurto(snap.hoje), pct: fmtPct(totais.ocupacaoProximosDias) })}
                 {' · '}{t('atividades.atividade.nAtrasadas', { n: Number(totais.atrasadas) || 0 })}
                 {' · '}{t('atividades.atividade.nFora', { n: foraDoCalculo })}

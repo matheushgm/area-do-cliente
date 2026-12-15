@@ -1,6 +1,7 @@
 import MoneyInput from '../UI/MoneyInput'
 import PercentInput from '../UI/PercentInput'
 import { useI18n } from '../../i18n'
+import Field from '../UI/Field'
 
 // Formulário de inputs do modo produto.
 // Recebe os values + onChange(field, val) do parent — não cuida de cálculo
@@ -76,14 +77,3 @@ export default function PrecificacaoProdutoForm({ values, onChange }) {
   )
 }
 
-function Field({ label, hint, children }) {
-  return (
-    <div>
-      <label className="text-xs font-bold text-rl-text uppercase tracking-wide mb-1 block">
-        {label}
-      </label>
-      {hint && <p className="text-[11px] text-rl-muted mb-1.5">{hint}</p>}
-      {children}
-    </div>
-  )
-}

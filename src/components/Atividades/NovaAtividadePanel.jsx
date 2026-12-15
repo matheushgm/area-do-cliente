@@ -7,27 +7,16 @@ import { fmtLonga, hojeISO } from '../../lib/atividadesCarga'
 import MarkdownEditor from '../Editor/MarkdownEditor'
 import { useI18n } from '../../i18n'
 import { rotuloTipoTarefa, rotuloDepartamento } from '../../lib/tarefas'
+import Field from '../UI/Field'
 
 export const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ln-t2'
 
 // As classes .ln-* ficam depois das utilities no CSS, então uma utility não
 // sobrescreve o que elas definem (padding, borda, altura). Quando o campo
 // precisa de algo diferente do .ln-input, os tokens são repetidos aqui.
-const CAMPO_BASE = 'w-full rounded-md bg-ln-ink/[0.03] border border-ln-ink/[0.08] text-[13px] text-ln-t1 placeholder:text-ln-t4 outline-none transition-colors duration-150 focus:border-ln-accent/60 focus:bg-ln-ink/[0.04]'
+const CAMPO_BASE = 'w-full rounded-md bg-ln-ink/[0.03] border border-ln-ink/[0.08] text-13 text-ln-t1 placeholder:text-ln-t4 outline-none transition-colors duration-150 focus:border-ln-accent/60 focus:bg-ln-ink/[0.04]'
 export const SELECT_CLS = `${CAMPO_BASE} h-8 pl-2.5 pr-7 appearance-none disabled:opacity-50 disabled:cursor-not-allowed ${FOCO}`
 export const AREA_CLS = `${CAMPO_BASE} px-2.5 py-1.5 resize-none ${FOCO}`
-
-export function Campo({ id, label, hint, className = '', children }) {
-  return (
-    <div className={className}>
-      <label htmlFor={id} className="ln-label">
-        {label}
-        {hint && <span className="font-normal text-ln-t4/80"> · {hint}</span>}
-      </label>
-      {children}
-    </div>
-  )
-}
 
 export function Seletor({ id, value, onChange, disabled = false, children }) {
   return (
@@ -45,11 +34,11 @@ export function CriadaCard({ criada, onNova }) {
   const { t } = useI18n()
   if (!criada) return null
   return (
-    <div className="bg-ln-card border border-ln-green/40 rounded-[9px] p-4" style={{ boxShadow: 'var(--ln-ring-card)' }}>
+    <div className="bg-ln-card border border-ln-green/40 rounded-xl p-4" style={{ boxShadow: 'var(--ln-ring-card)' }}>
       <div className="flex items-start gap-3">
         <CheckCircle2 className="w-5 h-5 text-ln-green shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-medium text-ln-t2">{t('atividadesPlanejador.tarefaCriada')}</p>
+          <p className="text-13 font-medium text-ln-t2">{t('atividadesPlanejador.tarefaCriada')}</p>
           {criada.titulo && <p className="text-sm text-ln-t1 mt-1.5 break-words">{criada.titulo}</p>}
           <p className="text-xs text-ln-t3 mt-1 tabular">
             {criada.responsavel || t('atividades.semResponsavel')}
@@ -140,7 +129,7 @@ export default function NovaAtividadePanel({ pl, responsavelInicial = null, onCa
             placeholder={t('atividadesPlanejador.nova.titulo')}
             aria-label={t('atividadesPlanejador.nova.titulo')}
             autoComplete="off"
-            className="w-full bg-transparent border-0 p-0 text-[20px] leading-7 font-semibold tracking-[-0.01em] text-ln-t2 placeholder:text-ln-t4 outline-none"
+            className="w-full bg-transparent border-0 p-0 text-xl leading-7 font-semibold tracking-[-0.01em] text-ln-t2 placeholder:text-ln-t4 outline-none"
           />
           {/* Briefing em markdown (o ClickUp recebe o mesmo texto) */}
           <MarkdownEditor
@@ -156,15 +145,15 @@ export default function NovaAtividadePanel({ pl, responsavelInicial = null, onCa
 
         {/* Propriedades */}
         <div className="grid grid-cols-2 gap-x-3 gap-y-3">
-          <Campo id={id('cliente')} label={t('atividadesPlanejador.nova.cliente')}>
+          <Field denso id={id('cliente')} label={t('atividadesPlanejador.nova.cliente')}>
             <Seletor id={id('cliente')} value={form.projectId} onChange={(e) => pl.setProjectId?.(e.target.value)}>
               <option value="">{t('atividadesPlanejador.nova.selecioneCliente')}</option>
               {clientes.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
             </Seletor>
-            {clientes.length === 0 && <p className="text-[11px] text-ln-yellow mt-1">{t('atividadesPlanejador.nova.semClientes')}</p>}
-          </Campo>
+            {clientes.length === 0 && <p className="text-2xs text-ln-yellow mt-1">{t('atividadesPlanejador.nova.semClientes')}</p>}
+          </Field>
 
-          <Campo id={id('lista')} label={t('atividadesPlanejador.nova.lista')}>
+          <Field denso id={id('lista')} label={t('atividadesPlanejador.nova.lista')}>
             {pl.loadingListas ? (
               <div className="ln-input flex items-center gap-2 text-ln-t4 cursor-default" aria-live="polite">
                 <Loader2 className="w-3.5 h-3.5 animate-spin" /> {t('atividadesPlanejador.nova.buscandoListas')}
@@ -183,31 +172,31 @@ export default function NovaAtividadePanel({ pl, responsavelInicial = null, onCa
                 {listas.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
               </Seletor>
             )}
-            {pl.listasErro && <p className="text-[11px] text-ln-red mt-1 break-words">{pl.listasErro}</p>}
-          </Campo>
+            {pl.listasErro && <p className="text-2xs text-ln-red mt-1 break-words">{pl.listasErro}</p>}
+          </Field>
 
-          <Campo id={id('tipo')} label={t('atividadesPlanejador.nova.tipo')}>
+          <Field denso id={id('tipo')} label={t('atividadesPlanejador.nova.tipo')}>
             <Seletor id={id('tipo')} value={form.tipo} onChange={(e) => pl.setTipo?.(e.target.value)}>
               <option value="">{t('atividadesPlanejador.nova.selecione')}</option>
               {tipos.map((tipo) => <option key={tipo} value={tipo}>{rotuloTipoTarefa(tipo)}</option>)}
             </Seletor>
-          </Campo>
+          </Field>
 
-          <Campo id={id('departamento')} label={t('atividadesPlanejador.nova.departamento')}>
+          <Field denso id={id('departamento')} label={t('atividadesPlanejador.nova.departamento')}>
             <Seletor id={id('departamento')} value={form.departamento} onChange={set('departamento')}>
               <option value="">{t('atividadesPlanejador.nova.selecione')}</option>
               {departamentos.map((d) => <option key={d} value={d}>{rotuloDepartamento(d)}</option>)}
             </Seletor>
-          </Campo>
+          </Field>
 
-          <Campo id={id('responsavel')} label={t('atividadesPlanejador.nova.responsavel')} hint={pl.cliente && form.departamento ? t('atividadesPlanejador.nova.sugeridoSquad') : null}>
+          <Field denso id={id('responsavel')} label={t('atividadesPlanejador.nova.responsavel')} hint={pl.cliente && form.departamento ? t('atividadesPlanejador.nova.sugeridoSquad') : null}>
             <Seletor id={id('responsavel')} value={form.responsavelId} onChange={(e) => pl.setResponsavelId?.(e.target.value)}>
               <option value="">{t('atividadesPlanejador.nova.quemExecuta')}</option>
               {responsaveis.map((r) => <option key={r.id} value={r.id}>{r.nome}</option>)}
             </Seletor>
-          </Campo>
+          </Field>
 
-          <Campo id={id('horas')} label={t('atividadesPlanejador.nova.horas')} hint={form.tipo && pl.config?.horas_por_tipo?.[form.tipo] != null && String(pl.config.horas_por_tipo[form.tipo]) === String(form.horas) ? t('atividadesPlanejador.nova.padraoTipo') : null}>
+          <Field denso id={id('horas')} label={t('atividadesPlanejador.nova.horas')} hint={form.tipo && pl.config?.horas_por_tipo?.[form.tipo] != null && String(pl.config.horas_por_tipo[form.tipo]) === String(form.horas) ? t('atividadesPlanejador.nova.padraoTipo') : null}>
             <input
               id={id('horas')}
               type="number"
@@ -219,15 +208,15 @@ export default function NovaAtividadePanel({ pl, responsavelInicial = null, onCa
               placeholder={t('atividadesPlanejador.nova.exHoras')}
               className={`ln-input tabular ${FOCO}`}
             />
-          </Campo>
+          </Field>
 
-          <Campo id={id('prioridade')} label={t('atividadesPlanejador.nova.prioridade')}>
+          <Field denso id={id('prioridade')} label={t('atividadesPlanejador.nova.prioridade')}>
             <Seletor id={id('prioridade')} value={form.prioridade || 'normal'} onChange={set('prioridade')}>
               {prioridades.map((p) => <option key={p.value} value={p.value}>{t(`atividades.prioridade.${p.value}`)}</option>)}
             </Seletor>
-          </Campo>
+          </Field>
 
-          <Campo id={id('naoAntesDe')} label={t('atividadesPlanejador.nova.naoAntesDe')}>
+          <Field denso id={id('naoAntesDe')} label={t('atividadesPlanejador.nova.naoAntesDe')}>
             <input
               id={id('naoAntesDe')}
               type="date"
@@ -236,9 +225,9 @@ export default function NovaAtividadePanel({ pl, responsavelInicial = null, onCa
               onChange={set('naoAntesDe')}
               className={`ln-input tabular ${FOCO}`}
             />
-          </Campo>
+          </Field>
 
-          <Campo id={id('dataDesejada')} label={t('atividadesPlanejador.nova.prazo')} hint={t('atividadesPlanejador.nova.prazoHint')} className="col-span-2">
+          <Field denso id={id('dataDesejada')} label={t('atividadesPlanejador.nova.prazo')} hint={t('atividadesPlanejador.nova.prazoHint')} className="col-span-2">
             <input
               id={id('dataDesejada')}
               type="date"
@@ -247,19 +236,19 @@ export default function NovaAtividadePanel({ pl, responsavelInicial = null, onCa
               onChange={set('dataDesejada')}
               className={`ln-input tabular ${FOCO}`}
             />
-          </Campo>
+          </Field>
         </div>
       </div>
 
       {/* Rodapé fixo */}
       <div className="sticky bottom-0 mt-auto border-t border-ln-ink/[0.08] bg-ln-panel/95 backdrop-blur-sm px-4 py-2.5 flex items-center justify-between gap-3">
         {formOk ? (
-          <p className="text-[11px] text-ln-t4 flex items-center gap-1">
+          <p className="text-2xs text-ln-t4 flex items-center gap-1">
             <kbd className="ln-kbd">⌘</kbd><span>/</span><kbd className="ln-kbd">Ctrl</kbd><span>+</span><kbd className="ln-kbd">Enter</kbd>
             <span className="ml-1">{t('atividadesPlanejador.nova.calcula')}</span>
           </p>
         ) : (
-          <p className="text-[11px] text-ln-t4">{t('atividadesPlanejador.nova.faltam')}</p>
+          <p className="text-2xs text-ln-t4">{t('atividadesPlanejador.nova.faltam')}</p>
         )}
         <button
           type="button"

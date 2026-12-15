@@ -84,7 +84,7 @@ export function localizarNoMenu(menus, chave) {
 
 function Badge({ n, destaque }) {
   if (!n) return null
-  return <span className={`text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center ${destaque ? 'bg-rl-purple text-white' : 'bg-rl-surface text-rl-muted'}`}>{n}</span>
+  return <span className={`text-2xs font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center ${destaque ? 'bg-rl-fill text-white' : 'bg-rl-surface text-rl-muted'}`}>{n}</span>
 }
 
 function ItemMenu({ item, ativo, contagens, onClick }) {
@@ -98,7 +98,7 @@ function ItemMenu({ item, ativo, contagens, onClick }) {
     >
       {Icon && <Icon className={`w-4 h-4 shrink-0 ${ativo ? 'text-rl-purple' : item.color || 'text-rl-muted'}`} />}
       <span className="flex-1 min-w-0">{item.label}</span>
-      {item.beta && <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-rl-gold/15 text-rl-gold">{t('menuCliente.beta')}</span>}
+      {item.beta && <span className="text-2xs font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-rl-gold/15 text-rl-gold">{t('menuCliente.beta')}</span>}
       <Badge n={n} destaque={item.id === 'aba:sugestoes'} />
       {item.filled && !ativo && <CheckCircle2 className="w-3 h-3 shrink-0 text-rl-green opacity-80" />}
     </button>
@@ -116,7 +116,7 @@ function Grupos({ menu, ativa, contagens, onEscolher, lista = false }) {
     <div className={`grid gap-x-3 gap-y-2 ${lista ? '' : COLUNAS[colunasDe(menu)] || ''}`}>
       {menu.grupos.map((g, i) => (
         <div key={g.label || i} className="min-w-0">
-          {g.label && <p className="px-2.5 pt-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-rl-muted">{g.label}</p>}
+          {g.label && <p className="px-2.5 pt-1 pb-1.5 text-2xs font-bold uppercase tracking-wider text-rl-muted">{g.label}</p>}
           <div className="space-y-0.5">
             {g.itens.map((it) => (
               <ItemMenu key={it.id} item={it} ativo={ativa === it.id} contagens={contagens} onClick={() => onEscolher(it.id)} />

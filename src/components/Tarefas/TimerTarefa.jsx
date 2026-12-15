@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react'
 import { Play, Square, Plus, Trash2, ChevronDown } from 'lucide-react'
 import { useTimer, useTempoDaTarefa, useAgora } from '../../hooks/useTimer'
 import { segundosDaEntrada, fmtRelogio, fmtDuracao, lerDuracao } from '../../lib/tempo'
-import { pessoaDoPerfil } from '../../lib/tarefas'
+import { pessoaDoPerfil, COR_NEUTRA } from '../../lib/tarefas'
 import { Avatar, FOCO } from './Campos'
 import { useI18n } from '../../i18n'
 
@@ -75,15 +75,15 @@ function FormManual({ onSalvar, onCancelar }) {
   return (
     <form onSubmit={salvar} className="mt-2 p-2.5 rounded-lg ring-1 ring-inset ring-ln-line flex flex-col gap-2">
       <div className="flex gap-2">
-        <label className="flex-1 min-w-0 flex flex-col gap-1 text-[11px] text-ln-t3">{t('horas.timer.quando')}
+        <label className="flex-1 min-w-0 flex flex-col gap-1 text-2xs text-ln-t3">{t('horas.timer.quando')}
           <input type="datetime-local" value={quando} onChange={(e) => setQuando(e.target.value)} className="ln-input !h-8 !text-xs" required />
         </label>
-        <label className="w-28 flex flex-col gap-1 text-[11px] text-ln-t3">{t('horas.timer.duracao')}
+        <label className="w-28 flex flex-col gap-1 text-2xs text-ln-t3">{t('horas.timer.duracao')}
           <input autoFocus value={duracao} onChange={(e) => { setDuracao(e.target.value); setErro(null) }} placeholder={t('horas.timer.duracaoPlaceholder')} className="ln-input !h-8 !text-xs" />
         </label>
       </div>
       <input value={nota} onChange={(e) => setNota(e.target.value)} placeholder={t('horas.timer.nota')} className="ln-input !h-8 !text-xs" />
-      {erro && <p className="text-[11px] text-ln-red">{erro}</p>}
+      {erro && <p className="text-2xs text-ln-red">{erro}</p>}
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onCancelar} className="ln-pill">{t('horas.timer.cancelar')}</button>
         <button type="submit" disabled={salvando} className="ln-primary !h-7 !text-xs">{t('horas.timer.salvar')}</button>
@@ -121,18 +121,18 @@ export function TimerTarefa({ item, user, membrosMap, onAviso }) {
       </div>
       {aberto && (
         <div className="mt-2 flex flex-col">
-          {!n && <p className="text-[11px] text-ln-t4 py-1">{t('horas.timer.semRegistros')}</p>}
+          {!n && <p className="text-2xs text-ln-t4 py-1">{t('horas.timer.semRegistros')}</p>}
           {tempo.entradas.map((e) => {
             const m = membrosMap?.get(e.user_id)
-            const pessoa = m ? pessoaDoPerfil(m) : { id: e.user_id, nome: '?', iniciais: '?', cor: '#87909e' }
+            const pessoa = m ? pessoaDoPerfil(m) : { id: e.user_id, nome: '?', iniciais: '?', cor: COR_NEUTRA }
             const meuReg = e.user_id === user?.id
             return (
-              <div key={e.id} className="group/reg flex items-center gap-2 min-h-[28px] text-[12px]">
+              <div key={e.id} className="group/reg flex items-center gap-2 min-h-[28px] text-xs">
                 <Avatar pessoa={pessoa} size={16} />
                 <span className="truncate text-ln-t3 min-w-0 flex-1" title={e.nota || undefined}>
                   {pessoa.nome.split(' ')[0]} · {fmtQuando(e.inicio)}{e.nota ? ` · ${e.nota}` : ''}
                 </span>
-                {e.origem === 'manual' && <span className="text-[10px] uppercase tracking-wide text-ln-t4">{t('horas.timer.manual')}</span>}
+                {e.origem === 'manual' && <span className="text-2xs uppercase tracking-wide text-ln-t4">{t('horas.timer.manual')}</span>}
                 <span className={`tabular ${e.fim ? 'text-ln-t2' : 'text-ln-red font-semibold'}`}>{e.fim ? fmtDuracao(e.segundos) : `${fmtRelogio(segundosDaEntrada(e, agora))} ${t('horas.timer.rodando')}`}</span>
                 {meuReg && (
                   <button
@@ -147,7 +147,7 @@ export function TimerTarefa({ item, user, membrosMap, onAviso }) {
           {manual ? (
             <FormManual onCancelar={() => setManual(false)} onSalvar={async (v) => { const r = await tempo.adicionarManual(v); if (!r.error) setManual(false); return r }} />
           ) : (
-            <button type="button" onClick={() => setManual(true)} className={`mt-1 self-start inline-flex items-center gap-1 text-[12px] text-ln-t3 hover:text-ln-t1 rounded ${FOCO}`}>
+            <button type="button" onClick={() => setManual(true)} className={`mt-1 self-start inline-flex items-center gap-1 text-xs text-ln-t3 hover:text-ln-t1 rounded ${FOCO}`}>
               <Plus className="w-3 h-3" /> {t('horas.timer.adicionar')}
             </button>
           )}

@@ -43,30 +43,30 @@ export function ConfirmarDialog({ titulo, texto = null, rotuloItens = null, iten
             <Icone className="w-5 h-5" />
           </span>
           <div className="min-w-0 flex-1 pt-0.5">
-            <h2 id="confirmar-titulo" className="text-[15px] font-semibold text-ln-t1">{titulo}</h2>
-            {texto && <p className="text-[13px] leading-relaxed text-ln-t3 mt-1">{texto}</p>}
+            <h2 id="confirmar-titulo" className="text-base font-semibold text-ln-t1">{titulo}</h2>
+            {texto && <p className="text-13 leading-relaxed text-ln-t3 mt-1">{texto}</p>}
           </div>
           <button type="button" onClick={onCancelar} className={`ln-iconbtn -mr-1.5 -mt-1 ${FOCO}`} aria-label={t('comum.fechar')}><X className="w-4 h-4" /></button>
         </div>
         {itens.length > 0 && (
           <div className="mx-5 mt-4 rounded-lg border border-ln-ink/[0.08] bg-ln-ink/[0.02] px-3.5 py-2.5">
-            {rotuloItens && <p className="text-[11px] text-ln-t4 mb-1">{rotuloItens}</p>}
+            {rotuloItens && <p className="text-2xs text-ln-t4 mb-1">{rotuloItens}</p>}
             <ul className="space-y-0.5">
               {itens.slice(0, maxItens).map((it, i) => (
-                <li key={i} className={`text-[13px] font-medium truncate ${perigo ? 'text-ln-red' : 'text-ln-t1'}`}>{it}</li>
+                <li key={i} className={`text-13 font-medium truncate ${perigo ? 'text-ln-red' : 'text-ln-t1'}`}>{it}</li>
               ))}
             </ul>
             {resto > 0 && <p className="text-xs text-ln-t4 mt-1">{t('tarefas.confirmacao.eMais', { n: resto })}</p>}
           </div>
         )}
         <div className="flex justify-end gap-2 px-5 py-4 mt-1">
-          <button ref={cancelar} type="button" onClick={onCancelar} className={`inline-flex items-center h-8 px-3.5 rounded-md border border-ln-ink/[0.1] text-[13px] text-ln-t2 hover:bg-ln-ink/[0.04] ${FOCO}`}>{t('comum.cancelar')}</button>
+          <button ref={cancelar} type="button" onClick={onCancelar} className={`inline-flex items-center h-8 px-3.5 rounded-md border border-ln-ink/[0.1] text-13 text-ln-t2 hover:bg-ln-ink/[0.04] ${FOCO}`}>{t('comum.cancelar')}</button>
           {acaoSecundaria && (
-            <button type="button" onClick={onSecundaria} className={`inline-flex items-center h-8 px-3.5 rounded-md border border-ln-ink/[0.1] text-[13px] text-ln-t1 hover:bg-ln-ink/[0.04] ${FOCO}`}>{acaoSecundaria}</button>
+            <button type="button" onClick={onSecundaria} className={`inline-flex items-center h-8 px-3.5 rounded-md border border-ln-ink/[0.1] text-13 text-ln-t1 hover:bg-ln-ink/[0.04] ${FOCO}`}>{acaoSecundaria}</button>
           )}
           <button
             ref={confirmar} type="button" onClick={onConfirmar}
-            className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-md text-[13px] font-medium ${perigo ? 'bg-ln-red text-white hover:opacity-90' : 'ln-primary'} ${FOCO}`}
+            className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-md text-13 font-medium ${perigo ? 'bg-ln-red text-white hover:opacity-90' : 'ln-primary'} ${FOCO}`}
           >
             <BotaoIcone className="w-3.5 h-3.5" /> {acao}
           </button>

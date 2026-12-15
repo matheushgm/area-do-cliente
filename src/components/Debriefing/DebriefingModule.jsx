@@ -18,11 +18,14 @@ import {
   STATUS_OPTIONS, STATUS_BY_ID, RESULTADO_BY_ID, APROVACAO_BY_ID,
   ETAPAS, etapaDoAd, dataDoAd, agruparPorMes, agruparPorSemana, semanaDoMes, agruparPorPasta,
   pastasDoProjeto, normalizarPasta,
-  fmtDateBR, fmtDateTimeBR, todayISO,
+  fmtDateBR, fmtDateTimeBR, todayISO, tom,
 } from './debriefingData'
 import { linkDaLeva, linkDaRevisao, podeIrPraRevisao } from '../../lib/copyLevas'
 import CentralAprovacaoModal from './CentralAprovacaoModal'
 import { useI18n } from '../../i18n'
+import Tabs from '../UI/Tabs'
+import EmptyState from '../UI/EmptyState'
+import { corToken } from '../../lib/utils'
 
 const ATTACHMENT_BUCKET = 'attachments'
 
@@ -307,7 +310,7 @@ export default function DebriefingModule({ project }) {
             </span>
             {(ad.version || 1) > 1 && (
               <span
-                className="font-sans shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/30"
+                className="font-sans shrink-0 text-2xs font-bold px-1.5 py-0.5 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/30"
                 title={t('central.versoesAnteriores', { count: ad.versionHistory?.length || 0 })}
               >
                 v{ad.version}
@@ -315,7 +318,7 @@ export default function DebriefingModule({ project }) {
             )}
             {ad.copy && (
               <span
-                className="font-sans shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-rl-blue/10 text-rl-blue border border-rl-blue/30"
+                className="font-sans shrink-0 text-2xs font-bold px-1.5 py-0.5 rounded-full bg-rl-blue/10 text-rl-blue border border-rl-blue/30"
                 title={t('central.copyTagDica')}
               >
                 {t('central.copyTag')}
@@ -323,7 +326,7 @@ export default function DebriefingModule({ project }) {
             )}
             {ad.grupo?.nome && ad.grupo.nome !== ad.pasta && (
               <span
-                className="font-sans shrink-0 max-w-[110px] truncate text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-rl-surface text-rl-subtle border border-rl-border"
+                className="font-sans shrink-0 max-w-[110px] truncate text-2xs font-bold px-1.5 py-0.5 rounded-full bg-rl-surface text-rl-subtle border border-rl-border"
                 title={t('central.subidoNoGrupo', { nome: ad.grupo.nome })}
               >
                 {ad.grupo.nome}
@@ -336,9 +339,7 @@ export default function DebriefingModule({ project }) {
             value={ad.tipo || ''}
             onChange={(v) => updateAd(ad.id, { tipo: v })}
             options={TIPOS_ANUNCIO.map((tp) => ({ value: tp.id, label: tp.label }))}
-            color="#7C3AED"
-            bgColor="rgba(124,58,237,0.10)"
-            borderColor="rgba(124,58,237,0.30)"
+            {...tom('purple')}
             LeftIcon={TipoIcon}
           />
         </Td>
@@ -367,7 +368,7 @@ export default function DebriefingModule({ project }) {
             />
             {resultado && (
               <span
-                className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full border whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-2xs font-bold px-1.5 py-0.5 rounded-full border whitespace-nowrap"
                 style={{
                   color: resultado.color,
                   background: resultado.bgColor,
@@ -379,12 +380,12 @@ export default function DebriefingModule({ project }) {
               </span>
             )}
             {ad.status === 'em_andamento' && ad.startedAt && (
-              <span className="text-[9px] text-rl-muted whitespace-nowrap">
+              <span className="text-2xs text-rl-muted whitespace-nowrap">
                 {t('central.desde', { data: fmtDateBR(ad.startedAt) })}
               </span>
             )}
             {ad.status === 'finalizado' && ad.finishedAt && (
-              <span className="text-[9px] text-rl-muted whitespace-nowrap">
+              <span className="text-2xs text-rl-muted whitespace-nowrap">
                 {t('central.fim', { data: fmtDateBR(ad.finishedAt) })}
               </span>
             )}
@@ -401,9 +402,6 @@ export default function DebriefingModule({ project }) {
                 label: `[${c.stageLabel}] ${c.name}${c.channel ? ' · ' + c.channel : ''}`,
               })),
             ]}
-            color="#0F172A"
-            bgColor="#F8FAFC"
-            borderColor="#E2E8F0"
             textPlaceholder={t('central.semCampanha')}
           />
         </Td>
@@ -415,9 +413,7 @@ export default function DebriefingModule({ project }) {
               { value: '', label: t('central.semFunil') },
               ...FUNNELS.map((f) => ({ value: f.id, label: `${f.icon} ${f.label}` })),
             ]}
-            color="#2563EB"
-            bgColor="rgba(37,99,235,0.08)"
-            borderColor="rgba(37,99,235,0.25)"
+            {...tom('blue')}
             textPlaceholder={t('central.semFunil')}
           />
         </Td>
@@ -479,7 +475,7 @@ export default function DebriefingModule({ project }) {
         </Td>
         <Td className="max-w-[200px]">
           {ad.observacao ? (
-            <span className="text-[11px] text-rl-subtle line-clamp-2" title={ad.observacao}>
+            <span className="text-2xs text-rl-subtle line-clamp-2" title={ad.observacao}>
               {ad.observacao}
             </span>
           ) : (
@@ -497,7 +493,7 @@ export default function DebriefingModule({ project }) {
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); handleDelete(ad.id) }}
-              className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+              className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
               title={t('comum.excluir')}
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -548,7 +544,7 @@ export default function DebriefingModule({ project }) {
                 <button
                   type="button"
                   onClick={() => setAprovacaoCopy({ ids: livres.map((a) => a.id) })}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/10 transition-all"
+                  className="inline-flex items-center gap-1 text-2xs font-semibold px-2.5 py-1 rounded-lg border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/10 transition-all"
                   title={t('central.enviarLevaDica')}
                 >
                   <ShieldCheck className="w-3 h-3" /> {t('central.enviarNAprovacao', { count: livres.length })}
@@ -614,7 +610,7 @@ export default function DebriefingModule({ project }) {
                     {aberta
                       ? <FolderOpen className="w-4 h-4 text-rl-purple shrink-0" />
                       : <Folder className="w-4 h-4 text-rl-purple shrink-0" />}
-                    <span className={`text-[13px] font-semibold ${pg.pasta ? 'text-rl-text' : 'text-rl-muted italic'}`}>{pg.rotulo}</span>
+                    <span className={`text-13 font-semibold ${pg.pasta ? 'text-rl-text' : 'text-rl-muted italic'}`}>{pg.rotulo}</span>
                   </button>
                 )}
                 <span className="text-xs text-rl-muted tabular-nums">
@@ -655,25 +651,10 @@ export default function DebriefingModule({ project }) {
       </div>
 
       {/* Abas: as duas visualizações da central */}
-      <div className="flex items-center gap-1 p-1 rounded-xl bg-rl-surface border border-rl-border w-fit max-w-full overflow-x-auto">
-        {ETAPAS.map((e) => (
-          <button
-            key={e.id}
-            onClick={() => setEtapa(e.id)}
-            title={e.desc}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
-              etapa === e.id
-                ? 'bg-rl-purple text-white shadow-sm'
-                : 'text-rl-muted hover:text-rl-text'
-            }`}
-          >
-            {e.label}
-            <span className={`ml-1.5 text-[10px] font-bold ${etapa === e.id ? 'text-white/70' : 'text-rl-muted'}`}>
-              {contagemPorEtapa[e.id]}
-            </span>
-          </button>
-        ))}
-      </div>
+      <Tabs
+        valor={etapa} onChange={setEtapa}
+        opcoes={ETAPAS.map((e) => ({ id: e.id, label: e.label, title: e.desc, n: contagemPorEtapa[e.id] }))}
+      />
       <p className="-mt-3 text-xs text-rl-muted">
         {ETAPAS.find((e) => e.id === etapa)?.desc}
       </p>
@@ -697,7 +678,7 @@ export default function DebriefingModule({ project }) {
             <strong className="font-bold">{paraEditar.length}</strong>{' '}
             {t('central.filaDesigner', { count: paraEditar.length })}
           </span>
-          <span className="ml-auto text-[11px] font-semibold text-rl-purple shrink-0">
+          <span className="ml-auto text-2xs font-semibold text-rl-purple shrink-0">
             {filterStatus === 'aprovado_edicao' ? t('central.mostrarTodos') : t('central.verFila')}
           </span>
         </button>
@@ -742,7 +723,7 @@ export default function DebriefingModule({ project }) {
           {hasFilters && (
             <button
               onClick={() => { setFilterTipo(''); setFilterFunil(''); setFilterStatus('') }}
-              className="text-[10px] text-rl-muted hover:text-rl-red transition-colors flex items-center gap-1"
+              className="text-2xs text-rl-muted hover:text-rl-red transition-colors flex items-center gap-1"
             >
               <X className="w-3 h-3" /> {t('comum.limpar')}
             </button>
@@ -751,12 +732,12 @@ export default function DebriefingModule({ project }) {
             {t('central.nAnuncios', { count: visibleAds.length })}
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           {/* Na aba de aprovação o que existe é copy: o link passa pela revisão
               do time. Peça pronta continua no link de sempre do cliente. */}
           <button
             onClick={isAprovacao ? () => setAprovacaoCopy({ ids: selecionadosVisiveis.map((ad) => ad.id) }) : handleShareAprovacao}
-            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl border border-rl-border text-rl-subtle hover:text-rl-purple hover:border-rl-purple/40 transition-all"
+            className="btn-secondary"
             title={isAprovacao
               ? t('central.linkAprovacaoDicaCopy')
               : t('central.linkAprovacaoDica')}
@@ -765,14 +746,14 @@ export default function DebriefingModule({ project }) {
           </button>
           <button
             onClick={() => setShowTest(true)}
-            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl border border-rl-purple/40 text-rl-purple hover:bg-rl-purple/10 transition-all"
+            className="btn-soft"
           >
             <FlaskConical className="w-4 h-4" /> {t('central.subirTeste')}
           </button>
           <div className="relative">
             <button
               onClick={() => setMenuNovo((v) => !v)}
-              className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all"
+              className="btn-primary"
             >
               <Plus className="w-4 h-4" /> {t('central.novoAnuncio')}
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${menuNovo ? 'rotate-180' : ''}`} />
@@ -822,14 +803,14 @@ export default function DebriefingModule({ project }) {
           <button
             onClick={() => moverParaPasta(pastaDestino)}
             disabled={!normalizarPasta(pastaDestino)}
-            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-rl-purple text-white hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-primary btn-sm"
           >
             <FolderOpen className="w-3.5 h-3.5" /> {t('central.mover')}
           </button>
           {selecionadosVisiveis.some((ad) => normalizarPasta(ad.pasta)) && (
             <button
               onClick={() => moverParaPasta('')}
-              className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-rl-border text-rl-subtle hover:text-rl-text transition-all"
+              className="btn-secondary btn-sm"
             >
               {t('central.tirarDaPasta')}
             </button>
@@ -837,7 +818,7 @@ export default function DebriefingModule({ project }) {
           {isAprovacao && selecionadosVisiveis.some(podeIrPraRevisao) && (
             <button
               onClick={() => setAprovacaoCopy({ ids: selecionadosVisiveis.filter(podeIrPraRevisao).map((ad) => ad.id) })}
-              className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-rl-purple/40 text-rl-purple hover:bg-rl-purple/10 transition-all"
+              className="btn-soft btn-sm"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               {t('central.enviarNAprovacao', { count: selecionadosVisiveis.filter(podeIrPraRevisao).length })}
@@ -854,7 +835,7 @@ export default function DebriefingModule({ project }) {
 
       {/* Tabela */}
       {ads.length === 0 ? (
-        <EmptyState onCreate={() => setEditingAd({})} />
+        <Vazio onCreate={() => setEditingAd({})} />
       ) : visibleAds.length === 0 ? (
         <div className="rounded-xl border border-dashed border-rl-border bg-rl-surface/30 py-10 text-center">
           <p className="text-sm text-rl-muted">
@@ -886,7 +867,7 @@ export default function DebriefingModule({ project }) {
                         >
                           <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-150 ${recolhidos.has(chaveDoMes(grupo)) ? '-rotate-90' : ''}`} />
                         </button>
-                        <span className={`text-[13px] font-semibold ${grupo.chave === mesAtual ? 'text-rl-purple' : 'text-rl-text'}`}>
+                        <span className={`text-13 font-semibold ${grupo.chave === mesAtual ? 'text-rl-purple' : 'text-rl-text'}`}>
                           {grupo.rotulo}
                         </span>
                         <span className="text-xs text-rl-muted tabular-nums">
@@ -998,7 +979,7 @@ function Caixa({ marcada, parcial = false, onChange, label }) {
       onChange={onChange}
       onClick={(e) => e.stopPropagation()}
       aria-label={label}
-      className="w-3.5 h-3.5 cursor-pointer accent-[#7C3AED] align-middle"
+      className="w-3.5 h-3.5 cursor-pointer accent-rl-fill align-middle"
     />
   )
 }
@@ -1012,7 +993,7 @@ function MenuItem({ Icon, titulo, texto, onClick }) {
       <Icon className="w-4 h-4 mt-0.5 text-rl-purple shrink-0" />
       <span>
         <span className="text-sm font-semibold text-rl-text block">{titulo}</span>
-        <span className="text-[11px] text-rl-muted">{texto}</span>
+        <span className="text-2xs text-rl-muted">{texto}</span>
       </span>
     </button>
   )
@@ -1027,12 +1008,12 @@ const COPY_BADGE = {
   // Revisão interna (levas da Central): o time aprova antes do cliente ver.
   // Rótulo em central.copyBadge.<chave> (a chave é o copyAprovacao.status gravado).
   revisao:   { cls: 'border-rl-purple/30 bg-rl-purple/10 text-rl-purple' },
-  reprovado_interno: { cls: 'border-red-500/30 bg-red-500/10 text-red-500' },
+  reprovado_interno: { cls: 'border-rl-red/30 bg-rl-red/10 text-rl-red' },
   pendente:  { cls: 'border-rl-gold/30 bg-rl-gold/10 text-rl-gold' },
-  aprovado:  { cls: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-500' },
+  aprovado:  { cls: 'border-rl-green/30 bg-rl-green/10 text-rl-green' },
   // O cliente ajustou o texto antes de aprovar: a copy do anúncio já é a dele.
-  aprovado_editado: { cls: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-500' },
-  reprovado: { cls: 'border-red-500/30 bg-red-500/10 text-red-500' },
+  aprovado_editado: { cls: 'border-rl-green/30 bg-rl-green/10 text-rl-green' },
+  reprovado: { cls: 'border-rl-red/30 bg-rl-red/10 text-rl-red' },
 }
 
 function AprovacaoCell({ ad, onEnviar, mostrarCopy = false }) {
@@ -1062,13 +1043,13 @@ function AprovacaoCell({ ad, onEnviar, mostrarCopy = false }) {
     return (
       <div className="flex flex-col items-start gap-0.5">
         <span
-          className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap ${copyBadge.cls}`}
+          className={`inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border whitespace-nowrap ${copyBadge.cls}`}
           title={tooltip}
         >
           {st === 'revisao' ? <ShieldCheck className="w-3 h-3" /> : <FileText className="w-3 h-3" />} {t(`central.copyBadge.${copyKey}`)}
         </span>
         {marcoCopy && (
-          <span className="text-[9px] text-rl-muted whitespace-nowrap">
+          <span className="text-2xs text-rl-muted whitespace-nowrap">
             {esperando ? t('central.desdePrefixo') : ''}{fmtDateTimeBR(marcoCopy)}
           </span>
         )}
@@ -1076,7 +1057,7 @@ function AprovacaoCell({ ad, onEnviar, mostrarCopy = false }) {
         {(st === 'reprovado' || st === 'reprovado_interno') && ad.copy && (
           <button
             onClick={(e) => { e.stopPropagation(); onEnviar() }}
-            className="text-[9px] font-semibold text-rl-purple hover:underline"
+            className="text-2xs font-semibold text-rl-purple hover:underline"
           >
             {t('central.enviarDeNovo')}
           </button>
@@ -1087,14 +1068,14 @@ function AprovacaoCell({ ad, onEnviar, mostrarCopy = false }) {
 
   // Aba de aprovação sem texto: não há o que aprovar ainda.
   if (mostrarCopy && !info && !String(ad.copy || '').trim()) {
-    return <span className="text-[10px] text-rl-muted italic" title={t('central.semCopyDica')}>{t('central.semCopy')}</span>
+    return <span className="text-2xs text-rl-muted italic" title={t('central.semCopyDica')}>{t('central.semCopy')}</span>
   }
 
   if (!info) {
     return (
       <button
         onClick={(e) => { e.stopPropagation(); onEnviar() }}
-        className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/40 transition-all whitespace-nowrap"
+        className="inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/40 transition-all whitespace-nowrap"
         title={mostrarCopy
           ? t('central.enviarDicaCopy')
           : t('central.enviarDica')}
@@ -1114,14 +1095,14 @@ function AprovacaoCell({ ad, onEnviar, mostrarCopy = false }) {
   return (
     <div className="flex flex-col items-start gap-0.5">
       <span
-        className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
+        className="inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
         style={{ color: info.color, background: info.bgColor, borderColor: info.borderColor }}
         title={tooltip}
       >
         {info.label}
       </span>
       {marco && (
-        <span className="text-[9px] text-rl-muted whitespace-nowrap">
+        <span className="text-2xs text-rl-muted whitespace-nowrap">
           {fmtDateTimeBR(marco)}
         </span>
       )}
@@ -1131,7 +1112,7 @@ function AprovacaoCell({ ad, onEnviar, mostrarCopy = false }) {
 
 function Th({ children, className = '' }) {
   return (
-    <th className={`text-left text-[11px] font-medium text-rl-muted px-3 h-8 whitespace-nowrap ${className}`}>
+    <th className={`text-left text-2xs font-medium text-rl-muted px-3 h-8 whitespace-nowrap ${className}`}>
       {children}
     </th>
   )
@@ -1148,14 +1129,14 @@ function Td({ children, className = '', onClick }) {
 // Stop-propagation no click pra não disparar o onClick da linha (que abre o modal).
 function InlineSelect({
   value, onChange, options = [],
-  color = '#0F172A', bgColor = '#F8FAFC', borderColor = '#E2E8F0',
+  color = corToken('text'), bgColor = corToken('surface'), borderColor = corToken('border'),
   LeftIcon = null,
   textPlaceholder = null,
 }) {
   const isEmpty = !value
-  const displayColor = isEmpty && textPlaceholder ? '#94A3B8' : color
+  const displayColor = isEmpty && textPlaceholder ? corToken('muted') : color
   const displayBg    = isEmpty && textPlaceholder ? 'transparent' : bgColor
-  const displayBorder= isEmpty && textPlaceholder ? '#E2E8F0' : borderColor
+  const displayBorder= isEmpty && textPlaceholder ? corToken('border') : borderColor
 
   return (
     <div
@@ -1171,7 +1152,7 @@ function InlineSelect({
       <select
         value={value || ''}
         onChange={(e) => onChange(e.target.value)}
-        className={`appearance-none cursor-pointer text-[11px] font-bold rounded-full border focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-white focus:ring-rl-purple/30 transition-all ${
+        className={`appearance-none cursor-pointer text-2xs font-bold rounded-full border focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-rl-card focus:ring-rl-purple/30 transition-all ${
           LeftIcon && !isEmpty ? 'pl-7' : 'pl-2.5'
         } pr-6 py-0.5`}
         style={{
@@ -1200,25 +1181,12 @@ function InlineSelect({
   )
 }
 
-function EmptyState({ onCreate }) {
+function Vazio({ onCreate }) {
   const { t } = useI18n()
   return (
-    <div className="rounded-xl border border-dashed border-rl-border bg-rl-surface/30 py-10 px-6 text-center space-y-3">
-      <Megaphone className="w-8 h-8 text-rl-muted/40 mx-auto" />
-      <div>
-        <p className="text-sm font-semibold text-rl-text">
-          {t('central.vazioTitulo')}
-        </p>
-        <p className="text-xs text-rl-muted mt-1 max-w-md mx-auto">
-          {t('central.vazioTexto')}
-        </p>
-      </div>
-      <button
-        onClick={onCreate}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all"
-      >
-        <Plus className="w-4 h-4" /> {t('central.adicionarPrimeiro')}
-      </button>
-    </div>
+    <EmptyState
+      caixa icon={<Megaphone className="w-8 h-8" />} title={t('central.vazioTitulo')} subtitle={t('central.vazioTexto')}
+      action={<button type="button" onClick={onCreate} className="btn-primary"><Plus className="w-4 h-4" /> {t('central.adicionarPrimeiro')}</button>}
+    />
   )
 }

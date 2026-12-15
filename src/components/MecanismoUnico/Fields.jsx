@@ -9,18 +9,9 @@ import { useI18n } from '../../i18n'
 
 export function Label({ children }) {
   return (
-    <p className="text-[11px] uppercase tracking-wider font-bold text-rl-text mb-1">
+    <p className="label-field !mb-1.5">
       {children}
     </p>
-  )
-}
-
-export function Field({ label, children }) {
-  return (
-    <div>
-      <p className="text-[11px] font-bold text-rl-text mb-1">{label}</p>
-      {children}
-    </div>
   )
 }
 
@@ -45,7 +36,7 @@ export function DynamicStringList({ title, hint, placeholder, items = [], onChan
   return (
     <div>
       <Label>{title}</Label>
-      {hint && <p className="text-[11px] text-rl-muted mb-2">{hint}</p>}
+      {hint && <p className="text-2xs text-rl-muted mb-2">{hint}</p>}
       <div className="space-y-1.5">
         {(items || []).map((it, i) => (
           <div key={i} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-rl-surface/60 border border-rl-border">
@@ -53,7 +44,7 @@ export function DynamicStringList({ title, hint, placeholder, items = [], onChan
             <button
               type="button"
               onClick={() => remove(i)}
-              className="p-1 text-rl-muted hover:text-red-400 transition-colors"
+              className="p-1 text-rl-muted hover:text-rl-red transition-colors"
               aria-label={t('comum.remover')}
             >
               <X className="w-3.5 h-3.5" />
@@ -73,7 +64,7 @@ export function DynamicStringList({ title, hint, placeholder, items = [], onChan
             type="button"
             onClick={add}
             disabled={!draft.trim()}
-            className="flex items-center gap-1 text-xs font-semibold px-3 py-2 rounded-lg bg-rl-purple text-white hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-primary btn-sm"
           >
             <Plus className="w-3.5 h-3.5" /> {t('comum.adicionar')}
           </button>
@@ -106,7 +97,7 @@ export function DynamicTable({ title, hint, columns = [], rows = [], onChange })
   return (
     <div>
       <Label>{title}</Label>
-      {hint && <p className="text-[11px] text-rl-muted mb-2">{hint}</p>}
+      {hint && <p className="text-2xs text-rl-muted mb-2">{hint}</p>}
       <div className="space-y-2">
         {(rows || []).map((row, i) => (
           <div key={row.id || i} className="grid gap-2" style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr)) auto` }}>
@@ -123,7 +114,7 @@ export function DynamicTable({ title, hint, columns = [], rows = [], onChange })
             <button
               type="button"
               onClick={() => remove(i)}
-              className="p-2 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+              className="p-2 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
               aria-label={t('mecanismo.campos.removerLinha')}
             >
               <X className="w-3.5 h-3.5" />

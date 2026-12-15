@@ -3,17 +3,14 @@
 import { useMemo } from 'react'
 import { NIVEIS, ORDEM_NIVEIS, kpisDoTime, calorDoTime, fmtHoras, fmtPct, fmtDiaCurto, rotuloNivel } from '../../lib/atividadesCarga'
 import { useI18n } from '../../i18n'
+import Kpi from '../UI/Kpi'
 
-const TOM_VALOR = {
+export const TOM_VALOR = {
   padrao: 'text-ln-t1',
   vermelho: 'text-ln-red',
   ambar: 'text-ln-yellow',
   laranja: 'text-ln-orange',
 }
-// `.ln-card` é declarado depois das utilities no index.css, então borda e fundo
-// do estado ativo vão inline (tokens do tema, nunca cor fixa).
-const ESTILO_ATIVO = { borderColor: 'rgb(var(--ln-t2) / 0.5)', backgroundColor: 'rgb(var(--ln-ink) / 0.03)' }
-const FOCO = 'outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ln-t2'
 const TILE = 'ln-card min-h-[64px] min-w-0 px-3 py-2.5 flex flex-col justify-between gap-0.5 text-left'
 const IDS_SKELETON = ['ocupacao', 'vermelho', 'atrasadas', 'fora', 'alem', 'critico']
 
@@ -21,38 +18,6 @@ function tomPorPct(pct) {
   if (pct >= 100) return 'vermelho'
   if (pct >= 90) return 'ambar'
   return 'padrao'
-}
-
-export function Tile({ label, valor, sub, tom = 'padrao', title, ariaLabel, onClick, ativo = false, children }) {
-  const corValor = TOM_VALOR[tom] || TOM_VALOR.padrao
-  const conteudo = (
-    <>
-      <p className="text-[11px] leading-[14px] text-ln-t4 truncate">{label}</p>
-      <div className={`text-[20px] leading-[22px] font-semibold tabular truncate ${corValor}`}>{valor}</div>
-      {sub ? <p className="text-xs leading-[14px] text-ln-t3 truncate">{sub}</p> : null}
-      {children}
-    </>
-  )
-  if (!onClick) {
-    return (
-      <div className={TILE} title={title}>
-        {conteudo}
-      </div>
-    )
-  }
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={title}
-      aria-label={ariaLabel || label}
-      aria-pressed={ativo}
-      style={ativo ? ESTILO_ATIVO : undefined}
-      className={`${TILE} ${FOCO} cursor-pointer transition-colors duration-150 hover:bg-ln-ink/[0.03]`}
-    >
-      {conteudo}
-    </button>
-  )
 }
 
 export function TileSkeleton() {
@@ -153,52 +118,52 @@ export default function KpiStrip({ pessoas = [], hoje, diaSelecionado = null, fi
 
   return (
     <div className={gridCls} aria-busy={loading || undefined}>
-      <Tile
+      <Kpi tipo="denso"
         label={labelOcupacao}
         valor={semDados ? <span className="text-ln-t4">·</span> : fmtPct(k.ocupacao)}
         sub={subOcupacao}
-        tom={semDados ? 'padrao' : tomPorPct(k.ocupacao)}
+        cor={TOM_VALOR[semDados ? 'padrao' : tomPorPct(k.ocupacao)]}
         title={`${t('atividades.kpi.ocupacao')}: ${fmtPct(k.ocupacao)} · ${subOcupacao}`}
       >
         <BarraNiveis porNivel={k.porNivel} total={k.total} />
-      </Tile>
+      </Kpi>
 
-      <Tile
+      <Kpi tipo="denso"
         label={t('atividades.kpi.noVermelho')}
         valor={t('atividades.nDeTotal', { n: vermelhos.length, total: k.total })}
         sub={subVermelho}
-        tom={vermelhos.length > 0 ? 'vermelho' : 'padrao'}
+        cor={TOM_VALOR[vermelhos.length > 0 ? 'vermelho' : 'padrao']}
         title={vermelhos.length > 0 ? t('atividades.kpi.sobrecarregados', { nomes: nomesVermelhos }) : t('atividades.kpi.ninguemSobrecarregadoAgora')}
         ariaLabel={`${t('atividades.kpi.noVermelho')}: ${t('atividades.nDeTotal', { n: vermelhos.length, total: k.total })}. ${filtroAtivo ? t('atividades.kpi.limparFiltro') : t('atividades.kpi.filtrarSobrecarregados')}`}
         ativo={filtroAtivo}
         onClick={() => onFiltrarNivel?.(filtroAtivo ? null : 'sobrecarregado')}
       />
 
-      <Tile
+      <Kpi tipo="denso"
         label={t('atividades.kpi.atrasadasContadas')}
         valor={`${atrasadas} · ${fmtHoras(k.horasAtrasadas)}`}
         sub={t('atividades.caemEmHojeCalculo')}
-        tom={atrasadas > 0 ? 'ambar' : 'padrao'}
+        cor={TOM_VALOR[atrasadas > 0 ? 'ambar' : 'padrao']}
         title={t('atividades.kpi.atrasadasTitle', { count: atrasadas, horas: fmtHoras(k.horasAtrasadas) })}
       />
 
-      <Tile
+      <Kpi tipo="denso"
         label={t('atividades.foraDoCalculo')}
         valor={zumbis + semData}
         sub={t('atividades.kpi.foraSub', { zumbis, dias: diasAtrasoMaximo, semData })}
-        tom={zumbis > 0 ? 'laranja' : 'padrao'}
+        cor={TOM_VALOR[zumbis > 0 ? 'laranja' : 'padrao']}
         title={t('atividades.kpi.foraTitle', { zumbis, dias: diasAtrasoMaximo, semData })}
       />
 
-      <Tile
+      <Kpi tipo="denso"
         label={t('atividades.kpi.alemHorizonte')}
         valor={fmtHoras(alem)}
         sub={subAlem}
-        tom={sobra > 0 ? 'vermelho' : alem > 0 ? 'ambar' : 'padrao'}
+        cor={TOM_VALOR[sobra > 0 ? 'vermelho' : alem > 0 ? 'ambar' : 'padrao']}
         title={sobra > 0 ? t('atividades.kpi.alemTitleSobra', { alem: fmtHoras(alem), dias, sobra: fmtHoras(sobra) }) : t('atividades.kpi.alemTitle', { alem: fmtHoras(alem), dias })}
       />
 
-      <Tile
+      <Kpi tipo="denso"
         label={t('atividades.kpi.diaCritico')}
         valor={critico ? (
           <span className="flex items-baseline gap-1.5 min-w-0">
@@ -208,7 +173,7 @@ export default function KpiStrip({ pessoas = [], hoje, diaSelecionado = null, fi
           </span>
         ) : <span className="text-sm font-medium text-ln-t4">{t('atividades.kpi.semDados')}</span>}
         sub={subCritico}
-        tom={critico ? tomPorPct(critico.pct) : 'padrao'}
+        cor={TOM_VALOR[critico ? tomPorPct(critico.pct) : 'padrao']}
         title={titleCritico}
         ariaLabel={critico ? `${t('atividades.kpi.diaCritico')}: ${fmtDiaCurto(critico.data)}, ${fmtPct(critico.pct)}. ${criticoSelecionado ? t('atividades.kpi.limparSelecao') : t('atividades.kpi.destacarDia')}` : `${t('atividades.kpi.diaCritico')}: ${t('atividades.kpi.semDados')}`}
         ativo={criticoSelecionado}

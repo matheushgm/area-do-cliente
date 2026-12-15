@@ -3,10 +3,11 @@
 import { useMemo } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { Avatar } from './Campos'
-import { CartaoBurndown, LinhaTarefa, Tile, fmtPct } from './SprintComum'
+import { CartaoBurndown, LinhaTarefa, fmtPct } from './SprintComum'
 import { pessoaDoPerfil } from '../../lib/tarefas'
 import { calcularBurndownSprint, fmtMin, nTarefas } from '../../lib/sprints'
 import { useI18n } from '../../i18n'
+import Kpi from '../UI/Kpi'
 
 function Grupo({ titulo, itens, ctx, editavel, etiqueta }) {
   if (!itens.length) return null
@@ -30,24 +31,24 @@ export default function SprintAcompanhar({ sprint, fase, linha, resumo, ctx, mem
       <div className="ln-card px-3 py-2.5 flex items-start gap-2.5">
         {membro && <Avatar pessoa={pessoaDoPerfil(membro)} size={24} />}
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-semibold text-ln-t1">{t('sprints.nomeNestaSprint', { nome: membro?.name || '' })}</p>
-          {linha.riscos && <p className="text-[13px] text-ln-t2 flex items-start gap-1.5 mt-0.5"><AlertTriangle className="w-3.5 h-3.5 text-ln-yellow mt-[3px] shrink-0" />{linha.riscos}</p>}
+          <p className="text-sm font-semibold text-ln-t1">{t('sprints.nomeNestaSprint', { nome: membro?.name || '' })}</p>
+          {linha.riscos && <p className="text-13 text-ln-t2 flex items-start gap-1.5 mt-0.5"><AlertTriangle className="w-3.5 h-3.5 text-ln-yellow mt-[3px] shrink-0" />{linha.riscos}</p>}
           {!resumo.confirmada && resumo.ativos.length > 0 && <p className="text-xs text-ln-yellow mt-1">{t('sprints.acompanhar.naoConfirmada')}</p>}
         </div>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-2">
-        <Tile k={t('sprints.tile.combinado')} v={fmtMin(resumo.compromissoMin)} sub={nTarefas(resumo.compromissoTarefas)} dica={t('sprints.tile.combinadoDica')} />
-        <Tile k={t('sprints.tile.entregue')} v={fmtMin(resumo.feitoMin)} sub={nTarefas(resumo.feitoTarefas)} tom={resumo.feitoTarefas ? 'green' : undefined} />
-        <Tile k={t('sprints.tile.falta')} v={fmtMin(resumo.restanteMin)} sub={nTarefas(resumo.abertas.length)} />
-        <Tile k={t('sprints.tile.foraDoPlano')} v={fmtMin(resumo.foraMin)} sub={nTarefas(resumo.foras.length)} tom={resumo.foras.length ? 'yellow' : undefined} dica={t('sprints.foraDoPlanoDica')} />
-        <Tile k={t('sprints.tile.sayDo')} v={fmtPct(resumo.sayDo)} dica={t('sprints.tile.sayDoDica')} />
+        <Kpi tipo="denso" label={t('sprints.tile.combinado')} valor={fmtMin(resumo.compromissoMin)} extra={nTarefas(resumo.compromissoTarefas)} title={t('sprints.tile.combinadoDica')} />
+        <Kpi tipo="denso" label={t('sprints.tile.entregue')} valor={fmtMin(resumo.feitoMin)} extra={nTarefas(resumo.feitoTarefas)} cor={resumo.feitoTarefas ? 'text-rl-green' : undefined} />
+        <Kpi tipo="denso" label={t('sprints.tile.falta')} valor={fmtMin(resumo.restanteMin)} extra={nTarefas(resumo.abertas.length)} />
+        <Kpi tipo="denso" label={t('sprints.tile.foraDoPlano')} valor={fmtMin(resumo.foraMin)} extra={nTarefas(resumo.foras.length)} cor={resumo.foras.length ? 'text-rl-gold' : undefined} title={t('sprints.foraDoPlanoDica')} />
+        <Kpi tipo="denso" label={t('sprints.tile.sayDo')} valor={fmtPct(resumo.sayDo)} title={t('sprints.tile.sayDoDica')} />
       </div>
       <CartaoBurndown bd={bd} nome={`${sprint.nome}, ${membro?.name || ''}`} />
-      <Grupo titulo={t('sprints.acompanhar.faltaEntregar')} itens={planejadas} ctx={ctx} editavel={editavel} etiqueta={(c) => c.transbordo ? <span className="ln-pill !h-5 !px-1.5 text-[10px] shrink-0">{t('sprints.transbordo')}</span> : null} />
+      <Grupo titulo={t('sprints.acompanhar.faltaEntregar')} itens={planejadas} ctx={ctx} editavel={editavel} etiqueta={(c) => c.transbordo ? <span className="ln-pill !h-5 !px-1.5 text-2xs shrink-0">{t('sprints.transbordo')}</span> : null} />
       <Grupo titulo={t('sprints.acompanhar.entrouFora')} itens={foraAbertas} ctx={ctx} editavel={editavel} />
-      <Grupo titulo={t('sprints.tile.entregue')} itens={resumo.feitos} ctx={ctx} editavel={editavel} etiqueta={(c) => c.fora ? <span className="ln-pill !h-5 !px-1.5 text-[10px] !text-ln-orange shrink-0">{t('sprints.tile.foraDoPlano')}</span> : null} />
+      <Grupo titulo={t('sprints.tile.entregue')} itens={resumo.feitos} ctx={ctx} editavel={editavel} etiqueta={(c) => c.fora ? <span className="ln-pill !h-5 !px-1.5 text-2xs !text-ln-orange shrink-0">{t('sprints.tile.foraDoPlano')}</span> : null} />
       <Grupo titulo={t('sprints.tiradasDepois')} itens={resumo.removidas} ctx={ctx} />
-      {!resumo.lista.length && <p className="py-10 text-center text-[13px] text-ln-t4">{t('sprints.nenhumaTarefa')}</p>}
+      {!resumo.lista.length && <p className="py-10 text-center text-13 text-ln-t4">{t('sprints.nenhumaTarefa')}</p>}
     </div>
   )
 }

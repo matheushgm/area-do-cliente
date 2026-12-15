@@ -12,7 +12,7 @@ import {
   CloudOff, Loader2, Menu, Search,
   ChevronUp, ChevronDown, ChevronsUpDown, Users2,
   Wallet, TrendingDown, TrendingUp, Building2, UserPlus,
-  Check, ShieldAlert, Target, ShieldCheck, ArrowRight,
+  Check, ShieldAlert, Target, ShieldCheck,
 } from 'lucide-react'
 import { cliente } from '../routes/paths'
 import { SQUAD_COLORS } from '../lib/constants'
@@ -24,9 +24,11 @@ import { CrescimentoView, fmtNet, PctNet } from '../components/Dashboard/Crescim
 import { netStats, monthName } from '../lib/growth'
 import OtimizacoesBanner from '../components/Dashboard/OtimizacoesBanner'
 import { useI18n } from '../i18n'
+import Kpi from '../components/UI/Kpi'
+import EmptyState from '../components/UI/EmptyState'
 
 // Base comum dos chips da lista (squad, risco, momento): mesma altura, raio e corpo.
-const CHIP = 'inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full text-[11px] font-semibold whitespace-nowrap max-w-full'
+const CHIP = 'inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full text-2xs font-semibold whitespace-nowrap max-w-full'
 
 // Squad é identificação, não estado: chip neutro, com o emoji (ou um ponto na
 // cor do squad) para distinguir. A cor forte fica para risco e momento.
@@ -70,7 +72,7 @@ function SquadBadge({ name, emoji, colorIndex = 0, members = [] }) {
         className={`${CHIP} cursor-default bg-rl-surface border border-rl-border text-rl-subtle hover:border-rl-text/20 hover:text-rl-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-rl-purple transition-colors`}
       >
         {emoji
-          ? <span className="text-[12px] leading-none shrink-0">{emoji}</span>
+          ? <span className="text-xs leading-none shrink-0">{emoji}</span>
           : <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${c.dot}`} />}
         <span className="truncate">{name}</span>
       </span>
@@ -78,7 +80,7 @@ function SquadBadge({ name, emoji, colorIndex = 0, members = [] }) {
       {pos && createPortal(
         <div
           role="tooltip"
-          className="fx fixed z-[60] pointer-events-none w-60"
+          className="fixed z-[60] pointer-events-none w-60"
           style={{ left: pos.left, top: pos.top, transform: pos.emCima ? 'translateY(-100%)' : undefined }}
         >
           <div className="bg-rl-card border border-rl-border shadow-xl rounded-xl overflow-hidden">
@@ -86,8 +88,8 @@ function SquadBadge({ name, emoji, colorIndex = 0, members = [] }) {
               {emoji
                 ? <span className="text-sm leading-none">{emoji}</span>
                 : <span className={`w-2 h-2 rounded-full ${c.dot}`} />}
-              <span className="text-[13px] font-semibold text-rl-text truncate">{name}</span>
-              <span className="ml-auto text-[11px] text-rl-muted tabular-nums shrink-0">
+              <span className="text-13 font-semibold text-rl-text truncate">{name}</span>
+              <span className="ml-auto text-2xs text-rl-muted tabular-nums shrink-0">
                 {t('home.squad.pessoas', { count: members.length })}
               </span>
             </div>
@@ -95,12 +97,12 @@ function SquadBadge({ name, emoji, colorIndex = 0, members = [] }) {
               <ul className="py-1.5">
                 {members.map((m, i) => (
                   <li key={i} className="flex items-center gap-2.5 px-3 py-1">
-                    <span className="fx-soft w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0">
+                    <span className="fx-soft w-6 h-6 rounded-full flex items-center justify-center text-2xs font-bold shrink-0">
                       {initials(m.name)}
                     </span>
                     <span className="min-w-0">
                       <span className="block text-xs font-medium text-rl-text truncate">{m.name}</span>
-                      {m.role && <span className="block text-[11px] text-rl-muted truncate">{PAPEL_SQUAD[m.role] ? t(`home.squad.papel.${PAPEL_SQUAD[m.role]}`) : m.role}</span>}
+                      {m.role && <span className="block text-2xs text-rl-muted truncate">{PAPEL_SQUAD[m.role] ? t(`home.squad.papel.${PAPEL_SQUAD[m.role]}`) : m.role}</span>}
                     </span>
                   </li>
                 ))}
@@ -142,7 +144,7 @@ function RiskBadge({ riskLevel }) {
 // Onboarding segue laranja: não há token laranja e o âmbar (rl-gold) já é "Neutro".
 // `chip`: o chip da lista (só tinta, sem borda); `dot` também vai no filtro.
 const MOMENTO_OPTIONS = [
-  { value: 'onboarding',      label: 'home.momento.onboarding',      dot: 'bg-orange-500', chip: 'bg-orange-500/10 dark:bg-orange-400/[.12] text-orange-700 dark:text-orange-400' },
+  { value: 'onboarding',      label: 'home.momento.onboarding',      dot: 'bg-rl-gold', chip: 'bg-rl-gold/10 text-rl-gold' },
   { value: 'aceleracao',      label: 'home.momento.aceleracao',      dot: 'bg-rl-green', chip: 'bg-rl-green/10 dark:bg-rl-green/[.12] text-rl-green' },
   { value: 'voo_de_cruzeiro', label: 'home.momento.voo_de_cruzeiro', dot: 'bg-rl-cyan', chip: 'bg-rl-cyan/10 dark:bg-rl-cyan/[.12] text-rl-cyan' },
   { value: 'churn',           label: 'home.momento.churn',           dot: 'bg-rl-red', chip: 'bg-rl-red/10 dark:bg-rl-red/[.12] text-rl-red' },
@@ -187,7 +189,7 @@ const CREATOR_COLORS = [
   { bg: 'bg-rl-green/15',  text: 'text-rl-green',  avatar: 'bg-rl-green'  },
   { bg: 'bg-rl-cyan/15',   text: 'text-rl-cyan',   avatar: 'bg-rl-cyan'   },
   { bg: 'bg-rl-gold/15',   text: 'text-rl-gold',   avatar: 'bg-rl-gold'   },
-  { bg: 'bg-red-500/15',   text: 'text-red-400',   avatar: 'bg-red-400'   },
+  { bg: 'bg-rl-red/15',   text: 'text-rl-red',   avatar: 'bg-rl-red'   },
 ]
 
 
@@ -199,10 +201,10 @@ function CreatorBadge({ accountName, colorIndex = 0 }) {
   const display  = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0]
   return (
     <div className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border ${c.bg} ${c.text} border-current/20`}>
-      <div className={`w-4 h-4 rounded-full ${c.avatar} flex items-center justify-center text-[8px] font-bold text-white shrink-0`}>
+      <div className={`w-4 h-4 rounded-full ${c.avatar} flex items-center justify-center text-3xs font-bold text-white shrink-0`}>
         {initials}
       </div>
-      <span className="text-[11px] font-semibold whitespace-nowrap">{display}</span>
+      <span className="text-2xs font-semibold whitespace-nowrap">{display}</span>
     </div>
   )
 }
@@ -211,13 +213,13 @@ function CreatorBadge({ accountName, colorIndex = 0 }) {
 // Um visual só para todos: pílula neutra; ativa, ganha a tinta do azul de ação,
 // mostra o valor escolhido e um X próprio (botão irmão, não aninhado). A cor
 // de cada opção fica no ponto, como nos chips da tabela.
-const FILTRO_BASE = 'inline-flex items-center gap-1.5 h-8 rounded-full border text-[13px] font-medium transition-colors whitespace-nowrap shrink-0'
+const FILTRO_BASE = 'inline-flex items-center gap-1.5 h-8 rounded-full border text-13 font-medium transition-colors whitespace-nowrap shrink-0'
 const FILTRO_OFF  = 'bg-rl-card border-rl-border text-rl-subtle hover:text-rl-text hover:border-rl-text/25'
 const FILTRO_ON   = 'bg-rl-purple/[.08] dark:bg-rl-purple/[.12] border-rl-purple/35 text-rl-text'
 const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rl-purple'
 
 function PontoOpcao({ o }) {
-  if (o.emoji) return <span className="text-[13px] leading-none w-4 text-center shrink-0">{o.emoji}</span>
+  if (o.emoji) return <span className="text-13 leading-none w-4 text-center shrink-0">{o.emoji}</span>
   return <span className={`w-2 h-2 rounded-full shrink-0 ${o.dot}`} />
 }
 
@@ -286,7 +288,7 @@ function FiltroMenu({ icone: Icone, rotulo, valor, opcoes, onChange, todos }) {
             <ItemFiltro key={o.value} selecionado={String(o.value) === String(valor)} onClick={() => escolher(String(o.value))}>
               <PontoOpcao o={o} />
               <span className="flex-1 text-left truncate">{o.label}</span>
-              <span className="text-[11px] text-rl-muted tabular-nums">{o.count ?? 0}</span>
+              <span className="text-2xs text-rl-muted tabular-nums">{o.count ?? 0}</span>
             </ItemFiltro>
           ))}
         </div>
@@ -325,7 +327,7 @@ function FiltroAtalho({ icone: Icone, rotulo, ativo, count, onClick, title }) {
       <Icone className="w-3.5 h-3.5 shrink-0" />
       {rotulo}
       {count > 0 && (
-        <span className={`text-[11px] font-semibold tabular-nums px-1.5 rounded-full ${ativo ? 'bg-rl-purple/15 text-rl-text' : 'bg-rl-surface text-rl-muted'}`}>
+        <span className={`text-2xs font-semibold tabular-nums px-1.5 rounded-full ${ativo ? 'bg-rl-purple/15 text-rl-text' : 'bg-rl-surface text-rl-muted'}`}>
           {count}
         </span>
       )}
@@ -347,34 +349,6 @@ const BIZ_MODEL_OPTIONS = [
 
 // ─── Indicador do topo ────────────────────────────────────────────────────────
 // Com `onClick`, o cartão inteiro vira botão e mostra a `acao` no rodapé.
-function Kpi({ icone: Icone, rotulo, valor, cor = 'text-rl-text', extra, title, onClick, acao, children }) {
-  const Tag = onClick ? 'button' : 'div'
-  return (
-    <Tag
-      type={onClick ? 'button' : undefined}
-      onClick={onClick}
-      title={title}
-      className={`glass-card p-4 sm:p-5 text-left flex flex-col min-w-0 ${onClick ? 'group/kpi hover:border-rl-purple/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-rl-purple' : ''}`}
-    >
-      <span className="flex items-center gap-2 text-xs text-rl-muted">
-        <Icone className="w-3.5 h-3.5 shrink-0" />
-        <span className="truncate">{rotulo}</span>
-      </span>
-      <span className="flex items-baseline gap-2 mt-1.5 min-w-0">
-        <span className={`text-xl sm:text-2xl font-bold tabular-nums leading-tight truncate ${cor}`}>{valor}</span>
-        {extra}
-      </span>
-      <span className="text-xs sm:text-sm text-rl-muted mt-1.5 tabular-nums">{children}</span>
-      {acao && (
-        <span className="mt-auto pt-2 inline-flex items-center gap-1 text-xs font-semibold text-rl-purple">
-          {acao}
-          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/kpi:translate-x-0.5" />
-        </span>
-      )}
-    </Tag>
-  )
-}
-
 // ─── List View ────────────────────────────────────────────────────────────────
 // `num`: alinhado à direita (números tabulares). `hide`: some no mobile.
 // `w`: largura fixa — cada grupo de risco é uma tabela própria, e sem largura
@@ -516,10 +490,10 @@ function ProjectListView({ projects, onNavigate, onDelete, groupByRisk = false, 
     const cel = {
       companyName: (
         <div className="flex items-center gap-3 min-w-0">
-          <div className={`w-8 h-8 shrink-0 rounded-[10px] border border-rl-border overflow-hidden flex items-center justify-center ${logo ? 'bg-rl-card' : 'fx-soft'}`}>
+          <div className={`w-8 h-8 shrink-0 rounded-lg border border-rl-border overflow-hidden flex items-center justify-center ${logo ? 'bg-rl-card' : 'fx-soft'}`}>
             {logo
               ? <img src={logo} alt="" className="w-full h-full object-cover" loading="lazy" />
-              : <span className="text-[11px] font-bold">{initials(p.companyName)}</span>
+              : <span className="text-2xs font-bold">{initials(p.companyName)}</span>
             }
           </div>
           <span className="font-semibold text-rl-text group-hover:text-rl-purple transition-colors truncate" title={p.companyName}>
@@ -578,7 +552,7 @@ function ProjectListView({ projects, onNavigate, onDelete, groupByRisk = false, 
                       type="button"
                       title={col.title ? t(col.title) : undefined}
                       onClick={() => handleSort(col.key)}
-                      className={`group/th inline-flex items-center gap-1 text-[11px] uppercase tracking-wider transition-colors hover:text-rl-text ${ativo ? 'text-rl-text' : 'text-rl-muted'} ${col.num ? 'flex-row-reverse' : ''}`}
+                      className={`group/th inline-flex items-center gap-1 text-2xs uppercase tracking-wider transition-colors hover:text-rl-text ${ativo ? 'text-rl-text' : 'text-rl-muted'} ${col.num ? 'flex-row-reverse' : ''}`}
                     >
                       {t(col.label)}
                       <SortIcon col={col.key} sortBy={sortBy} sortDir={sortDir} />
@@ -613,7 +587,7 @@ function ProjectListView({ projects, onNavigate, onDelete, groupByRisk = false, 
             <div className="flex items-center gap-2">
               <span className={`w-2 h-2 rounded-full ${g.dot}`} />
               <h3 className={`text-xs font-bold uppercase tracking-wider ${g.text}`}>{t(g.label)}</h3>
-              <span className="text-[11px] font-semibold text-rl-muted bg-rl-card border border-rl-border px-2 py-0.5 rounded-full tabular-nums">
+              <span className="text-2xs font-semibold text-rl-muted bg-rl-card border border-rl-border px-2 py-0.5 rounded-full tabular-nums">
                 {t('home.grupo.clientes', { count: g.rows.length })}
               </span>
             </div>
@@ -621,13 +595,13 @@ function ProjectListView({ projects, onNavigate, onDelete, groupByRisk = false, 
             <dl className="ml-auto flex items-center gap-6 sm:gap-8">
               {g.totalVal > 0 && (
                 <div className="text-right">
-                  <dt className="text-[10px] font-semibold uppercase tracking-wider text-rl-muted">{t('home.grupo.contratoCheio')}</dt>
+                  <dt className="text-2xs font-semibold uppercase tracking-wider text-rl-muted">{t('home.grupo.contratoCheio')}</dt>
                   <dd className={`text-lg font-bold tabular-nums leading-tight ${g.valor}`}>{fmtCurrency(g.totalVal)}</dd>
                 </div>
               )}
               {g.totalMRR > 0 && (
                 <div className="text-right">
-                  <dt className="text-[10px] font-semibold uppercase tracking-wider text-rl-muted">{t('home.grupo.mrr')}</dt>
+                  <dt className="text-2xs font-semibold uppercase tracking-wider text-rl-muted">{t('home.grupo.mrr')}</dt>
                   <dd className={`text-lg font-bold tabular-nums leading-tight ${g.valor}`}>{fmtCurrency(g.totalMRR)}</dd>
                 </div>
               )}
@@ -646,11 +620,11 @@ function DeleteConfirmModal({ project, onConfirm, onCancel }) {
   const canDelete = typed === 'DELETE'
 
   return (
-    <Modal onClose={onCancel} maxWidth="md" className="border-red-500/30">
+    <Modal onClose={onCancel} maxWidth="md" className="border-rl-red/30">
         {/* Header */}
         <div className="flex items-center gap-3 mb-5">
-          <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-5 h-5 text-red-400" />
+          <div className="w-10 h-10 rounded-xl bg-rl-red/10 flex items-center justify-center shrink-0">
+            <AlertTriangle className="w-5 h-5 text-rl-red" />
           </div>
           <div>
             <h2 className="text-base font-bold text-rl-text">{t('home.excluir.titulo')}</h2>
@@ -660,8 +634,8 @@ function DeleteConfirmModal({ project, onConfirm, onCancel }) {
 
         {/* Project name */}
         <div className="rounded-xl bg-rl-surface border border-rl-border px-4 py-3 mb-5">
-          <p className="text-[11px] text-rl-muted mb-0.5">{t('home.excluir.alvo')}</p>
-          <p className="text-sm font-bold text-red-400">{project.companyName}</p>
+          <p className="text-2xs text-rl-muted mb-0.5">{t('home.excluir.alvo')}</p>
+          <p className="text-sm font-bold text-rl-red">{project.companyName}</p>
           {project.responsibleName && (
             <p className="text-xs text-rl-muted mt-0.5">{project.responsibleName} · {project.responsibleRole}</p>
           )}
@@ -670,7 +644,7 @@ function DeleteConfirmModal({ project, onConfirm, onCancel }) {
         {/* Confirmation input */}
         <div className="space-y-2 mb-6">
           <label className="text-sm text-rl-text">
-            {t('home.excluir.digite')} <span className="font-mono font-bold text-red-400">DELETE</span> {t('home.excluir.paraConfirmar')}
+            {t('home.excluir.digite')} <span className="font-mono font-bold text-rl-red">DELETE</span> {t('home.excluir.paraConfirmar')}
           </label>
           <input
             type="text"
@@ -685,38 +659,19 @@ function DeleteConfirmModal({ project, onConfirm, onCancel }) {
 
         {/* Actions */}
         <div className="flex gap-3">
-          <button onClick={onCancel} className="flex-1 btn-ghost">
+          <button onClick={onCancel} className="btn-ghost flex-1">
             {t('comum.cancelar')}
           </button>
           <button
             onClick={onConfirm}
             disabled={!canDelete}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 font-semibold text-sm transition-all hover:bg-red-500/20 disabled:opacity-30 disabled:cursor-not-allowed"
+            className="btn-danger flex-1"
           >
             <Trash2 className="w-4 h-4" />
             {t('home.excluir.botao')}
           </button>
         </div>
     </Modal>
-  )
-}
-
-function EmptyState({ onNew }) {
-  const { t } = useI18n()
-  return (
-    <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
-      <div className="w-16 h-16 rounded-2xl bg-rl-purple/10 flex items-center justify-center mb-4 animate-float">
-        <Layers className="w-8 h-8 text-rl-purple/60" />
-      </div>
-      <h3 className="text-lg font-semibold text-rl-text mb-2">{t('home.vazio.titulo')}</h3>
-      <p className="text-rl-muted text-sm mb-6 max-w-xs">
-        {t('home.vazio.texto')}
-      </p>
-      <button onClick={onNew} className="btn-primary flex items-center gap-2">
-        <Plus className="w-4 h-4" />
-        {t('home.vazio.botao')}
-      </button>
-    </div>
   )
 }
 
@@ -925,7 +880,7 @@ const _now      = new Date()
               <h1 className="text-2xl font-bold text-rl-text">{t('home.titulo')}</h1>
               <span
                 title={isAdmin ? t('home.escopoAdminDica') : t('home.escopoMembroDica')}
-                className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-[11px] font-semibold bg-rl-surface border border-rl-border text-rl-subtle"
+                className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-2xs font-semibold bg-rl-surface border border-rl-border text-rl-subtle"
               >
                 {isAdmin ? <ShieldCheck className="w-3.5 h-3.5 text-rl-purple" /> : <Users className="w-3.5 h-3.5 text-rl-purple" />}
                 {isAdmin ? t('home.escopoAdmin') : t('home.escopoMembro')}
@@ -935,7 +890,7 @@ const _now      = new Date()
               {canViewSquadsReport(user) && (
                 <button
                   onClick={() => navigate('/relatorio-squads')}
-                  className="btn-secondary inline-flex items-center gap-2 h-[38px] px-3 text-sm whitespace-nowrap"
+                  className="btn-secondary whitespace-nowrap"
                   title={t('home.dashboardSquadsDica')}
                 >
                   <Users2 className="w-4 h-4" />
@@ -944,7 +899,7 @@ const _now      = new Date()
               )}
               <button
                 onClick={() => navigate('/cliente/novo')}
-                className="btn-primary inline-flex items-center gap-2 h-[38px] px-4 py-0 text-sm whitespace-nowrap"
+                className="btn-primary whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
                 {t('home.novoCliente')}
@@ -955,25 +910,25 @@ const _now      = new Date()
           {/* Indicadores: a carteira hoje + o saldo do mês. O detalhe de
               entradas e saídas mora em `/?visao=crescimento`. */}
           <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 animate-slide-up" style={{ animationDelay: '0.05s' }}>
-            <Kpi icone={DollarSign} rotulo={t('home.kpi.mrr')} valor={fmtCurrency(totalMRR)}>
+            <Kpi icon={DollarSign} label={t('home.kpi.mrr')} valor={fmtCurrency(totalMRR)}>
               {t('home.kpi.contratoCheio')} <span className="font-semibold text-rl-text">{fmtCurrency(totalContract)}</span>
             </Kpi>
-            <Kpi icone={Users} rotulo={t('home.kpi.clientesAtivos')} valor={activeBase.length}>
+            <Kpi icon={Users} label={t('home.kpi.clientesAtivos')} valor={activeBase.length}>
               {billedClients.length > 0
                 ? <>{t('home.kpi.ticketMedio')} <span className="font-semibold text-rl-text">{fmtCurrency(avgTicketMRR)}</span>{t('home.kpi.porMes')}</>
                 : t('home.kpi.semValorContrato')}
             </Kpi>
             <Kpi
-              icone={Wallet}
-              rotulo={t('home.kpi.ltvMedio')}
+              icon={Wallet}
+              label={t('home.kpi.ltvMedio')}
               valor={ltvClients.length ? fmtCurrency(avgLTV) : '—'}
               title={t('home.kpi.ltvMedioDica')}
             >
               {t('home.kpi.ltvClientes', { count: ltvClients.length })}
             </Kpi>
             <Kpi
-              icone={net.net < 0 ? TrendingDown : TrendingUp}
-              rotulo={t('home.kpi.netMrr', { mes: monthLabel })}
+              icon={net.net < 0 ? TrendingDown : TrendingUp}
+              label={t('home.kpi.netMrr', { mes: monthLabel })}
               valor={fmtNet(net.net)}
               extra={<PctNet valor={net.growthPct} />}
               cor={net.net > 0 ? 'text-rl-green' : net.net < 0 ? 'text-rl-red' : 'text-rl-text'}
@@ -1067,7 +1022,7 @@ const _now      = new Date()
                 <button
                   type="button"
                   onClick={limparFiltros}
-                  className="h-8 px-2 text-[13px] font-medium text-rl-muted hover:text-rl-text underline-offset-2 hover:underline"
+                  className="h-8 px-2 text-13 font-medium text-rl-muted hover:text-rl-text underline-offset-2 hover:underline"
                 >
                   {t('home.filtros.limparFiltrosN', { count: filtrosAtivos })}
                 </button>
@@ -1113,7 +1068,11 @@ const _now      = new Date()
               </div>
             ) : visibleProjects.length === 0 && !query ? (
               <div className="grid grid-cols-1">
-                <EmptyState onNew={() => navigate('/cliente/novo')} />
+                <EmptyState
+                  className="col-span-full" icon={<Layers className="w-8 h-8" />}
+                  title={t('home.vazio.titulo')} subtitle={t('home.vazio.texto')}
+                  action={<button onClick={() => navigate('/cliente/novo')} className="btn-primary"><Plus className="w-4 h-4" /> {t('home.vazio.botao')}</button>}
+                />
               </div>
             ) : visibleProjects.length === 0 && query ? (
               <div className="flex flex-col items-center justify-center py-16 text-center">

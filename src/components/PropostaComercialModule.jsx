@@ -58,7 +58,7 @@ export default function PropostaComercialModule({ project }) {
         </div>
         <div className="flex items-center gap-3 shrink-0">
           <AutoSaveIndicator />
-          <button onClick={handleExport} className="btn-secondary flex items-center gap-2 text-sm">
+          <button onClick={handleExport} className="btn-secondary">
             <FileDown className="w-4 h-4" />
             {t('proposta.exportarPdf')}
           </button>
@@ -76,7 +76,7 @@ export default function PropostaComercialModule({ project }) {
               </span>
               <h3 className="text-base font-bold text-rl-text">{sec.titulo}</h3>
               <span
-                className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                className={`text-2xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
                   isSlide
                     ? 'bg-rl-purple/15 text-rl-purple border-rl-purple/30'
                     : 'bg-rl-surface text-rl-muted border-rl-border/50'
@@ -96,7 +96,7 @@ export default function PropostaComercialModule({ project }) {
                   <label className="label-field mb-1.5">
                     {f.label}
                     {f.hint && (
-                      <span className="ml-2 text-[10px] text-rl-muted font-normal normal-case">
+                      <span className="ml-2 text-2xs text-rl-muted font-normal normal-case">
                         {f.hint}
                       </span>
                     )}
@@ -126,7 +126,7 @@ export default function PropostaComercialModule({ project }) {
       {/* ── Footer ─────────────────────────────────────────────────────────── */}
       <div className="flex items-center justify-end gap-3 pt-1">
         <AutoSaveIndicator />
-        <button onClick={handleExport} className="btn-primary flex items-center gap-2 text-sm">
+        <button onClick={handleExport} className="btn-primary">
           <FileDown className="w-4 h-4" />
           {t('proposta.exportarPdf')}
         </button>

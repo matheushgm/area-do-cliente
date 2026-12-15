@@ -135,7 +135,7 @@ export default function ROIScenariosModule({ project, onSave }) {
               key={c.id}
               className={`group flex items-center gap-1 rounded-xl border transition-all ${
                 isActive
-                  ? 'bg-rl-purple text-white border-rl-purple shadow-glow'
+                  ? 'bg-rl-fill text-white border-rl-purple'
                   : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-text hover:border-rl-purple/30'
               }`}
             >
@@ -156,7 +156,7 @@ export default function ROIScenariosModule({ project, onSave }) {
                 {cenarios.length > 1 && (
                   <button
                     onClick={() => deleteCenario(c.id)}
-                    className={`p-1 rounded ${isActive ? 'hover:bg-white/20' : 'hover:bg-red-400/10 hover:text-red-400'}`}
+                    className={`p-1 rounded ${isActive ? 'hover:bg-white/20' : 'hover:bg-rl-red/10 hover:text-rl-red'}`}
                     title={t('comum.excluir')}
                   >
                     <Trash2 className="w-3 h-3" />

@@ -10,6 +10,7 @@ import Modal from '../UI/Modal'
 import { FUNNELS } from '../Kickoff/KickoffFunnelRecommendations'
 import { LP_STATUS_OPTIONS, LP_DEFAULT_STATUS, APROVACAO_BY_ID, rotuloAprovacao, fmtDataHoraLp } from './lpCentralData'
 import { useI18n } from '../../i18n'
+import Field from '../UI/Field'
 
 const STATUS_ICON = { em_producao: PenTool, no_ar: Globe, desativada: PowerOff }
 
@@ -60,7 +61,7 @@ export default function LPCentralModal({ initial, onSave, onClose }) {
       {/* Header */}
       <div className="flex items-start justify-between gap-4 mb-4 pb-4 border-b border-rl-border">
         <div className="flex-1 min-w-0">
-          <p className="text-[10px] uppercase tracking-wider text-rl-muted font-bold mb-1">
+          <p className="text-2xs uppercase tracking-wider text-rl-muted font-bold mb-1">
             {initial ? t('lpCentral.modal.editando') : t('lpCentral.modal.nova')}
           </p>
           <h3 className="text-lg font-black text-rl-text leading-tight">
@@ -138,7 +139,7 @@ export default function LPCentralModal({ initial, onSave, onClose }) {
             ))}
           </select>
           {selectedFunil && (
-            <p className="text-[11px] text-rl-muted mt-1.5 leading-snug">{selectedFunil.desc}</p>
+            <p className="text-2xs text-rl-muted mt-1.5 leading-snug">{selectedFunil.desc}</p>
           )}
         </Field>
 
@@ -186,13 +187,13 @@ export default function LPCentralModal({ initial, onSave, onClose }) {
                 type="checkbox"
                 checked={enviarAprovacao}
                 onChange={(e) => setEnviarAprovacao(e.target.checked)}
-                className="mt-0.5 accent-[#7C3AED]"
+                className="mt-0.5 accent-rl-fill"
               />
               <span>
                 <span className="text-xs font-bold text-rl-text uppercase tracking-wide block">
                   {t('lpCentral.modal.enviarAprovacao')}
                 </span>
-                <span className="text-[11px] text-rl-muted">
+                <span className="text-2xs text-rl-muted">
                   {t('lpCentral.modal.enviarAprovacaoTexto')}
                 </span>
               </span>
@@ -220,14 +221,14 @@ export default function LPCentralModal({ initial, onSave, onClose }) {
       <div className="mt-4 pt-3 border-t border-rl-border flex items-center justify-end gap-2">
         <button
           onClick={onClose}
-          className="text-xs px-4 py-2 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+          className="btn-secondary btn-sm"
         >
           {t('lpCentral.modal.cancelar')}
         </button>
         <button
           onClick={handleSave}
           disabled={!canSave}
-          className="flex items-center gap-1.5 text-xs px-4 py-2 rounded-xl bg-rl-green text-white font-semibold hover:bg-rl-green/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          className="btn-primary btn-sm"
         >
           <Check className="w-3.5 h-3.5" /> {initial ? t('lpCentral.modal.salvarAlteracoes') : t('lpCentral.modal.salvarLp')}
         </button>
@@ -245,7 +246,7 @@ function AprovacaoStatus({ aprovacao, onEnviar }) {
     <button
       type="button"
       onClick={onEnviar}
-      className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border border-rl-purple/40 text-rl-purple hover:bg-rl-purple/10 transition-all"
+      className="btn-soft btn-sm"
     >
       <Send className="w-3.5 h-3.5" /> {label}
     </button>
@@ -256,7 +257,7 @@ function AprovacaoStatus({ aprovacao, onEnviar }) {
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-xs font-bold text-rl-text uppercase tracking-wide">{t('lpCentral.modal.aprovacaoCliente')}</p>
-          <p className="text-[11px] text-rl-muted">{t('lpCentral.modal.naoEnviada')}</p>
+          <p className="text-2xs text-rl-muted">{t('lpCentral.modal.naoEnviada')}</p>
         </div>
         {enviarBtn(t('lpCentral.modal.enviarPraAprovacao'))}
       </div>
@@ -269,7 +270,7 @@ function AprovacaoStatus({ aprovacao, onEnviar }) {
         <div className="flex items-center gap-2">
           <p className="text-xs font-bold text-rl-text uppercase tracking-wide">{t('lpCentral.modal.aprovacaoCliente')}</p>
           <span
-            className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border"
+            className="inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border"
             style={{ color: info.color, background: info.bgColor, borderColor: info.borderColor }}
           >
             {aprovacao.status === 'aprovado' && <CheckCircle2 className="w-3 h-3" />}
@@ -281,7 +282,7 @@ function AprovacaoStatus({ aprovacao, onEnviar }) {
         {aprovacao.status === 'reprovado' && enviarBtn(t('lpCentral.modal.reenviarPraAprovacao'))}
       </div>
 
-      <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-[10px] text-rl-muted">
+      <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-2xs text-rl-muted">
         {aprovacao.enviadoEm && (
           <span>{t('lpCentral.modal.enviadaEm')} <span className="font-semibold text-rl-subtle">{fmtDataHoraLp(aprovacao.enviadoEm)}</span></span>
         )}
@@ -295,12 +296,12 @@ function AprovacaoStatus({ aprovacao, onEnviar }) {
 
       {aprovacao.status === 'reprovado' && (
         <>
-          <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-3 py-2.5">
-            <p className="text-[10px] uppercase tracking-wider font-bold text-red-500">{t('lpCentral.modal.motivoReprovacao')}</p>
+          <div className="rounded-xl bg-rl-red/10 border border-rl-red/30 px-3 py-2.5">
+            <p className="text-2xs uppercase tracking-wider font-bold text-rl-red">{t('lpCentral.modal.motivoReprovacao')}</p>
             <p className="text-sm text-rl-text mt-1 whitespace-pre-wrap">{aprovacao.motivo || '—'}</p>
           </div>
           <div className="rounded-xl bg-rl-surface/60 border border-rl-border px-3 py-2.5">
-            <p className="text-[10px] uppercase tracking-wider font-bold text-rl-muted">{t('lpCentral.modal.comoClienteQuer')}</p>
+            <p className="text-2xs uppercase tracking-wider font-bold text-rl-muted">{t('lpCentral.modal.comoClienteQuer')}</p>
             <p className="text-sm text-rl-text mt-1 whitespace-pre-wrap">{aprovacao.sugestao || '—'}</p>
           </div>
         </>
@@ -309,14 +310,3 @@ function AprovacaoStatus({ aprovacao, onEnviar }) {
   )
 }
 
-function Field({ label, hint, required, children }) {
-  return (
-    <div>
-      <label className="text-xs font-bold text-rl-text uppercase tracking-wide mb-1 block">
-        {label} {required && <span className="text-rl-red">*</span>}
-      </label>
-      {hint && <p className="text-[11px] text-rl-muted mb-1.5">{hint}</p>}
-      {children}
-    </div>
-  )
-}

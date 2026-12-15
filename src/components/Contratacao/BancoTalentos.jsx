@@ -5,6 +5,7 @@ import { cargoPorId, NIVEL_ROTULO, STATUS_CANDIDATO } from '../../lib/contrataca
 import { abrirCurriculo, atualizarCandidato, listarCandidatos, ultimaEntrevista } from './data'
 import { Pagina, NivelBadge, StatusBadge, TriagemSeletor, fmtData } from './ui'
 import { RESULTADOS_TRIAGEM, resultadoTriagem } from '../../lib/triagemVaga'
+import Tabs from '../UI/Tabs'
 
 const ORDENS = [
   { id: 'pontuacao', rotulo: 'Maior pontuação' },
@@ -99,7 +100,7 @@ export default function BancoTalentos({ cargoId, showToast }) {
       titulo="Banco de talentos"
       migalhas={[{ rotulo: 'Contratação', to: '/contratacao' }, { rotulo: cargo.nome, to: `/contratacao/${cargo.id}` }, { rotulo: 'Banco de talentos' }]}
       acoes={
-        <button type="button" onClick={() => navigate(`/contratacao/${cargo.id}/nova`)} className="btn-primary text-sm inline-flex items-center gap-2">
+        <button type="button" onClick={() => navigate(`/contratacao/${cargo.id}/nova`)} className="btn-primary">
           <Plus className="w-4 h-4" /> Nova entrevista
         </button>
       }
@@ -109,14 +110,10 @@ export default function BancoTalentos({ cargoId, showToast }) {
           <Search className="w-4 h-4 text-rl-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input className="input-field pl-9 text-sm" placeholder="Buscar por nome, e-mail ou cidade" value={busca} onChange={(e) => setBusca(e.target.value)} />
         </div>
-        <div className="inline-flex rounded-xl border border-rl-border bg-rl-surface p-1">
-          {[['disponiveis', 'Disponíveis'], ['empregados', 'Empregados'], ['todos', 'Todos']].map(([id, r]) => (
-            <button key={id} type="button" onClick={() => setDisp(id)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${disp === id ? 'bg-rl-card text-rl-text shadow-sm' : 'text-rl-muted hover:text-rl-text'}`}>
-              {r}
-            </button>
-          ))}
-        </div>
+        <Tabs
+          valor={disp} onChange={setDisp}
+          opcoes={[{ id: 'disponiveis', label: 'Disponíveis' }, { id: 'empregados', label: 'Empregados' }, { id: 'todos', label: 'Todos' }]}
+        />
         <select className="input-field w-auto text-sm" value={nivel} onChange={(e) => setNivel(e.target.value)}>
           <option value="">Todos os níveis</option>
           {['senior', 'pleno', 'junior', 'abaixo'].map((n) => <option key={n} value={n}>{NIVEL_ROTULO[n]}</option>)}
@@ -150,7 +147,7 @@ export default function BancoTalentos({ cargoId, showToast }) {
         <div className="glass-card overflow-x-auto">
           <table className="w-full text-sm min-w-[940px]">
             <thead>
-              <tr className="text-[11px] uppercase tracking-wide text-rl-muted border-b border-rl-border">
+              <tr className="text-2xs uppercase tracking-wide text-rl-muted border-b border-rl-border">
                 <th className="text-left font-semibold px-4 py-3">Candidato</th>
                 <th className="text-right font-semibold px-2 py-3">Pontos</th>
                 <th className="text-left font-semibold px-2 py-3">Nível</th>
@@ -176,10 +173,10 @@ export default function BancoTalentos({ cargoId, showToast }) {
                       )}
                       {e?.resumo_ia && <span title="Tem resumo da IA"><Sparkles className="w-3.5 h-3.5 text-rl-purple" /></span>}
                     </div>
-                    <div className="text-[11px] text-rl-muted">{[c.cidade, c.email].filter(Boolean).join(' · ')}</div>
+                    <div className="text-2xs text-rl-muted">{[c.cidade, c.email].filter(Boolean).join(' · ')}</div>
                   </td>
                   <td className="px-2 py-3 text-right font-black tabular-nums text-rl-text">{e?.pontuacao ?? '-'}</td>
-                  <td className="px-2 py-3"><NivelBadge nivel={e?.nivel} />{e && !e.finalizada && <span className="block text-[10px] text-rl-gold mt-0.5">em andamento</span>}</td>
+                  <td className="px-2 py-3"><NivelBadge nivel={e?.nivel} />{e && !e.finalizada && <span className="block text-2xs text-rl-gold mt-0.5">em andamento</span>}</td>
                   <td className="px-2 py-3"><StatusBadge status={c.status} /></td>
                   <td className="px-2 py-3"><TriagemSeletor c={c} onChange={(v) => classificarTriagem(c, v)} /></td>
                   <td className="px-2 py-3 text-xs text-rl-subtle">{fmtData(e?.data)}</td>
@@ -198,7 +195,7 @@ export default function BancoTalentos({ cargoId, showToast }) {
           </table>
         </div>
       )}
-      <p className="text-[11px] text-rl-muted">
+      <p className="text-2xs text-rl-muted">
         {linhas.length} {linhas.length === 1 ? 'candidato' : 'candidatos'}. Na coluna Triagem dá para classificar cada candidato na mão; a classificação manual vale no lugar da do formulário. A chave "Já empregado?" tira a pessoa da lista de disponíveis sem apagar o histórico.
       </p>
     </Pagina>

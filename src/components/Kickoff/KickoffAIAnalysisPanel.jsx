@@ -122,7 +122,7 @@ export default function KickoffAIAnalysisPanel({
           <button
             onClick={handleGenerate}
             disabled={loading}
-            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all disabled:opacity-50"
+            className="btn-secondary btn-sm"
           >
             <RotateCcw className="w-3.5 h-3.5" /> {t('kickoff.ia.regenerar')}
           </button>
@@ -163,13 +163,13 @@ export default function KickoffAIAnalysisPanel({
       </div>
       <button
         onClick={handleGenerate}
-        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all"
+        className="btn-primary"
       >
         <Sparkles className="w-4 h-4" />
         {t('kickoff.ia.gerar')}
       </button>
       {error && (
-        <div className="flex items-center gap-2 justify-center text-xs text-red-400">
+        <div className="flex items-center gap-2 justify-center text-xs text-rl-red">
           <AlertTriangle className="w-3.5 h-3.5" /> {error}
         </div>
       )}

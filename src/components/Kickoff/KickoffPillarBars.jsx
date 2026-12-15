@@ -3,12 +3,11 @@ import { Eye, X } from 'lucide-react'
 import { PILLARS, PILLARS_BY_ID } from './KickoffQuestions'
 import { extractScore } from './KickoffScorer'
 import Modal from '../UI/Modal'
+import { corToken } from '../../lib/utils'
 import { formatAnswer, severityColor, severityLabel } from './kickoffViewHelpers'
 import { useI18n } from '../../i18n'
 
 // Barras horizontais 0-100 por pilar, coloridas por severidade.
-// O app inteiro é light theme (rl-bg = #EEF2F9). Mantemos o param `theme`
-// apenas pra eventual reuso, mas o default sempre força contraste alto.
 //
 // Props extras:
 // - questions: lista de perguntas (do tipo do projeto) — usada pra abrir
@@ -20,9 +19,9 @@ export default function KickoffPillarBars({
   answers = {},
 }) {
   const { t } = useI18n()
-  const trackColor = '#E2E8F0'
-  const labelColor = '#0F172A'
-  const subColor   = '#334155'
+  const trackColor = corToken('border')
+  const labelColor = corToken('text')
+  const subColor   = corToken('subtle')
 
   const [openPillar, setOpenPillar] = useState(null) // pillarId | null
 
@@ -99,7 +98,7 @@ function PillarDetailModal({ pillarId, questions, answers, score, onClose }) {
       {/* Header */}
       <div className="flex items-start justify-between gap-4 mb-4 pb-4 border-b border-rl-border">
         <div className="flex-1 min-w-0">
-          <p className="text-[10px] uppercase tracking-wider text-rl-muted font-bold mb-1">
+          <p className="text-2xs uppercase tracking-wider text-rl-muted font-bold mb-1">
             {t('kickoff.pilar.rotulo')}
           </p>
           <h3 className="text-lg font-black text-rl-text leading-tight">
@@ -112,7 +111,7 @@ function PillarDetailModal({ pillarId, questions, answers, score, onClose }) {
         <div className="flex items-center gap-2 shrink-0">
           <div className="text-right">
             <div className="text-3xl font-black tabular-nums" style={{ color }}>{score}</div>
-            <div className="text-[9px] text-rl-muted font-bold uppercase tracking-wider">/ 100</div>
+            <div className="text-2xs text-rl-muted font-bold uppercase tracking-wider">/ 100</div>
           </div>
           <button
             onClick={onClose}
@@ -136,7 +135,7 @@ function PillarDetailModal({ pillarId, questions, answers, score, onClose }) {
           const formatted = formatAnswer(q, raw)
           const partial = extractScore(q, raw)
           const isAnswered = partial != null
-          const partialColor = isAnswered ? severityColor(partial) : '#94A3B8'
+          const partialColor = isAnswered ? severityColor(partial) : corToken('muted')
           return (
             <div
               key={q.id}
@@ -145,8 +144,8 @@ function PillarDetailModal({ pillarId, questions, answers, score, onClose }) {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[10px] font-bold text-rl-muted">#{i + 1}</span>
-                    <span className="text-[10px] uppercase tracking-wide text-rl-muted font-semibold">
+                    <span className="text-2xs font-bold text-rl-muted">#{i + 1}</span>
+                    <span className="text-2xs uppercase tracking-wide text-rl-muted font-semibold">
                       {q.type}
                     </span>
                   </div>
@@ -156,11 +155,11 @@ function PillarDetailModal({ pillarId, questions, answers, score, onClose }) {
                   <div className="text-sm font-black tabular-nums" style={{ color: partialColor }}>
                     {isAnswered ? partial : '—'}
                   </div>
-                  <div className="text-[9px] text-rl-muted font-bold">/ 100</div>
+                  <div className="text-2xs text-rl-muted font-bold">/ 100</div>
                 </div>
               </div>
               <div className="mt-2 pt-2 border-t border-rl-border/60">
-                <p className="text-[10px] uppercase tracking-wide text-rl-muted font-semibold mb-0.5">
+                <p className="text-2xs uppercase tracking-wide text-rl-muted font-semibold mb-0.5">
                   {t('kickoff.respostas.resposta')}
                 </p>
                 {isAnswered ? (

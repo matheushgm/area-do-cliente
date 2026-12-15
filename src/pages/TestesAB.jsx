@@ -17,6 +17,7 @@ import {
   salvarVariante, salvarPesos, arquivarVariante, declararVencedor,
   PERIODOS_AB, intervaloAB, hojeSP, somarDias,
 } from '../lib/testesAB'
+import Field from '../components/UI/Field'
 
 // /testes-ab (lista) e /testes-ab/:id (detalhe). Os dados moram nas tabelas
 // ab_* (migration 141); as LPs falam com /api/ab pelo kit public/ab.js.
@@ -40,7 +41,7 @@ const dominio = (url) => { try { return new URL(url).host + new URL(url).pathnam
 function StatusPill({ status }) {
   const { t } = useI18n()
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold ${COR_STATUS[status] || ''}`}>
+    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-2xs font-semibold ${COR_STATUS[status] || ''}`}>
       {status === 'rodando' && <span className="w-1.5 h-1.5 rounded-full bg-rl-green animate-pulse" />}
       {t(`testesAB.status.${status}`)}
     </span>
@@ -123,7 +124,7 @@ function ListaTestes() {
           <h1 className="text-xl font-bold text-rl-text">{t('testesAB.titulo')}</h1>
           <p className="text-sm text-rl-muted">{t('testesAB.subtitulo')}</p>
         </div>
-        <button onClick={() => setNovo(true)} className="btn-primary !px-4 !py-2.5 text-sm flex items-center gap-2">
+        <button onClick={() => setNovo(true)} className="btn-primary">
           <Plus className="w-4 h-4" /> {t('testesAB.novoTeste')}
         </button>
       </div>
@@ -133,7 +134,7 @@ function ListaTestes() {
           <button
             key={s}
             onClick={() => setFiltro(s)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${filtro === s ? 'bg-rl-purple text-white' : 'bg-rl-surface text-rl-subtle hover:text-rl-text border border-rl-border'}`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${filtro === s ? 'bg-rl-fill text-white' : 'bg-rl-surface text-rl-subtle hover:text-rl-text border border-rl-border'}`}
           >
             {s === 'todos' ? t('testesAB.filtros.todos') : t(`testesAB.status.${s}`)} <span className="opacity-70">{contagem[s] || 0}</span>
           </button>
@@ -154,7 +155,7 @@ function ListaTestes() {
         <div className="glass-card overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-[11px] text-rl-muted border-b border-rl-border">
+              <tr className="text-2xs text-rl-muted border-b border-rl-border">
                 <th className="text-left font-medium px-4 py-3">{t('testesAB.col.teste')}</th>
                 <th className="text-left font-medium px-3 py-3 whitespace-nowrap">{t('testesAB.col.cliente')}</th>
                 <th className="text-left font-medium px-3 py-3 whitespace-nowrap">{t('testesAB.col.status')}</th>
@@ -170,7 +171,7 @@ function ListaTestes() {
                 <tr key={x.id} onClick={() => navigate(`${base}/${x.id}`)} className="border-b border-rl-border last:border-0 hover:bg-rl-surface/60 cursor-pointer">
                   <td className="px-4 py-3">
                     <div className="font-semibold text-rl-text">{x.nome}</div>
-                    <div className="text-[11px] text-rl-muted truncate max-w-[280px]">{t(`testesAB.tiposCurto.${x.tipo}`)} · {dominio(x.url)}</div>
+                    <div className="text-2xs text-rl-muted truncate max-w-[280px]">{t(`testesAB.tiposCurto.${x.tipo}`)} · {dominio(x.url)}</div>
                   </td>
                   <td className="px-3 py-3 text-rl-subtle whitespace-nowrap">{nomeCliente[x.project_id] || t('testesAB.semCliente')}</td>
                   <td className="px-3 py-3"><StatusPill status={x.status} /></td>
@@ -235,26 +236,26 @@ function TesteModal({ teste, onClose, onSalvo }) {
     <Modal onClose={onClose} maxWidth="lg">
       <form onSubmit={salvar} className="space-y-4">
         <h2 className="text-lg font-bold text-rl-text">{teste ? t('testesAB.form.tituloEditar') : t('testesAB.form.tituloNovo')}</h2>
-        <Campo rotulo={t('testesAB.form.nome')}>
+        <Field envolve label={t('testesAB.form.nome')}>
           <input autoFocus className="input-field" value={f.nome} onChange={set('nome')} placeholder={t('testesAB.form.nomePh')} />
-        </Campo>
+        </Field>
         <div className="grid sm:grid-cols-2 gap-4">
-          <Campo rotulo={t('testesAB.form.cliente')}>
+          <Field envolve label={t('testesAB.form.cliente')}>
             <select className="input-field" value={f.project_id} onChange={set('project_id')}>
               <option value="">{t('testesAB.semCliente')}</option>
               {clientes.map((p) => <option key={p.id} value={p.id}>{p.companyName || p.company_name}</option>)}
             </select>
-          </Campo>
-          <Campo rotulo={t('testesAB.form.conversao')}>
+          </Field>
+          <Field envolve label={t('testesAB.form.conversao')}>
             <select className="input-field" value={f.conversao} onChange={set('conversao')}>
               {['todas', 'lead', 'clique'].map((c) => <option key={c} value={c}>{t(`testesAB.conversoes.${c}`)}</option>)}
             </select>
-          </Campo>
+          </Field>
         </div>
-        <Campo rotulo={t('testesAB.form.url')}>
+        <Field envolve label={t('testesAB.form.url')}>
           <input className="input-field" type="url" value={f.url} onChange={set('url')} placeholder={t('testesAB.form.urlPh')} />
-        </Campo>
-        <Campo rotulo={t('testesAB.form.tipo')}>
+        </Field>
+        <Field envolve label={t('testesAB.form.tipo')}>
           <div className="grid sm:grid-cols-2 gap-2">
             {['texto', 'pagina'].map((tp) => (
               <button
@@ -268,30 +269,20 @@ function TesteModal({ teste, onClose, onSalvo }) {
               </button>
             ))}
           </div>
-        </Campo>
-        <Campo rotulo={t('testesAB.form.descricao')}>
+        </Field>
+        <Field envolve label={t('testesAB.form.descricao')}>
           <textarea className="input-field min-h-[72px]" value={f.descricao} onChange={set('descricao')} placeholder={t('testesAB.form.descricaoPh')} />
-        </Campo>
+        </Field>
         {erro && <p className="text-sm text-rl-red">{erro}</p>}
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="btn-secondary !px-4 !py-2 text-sm">{t('testesAB.form.cancelar')}</button>
-          <button type="submit" disabled={salvando} className="btn-primary !px-4 !py-2 text-sm flex items-center gap-2">
+          <button type="button" onClick={onClose} className="btn-secondary">{t('testesAB.form.cancelar')}</button>
+          <button type="submit" disabled={salvando} className="btn-primary">
             {salvando && <Loader2 className="w-4 h-4 animate-spin" />}
             {teste ? t('testesAB.form.salvar') : t('testesAB.form.criar')}
           </button>
         </div>
       </form>
     </Modal>
-  )
-}
-
-function Campo({ rotulo, ajuda, children }) {
-  return (
-    <label className="block space-y-1.5">
-      <span className="text-xs font-semibold text-rl-subtle">{rotulo}</span>
-      {children}
-      {ajuda && <span className="block text-[11px] text-rl-muted">{ajuda}</span>}
-    </label>
   )
 }
 
@@ -372,7 +363,7 @@ function DetalheTeste({ id }) {
   if (!teste) {
     return (
       <div className="space-y-4">
-        <button onClick={() => navigate(base)} className="btn-ghost !px-2 text-sm flex items-center gap-1"><ArrowLeft className="w-4 h-4" />{t('testesAB.detalhe.voltar')}</button>
+        <button onClick={() => navigate(base)} className="btn-ghost"><ArrowLeft className="w-4 h-4" />{t('testesAB.detalhe.voltar')}</button>
         <p className="text-sm text-rl-muted">{erro ? t('testesAB.detalhe.erro', { msg: erro }) : t('testesAB.detalhe.naoEncontrado')}</p>
       </div>
     )
@@ -453,19 +444,19 @@ function DetalheTeste({ id }) {
         <StatusPill status={teste.status} />
         <div className="ml-auto flex items-center gap-2 flex-wrap">
           {teste.status === 'rascunho' && (
-            <button disabled={ocupado} onClick={iniciar} className="btn-primary !px-4 !py-2 text-sm flex items-center gap-2"><Play className="w-4 h-4" />{t('testesAB.detalhe.iniciar')}</button>
+            <button disabled={ocupado} onClick={iniciar} className="btn-primary"><Play className="w-4 h-4" />{t('testesAB.detalhe.iniciar')}</button>
           )}
           {teste.status === 'rodando' && (
-            <button disabled={ocupado} onClick={() => mudarStatus('pausado')} className="btn-secondary !px-4 !py-2 text-sm flex items-center gap-2"><Pause className="w-4 h-4" />{t('testesAB.detalhe.pausar')}</button>
+            <button disabled={ocupado} onClick={() => mudarStatus('pausado')} className="btn-secondary"><Pause className="w-4 h-4" />{t('testesAB.detalhe.pausar')}</button>
           )}
           {teste.status === 'pausado' && (
-            <button disabled={ocupado} onClick={() => mudarStatus('rodando')} className="btn-primary !px-4 !py-2 text-sm flex items-center gap-2"><Play className="w-4 h-4" />{t('testesAB.detalhe.retomar')}</button>
+            <button disabled={ocupado} onClick={() => mudarStatus('rodando')} className="btn-primary"><Play className="w-4 h-4" />{t('testesAB.detalhe.retomar')}</button>
           )}
           {(teste.status === 'rodando' || teste.status === 'pausado') && (
-            <button disabled={ocupado} onClick={encerrar} className="btn-secondary !px-4 !py-2 text-sm flex items-center gap-2"><Square className="w-4 h-4" />{t('testesAB.detalhe.encerrar')}</button>
+            <button disabled={ocupado} onClick={encerrar} className="btn-secondary"><Square className="w-4 h-4" />{t('testesAB.detalhe.encerrar')}</button>
           )}
           {teste.status === 'encerrado' && (
-            <button disabled={ocupado} onClick={() => mudarStatus('pausado', { vencedor_id: null, encerrado_em: null })} className="btn-secondary !px-4 !py-2 text-sm flex items-center gap-2"><RotateCcw className="w-4 h-4" />{t('testesAB.detalhe.reabrir')}</button>
+            <button disabled={ocupado} onClick={() => mudarStatus('pausado', { vencedor_id: null, encerrado_em: null })} className="btn-secondary"><RotateCcw className="w-4 h-4" />{t('testesAB.detalhe.reabrir')}</button>
           )}
           <button disabled={ocupado} onClick={excluir} title={t('testesAB.detalhe.excluir')} aria-label={t('testesAB.detalhe.excluir')} className="p-2.5 rounded-xl border border-rl-border text-rl-muted hover:text-rl-red hover:border-rl-red/40">
             <Trash2 className="w-4 h-4" />
@@ -498,10 +489,10 @@ function DetalheTeste({ id }) {
           <div className="h-2.5 rounded-full bg-rl-surface overflow-hidden">
             <div className={`h-full rounded-full ${a.minimoAtingido ? 'bg-rl-green' : 'bg-rl-purple'}`} style={{ width: `${Math.round(a.progresso * 100)}%` }} />
           </div>
-          <p className="text-[11px] text-rl-muted">{t('testesAB.detalhe.relevanciaProgresso', { atual: Math.round(a.progresso * 100) })}</p>
+          <p className="text-2xs text-rl-muted">{t('testesAB.detalhe.relevanciaProgresso', { atual: Math.round(a.progresso * 100) })}</p>
           <p className="text-sm text-rl-subtle">{mensagem}</p>
-          {intervalo && <p className="text-[11px] text-rl-muted">{t('testesAB.periodo.leituraDoPeriodo')}</p>}
-          {teste.status === 'rodando' && <p className="text-[11px] text-rl-muted">{t('testesAB.detalhe.atualizado')}</p>}
+          {intervalo && <p className="text-2xs text-rl-muted">{t('testesAB.periodo.leituraDoPeriodo')}</p>}
+          {teste.status === 'rodando' && <p className="text-2xs text-rl-muted">{t('testesAB.detalhe.atualizado')}</p>}
         </div>
       </div>
 
@@ -518,14 +509,14 @@ function DetalheTeste({ id }) {
               onMudar={mudarPeriodo}
             />
             {teste.status !== 'encerrado' && (
-              <button onClick={() => setVariacao({})} className="btn-secondary !px-4 !py-2 text-sm flex items-center gap-2"><Plus className="w-4 h-4" />{t('testesAB.detalhe.adicionarVariacao')}</button>
+              <button onClick={() => setVariacao({})} className="btn-secondary"><Plus className="w-4 h-4" />{t('testesAB.detalhe.adicionarVariacao')}</button>
             )}
           </div>
         </div>
         <div className={`glass-card overflow-x-auto transition-opacity ${lendoPeriodo ? 'opacity-50' : ''}`}>
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-[11px] text-rl-muted border-b border-rl-border">
+              <tr className="text-2xs text-rl-muted border-b border-rl-border">
                 <th className="text-left font-medium px-4 py-3">{t('testesAB.col.hipotese')}</th>
                 <th className="text-right font-medium px-3 py-3 whitespace-nowrap">{t('testesAB.col.taxa')}</th>
                 <th className="text-right font-medium px-3 py-3 whitespace-nowrap">{t('testesAB.col.visitas')}</th>
@@ -547,8 +538,8 @@ function DetalheTeste({ id }) {
                     <td className="px-4 py-3 min-w-[240px]">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-rl-text">{v.nome}</span>
-                        {v.original && <span className="px-1.5 py-0.5 rounded-md bg-rl-green/10 text-rl-green text-[10px] font-semibold">{t('testesAB.detalhe.atual')}</span>}
-                        {venceu && <span className="px-1.5 py-0.5 rounded-md bg-rl-gold/15 text-rl-gold text-[10px] font-semibold flex items-center gap-1"><Trophy className="w-3 h-3" />{t('testesAB.detalhe.vencedor')}</span>}
+                        {v.original && <span className="px-1.5 py-0.5 rounded-md bg-rl-green/10 text-rl-green text-2xs font-semibold">{t('testesAB.detalhe.atual')}</span>}
+                        {venceu && <span className="px-1.5 py-0.5 rounded-md bg-rl-gold/15 text-rl-gold text-2xs font-semibold flex items-center gap-1"><Trophy className="w-3 h-3" />{t('testesAB.detalhe.vencedor')}</span>}
                       </div>
                       {v.hipotese && <p className="text-xs text-rl-muted mt-0.5">{v.hipotese}</p>}
                       {!v.original && teste.tipo === 'texto' && Object.entries(v.conteudo || {}).filter(([, txt]) => txt).map(([slot, txt]) => (
@@ -556,7 +547,7 @@ function DetalheTeste({ id }) {
                       ))}
                       {!v.original && teste.tipo === 'pagina' && v.url && <p className="text-xs text-rl-subtle mt-1 break-all">{v.url}</p>}
                       {previa && (
-                        <a href={previa} target="_blank" rel="noopener noreferrer" title={t('testesAB.detalhe.previaAjuda')} className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-rl-purple hover:underline">
+                        <a href={previa} target="_blank" rel="noopener noreferrer" title={t('testesAB.detalhe.previaAjuda')} className="mt-1.5 inline-flex items-center gap-1 text-2xs text-rl-purple hover:underline">
                           <ExternalLink className="w-3 h-3" />{t('testesAB.detalhe.previa')}
                         </a>
                       )}
@@ -567,13 +558,13 @@ function DetalheTeste({ id }) {
                     <td className="px-3 py-3 text-right tabular-nums">{num(v.impressoes, locale)}</td>
                     <td className="px-3 py-3 text-right tabular-nums">
                       {num(v.conversoes, locale)}
-                      {v.conversoes > 0 && <div className="text-[10px] text-rl-muted whitespace-nowrap">{t('testesAB.detalhe.leadsCliques', { lead: v.conversoesLead, clique: v.conversoesClique })}</div>}
+                      {v.conversoes > 0 && <div className="text-2xs text-rl-muted whitespace-nowrap">{t('testesAB.detalhe.leadsCliques', { lead: v.conversoesLead, clique: v.conversoesClique })}</div>}
                     </td>
                     <td className="px-3 py-3 text-right tabular-nums">
                       {v.chance == null ? '-' : (
                         <span className={v.chance >= 0.95 ? 'text-rl-green font-semibold' : v.chance <= 0.05 ? 'text-rl-red' : 'text-rl-subtle'}>{fmtChance(v.chance)}</span>
                       )}
-                      {v.lift != null && v.visitas > 0 && <div className="text-[10px] text-rl-muted">{v.lift >= 0 ? '+' : ''}{pct(v.lift, 0)}</div>}
+                      {v.lift != null && v.visitas > 0 && <div className="text-2xs text-rl-muted">{v.lift >= 0 ? '+' : ''}{pct(v.lift, 0)}</div>}
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex items-center gap-1">
@@ -589,7 +580,7 @@ function DetalheTeste({ id }) {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1">
-                        <button onClick={() => setVariacao(v)} className="px-2.5 py-1.5 rounded-lg border border-rl-border text-xs text-rl-subtle hover:text-rl-text flex items-center gap-1">
+                        <button onClick={() => setVariacao(v)} className="btn-secondary btn-sm">
                           <Pencil className="w-3.5 h-3.5" />{t('testesAB.detalhe.editarVariacao')}
                         </button>
                         {teste.status !== 'encerrado' && teste.status !== 'rascunho' && (
@@ -635,7 +626,7 @@ function DetalheTeste({ id }) {
             <span className={`text-xs ${totalPeso === 100 ? 'text-rl-muted' : 'text-rl-red'}`}>
               {totalPeso === 100 ? (teste.status === 'rodando' ? t('testesAB.detalhe.pesosAvisoRodando') : '') : t('testesAB.detalhe.pesosDevemSomar', { total: totalPeso })}
             </span>
-            <button disabled={ocupado || totalPeso !== 100} onClick={guardarPesos} className="btn-primary !px-4 !py-2 text-sm disabled:opacity-50">{t('testesAB.detalhe.salvarPesos')}</button>
+            <button disabled={ocupado || totalPeso !== 100} onClick={guardarPesos} className="btn-primary">{t('testesAB.detalhe.salvarPesos')}</button>
           </div>
         )}
       </div>
@@ -681,7 +672,7 @@ function SeletorPeriodo({ periodo, intervalo, inicio, lendo, onMudar }) {
     <div className="flex items-center gap-2 flex-wrap">
       {resumo && periodo !== 'custom' && <span className="text-xs text-rl-muted tabular-nums">{resumo}</span>}
       {lendo && <Loader2 className="w-4 h-4 animate-spin text-rl-muted" aria-label={t('testesAB.carregando')} />}
-      <label className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-rl-border bg-rl-card text-sm text-rl-text">
+      <label className="btn-secondary btn-sm flex">
         <CalendarDays className="w-4 h-4 text-rl-muted" />
         <span className="sr-only">{t('testesAB.periodo.rotulo')}</span>
         <select value={periodo} onChange={(e) => escolher(e.target.value)} className="bg-transparent outline-none cursor-pointer pr-1">
@@ -732,7 +723,7 @@ function Instalacao({ teste }) {
           <span>{t('testesAB.instalacao.passo1')}</span>
           <div className="flex items-stretch gap-2">
             <code className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-rl-surface border border-rl-border text-xs text-rl-text font-mono break-all">{trecho}</code>
-            <button onClick={copiar} className="btn-secondary !px-3 !py-2 text-xs flex items-center gap-1.5 shrink-0">
+            <button onClick={copiar} className="btn-secondary btn-sm shrink-0">
               {copiado ? <Check className="w-3.5 h-3.5 text-rl-green" /> : <Copy className="w-3.5 h-3.5" />}
               {copiado ? t('testesAB.instalacao.copiado') : t('testesAB.instalacao.copiar')}
             </button>
@@ -765,7 +756,7 @@ function LinkVariacao({ link, codigo }) {
   }
   return (
     <button type="button" onClick={copiar} title={`${t('testesAB.detalhe.linkAjuda')}\n${link}`}
-      className="mt-1 flex items-center gap-1 text-[11px] text-rl-muted hover:text-rl-text">
+      className="mt-1 flex items-center gap-1 text-2xs text-rl-muted hover:text-rl-text">
       {copiado ? <Check className="w-3 h-3 text-rl-green" /> : <Copy className="w-3 h-3" />}
       <span>{copiado ? t('testesAB.instalacao.copiado') : t('testesAB.detalhe.link')}</span>
       <code className="px-1 rounded bg-rl-surface text-rl-subtle">?{PARAM_URL}={codigo}</code>
@@ -835,58 +826,58 @@ function VariacaoModal({ teste, variacao, onClose, onSalvo }) {
           <h2 className="text-lg font-bold text-rl-text">{variacao ? t('testesAB.variacao.tituloEditar') : t('testesAB.variacao.tituloNova')}</h2>
           <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-rl-muted hover:text-rl-text"><X className="w-4 h-4" /></button>
         </div>
-        <Campo rotulo={t('testesAB.variacao.nome')}>
+        <Field envolve label={t('testesAB.variacao.nome')}>
           <input autoFocus className="input-field" value={nome} onChange={(e) => setNome(e.target.value)} placeholder={t('testesAB.variacao.nomePh')} />
-        </Campo>
-        <Campo rotulo={t('testesAB.variacao.hipotese')}>
+        </Field>
+        <Field envolve label={t('testesAB.variacao.hipotese')}>
           <textarea className="input-field min-h-[60px]" value={hipotese} onChange={(e) => setHipotese(e.target.value)} placeholder={t('testesAB.variacao.hipotesePh')} />
-        </Campo>
+        </Field>
 
-        <Campo rotulo={t('testesAB.variacao.codigo')}>
+        <Field envolve label={t('testesAB.variacao.codigo')}>
           <input className="input-field" value={codigo} onChange={(e) => setCodigo(e.target.value)}
             onBlur={() => setCodigo((c) => normalizarCodigo(c))}
             placeholder={variacao ? '' : t('testesAB.variacao.codigoPh')} />
-          <p className="text-[11px] text-rl-muted mt-1">
+          <p className="text-2xs text-rl-muted mt-1">
             {t('testesAB.variacao.codigoAjuda')}
             {exemploUrl && <> <code className="break-all text-rl-subtle">{exemploUrl}</code></>}
           </p>
-        </Campo>
+        </Field>
 
         {original && <p className="text-xs text-rl-muted">{t('testesAB.variacao.originalAviso')}</p>}
 
         {!original && teste.tipo === 'pagina' && (
-          <Campo rotulo={t('testesAB.variacao.url')}>
+          <Field envolve label={t('testesAB.variacao.url')}>
             <input className="input-field" type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" />
-          </Campo>
+          </Field>
         )}
 
         {!original && teste.tipo === 'texto' && (
           <div className="space-y-3">
             <div>
               <p className="text-xs font-semibold text-rl-subtle">{t('testesAB.variacao.conteudo')}</p>
-              <p className="text-[11px] text-rl-muted">{t('testesAB.variacao.conteudoAjuda')}</p>
+              <p className="text-2xs text-rl-muted">{t('testesAB.variacao.conteudoAjuda')}</p>
             </div>
             {slots.map((s) => (
-              <Campo key={s} rotulo={<code className="text-rl-text">data-ab=&quot;{s}&quot;</code>}>
+              <Field envolve key={s} label={<code className="text-rl-text">data-ab=&quot;{s}&quot;</code>}>
                 <textarea
                   className="input-field min-h-[56px]"
                   value={conteudo[s] || ''}
                   onChange={(e) => setConteudo((c) => ({ ...c, [s]: e.target.value }))}
                 />
-              </Campo>
+              </Field>
             ))}
             <div className="flex items-center gap-2">
               <input className="input-field !py-2" value={novoSlot} onChange={(e) => setNovoSlot(e.target.value)} placeholder={t('testesAB.variacao.novoCampoPh')}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); adicionarSlot() } }} />
-              <button type="button" onClick={adicionarSlot} className="btn-secondary !px-3 !py-2 text-xs shrink-0">{t('testesAB.variacao.adicionarCampo')}</button>
+              <button type="button" onClick={adicionarSlot} className="btn-secondary btn-sm shrink-0">{t('testesAB.variacao.adicionarCampo')}</button>
             </div>
           </div>
         )}
 
         {erro && <p className="text-sm text-rl-red">{erro}</p>}
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="btn-secondary !px-4 !py-2 text-sm">{t('testesAB.form.cancelar')}</button>
-          <button type="submit" disabled={salvando} className="btn-primary !px-4 !py-2 text-sm flex items-center gap-2">
+          <button type="button" onClick={onClose} className="btn-secondary">{t('testesAB.form.cancelar')}</button>
+          <button type="submit" disabled={salvando} className="btn-primary">
             {salvando && <Loader2 className="w-4 h-4 animate-spin" />}
             {t('testesAB.variacao.salvar')}
           </button>

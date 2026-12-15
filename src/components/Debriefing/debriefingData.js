@@ -1,9 +1,11 @@
-import { todayISO } from '../../lib/utils'
+import { todayISO, corToken } from '../../lib/utils'
 import { t, localeAtual } from '../../i18n'
 // Constantes compartilhadas pelo módulo de Debriefing.
 // Os rótulos (`label`, `desc`, `rotulo`) saem no idioma atual a cada leitura
 // (locales/{pt,en}/central.js); o `id` é o valor gravado em debriefing.ads[] e não muda.
 // Também servem o portal, /aprovacao/:token e a Central de LPs.
+
+export const tom = (nome) => ({ color: corToken(nome), bgColor: corToken(nome, 0.12), borderColor: corToken(nome, 0.35) })
 
 // ─── Status do anúncio ────────────────────────────────────────────────────────
 export const STATUS_OPTIONS = [
@@ -12,39 +14,29 @@ export const STATUS_OPTIONS = [
     // mas a peça ainda não foi produzida.
     id: 'rascunho',
     get label() { return t('central.status.rascunho') },
-    color: '#475569',
-    bgColor: '#F1F5F9',
-    borderColor: '#CBD5E1',
+    ...tom('subtle'),
   },
   {
     // Copy aprovada pelo cliente no link da leva (Criativos com IA) — o anúncio
     // entra na central já nessa fila, esperando o designer produzir a peça.
     id: 'aprovado_edicao',
     get label() { return t('central.status.aprovado_edicao') },
-    color: '#7C3AED',
-    bgColor: '#EDE9FE',
-    borderColor: '#C4B5FD',
+    ...tom('purple'),
   },
   {
     id: 'para_subir',
     get label() { return t('central.status.para_subir') },
-    color: '#64748B',
-    bgColor: '#F1F5F9',
-    borderColor: '#CBD5E1',
+    ...tom('muted'),
   },
   {
     id: 'em_andamento',
     get label() { return t('central.status.em_andamento') },
-    color: '#0284C7',
-    bgColor: '#E0F2FE',
-    borderColor: '#7DD3FC',
+    ...tom('cyan'),
   },
   {
     id: 'finalizado',
     get label() { return t('central.status.finalizado') },
-    color: '#059669',
-    bgColor: '#D1FAE5',
-    borderColor: '#6EE7B7',
+    ...tom('green'),
   },
 ]
 
@@ -52,9 +44,9 @@ export const STATUS_BY_ID = Object.fromEntries(STATUS_OPTIONS.map((s) => [s.id, 
 
 // ─── Resultado do anúncio (quando finalizado) ────────────────────────────────
 export const RESULTADO_OPTIONS = [
-  { id: 'ruim',      get label() { return t('central.resultado.ruim') },      emoji: '😞', color: '#EF4444', bgColor: '#FEE2E2', borderColor: '#FCA5A5' },
-  { id: 'bom',       get label() { return t('central.resultado.bom') },       emoji: '👍', color: '#EAB308', bgColor: '#FEF3C7', borderColor: '#FCD34D' },
-  { id: 'excelente', get label() { return t('central.resultado.excelente') }, emoji: '🌟', color: '#15803D', bgColor: '#D1FAE5', borderColor: '#6EE7B7' },
+  { id: 'ruim',      get label() { return t('central.resultado.ruim') },      emoji: '😞', ...tom('red') },
+  { id: 'bom',       get label() { return t('central.resultado.bom') },       emoji: '👍', ...tom('gold') },
+  { id: 'excelente', get label() { return t('central.resultado.excelente') }, emoji: '🌟', ...tom('green') },
 ]
 
 export const RESULTADO_BY_ID = Object.fromEntries(RESULTADO_OPTIONS.map((r) => [r.id, r]))
@@ -183,9 +175,9 @@ export function agruparPorPasta(ads) {
 // Guardada em ad.aprovacao = { status, motivo, sugestao, decididoEm }.
 // Anúncio sem ad.aprovacao = nunca foi enviado pro cliente.
 export const APROVACAO_OPTIONS = [
-  { id: 'pendente',  get label() { return t('central.aprovacao.pendente') }, color: '#B45309', bgColor: '#FEF3C7', borderColor: '#FCD34D' },
-  { id: 'aprovado',  get label() { return t('central.aprovacao.aprovado') },   color: '#15803D', bgColor: '#D1FAE5', borderColor: '#6EE7B7' },
-  { id: 'reprovado', get label() { return t('central.aprovacao.reprovado') },  color: '#B91C1C', bgColor: '#FEE2E2', borderColor: '#FCA5A5' },
+  { id: 'pendente',  get label() { return t('central.aprovacao.pendente') }, ...tom('gold') },
+  { id: 'aprovado',  get label() { return t('central.aprovacao.aprovado') },   ...tom('green') },
+  { id: 'reprovado', get label() { return t('central.aprovacao.reprovado') },  ...tom('red') },
 ]
 
 export const APROVACAO_BY_ID = Object.fromEntries(APROVACAO_OPTIONS.map((a) => [a.id, a]))

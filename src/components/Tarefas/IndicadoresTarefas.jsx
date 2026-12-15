@@ -92,13 +92,13 @@ function useConcluidasHoje({ ativo, hoje, filtrar }) {
 const fmtH = (h, locale) => `${Number(h || 0).toLocaleString(locale, { maximumFractionDigits: h < 10 ? 1 : 0 })}h`
 
 function Ponto({ cor, vazio }) {
-  return <span className={`inline-block w-2 h-2 rounded-[2px] shrink-0 ${vazio ? 'bg-ln-ink/[0.06] border border-ln-ink/20' : ''}`} style={vazio ? undefined : { background: cor }} />
+  return <span className={`inline-block w-2 h-2 rounded-sm shrink-0 ${vazio ? 'bg-ln-ink/[0.06] border border-ln-ink/20' : ''}`} style={vazio ? undefined : { background: cor }} />
 }
 
 function Cartao({ icone: Icone, titulo, children, dica }) {
   return (
     <section className="ln-card px-3.5 py-3 min-w-0" title={dica}>
-      <p className="flex items-center gap-1.5 text-[12px] text-ln-t3"><Icone className="w-3.5 h-3.5" />{titulo}</p>
+      <p className="flex items-center gap-1.5 text-xs text-ln-t3"><Icone className="w-3.5 h-3.5" />{titulo}</p>
       {children}
     </section>
   )
@@ -107,8 +107,8 @@ function Cartao({ icone: Icone, titulo, children, dica }) {
 function Numero({ valor, rotulo, extra, cor = 'text-ln-t1' }) {
   return (
     <div className="flex items-baseline gap-1.5 mt-1.5 mb-2 min-w-0">
-      <span className={`text-[22px] leading-none font-semibold tabular vt-display ${cor}`}>{valor}</span>
-      <span className="text-[12px] text-ln-t3 truncate">{rotulo}</span>
+      <span className={`text-2xl leading-none font-semibold tabular vt-display ${cor}`}>{valor}</span>
+      <span className="text-xs text-ln-t3 truncate">{rotulo}</span>
       {extra}
     </div>
   )
@@ -163,7 +163,7 @@ export default function IndicadoresTarefas({ itens, sel, userId, membros, respFi
   if (!aberto) {
     return (
       <div className="shrink-0 flex justify-end px-4 py-1 border-b border-ln-ink/5 bg-ln-bg">
-        <button type="button" onClick={() => setAberto(true)} className={`inline-flex items-center gap-1 text-[11.5px] text-ln-t4 hover:text-ln-t2 rounded ${FOCO}`}>
+        <button type="button" onClick={() => setAberto(true)} className={`inline-flex items-center gap-1 text-xs text-ln-t4 hover:text-ln-t2 rounded ${FOCO}`}>
           <ChevronDown className="w-3 h-3" />{t('tarefasIndicadores.mostrar')}
         </button>
       </div>
@@ -184,17 +184,17 @@ export default function IndicadoresTarefas({ itens, sel, userId, membros, respFi
           <Numero
             valor={hojeR.concluidas}
             rotulo={t('tarefasIndicadores.hoje.finalizadas', { count: hojeR.concluidas })}
-            extra={hojeR.total > 0 ? <span className="ml-auto text-[12px] font-semibold tabular text-ln-green">{hojeR.pct}%</span> : null}
+            extra={hojeR.total > 0 ? <span className="ml-auto text-xs font-semibold tabular text-ln-green">{hojeR.pct}%</span> : null}
           />
           <div className="h-2 rounded-full bg-ln-ink/[0.06] overflow-hidden">
             <div className="h-full rounded-full bg-ln-green transition-[width]" style={{ width: `${hojeR.pct}%` }} />
           </div>
-          <div className="flex justify-between gap-2 text-[11.5px] text-ln-t3 mt-1.5">
+          <div className="flex justify-between gap-2 text-xs text-ln-t3 mt-1.5">
             <span className="inline-flex items-center gap-1 min-w-0"><Ponto cor="rgb(var(--ln-green))" /><span className="truncate">{t('tarefasIndicadores.hoje.outrasDatas', { count: hojeR.deOutrasDatas })}</span></span>
             <span className="inline-flex items-center gap-1 min-w-0"><Ponto vazio /><span className="truncate">{t('tarefasIndicadores.hoje.pendentes', { count: hojeR.pendentes })}</span></span>
           </div>
           {hojeR.atrasadas > 0 && (
-            <p className="flex items-center gap-1 text-[11.5px] text-ln-red mt-2 pt-1.5 border-t border-ln-ink/[0.06]">
+            <p className="flex items-center gap-1 text-xs text-ln-red mt-2 pt-1.5 border-t border-ln-ink/[0.06]">
               <AlertCircle className="w-3 h-3" />{t('tarefasIndicadores.hoje.atrasadas', { count: hojeR.atrasadas })}
             </p>
           )}
@@ -205,13 +205,13 @@ export default function IndicadoresTarefas({ itens, sel, userId, membros, respFi
           <Numero
             valor={fmtH(feitas + carga.horas, locale)}
             rotulo={capacidade > 0 ? t('tarefasIndicadores.horas.deCapacidade', { h: fmtH(capacidade, locale) }) : membrosDasPessoas.length ? t('tarefasIndicadores.horas.diaNaoUtil') : t('tarefasIndicadores.horas.semCapacidade')}
-            extra={barra.ocupacaoPct != null ? <span className={`ml-auto text-[12px] font-semibold tabular ${barra.ocupacaoPct > 100 ? 'text-ln-red' : barra.ocupacaoPct >= 85 ? 'text-ln-yellow' : 'text-ln-t2'}`}>{barra.ocupacaoPct}%</span> : null}
+            extra={barra.ocupacaoPct != null ? <span className={`ml-auto text-xs font-semibold tabular ${barra.ocupacaoPct > 100 ? 'text-ln-red' : barra.ocupacaoPct >= 85 ? 'text-ln-yellow' : 'text-ln-t2'}`}>{barra.ocupacaoPct}%</span> : null}
           />
           <div className="relative h-2 rounded-full bg-ln-ink/[0.06] overflow-hidden">
             <div className="absolute inset-y-0 left-0 rounded-full bg-ln-accent/30" style={{ width: `${Math.min(100, barra.feitasPct + barra.aFazerPct)}%` }} />
             <div className="absolute inset-y-0 left-0 rounded-full bg-ln-accent" style={{ width: `${Math.min(100, barra.feitasPct)}%` }} />
           </div>
-          <div className="flex justify-between gap-2 text-[11.5px] text-ln-t3 mt-1.5">
+          <div className="flex justify-between gap-2 text-xs text-ln-t3 mt-1.5">
             <span className="inline-flex items-center gap-1 min-w-0"><Ponto cor="rgb(var(--ln-accent))" /><span className="truncate">{t('tarefasIndicadores.horas.feitas', { h: segFeitos == null ? '…' : fmtH(feitas, locale) })}</span></span>
             <span className="inline-flex items-center gap-1 min-w-0"><Ponto cor="rgb(var(--ln-accent) / 0.3)" /><span className="truncate">{t('tarefasIndicadores.horas.aFazer', { h: fmtH(carga.horas, locale) })}</span></span>
             {barra.livres != null && (barra.excedente > 0
@@ -219,7 +219,7 @@ export default function IndicadoresTarefas({ itens, sel, userId, membros, respFi
               : <span className="truncate">{t('tarefasIndicadores.horas.livres', { h: fmtH(barra.livres, locale) })}</span>)}
           </div>
           {(carga.semEstimativa > 0 || carga.atrasadas > 0) && (
-            <div className="mt-2 pt-1.5 border-t border-ln-ink/[0.06] space-y-0.5 text-[11.5px]">
+            <div className="mt-2 pt-1.5 border-t border-ln-ink/[0.06] space-y-0.5 text-xs">
               {carga.semEstimativa > 0 && (
                 <p className="flex items-center gap-1 text-ln-yellow" title={t('tarefasIndicadores.horas.semEstimativaDica')}>
                   <AlertTriangle className="w-3 h-3 shrink-0" /><span className="truncate">{t('tarefasIndicadores.horas.semEstimativa', { count: carga.semEstimativa })}</span>
@@ -240,7 +240,7 @@ export default function IndicadoresTarefas({ itens, sel, userId, membros, respFi
           <div className="flex h-2 rounded-full overflow-hidden gap-[2px] bg-ln-ink/[0.06]">
             {prio.total > 0 && prio.faixas.map((f) => f.n > 0 && <div key={f.key} style={{ width: `${(f.n / prio.total) * 100}%`, background: f.cor }} />)}
           </div>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11.5px] text-ln-t3 mt-1.5">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs text-ln-t3 mt-1.5">
             {prio.faixas.map((f) => (
               <span key={f.key} className="inline-flex items-center gap-1"><Ponto cor={f.cor} />{rotuloPrioridade(f.key)} <b className="font-semibold text-ln-t1 tabular">{f.n}</b></span>
             ))}

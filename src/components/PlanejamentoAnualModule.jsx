@@ -129,7 +129,7 @@ function SectionNav({ active, setActive, data }) {
         <button key={s.id} onClick={() => setActive(s.id)}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-medium transition-all ${
             active === s.id
-              ? 'bg-gradient-rl text-white border-transparent shadow-glow'
+              ? 'bg-gradient-rl text-white border-transparent'
               : 'bg-rl-surface border-rl-border text-rl-muted hover:text-rl-text hover:border-rl-green/30'
           }`}>
           <span>{s.emoji}</span>
@@ -163,7 +163,7 @@ function ConfigSection({ data, onChange }) {
             onChange={e => onChange({ ...s, metaAnual: e.target.value })} prefix="R$" hint={t('planejamentoAnual.config.metaDica')} />
         </div>
         {crescimento !== null && (
-          <div className={`flex items-center gap-2 px-4 py-3 rounded-xl border ${crescimento >= 0 ? 'bg-rl-green/8 border-rl-green/25 text-rl-green' : 'bg-red-500/8 border-red-500/25 text-red-400'}`}>
+          <div className={`flex items-center gap-2 px-4 py-3 rounded-xl border ${crescimento >= 0 ? 'bg-rl-green/8 border-rl-green/25 text-rl-green' : 'bg-rl-red/[0.08] border-rl-red/25 text-rl-red'}`}>
             <TrendingUp className="w-4 h-4 shrink-0" />
             <span className="text-sm font-semibold">
               {t('planejamentoAnual.config.crescimento', { pct: `${crescimento >= 0 ? '+' : ''}${crescimento.toFixed(1)}` })}
@@ -219,7 +219,7 @@ function ProdutosSection({ produtos, onChange }) {
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-rl-text">{t('planejamentoAnual.produtos.produtoN', { n: i + 1 })}</span>
             {produtos.length > 1 && (
-              <button onClick={() => remove(p.id)} className="p-1.5 text-rl-muted hover:text-red-400 rounded-lg transition-colors">
+              <button onClick={() => remove(p.id)} className="p-1.5 text-rl-muted hover:text-rl-red rounded-lg transition-colors">
                 <Trash2 className="w-4 h-4" />
               </button>
             )}
@@ -327,7 +327,7 @@ function CustosSection({ custos, onChange }) {
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-rl-muted text-sm">R$</span>
             <input type="number" value={c.valor} onChange={e => upd(c.id,'valor',e.target.value)} className="input-field pl-8 text-right" placeholder="0" />
           </div>
-          <button onClick={() => remove(c.id)} className="p-1.5 text-rl-muted hover:text-red-400 rounded-lg transition-colors shrink-0">
+          <button onClick={() => remove(c.id)} className="p-1.5 text-rl-muted hover:text-rl-red rounded-lg transition-colors shrink-0">
             <Trash2 className="w-4 h-4" />
           </button>
         </div>
@@ -361,7 +361,7 @@ function RHSection({ rh, onChange }) {
         <div key={r.id} className="glass-card p-5 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-rl-text">{t('planejamentoAnual.rh.colaboradorN', { n: i + 1 })}</span>
-            <button onClick={() => remove(r.id)} className="p-1.5 text-rl-muted hover:text-red-400 rounded-lg transition-colors">
+            <button onClick={() => remove(r.id)} className="p-1.5 text-rl-muted hover:text-rl-red rounded-lg transition-colors">
               <Trash2 className="w-4 h-4" />
             </button>
           </div>
@@ -416,14 +416,14 @@ function DRERow({ label, value, bold, negative, highlight, isPct, isRatio, thres
 
   if (value != null && !isNaN(value) && isFinite(value)) {
     if (isPct)        display = fmtPct(value)
-    else if (isRatio) { display = value.toFixed(2) + 'x'; color = value >= (threshold||3) ? 'text-rl-green' : 'text-red-400' }
+    else if (isRatio) { display = value.toFixed(2) + 'x'; color = value >= (threshold||3) ? 'text-rl-green' : 'text-rl-red' }
     else              { display = fmtCurrency(Math.abs(value)); if (negative && value !== 0) display = `(${display})` }
 
     if      (highlight === 'green')  color = 'text-rl-green'
     else if (highlight === 'cyan')   color = 'text-rl-cyan'
     else if (highlight === 'purple') color = 'text-rl-purple'
     else if (highlight === 'gold')   color = 'text-rl-gold'
-    else if (highlight === 'red')    color = 'text-red-400'
+    else if (highlight === 'red')    color = 'text-rl-red'
     else if (negative && !isRatio)   color = 'text-rl-muted'
   }
 
@@ -517,12 +517,12 @@ function DRESection({ setup, produtos, funil, custos, rh, realizado, onRealizado
                         className="w-28 text-right bg-rl-surface border border-rl-border rounded-lg px-2 py-1 text-xs text-rl-text focus:outline-none focus:border-rl-purple/50"
                         placeholder="—" />
                     </td>
-                    <td className={`py-2.5 px-3 text-right font-medium hidden sm:table-cell ${real===0?'text-rl-muted':delta>=0?'text-rl-green':'text-red-400'}`}>
+                    <td className={`py-2.5 px-3 text-right font-medium hidden sm:table-cell ${real===0?'text-rl-muted':delta>=0?'text-rl-green':'text-rl-red'}`}>
                       {real > 0 ? `${delta>=0?'+':''}${fmtCurrency(delta)}` : '—'}
                     </td>
                     <td className="py-2.5 pl-3 hidden sm:table-cell">
                       {pct ? (
-                        <span className={`px-1.5 py-0.5 rounded text-xs font-bold ${pct>=1?'bg-rl-green/15 text-rl-green':'bg-red-500/15 text-red-400'}`}>
+                        <span className={`px-1.5 py-0.5 rounded text-xs font-bold ${pct>=1?'bg-rl-green/15 text-rl-green':'bg-rl-red/15 text-rl-red'}`}>
                           {(pct*100).toFixed(0)}%
                         </span>
                       ) : '—'}
@@ -550,7 +550,7 @@ function DRESection({ setup, produtos, funil, custos, rh, realizado, onRealizado
           <div className="flex gap-1 flex-wrap">
             {MONTHS.map((m,i) => (
               <button key={m} onClick={() => setSelMonth(i)}
-                className={`px-2 py-1 rounded text-xs font-medium transition-all ${selMonth===i?'bg-rl-purple text-white':'text-rl-muted hover:text-rl-text'}`}>
+                className={`px-2 py-1 rounded text-xs font-medium transition-all ${selMonth===i?'bg-rl-fill text-white':'text-rl-muted hover:text-rl-text'}`}>
                 {m}
               </button>
             ))}

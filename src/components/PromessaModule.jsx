@@ -104,7 +104,7 @@ Para cada headline use exatamente este formato:
 
 function Tag({ text, onRemove }) {
   return (
-    <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg bg-rl-purple/10 border border-rl-purple/20 text-rl-purple font-medium">
+    <span className="inline-flex items-center gap-1 text-2xs px-2.5 py-1 rounded-lg bg-rl-purple/10 border border-rl-purple/20 text-rl-purple font-medium">
       {text}
       {onRemove && (
         <button onClick={onRemove} className="ml-0.5 text-rl-purple/60 hover:text-rl-purple transition-colors">
@@ -129,7 +129,7 @@ function AddItemRow({ value, onChange, onAdd, placeholder }) {
       <button
         onClick={onAdd}
         disabled={!value.trim()}
-        className="flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold bg-rl-purple/10 border border-rl-purple/25 text-rl-purple hover:bg-rl-purple/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+        className="btn-soft btn-sm"
       >
         <Plus className="w-3.5 h-3.5" />
         {t('comum.adicionar')}
@@ -249,21 +249,21 @@ function HeadlineCard({ block, index, editedData, onSaveEdit, onDelete, onRegene
       {/* ── Header row ── */}
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[10px] font-bold text-rl-muted uppercase tracking-wider">
+          <span className="text-2xs font-bold text-rl-muted uppercase tracking-wider">
             {t('promessa.headlineN', { n: index + 1 })}
           </span>
           {angle && (
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-rl-purple/10 border border-rl-purple/20 text-rl-purple font-semibold">
+            <span className="text-2xs px-2 py-0.5 rounded-full bg-rl-purple/10 border border-rl-purple/20 text-rl-purple font-semibold">
               {angle}
             </span>
           )}
           {wasEdited && !isEditing && !isRegenerating && (
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-rl-gold/10 border border-rl-gold/20 text-rl-gold font-semibold">
+            <span className="text-2xs px-2 py-0.5 rounded-full bg-rl-gold/10 border border-rl-gold/20 text-rl-gold font-semibold">
               {t('promessa.editada')}
             </span>
           )}
           {isRegenerating && (
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-rl-purple/10 border border-rl-purple/20 text-rl-purple font-semibold flex items-center gap-1">
+            <span className="text-2xs px-2 py-0.5 rounded-full bg-rl-purple/10 border border-rl-purple/20 text-rl-purple font-semibold flex items-center gap-1">
               <Loader2 className="w-2.5 h-2.5 animate-spin" /> {t('promessa.gerando')}
             </span>
           )}
@@ -274,13 +274,13 @@ function HeadlineCard({ block, index, editedData, onSaveEdit, onDelete, onRegene
             <>
               <button
                 onClick={saveEdit}
-                className="flex items-center gap-1.5 text-[10px] px-2.5 py-1.5 rounded-lg bg-rl-purple text-white font-semibold hover:bg-rl-purple/90 transition-all"
+                className="btn-primary btn-sm"
               >
                 <Check className="w-3 h-3" /> {t('comum.salvar')}
               </button>
               <button
                 onClick={cancelEdit}
-                className="flex items-center gap-1.5 text-[10px] px-2.5 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+                className="btn-secondary btn-sm"
               >
                 <X className="w-3 h-3" /> {t('comum.cancelar')}
               </button>
@@ -291,7 +291,7 @@ function HeadlineCard({ block, index, editedData, onSaveEdit, onDelete, onRegene
                 onClick={handleRegenerate}
                 disabled={busy}
                 title={t('promessa.refazerDica')}
-                className="flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-lg bg-rl-purple/10 border border-rl-purple/20 text-rl-purple hover:bg-rl-purple/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                className="flex items-center gap-1.5 text-2xs px-2.5 py-1 rounded-lg bg-rl-purple/10 border border-rl-purple/20 text-rl-purple hover:bg-rl-purple/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
                 <RefreshCw className={`w-3 h-3 ${isRegenerating ? 'animate-spin' : ''}`} />
                 {isRegenerating ? t('promessa.gerando') : t('promessa.refazer')}
@@ -299,14 +299,14 @@ function HeadlineCard({ block, index, editedData, onSaveEdit, onDelete, onRegene
               <button
                 onClick={startEdit}
                 disabled={busy}
-                className="flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-purple hover:bg-rl-purple/5 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                className="flex items-center gap-1.5 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-purple hover:bg-rl-purple/5 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
                 <Pencil className="w-3 h-3" /> {t('comum.editar')}
               </button>
               <button
                 onClick={handleCopy}
                 disabled={busy}
-                className="flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-text disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                className="flex items-center gap-1.5 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-text disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
                 {copied ? <CheckCheck className="w-3 h-3 text-rl-green" /> : <Copy className="w-3 h-3" />}
                 {copied ? t('comum.copiado') : t('comum.copiar')}
@@ -314,10 +314,10 @@ function HeadlineCard({ block, index, editedData, onSaveEdit, onDelete, onRegene
               <button
                 onClick={handleDelete}
                 disabled={busy}
-                className={`flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
+                className={`flex items-center gap-1.5 text-2xs px-2.5 py-1 rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
                   confirmDelete
-                    ? 'bg-red-500 text-white font-semibold hover:bg-red-600'
-                    : 'bg-rl-surface text-rl-muted hover:text-red-400 hover:bg-red-50/10'
+                    ? 'bg-rl-red-fill text-white font-semibold hover:brightness-110'
+                    : 'bg-rl-surface text-rl-muted hover:text-rl-red hover:bg-rl-red/10'
                 }`}
               >
                 <Trash2 className="w-3 h-3" />
@@ -354,13 +354,13 @@ function HeadlineCard({ block, index, editedData, onSaveEdit, onDelete, onRegene
       {/* ── Headline / Subheadline (leitura; escondidas durante a regeneração) ── */}
       {!isRegenerating && !isEditing && (
         <div className="mb-3">
-          <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wider mb-1.5">{t('promessa.headline')}</p>
+          <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider mb-1.5">{t('promessa.headline')}</p>
           <p className="text-sm font-semibold text-rl-text leading-relaxed">{displayHeadline}</p>
         </div>
       )}
       {!isRegenerating && !isEditing && displaySub && (
         <div className="mb-3">
-          <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wider mb-1.5">{t('promessa.subheadline')}</p>
+          <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider mb-1.5">{t('promessa.subheadline')}</p>
           <p className="text-sm text-rl-text leading-relaxed">{displaySub}</p>
         </div>
       )}
@@ -370,14 +370,14 @@ function HeadlineCard({ block, index, editedData, onSaveEdit, onDelete, onRegene
         <div className="mt-3 pt-3 border-t border-rl-border/40 grid grid-cols-1 sm:grid-cols-2 gap-2">
           {dor && (
             <div>
-              <p className="text-[9px] font-bold text-rl-muted uppercase tracking-wider mb-0.5">{t('promessa.dorResultado')}</p>
-              <p className="text-[11px] text-rl-muted">{dor}</p>
+              <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider mb-0.5">{t('promessa.dorResultado')}</p>
+              <p className="text-2xs text-rl-muted">{dor}</p>
             </div>
           )}
           {obj && (
             <div>
-              <p className="text-[9px] font-bold text-rl-muted uppercase tracking-wider mb-0.5">{t('promessa.objecoesRemovidas')}</p>
-              <p className="text-[11px] text-rl-muted">{obj}</p>
+              <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider mb-0.5">{t('promessa.objecoesRemovidas')}</p>
+              <p className="text-2xs text-rl-muted">{obj}</p>
             </div>
           )}
         </div>
@@ -385,9 +385,9 @@ function HeadlineCard({ block, index, editedData, onSaveEdit, onDelete, onRegene
 
       {/* ── Regen error ── */}
       {regenError && (
-        <div className="mt-3 flex items-center gap-2 px-3 py-2 rounded-lg bg-red-400/10 border border-red-400/20">
-          <AlertCircle className="w-3.5 h-3.5 text-red-400 shrink-0" />
-          <p className="text-xs text-red-400">{regenError}</p>
+        <div className="mt-3 flex items-center gap-2 px-3 py-2 rounded-lg bg-rl-red/10 border border-rl-red/20">
+          <AlertCircle className="w-3.5 h-3.5 text-rl-red shrink-0" />
+          <p className="text-xs text-rl-red">{regenError}</p>
         </div>
       )}
     </div>
@@ -421,19 +421,19 @@ function ResultBlock({ content, editedBlocks, onSaveEdit, deletedBlocks, onDelet
             {t('promessa.ativas', { count: activeCount })}
           </span>
           {editedCount > 0 && (
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-rl-gold/10 border border-rl-gold/20 text-rl-gold font-semibold">
+            <span className="text-2xs px-2 py-0.5 rounded-full bg-rl-gold/10 border border-rl-gold/20 text-rl-gold font-semibold">
               {t('promessa.editadas', { count: editedCount })}
             </span>
           )}
           {deletedCount > 0 && (
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-400/10 border border-red-400/20 text-red-400 font-semibold">
+            <span className="text-2xs px-2 py-0.5 rounded-full bg-rl-red/10 border border-rl-red/20 text-rl-red font-semibold">
               {t('promessa.excluidas', { count: deletedCount })}
             </span>
           )}
         </div>
         <button
           onClick={copyAll}
-          className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all"
+          className="btn-secondary btn-sm"
         >
           {allCopied ? <CheckCheck className="w-3.5 h-3.5 text-rl-green" /> : <Copy className="w-3.5 h-3.5" />}
           {allCopied ? t('promessa.tudoCopiado') : t('promessa.copiarTudo')}
@@ -466,7 +466,7 @@ function ResultBlock({ content, editedBlocks, onSaveEdit, deletedBlocks, onDelet
       {/* Tabela final / blocos extras */}
       {otherBlocks.length > 0 && activeCount > 0 && (
         <div className="glass-card p-4">
-          <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wider mb-3">{t('promessa.mapaCobertura')}</p>
+          <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider mb-3">{t('promessa.mapaCobertura')}</p>
           <div className="text-xs text-rl-muted whitespace-pre-wrap leading-relaxed">
             {otherBlocks.join('\n\n')}
           </div>
@@ -734,7 +734,7 @@ Com base nessas informações, crie 10 headlines e subheadlines seguindo todas a
             </div>
             <div>
               <p className="text-xs font-bold text-rl-text">{t('promessa.persona')}</p>
-              <p className="text-[10px] text-rl-muted">{t('promessa.personaDica')}</p>
+              <p className="text-2xs text-rl-muted">{t('promessa.personaDica')}</p>
             </div>
           </div>
           <div className="space-y-1.5">
@@ -767,7 +767,7 @@ Com base nessas informações, crie 10 headlines e subheadlines seguindo todas a
             </div>
             <div>
               <p className="text-xs font-bold text-rl-text">{t('promessa.produto')}</p>
-              <p className="text-[10px] text-rl-muted">{t('promessa.produtoDica')}</p>
+              <p className="text-2xs text-rl-muted">{t('promessa.produtoDica')}</p>
             </div>
           </div>
           {produtos.length === 0 ? (
@@ -790,7 +790,7 @@ Com base nessas informações, crie 10 headlines e subheadlines seguindo todas a
                     {selectedProdutoIds.has(p.id) && <CheckCircle2 className="w-3 h-3 text-white" />}
                   </div>
                   <span className="flex-1 truncate">{p.nome || t('promessa.produtoN', { n: produtos.indexOf(p) + 1 })}</span>
-                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-rl-surface border border-rl-border text-rl-muted">
+                  <span className="text-2xs px-1.5 py-0.5 rounded bg-rl-surface border border-rl-border text-rl-muted">
                     {p.tipo === 'servico' ? t('promessa.servico') : t('promessa.produtoTipo')}
                   </span>
                 </button>
@@ -808,7 +808,7 @@ Com base nessas informações, crie 10 headlines e subheadlines seguindo todas a
           </div>
           <div>
             <p className="text-xs font-bold text-rl-text">{t('promessa.objetivo')}</p>
-            <p className="text-[10px] text-rl-muted mt-0.5">
+            <p className="text-2xs text-rl-muted mt-0.5">
               {t('promessa.objetivoDica')}
             </p>
           </div>
@@ -820,7 +820,7 @@ Com base nessas informações, crie 10 headlines e subheadlines seguindo todas a
           rows={5}
           className="w-full px-4 py-3.5 rounded-xl border border-rl-border bg-rl-surface/60 text-sm text-rl-text placeholder:text-rl-muted/50 outline-none resize-none focus:border-rl-purple/50 focus:ring-1 focus:ring-rl-purple/20 transition-colors leading-relaxed"
         />
-        <p className="text-[10px] text-rl-muted mt-2">
+        <p className="text-2xs text-rl-muted mt-2">
           {t('promessa.objetivoRodape')}
         </p>
       </div>
@@ -833,7 +833,7 @@ Com base nessas informações, crie 10 headlines e subheadlines seguindo todas a
           </div>
           <div>
             <p className="text-xs font-bold text-rl-text">{t('promessa.sinais')}</p>
-            <p className="text-[10px] text-rl-muted mt-0.5">
+            <p className="text-2xs text-rl-muted mt-0.5">
               {t('promessa.sinaisDica')}
               {activePersona && <span className="text-rl-blue ml-1">· {t('promessa.daPersona', { nome: activePersona.name })}</span>}
             </p>
@@ -847,7 +847,7 @@ Com base nessas informações, crie 10 headlines e subheadlines seguindo todas a
             {sinais.length === 0 && (
               <div className="flex items-center gap-2 mb-3 px-3 py-2 rounded-lg bg-rl-gold/5 border border-rl-gold/20">
                 <AlertCircle className="w-3.5 h-3.5 text-rl-gold shrink-0" />
-                <p className="text-[11px] text-rl-gold">{t('promessa.sinaisVazio')}</p>
+                <p className="text-2xs text-rl-gold">{t('promessa.sinaisVazio')}</p>
               </div>
             )}
 
@@ -865,7 +865,7 @@ Com base nessas informações, crie 10 headlines e subheadlines seguindo todas a
               onAdd={addSinal}
               placeholder={t('promessa.sinaisPh')}
             />
-            <p className="text-[10px] text-rl-muted mt-1.5">
+            <p className="text-2xs text-rl-muted mt-1.5">
               {t('promessa.sinaisRodape')}
             </p>
           </>
@@ -880,7 +880,7 @@ Com base nessas informações, crie 10 headlines e subheadlines seguindo todas a
           </div>
           <div>
             <p className="text-xs font-bold text-rl-text">{t('promessa.resultado')}</p>
-            <p className="text-[10px] text-rl-muted mt-0.5">
+            <p className="text-2xs text-rl-muted mt-0.5">
               {t('promessa.resultadoDica')}
               {activePersona && <span className="text-rl-blue ml-1">· {t('promessa.daPersona', { nome: activePersona.name })}</span>}
             </p>
@@ -894,7 +894,7 @@ Com base nessas informações, crie 10 headlines e subheadlines seguindo todas a
             {resultados.length === 0 && (
               <div className="flex items-center gap-2 mb-3 px-3 py-2 rounded-lg bg-rl-gold/5 border border-rl-gold/20">
                 <AlertCircle className="w-3.5 h-3.5 text-rl-gold shrink-0" />
-                <p className="text-[11px] text-rl-gold">{t('promessa.resultadoVazio')}</p>
+                <p className="text-2xs text-rl-gold">{t('promessa.resultadoVazio')}</p>
               </div>
             )}
 
@@ -912,7 +912,7 @@ Com base nessas informações, crie 10 headlines e subheadlines seguindo todas a
               onAdd={addResultado}
               placeholder={t('promessa.resultadoPh')}
             />
-            <p className="text-[10px] text-rl-muted mt-1.5">
+            <p className="text-2xs text-rl-muted mt-1.5">
               {t('promessa.resultadoRodape')}
             </p>
           </>
@@ -921,7 +921,7 @@ Com base nessas informações, crie 10 headlines e subheadlines seguindo todas a
 
       {/* ── Checklist de prontidão ─────────────────────────────────────────── */}
       <div className="glass-card p-4">
-        <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wider mb-3">{t('promessa.prontoGerar')}</p>
+        <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider mb-3">{t('promessa.prontoGerar')}</p>
         <div className="space-y-1.5">
           {[
             { k: 'persona',   ok: !!selectedPersonaId,         label: t('promessa.check.persona'),                                   required: true },
@@ -934,7 +934,7 @@ Com base nessas informações, crie 10 headlines e subheadlines seguindo todas a
               <CheckCircle2 className={`w-4 h-4 shrink-0 transition-colors ${ok ? 'text-rl-green' : required ? 'text-rl-border' : 'text-rl-border/50'}`} />
               <span className={`text-xs transition-colors ${ok ? 'text-rl-text' : required ? 'text-rl-muted' : 'text-rl-muted/60'}`}>
                 {label}
-                {!required && <span className="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-rl-purple/10 text-rl-purple font-semibold">{t('promessa.opcional')}</span>}
+                {!required && <span className="ml-1 text-2xs px-1.5 py-0.5 rounded bg-rl-purple/10 text-rl-purple font-semibold">{t('promessa.opcional')}</span>}
               </span>
             </div>
           ))}
@@ -947,7 +947,7 @@ Com base nessas informações, crie 10 headlines e subheadlines seguindo todas a
         disabled={!canGenerate || loading}
         className={`w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl text-sm font-bold transition-all border ${
           canGenerate && !loading
-            ? 'bg-rl-purple hover:bg-rl-purple/90 border-rl-purple/30 text-white shadow-md hover:shadow-lg'
+            ? 'bg-rl-fill hover:bg-rl-fill-hover border-rl-purple/30 text-white shadow-md hover:shadow-lg'
             : 'bg-rl-surface border-rl-border text-rl-muted cursor-not-allowed'
         }`}
       >
@@ -959,9 +959,9 @@ Com base nessas informações, crie 10 headlines e subheadlines seguindo todas a
 
       {/* Error */}
       {error && (
-        <div className="flex items-start gap-2 px-4 py-3 rounded-xl bg-red-400/10 border border-red-400/25">
-          <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-          <p className="text-xs text-red-400">{error}</p>
+        <div className="flex items-start gap-2 px-4 py-3 rounded-xl bg-rl-red/10 border border-rl-red/25">
+          <AlertCircle className="w-4 h-4 text-rl-red shrink-0 mt-0.5" />
+          <p className="text-xs text-rl-red">{error}</p>
         </div>
       )}
 

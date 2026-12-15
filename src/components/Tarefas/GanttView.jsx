@@ -363,7 +363,7 @@ export default function GanttView({
       </div>
       <div className="flex-1 min-h-0 ln-card overflow-hidden flex">
         {!base.length ? (
-          <p className="flex-1 py-12 text-center text-[13px] text-ln-t4">{t('tarefas.gantt.nenhumaComDatas')}{semDatas ? t('tarefas.gantt.semInicioNemVenc', { n: semDatas }) : ''}.</p>
+          <p className="flex-1 py-12 text-center text-13 text-ln-t4">{t('tarefas.gantt.nenhumaComDatas')}{semDatas ? t('tarefas.gantt.semInicioNemVenc', { n: semDatas }) : ''}.</p>
         ) : (<>
           <GanttLista
             linhas={visiveis} cols={colsVisiveis} ctx={ctxLista} alturaLinha={ALTURA_LINHA} cabecalho={rolagem.cabecalho}

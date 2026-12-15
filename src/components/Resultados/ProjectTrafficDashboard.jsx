@@ -97,7 +97,7 @@ export default function ProjectTrafficDashboard({ project, dash, viewerExtra = '
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-red-500/30 bg-red-500/5 px-4 py-3 text-sm text-red-500 flex items-center gap-2">
+      <div className="rounded-2xl border border-rl-red/30 bg-rl-red/5 px-4 py-3 text-sm text-rl-red flex items-center gap-2">
         <AlertTriangle className="w-4 h-4 shrink-0" /> {t('resultados.dashboard.erro', { erro: error })}
       </div>
     )
@@ -109,7 +109,7 @@ export default function ProjectTrafficDashboard({ project, dash, viewerExtra = '
   if (contas.length === 0) return vazio(t('resultados.dashboard.semDados'))
 
   return (
-    <div className={cheia ? 'fx fixed inset-0 z-[70] bg-rl-bg flex flex-col' : 'space-y-3'}>
+    <div className={cheia ? 'fixed inset-0 z-[70] bg-rl-bg flex flex-col' : 'space-y-3'}>
       <div className={`flex items-center gap-1.5 flex-wrap ${cheia ? 'px-4 py-2.5 border-b border-rl-border bg-rl-card shrink-0' : ''}`}>
         {contas.length > 1 && contas.map((x, i) => (
           <button key={x.canal + x.conta} onClick={() => trocarConta(i)}
@@ -120,7 +120,7 @@ export default function ProjectTrafficDashboard({ project, dash, viewerExtra = '
         {contas.length === 1 && (
           <span className="inline-flex items-center gap-2 text-sm text-rl-subtle"><CanalLogo canal={c.canal} className="w-3.5 h-3.5" /> {CHANNEL_LABEL[c.canal]} · {c.conta}</span>
         )}
-        <button onClick={() => setCheia(v => !v)} title={cheia ? t('resultados.dashboard.minimizarEsc') : t('resultados.dashboard.verTelaCheia')} className="btn-secondary text-xs flex items-center gap-1.5 !px-3 !py-1.5 ml-auto">
+        <button onClick={() => setCheia(v => !v)} title={cheia ? t('resultados.dashboard.minimizarEsc') : t('resultados.dashboard.verTelaCheia')} className="btn-secondary btn-sm ml-auto">
           {cheia ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}{cheia ? t('resultados.dashboard.minimizar') : t('resultados.dashboard.telaCheia')}
         </button>
       </div>

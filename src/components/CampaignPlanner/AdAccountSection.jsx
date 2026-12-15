@@ -41,7 +41,7 @@ export default function AdAccountSection({
           className="flex-1 min-w-[140px] bg-transparent border border-transparent hover:border-rl-border focus:border-rl-purple rounded-md px-2 py-1 text-sm font-semibold text-rl-text outline-none transition-colors"
         />
         {falta !== 0 && (
-          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-rl-gold/10 text-rl-gold border border-rl-gold/20 whitespace-nowrap">
+          <span className="text-2xs font-medium px-1.5 py-0.5 rounded-full bg-rl-gold/10 text-rl-gold border border-rl-gold/20 whitespace-nowrap">
             {t('campanhas.contaAnuncio.funil', { status: falta > 0 ? t('campanhas.canal.falta', { pct: falta }) : t('campanhas.canal.passou', { pct: -falta }) })}
           </span>
         )}
@@ -57,11 +57,11 @@ export default function AdAccountSection({
           />
         </div>
         <span className="hidden sm:block w-[96px] text-right text-sm font-semibold text-rl-text tabular-nums">
-          {fmtBRL(derived.daily)}<span className="text-[10px] font-medium text-rl-muted">{t('campanhas.canal.porDiaSufixo')}</span>
+          {fmtBRL(derived.daily)}<span className="text-2xs font-medium text-rl-muted">{t('campanhas.canal.porDiaSufixo')}</span>
         </span>
         <button
           onClick={onDelete}
-          className="p-1.5 text-rl-muted hover:text-red-400 transition-colors shrink-0"
+          className="p-1.5 text-rl-muted hover:text-rl-red transition-colors shrink-0"
           title={t('campanhas.contaAnuncio.remover')}
         >
           <Trash2 className="w-4 h-4" />

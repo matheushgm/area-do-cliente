@@ -12,7 +12,8 @@ import {
 } from 'lucide-react'
 import Modal from '../UI/Modal'
 import { FUNNELS } from '../Kickoff/KickoffFunnelRecommendations'
-import { flattenCampaigns, TIPOS_ANUNCIO, Field } from './DebriefingAdModal'
+import { flattenCampaigns, TIPOS_ANUNCIO } from './DebriefingAdModal'
+import Field from '../UI/Field'
 import { STATUS_BY_ID, DEFAULT_STATUS, fmtDateBR, todayISO, normalizarPasta } from './debriefingData'
 import {
   ATTACHMENT_BUCKET, FORMATOS, midiaDoArquivo, lerMedidas, formatoDoArquivo, parearFeedStory,
@@ -269,7 +270,7 @@ export default function GrupoAnunciosModal({ projectId, campaignPlan, existingAd
     <Modal onClose={subindo ? undefined : onClose} maxWidth="4xl">
       <div className="flex items-start justify-between gap-4 mb-4 pb-4 border-b border-rl-border">
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-rl-muted font-bold mb-1">{t('central.grupo.kicker')}</p>
+          <p className="text-2xs uppercase tracking-wider text-rl-muted font-bold mb-1">{t('central.grupo.kicker')}</p>
           <h3 className="text-lg font-black text-rl-text leading-tight">{t('central.grupo.titulo')}</h3>
         </div>
         <button
@@ -322,7 +323,7 @@ export default function GrupoAnunciosModal({ projectId, campaignPlan, existingAd
           {lendo
             ? <span className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> {t('central.grupo.lendo')}</span>
             : <span className="flex items-center gap-2 text-sm font-semibold"><Upload className="w-4 h-4" /> {itens.length ? t('central.grupo.adicionarMais') : t('central.grupo.arraste')}</span>}
-          <span className="text-[11px] text-rl-muted">
+          <span className="text-2xs text-rl-muted">
             {t('central.grupo.formatosDica')}
           </span>
           <input
@@ -345,14 +346,14 @@ export default function GrupoAnunciosModal({ projectId, campaignPlan, existingAd
                   · {t('central.grupo.resumoArquivos', { count: itens.length, pares })}
                 </span>
               </p>
-              <p className="text-[11px] text-rl-muted">
+              <p className="text-2xs text-rl-muted">
                 {t('central.grupo.arrasteDica')}
               </p>
             </div>
             <div className="rounded-xl border border-rl-border divide-y divide-rl-border/60">
               {criativos.map((c, i) => (
                 <div key={c.id} className="flex items-center gap-3 px-3 py-2.5">
-                  <span className="text-[11px] font-bold text-rl-muted w-5 text-right shrink-0">{i + 1}</span>
+                  <span className="text-2xs font-bold text-rl-muted w-5 text-right shrink-0">{i + 1}</span>
                   <Slot item={porUid[c.feed]} formato="feed" onSoltar={(uid) => mover(uid, c.id, 'feed')} onRemover={removerArquivo} />
                   <Slot item={porUid[c.story]} formato="story" onSoltar={(uid) => mover(uid, c.id, 'story')} onRemover={removerArquivo} />
                   <div className="flex-1 min-w-0 space-y-1">
@@ -363,7 +364,7 @@ export default function GrupoAnunciosModal({ projectId, campaignPlan, existingAd
                       className="input-field w-full font-mono text-xs py-1.5"
                       maxLength={80}
                     />
-                    <p className="text-[10px] text-rl-muted truncate" title={[porUid[c.feed]?.name, porUid[c.story]?.name].filter(Boolean).join(' + ')}>
+                    <p className="text-2xs text-rl-muted truncate" title={[porUid[c.feed]?.name, porUid[c.story]?.name].filter(Boolean).join(' + ')}>
                       {tipoDe(c) === 'video' ? <Video className="w-3 h-3 inline -mt-0.5" /> : <ImageIcon className="w-3 h-3 inline -mt-0.5" />}{' '}
                       {[porUid[c.feed]?.name, porUid[c.story]?.name].filter(Boolean).join(' + ')}
                     </p>
@@ -406,11 +407,11 @@ export default function GrupoAnunciosModal({ projectId, campaignPlan, existingAd
                 <div key={it.uid} className="shrink-0 w-28 space-y-1">
                   <div className="relative w-28 h-28 rounded-lg overflow-hidden border border-rl-border bg-rl-surface">
                     <Miniatura item={it} />
-                    <span className="absolute top-1 left-1 text-[10px] font-bold px-1.5 rounded bg-black/60 text-white">{i + 1}</span>
+                    <span className="absolute top-1 left-1 text-2xs font-bold px-1.5 rounded bg-black/60 text-white">{i + 1}</span>
                     <button
                       type="button"
                       onClick={() => removerArquivo(it.uid)}
-                      className="absolute top-1 right-1 p-0.5 rounded bg-black/60 text-white hover:bg-red-500/80"
+                      className="absolute top-1 right-1 p-0.5 rounded bg-black/60 text-white hover:bg-rl-red-fill"
                       title={t('central.grupo.tirarCarrossel')}
                     >
                       <X className="w-3 h-3" />
@@ -420,7 +421,7 @@ export default function GrupoAnunciosModal({ projectId, campaignPlan, existingAd
                     <button type="button" onClick={() => moverCard(it.uid, -1)} disabled={i === 0} className="p-1 rounded text-rl-muted hover:text-rl-purple disabled:opacity-30" title={t('central.grupo.moverEsquerda')}>
                       <ArrowLeft className="w-3.5 h-3.5" />
                     </button>
-                    <span className="text-[10px] text-rl-muted truncate" title={it.name}>{it.name}</span>
+                    <span className="text-2xs text-rl-muted truncate" title={it.name}>{it.name}</span>
                     <button type="button" onClick={() => moverCard(it.uid, 1)} disabled={i === itens.length - 1} className="p-1 rounded text-rl-muted hover:text-rl-purple disabled:opacity-30" title={t('central.grupo.moverDireita')}>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
@@ -503,11 +504,11 @@ export default function GrupoAnunciosModal({ projectId, campaignPlan, existingAd
               type="checkbox"
               checked={enviarAprovacao}
               onChange={(e) => setEnviarAprovacao(e.target.checked)}
-              className="mt-0.5 accent-[#7C3AED]"
+              className="mt-0.5 accent-rl-fill"
             />
             <span>
               <span className="text-xs font-bold text-rl-text uppercase tracking-wide block">{t('central.grupo.enviarAprovacao')}</span>
-              <span className="text-[11px] text-rl-muted">{t('central.grupo.enviarAprovacaoTexto')}</span>
+              <span className="text-2xs text-rl-muted">{t('central.grupo.enviarAprovacaoTexto')}</span>
             </span>
           </label>
         </div>
@@ -515,7 +516,7 @@ export default function GrupoAnunciosModal({ projectId, campaignPlan, existingAd
 
       {/* Rodapé */}
       <div className="mt-4 pt-4 border-t border-rl-border flex items-center justify-between gap-3 flex-wrap">
-        <p className={`text-xs ${erro ? 'text-red-500' : 'text-rl-muted'}`}>
+        <p className={`text-xs ${erro ? 'text-rl-red' : 'text-rl-muted'}`}>
           {erro || (subindo
             ? t('central.grupo.subindo', { feitos: progresso.feitos, total: progresso.total })
             : bloqueio || t('central.grupo.vaiCriar', { count: planos.length }))}
@@ -524,14 +525,14 @@ export default function GrupoAnunciosModal({ projectId, campaignPlan, existingAd
           <button
             onClick={onClose}
             disabled={subindo}
-            className="text-sm font-semibold px-4 py-2 rounded-xl border border-rl-border text-rl-subtle hover:text-rl-text transition-all disabled:opacity-40"
+            className="btn-secondary"
           >
             {t('comum.cancelar')}
           </button>
           <button
             onClick={criar}
             disabled={!!bloqueio || subindo}
-            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn-primary"
           >
             {subindo && <Loader2 className="w-4 h-4 animate-spin" />}
             {planos.length > 1 ? t('central.grupo.criarN', { count: planos.length }) : t('central.grupo.criarUm')}
@@ -554,7 +555,7 @@ function ModoBotao({ ativo, onClick, Icon, titulo, texto }) {
       <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${ativo ? 'text-rl-purple' : 'text-rl-muted'}`} />
       <span>
         <span className={`text-sm font-bold block ${ativo ? 'text-rl-purple' : 'text-rl-text'}`}>{titulo}</span>
-        <span className="text-[11px] text-rl-muted">{texto}</span>
+        <span className="text-2xs text-rl-muted">{texto}</span>
       </span>
     </button>
   )
@@ -603,19 +604,19 @@ function Slot({ item, formato, onSoltar, onRemover }) {
             <button
               type="button"
               onClick={() => onRemover(item.uid)}
-              className="absolute top-0.5 right-0.5 p-0.5 rounded bg-black/60 text-white hover:bg-red-500/80"
+              className="absolute top-0.5 right-0.5 p-0.5 rounded bg-black/60 text-white hover:bg-rl-red-fill"
               title={t('central.grupo.tirarArquivo')}
             >
               <Trash2 className="w-2.5 h-2.5" />
             </button>
           </div>
         ) : (
-          <span className="absolute inset-0 flex items-center justify-center text-[9px] text-rl-muted text-center px-1">
+          <span className="absolute inset-0 flex items-center justify-center text-2xs text-rl-muted text-center px-1">
             {t('central.grupo.semFormato', { formato: FORMATOS[formato].label.toLowerCase() })}
           </span>
         )}
       </div>
-      <span className="text-[9px] font-bold uppercase tracking-wide text-rl-muted">{FORMATOS[formato].label}</span>
+      <span className="text-2xs font-bold uppercase tracking-wide text-rl-muted">{FORMATOS[formato].label}</span>
     </div>
   )
 }

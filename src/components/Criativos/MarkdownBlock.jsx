@@ -7,7 +7,7 @@ const components = {
   },
   h2({ children }) {
     return (
-      <h3 className="text-[10px] font-bold text-rl-purple uppercase tracking-wide mt-4 mb-2 first:mt-0">
+      <h3 className="text-2xs font-bold text-rl-purple uppercase tracking-wide mt-4 mb-2 first:mt-0">
         {children}
       </h3>
     )
@@ -34,7 +34,7 @@ const components = {
   },
   strong({ children }) {
     return (
-      <span className="text-[10px] font-bold text-rl-muted uppercase tracking-wider">
+      <span className="text-2xs font-bold text-rl-muted uppercase tracking-wider">
         {children}
       </span>
     )

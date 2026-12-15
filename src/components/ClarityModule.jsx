@@ -3,6 +3,7 @@ import { Loader2, RefreshCw, Plug, Unplug, MousePointerClick, AlertTriangle, Scr
 import { apiFetch } from '../lib/api'
 import { linhasDoSnapshot, agrupar, totalGeral, porPagina, porAnuncio, porCampanha, fmtSeg } from '../lib/clarity'
 import { useI18n, t, localeAtual } from '../i18n'
+import Kpi from './UI/Kpi'
 
 const fmtInt = (n) => Number(n || 0).toLocaleString(localeAtual())
 const fmtPct = (n) => (n == null ? '–' : `${n.toLocaleString(localeAtual(), { minimumFractionDigits: n < 10 ? 1 : 0, maximumFractionDigits: n < 10 ? 1 : 0 })}%`)
@@ -12,15 +13,6 @@ const fmtDia = (d) => { const [, m, dd] = d.split('-'); return localeAtual() ===
 // Cor do scroll médio: quanto da página o visitante realmente leu.
 const corScroll = (v) => (v == null ? '' : v >= 60 ? 'text-rl-green' : v >= 30 ? 'text-rl-gold' : 'text-rl-red')
 const corFrustracao = (v) => (v == null ? '' : v >= 8 ? 'text-rl-red' : v >= 3 ? 'text-rl-gold' : 'text-rl-subtle')
-
-function Kpi({ icon: Icon, label, valor, cor = '' }) {
-  return (
-    <div className="glass-card border border-rl-border/60 p-4">
-      <div className="flex items-center gap-1.5 text-[11px] text-rl-muted"><Icon className="w-3.5 h-3.5" />{label}</div>
-      <div className={`text-2xl font-bold tabular-nums mt-1 ${cor || 'text-rl-text'}`}>{valor}</div>
-    </div>
-  )
-}
 
 // Rótulo e coluna saem de `clarity.visoes.<id>` e `clarity.colunas.<id>` no render.
 const VISOES = [
@@ -55,7 +47,7 @@ function Conectar({ projectId, onConectado }) {
         className="w-full bg-rl-surface border border-rl-border rounded-xl px-3 py-2 text-xs font-mono text-rl-text"
       />
       {erro && <div className="text-sm text-rl-red flex items-center gap-1.5"><AlertTriangle className="w-4 h-4" />{erro}</div>}
-      <button onClick={conectar} disabled={busy || token.trim().length < 40} className="btn-primary flex items-center gap-2 text-sm disabled:opacity-50">
+      <button onClick={conectar} disabled={busy || token.trim().length < 40} className="btn-primary">
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plug className="w-4 h-4" />} {t('clarity.conectar.botao')}
       </button>
     </div>
@@ -107,7 +99,7 @@ export default function ClarityModule({ project }) {
       <div className="flex flex-wrap items-center gap-2">
         <div className="mr-auto">
           <div className="font-semibold text-rl-text flex items-center gap-2"><MousePointerClick className="w-4 h-4 text-rl-purple" /> {t('clarity.titulo')}</div>
-          <div className="text-[11px] text-rl-muted">
+          <div className="text-2xs text-rl-muted">
             {t('clarity.janela')}{estado?.ultimo_sync ? t('clarity.atualizado', { quando: new Date(estado.ultimo_sync).toLocaleString(locale, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) }) : ''}
             {estado?.chamadas_restantes != null ? t('clarity.restantes', { n: estado.chamadas_restantes }) : ''}
           </div>
@@ -117,7 +109,7 @@ export default function ClarityModule({ project }) {
             {dias.map((d) => <option key={d} value={d}>{fmtDia(d)}</option>)}
           </select>
         )}
-        <button onClick={() => acao('sync')} disabled={busy} className="btn-secondary !px-3 !py-1.5 flex items-center gap-1.5 text-xs">
+        <button onClick={() => acao('sync')} disabled={busy} className="btn-secondary btn-sm">
           {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />} {t('clarity.atualizar')}
         </button>
         <button
@@ -181,7 +173,7 @@ export default function ClarityModule({ project }) {
                     ))}
                   </tbody>
                 </table>
-                <p className="text-[11px] text-rl-muted mt-2">
+                <p className="text-2xs text-rl-muted mt-2">
                   {t('clarity.nota')}
                 </p>
               </div>
@@ -195,7 +187,7 @@ export default function ClarityModule({ project }) {
                 {evolucao.map((e) => (
                   <div key={e.dia} className="flex-1 flex flex-col items-center justify-end gap-1 h-full" title={t('clarity.barraTitulo', { dia: fmtDia(e.dia), n: fmtInt(e.sessoes), scroll: fmtPct(e.scroll) })}>
                     <div className="w-full rounded-t bg-rl-purple/70" style={{ height: `${Math.max(4, (e.sessoes / maxSessoes) * 100)}%` }} />
-                    <span className="text-[10px] text-rl-muted">{fmtDia(e.dia)}</span>
+                    <span className="text-2xs text-rl-muted">{fmtDia(e.dia)}</span>
                   </div>
                 ))}
               </div>

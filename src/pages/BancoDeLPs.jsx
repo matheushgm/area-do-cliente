@@ -60,7 +60,7 @@ function TemplateCard({ wireframe, onOpen }) {
         <span className="text-sm font-bold text-rl-text">{wireframe.name}</span>
         <Eye className="w-3.5 h-3.5 text-rl-muted ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
       </div>
-      <p className="text-[11px] text-rl-muted line-clamp-2 leading-snug">{wireframe.description}</p>
+      <p className="text-2xs text-rl-muted line-clamp-2 leading-snug">{wireframe.description}</p>
     </button>
   )
 }
@@ -93,7 +93,7 @@ function LpCard({ lp, onDelete }) {
         ) : (
           <div className="flex flex-col items-center gap-2 text-rl-muted p-4 text-center">
             <Layout className="w-8 h-8 opacity-40" />
-            <span className="text-[11px] break-all">{lp.url ? prettyDomain(lp.url) : t('bancoLps.semPreview')}</span>
+            <span className="text-2xs break-all">{lp.url ? prettyDomain(lp.url) : t('bancoLps.semPreview')}</span>
           </div>
         )}
 
@@ -111,7 +111,7 @@ function LpCard({ lp, onDelete }) {
             onClick={(e) => { e.preventDefault(); handleDelete() }}
             disabled={deleting}
             title={t('comum.excluir')}
-            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-red-500/80 transition-colors"
+            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-rl-red-fill transition-colors"
           >
             {deleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
           </button>
@@ -120,17 +120,17 @@ function LpCard({ lp, onDelete }) {
 
       {/* Info */}
       <div className="p-3 flex flex-col gap-1.5">
-        <span className="text-[10px] px-2 py-0.5 rounded-full bg-rl-gold/10 text-rl-gold border border-rl-gold/25 truncate max-w-full w-fit">
+        <span className="text-2xs px-2 py-0.5 rounded-full bg-rl-gold/10 text-rl-gold border border-rl-gold/25 truncate max-w-full w-fit">
           {rotuloFunil(lp.funil)}
         </span>
         {lp.title && (
           <p className="text-xs font-semibold text-rl-text line-clamp-1">{lp.title}</p>
         )}
         {lp.notes && (
-          <p className="text-[11px] text-rl-muted line-clamp-2">{lp.notes}</p>
+          <p className="text-2xs text-rl-muted line-clamp-2">{lp.notes}</p>
         )}
         {lp.url && (
-          <a href={lp.url} target="_blank" rel="noopener noreferrer" title={lp.url} className="text-[10px] text-rl-cyan truncate hover:underline">
+          <a href={lp.url} target="_blank" rel="noopener noreferrer" title={lp.url} className="text-2xs text-rl-cyan truncate hover:underline">
             🔗 {prettyDomain(lp.url)}
           </a>
         )}
@@ -168,13 +168,13 @@ function ImageUploadZone({ preview, onSelect, onClear }) {
           <img src={preview} alt={t('bancoLps.upload.previa')} className="w-full max-h-56 object-cover rounded-2xl" />
           <button
             onClick={(e) => { e.stopPropagation(); onClear() }}
-            className="absolute top-2 right-2 p-1 rounded-full bg-black/60 text-white hover:bg-red-500"
+            className="absolute top-2 right-2 p-1 rounded-full bg-black/60 text-white hover:brightness-110"
           >
             <X className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); fileRef.current?.click() }}
-            className="absolute bottom-2 right-2 text-[10px] px-2 py-1 rounded-lg bg-black/50 text-white hover:bg-black/70"
+            className="absolute bottom-2 right-2 text-2xs px-2 py-1 rounded-lg bg-black/50 text-white hover:bg-black/70"
           >
             {t('bancoLps.upload.trocar')}
           </button>
@@ -442,13 +442,13 @@ export default function BancoDeLPs() {
               </div>
 
               {formError && (
-                <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">{formError}</p>
+                <p className="text-xs text-rl-red bg-rl-red/10 border border-rl-red/20 rounded-xl px-3 py-2">{formError}</p>
               )}
 
               <button
                 onClick={handleAdd}
                 disabled={!canAdd || saving}
-                className="btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="btn-primary btn-lg w-full"
               >
                 {saving
                   ? <><Loader2 className="w-4 h-4 animate-spin" /> {t('bancoLps.form.enviando')}</>
@@ -474,7 +474,7 @@ export default function BancoDeLPs() {
 
             <button
               onClick={handleShare}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-rl-cyan/10 border border-rl-cyan/30 text-rl-cyan hover:bg-rl-cyan/20 transition-all"
+              className="btn-soft"
             >
               {copied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
               {copied ? t('bancoLps.linkCopiado') : t('bancoLps.compartilhar')}

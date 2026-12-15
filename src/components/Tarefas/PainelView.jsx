@@ -20,14 +20,14 @@ export function CabecalhoPainel({ titulo, icone = Settings, onFechar, extra }) {
   const Icone = icone
   return (
     <div className="h-12 shrink-0 flex items-center justify-between gap-2 px-4 border-b border-ln-ink/[0.06]">
-      <span className="flex items-center gap-2 text-[13px] font-semibold text-ln-t1 min-w-0"><Icone className="w-4 h-4 text-ln-t3 shrink-0" /><span className="truncate">{titulo}</span></span>
+      <span className="flex items-center gap-2 text-13 font-semibold text-ln-t1 min-w-0"><Icone className="w-4 h-4 text-ln-t3 shrink-0" /><span className="truncate">{titulo}</span></span>
       <span className="flex items-center gap-2 shrink-0">{extra}<button type="button" onClick={onFechar} className="ln-iconbtn !w-7 !h-7" aria-label={t('comum.fechar')} title={t('tarefas.painelView.fecharEsc')}><X className="w-4 h-4" /></button></span>
     </div>
   )
 }
 
 function Bloco({ titulo, children }) {
-  return <section className="flex flex-col gap-2"><p className="text-[11px] font-semibold uppercase tracking-wide text-ln-t4">{titulo}</p>{children}</section>
+  return <section className="flex flex-col gap-2"><p className="text-2xs font-semibold uppercase tracking-wide text-ln-t4">{titulo}</p>{children}</section>
 }
 
 function Interruptor({ ligado }) {
@@ -40,7 +40,7 @@ function CampoEditavel({ rotulo, valor, largura = 230, children }) {
   const [aberto, setAberto] = useState(false)
   return (
     <>
-      <button ref={ref} type="button" onClick={() => setAberto((x) => !x)} className={`flex items-center justify-between gap-3 h-9 px-3 rounded-lg border border-ln-ink/[0.08] text-[13px] hover:bg-ln-ink/[0.03] ${FOCO}`}>
+      <button ref={ref} type="button" onClick={() => setAberto((x) => !x)} className={`flex items-center justify-between gap-3 h-9 px-3 rounded-lg border border-ln-ink/[0.08] text-13 hover:bg-ln-ink/[0.03] ${FOCO}`}>
         <span className="text-ln-t3 shrink-0">{rotulo}</span>
         <span className="flex items-center gap-1 text-ln-t1 min-w-0"><span className="truncate">{valor}</span><ChevronDown className="w-3 h-3 text-ln-t4 shrink-0" /></span>
       </button>
@@ -55,7 +55,7 @@ function EscolhaTipo({ valor, onChange, fixo }) {
   return (
     <div className="grid grid-cols-3 gap-1">
       {TIPOS_VIEW.map(({ key }) => (
-        <button key={key} type="button" disabled={fixo && valor !== key} onClick={() => onChange(key)} className={`flex flex-col items-center gap-1 py-2 rounded-lg border text-[12px] transition-colors disabled:opacity-40 ${valor === key ? 'border-ln-accent/50 bg-ln-accent/10 text-ln-accent' : 'border-ln-ink/[0.08] text-ln-t2 enabled:hover:bg-ln-ink/[0.04]'}`}>
+        <button key={key} type="button" disabled={fixo && valor !== key} onClick={() => onChange(key)} className={`flex flex-col items-center gap-1 py-2 rounded-lg border text-xs transition-colors disabled:opacity-40 ${valor === key ? 'border-ln-accent/50 bg-ln-accent/10 text-ln-accent' : 'border-ln-ink/[0.08] text-ln-t2 enabled:hover:bg-ln-ink/[0.04]'}`}>
           {iconeTipo(key, 'w-4 h-4')}{rotuloTipo(key)}
         </button>
       ))}
@@ -71,7 +71,7 @@ function EscolhaAcesso({ publica, onChange, desabilitado }) {
       {opcoes.map(([v, Icone, t, d]) => (
         <button key={String(v)} type="button" disabled={desabilitado} onClick={() => onChange(v)} className={`flex items-start gap-2.5 p-2 rounded-lg border text-left disabled:cursor-default ${publica === v ? 'border-ln-accent/50 bg-ln-accent/[0.06]' : 'border-ln-ink/[0.08] enabled:hover:bg-ln-ink/[0.03] disabled:opacity-50'}`}>
           <Icone className={`w-4 h-4 mt-0.5 ${publica === v ? 'text-ln-accent' : 'text-ln-t3'}`} />
-          <span className="flex flex-col"><span className="text-[13px] text-ln-t1">{t}</span><span className="text-[11px] text-ln-t4">{d}</span></span>
+          <span className="flex flex-col"><span className="text-13 text-ln-t1">{t}</span><span className="text-2xs text-ln-t4">{d}</span></span>
         </button>
       ))}
     </div>
@@ -104,7 +104,7 @@ export function PainelConfigView({ v, config, podeEditar, souDono, membros, resp
         </Bloco>
         <Bloco titulo={t('tarefas.painelView.visualizacao')}>
           <EscolhaTipo valor={config.tipo} onChange={(tipo) => onEditar({ tipo })} fixo={v.padrao} />
-          {v.padrao && <p className="text-[11px] text-ln-t4">{t('tarefas.painelView.tipoFixo')}</p>}
+          {v.padrao && <p className="text-2xs text-ln-t4">{t('tarefas.painelView.tipoFixo')}</p>}
         </Bloco>
         {config.tipo === 'lista' && (
           <Bloco titulo={t('tarefas.painelView.colunas')}>
@@ -120,7 +120,7 @@ export function PainelConfigView({ v, config, podeEditar, souDono, membros, resp
               {(fechar) => <ListaAgrupar valor={config.agrupar} onChange={(agrupar) => { fechar(); onEditar({ agrupar }) }} />}
             </CampoEditavel>
             {respBloqueado ? (
-              <span className="flex items-center justify-between gap-3 h-9 px-3 rounded-lg border border-ln-ink/[0.08] text-[13px] opacity-60 cursor-not-allowed" title={t('tarefas.barra.respSempreVoce')}>
+              <span className="flex items-center justify-between gap-3 h-9 px-3 rounded-lg border border-ln-ink/[0.08] text-13 opacity-60 cursor-not-allowed" title={t('tarefas.barra.respSempreVoce')}>
                 <span className="text-ln-t3">{t('tarefas.painelView.responsaveis')}</span><span className="text-ln-t2">{t('tarefas.painelView.voce')}</span>
               </span>
             ) : (
@@ -128,15 +128,15 @@ export function PainelConfigView({ v, config, podeEditar, souDono, membros, resp
                 {() => <ListaResponsaveis valor={config.responsaveis} membros={membros} onChange={(responsaveis) => onEditar({ responsaveis })} />}
               </CampoEditavel>
             )}
-            <button type="button" onClick={() => onEditar({ concluidas: !config.concluidas })} className={`flex items-center justify-between h-9 px-3 rounded-lg border border-ln-ink/[0.08] text-[13px] hover:bg-ln-ink/[0.03] ${FOCO}`}>
+            <button type="button" onClick={() => onEditar({ concluidas: !config.concluidas })} className={`flex items-center justify-between h-9 px-3 rounded-lg border border-ln-ink/[0.08] text-13 hover:bg-ln-ink/[0.03] ${FOCO}`}>
               <span className="text-ln-t3">{t('tarefas.painelView.mostrarConcluidas')}</span><Interruptor ligado={config.concluidas} />
             </button>
-            <button type="button" onClick={onAbrirFiltros} className={`flex items-center justify-between h-9 px-3 rounded-lg border border-ln-ink/[0.08] text-[13px] hover:bg-ln-ink/[0.03] ${FOCO}`}>
+            <button type="button" onClick={onAbrirFiltros} className={`flex items-center justify-between h-9 px-3 rounded-lg border border-ln-ink/[0.08] text-13 hover:bg-ln-ink/[0.03] ${FOCO}`}>
               <span className="flex items-center gap-2 text-ln-t3"><ListFilter className="w-3.5 h-3.5" />{t('tarefas.painelView.filtrosAvancados')}</span>
               <span className="text-ln-t1">{nFiltros ? t('tarefas.painelView.condicoes', { count: nFiltros }) : t('comum.nenhum')} <span className="text-ln-accent ml-1">{t('comum.editar')}</span></span>
             </button>
           </div>
-          {podeEditar && <p className="text-[11px] text-ln-t4">{t('tarefas.painelView.jaFicaSalvo')}</p>}
+          {podeEditar && <p className="text-2xs text-ln-t4">{t('tarefas.painelView.jaFicaSalvo')}</p>}
         </Bloco>
         {!v.padrao && (
           <Bloco titulo={t('tarefas.painelView.quemVe')}>
@@ -145,10 +145,10 @@ export function PainelConfigView({ v, config, podeEditar, souDono, membros, resp
         )}
       </div>
       <div className="shrink-0 p-3 border-t border-ln-ink/[0.06] flex items-center gap-1.5">
-        <button type="button" onClick={onDuplicar} className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-[13px] text-ln-t2 hover:bg-ln-ink/5 ${FOCO}`}><Copy className="w-3.5 h-3.5" /> {t('tarefas.painelView.duplicar')}</button>
+        <button type="button" onClick={onDuplicar} className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-13 text-ln-t2 hover:bg-ln-ink/5 ${FOCO}`}><Copy className="w-3.5 h-3.5" /> {t('tarefas.painelView.duplicar')}</button>
         {!v.padrao && souDono && (confirmar
           ? <span className="ml-auto flex items-center gap-1.5 text-xs text-ln-t3">{t('tarefas.painelView.excluirParaTodos')}<button type="button" onClick={() => setConfirmar(false)} className="ln-pill">{t('comum.nao')}</button><button type="button" onClick={onExcluir} className="h-7 px-2.5 rounded-md text-xs font-medium bg-ln-red text-white">{t('comum.excluir')}</button></span>
-          : <button type="button" onClick={() => setConfirmar(true)} className={`ml-auto inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-[13px] text-ln-red hover:bg-ln-red/10 ${FOCO}`}><Trash2 className="w-3.5 h-3.5" /> {t('comum.excluir')}</button>)}
+          : <button type="button" onClick={() => setConfirmar(true)} className={`ml-auto inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-13 text-ln-red hover:bg-ln-red/10 ${FOCO}`}><Trash2 className="w-3.5 h-3.5" /> {t('comum.excluir')}</button>)}
       </div>
     </>
   )
@@ -176,7 +176,7 @@ export function PainelNovaView({ config, origem, membros, onCriar, onFechar }) {
         <p className="text-xs text-ln-t3 bg-ln-ink/[0.04] rounded-lg px-3 py-2">{t('tarefas.painelView.parteDeA')}<strong className="text-ln-t2">{origem}</strong>{t('tarefas.painelView.parteDeB', { origem })}</p>
         <Bloco titulo={t('tarefas.painelView.nome')}><input autoFocus value={nome} onChange={(e) => setNome(e.target.value)} placeholder={t('tarefas.painelView.exemploNome')} className="ln-input !h-9 w-full" aria-label={t('tarefas.painelView.nomeAria')} /></Bloco>
         <Bloco titulo={t('tarefas.painelView.leva')}>
-          <dl className="grid grid-cols-[110px_1fr] gap-y-1.5 text-[13px]">
+          <dl className="grid grid-cols-[110px_1fr] gap-y-1.5 text-13">
             <dt className="text-ln-t3">{t('tarefas.painelView.visualizacao')}</dt><dd className="text-ln-t1">{rotuloTipo(config.tipo)}</dd>
             <dt className="text-ln-t3">{t('tarefas.painelView.agruparPor')}</dt><dd className="text-ln-t1">{rotuloAgrupar(config.agrupar)}</dd>
             <dt className="text-ln-t3">{t('tarefas.painelView.subtarefas')}</dt><dd className="text-ln-t1">{rotuloSubtarefas(config.subtarefas)}</dd>

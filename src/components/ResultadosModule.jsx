@@ -124,7 +124,7 @@ export function ResultadosConteudo({ project, dash, mock = false, onIrParaTrafeg
             </span>
           ) : null}
           {modelo ? (
-            <button onClick={() => handleUpdate({ ...resultados, modelo: null })} className="btn-secondary text-xs">
+            <button onClick={() => handleUpdate({ ...resultados, modelo: null })} className="btn-secondary btn-sm">
               {t('resultados.funil.trocarModelo')}
             </button>
           ) : null}
@@ -134,7 +134,7 @@ export function ResultadosConteudo({ project, dash, mock = false, onIrParaTrafeg
           <div className="flex items-center gap-3 rounded-xl border border-rl-gold/30 bg-rl-gold/5 px-4 py-3 text-sm text-rl-text">
             <Link2 className="w-4 h-4 text-rl-gold shrink-0" />
             <span className="flex-1">{t('resultados.funil.semContas')}</span>
-            {onIrParaTrafego && <button onClick={onIrParaTrafego} className="btn-secondary text-sm !py-1.5">{t('resultados.funil.vincularContas')}</button>}
+            {onIrParaTrafego && <button onClick={onIrParaTrafego} className="btn-secondary btn-sm">{t('resultados.funil.vincularContas')}</button>}
           </div>
         )}
 

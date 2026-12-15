@@ -165,16 +165,16 @@ export default function OfertaMatadora({ project, onSave }) {
           <AutoSaveIndicator />
           <button
             onClick={copyClientLink}
-            className="btn-secondary flex items-center gap-2 text-sm"
+            className="btn-secondary"
             title={t('oferta.linkDica')}
           >
-            {linkCopied ? <Check className="w-4 h-4 text-green-400" /> : <Link2 className="w-4 h-4" />}
+            {linkCopied ? <Check className="w-4 h-4 text-rl-green" /> : <Link2 className="w-4 h-4" />}
             {linkCopied ? t('oferta.linkCopiado') : t('oferta.linkCliente')}
           </button>
           <button
             onClick={() => exportOfertaPDF(oferta, project)}
             disabled={!hasContent}
-            className="btn-secondary flex items-center gap-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-secondary"
             title={t('oferta.exportarPdf')}
           >
             <FileDown className="w-4 h-4" /> PDF
@@ -218,27 +218,27 @@ export default function OfertaMatadora({ project, onSave }) {
           <button
             onClick={definirPrincipal}
             disabled={ehPrincipal(oferta, list.indexOf(oferta))}
-            className="btn-secondary flex items-center gap-1.5 text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-secondary btn-sm"
             title={t('oferta.principalDica')}
           >
             <Star className="w-3.5 h-3.5" /> {t('oferta.principal')}
           </button>
           <button
             onClick={duplicarOferta}
-            className="btn-secondary flex items-center gap-1.5 text-xs"
+            className="btn-secondary btn-sm"
             title={t('oferta.duplicarDica')}
           >
             <Copy className="w-3.5 h-3.5" /> {t('oferta.duplicar')}
           </button>
           <button
             onClick={excluirOferta}
-            className="btn-secondary flex items-center gap-1.5 text-xs text-rl-red"
+            className="btn-danger btn-sm"
             title={t('oferta.excluirDica')}
           >
             <Trash2 className="w-3.5 h-3.5" /> {t('comum.excluir')}
           </button>
         </div>
-        <p className="text-[11px] text-rl-muted">
+        <p className="text-2xs text-rl-muted">
           {t('oferta.abasDica')}
         </p>
       </div>
@@ -261,7 +261,7 @@ export default function OfertaMatadora({ project, onSave }) {
             <button
               onClick={() => onSave(list)}
               disabled={!hasContent}
-              className="btn-primary flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="btn-primary"
             >
               <CheckCircle2 className="w-4 h-4" /> {t('oferta.concluir')}
             </button>

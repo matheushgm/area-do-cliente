@@ -44,7 +44,7 @@ export function KpiHero({ label, value, sub, color = 'blue', icon, footer }) {
         )}
       </div>
       <div className="mt-3">
-        <div className={`font-bold leading-none tracking-tight text-[28px] sm:text-[32px] ${TEXT_CLASS[color] || 'text-rl-text'}`}>
+        <div className={`font-bold leading-none tracking-tight text-3xl ${TEXT_CLASS[color] || 'text-rl-text'}`}>
           {value ?? '—'}
         </div>
         {sub && <div className="text-xs text-rl-muted mt-1.5">{sub}</div>}
@@ -171,7 +171,7 @@ const COST_TILE_STYLE = {
 export function CostTile({ label, value, color = 'blue' }) {
   return (
     <div className={`rounded-lg border px-2 py-1.5 text-center ${COST_TILE_STYLE[color]}`}>
-      <div className="text-[11px] uppercase tracking-wider text-rl-muted leading-tight">{label}</div>
+      <div className="text-2xs uppercase tracking-wider text-rl-muted leading-tight">{label}</div>
       <div className="text-sm font-bold leading-tight mt-0.5">
         {value > 0 ? fmtMoney(value) : '—'}
       </div>

@@ -16,6 +16,7 @@ import {
   ShieldCheck, User, Users2, Trash2, KeyRound, Eye, EyeOff,
   Layers, Check, ChevronDown, Search,
 } from 'lucide-react'
+import Tabs from '../components/UI/Tabs'
 
 async function callAdminAPI(action, payload) {
   try {
@@ -49,7 +50,7 @@ function PasswordModal({ user, onSave, onClose, saving }) {
       </div>
 
       <div className="rounded-xl bg-rl-surface border border-rl-border px-4 py-3 mb-5">
-        <p className="text-[11px] text-rl-muted mb-0.5">{t('usuarios.senha.usuario')}</p>
+        <p className="text-2xs text-rl-muted mb-0.5">{t('usuarios.senha.usuario')}</p>
         <p className="text-sm font-bold text-rl-text">{user.name}</p>
         <p className="text-xs text-rl-muted mt-0.5">{user.email}</p>
       </div>
@@ -91,11 +92,11 @@ function PasswordModal({ user, onSave, onClose, saving }) {
       </div>
 
       <div className="flex gap-3">
-        <button onClick={onClose} className="flex-1 btn-ghost" disabled={saving}>{t('comum.cancelar')}</button>
+        <button onClick={onClose} className="btn-ghost flex-1" disabled={saving}>{t('comum.cancelar')}</button>
         <button
           onClick={() => onSave(password)}
           disabled={!valid || saving}
-          className="flex-1 btn-primary disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="btn-primary flex-1"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
           {t('usuarios.senha.salvar')}
@@ -174,11 +175,11 @@ function ClientesVertaTask({ valor, onChange }) {
                   key={o.id} type="button" role="option" aria-selected={marcados.has(o.id)} onClick={() => alternar(o.id)}
                   className="w-full flex items-center gap-2.5 px-3 py-1.5 text-sm text-left hover:bg-rl-surface"
                 >
-                  <span className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${marcados.has(o.id) ? 'bg-rl-purple border-rl-purple text-white' : 'border-rl-border'}`}>
+                  <span className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${marcados.has(o.id) ? 'bg-rl-fill border-rl-purple text-white' : 'border-rl-border'}`}>
                     {marcados.has(o.id) && <Check className="w-3 h-3" />}
                   </span>
                   <span className="truncate text-rl-text">{o.nome}</span>
-                  {o.churn && <span className="ml-auto text-[10px] text-rl-muted shrink-0">{t('usuarios.form.churn')}</span>}
+                  {o.churn && <span className="ml-auto text-2xs text-rl-muted shrink-0">{t('usuarios.form.churn')}</span>}
                 </button>
               ))}
             </div>
@@ -200,7 +201,7 @@ function ClientesVertaTask({ valor, onChange }) {
           })}
         </div>
       )}
-      <p className="text-[10px] text-rl-muted mt-1.5">{t('usuarios.form.clientesDica')}</p>
+      <p className="text-2xs text-rl-muted mt-1.5">{t('usuarios.form.clientesDica')}</p>
     </div>
   )
 }
@@ -297,7 +298,7 @@ function UserFormModal({ title, initial, onSave, onClose, saving, clickupMembers
               <option value="vertatask">{t('usuarios.papel.vertatask')}</option>
             </select>
             {!isCreate && initial?.role !== form.role && (
-              <p className="text-[10px] text-rl-muted mt-1">{t('usuarios.form.trocaPapelAviso')}</p>
+              <p className="text-2xs text-rl-muted mt-1">{t('usuarios.form.trocaPapelAviso')}</p>
             )}
           </div>
 
@@ -323,7 +324,7 @@ function UserFormModal({ title, initial, onSave, onClose, saving, clickupMembers
                   </option>
                 ))}
               </select>
-              <p className="text-[10px] text-rl-muted mt-1">
+              <p className="text-2xs text-rl-muted mt-1">
                 {loadingMembers
                   ? t('usuarios.form.carregandoClickup')
                   : t('usuarios.form.clickupDica')}
@@ -334,13 +335,13 @@ function UserFormModal({ title, initial, onSave, onClose, saving, clickupMembers
 
         {/* Actions */}
         <div className="flex gap-3">
-          <button onClick={onClose} className="flex-1 btn-ghost" disabled={saving}>
+          <button onClick={onClose} className="btn-ghost flex-1" disabled={saving}>
             {t('comum.cancelar')}
           </button>
           <button
             onClick={() => onSave({ ...form, clientes: soVertaTask ? form.clientes : [] })}
             disabled={!valid || saving}
-            className="flex-1 btn-primary disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="btn-primary flex-1"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             {isCreate ? t('usuarios.form.criar') : t('usuarios.form.salvarAlteracoes')}
@@ -355,13 +356,13 @@ function ToggleConfirmModal({ user, onConfirm, onClose, saving }) {
   const isDisabling = !user.disabled
   const { t } = useI18n()
   return (
-    <Modal onClose={onClose} maxWidth="sm" className={isDisabling ? 'border-red-500/30' : 'border-rl-green/30'}>
+    <Modal onClose={onClose} maxWidth="sm" className={isDisabling ? 'border-rl-red/30' : 'border-rl-green/30'}>
         <div className="flex items-center gap-3 mb-5">
           <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-            isDisabling ? 'bg-red-500/10' : 'bg-rl-green/10'
+            isDisabling ? 'bg-rl-red/10' : 'bg-rl-green/10'
           }`}>
             {isDisabling
-              ? <UserX className="w-5 h-5 text-red-400" />
+              ? <UserX className="w-5 h-5 text-rl-red" />
               : <UserCheck className="w-5 h-5 text-rl-green" />
             }
           </div>
@@ -378,13 +379,13 @@ function ToggleConfirmModal({ user, onConfirm, onClose, saving }) {
         </div>
 
         <div className="rounded-xl bg-rl-surface border border-rl-border px-4 py-3 mb-5">
-          <p className="text-[11px] text-rl-muted mb-0.5">{t('usuarios.senha.usuario')}</p>
+          <p className="text-2xs text-rl-muted mb-0.5">{t('usuarios.senha.usuario')}</p>
           <p className="text-sm font-bold text-rl-text">{user.name}</p>
           <p className="text-xs text-rl-muted mt-0.5">{user.email}</p>
         </div>
 
         <div className="flex gap-3">
-          <button onClick={onClose} className="flex-1 btn-ghost" disabled={saving}>
+          <button onClick={onClose} className="btn-ghost flex-1" disabled={saving}>
             {t('comum.cancelar')}
           </button>
           <button
@@ -392,7 +393,7 @@ function ToggleConfirmModal({ user, onConfirm, onClose, saving }) {
             disabled={saving}
             className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
               isDisabling
-                ? 'bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20'
+                ? 'bg-rl-red/10 border border-rl-red/30 text-rl-red hover:bg-rl-red/20'
                 : 'bg-rl-green/10 border border-rl-green/30 text-rl-green hover:bg-rl-green/20'
             }`}
           >
@@ -493,14 +494,14 @@ function SquadFormModal({ initial, teamMembers, perfis, onSave, onClose, saving 
             <label className="block text-xs font-semibold text-rl-text mb-2">{t('usuarios.equipe.membros')}</label>
             <div className="space-y-2">
               {inativos.length > 0 && (
-                <p className="text-[11px] text-red-400">
+                <p className="text-2xs text-rl-red">
                   {t('usuarios.equipe.inativosAviso', { count: inativos.length })}
                 </p>
               )}
               {inativos.map((m) => {
                 const info = rotuloInativo(perfis, m.profile_id)
                 return (
-                  <div key={m.profile_id} className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-red-500/30 bg-red-500/5 cursor-pointer" onClick={() => toggleMember(m.profile_id)}>
+                  <div key={m.profile_id} className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-rl-red/30 bg-rl-red/5 cursor-pointer" onClick={() => toggleMember(m.profile_id)}>
                     <input type="checkbox" checked onChange={() => toggleMember(m.profile_id)} onClick={(e) => e.stopPropagation()} className="w-4 h-4 accent-rl-purple shrink-0" aria-label={t('usuarios.equipe.tirar', { nome: info.nome })} />
                     <div className="w-8 h-8 rounded-full bg-rl-surface border border-rl-border flex items-center justify-center text-xs font-bold text-rl-muted shrink-0">{initials(info.nome)}</div>
                     <span className="text-base text-rl-muted flex-1 min-w-0 truncate leading-none line-through">{info.nome}</span>
@@ -550,11 +551,11 @@ function SquadFormModal({ initial, teamMembers, perfis, onSave, onClose, saving 
         </div>
 
         <div className="flex gap-3">
-          <button onClick={onClose} className="flex-1 btn-ghost" disabled={saving}>{t('comum.cancelar')}</button>
+          <button onClick={onClose} className="btn-ghost flex-1" disabled={saving}>{t('comum.cancelar')}</button>
           <button
             onClick={() => onSave(form)}
             disabled={!valid || saving}
-            className="flex-1 btn-primary disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="btn-primary flex-1"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             {isCreate ? t('usuarios.equipe.criar') : t('usuarios.form.salvarAlteracoes')}
@@ -574,7 +575,7 @@ function rotuloInativo(perfis, id) {
 function SeloInativo({ motivo }) {
   const { t } = useI18n()
   return (
-    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full border border-red-500/30 bg-red-500/10 text-red-400 whitespace-nowrap">
+    <span className="text-2xs font-semibold px-1.5 py-0.5 rounded-full border border-rl-red/30 bg-rl-red/10 text-rl-red whitespace-nowrap">
       {motivo === 'removido' ? t('usuarios.inativo.removido') : t('usuarios.inativo.desativado')}
     </span>
   )
@@ -585,10 +586,10 @@ function SeloInativo({ motivo }) {
 function DeleteSquadModal({ squad, onConfirm, onClose, saving }) {
   const { t } = useI18n()
   return (
-    <Modal onClose={onClose} maxWidth="sm" className="border-red-500/30">
+    <Modal onClose={onClose} maxWidth="sm" className="border-rl-red/30">
         <div className="flex items-center gap-3 mb-5">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-red-500/10">
-            <Trash2 className="w-5 h-5 text-red-400" />
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-rl-red/10">
+            <Trash2 className="w-5 h-5 text-rl-red" />
           </div>
           <div>
             <h2 className="text-base font-bold text-rl-text">{t('usuarios.excluirEquipe.titulo')}</h2>
@@ -596,15 +597,15 @@ function DeleteSquadModal({ squad, onConfirm, onClose, saving }) {
           </div>
         </div>
         <div className="rounded-xl bg-rl-surface border border-rl-border px-4 py-3 mb-5">
-          <p className="text-[11px] text-rl-muted mb-0.5">{t('usuarios.excluirEquipe.equipe')}</p>
+          <p className="text-2xs text-rl-muted mb-0.5">{t('usuarios.excluirEquipe.equipe')}</p>
           <p className="text-sm font-bold text-rl-text">{squad.emoji} {squad.name}</p>
         </div>
         <div className="flex gap-3">
-          <button onClick={onClose} className="flex-1 btn-ghost" disabled={saving}>{t('comum.cancelar')}</button>
+          <button onClick={onClose} className="btn-ghost flex-1" disabled={saving}>{t('comum.cancelar')}</button>
           <button
             onClick={onConfirm}
             disabled={saving}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 transition-all disabled:opacity-40"
+            className="btn-danger flex-1"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
             {t('comum.excluir')}
@@ -674,7 +675,7 @@ function SquadDepartmentsModal({ squad, teamMembers, perfis, onSave, onClose, sa
           const inativo = value && !selected ? rotuloInativo(perfis, value) : null
           const noClickup = selected && !(selected.clickupUserId ?? selected.clickup_user_id)
           return (
-            <div key={dep.id} className={`flex flex-col sm:flex-row sm:items-center gap-2 px-3 py-2.5 rounded-xl border ${inativo ? 'border-red-500/30 bg-red-500/5' : 'border-rl-border bg-rl-surface/40'}`}>
+            <div key={dep.id} className={`flex flex-col sm:flex-row sm:items-center gap-2 px-3 py-2.5 rounded-xl border ${inativo ? 'border-rl-red/30 bg-rl-red/5' : 'border-rl-border bg-rl-surface/40'}`}>
               <div className="flex items-center gap-2 sm:w-44 shrink-0">
                 <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: dep.color }} />
                 <span className="text-sm font-semibold text-rl-text truncate">{rotuloDepartamento(dep.name)}</span>
@@ -693,7 +694,7 @@ function SquadDepartmentsModal({ squad, teamMembers, perfis, onSave, onClose, sa
                 </select>
                 {inativo && <SeloInativo motivo={inativo.motivo} />}
                 {noClickup && (
-                  <span title={t('usuarios.departamentos.semClickupDica')} className="text-[10px] text-rl-gold font-semibold whitespace-nowrap">
+                  <span title={t('usuarios.departamentos.semClickupDica')} className="text-2xs text-rl-gold font-semibold whitespace-nowrap">
                     {t('usuarios.departamentos.semClickup')}
                   </span>
                 )}
@@ -704,8 +705,8 @@ function SquadDepartmentsModal({ squad, teamMembers, perfis, onSave, onClose, sa
       </div>
 
       <div className="flex gap-3 mt-5">
-        <button onClick={onClose} className="flex-1 btn-ghost" disabled={saving}>{t('comum.cancelar')}</button>
-        <button onClick={handleSave} disabled={saving} className="flex-1 btn-primary flex items-center justify-center gap-2">
+        <button onClick={onClose} className="btn-ghost flex-1" disabled={saving}>{t('comum.cancelar')}</button>
+        <button onClick={handleSave} disabled={saving} className="btn-primary flex-1">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
           {t('usuarios.departamentos.salvar')}
         </button>
@@ -956,7 +957,7 @@ export default function UserManagement() {
             {activeTab === 'users' ? (
               <button
                 onClick={() => setShowCreate(true)}
-                className="btn-primary flex items-center gap-2 whitespace-nowrap"
+                className="btn-primary whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
                 {t('usuarios.novoUsuario')}
@@ -964,7 +965,7 @@ export default function UserManagement() {
             ) : (
               <button
                 onClick={() => setShowCreateSquad(true)}
-                className="btn-primary flex items-center gap-2 whitespace-nowrap"
+                className="btn-primary whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
                 {t('usuarios.novaEquipe')}
@@ -973,30 +974,13 @@ export default function UserManagement() {
           </div>
 
           {/* Abas */}
-          <div className="flex gap-1 p-1 rounded-xl bg-rl-surface border border-rl-border w-fit animate-slide-up" style={{ animationDelay: '0.03s' }}>
-            <button
-              onClick={() => setActiveTab('users')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                activeTab === 'users'
-                  ? 'bg-rl-bg text-rl-text shadow-sm border border-rl-border'
-                  : 'text-rl-muted hover:text-rl-text'
-              }`}
-            >
-              <Users className="w-4 h-4" />
-              {t('usuarios.abas.usuarios')}
-            </button>
-            <button
-              onClick={() => setActiveTab('squads')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                activeTab === 'squads'
-                  ? 'bg-rl-bg text-rl-text shadow-sm border border-rl-border'
-                  : 'text-rl-muted hover:text-rl-text'
-              }`}
-            >
-              <Users2 className="w-4 h-4" />
-              {t('usuarios.abas.equipes')}
-            </button>
-          </div>
+          <Tabs
+            valor={activeTab} onChange={setActiveTab}
+            opcoes={[
+              { id: 'users', label: t('usuarios.abas.usuarios'), icon: Users },
+              { id: 'squads', label: t('usuarios.abas.equipes'), icon: Users2 },
+            ]}
+          />
 
           {/* Aba Usuários */}
           {activeTab === 'users' && (
@@ -1007,12 +991,12 @@ export default function UserManagement() {
                 <span className="text-sm">{t('usuarios.carregandoUsuarios')}</span>
               </div>
             ) : error ? (
-              <div className="flex flex-col items-center gap-3 px-6 py-8 text-red-400">
+              <div className="flex flex-col items-center gap-3 px-6 py-8 text-rl-red">
                 <div className="flex items-center gap-3">
                   <AlertTriangle className="w-5 h-5 shrink-0" />
                   <p className="text-sm">{error}</p>
                 </div>
-                <button onClick={loadUsers} className="btn-ghost text-sm text-rl-muted hover:text-rl-text">
+                <button onClick={loadUsers} className="btn-ghost text-rl-muted hover:text-rl-text">
                   {t('comum.tenteNovamente')}
                 </button>
               </div>
@@ -1025,10 +1009,10 @@ export default function UserManagement() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-rl-border">
-                    <th className="text-left px-5 py-3 text-[11px] font-bold text-rl-muted uppercase tracking-wider">{t('usuarios.tabela.usuario')}</th>
-                    <th className="text-left px-5 py-3 text-[11px] font-bold text-rl-muted uppercase tracking-wider hidden md:table-cell">{t('usuarios.tabela.email')}</th>
-                    <th className="text-left px-5 py-3 text-[11px] font-bold text-rl-muted uppercase tracking-wider">{t('usuarios.tabela.permissao')}</th>
-                    <th className="text-left px-5 py-3 text-[11px] font-bold text-rl-muted uppercase tracking-wider">{t('usuarios.tabela.status')}</th>
+                    <th className="text-left px-5 py-3 text-2xs font-bold text-rl-muted uppercase tracking-wider">{t('usuarios.tabela.usuario')}</th>
+                    <th className="text-left px-5 py-3 text-2xs font-bold text-rl-muted uppercase tracking-wider hidden md:table-cell">{t('usuarios.tabela.email')}</th>
+                    <th className="text-left px-5 py-3 text-2xs font-bold text-rl-muted uppercase tracking-wider">{t('usuarios.tabela.permissao')}</th>
+                    <th className="text-left px-5 py-3 text-2xs font-bold text-rl-muted uppercase tracking-wider">{t('usuarios.tabela.status')}</th>
                     <th className="px-5 py-3" />
                   </tr>
                 </thead>
@@ -1046,7 +1030,7 @@ export default function UserManagement() {
                             <p className="text-rl-muted text-xs mt-0.5 md:hidden">{u.email}</p>
                           </div>
                           {u.id === currentUser?.id && (
-                            <span className="text-[10px] text-rl-muted border border-rl-border px-1.5 py-0.5 rounded-full">{t('usuarios.voce')}</span>
+                            <span className="text-2xs text-rl-muted border border-rl-border px-1.5 py-0.5 rounded-full">{t('usuarios.voce')}</span>
                           )}
                         </div>
                       </td>
@@ -1059,7 +1043,7 @@ export default function UserManagement() {
                           {ROLE_LABEL[u.role] || u.role}
                         </span>
                         {u.role === 'vertatask' && (
-                          <span className="block text-[10px] text-rl-muted mt-1">{t('usuarios.form.clientesSelecionados', { count: (acessos.get(u.id) || []).length })}</span>
+                          <span className="block text-2xs text-rl-muted mt-1">{t('usuarios.form.clientesSelecionados', { count: (acessos.get(u.id) || []).length })}</span>
                         )}
                       </td>
                       {/* Status */}
@@ -1097,7 +1081,7 @@ export default function UserManagement() {
                               className={`p-1.5 rounded-lg transition-all ${
                                 u.disabled
                                   ? 'text-rl-muted hover:text-rl-green hover:bg-rl-green/10'
-                                  : 'text-rl-muted hover:text-red-400 hover:bg-red-400/10'
+                                  : 'text-rl-muted hover:text-rl-red hover:bg-rl-red/10'
                               }`}
                               aria-label={u.disabled ? t('usuarios.reativarUsuario') : t('usuarios.desativarUsuario')}
                               title={u.disabled ? t('usuarios.reativar') : t('usuarios.desativar')}
@@ -1122,7 +1106,7 @@ export default function UserManagement() {
                 <div className="glass-card flex flex-col items-center justify-center py-16 text-rl-muted">
                   <Users2 className="w-10 h-10 mb-3 opacity-30" />
                   <p className="text-sm">{t('usuarios.equipe.semEquipes')}</p>
-                  <button onClick={() => setShowCreateSquad(true)} className="mt-4 btn-ghost text-sm">
+                  <button onClick={() => setShowCreateSquad(true)} className="btn-ghost mt-4">
                     {t('usuarios.equipe.criarPrimeira')}
                   </button>
                 </div>
@@ -1172,7 +1156,7 @@ export default function UserManagement() {
                             <button
                               onClick={() => setDeleteSquadTarget(sq)}
                               aria-label={t('usuarios.equipe.excluir')}
-                              className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                              className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
                               title={t('comum.excluir')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1185,19 +1169,19 @@ export default function UserManagement() {
                           <div className="flex flex-wrap gap-2">
                             {members.map((m) => (
                               <div key={m.id} className={`flex items-center gap-1.5 ${m.inativo ? 'opacity-70' : ''}`}>
-                                <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${m.inativo ? 'bg-rl-surface text-rl-muted' : `${colors.bg} ${colors.text}`}`}>
+                                <div className={`w-6 h-6 rounded-full flex items-center justify-center text-2xs font-bold shrink-0 ${m.inativo ? 'bg-rl-surface text-rl-muted' : `${colors.bg} ${colors.text}`}`}>
                                   {m.avatar || initials(m.name)}
                                 </div>
                                 <span className={`text-xs ${m.inativo ? 'text-rl-muted line-through' : 'text-rl-text'}`}>{m.name}</span>
                                 {m.inativo && <SeloInativo motivo={m.inativo} />}
-                                <span className={`text-[10px] px-1.5 py-0.5 rounded-full border ${colors.bg} ${colors.text} ${colors.border}`}>{rotuloPapelEquipe(t, m.role)}</span>
+                                <span className={`text-2xs px-1.5 py-0.5 rounded-full border ${colors.bg} ${colors.text} ${colors.border}`}>{rotuloPapelEquipe(t, m.role)}</span>
                               </div>
                             ))}
                           </div>
                         )}
 
                         {depsInativos.length > 0 && (
-                          <button type="button" onClick={() => setDepartmentSquadTarget(sq)} className="w-full text-left text-[11px] text-red-400 px-3 py-2 rounded-lg border border-red-500/30 bg-red-500/5 hover:bg-red-500/10 transition-all">
+                          <button type="button" onClick={() => setDepartmentSquadTarget(sq)} className="w-full text-left text-2xs text-rl-red px-3 py-2 rounded-lg border border-rl-red/30 bg-rl-red/5 hover:bg-rl-red/10 transition-all">
                             {t('usuarios.equipe.depsInativos', { count: depsInativos.length, lista: depsInativos.map((d) => rotuloDepartamento(d)).join(', ') })}
                           </button>
                         )}

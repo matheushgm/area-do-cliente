@@ -48,7 +48,7 @@ export function EtiquetasCampo({ valor = [], etiquetas, onChange, onCriar, compa
       <Popover anchorRef={ref} open={open} onClose={() => setOpen(false)} width={250}>
         <div className="p-1 max-h-[260px] overflow-y-auto">
           {etiquetas.map((e) => (
-            <button key={e.id} type="button" onClick={() => alternar(e.id)} className="w-full flex items-center gap-2 h-8 px-2.5 rounded-md text-[13px] text-ln-t2 hover:bg-ln-ink/5">
+            <button key={e.id} type="button" onClick={() => alternar(e.id)} className="w-full flex items-center gap-2 h-8 px-2.5 rounded-md text-13 text-ln-t2 hover:bg-ln-ink/5">
               <i className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: e.cor }} />
               <span className="truncate">{e.nome}</span>
               {sel.has(e.id) && <Check className="w-3.5 h-3.5 ml-auto text-ln-accent" />}
@@ -172,10 +172,10 @@ export function HistoricoSecao({ tarefaId, versao, membrosMap, ciclosMap, etique
   return (
     <ol className="flex flex-col gap-1.5">
       {linhas.map((a) => (
-        <li key={a.id} className="flex items-baseline gap-2 text-[13px] text-ln-t3">
+        <li key={a.id} className="flex items-baseline gap-2 text-13 text-ln-t3">
           <i className="w-1.5 h-1.5 rounded-full bg-ln-t4 shrink-0 translate-y-[-2px]" />
           <span className="min-w-0"><b className="font-semibold text-ln-t2">{a.ator_nome || t('tarefaPainel.alguem')}</b> {texto(a)}</span>
-          <span className="ml-auto text-[11px] text-ln-t4 whitespace-nowrap tabular">{fmtDataHora(a.created_at)}</span>
+          <span className="ml-auto text-2xs text-ln-t4 whitespace-nowrap tabular">{fmtDataHora(a.created_at)}</span>
         </li>
       ))}
     </ol>
@@ -229,7 +229,7 @@ function ItensMenuTarefa({ item, user, acoes, fechar }) {
       <>
         <div className="flex items-center gap-1 h-9 px-1.5 border-b border-ln-ink/5">
           <button type="button" onClick={() => setMovendo(false)} className={`ln-iconbtn !w-6 !h-6 ${FOCO}`} aria-label={t('comum.voltar')} title={t('comum.voltar')}><ChevronLeft className="w-3.5 h-3.5" /></button>
-          <span className="text-[13px] text-ln-t1 font-medium">{t('tarefaPainel.menu.moverPara')}</span>
+          <span className="text-13 text-ln-t1 font-medium">{t('tarefaPainel.menu.moverPara')}</span>
         </div>
         <ListasBusca grupos={acoes.gruposListas} valor={item.lista_id} desabilitada={item.lista_id} onEscolher={(id) => { fechar(); acoes.moverLista(item, id) }} />
       </>
@@ -249,7 +249,7 @@ function ItensMenuTarefa({ item, user, acoes, fechar }) {
       <ItemMenu onClick={() => { fechar(); alternar() }}>
         {seguindo ? <BellOff className="w-3.5 h-3.5 text-ln-t4" /> : <Bell className="w-3.5 h-3.5 text-ln-t4" />}
         <span className="flex-1">{seguindo ? t('tarefaPainel.menu.deixarSeguir') : t('tarefaPainel.menu.seguir')}</span>
-        {total > 0 && <span className="text-[11px] text-ln-t4 tabular" title={t('tarefaPainel.menu.seguindo', { count: total })}>{total}</span>}
+        {total > 0 && <span className="text-2xs text-ln-t4 tabular" title={t('tarefaPainel.menu.seguindo', { count: total })}>{total}</span>}
       </ItemMenu>
       {podeMover && <ItemMenu onClick={() => setMovendo(true)}><FolderInput className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.moverLista')}</ItemMenu>}
       {acoes.duplicar && <ItemMenu onClick={rodar(acoes.duplicar)}><Copy className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.duplicar')}</ItemMenu>}

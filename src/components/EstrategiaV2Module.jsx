@@ -36,13 +36,13 @@ const FUNIL_OPTIONS = [
 const NIVEL_COLORS = {
   baixo: 'text-rl-green bg-rl-green/10 border-rl-green/30',
   medio: 'text-rl-gold  bg-rl-gold/10  border-rl-gold/30',
-  alto:  'text-red-400  bg-red-400/10  border-red-400/30',
+  alto:  'text-rl-red  bg-rl-red/10  border-rl-red/30',
 }
 
 // Rótulo e placeholder de cada quadrante: estrategia.swot.<key>.{label,placeholder}
 const SWOT_CONFIG = [
   { key: 'forcas',        icon: TrendingUp,   border: 'border-rl-green/30', bg: 'bg-rl-green/5',  text: 'text-rl-green' },
-  { key: 'fraquezas',     icon: AlertTriangle, border: 'border-red-400/30',  bg: 'bg-red-400/5',   text: 'text-red-400' },
+  { key: 'fraquezas',     icon: AlertTriangle, border: 'border-rl-red/30',  bg: 'bg-rl-red/5',   text: 'text-rl-red' },
   { key: 'oportunidades', icon: Target,        border: 'border-rl-blue/30',  bg: 'bg-rl-blue/5',   text: 'text-rl-blue' },
   { key: 'ameacas',       icon: Shield,        border: 'border-rl-gold/30',  bg: 'bg-rl-gold/5',   text: 'text-rl-gold' },
 ]
@@ -225,7 +225,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
 
               {/* Vitórias */}
               <div>
-                <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-rl-green mb-1.5">
+                <label className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wide text-rl-green mb-1.5">
                   <Trophy className="w-3 h-3" />
                   {t('estrategia.meses.vitorias')}
                 </label>
@@ -240,7 +240,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
 
               {/* Metas */}
               <div>
-                <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-rl-purple mb-1.5">
+                <label className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wide text-rl-purple mb-1.5">
                   <Flag className="w-3 h-3" />
                   {t('estrategia.meses.metas')}
                 </label>
@@ -280,7 +280,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
           <button
             onClick={addProblema}
             disabled={!problemaInput.trim() || problemas.length >= MAX_PROBLEMAS}
-            className="btn-primary px-4 py-2 text-sm flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-primary"
           >
             <Plus className="w-4 h-4" />
             {t('comum.adicionar')}
@@ -505,7 +505,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
               {/* Remover concorrente */}
               <button
                 onClick={() => removeConcorrente(c.id)}
-                className="flex items-center gap-1.5 text-xs text-red-400 hover:text-red-300 transition-colors"
+                className="flex items-center gap-1.5 text-xs text-rl-red hover:text-rl-red transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {t('estrategia.benchmark.remover')}
@@ -517,7 +517,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
         {/* Botão adicionar */}
         <button
           onClick={addConcorrente}
-          className="mt-4 btn-secondary flex items-center gap-2 text-sm"
+          className="btn-secondary mt-4"
         >
           <Plus className="w-4 h-4" />
           {t('estrategia.benchmark.adicionar')}
@@ -530,7 +530,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
           icon={Shield}
           title={t('estrategia.riscos.titulo')}
           subtitle={t('estrategia.riscos.subtitulo')}
-          color="text-red-400"
+          color="text-rl-red"
         />
 
         {riscos.length > 0 && (
@@ -538,7 +538,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
             {/* Header da tabela */}
             <div className="hidden md:grid grid-cols-[1fr_1fr_1fr_110px_36px] gap-2 px-3">
               {[t('estrategia.riscos.problema'), t('estrategia.riscos.risco'), t('estrategia.riscos.impacto'), t('estrategia.riscos.nivel'), ''].map((h, i) => (
-                <span key={i} className="text-[10px] font-bold text-rl-muted uppercase tracking-wider">{h}</span>
+                <span key={i} className="text-2xs font-bold text-rl-muted uppercase tracking-wider">{h}</span>
               ))}
             </div>
 
@@ -573,7 +573,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
                 </select>
                 <button
                   onClick={() => removeRisco(r.id)}
-                  className="p-2 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                  className="p-2 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -582,7 +582,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
           </div>
         )}
 
-        <button onClick={addRisco} className="btn-secondary flex items-center gap-2 text-sm">
+        <button onClick={addRisco} className="btn-secondary">
           <Plus className="w-4 h-4" />
           {t('estrategia.riscos.adicionar')}
         </button>
@@ -621,7 +621,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
                   <div className="space-y-2">
                     {[
                       { key: 'resultado', label: t('estrategia.icps.deseja'), color: 'bg-rl-green/10 text-rl-green' },
-                      { key: 'objecoes',  label: t('estrategia.icps.objecao'), color: 'bg-red-400/10 text-red-400' },
+                      { key: 'objecoes',  label: t('estrategia.icps.objecao'), color: 'bg-rl-red/10 text-rl-red' },
                       { key: 'medos',     label: t('estrategia.icps.medo'),    color: 'bg-rl-gold/10 text-rl-gold' },
                       { key: 'sonhos',    label: t('estrategia.icps.sonha'),   color: 'bg-rl-purple/10 text-rl-purple' },
                     ].map(({ key, label, color }) => {
@@ -629,9 +629,9 @@ export default function EstrategiaV2Module({ project, onSave }) {
                       if (!items.length) return null
                       return (
                         <div key={key} className="flex flex-wrap gap-1.5 items-center">
-                          <span className="text-[10px] text-rl-muted font-semibold uppercase w-12 shrink-0">{label}</span>
+                          <span className="text-2xs text-rl-muted font-semibold uppercase w-12 shrink-0">{label}</span>
                           {items.map((item, j) => (
-                            <span key={j} className={`text-[11px] px-2 py-0.5 rounded-full ${color}`}>{item}</span>
+                            <span key={j} className={`text-2xs px-2 py-0.5 rounded-full ${color}`}>{item}</span>
                           ))}
                         </div>
                       )
@@ -715,11 +715,11 @@ export default function EstrategiaV2Module({ project, onSave }) {
                 { label: t('estrategia.metas.totalInvestido'), value: fmtBRL(roiResult.totalInvestimento),   color: 'text-rl-text',   bg: 'bg-rl-surface border-rl-border' },
                 { label: t('estrategia.metas.faturamentoAlvo'), value: fmtBRL(roiResult.faturamento),          color: 'text-rl-blue',   bg: 'bg-rl-blue/10 border-rl-blue/20' },
                 { label: t('estrategia.metas.lucroLiquido'), value: fmtBRL(roiResult.lucroLiquido),
-                  color: roiResult.lucroLiquido >= 0 ? 'text-rl-green' : 'text-red-400',
-                  bg:    roiResult.lucroLiquido >= 0 ? 'bg-rl-green/10 border-rl-green/20' : 'bg-red-400/10 border-red-400/20' },
+                  color: roiResult.lucroLiquido >= 0 ? 'text-rl-green' : 'text-rl-red',
+                  bg:    roiResult.lucroLiquido >= 0 ? 'bg-rl-green/10 border-rl-green/20' : 'bg-rl-red/10 border-rl-red/20' },
               ].map(({ label, value, color, bg }) => (
                 <div key={label} className={`rounded-xl border px-4 py-3 ${bg}`}>
-                  <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wider mb-1">{label}</p>
+                  <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider mb-1">{label}</p>
                   <p className={`text-base font-bold ${color}`}>{value}</p>
                 </div>
               ))}
@@ -745,9 +745,9 @@ export default function EstrategiaV2Module({ project, onSave }) {
                       </div>
                       <div className="ml-auto sm:ml-0 sm:mt-2 text-right sm:text-left">
                         <p className="text-xs font-semibold text-rl-text">{fmtBRL(step.cost)}</p>
-                        <p className="text-[10px] text-rl-muted">{step.costLabel}</p>
+                        <p className="text-2xs text-rl-muted">{step.costLabel}</p>
                         {step.rate != null && (
-                          <span className="text-[10px] text-rl-muted bg-rl-surface/80 px-1.5 py-0.5 rounded-md inline-block mt-0.5">
+                          <span className="text-2xs text-rl-muted bg-rl-surface/80 px-1.5 py-0.5 rounded-md inline-block mt-0.5">
                             {t('estrategia.metas.conv', { taxa: step.rate })}
                           </span>
                         )}
@@ -769,7 +769,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
                 { label: t('estrategia.metas.breakeven'),   value: fmtNum(roiResult.vendasBreakeven), color: 'text-rl-text' },
               ].map(({ label, value, color }) => (
                 <div key={label} className="bg-rl-surface rounded-xl px-4 py-3 border border-rl-border">
-                  <p className="text-[10px] font-bold text-rl-muted uppercase tracking-wider mb-1">{label}</p>
+                  <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider mb-1">{label}</p>
                   <p className={`text-base font-bold ${color}`}>{value}</p>
                 </div>
               ))}
@@ -785,7 +785,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
                   { label: t('estrategia.metas.orcamentoMidia'), value: fmtBRL(roiCalc.mediaOrcamento) },
                 ].map(({ label, value }) => (
                   <div key={label} className="flex items-center gap-2 bg-rl-surface border border-rl-border rounded-lg px-3 py-1.5">
-                    <span className="text-[10px] font-bold text-rl-muted uppercase tracking-wider">{label}</span>
+                    <span className="text-2xs font-bold text-rl-muted uppercase tracking-wider">{label}</span>
                     <span className="text-xs font-semibold text-rl-text">{value}</span>
                   </div>
                 ))}
@@ -844,7 +844,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
                       const stageBudget = chBudget * (stage.percentage / 100)
                       return (
                         <div key={key} className="ml-6 mt-2">
-                          <span className="text-[11px] font-bold text-rl-muted uppercase tracking-wider">
+                          <span className="text-2xs font-bold text-rl-muted uppercase tracking-wider">
                             {t(`estrategia.campanhas.${key}`)} — {fmtBRL(stageBudget)}{t('estrategia.campanhas.porMes')}
                           </span>
                           {stage.campaigns.map(camp => (
@@ -868,7 +868,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
       <div className="flex items-center justify-between gap-3 pt-2 border-t border-rl-border">
         <button
           onClick={handleExport}
-          className="btn-secondary flex items-center gap-2 text-sm"
+          className="btn-secondary"
         >
           <FileDown className="w-4 h-4" />
           {t('estrategia.exportarPdf')}
@@ -877,7 +877,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
           <AutoSaveIndicator />
           <button
             onClick={handleSave}
-            className="btn-primary flex items-center gap-2 text-sm"
+            className="btn-primary"
           >
             <Save className="w-4 h-4" />
             {t('estrategia.salvar')}

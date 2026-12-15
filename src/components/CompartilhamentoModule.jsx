@@ -17,7 +17,7 @@ const LEVELS = ['none', 'view', 'edit']
 
 function statusOf(share) {
   if (!share.enabled) return { label: tt('compartilhamento.status.desativada'), cls: 'text-rl-muted bg-rl-surface border-rl-border' }
-  if (share.expires_at && new Date(share.expires_at) < new Date()) return { label: tt('compartilhamento.status.expirada'), cls: 'text-amber-400 bg-amber-400/10 border-amber-400/30' }
+  if (share.expires_at && new Date(share.expires_at) < new Date()) return { label: tt('compartilhamento.status.expirada'), cls: 'text-rl-gold bg-rl-gold/10 border-rl-gold/30' }
   return { label: tt('compartilhamento.status.ativa'), cls: 'text-rl-green bg-rl-green/10 border-rl-green/30' }
 }
 
@@ -164,7 +164,7 @@ export default function CompartilhamentoModule({ project, showToast }) {
               </p>
             </div>
           </div>
-          <button onClick={openNew} className="btn-primary flex items-center gap-2 text-sm">
+          <button onClick={openNew} className="btn-primary">
             <Plus className="w-4 h-4" /> {t('compartilhamento.novaChave')}
           </button>
         </div>
@@ -172,11 +172,11 @@ export default function CompartilhamentoModule({ project, showToast }) {
         <div className="mt-4 flex items-center gap-2 flex-wrap">
           <span className="text-xs text-rl-muted">{t('compartilhamento.linkPortal')}</span>
           <code className="text-xs px-2.5 py-1.5 rounded-lg bg-rl-bg border border-rl-border text-rl-text truncate max-w-full">{url}</code>
-          <button onClick={copyUrl} className="btn-secondary flex items-center gap-1.5 text-xs px-2.5 py-1.5" title={t('compartilhamento.copiarLink')}>
+          <button onClick={copyUrl} className="btn-secondary btn-sm" title={t('compartilhamento.copiarLink')}>
             {copied ? <Check className="w-3.5 h-3.5 text-rl-green" /> : <Copy className="w-3.5 h-3.5" />}
             {copied ? t('compartilhamento.copiado') : t('comum.copiar')}
           </button>
-          <a href={url} target="_blank" rel="noreferrer" className="btn-secondary flex items-center gap-1.5 text-xs px-2.5 py-1.5" title={t('compartilhamento.abrirPortal')}>
+          <a href={url} target="_blank" rel="noreferrer" className="btn-secondary btn-sm flex" title={t('compartilhamento.abrirPortal')}>
             <ExternalLink className="w-3.5 h-3.5" /> {t('comum.abrir')}
           </a>
         </div>
@@ -188,7 +188,7 @@ export default function CompartilhamentoModule({ project, showToast }) {
           <Loader2 className="w-4 h-4 animate-spin" /> {t('compartilhamento.carregando')}
         </div>
       ) : error ? (
-        <div className="glass-card p-5 flex items-center gap-2 text-sm text-red-400">
+        <div className="glass-card p-5 flex items-center gap-2 text-sm text-rl-red">
           <AlertTriangle className="w-4 h-4 shrink-0" /> {error}
         </div>
       ) : shares.length === 0 ? (
@@ -208,7 +208,7 @@ export default function CompartilhamentoModule({ project, showToast }) {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="text-sm font-semibold text-rl-text truncate">{s.label}</h3>
-                      <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${st.cls}`}>{st.label}</span>
+                      <span className={`text-2xs font-medium px-2 py-0.5 rounded-full border ${st.cls}`}>{st.label}</span>
                     </div>
                     <p className="text-xs text-rl-muted mt-1">
                       {t('compartilhamento.modulosN', { count: mods.length })}
@@ -225,14 +225,14 @@ export default function CompartilhamentoModule({ project, showToast }) {
                     <button onClick={() => openEdit(s)} title={t('comum.editar')} className="p-1.5 rounded-lg text-rl-muted hover:text-rl-purple hover:bg-rl-purple/10 transition-all">
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
-                    <button onClick={() => setConfirmDelete(s)} title={t('comum.excluir')} className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all">
+                    <button onClick={() => setConfirmDelete(s)} title={t('comum.excluir')} className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1">
                   {mods.map((m) => (
-                    <span key={m.id} className={`text-[10px] px-2 py-0.5 rounded-full border ${s.permissions[m.id] === 'edit' ? 'text-rl-gold bg-rl-gold/10 border-rl-gold/30' : 'text-rl-cyan bg-rl-cyan/10 border-rl-cyan/30'}`}>
+                    <span key={m.id} className={`text-2xs px-2 py-0.5 rounded-full border ${s.permissions[m.id] === 'edit' ? 'text-rl-gold bg-rl-gold/10 border-rl-gold/30' : 'text-rl-cyan bg-rl-cyan/10 border-rl-cyan/30'}`}>
                       {rotuloModulo(m)}{s.permissions[m.id] === 'edit' ? ` · ${rotuloEdicao(m) || t('compartilhamento.editarMin')}` : ''}
                     </span>
                   ))}
@@ -279,17 +279,17 @@ export default function CompartilhamentoModule({ project, showToast }) {
                     {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                <button type="button" onClick={() => { setForm({ ...form, password: generatePassword() }); setShowPwd(true) }} className="btn-secondary flex items-center gap-1.5 text-xs px-3" title={t('compartilhamento.gerarSenha')}>
+                <button type="button" onClick={() => { setForm({ ...form, password: generatePassword() }); setShowPwd(true) }} className="btn-secondary btn-sm" title={t('compartilhamento.gerarSenha')}>
                   <RefreshCw className="w-3.5 h-3.5" /> {t('compartilhamento.gerar')}
                 </button>
               </div>
-              <p className="text-[11px] text-rl-muted mt-1">{t('compartilhamento.senhaDica')}</p>
+              <p className="text-2xs text-rl-muted mt-1">{t('compartilhamento.senhaDica')}</p>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label className="label-field mb-0">{t('compartilhamento.modulosPermissoes')}</label>
-                <div className="flex gap-1 text-[11px]">
+                <div className="flex gap-1 text-2xs">
                   <button type="button" onClick={() => setAll('view')} className="px-2 py-1 rounded-lg text-rl-cyan hover:bg-rl-cyan/10">{t('compartilhamento.liberarTodos')}</button>
                   <button type="button" onClick={() => setAll('none')} className="px-2 py-1 rounded-lg text-rl-muted hover:bg-rl-surface">{t('comum.limpar')}</button>
                 </div>
@@ -314,7 +314,7 @@ export default function CompartilhamentoModule({ project, showToast }) {
                               disabled={disabled}
                               onClick={() => setPerm(m.id, lv)}
                               title={disabled ? t('compartilhamento.edicaoIndisponivel') : undefined}
-                              className={`text-[11px] px-2.5 py-1 rounded-lg border transition-all ${
+                              className={`text-2xs px-2.5 py-1 rounded-lg border transition-all ${
                                 active
                                   ? lv === 'none' ? 'bg-rl-surface border-rl-border text-rl-text' : lv === 'edit' ? 'bg-rl-gold/15 border-rl-gold/40 text-rl-gold' : 'bg-rl-cyan/15 border-rl-cyan/40 text-rl-cyan'
                                   : 'border-transparent text-rl-muted hover:bg-rl-surface'
@@ -337,8 +337,8 @@ export default function CompartilhamentoModule({ project, showToast }) {
             </label>
 
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setForm(null)} disabled={saving} className="btn-secondary text-sm">{t('comum.cancelar')}</button>
-              <button type="submit" disabled={saving} className="btn-primary text-sm flex items-center gap-2">
+              <button type="button" onClick={() => setForm(null)} disabled={saving} className="btn-secondary">{t('comum.cancelar')}</button>
+              <button type="submit" disabled={saving} className="btn-primary">
                 {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                 {form.id ? t('comum.salvar') : t('compartilhamento.criarChave')}
               </button>
@@ -352,8 +352,8 @@ export default function CompartilhamentoModule({ project, showToast }) {
           <h3 className="text-base font-semibold text-rl-text">{t('compartilhamento.excluirTitulo', { nome: confirmDelete.label })}</h3>
           <p className="text-sm text-rl-muted mt-1">{t('compartilhamento.excluirDica')}</p>
           <div className="flex justify-end gap-2 mt-5">
-            <button onClick={() => setConfirmDelete(null)} className="btn-secondary text-sm">{t('comum.cancelar')}</button>
-            <button onClick={handleDelete} className="btn-primary !bg-red-500 hover:!bg-red-600 text-sm">{t('comum.excluir')}</button>
+            <button onClick={() => setConfirmDelete(null)} className="btn-secondary">{t('comum.cancelar')}</button>
+            <button onClick={handleDelete} className="btn-danger">{t('comum.excluir')}</button>
           </div>
         </Modal>
       )}

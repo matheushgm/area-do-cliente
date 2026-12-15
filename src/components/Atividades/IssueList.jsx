@@ -30,10 +30,10 @@ export function dotDepartamento(departamento) {
 export const PRIORIDADE_LABEL = { urgent: 'Urgente', high: 'Alta', normal: 'Normal', low: 'Baixa' }
 
 const AVATAR_TAMANHO = {
-  14: 'w-3.5 h-3.5 text-[8px]',
-  16: 'w-4 h-4 text-[9px]',
-  20: 'w-5 h-5 text-[10px]',
-  24: 'w-6 h-6 text-[10px]',
+  14: 'w-3.5 h-3.5 text-3xs',
+  16: 'w-4 h-4 text-3xs',
+  20: 'w-5 h-5 text-3xs',
+  24: 'w-6 h-6 text-2xs',
 }
 
 const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-ln-t2'
@@ -207,7 +207,7 @@ function LinhaRegistro({ registro: r, cliente, responsavel, selecionada, onAbrir
 
       <PrioridadeIcon prioridade={r.prioridade} />
 
-      <span className="text-[13px] font-medium text-ln-t2 truncate min-w-0" title={r.titulo || ''}>
+      <span className="text-13 font-medium text-ln-t2 truncate min-w-0" title={r.titulo || ''}>
         {r.titulo || <span className="text-ln-t4 font-normal">{t('atividades.semTitulo')}</span>}
       </span>
 
@@ -324,10 +324,10 @@ export default function IssueList({
         >
           <ChevronRight className={`w-3.5 h-3.5 transition-transform duration-150 ${recolhida ? '' : 'rotate-90'}`} />
         </button>
-        <span className="text-[13px] font-medium text-ln-t2">{t('atividades.atividadesPlanejadas')}</span>
-        <span className="text-[13px] text-ln-t3 tabular">· {carregandoVazio ? '…' : lista.length}</span>
+        <span className="text-13 font-medium text-ln-t2">{t('atividades.atividadesPlanejadas')}</span>
+        <span className="text-13 text-ln-t3 tabular">· {carregandoVazio ? '…' : lista.length}</span>
         {!carregandoVazio && lista.length !== total && (
-          <span className="text-[11px] text-ln-t4 tabular">{t('atividades.lista.deTotal', { total })}</span>
+          <span className="text-2xs text-ln-t4 tabular">{t('atividades.lista.deTotal', { total })}</span>
         )}
       </div>
 
@@ -341,14 +341,14 @@ export default function IssueList({
             </div>
           ) : total === 0 ? (
             <div className="flex flex-col items-center justify-center gap-1.5 py-10 text-center">
-              <p className="text-[13px] text-ln-t4">{t('atividades.lista.vazia')}</p>
+              <p className="text-13 text-ln-t4">{t('atividades.lista.vazia')}</p>
               <p className="text-xs text-ln-t4 flex items-center gap-1">
                 {t('atividades.lista.pressione')} <kbd className="ln-kbd">C</kbd> {t('atividades.lista.paraPlanejar')}
               </p>
             </div>
           ) : lista.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-1 py-10 text-center">
-              <p className="text-[13px] text-ln-t4">{t('atividades.lista.nadaNoFiltro')}</p>
+              <p className="text-13 text-ln-t4">{t('atividades.lista.nadaNoFiltro')}</p>
               <p className="text-xs text-ln-t4 tabular">{t('atividades.lista.noTotal', { total })}</p>
             </div>
           ) : (
@@ -365,8 +365,8 @@ export default function IssueList({
                     className={`sticky top-9 z-10 w-full flex items-center gap-1.5 h-9 px-2 rounded-lg bg-ln-panel text-left transition-colors duration-150 hover:bg-ln-ink/[0.03] ${FOCO}`}
                   >
                     <ChevronRight className={`w-3.5 h-3.5 text-ln-t4 transition-transform duration-150 ${fechado ? '' : 'rotate-90'}`} />
-                    <span className="text-[13px] font-medium text-ln-t2 truncate">{g.label}</span>
-                    <span className="text-[13px] text-ln-t3 tabular">{g.registros.length}</span>
+                    <span className="text-13 font-medium text-ln-t2 truncate">{g.label}</span>
+                    <span className="text-13 text-ln-t3 tabular">{g.registros.length}</span>
                   </button>
                   {!fechado && g.registros.map((r) => (
                     <LinhaRegistro

@@ -49,7 +49,7 @@ function Entrada({ entrada, atual, onRestaurar }) {
 
   return (
     <li className="flex gap-3 px-4 py-3">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rl-purple/10 text-[11px] font-bold text-rl-purple">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rl-purple/10 text-2xs font-bold text-rl-purple">
         {initials(entrada.nome) || '?'}
       </span>
       <div className="min-w-0 flex-1">
@@ -57,7 +57,7 @@ function Entrada({ entrada, atual, onRestaurar }) {
           <p className="text-sm font-semibold text-rl-text">{entrada.nome}</p>
           <time dateTime={entrada.em} className="text-xs tabular-nums text-rl-muted">{data(entrada.em)}</time>
           {atual && (
-            <span className="rounded-full bg-rl-green/10 px-2 py-0.5 text-[10px] font-semibold text-rl-green">
+            <span className="rounded-full bg-rl-green/10 px-2 py-0.5 text-2xs font-semibold text-rl-green">
               {t('orcamentoUnidades.historico.atual')}
             </span>
           )}
@@ -68,7 +68,7 @@ function Entrada({ entrada, atual, onRestaurar }) {
           ))}
         </ul>
         {resto > 0 && (
-          <button type="button" onClick={() => setTudo((v) => !v)} className="mt-1 text-[11px] font-medium text-rl-purple hover:underline">
+          <button type="button" onClick={() => setTudo((v) => !v)} className="mt-1 text-2xs font-medium text-rl-purple hover:underline">
             {tudo ? t('orcamentoUnidades.historico.menos') : t('orcamentoUnidades.historico.mais', { count: resto })}
           </button>
         )}
@@ -78,7 +78,7 @@ function Entrada({ entrada, atual, onRestaurar }) {
           type="button"
           onClick={() => onRestaurar(entrada, data(entrada.em))}
           title={t('orcamentoUnidades.historico.restaurar')}
-          className="flex h-8 shrink-0 items-center gap-1.5 self-start rounded-lg border border-rl-border px-2.5 text-[11px] font-medium text-rl-muted transition-colors hover:border-rl-purple/40 hover:text-rl-text"
+          className="flex h-8 shrink-0 items-center gap-1.5 self-start rounded-lg border border-rl-border px-2.5 text-2xs font-medium text-rl-muted transition-colors hover:border-rl-purple/40 hover:text-rl-text"
         >
           <RotateCcw className="h-3 w-3" />
           <span className="hidden sm:inline">{t('orcamentoUnidades.historico.restaurar')}</span>

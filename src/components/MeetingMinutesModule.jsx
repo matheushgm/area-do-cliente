@@ -1,4 +1,4 @@
-import { fmtDate, todayISO } from '../lib/utils'
+import { fmtDate, todayISO, corToken } from '../lib/utils'
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useApp } from '../context/AppContext'
@@ -71,16 +71,16 @@ function ParticipantsSelect({ members, selectedIds, onChange }) {
                     className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-rl-bg text-left transition"
                   >
                     <span className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
-                      checked ? 'bg-rl-purple border-rl-purple text-white' : 'border-rl-border'
+                      checked ? 'bg-rl-fill border-rl-purple text-white' : 'border-rl-border'
                     }`}>
                       {checked && <Check className="w-3 h-3" />}
                     </span>
-                    <span className="w-6 h-6 rounded-full bg-gradient-rl flex items-center justify-center text-[10px] font-bold text-white shrink-0">
+                    <span className="w-6 h-6 rounded-full bg-gradient-rl flex items-center justify-center text-2xs font-bold text-white shrink-0">
                       {m.avatar || nameInitials(m.name)}
                     </span>
                     <span className="flex-1 min-w-0 text-sm text-rl-text truncate">{m.name}</span>
                     {m.role && (
-                      <span className="text-[10px] text-rl-muted capitalize shrink-0">{m.role}</span>
+                      <span className="text-2xs text-rl-muted capitalize shrink-0">{m.role}</span>
                     )}
                   </button>
                 )
@@ -96,9 +96,9 @@ function ParticipantsSelect({ members, selectedIds, onChange }) {
 // ─── Configuração das 3 assinaturas ──────────────────────────────────────────
 // label/shortLabel são getters do dicionário `atas` (o id é a chave gravada).
 const SIGNATURE_ROLES = [
-  { id: 'account_manager', source: 'internal', color: '#7C3AED' },
-  { id: 'trafego',         source: 'internal', color: '#2563EB' },
-  { id: 'client',          source: 'client',   color: '#059669' },
+  { id: 'account_manager', source: 'internal', color: corToken('fill') },
+  { id: 'trafego',         source: 'internal', color: corToken('fill-hover') },
+  { id: 'client',          source: 'client',   color: corToken('green-fill') },
 ].map((r) => Object.defineProperties(r, {
   label:      { get: () => tGlobal(`atas.papeis.${r.id}`), enumerable: true },
   shortLabel: { get: () => tGlobal(`atas.papeisCurto.${r.id}`), enumerable: true },
@@ -260,7 +260,7 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
         <button onClick={onCancel} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-rl-muted hover:text-rl-text hover:bg-rl-surface transition">
           <ArrowLeft className="w-4 h-4" /> {t('comum.voltar')}
         </button>
-        <button onClick={handleSave} disabled={saving || !title.trim() || !meetingDate} className="btn-primary inline-flex items-center gap-2 text-sm px-4 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+        <button onClick={handleSave} disabled={saving || !title.trim() || !meetingDate} className="btn-primary btn-sm">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {saving ? t('comum.salvando') : t('atas.salvarAta')}
         </button>
@@ -311,7 +311,7 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
             selectedIds={participantIds}
             onChange={setParticipantIds}
           />
-          <p className="text-[10px] text-rl-muted mt-1">
+          <p className="text-2xs text-rl-muted mt-1">
             {t('atas.participantesAjuda')}
           </p>
         </div>
@@ -326,13 +326,13 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
         {TEMPLATE_SECTIONS.map((sec, i) => (
           <div key={sec.id} className="border-l-2 border-rl-border pl-4">
             <div className="flex items-start gap-2 mb-1.5">
-              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-rl-surface text-[10px] font-bold text-rl-muted shrink-0 mt-0.5">{i + 1}</span>
+              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-rl-surface text-3xs font-bold text-rl-muted shrink-0 mt-0.5">{i + 1}</span>
               <div className="flex-1 min-w-0">
                 <label className="text-sm font-semibold text-rl-text inline-flex items-center gap-1.5">
                   <sec.Icon className={`w-4 h-4 ${sec.color}`} />
                   {sec.title}
                 </label>
-                <p className="text-[11px] text-rl-muted mt-0.5">{sec.description}</p>
+                <p className="text-2xs text-rl-muted mt-0.5">{sec.description}</p>
               </div>
             </div>
             <textarea
@@ -351,7 +351,7 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
         <div className="flex items-center gap-2">
           <CheckSquare className="w-4 h-4 text-rl-green" />
           <h3 className="text-sm font-bold text-rl-text">{t('atas.proximasAcoes')}</h3>
-          <span className="text-[11px] text-rl-muted">{t('atas.comResponsavelPrazo')}</span>
+          <span className="text-2xs text-rl-muted">{t('atas.comResponsavelPrazo')}</span>
         </div>
 
         {ACTION_AREAS.map((area) => {
@@ -365,13 +365,13 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
                 <button
                   type="button"
                   onClick={() => addAction(area.value)}
-                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium border ${area.bg} ${area.color} ${area.border} hover:opacity-80 transition`}
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-2xs font-medium border ${area.bg} ${area.color} ${area.border} hover:opacity-80 transition`}
                 >
                   <Plus className="w-3 h-3" /> {t('comum.adicionar')}
                 </button>
               </div>
               {list.length === 0 ? (
-                <p className="text-[11px] text-rl-muted px-2 py-2">{t('atas.nenhumaAcao')}</p>
+                <p className="text-2xs text-rl-muted px-2 py-2">{t('atas.nenhumaAcao')}</p>
               ) : (
                 <ul className="space-y-2">
                   {list.map((action) => (
@@ -407,7 +407,7 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
                       <button
                         type="button"
                         onClick={() => removeAction(action.id)}
-                        className="p-1 rounded text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition shrink-0"
+                        className="p-1 rounded text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition shrink-0"
                         aria-label={t('atas.removerAcao')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -433,17 +433,17 @@ function MinuteCard({ minute, onOpen, onDelete }) {
     <div className="glass-card p-4 hover:border-rl-purple/40 transition cursor-pointer group" onClick={onOpen}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 text-[10px] text-rl-muted uppercase font-semibold tracking-wider mb-1">
+          <div className="flex items-center gap-2 text-2xs text-rl-muted uppercase font-semibold tracking-wider mb-1">
             <Calendar className="w-3 h-3" />
             {fmtDate(minute.meeting_date)}
           </div>
           <h3 className="text-sm font-bold text-rl-text truncate group-hover:text-rl-purple transition">{minute.title}</h3>
           {Array.isArray(minute.attendees) && minute.attendees.length > 0 && (
-            <p className="text-[11px] text-rl-muted truncate mt-1">
+            <p className="text-2xs text-rl-muted truncate mt-1">
               <Users className="w-3 h-3 inline mr-1" /> {minute.attendees.join(', ')}
             </p>
           )}
-          <div className="flex items-center gap-3 mt-2 text-[10px] flex-wrap">
+          <div className="flex items-center gap-3 mt-2 text-2xs flex-wrap">
             {minute.recording_url && (
               <a
                 href={minute.recording_url}
@@ -473,7 +473,7 @@ function MinuteCard({ minute, onOpen, onDelete }) {
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
           <button
             onClick={(e) => { e.stopPropagation(); onDelete(minute) }}
-            className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition"
+            className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition"
             aria-label={t('atas.excluirAta')}
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -496,7 +496,7 @@ function SignatureMiniIndicator({ minute }) {
         return (
           <span
             key={r.id}
-            className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[8px] font-bold ${
+            className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-3xs font-bold ${
               ok ? 'text-white' : 'text-rl-muted bg-rl-surface border border-rl-border'
             }`}
             style={ok ? { background: r.color } : undefined}
@@ -547,23 +547,23 @@ function SignaturesPanel({ minute, currentUser, onUpdate }) {
         >
           <div className="flex items-center gap-2 mb-1.5">
             <UserCircle2 className="w-4 h-4" style={{ color: role.color }} />
-            <p className="text-[10px] font-bold uppercase tracking-wider text-rl-muted">
+            <p className="text-2xs font-bold uppercase tracking-wider text-rl-muted">
               {role.label}
             </p>
             {sig
-              ? <span className="ml-auto inline-flex items-center gap-1 text-[10px] font-bold text-rl-green"><CheckCircle2 className="w-3 h-3" /> {t('atas.assinado')}</span>
-              : <span className="ml-auto text-[10px] font-bold text-rl-muted">{t('atas.pendente')}</span>
+              ? <span className="ml-auto inline-flex items-center gap-1 text-2xs font-bold text-rl-green"><CheckCircle2 className="w-3 h-3" /> {t('atas.assinado')}</span>
+              : <span className="ml-auto text-2xs font-bold text-rl-muted">{t('atas.pendente')}</span>
             }
           </div>
           {sig ? (
             <>
               <p className="text-sm font-black text-rl-text leading-tight">{sig.name}</p>
-              <p className="text-[11px] text-rl-muted mt-0.5">
+              <p className="text-2xs text-rl-muted mt-0.5">
                 {new Date(sig.signedAt).toLocaleString(locale, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
               </p>
             </>
           ) : (
-            <p className="text-[11px] text-rl-muted italic">
+            <p className="text-2xs text-rl-muted italic">
               {t('atas.clienteAssinaLink')}
             </p>
           )}
@@ -582,18 +582,18 @@ function SignaturesPanel({ minute, currentUser, onUpdate }) {
       >
         <div className="flex items-center gap-2 mb-1.5">
           <UserCircle2 className="w-4 h-4" style={{ color: role.color }} />
-          <p className="text-[10px] font-bold uppercase tracking-wider text-rl-muted">
+          <p className="text-2xs font-bold uppercase tracking-wider text-rl-muted">
             {role.label}
           </p>
           {isSigned
-            ? <span className="ml-auto inline-flex items-center gap-1 text-[10px] font-bold text-rl-green"><CheckCircle2 className="w-3 h-3" /> {t('atas.assinado')}</span>
-            : <span className="ml-auto text-[10px] font-bold text-rl-muted">{t('atas.pendente')}</span>
+            ? <span className="ml-auto inline-flex items-center gap-1 text-2xs font-bold text-rl-green"><CheckCircle2 className="w-3 h-3" /> {t('atas.assinado')}</span>
+            : <span className="ml-auto text-2xs font-bold text-rl-muted">{t('atas.pendente')}</span>
           }
         </div>
         {isSigned ? (
           <>
             <p className="text-sm font-black text-rl-text leading-tight">{sig.name}</p>
-            <p className="text-[11px] text-rl-muted mt-0.5">
+            <p className="text-2xs text-rl-muted mt-0.5">
               {new Date(sig.signedAt).toLocaleString(locale, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
             </p>
           </>
@@ -601,7 +601,7 @@ function SignaturesPanel({ minute, currentUser, onUpdate }) {
           <button
             onClick={() => signAs(role.id)}
             disabled={busyRole === role.id || !currentUser?.id}
-            className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-rl-purple text-white hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-primary btn-sm mt-1"
           >
             {busyRole === role.id
               ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> {t('atas.assinando')}</>
@@ -619,7 +619,7 @@ function SignaturesPanel({ minute, currentUser, onUpdate }) {
         <PenLine className="w-4 h-4 text-rl-purple" />
         <h3 className="text-sm font-black text-rl-text">{t('atas.assinaturas')}</h3>
         {status.allSigned && (
-          <span className="ml-auto inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rl-green/10 text-rl-green border border-rl-green/30">
+          <span className="ml-auto inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full bg-rl-green/10 text-rl-green border border-rl-green/30">
             <CheckCircle2 className="w-3 h-3" /> {t('atas.ataCompleta')}
           </span>
         )}
@@ -663,7 +663,7 @@ function MinuteView({ minute, currentUser, onEdit, onClose, onShare, onUpdate, c
               : <><Link2 className="w-4 h-4" /> {t('atas.compartilhar')}</>
             }
           </button>
-          <button onClick={onEdit} disabled={signed} className="btn-secondary inline-flex items-center gap-2 text-sm px-4 py-1.5 disabled:opacity-40 disabled:cursor-not-allowed" title={signed ? t('atas.naoEditavel') : t('atas.editarAta')}>
+          <button onClick={onEdit} disabled={signed} className="btn-secondary btn-sm" title={signed ? t('atas.naoEditavel') : t('atas.editarAta')}>
             <Edit2 className="w-4 h-4" /> {t('comum.editar')}
           </button>
         </div>
@@ -691,7 +691,7 @@ function MinuteView({ minute, currentUser, onEdit, onClose, onShare, onUpdate, c
       />
 
       <div className="glass-card p-5 space-y-3">
-        <div className="flex items-center gap-2 text-[11px] text-rl-muted uppercase font-semibold tracking-wider">
+        <div className="flex items-center gap-2 text-2xs text-rl-muted uppercase font-semibold tracking-wider">
           <Calendar className="w-3.5 h-3.5" /> {fmtDate(minute.meeting_date)}
         </div>
         <h2 className="text-xl font-bold text-rl-text">{minute.title}</h2>
@@ -734,7 +734,7 @@ function MinuteView({ minute, currentUser, onEdit, onClose, onShare, onUpdate, c
             if (list.length === 0) return null
             return (
               <div key={area.value}>
-                <h5 className={`text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 mb-1.5 ${area.color}`}>
+                <h5 className={`text-2xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 mb-1.5 ${area.color}`}>
                   <area.Icon className="w-3 h-3" /> {area.label}
                 </h5>
                 <ul className="space-y-1.5">
@@ -743,7 +743,7 @@ function MinuteView({ minute, currentUser, onEdit, onClose, onShare, onUpdate, c
                       <input type="checkbox" checked={!!a.done} readOnly className="mt-1 w-3.5 h-3.5 accent-rl-green shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className={`text-sm ${a.done ? 'line-through opacity-60' : 'text-rl-text'}`}>{a.title || t('atas.semTitulo')}</p>
-                        <div className="flex items-center gap-3 text-[10px] text-rl-muted mt-0.5">
+                        <div className="flex items-center gap-3 text-2xs text-rl-muted mt-0.5">
                           {a.due_date && <span><Calendar className="w-2.5 h-2.5 inline mr-0.5" />{fmtDate(a.due_date)}</span>}
                           {a.owner && <span><Users className="w-2.5 h-2.5 inline mr-0.5" />{a.owner}</span>}
                         </div>
@@ -897,7 +897,7 @@ export default function MeetingMinutesModule({ project }) {
         </div>
         <button
           onClick={() => setView({ mode: 'edit', minute: null })}
-          className="btn-primary inline-flex items-center gap-2 text-sm px-3 py-1.5"
+          className="btn-primary btn-sm"
         >
           <Plus className="w-4 h-4" /> {t('atas.nova')}
         </button>
@@ -913,7 +913,7 @@ export default function MeetingMinutesModule({ project }) {
           <p className="text-sm text-rl-muted mb-4">{t('atas.vazio')}</p>
           <button
             onClick={() => setView({ mode: 'edit', minute: null })}
-            className="btn-primary inline-flex items-center gap-2 text-sm"
+            className="btn-primary"
           >
             <Plus className="w-4 h-4" /> {t('atas.criarPrimeira')}
           </button>
@@ -942,7 +942,7 @@ export default function MeetingMinutesModule({ project }) {
           </p>
           <div className="flex justify-end gap-2">
             <button onClick={() => setConfirmDel(null)} className="px-3 py-1.5 text-sm text-rl-muted hover:text-rl-text">{t('comum.cancelar')}</button>
-            <button onClick={() => handleDelete(confirmDel)} className="px-3 py-1.5 text-sm bg-red-500/10 border border-red-500/30 text-red-400 rounded-lg hover:bg-red-500/20 transition">
+            <button onClick={() => handleDelete(confirmDel)} className="btn-danger btn-sm">
               {t('comum.excluir')}
             </button>
           </div>

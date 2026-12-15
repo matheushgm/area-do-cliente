@@ -30,7 +30,7 @@ function ItemDia({ it, ctx, alto }) {
       {alto ? (
         <span className="flex-1 min-w-0 flex flex-col gap-1">
           <span className={`line-clamp-2 leading-snug ${it.status_tipo === 'closed' ? 'line-through text-ln-t4' : 'text-ln-t1'}`}>{it.titulo}</span>
-          {pai && <span className="flex items-center gap-1 text-[11px] text-ln-t4 min-w-0"><CornerDownRight className="w-3 h-3 shrink-0" /><span className="truncate">{pai}</span></span>}
+          {pai && <span className="flex items-center gap-1 text-2xs text-ln-t4 min-w-0"><CornerDownRight className="w-3 h-3 shrink-0" /><span className="truncate">{pai}</span></span>}
           {(it.responsaveis?.length > 0 || it.responsaveis_extra?.length > 0) && <Avatares item={it} membrosMap={ctx.membrosMap} size={16} max={3} vazio={false} />}
         </span>
       ) : (<>
@@ -101,7 +101,7 @@ export default function CalendarioView({ itens, ctx }) {
       </div>
       <div className="grid grid-cols-7 rounded-lg border border-ln-ink/5 overflow-hidden bg-ln-panel">
         {celulas.slice(0, 7).map((k, i) => (
-          <div key={`cab-${i}`} className="px-2 py-1.5 text-[11px] uppercase tracking-wider text-ln-t4 font-medium border-b border-ln-ink/5 bg-ln-ink/[0.02]">
+          <div key={`cab-${i}`} className="px-2 py-1.5 text-2xs uppercase tracking-wider text-ln-t4 font-medium border-b border-ln-ink/5 bg-ln-ink/[0.02]">
             {lang === 'pt' ? SEMANA[i] : deISO(k).toLocaleDateString(locale, { weekday: 'short' })}{modo === 'semana' && <span className={`ml-1.5 normal-case tracking-normal text-xs tabular ${k === hoje ? 'text-ln-accent font-semibold' : 'text-ln-t2'}`}>{Number(k.slice(8))}</span>}
           </div>
         ))}
@@ -112,7 +112,7 @@ export default function CalendarioView({ itens, ctx }) {
             return (
               <div key={k} className={`min-h-[60vh] p-1.5 border-r border-ln-ink/5 [&:nth-child(7n)]:border-r-0 ${k === hoje ? 'bg-ln-accent/[0.04]' : ''}`}>
                 {lista.map((it) => <ItemDia key={it.id} it={it} ctx={ctx} alto />)}
-                {!lista.length && <span className="block text-center text-[11px] text-ln-t4 pt-3">—</span>}
+                {!lista.length && <span className="block text-center text-2xs text-ln-t4 pt-3">—</span>}
               </div>
             )
           }
@@ -121,7 +121,7 @@ export default function CalendarioView({ itens, ctx }) {
               <span className={`inline-flex items-center justify-center min-w-[22px] h-[22px] rounded-full text-xs tabular mb-1 ${k === hoje ? 'bg-ln-accent text-white font-semibold' : fora ? 'text-ln-t4' : 'text-ln-t2'}`}>{Number(k.slice(8))}</span>
               {lista.slice(0, 4).map((it) => <ItemDia key={it.id} it={it} ctx={ctx} />)}
               {lista.length > 4 && (
-                <button type="button" onClick={() => { setAncora(k); ctx.onCalendario?.('semana') }} className="text-[11px] text-ln-t4 hover:text-ln-accent px-1.5" title={t('tarefas.calendario.verSemana')}>{t('tarefas.calendario.nMais', { n: lista.length - 4 })}</button>
+                <button type="button" onClick={() => { setAncora(k); ctx.onCalendario?.('semana') }} className="text-2xs text-ln-t4 hover:text-ln-accent px-1.5" title={t('tarefas.calendario.verSemana')}>{t('tarefas.calendario.nMais', { n: lista.length - 4 })}</button>
               )}
             </div>
           )

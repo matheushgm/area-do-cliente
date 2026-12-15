@@ -13,20 +13,9 @@ import { t, useI18n, localeAtual } from '../../i18n'
 import {
   OM_QUESTIONS, computeOmDiagnosis, getVerdict,
 } from '../Kickoff/KickoffOfertaMatadora'
+import Field from '../UI/Field'
 
 // ─── UI helpers ─────────────────────────────────────────────────────────────
-function Field({ label, emoji, hint, children }) {
-  return (
-    <div className="space-y-1.5">
-      <label className="text-sm font-medium text-rl-text">
-        {emoji && <span className="mr-1.5">{emoji}</span>}{label}
-      </label>
-      {hint && <p className="text-xs text-rl-muted">{hint}</p>}
-      {children}
-    </div>
-  )
-}
-
 function Example({ b2b, b2c }) {
   return (
     <div className="grid sm:grid-cols-2 gap-2 text-xs">
@@ -90,7 +79,7 @@ function ChoiceCards({ options, value, onChange }) {
             }`}
           >
             <p className="text-sm font-semibold text-rl-text">{o.label}</p>
-            {o.hint && <p className="text-[11px] text-rl-muted mt-0.5 leading-snug">{o.hint}</p>}
+            {o.hint && <p className="text-2xs text-rl-muted mt-0.5 leading-snug">{o.hint}</p>}
           </button>
         )
       })}
@@ -114,7 +103,7 @@ export function StepDiagnostico({ oferta, set, q, avancar }) {
   const answeredAll = diag.answeredCount === OM_QUESTIONS.length
 
   const tipo = (
-    <Field key="tipo" label={t('ofertaPassos.diagnostico.seuCliente')} emoji="🎯" hint={t('ofertaPassos.diagnostico.seuClienteDica')}>
+    <Field key="tipo" label={`🎯 ${t('ofertaPassos.diagnostico.seuCliente')}`} hint={t('ofertaPassos.diagnostico.seuClienteDica')}>
       <div className="grid grid-cols-2 gap-2">
         {[{ v: 'b2b', l: `🏢 ${t('ofertaPassos.diagnostico.b2b')}` }, { v: 'b2c', l: `🙋 ${t('ofertaPassos.diagnostico.b2c')}` }].map((tp) => (
           <button
@@ -163,7 +152,7 @@ export function StepDiagnostico({ oferta, set, q, avancar }) {
           </p>
           <p className="text-xs text-rl-muted mt-1 leading-relaxed">{verdict.desc}</p>
           {verdict.id === 'nao_cabe' && (
-            <p className="text-[11px] text-rl-muted mt-2 flex items-start gap-1.5">
+            <p className="text-2xs text-rl-muted mt-2 flex items-start gap-1.5">
               <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               {t('ofertaPassos.diagnostico.naoCabe')}
             </p>
@@ -192,13 +181,13 @@ export function StepSonho({ oferta, set, project, publicMode, q }) {
       {!publicMode && <div className="flex justify-end"><AIButton onClick={suggest} loading={loading} label={t('ofertaPassos.sonho.ia')} /></div>}
       {err && <ErrLine msg={err} />}
       {pick([
-        <Field key="dor" label={t('ofertaPassos.sonho.dor')} emoji="😣">
+        <Field key="dor" label={`😣 ${t('ofertaPassos.sonho.dor')}`}>
           <textarea rows={isAll(q) ? 2 : 4} value={oferta.dorAtual} onChange={(e) => set('dorAtual', e.target.value)} className="input-field resize-none text-sm" placeholder={t('ofertaPassos.sonho.dorPh')} />
         </Field>,
-        <Field key="sonho" label={t('ofertaPassos.sonho.sonho')} emoji="✨">
+        <Field key="sonho" label={`✨ ${t('ofertaPassos.sonho.sonho')}`}>
           <textarea rows={isAll(q) ? 2 : 4} value={oferta.resultadoSonho} onChange={(e) => set('resultadoSonho', e.target.value)} className="input-field resize-none text-sm" placeholder={t('ofertaPassos.sonho.sonhoPh')} />
         </Field>,
-        <Field key="status" label={t('ofertaPassos.sonho.status')} emoji="👑">
+        <Field key="status" label={`👑 ${t('ofertaPassos.sonho.status')}`}>
           <input type="text" value={oferta.statusGanho} onChange={(e) => set('statusGanho', e.target.value)} className="input-field text-sm" placeholder={t('ofertaPassos.sonho.statusPh')} />
         </Field>,
       ], q)}
@@ -238,7 +227,7 @@ export function StepProblemas({ oferta, set, project, publicMode, q }) {
               <span className="w-2 h-2 rounded-full" style={{ background: d.color }} />
               <p className="text-sm font-semibold text-rl-text">{d.label}</p>
             </div>
-            <p className="text-[11px] text-rl-muted">{d.hint}</p>
+            <p className="text-2xs text-rl-muted">{d.hint}</p>
             {problemas.filter((p) => p.driver === d.id).map((p) => (
               <div key={p.id} className="flex items-center gap-1.5">
                 <input value={p.texto} onChange={(e) => update(p.id, e.target.value)} placeholder={t('ofertaPassos.problemas.objecaoPh')} className={`input-field flex-1 ${isAll(q) ? 'py-1.5 text-xs' : 'py-2 text-sm'}`} />
@@ -293,7 +282,7 @@ export function StepSolucoes({ oferta, set, project, publicMode, q }) {
       <div className="space-y-2">
         {pick(problemas.map((p) => (
           <div key={p.id} className="glass-card p-3 space-y-1.5">
-            {!isAll(q) && <p className="text-[11px] uppercase tracking-wide text-rl-muted">{t('ofertaPassos.solucoes.objecao')} · {DRIVER_BY_ID[p.driver]?.label}</p>}
+            {!isAll(q) && <p className="text-2xs uppercase tracking-wide text-rl-muted">{t('ofertaPassos.solucoes.objecao')} · {DRIVER_BY_ID[p.driver]?.label}</p>}
             <p className={`${isAll(q) ? 'text-xs text-rl-muted' : 'text-sm font-medium text-rl-text'} flex items-center gap-1.5`}>
               <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: DRIVER_BY_ID[p.driver]?.color }} />
               {p.texto || t('ofertaPassos.objecaoSemTexto')}
@@ -319,9 +308,9 @@ export function StepEntrega({ oferta, set, q }) {
     <div className="space-y-5">
       <p className="text-sm text-rl-muted">{t('ofertaPassos.entrega.intro')}</p>
       {pick([
-        <Field key="atencao" label={t('ofertaPassos.entrega.atencao')} emoji="👥"><ChoiceCards options={ATENCAO_OPTS} value={e.atencao} onChange={(v) => setE('atencao', v)} /></Field>,
-        <Field key="esforco" label={t('ofertaPassos.entrega.esforco')} emoji="🛠️"><ChoiceCards options={ESFORCO_OPTS} value={e.esforcoModelo} onChange={(v) => setE('esforcoModelo', v)} /></Field>,
-        <Field key="meio" label={t('ofertaPassos.entrega.meio')} emoji="📡" hint={t('ofertaPassos.entrega.meioDica')}>
+        <Field key="atencao" label={`👥 ${t('ofertaPassos.entrega.atencao')}`}><ChoiceCards options={ATENCAO_OPTS} value={e.atencao} onChange={(v) => setE('atencao', v)} /></Field>,
+        <Field key="esforco" label={`🛠️ ${t('ofertaPassos.entrega.esforco')}`}><ChoiceCards options={ESFORCO_OPTS} value={e.esforcoModelo} onChange={(v) => setE('esforcoModelo', v)} /></Field>,
+        <Field key="meio" label={`📡 ${t('ofertaPassos.entrega.meio')}`} hint={t('ofertaPassos.entrega.meioDica')}>
           <div className="flex flex-wrap gap-2">
             {MEIO_OPTS.map((m) => {
               const active = (e.meio || []).includes(m)
@@ -359,7 +348,7 @@ export function StepNucleo({ oferta, set, project, publicMode, q }) {
     <div className="space-y-4">
       <p className="text-sm text-rl-muted">{t('ofertaPassos.nucleo.intro1')}<b>{t('ofertaPassos.nucleo.intro2')}</b>{t('ofertaPassos.nucleo.intro3')}</p>
       {pick([
-      <Field key="nucleo" label={t('ofertaPassos.nucleo.nucleo')} emoji="🎯">
+      <Field key="nucleo" label={`🎯 ${t('ofertaPassos.nucleo.nucleo')}`}>
         <input value={oferta.nucleo} onChange={(e) => set('nucleo', e.target.value)} className="input-field text-sm" placeholder={t('ofertaPassos.nucleo.nucleoPh')} />
       </Field>,
 
@@ -376,7 +365,7 @@ export function StepNucleo({ oferta, set, project, publicMode, q }) {
             <span className="text-xs font-medium text-rl-muted w-20 shrink-0">{t('ofertaPassos.nucleo.entregaN', { n: idx + 1 })}</span>
             <input value={i.nome} onChange={(ev) => updItem(i.id, { nome: ev.target.value })} placeholder={t('ofertaPassos.nucleo.entregaPh')} className="input-field flex-1 py-1.5 text-xs" />
             <div className="flex items-center gap-0.5 shrink-0">
-              <span className="text-[11px] text-rl-muted">R$</span>
+              <span className="text-2xs text-rl-muted">R$</span>
               <input type="number" value={i.valor} onChange={(ev) => updItem(i.id, { valor: ev.target.value })} placeholder="0" className="input-field py-1.5 text-xs w-20" />
             </div>
             <button onClick={() => rmItem(i.id)} className="p-1 text-rl-muted hover:text-rl-red shrink-0"><X className="w-3.5 h-3.5" /></button>
@@ -386,19 +375,19 @@ export function StepNucleo({ oferta, set, project, publicMode, q }) {
       </div>
       </div>,
 
-        <Field key="preco" label={t('ofertaPassos.nucleo.preco')} emoji="💰">
+        <Field key="preco" label={`💰 ${t('ofertaPassos.nucleo.preco')}`}>
           <input type="number" value={oferta.preco} onChange={(e) => set('preco', e.target.value)} className="input-field text-sm" placeholder={t('ofertaPassos.nucleo.precoPh')} />
         </Field>,
-        <Field key="velocidade" label={t('ofertaPassos.nucleo.velocidade')} emoji="⚡">
+        <Field key="velocidade" label={`⚡ ${t('ofertaPassos.nucleo.velocidade')}`}>
           <input value={oferta.velocidade} onChange={(e) => set('velocidade', e.target.value)} className="input-field text-sm" placeholder={t('ofertaPassos.nucleo.velocidadePh')} />
         </Field>,
-      <Field key="esforco" label={t('ofertaPassos.nucleo.esforco')} emoji="🤝" hint={t('ofertaPassos.nucleo.esforcoDica')}>
+      <Field key="esforco" label={`🤝 ${t('ofertaPassos.nucleo.esforco')}`} hint={t('ofertaPassos.nucleo.esforcoDica')}>
         <textarea rows={2} value={oferta.esforcoMinimo} onChange={(e) => set('esforcoMinimo', e.target.value)} className="input-field resize-none text-sm" placeholder={t('ofertaPassos.nucleo.esforcoPh')} />
       </Field>,
       ], q)}
 
       {(total > 0 || preco > 0) && (isAll(q) || q === 1 || q === 2) && (
-        <div className={`rounded-xl p-3 text-sm border ${ratio >= 10 ? 'border-green-500/40 bg-green-500/5' : ratio >= 3 ? 'border-rl-gold/40 bg-rl-gold/5' : 'border-rl-red/40 bg-rl-red/5'}`}>
+        <div className={`rounded-xl p-3 text-sm border ${ratio >= 10 ? 'border-rl-green/40 bg-rl-green/5' : ratio >= 3 ? 'border-rl-gold/40 bg-rl-gold/5' : 'border-rl-red/40 bg-rl-red/5'}`}>
           <p className="text-rl-text font-semibold">{t('ofertaPassos.nucleo.razao', { total: total.toLocaleString(locale), preco: preco.toLocaleString(locale) })}
             {ratio > 0 && <> · <b>{ratio.toFixed(1)}x</b></>}</p>
           <p className="text-xs text-rl-muted mt-0.5">
@@ -425,7 +414,7 @@ export function StepEscassez({ oferta, set, q }) {
     <div className="space-y-5">
       <p className="text-sm text-rl-muted"><b>{t('ofertaPassos.escassez.escassez')}</b>{t('ofertaPassos.escassez.intro1')}<b>{t('ofertaPassos.escassez.urgencia')}</b>{t('ofertaPassos.escassez.intro2')}<b>{t('ofertaPassos.escassez.intro3')}</b>{t('ofertaPassos.escassez.intro4')}</p>
       {pick([
-      <Field key="escassez" label={t('ofertaPassos.escassez.escassez')} emoji="🔒">
+      <Field key="escassez" label={`🔒 ${t('ofertaPassos.escassez.escassez')}`}>
         <div className="flex flex-wrap gap-2 mb-2">
           {ESCASSEZ_TIPOS.map((tp) => (
             <button key={tp.value} onClick={() => pickEsc(tp)} className={`px-3 py-1.5 rounded-full text-xs border transition-all ${oferta.escassezTipo === tp.value ? 'border-rl-gold bg-rl-gold/10 text-rl-text' : 'border-rl-border text-rl-muted hover:border-rl-gold/40'}`}>{tp.label}</button>
@@ -433,7 +422,7 @@ export function StepEscassez({ oferta, set, q }) {
         </div>
         <input value={oferta.escassez} onChange={(e) => set('escassez', e.target.value)} className="input-field text-sm" placeholder={t('ofertaPassos.escassez.escassezPh')} />
       </Field>,
-      <Field key="urgencia" label={t('ofertaPassos.escassez.urgencia')} emoji="⏳">
+      <Field key="urgencia" label={`⏳ ${t('ofertaPassos.escassez.urgencia')}`}>
         <div className="flex flex-wrap gap-2 mb-2">
           {URGENCIA_TIPOS.map((tp) => (
             <button key={tp.value} onClick={() => pickUrg(tp)} className={`px-3 py-1.5 rounded-full text-xs border transition-all ${oferta.urgenciaTipo === tp.value ? 'border-rl-gold bg-rl-gold/10 text-rl-text' : 'border-rl-border text-rl-muted hover:border-rl-gold/40'}`}>{tp.label}</button>
@@ -471,7 +460,7 @@ export function StepBonus({ oferta, set, project, publicMode }) {
       <div className="space-y-2">
         {bonus.map((b, i) => (
           <div key={i} className="flex items-center gap-2">
-            <span className="text-[11px] text-rl-muted w-4 text-right shrink-0">{i + 1}.</span>
+            <span className="text-2xs text-rl-muted w-4 text-right shrink-0">{i + 1}.</span>
             <input value={b} onChange={(e) => upd(i, e.target.value)} placeholder={t('ofertaPassos.bonus.ph')} className="input-field flex-1 py-2 text-sm" />
             {bonus.length > 1 && <button onClick={() => rm(i)} className="p-1.5 text-rl-muted hover:text-rl-red shrink-0"><X className="w-3.5 h-3.5" /></button>}
           </div>
@@ -500,14 +489,14 @@ export function StepGarantia({ oferta, set, project, publicMode, q }) {
     <div className="space-y-4">
       <p className="text-sm text-rl-muted">{t('ofertaPassos.garantia.intro1')}<b>{t('ofertaPassos.garantia.intro2')}</b>{t('ofertaPassos.garantia.intro3')}<i>{t('ofertaPassos.garantia.intro4')}</i>.</p>
       {pick([
-      <Field key="tipo" label={t('ofertaPassos.garantia.tipo')} emoji="🛡️">
+      <Field key="tipo" label={`🛡️ ${t('ofertaPassos.garantia.tipo')}`}>
       <div className="grid sm:grid-cols-2 gap-2">
         {GARANTIA_TIPOS.map((tp) => {
           const active = oferta.garantiaTipo === tp.value
           return (
             <button key={tp.value} onClick={() => pickTipo(tp)} className={`text-left p-3 rounded-xl border transition-all ${active ? 'border-rl-gold bg-rl-gold/10' : 'border-rl-border hover:border-rl-gold/40'}`}>
               <p className="text-sm font-semibold text-rl-text">{tp.label}</p>
-              <p className="text-[11px] text-rl-muted mt-0.5 leading-snug">{tp.dica}</p>
+              <p className="text-2xs text-rl-muted mt-0.5 leading-snug">{tp.dica}</p>
             </button>
           )
         })}
@@ -516,7 +505,7 @@ export function StepGarantia({ oferta, set, project, publicMode, q }) {
       <div key="texto" className="space-y-2">
       {!publicMode && <div className="flex justify-end"><AIButton onClick={suggest} loading={loading} label={t('ofertaPassos.garantia.ia')} /></div>}
       {err && <ErrLine msg={err} />}
-      <Field label={t('ofertaPassos.garantia.texto')} emoji="✍️">
+      <Field label={`✍️ ${t('ofertaPassos.garantia.texto')}`}>
         <textarea rows={3} value={oferta.garantia} onChange={(e) => set('garantia', e.target.value)} className="input-field resize-none text-sm" placeholder={t('ofertaPassos.garantia.textoPh')} />
       </Field>
       </div>,
@@ -552,14 +541,14 @@ function NomeExemplos({ onPick }) {
           <div key={tipo} className="relative group">
             <button
               type="button"
-              className="flex items-center gap-1 px-2 py-1 rounded-lg border border-rl-border text-xs text-rl-muted hover:border-rl-gold/40 hover:text-rl-text transition-all"
+              className="btn-secondary btn-sm"
             >
               <span>{ex.icon}</span> {ex.label}
             </button>
             {/* pt-1 = ponte de hover (sem dead zone entre botão e popover) */}
             <div className="absolute left-0 top-full pt-1 w-72 z-20 hidden group-hover:block">
-              <div className="glass-card p-2 space-y-0.5 border border-rl-gold/20 shadow-glow">
-                <p className="text-[10px] uppercase tracking-wide text-rl-gold font-semibold px-1 pb-0.5">
+              <div className="glass-card p-2 space-y-0.5 border border-rl-gold/20 shadow-xl">
+                <p className="text-2xs uppercase tracking-wide text-rl-gold font-semibold px-1 pb-0.5">
                   {t('ofertaPassos.nome.exemplosTitulo', { tipo: ex.label })}
                 </p>
                 {nomes.map((n, i) => (
@@ -608,7 +597,7 @@ export function StepNome({ oferta, set, project, publicMode, q }) {
       </div>
       {preview && (
         <div className="rounded-xl border border-rl-gold/30 bg-rl-gold/5 p-3">
-          <p className="text-[11px] text-rl-muted">{t('ofertaPassos.nome.previa')}</p>
+          <p className="text-2xs text-rl-muted">{t('ofertaPassos.nome.previa')}</p>
           <p className="text-sm font-semibold text-rl-text">{preview}</p>
           <button onClick={() => set('nome', preview)} className="text-xs text-rl-gold hover:text-rl-gold/80 mt-1">{t('ofertaPassos.nome.usarComoNome')} →</button>
         </div>
@@ -625,7 +614,7 @@ export function StepNome({ oferta, set, project, publicMode, q }) {
           ))}
         </div>
       )}
-      <Field label={t('ofertaPassos.nome.nomeFinal')} emoji="🏷️">
+      <Field label={`🏷️ ${t('ofertaPassos.nome.nomeFinal')}`}>
         <input value={oferta.nome} onChange={(e) => set('nome', e.target.value)} className="input-field text-sm" placeholder={t('ofertaPassos.nome.nomeFinalPh')} />
       </Field>
       </div>,
@@ -788,7 +777,7 @@ export function StepReview({ stepId, title, oferta, onEdit }) {
           {t('ofertaPassos.revisao.intro1')}<b className="text-rl-text">{title}</b>{t('ofertaPassos.revisao.intro2')}
         </p>
         <span className={`text-xs font-semibold px-2 py-1 rounded-full ${
-          respondidas === editaveis.length ? 'bg-green-500/10 text-green-600' : 'bg-rl-gold/10 text-rl-gold'
+          respondidas === editaveis.length ? 'bg-rl-green/10 text-rl-green' : 'bg-rl-gold/10 text-rl-gold'
         }`}>
           {t('ofertaPassos.revisao.respondidas', { feitas: respondidas, total: editaveis.length })}
         </span>

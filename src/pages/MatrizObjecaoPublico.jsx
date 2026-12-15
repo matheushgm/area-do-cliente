@@ -104,7 +104,7 @@ export default function MatrizObjecaoPublico() {
     return (
       <div className="min-h-screen bg-rl-bg flex items-center justify-center p-6">
         <div className="glass-card p-8 max-w-md w-full text-center space-y-4">
-          <AlertTriangle className="w-10 h-10 text-red-400 mx-auto" />
+          <AlertTriangle className="w-10 h-10 text-rl-red mx-auto" />
           <h2 className="text-lg font-bold text-rl-text">{t('ferramentasPublicas.linkInvalido')}</h2>
           <p className="text-sm text-rl-muted">{error}</p>
         </div>
@@ -122,7 +122,7 @@ export default function MatrizObjecaoPublico() {
               <ShieldQuestion className="w-5 h-5 text-rl-purple" />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] uppercase tracking-wider text-rl-muted font-bold">{t('ferramentasPublicas.matriz.eyebrow')}</p>
+              <p className="text-2xs uppercase tracking-wider text-rl-muted font-bold">{t('ferramentasPublicas.matriz.eyebrow')}</p>
               <h1 className="text-base font-black text-rl-text leading-tight truncate">{company}</h1>
             </div>
           </div>
@@ -147,7 +147,7 @@ export default function MatrizObjecaoPublico() {
                 <tr className="bg-rl-surface/60 border-b border-rl-border">
                   {COLUMNS.map((c) => (
                     <th key={c.id} className="text-left px-3 py-2.5 min-w-[200px]">
-                      <span className="text-[11px] font-black uppercase tracking-wider text-rl-text">{t(c.label)}</span>
+                      <span className="text-2xs font-black uppercase tracking-wider text-rl-text">{t(c.label)}</span>
                     </th>
                   ))}
                   <th className="w-10 px-2" />
@@ -170,7 +170,7 @@ export default function MatrizObjecaoPublico() {
                     <td className="px-1 py-2 text-center">
                       <button
                         onClick={() => removeRow(row.id)}
-                        className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                        className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
                         title={t('ferramentasPublicas.matriz.removerLinha')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />

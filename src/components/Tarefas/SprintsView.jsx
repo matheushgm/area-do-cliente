@@ -8,7 +8,7 @@ import { useSearchParams } from 'react-router-dom'
 import { AlertTriangle, BookOpenCheck, Check, CheckCircle2, ChevronDown, Lock, Plus, Target, Trash2, Users, X, Loader2 } from 'lucide-react'
 import { Avatar, FOCO, ItemMenu, Popover } from './Campos'
 import { DataInput } from './Calendario'
-import { BarraCarga, CartaoBurndown, TEXTO_CARGA, Tile, fmtPct } from './SprintComum'
+import { BarraCarga, CartaoBurndown, TEXTO_CARGA, fmtPct } from './SprintComum'
 import SprintMetas from './SprintMetas'
 import SprintPlanejar from './SprintPlanejar'
 import SprintAcompanhar from './SprintAcompanhar'
@@ -20,6 +20,7 @@ import {
   nTarefas, participantesDaSprint, pessoasPadraoDoSquad, planoDeFechamento, resumoDaPessoa, resumoDasMetas, resumoDoTime, sprintPadrao, sugerirSprint, velocidadeDaPessoa,
 } from '../../lib/sprints'
 import { useI18n } from '../../i18n'
+import Kpi from '../UI/Kpi'
 
 const PREF_SQUAD = 'tarefas.sprints.squad'
 // modo da URL → chave do rótulo (sprints.modo.*)
@@ -35,7 +36,7 @@ function Roteiro({ onFechar }) {
   return (
     <section className="ln-card p-3 relative">
       {onFechar && <button type="button" onClick={onFechar} className="ln-iconbtn !w-6 !h-6 absolute top-2 right-2" aria-label={t('sprints.roteiro.fechar')}><X className="w-3.5 h-3.5" /></button>}
-      <p className="text-[13px] font-semibold text-ln-t1">{t('sprints.roteiro.titulo')} <span className="font-normal text-ln-t4">{t('sprints.roteiro.duracao')}</span></p>
+      <p className="text-13 font-semibold text-ln-t1">{t('sprints.roteiro.titulo')} <span className="font-normal text-ln-t4">{t('sprints.roteiro.duracao')}</span></p>
       <ol className="mt-2 grid gap-x-4 gap-y-2 md:grid-cols-2 xl:grid-cols-5">
         {ROTEIRO.map((k, i) => (
           <li key={k} className="text-xs text-ln-t3 leading-relaxed"><span className="font-semibold text-ln-t2">{i + 1}. {t(`sprints.roteiro.${k}.titulo`)}.</span> {t(`sprints.roteiro.${k}.texto`)}</li>
@@ -116,7 +117,7 @@ function CartaoConcluir({ sprint, fase, time, metas, onConcluir, ocupado }) {
   return (
     <div className="ln-card p-3 flex items-center gap-3 flex-wrap">
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-semibold text-ln-t1">{fase === 'concluida' ? t('sprints.concluir.concluida', { nome: sprint.nome }) : t('sprints.concluir.concluirNome', { nome: sprint.nome })}</p>
+        <p className="text-13 font-semibold text-ln-t1">{fase === 'concluida' ? t('sprints.concluir.concluida', { nome: sprint.nome }) : t('sprints.concluir.concluirNome', { nome: sprint.nome })}</p>
         <p className="text-xs text-ln-t3 mt-0.5">
           {fase === 'concluida'
             ? t('sprints.concluir.textoConcluida', { batidas: metas.batidas, metas: metas.metas })
@@ -144,27 +145,27 @@ function VisaoTime({ sprint, fase, modo, linhas, resumos, time, membrosMap, s, s
       {topo}
       {modo === 'planejar' && (
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
-          <Tile k={t('sprints.time.planejado')} v={fmtMin(time.planejadoMin)} sub={nTarefas(time.ativos)} />
-          <Tile k={t('sprints.tile.confirmadas')} v={`${time.confirmadas}/${linhas.length}`} tom={linhas.length && time.confirmadas === linhas.length ? 'green' : undefined} />
-          <Tile k={t('sprints.time.horasPeloTipo')} v={String(time.semEstimativa)} sub={t('sprints.time.semEstimativa')} dica={t('sprints.time.horasPeloTipoDica')} />
+          <Kpi tipo="denso" label={t('sprints.time.planejado')} valor={fmtMin(time.planejadoMin)} extra={nTarefas(time.ativos)} />
+          <Kpi tipo="denso" label={t('sprints.tile.confirmadas')} valor={`${time.confirmadas}/${linhas.length}`} cor={linhas.length && time.confirmadas === linhas.length ? 'text-rl-green' : undefined} />
+          <Kpi tipo="denso" label={t('sprints.time.horasPeloTipo')} valor={String(time.semEstimativa)} extra={t('sprints.time.semEstimativa')} title={t('sprints.time.horasPeloTipoDica')} />
         </div>
       )}
       {modo === 'acompanhar' && (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-2">
-            <Tile k={t('sprints.tile.combinado')} v={fmtMin(time.compromissoMin)} sub={nTarefas(time.compromissoTarefas)} />
-            <Tile k={t('sprints.tile.entregue')} v={fmtMin(time.feitoMin)} sub={nTarefas(time.feitoTarefas)} tom={time.feitoTarefas ? 'green' : undefined} />
-            <Tile k={t('sprints.tile.falta')} v={fmtMin(time.restanteMin)} sub={nTarefas(time.abertas)} />
-            <Tile k={t('sprints.tile.foraDoPlano')} v={fmtMin(time.foraMin)} sub={nTarefas(time.foras)} tom={time.foras ? 'yellow' : undefined} />
-            <Tile k={t('sprints.tile.sayDo')} v={fmtPct(time.sayDo)} />
+            <Kpi tipo="denso" label={t('sprints.tile.combinado')} valor={fmtMin(time.compromissoMin)} extra={nTarefas(time.compromissoTarefas)} />
+            <Kpi tipo="denso" label={t('sprints.tile.entregue')} valor={fmtMin(time.feitoMin)} extra={nTarefas(time.feitoTarefas)} cor={time.feitoTarefas ? 'text-rl-green' : undefined} />
+            <Kpi tipo="denso" label={t('sprints.tile.falta')} valor={fmtMin(time.restanteMin)} extra={nTarefas(time.abertas)} />
+            <Kpi tipo="denso" label={t('sprints.tile.foraDoPlano')} valor={fmtMin(time.foraMin)} extra={nTarefas(time.foras)} cor={time.foras ? 'text-rl-gold' : undefined} />
+            <Kpi tipo="denso" label={t('sprints.tile.sayDo')} valor={fmtPct(time.sayDo)} />
           </div>
           <CartaoBurndown bd={bd} nome={t('sprints.time.burndownNome', { nome: sprint.nome })} />
         </>
       )}
       <div className="ln-card !p-0 overflow-x-auto">
-        <table className="w-full text-[13px] min-w-[760px]">
+        <table className="w-full text-13 min-w-[760px]">
           <thead>
-            <tr className="text-left text-[11px] uppercase tracking-wider text-ln-t4 border-b border-ln-ink/[0.06]">
+            <tr className="text-left text-2xs uppercase tracking-wider text-ln-t4 border-b border-ln-ink/[0.06]">
               <th scope="col" className="font-medium py-2 px-3">{t('sprints.time.col.pessoa')}</th>
               {modo === 'planejar' && <th scope="col" className="font-medium py-2 px-2 w-[240px]">{t('sprints.time.col.carga')}</th>}
               <th scope="col" className="font-medium py-2 px-2 text-right">{t('sprints.time.col.emMetas')}</th>
@@ -187,7 +188,7 @@ function VisaoTime({ sprint, fase, modo, linhas, resumos, time, membrosMap, s, s
                 <tr key={l.id} onClick={() => onPessoa(l.pessoa_id)} className="border-b border-ln-ink/[0.04] last:border-0 cursor-pointer ln-row-hover">
                   <td className="py-2 px-3">
                     <span className={`inline-flex items-center gap-2 whitespace-nowrap text-ln-t1 font-medium rounded ${FOCO}`}><Avatar pessoa={pessoaDoPerfil(m)} size={22} />{m.name}</span>
-                    {l.riscos && <p className="text-[11px] text-ln-t3 truncate max-w-[320px] flex items-center gap-1 mt-0.5" title={l.riscos}><AlertTriangle className="w-3 h-3 text-ln-yellow shrink-0" />{l.riscos}</p>}
+                    {l.riscos && <p className="text-2xs text-ln-t3 truncate max-w-[320px] flex items-center gap-1 mt-0.5" title={l.riscos}><AlertTriangle className="w-3 h-3 text-ln-yellow shrink-0" />{l.riscos}</p>}
                   </td>
                   {modo === 'planejar' && (
                     <td className="py-2 px-2">
@@ -537,8 +538,8 @@ export default function SprintsView({ s, t, squads, projetos, membros, membrosMa
   )
   const idsPadrao = pessoasPadraoDoSquad(squad, ordenadas.length ? (s.pessoasPorSprint.get(ordenadas[ordenadas.length - 1].id) || []) : [])
 
-  if (s.loading) return <div className="flex items-center justify-center py-20 text-ln-t4 text-[13px] gap-2"><Loader2 className="w-4 h-4 animate-spin" /> {tr('sprints.carregando')}</div>
-  if (!squad) return <p className="py-20 text-center text-[13px] text-ln-t4">{tr('sprints.semSquad')}</p>
+  if (s.loading) return <div className="flex items-center justify-center py-20 text-ln-t4 text-13 gap-2"><Loader2 className="w-4 h-4 animate-spin" /> {tr('sprints.carregando')}</div>
+  if (!squad) return <p className="py-20 text-center text-13 text-ln-t4">{tr('sprints.semSquad')}</p>
 
   if (!sprint) {
     return (
@@ -546,8 +547,8 @@ export default function SprintsView({ s, t, squads, projetos, membros, membrosMa
         <div>{barraSquads}</div>
         <div className="ln-card p-5 max-w-3xl flex flex-col gap-3">
           <div>
-            <p className="text-[15px] font-semibold text-ln-t1 flex items-center gap-2"><BookOpenCheck className="w-4 h-4 text-ln-accent" /> {tr('sprints.primeira.titulo', { squad: squad.name })}</p>
-            <p className="text-[13px] text-ln-t3 mt-1">{tr('sprints.primeira.texto')}</p>
+            <p className="text-base font-semibold text-ln-t1 flex items-center gap-2"><BookOpenCheck className="w-4 h-4 text-ln-accent" /> {tr('sprints.primeira.titulo', { squad: squad.name })}</p>
+            <p className="text-13 text-ln-t3 mt-1">{tr('sprints.primeira.texto')}</p>
           </div>
           <FormNovaSprint key={squad.id} inicial={sugestao} membros={membros} idsIniciais={idsPadrao} onCriar={criar} ocupado={ocupado} nomeSquad={squad.name} />
           {s.erro && <p className="text-xs text-ln-red">{s.erro}</p>}
@@ -576,7 +577,7 @@ export default function SprintsView({ s, t, squads, projetos, membros, membrosMa
             </button>
           ))}
           {!criando && <button type="button" onClick={() => setCriando(true)} className="ln-pill"><Plus className="w-3.5 h-3.5" /> {tr('sprints.novaSprint')}</button>}
-          <span className={`ln-pill !h-6 text-[11px] ${fase === 'ativa' ? '!text-ln-green' : fase === 'encerrada' ? '!text-ln-yellow' : ''}`}>{rotuloFaseSprint(fase)}</span>
+          <span className={`ln-pill !h-6 text-2xs ${fase === 'ativa' ? '!text-ln-green' : fase === 'encerrada' ? '!text-ln-yellow' : ''}`}>{rotuloFaseSprint(fase)}</span>
           {fase === 'futura' && (
             <button type="button" onClick={excluir} className="ln-iconbtn !w-7 !h-7 hover:!text-ln-red" aria-label={tr('sprints.excluirNome', { nome: sprint.nome })} title={tr('sprints.excluirEsta')}><Trash2 className="w-3.5 h-3.5" /></button>
           )}

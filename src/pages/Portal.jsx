@@ -55,12 +55,13 @@ const SUBTITULOS = {
 function Shell({ children }) {
   const { t } = useI18n()
   return (
-    <div className="fx min-h-screen bg-gradient-dark flex items-center justify-center px-4 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-dark flex items-center justify-center px-4 relative overflow-hidden">
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-rl-purple/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-rl-blue/10 rounded-full blur-3xl pointer-events-none" />
       <div className="relative z-10 w-full max-w-md animate-slide-up">
         <div className="text-center mb-8">
-          <img src="/verta/logo-vertical.png" alt={t('portal.logoAlt')} className="h-24 w-auto mx-auto mb-3 object-contain" />
+          <img src="/verta/logo-vertical.png" alt={t('portal.logoAlt')} className="h-24 w-auto mx-auto mb-3 object-contain dark:hidden" />
+          <img src="/verta/logo-branca.png" alt={t('portal.logoAlt')} className="h-9 w-auto mx-auto mb-5 object-contain hidden dark:block" />
           <p className="text-rl-muted text-sm">{t('portal.subtitulo')}</p>
         </div>
         <div className="glass-card p-8">{children}</div>
@@ -123,9 +124,9 @@ function LoginScreen({ projectId, onLogged }) {
           </div>
         </div>
         {error && (
-          <p className="flex items-center gap-2 text-sm text-red-400"><AlertTriangle className="w-4 h-4 shrink-0" />{error}</p>
+          <p className="flex items-center gap-2 text-sm text-rl-red"><AlertTriangle className="w-4 h-4 shrink-0" />{error}</p>
         )}
-        <button type="submit" disabled={loading || !password} className="btn-primary w-full flex items-center justify-center gap-2">
+        <button type="submit" disabled={loading || !password} className="btn-primary btn-lg w-full">
           {loading && <Loader2 className="w-4 h-4 animate-spin" />} {t('portal.entrar')}
         </button>
       </form>
@@ -142,12 +143,12 @@ function NavItem({ m, active, onPick, badge }) {
       onClick={() => onPick(m.id)}
       aria-current={isActive ? 'page' : undefined}
       className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
-        isActive ? 'bg-rl-purple text-white shadow-sm' : 'text-rl-subtle hover:bg-rl-bg hover:text-rl-text'
+        isActive ? 'bg-rl-fill text-white shadow-sm' : 'text-rl-subtle hover:bg-rl-bg hover:text-rl-text'
       }`}
     >
       <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-rl-cyan'}`} />
       <span className="truncate flex-1 text-left">{rotuloModulo(t, m)}</span>
-      {badge > 0 && <span className={`text-[11px] font-bold tabular-nums px-1.5 min-w-[20px] h-5 rounded-full inline-flex items-center justify-center ${isActive ? 'bg-white/25 text-white' : 'bg-amber-500 text-white'}`}>{badge}</span>}
+      {badge > 0 && <span className={`text-2xs font-bold tabular-nums px-1.5 min-w-[20px] h-5 rounded-full inline-flex items-center justify-center ${isActive ? 'bg-white/25 text-white' : 'bg-rl-gold-fill text-white'}`}>{badge}</span>}
     </button>
   )
 }
@@ -160,7 +161,7 @@ function NavList({ modules, active, onPick, badges = {} }) {
       {dia.map((m) => <NavItem key={m.id} m={m} active={active} onPick={onPick} badge={badges[m.id]} />)}
       {resto.length > 0 && (
         <>
-          {dia.length > 0 && <p className="px-3 pt-4 pb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-rl-muted">Sua estratégia</p>}
+          {dia.length > 0 && <p className="px-3 pt-4 pb-1.5 text-2xs font-bold uppercase tracking-[0.12em] text-rl-muted">Sua estratégia</p>}
           {resto.map((m) => <NavItem key={m.id} m={m} active={active} onPick={onPick} badge={badges[m.id]} />)}
         </>
       )}
@@ -242,8 +243,8 @@ export default function Portal() {
   if (error || !data) {
     return (
       <Shell>
-        <p className="flex items-center gap-2 text-sm text-red-400"><AlertTriangle className="w-4 h-4 shrink-0" />{error || t('portal.erroCarregar')}</p>
-        <button onClick={logout} className="btn-secondary w-full mt-4 text-sm">{t('portal.voltar')}</button>
+        <p className="flex items-center gap-2 text-sm text-rl-red"><AlertTriangle className="w-4 h-4 shrink-0" />{error || t('portal.erroCarregar')}</p>
+        <button onClick={logout} className="btn-secondary btn-lg w-full mt-4">{t('portal.voltar')}</button>
       </Shell>
     )
   }
@@ -251,18 +252,19 @@ export default function Portal() {
   const current = modules.find((m) => m.id === active)
 
   return (
-    <div className="fx min-h-screen bg-rl-bg text-rl-text">
+    <div className="min-h-screen bg-rl-bg text-rl-text">
       <header className="sticky top-0 z-40 bg-rl-card/90 backdrop-blur border-b border-rl-border">
         <div className="max-w-7xl mx-auto px-4 h-14 flex items-center gap-3">
           <button onClick={() => setMenuOpen(true)} className="lg:hidden p-2 -ml-2 rounded-lg text-rl-muted hover:text-rl-text hover:bg-rl-surface" aria-label={t('portal.abrirMenu')}>
             <Menu className="w-5 h-5" />
           </button>
-          <img src="/verta/logo-azul.png" alt="Verta" className="h-7 w-auto object-contain" />
+          <img src="/verta/logo-azul.png" alt="Verta" className="h-7 w-auto object-contain dark:hidden" />
+          <img src="/verta/logo-branca.png" alt="Verta" className="h-7 w-auto object-contain hidden dark:block" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-rl-text truncate">{data.company}</p>
-            <p className="text-[11px] text-rl-muted truncate">{t('portal.portalDe', { rotulo: data.label })}</p>
+            <p className="text-2xs text-rl-muted truncate">{t('portal.portalDe', { rotulo: data.label })}</p>
           </div>
-          <button onClick={logout} className="p-2 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10" title={t('portal.sair')}>
+          <button onClick={logout} className="p-2 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10" title={t('portal.sair')}>
             <LogOut className="w-4 h-4" />
           </button>
         </div>

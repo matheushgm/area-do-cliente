@@ -13,6 +13,7 @@ import LPCentralModal from './LPCentralModal'
 import { FUNNELS } from '../Kickoff/KickoffFunnelRecommendations'
 import { LP_STATUS_OPTIONS, LP_STATUS_BY_ID, APROVACAO_BY_ID, rotuloAprovacao, fmtDataLp, fmtDataHoraLp } from './lpCentralData'
 import { useI18n } from '../../i18n'
+import EmptyState from '../UI/EmptyState'
 
 const EMPTY = { lps: [] }
 const STATUS_ICON = { em_producao: PenTool, no_ar: Globe, desativada: PowerOff }
@@ -133,7 +134,7 @@ export default function LPCentralModule({ project }) {
           {hasFilters && (
             <button
               onClick={() => { setFilterFunil(''); setFilterStatus('') }}
-              className="text-[10px] text-rl-muted hover:text-rl-red transition-colors flex items-center gap-1"
+              className="text-2xs text-rl-muted hover:text-rl-red transition-colors flex items-center gap-1"
             >
               <X className="w-3 h-3" /> {t('lpCentral.limpar')}
             </button>
@@ -145,14 +146,14 @@ export default function LPCentralModule({ project }) {
         <div className="flex items-center gap-2">
           <button
             onClick={handleShareAprovacao}
-            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl border border-rl-border text-rl-subtle hover:text-rl-green hover:border-rl-green/40 transition-all"
+            className="btn-secondary"
             title={t('lpCentral.linkAprovacaoTitulo')}
           >
             <Link2 className="w-4 h-4" /> {t('lpCentral.linkAprovacao')}
           </button>
           <button
             onClick={() => setEditingLp({})}
-            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-green text-white shadow-glow hover:bg-rl-green/90 transition-all"
+            className="btn-primary"
           >
             <Plus className="w-4 h-4" /> {t('lpCentral.novaLp')}
           </button>
@@ -161,7 +162,7 @@ export default function LPCentralModule({ project }) {
 
       {/* Tabela */}
       {lps.length === 0 ? (
-        <EmptyState onCreate={() => setEditingLp({})} />
+        <Vazio onCreate={() => setEditingLp({})} />
       ) : visibleLps.length === 0 ? (
         <div className="rounded-xl border border-dashed border-rl-border bg-rl-surface/30 py-10 text-center">
           <p className="text-sm text-rl-muted">
@@ -206,7 +207,7 @@ export default function LPCentralModule({ project }) {
                       </Td>
                       <Td>
                         <span
-                          className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
+                          className="inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
                           style={{ color: status.color, background: status.bgColor, borderColor: status.borderColor }}
                         >
                           <StatusIcon className="w-3 h-3" /> {status.label}
@@ -238,7 +239,7 @@ export default function LPCentralModule({ project }) {
                       </Td>
                       <Td className="max-w-[200px]">
                         {lp.observacao ? (
-                          <span className="text-[11px] text-rl-subtle line-clamp-2" title={lp.observacao}>
+                          <span className="text-2xs text-rl-subtle line-clamp-2" title={lp.observacao}>
                             {lp.observacao}
                           </span>
                         ) : (
@@ -256,7 +257,7 @@ export default function LPCentralModule({ project }) {
                           </button>
                           <button
                             onClick={(e) => { e.stopPropagation(); handleDelete(lp.id) }}
-                            className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                            className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
                             title={t('lpCentral.excluir')}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -297,7 +298,7 @@ function AprovacaoCell({ lp, onEnviar }) {
     return (
       <button
         onClick={(e) => { e.stopPropagation(); onEnviar() }}
-        className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border border-rl-border text-rl-muted hover:text-rl-green hover:border-rl-green/40 transition-all whitespace-nowrap"
+        className="inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border border-rl-border text-rl-muted hover:text-rl-green hover:border-rl-green/40 transition-all whitespace-nowrap"
         title={t('lpCentral.enviarTitulo')}
       >
         <Send className="w-3 h-3" /> {t('lpCentral.enviar')}
@@ -314,14 +315,14 @@ function AprovacaoCell({ lp, onEnviar }) {
   return (
     <div className="flex flex-col items-start gap-0.5">
       <span
-        className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
+        className="inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
         style={{ color: info.color, background: info.bgColor, borderColor: info.borderColor }}
         title={tooltip}
       >
         {rotuloAprovacao(lp.aprovacao.status)}
       </span>
       {marco && (
-        <span className="text-[9px] text-rl-muted whitespace-nowrap">
+        <span className="text-2xs text-rl-muted whitespace-nowrap">
           {fmtDataHoraLp(marco)}
         </span>
       )}
@@ -331,7 +332,7 @@ function AprovacaoCell({ lp, onEnviar }) {
 
 function Th({ children, className = '' }) {
   return (
-    <th className={`text-left text-[10px] font-bold uppercase tracking-wider text-rl-muted px-3 py-2.5 ${className}`}>
+    <th className={`text-left text-2xs font-bold uppercase tracking-wider text-rl-muted px-3 py-2.5 ${className}`}>
       {children}
     </th>
   )
@@ -340,25 +341,12 @@ function Td({ children, className = '' }) {
   return <td className={`px-3 py-2.5 align-middle ${className}`}>{children}</td>
 }
 
-function EmptyState({ onCreate }) {
+function Vazio({ onCreate }) {
   const { t } = useI18n()
   return (
-    <div className="rounded-xl border border-dashed border-rl-border bg-rl-surface/30 py-10 px-6 text-center space-y-3">
-      <LayoutTemplate className="w-8 h-8 text-rl-muted/40 mx-auto" />
-      <div>
-        <p className="text-sm font-semibold text-rl-text">
-          {t('lpCentral.vazioTitulo')}
-        </p>
-        <p className="text-xs text-rl-muted mt-1 max-w-md mx-auto">
-          {t('lpCentral.vazioTexto')}
-        </p>
-      </div>
-      <button
-        onClick={onCreate}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-green text-white shadow-glow hover:bg-rl-green/90 transition-all"
-      >
-        <Plus className="w-4 h-4" /> {t('lpCentral.vazioBotao')}
-      </button>
-    </div>
+    <EmptyState
+      caixa icon={<LayoutTemplate className="w-8 h-8" />} title={t('lpCentral.vazioTitulo')} subtitle={t('lpCentral.vazioTexto')}
+      action={<button type="button" onClick={onCreate} className="btn-primary"><Plus className="w-4 h-4" /> {t('lpCentral.vazioBotao')}</button>}
+    />
   )
 }

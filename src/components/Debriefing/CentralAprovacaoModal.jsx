@@ -122,7 +122,7 @@ export default function CentralAprovacaoModal({ project, preselecionados = [], o
         {/* Nova leva */}
         <div className="space-y-3">
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-rl-muted mb-1 block">
+            <label className="text-2xs font-bold uppercase tracking-wider text-rl-muted mb-1 block">
               {t('central.levas.nomeLeva')}
             </label>
             <input
@@ -134,20 +134,20 @@ export default function CentralAprovacaoModal({ project, preselecionados = [], o
           </div>
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-rl-muted">
+              <label className="text-2xs font-bold uppercase tracking-wider text-rl-muted">
                 {t('central.levas.copiesSemPeca', { sel: selecionados.size, total: candidatos.length })}
               </label>
               {candidatos.length > 0 && (
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setSelecionados(new Set(candidatos.map((ad) => ad.id)))}
-                    className="text-[10px] text-rl-muted hover:text-rl-purple transition-colors"
+                    className="text-2xs text-rl-muted hover:text-rl-purple transition-colors"
                   >
                     {t('central.levas.selecionarTodas')}
                   </button>
                   <button
                     onClick={() => setSelecionados(new Set())}
-                    className="text-[10px] text-rl-muted hover:text-rl-purple transition-colors"
+                    className="text-2xs text-rl-muted hover:text-rl-purple transition-colors"
                   >
                     {t('comum.limpar')}
                   </button>
@@ -180,8 +180,8 @@ export default function CentralAprovacaoModal({ project, preselecionados = [], o
                       />
                       <Icone className="w-3.5 h-3.5 text-rl-muted shrink-0" />
                       <span className="font-mono text-xs text-rl-text flex-1 truncate" title={ad.nome}>{ad.nome}</span>
-                      {reprovada && <span className="text-[9px] font-bold text-red-500 shrink-0">{t('central.levas.reprovadaAntes')}</span>}
-                      <span className="text-[10px] text-rl-muted shrink-0 tabular-nums">{fmtDateBR(dataDoAd(ad))}</span>
+                      {reprovada && <span className="text-2xs font-bold text-rl-red shrink-0">{t('central.levas.reprovadaAntes')}</span>}
+                      <span className="text-2xs text-rl-muted shrink-0 tabular-nums">{fmtDateBR(dataDoAd(ad))}</span>
                     </label>
                   )
                 })}
@@ -192,7 +192,7 @@ export default function CentralAprovacaoModal({ project, preselecionados = [], o
             <button
               onClick={criarLeva}
               disabled={selecionados.size === 0}
-              className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2.5 rounded-xl bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              className="btn-primary"
             >
               <Link2 className="w-4 h-4" /> {t('central.levas.criar')}
             </button>
@@ -202,7 +202,7 @@ export default function CentralAprovacaoModal({ project, preselecionados = [], o
         {/* Levas da Central */}
         {levas.length > 0 && (
           <div className="space-y-3 pt-1">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-rl-muted">
+            <p className="text-2xs font-bold uppercase tracking-wider text-rl-muted">
               {t('central.levas.tituloLevas', { count: levas.length })}
             </p>
             {levas.map((leva) => (
@@ -225,10 +225,10 @@ export default function CentralAprovacaoModal({ project, preselecionados = [], o
 // Chaves de resumoDaLeva; o rótulo vem de central.levas.chips.<chave>.
 const CHIPS = [
   ['revisao',          'text-rl-purple bg-rl-purple/10 border-rl-purple/30'],
-  ['reprovadoInterno', 'text-red-500 bg-red-500/10 border-red-500/30'],
+  ['reprovadoInterno', 'text-rl-red bg-rl-red/10 border-rl-red/30'],
   ['comCliente',       'text-rl-gold bg-rl-gold/10 border-rl-gold/30'],
-  ['aprovado',         'text-emerald-500 bg-emerald-500/10 border-emerald-500/30'],
-  ['reprovado',        'text-red-500 bg-red-500/10 border-red-500/30'],
+  ['aprovado',         'text-rl-green bg-rl-green/10 border-rl-green/30'],
+  ['reprovado',        'text-rl-red bg-rl-red/10 border-rl-red/30'],
 ]
 
 function LevaCentral({ leva, copiado, onCopiarInterno, onCopiarCliente, onExcluir }) {
@@ -241,13 +241,13 @@ function LevaCentral({ leva, copiado, onCopiarInterno, onCopiarCliente, onExclui
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-bold text-rl-text truncate">{leva.nome}</p>
-          <p className="text-[11px] text-rl-muted mt-0.5">
+          <p className="text-2xs text-rl-muted mt-0.5">
             {t('central.levas.nTextos', { count: total })} · {t('central.levas.criadaEm', { data: fmtDateTimeBR(leva.criadoEm) })}
           </p>
         </div>
         <button
           onClick={onExcluir}
-          className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all shrink-0"
+          className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all shrink-0"
           title={t('central.levas.excluir')}
         >
           <Trash2 className="w-3.5 h-3.5" />
@@ -255,7 +255,7 @@ function LevaCentral({ leva, copiado, onCopiarInterno, onCopiarCliente, onExclui
       </div>
       <div className="flex items-center gap-1.5 flex-wrap">
         {CHIPS.map(([k, cls]) => (r[k] ? (
-          <span key={k} className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${cls}`}>
+          <span key={k} className={`text-2xs font-bold px-2 py-0.5 rounded-full border ${cls}`}>
             {r[k]} {t(`central.levas.chips.${k}`)}
           </span>
         ) : null))}
@@ -281,7 +281,7 @@ function BotaoLink({ ativo, onClick, rotulo, desabilitado = false, dica }) {
       onClick={onClick}
       disabled={desabilitado}
       title={dica}
-      className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-rl-purple/10 border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+      className="inline-flex items-center gap-1 text-2xs font-semibold px-2.5 py-1 rounded-lg bg-rl-purple/10 border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
     >
       {ativo ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
       {ativo ? t('comum.copiado') : rotulo}

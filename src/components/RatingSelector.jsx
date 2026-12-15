@@ -17,7 +17,7 @@ const OPTS = [
   {
     id:     'ruim',
     label:  'ui.avaliacao.ruim',
-    active: 'text-red-400 bg-red-400/15 border-red-400/40',
+    active: 'text-rl-red bg-rl-red/15 border-rl-red/40',
   },
 ]
 
@@ -30,7 +30,7 @@ export default function RatingSelector({ value, onChange }) {
           key={o.id}
           onClick={() => onChange(o.id === value ? null : o.id)}
           title={t(o.label)}
-          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border transition-all ${
+          className={`text-2xs font-bold px-2 py-0.5 rounded-full border transition-all ${
             value === o.id
               ? o.active
               : 'text-rl-muted bg-rl-surface border-rl-border hover:border-rl-muted/60 hover:text-rl-text'

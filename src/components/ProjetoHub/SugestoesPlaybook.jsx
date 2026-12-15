@@ -39,10 +39,10 @@ export function Caminho({ caminho }) {
   return (
     <div className="mt-2 rounded-lg bg-rl-surface border border-rl-border/70 px-3 py-2">
       <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-rl-muted flex items-center gap-1"><MapPin className="w-3 h-3" /> {t('sugestoes.ondeEsta')}</p>
+        <p className="text-2xs font-bold uppercase tracking-wider text-rl-muted flex items-center gap-1"><MapPin className="w-3 h-3" /> {t('sugestoes.ondeEsta')}</p>
         {caminho.url && (
           <a href={caminho.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}
-            className="ml-auto inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rl-purple/10 text-rl-purple border border-rl-purple/30 hover:bg-rl-purple/20"
+            className="ml-auto inline-flex items-center gap-1 text-2xs font-semibold px-2 py-0.5 rounded-md bg-rl-purple/10 text-rl-purple border border-rl-purple/30 hover:bg-rl-purple/20"
             title={caminho.cid
               ? t('sugestoes.abrirGoogleTitle', { cid: caminho.cid })
               : t('sugestoes.abrirTitle', { nome: nomeGerenciador, nivel: t(`sugestoes.nivelLink.${nivelLink}`) })}>
@@ -50,7 +50,7 @@ export function Caminho({ caminho }) {
           </a>
         )}
       </div>
-      {caminho.cid && <p className="text-[11px] text-rl-muted mb-1">{t('sugestoes.contaGoogle')} <span className="font-mono text-rl-text">{caminho.cid}</span> <span className="text-rl-muted">{t('sugestoes.coleNoSeletor')}</span></p>}
+      {caminho.cid && <p className="text-2xs text-rl-muted mb-1">{t('sugestoes.contaGoogle')} <span className="font-mono text-rl-text">{caminho.cid}</span> <span className="text-rl-muted">{t('sugestoes.coleNoSeletor')}</span></p>}
       <dl className="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-x-3 gap-y-1 sm:gap-y-0.5 text-xs">
         {niveis.map(([nivel, valor]) => (
           <div key={nivel} className="contents">
@@ -58,7 +58,7 @@ export function Caminho({ caminho }) {
             <dd className="text-rl-text font-medium [overflow-wrap:anywhere] min-w-0 -mt-1 sm:mt-0">
               {valor}
               {nivel === 'anuncio' && caminho.adId && (
-                <span className="block sm:inline sm:ml-1.5 font-mono font-normal text-[11px] text-rl-muted" title={t('sugestoes.idAnuncioTitle')}>ID {caminho.adId}</span>
+                <span className="block sm:inline sm:ml-1.5 font-mono font-normal text-2xs text-rl-muted" title={t('sugestoes.idAnuncioTitle')}>ID {caminho.adId}</span>
               )}
               {nivel === 'anuncio' && caminho.link && (
                 <a href={caminho.link} target="_blank" rel="noreferrer" className="ml-1.5 inline-flex items-center gap-0.5 text-rl-purple font-normal" title={t('sugestoes.abrirAnuncio')}>
@@ -84,9 +84,9 @@ function Sugestao({ s, onAceitar, onDescartar }) {
         </button>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
-            <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${PRI_CLS[s.prioridade]}`}>{rotuloPrioridade(s.prioridade)}</span>
-            <span className="text-[11px] text-rl-muted">{CANAL_LABEL[s.canal] || s.canal}</span>
-            <span className="text-[11px] text-rl-muted">· {rotuloTipo(s.tipo)}</span>
+            <span className={`text-2xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${PRI_CLS[s.prioridade]}`}>{rotuloPrioridade(s.prioridade)}</span>
+            <span className="text-2xs text-rl-muted">{CANAL_LABEL[s.canal] || s.canal}</span>
+            <span className="text-2xs text-rl-muted">· {rotuloTipo(s.tipo)}</span>
           </div>
           <dl className="text-sm text-rl-text leading-snug space-y-0.5 [overflow-wrap:anywhere]">
             <div><dt className="inline font-semibold">{t('sugestoes.conta')} </dt><dd className="inline">{tituloConta(s)}</dd></div>
@@ -98,7 +98,7 @@ function Sugestao({ s, onAceitar, onDescartar }) {
           {s.evidencias?.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mt-2">
               {s.evidencias.map((e) => (
-                <span key={e.label} className="text-[11px] px-2 py-0.5 rounded-md bg-rl-surface border border-rl-border text-rl-subtle max-w-full [overflow-wrap:anywhere]">
+                <span key={e.label} className="text-2xs px-2 py-0.5 rounded-md bg-rl-surface border border-rl-border text-rl-subtle max-w-full [overflow-wrap:anywhere]">
                   {e.label}: <span className="text-rl-text font-medium">{e.valor}</span>
                 </span>
               ))}
@@ -129,7 +129,7 @@ function Sugestao({ s, onAceitar, onDescartar }) {
         <button onClick={() => onAceitar(s)} className="flex items-center justify-center gap-1 text-xs font-semibold px-2.5 py-2 rounded-lg bg-rl-green/10 text-rl-green border border-rl-green/30" title={t('sugestoes.aceitarTitle')}>
           <Check className="w-3.5 h-3.5" /> {t('sugestoes.aceitar')}
         </button>
-        <button onClick={() => onDescartar(s)} className="flex items-center justify-center gap-1 text-xs font-semibold px-2.5 py-2 rounded-lg text-rl-muted border border-rl-border" title={t('sugestoes.descartarTitle')}>
+        <button onClick={() => onDescartar(s)} className="btn-secondary btn-sm" title={t('sugestoes.descartarTitle')}>
           <X className="w-3.5 h-3.5" /> {t('sugestoes.descartar')}
         </button>
       </div>
@@ -185,7 +185,7 @@ export default function SugestoesPlaybook({ dash, sugestoes, decididas, onAceita
             <div className="mt-2 space-y-1.5">
               {decididas.map((d) => (
                 <div key={d.chave} className="flex items-center gap-2 text-xs px-3 py-2 rounded-lg bg-rl-surface border border-rl-border/60">
-                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase ${d.status === 'aceita' ? 'bg-rl-green/10 text-rl-green' : 'bg-rl-bg text-rl-muted'}`}>{STATUS_DECISAO.includes(d.status) ? t(`sugestoes.status.${d.status}`) : d.status}</span>
+                  <span className={`px-1.5 py-0.5 rounded text-2xs font-semibold uppercase ${d.status === 'aceita' ? 'bg-rl-green/10 text-rl-green' : 'bg-rl-bg text-rl-muted'}`}>{STATUS_DECISAO.includes(d.status) ? t(`sugestoes.status.${d.status}`) : d.status}</span>
                   <span className="flex-1 truncate text-rl-subtle">{d.titulo || d.chave}</span>
                   {d.clickup_task_url && <a href={d.clickup_task_url} target="_blank" rel="noreferrer" className="text-rl-purple flex items-center gap-1"><Kanban className="w-3 h-3" /> {t('sugestoes.tarefa')} <ExternalLink className="w-3 h-3" /></a>}
                   {d.status === 'descartada' && <button onClick={() => onReabrir(d.chave)} className="text-rl-muted hover:text-rl-text flex items-center gap-1" title={t('sugestoes.reabrirTitle')}><RotateCcw className="w-3 h-3" /> {t('sugestoes.reabrir')}</button>}

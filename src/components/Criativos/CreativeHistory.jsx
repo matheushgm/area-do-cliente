@@ -98,7 +98,7 @@ export default function CreativeHistory({ project, updateProject, onOpen }) {
       <div className="flex items-center gap-2">
         <History className="w-4 h-4 text-rl-muted" />
         <h3 className="text-sm font-semibold text-rl-text">{t('criativos.historico.titulo')}</h3>
-        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rl-surface text-rl-muted border border-rl-border">
+        <span className="text-2xs font-bold px-2 py-0.5 rounded-full bg-rl-surface text-rl-muted border border-rl-border">
           {allCreatives.length}
         </span>
       </div>
@@ -156,7 +156,7 @@ export default function CreativeHistory({ project, updateProject, onOpen }) {
                     <span className="text-xs font-semibold text-rl-text truncate">
                       {c.name || getDefaultName(c)}
                     </span>
-                    <span className="text-[10px] text-rl-muted shrink-0 whitespace-nowrap">
+                    <span className="text-2xs text-rl-muted shrink-0 whitespace-nowrap">
                       · {fmtDate(c.createdAt, { time: true, year: false }) || '—'}
                     </span>
                     <Pencil className="w-3 h-3 text-rl-muted opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
@@ -172,7 +172,7 @@ export default function CreativeHistory({ project, updateProject, onOpen }) {
                     <select
                       value={c.campaignId || ''}
                       onChange={(e) => handleCampaignLink(c.id, e.target.value)}
-                      className={`text-[10px] border rounded-md px-1.5 py-0.5 focus:outline-none cursor-pointer transition-colors max-w-[180px] ${
+                      className={`text-2xs border rounded-md px-1.5 py-0.5 focus:outline-none cursor-pointer transition-colors max-w-[180px] ${
                         linkedCampaign
                           ? 'bg-rl-blue/5 border-rl-blue/30 text-rl-blue font-semibold'
                           : 'bg-rl-surface border-rl-border text-rl-muted hover:border-rl-blue/30'
@@ -191,7 +191,7 @@ export default function CreativeHistory({ project, updateProject, onOpen }) {
 
               {/* ── Meta row ── */}
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border w-fit ${
+                <span className={`inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border w-fit ${
                   c.type === 'video'
                     ? 'text-rl-purple bg-rl-purple/10 border-rl-purple/30'
                     : 'text-rl-blue   bg-rl-blue/10   border-rl-blue/30'
@@ -201,12 +201,12 @@ export default function CreativeHistory({ project, updateProject, onOpen }) {
 
                 <div className="flex flex-wrap gap-1 min-w-0 flex-1">
                   {(c.adTypeLabels || []).slice(0, 3).map((label) => (
-                    <span key={label} className="text-[9px] px-1.5 py-0.5 rounded bg-rl-surface border border-rl-border text-rl-muted">
+                    <span key={label} className="text-2xs px-1.5 py-0.5 rounded bg-rl-surface border border-rl-border text-rl-muted">
                       {label}
                     </span>
                   ))}
                   {(c.adTypeLabels || []).length > 3 && (
-                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-rl-surface border border-rl-border text-rl-muted">
+                    <span className="text-2xs px-1.5 py-0.5 rounded bg-rl-surface border border-rl-border text-rl-muted">
                       +{c.adTypeLabels.length - 3}
                     </span>
                   )}
@@ -228,7 +228,7 @@ export default function CreativeHistory({ project, updateProject, onOpen }) {
                   <button
                     onClick={(e) => handleDelete(e, c.id)}
                     title={t('comum.excluir')}
-                    className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                    className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

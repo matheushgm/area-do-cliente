@@ -10,7 +10,7 @@ import { useI18n } from '../../i18n'
 /** Gatilho visual de um campo da barra (ícone + rótulo). */
 export function BotaoBarra({ icon: Icon, children }) {
   return (
-    <span className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[13px] text-ln-t2 hover:bg-ln-ink/[0.06] hover:text-ln-t1 whitespace-nowrap">
+    <span className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-13 text-ln-t2 hover:bg-ln-ink/[0.06] hover:text-ln-t1 whitespace-nowrap">
       {Icon && <Icon className="w-3.5 h-3.5 text-ln-t3" />}{children}
     </span>
   )
@@ -57,7 +57,7 @@ export default function BarraSelecao({ n, rotulo = null, onLimpar, children, onD
   return (
     <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-[35] max-w-[calc(100%-2rem)]" role="toolbar" aria-label={t('tarefas.selecao.acoesAria')}>
       <div className="flex items-center gap-1 p-1.5 rounded-xl border border-ln-ink/[0.1] bg-ln-panel overflow-x-auto scroll-hide" style={{ boxShadow: 'var(--ln-shadow-panel)' }}>
-        <span className="inline-flex items-center gap-2 h-8 pl-3 pr-1.5 mr-1 rounded-lg border border-ln-ink/[0.1] text-[13px] text-ln-t1 whitespace-nowrap tabular">
+        <span className="inline-flex items-center gap-2 h-8 pl-3 pr-1.5 mr-1 rounded-lg border border-ln-ink/[0.1] text-13 text-ln-t1 whitespace-nowrap tabular">
           {ocupado && <Loader2 className="w-3.5 h-3.5 animate-spin text-ln-t3" />}
           {rotulo ? `${n} ${rotulo}${n === 1 ? '' : 's'} selecionada${n === 1 ? '' : 's'}` : t('tarefas.selecao.nSelecionadas', { count: n })}
           <button type="button" onClick={onLimpar} className="ln-iconbtn !w-6 !h-6" aria-label={t('tarefas.selecao.limparSelecao')} title={t('tarefas.selecao.limparSelecaoEsc')}><X className="w-3.5 h-3.5" /></button>

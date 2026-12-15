@@ -10,6 +10,7 @@ import {
   ChevronDown, Play, Film, Filter,
   Download, Maximize2, Menu, Zap,
 } from 'lucide-react'
+import Tabs from '../components/UI/Tabs'
 
 const fmtPctBR   = (n, locale) => (n == null ? '—' : `${Number(n).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`)
 const fmtMoneyBR = (n, locale) => (n == null ? '—' : Number(n).toLocaleString(locale, { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 }))
@@ -57,7 +58,7 @@ function AdCard({ ad, onDelete }) {
             target="_blank"
             rel="noopener noreferrer"
             title={t('bancoAnuncios.visualizar')}
-            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-rl-purple/80 transition-colors"
+            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-rl-fill transition-colors"
           >
             <Maximize2 className="w-3.5 h-3.5" />
           </a>
@@ -65,7 +66,7 @@ function AdCard({ ad, onDelete }) {
           <button
             onClick={handleDownload}
             title={t('bancoAnuncios.baixarArquivo')}
-            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-rl-blue/80 transition-colors"
+            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-rl-fill transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
           </button>
@@ -74,7 +75,7 @@ function AdCard({ ad, onDelete }) {
             onClick={handleDelete}
             disabled={deleting}
             title={t('comum.excluir')}
-            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-red-500/80 transition-colors"
+            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-rl-red-fill transition-colors"
           >
             {deleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
           </button>
@@ -84,14 +85,14 @@ function AdCard({ ad, onDelete }) {
       {/* Info */}
       <div className="p-3 flex flex-col gap-1.5">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+          <span className={`text-2xs font-bold px-2 py-0.5 rounded-full border ${
             ad.type === 'video'
               ? 'bg-rl-purple/10 text-rl-purple border-rl-purple/25'
               : 'bg-rl-blue/10 text-rl-blue border-rl-blue/25'
           }`}>
             {ad.type === 'video' ? t('bancoAnuncios.tipos.video') : t('bancoAnuncios.tipos.estatico')}
           </span>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-rl-gold/10 text-rl-gold border border-rl-gold/25 truncate max-w-[180px]">
+          <span className="text-2xs px-2 py-0.5 rounded-full bg-rl-gold/10 text-rl-gold border border-rl-gold/25 truncate max-w-[180px]">
             {rotuloFunil(ad.funil)}
           </span>
         </div>
@@ -99,45 +100,45 @@ function AdCard({ ad, onDelete }) {
           <p className="text-xs font-semibold text-rl-text line-clamp-1">{ad.title}</p>
         )}
         {ad.notes && (
-          <p className="text-[11px] text-rl-muted line-clamp-2">{ad.notes}</p>
+          <p className="text-2xs text-rl-muted line-clamp-2">{ad.notes}</p>
         )}
         {(ad.ctr_link != null || ad.conv_rate != null || ad.hook_rate != null) && (
           <div className="flex items-center gap-1 flex-wrap pt-0.5">
             {ad.ctr_link != null && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-rl-surface text-rl-muted border border-rl-border">{t('bancoAnuncios.metricas.ctrLink')} <b className="text-rl-text">{fmtPctBR(ad.ctr_link, locale)}</b></span>
+              <span className="text-2xs px-1.5 py-0.5 rounded bg-rl-surface text-rl-muted border border-rl-border">{t('bancoAnuncios.metricas.ctrLink')} <b className="text-rl-text">{fmtPctBR(ad.ctr_link, locale)}</b></span>
             )}
             {ad.conv_rate != null && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-rl-surface text-rl-muted border border-rl-border">{t('bancoAnuncios.metricas.taxaConv')} <b className="text-rl-text">{fmtPctBR(ad.conv_rate, locale)}</b></span>
+              <span className="text-2xs px-1.5 py-0.5 rounded bg-rl-surface text-rl-muted border border-rl-border">{t('bancoAnuncios.metricas.taxaConv')} <b className="text-rl-text">{fmtPctBR(ad.conv_rate, locale)}</b></span>
             )}
             {ad.hook_rate != null && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-rl-surface text-rl-muted border border-rl-border">{t('bancoAnuncios.metricas.hook')} <b className="text-rl-text">{fmtPctBR(ad.hook_rate, locale)}</b></span>
+              <span className="text-2xs px-1.5 py-0.5 rounded bg-rl-surface text-rl-muted border border-rl-border">{t('bancoAnuncios.metricas.hook')} <b className="text-rl-text">{fmtPctBR(ad.hook_rate, locale)}</b></span>
             )}
           </div>
         )}
         {(ad.conversions != null || ad.leads != null || ad.purchases != null || ad.cost_per_conv != null || ad.spend != null) && (
           <div className="flex items-center gap-1 flex-wrap">
             {ad.conversions != null && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-rl-green/10 text-rl-green border border-rl-green/25">{t('bancoAnuncios.metricas.conv')} <b>{ad.conversions}</b></span>
+              <span className="text-2xs px-1.5 py-0.5 rounded bg-rl-green/10 text-rl-green border border-rl-green/25">{t('bancoAnuncios.metricas.conv')} <b>{ad.conversions}</b></span>
             )}
             {ad.cost_per_conv != null && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-rl-surface text-rl-muted border border-rl-border">{t('bancoAnuncios.metricas.custoConv')} <b className="text-rl-text">{fmtMoneyBR(ad.cost_per_conv, locale)}</b></span>
+              <span className="text-2xs px-1.5 py-0.5 rounded bg-rl-surface text-rl-muted border border-rl-border">{t('bancoAnuncios.metricas.custoConv')} <b className="text-rl-text">{fmtMoneyBR(ad.cost_per_conv, locale)}</b></span>
             )}
             {ad.leads != null && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-rl-surface text-rl-muted border border-rl-border">{t('bancoAnuncios.metricas.leads')} <b className="text-rl-text">{ad.leads}</b></span>
+              <span className="text-2xs px-1.5 py-0.5 rounded bg-rl-surface text-rl-muted border border-rl-border">{t('bancoAnuncios.metricas.leads')} <b className="text-rl-text">{ad.leads}</b></span>
             )}
             {ad.purchases != null && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-rl-surface text-rl-muted border border-rl-border">{t('bancoAnuncios.metricas.compras')} <b className="text-rl-text">{ad.purchases}</b></span>
+              <span className="text-2xs px-1.5 py-0.5 rounded bg-rl-surface text-rl-muted border border-rl-border">{t('bancoAnuncios.metricas.compras')} <b className="text-rl-text">{ad.purchases}</b></span>
             )}
             {ad.spend != null && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-rl-surface text-rl-muted border border-rl-border">{t('bancoAnuncios.metricas.gasto')} <b className="text-rl-text">{fmtMoneyBR(ad.spend, locale)}</b></span>
+              <span className="text-2xs px-1.5 py-0.5 rounded bg-rl-surface text-rl-muted border border-rl-border">{t('bancoAnuncios.metricas.gasto')} <b className="text-rl-text">{fmtMoneyBR(ad.spend, locale)}</b></span>
             )}
           </div>
         )}
         {(ad.ref_from || ad.ref_to) && (
-          <p className="text-[10px] text-rl-muted">📅 {fmtDateBR(ad.ref_from, locale)}{ad.ref_to && ad.ref_to !== ad.ref_from ? ` – ${fmtDateBR(ad.ref_to, locale)}` : ''}</p>
+          <p className="text-2xs text-rl-muted">📅 {fmtDateBR(ad.ref_from, locale)}{ad.ref_to && ad.ref_to !== ad.ref_from ? ` – ${fmtDateBR(ad.ref_to, locale)}` : ''}</p>
         )}
         {ad.dest_link && (
-          <a href={ad.dest_link} target="_blank" rel="noopener noreferrer" title={ad.dest_link} className="text-[10px] text-rl-blue truncate hover:underline">🔗 {ad.dest_link}</a>
+          <a href={ad.dest_link} target="_blank" rel="noopener noreferrer" title={ad.dest_link} className="text-2xs text-rl-blue truncate hover:underline">🔗 {ad.dest_link}</a>
         )}
       </div>
     </div>
@@ -183,13 +184,13 @@ function UploadZone({ type, file, preview, onSelect, onClear }) {
           )}
           <button
             onClick={(e) => { e.stopPropagation(); onClear() }}
-            className="absolute top-2 right-2 p-1 rounded-full bg-black/60 text-white hover:bg-red-500"
+            className="absolute top-2 right-2 p-1 rounded-full bg-black/60 text-white hover:brightness-110"
           >
             <X className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); fileRef.current?.click() }}
-            className="absolute bottom-2 right-2 text-[10px] px-2 py-1 rounded-lg bg-black/50 text-white hover:bg-black/70"
+            className="absolute bottom-2 right-2 text-2xs px-2 py-1 rounded-lg bg-black/50 text-white hover:bg-black/70"
           >
             {t('bancoAnuncios.upload.trocar')}
           </button>
@@ -454,13 +455,13 @@ export default function BancoDeAnuncios() {
               </div>
 
               {formError && (
-                <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">{formError}</p>
+                <p className="text-xs text-rl-red bg-rl-red/10 border border-rl-red/20 rounded-xl px-3 py-2">{formError}</p>
               )}
 
               <button
                 onClick={handleAdd}
                 disabled={!canAdd || saving}
-                className="btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="btn-primary btn-lg w-full"
               >
                 {saving
                   ? <><Loader2 className="w-4 h-4 animate-spin" /> {t('bancoAnuncios.form.enviando')}</>
@@ -486,7 +487,7 @@ export default function BancoDeAnuncios() {
 
             <button
               onClick={handleShare}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-rl-cyan/10 border border-rl-cyan/30 text-rl-cyan hover:bg-rl-cyan/20 transition-all"
+              className="btn-soft"
             >
               {copied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
               {copied ? t('bancoAnuncios.linkCopiado') : t('bancoAnuncios.compartilhar')}
@@ -495,25 +496,14 @@ export default function BancoDeAnuncios() {
 
           {/* Filters */}
           <div className="flex flex-wrap gap-2 items-center">
-            <div className="flex gap-1.5 p-1 bg-rl-surface rounded-xl border border-rl-border">
-              {[
-                { id: 'todos',    label: t('comum.todos') },
-                { id: 'video',    label: t('bancoAnuncios.tipos.video') },
+            <Tabs
+              valor={filterType} onChange={setFilterType}
+              opcoes={[
+                { id: 'todos', label: t('comum.todos') },
+                { id: 'video', label: t('bancoAnuncios.tipos.video') },
                 { id: 'estatico', label: t('bancoAnuncios.tipos.estatico') },
-              ].map(({ id, label }) => (
-                <button
-                  key={id}
-                  onClick={() => setFilterType(id)}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
-                    filterType === id
-                      ? 'bg-rl-purple/20 text-rl-purple'
-                      : 'text-rl-muted hover:text-rl-text'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+              ]}
+            />
 
             <div className="relative">
               <select

@@ -6,6 +6,8 @@ import {
 import PrecificacaoCard from '../components/Precificacao/PrecificacaoCard'
 import PrecificacaoItemModal from '../components/Precificacao/PrecificacaoItemModal'
 import { useI18n, idiomaAtual, t as tSolto } from '../i18n'
+import Tabs from '../components/UI/Tabs'
+import EmptyState from '../components/UI/EmptyState'
 
 const EMPTY = { servicos: [], produtos: [], saas: [] }
 
@@ -117,7 +119,7 @@ export default function PrecificacaoPublico() {
     return (
       <div className="min-h-screen bg-rl-bg flex items-center justify-center p-6">
         <div className="glass-card p-8 max-w-md w-full text-center space-y-4">
-          <AlertTriangle className="w-10 h-10 text-red-400 mx-auto" />
+          <AlertTriangle className="w-10 h-10 text-rl-red mx-auto" />
           <h2 className="text-lg font-bold text-rl-text">{t('ferramentasPublicas.linkInvalido')}</h2>
           <p className="text-sm text-rl-muted">{error}</p>
         </div>
@@ -135,7 +137,7 @@ export default function PrecificacaoPublico() {
               <Calculator className="w-5 h-5 text-rl-gold" />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] uppercase tracking-wider text-rl-muted font-bold">{t('ferramentasPublicas.precificacao.eyebrow')}</p>
+              <p className="text-2xs uppercase tracking-wider text-rl-muted font-bold">{t('ferramentasPublicas.precificacao.eyebrow')}</p>
               <h1 className="text-base font-black text-rl-text leading-tight truncate">{company}</h1>
             </div>
           </div>
@@ -153,29 +155,14 @@ export default function PrecificacaoPublico() {
         </div>
 
         {/* Tabs */}
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-rl-surface border border-rl-border w-fit">
-          <TabButton
-            active={tab === 'servicos'}
-            onClick={() => setTab('servicos')}
-            icon={Briefcase}
-            label={t('ferramentasPublicas.precificacao.abas.servicos')}
-            count={data.servicos?.length || 0}
-          />
-          <TabButton
-            active={tab === 'produtos'}
-            onClick={() => setTab('produtos')}
-            icon={Package}
-            label={t('ferramentasPublicas.precificacao.abas.produtos')}
-            count={data.produtos?.length || 0}
-          />
-          <TabButton
-            active={tab === 'saas'}
-            onClick={() => setTab('saas')}
-            icon={Cloud}
-            label={t('ferramentasPublicas.precificacao.abas.saas')}
-            count={data.saas?.length || 0}
-          />
-        </div>
+        <Tabs
+          valor={tab} onChange={setTab}
+          opcoes={[
+            { id: 'servicos', label: t('ferramentasPublicas.precificacao.abas.servicos'), icon: Briefcase, n: data.servicos?.length || null },
+            { id: 'produtos', label: t('ferramentasPublicas.precificacao.abas.produtos'), icon: Package, n: data.produtos?.length || null },
+            { id: 'saas', label: t('ferramentasPublicas.precificacao.abas.saas'), icon: Cloud, n: data.saas?.length || null },
+          ]}
+        />
 
         {/* Botão novo item */}
         <div className="flex items-center justify-between gap-3">
@@ -184,7 +171,7 @@ export default function PrecificacaoPublico() {
           </p>
           <button
             onClick={() => setEditingItem({})}
-            className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all"
+            className="btn-primary"
           >
             <Plus className="w-4 h-4" /> {t(`ferramentasPublicas.precificacao.novo.${tab}`)}
           </button>
@@ -192,7 +179,7 @@ export default function PrecificacaoPublico() {
 
         {/* Lista */}
         {items.length === 0 ? (
-          <EmptyState mode={tab} onCreate={() => setEditingItem({})} />
+          <Vazio mode={tab} onCreate={() => setEditingItem({})} />
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             {items.map((item) => (
@@ -228,52 +215,13 @@ export default function PrecificacaoPublico() {
 }
 
 // ─── Subcomponentes ──────────────────────────────────────────────────────────
-function TabButton({ active, onClick, icon: Icon, label, count }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-        active
-          ? 'bg-rl-gold text-white shadow-sm'
-          : 'text-rl-muted hover:text-rl-text'
-      }`}
-    >
-      <Icon className="w-3.5 h-3.5" />
-      {label}
-      {count > 0 && (
-        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-          active ? 'bg-white/20 text-white' : 'bg-rl-surface border border-rl-border text-rl-muted'
-        }`}>
-          {count}
-        </span>
-      )}
-    </button>
-  )
-}
-
-function EmptyState({ mode, onCreate }) {
+function Vazio({ mode, onCreate }) {
   const { t } = useI18n()
   const Icon = mode === 'servicos' ? Briefcase : mode === 'saas' ? Cloud : Package
   return (
-    <div className="rounded-xl border border-dashed border-rl-border bg-rl-surface/30 py-10 px-6 text-center space-y-3">
-      <Icon className="w-8 h-8 text-rl-muted/40 mx-auto" />
-      <div>
-        <p className="text-sm font-semibold text-rl-text">
-          {t(`ferramentasPublicas.precificacao.vazio.${mode}`)}
-        </p>
-        <p className="text-xs text-rl-muted mt-1 max-w-md mx-auto">
-          {mode === 'saas'
-            ? t('ferramentasPublicas.precificacao.vazioTextoSaas')
-            : t('ferramentasPublicas.precificacao.vazioTexto')}
-        </p>
-      </div>
-      <button
-        onClick={onCreate}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 transition-all"
-      >
-        <Plus className="w-4 h-4" /> {t(`ferramentasPublicas.precificacao.primeiro.${mode}`)}
-      </button>
-    </div>
+    <EmptyState
+      caixa icon={<Icon className="w-8 h-8" />} title={t(`ferramentasPublicas.precificacao.vazio.${mode}`)} subtitle={mode === 'saas' ? t('ferramentasPublicas.precificacao.vazioTextoSaas') : t('ferramentasPublicas.precificacao.vazioTexto')}
+      action={<button type="button" onClick={onCreate} className="btn-primary"><Plus className="w-4 h-4" /> {t(`ferramentasPublicas.precificacao.primeiro.${mode}`)}</button>}
+    />
   )
 }

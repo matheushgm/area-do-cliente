@@ -4,6 +4,7 @@ import {
   PHASES, getModuleStatus, computeProgress, computePhaseProgress,
 } from './jornadaPhases'
 import { useI18n } from '../../i18n'
+import { corToken } from '../../lib/utils'
 
 // Página de jornada do cliente — vai como primeiro item da sidebar.
 // Mostra todas as fases (Preparação / Criação / Campanhas no ar / Primeiros
@@ -100,7 +101,7 @@ function PhaseCard({ phase, project, onClick }) {
           <div className="flex items-center gap-3">
             <div
               className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm shrink-0"
-              style={{ background: `${phase.accent}15`, color: phase.accent }}
+              style={{ background: corToken(phase.accent, 0.08), color: corToken(phase.accent) }}
             >
               0{phase.number}
             </div>
@@ -117,8 +118,8 @@ function PhaseCard({ phase, project, onClick }) {
             </span>
             {phase.badge && (
               <span
-                className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
-                style={{ background: `${phase.accent}15`, color: phase.accent }}
+                className="text-2xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                style={{ background: corToken(phase.accent, 0.08), color: corToken(phase.accent) }}
               >
                 {phase.badge}
               </span>
@@ -132,7 +133,7 @@ function PhaseCard({ phase, project, onClick }) {
             className="h-full transition-all"
             style={{
               width: `${stats.total > 0 ? Math.round(((stats.done + stats.andamento * 0.5) / stats.total) * 100) : 0}%`,
-              background: phase.accent,
+              background: corToken(phase.accent),
               opacity: isComplete ? 1 : 0.75,
             }}
           />
@@ -151,12 +152,12 @@ function PhaseCard({ phase, project, onClick }) {
                 <div className="text-2xl shrink-0">{mod.emoji}</div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-rl-text leading-tight">
-                    <span className="text-[10px] font-mono text-rl-muted mr-2">
+                    <span className="text-2xs font-mono text-rl-muted mr-2">
                       0{i + 1}
                     </span>
                     {mod.label}
                   </p>
-                  <p className="text-[11px] text-rl-subtle mt-0.5 line-clamp-1">
+                  <p className="text-2xs text-rl-subtle mt-0.5 line-clamp-1">
                     {mod.desc}
                   </p>
                 </div>
@@ -176,20 +177,20 @@ function StatusBadge({ status }) {
   const { t } = useI18n()
   if (status === 'concluido') {
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-full bg-rl-green/10 text-rl-green border border-rl-green/30 shrink-0 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1 text-2xs font-bold px-2 py-1 rounded-full bg-rl-green/10 text-rl-green border border-rl-green/30 shrink-0 whitespace-nowrap">
         <Check className="w-3 h-3" /> {t('jornada.status.concluido')}
       </span>
     )
   }
   if (status === 'andamento') {
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-full bg-rl-gold/10 text-rl-gold border border-rl-gold/30 shrink-0 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1 text-2xs font-bold px-2 py-1 rounded-full bg-rl-gold/10 text-rl-gold border border-rl-gold/30 shrink-0 whitespace-nowrap">
         <Clock className="w-3 h-3" /> {t('jornada.status.andamento')}
       </span>
     )
   }
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-full bg-rl-surface text-rl-muted border border-rl-border shrink-0 whitespace-nowrap">
+    <span className="inline-flex items-center gap-1 text-2xs font-bold px-2 py-1 rounded-full bg-rl-surface text-rl-muted border border-rl-border shrink-0 whitespace-nowrap">
       <Circle className="w-3 h-3" /> {t('jornada.status.pendente')}
     </span>
   )

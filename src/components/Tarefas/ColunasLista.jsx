@@ -37,8 +37,8 @@ export default function EditorColunas({ valor, onChange, catalogo, ocultasPadrao
 
   return (
     <div className="flex flex-col">
-      <div className="flex items-center gap-2 h-8 px-2 text-[13px] text-ln-t3">
-        <Lock className="w-3.5 h-3.5 text-ln-t4" /><span className="flex-1">{t('tarefas.colunas.nome')}</span><span className="text-[11px] text-ln-t4">{t('tarefas.colunas.sempreVisivel')}</span>
+      <div className="flex items-center gap-2 h-8 px-2 text-13 text-ln-t3">
+        <Lock className="w-3.5 h-3.5 text-ln-t4" /><span className="flex-1">{t('tarefas.colunas.nome')}</span><span className="text-2xs text-ln-t4">{t('tarefas.colunas.sempreVisivel')}</span>
       </div>
       <ul className="flex flex-col" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); soltar() }}>
         {cols.map((c, i) => (
@@ -58,7 +58,7 @@ export default function EditorColunas({ valor, onChange, catalogo, ocultasPadrao
               className={`inline-flex items-center justify-center w-5 h-6 rounded text-ln-t4 cursor-grab active:cursor-grabbing hover:text-ln-t2 ${FOCO}`}
               aria-label={t('tarefas.colunas.mover', { coluna: c.label })} title={t('tarefas.colunas.arraste')}
             ><GripVertical className="w-3.5 h-3.5" /></button>
-            <span className={`flex-1 truncate text-[13px] ${c.oculta ? 'text-ln-t4' : 'text-ln-t1'}`}>{c.label}</span>
+            <span className={`flex-1 truncate text-13 ${c.oculta ? 'text-ln-t4' : 'text-ln-t1'}`}>{c.label}</span>
             <button
               type="button" onClick={() => alternar(c.k)} disabled={!c.oculta && nVisiveis === 1}
               className={`inline-flex items-center justify-center w-7 h-6 rounded disabled:opacity-30 ${c.oculta ? 'text-ln-t4 hover:text-ln-t2' : 'text-ln-accent hover:bg-ln-accent/10'} ${FOCO}`}
@@ -68,7 +68,7 @@ export default function EditorColunas({ valor, onChange, catalogo, ocultasPadrao
         ))}
       </ul>
       <div className="flex items-center justify-between gap-2 pt-2 mt-1 border-t border-ln-ink/[0.06] px-1">
-        <span className="text-[11px] text-ln-t4 tabular">{t('tarefas.colunas.visiveis', { n: nVisiveis, total: cols.length })}</span>
+        <span className="text-2xs text-ln-t4 tabular">{t('tarefas.colunas.visiveis', { n: nVisiveis, total: cols.length })}</span>
         <button type="button" onClick={() => onChange(null)} disabled={!normalizarColunas(valor, catalogo, ocultasPadrao)} className={`text-xs text-ln-accent hover:underline disabled:text-ln-t4 disabled:no-underline ${FOCO}`}>{t('tarefas.colunas.restaurar')}</button>
       </div>
     </div>

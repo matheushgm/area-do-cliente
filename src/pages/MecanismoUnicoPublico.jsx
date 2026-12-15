@@ -23,7 +23,7 @@ function SaveBadge({ status }) {
     <span className="flex items-center gap-1.5 text-xs text-rl-muted"><Loader2 className="w-3.5 h-3.5 animate-spin" /> {t('ferramentasPublicas.salvando')}</span>
   )
   if (status === 'saved') return (
-    <span className="flex items-center gap-1.5 text-xs text-green-400"><Cloud className="w-3.5 h-3.5" /> {t('ferramentasPublicas.salvo')}</span>
+    <span className="flex items-center gap-1.5 text-xs text-rl-green"><Cloud className="w-3.5 h-3.5" /> {t('ferramentasPublicas.salvo')}</span>
   )
   if (status === 'error') return (
     <span className="flex items-center gap-1.5 text-xs text-rl-red"><CloudOff className="w-3.5 h-3.5" /> {t('ferramentasPublicas.erroSalvar')}</span>
@@ -131,7 +131,7 @@ export default function MecanismoUnicoPublico() {
   if (state === 'invalid') return (
     <div className="min-h-screen bg-rl-dark flex items-center justify-center px-6">
       <div className="glass-card p-8 max-w-md text-center space-y-3">
-        <AlertTriangle className="w-10 h-10 text-red-400 mx-auto" />
+        <AlertTriangle className="w-10 h-10 text-rl-red mx-auto" />
         <h2 className="text-lg font-bold text-rl-text">{t('ferramentasPublicas.linkInvalido')}</h2>
         <p className="text-sm text-rl-muted">{errorMsg}</p>
       </div>
@@ -161,7 +161,7 @@ export default function MecanismoUnicoPublico() {
         {submitted ? (
           /* ── Tela de agradecimento ── */
           <div className="glass-card p-10 text-center space-y-4">
-            <CheckCircle2 className="w-12 h-12 text-green-400 mx-auto" />
+            <CheckCircle2 className="w-12 h-12 text-rl-green mx-auto" />
             <h2 className="text-xl font-bold text-rl-text">{t('ferramentasPublicas.mecanismo.enviado')}</h2>
             <p className="text-sm text-rl-muted max-w-md mx-auto leading-relaxed">
               {t('ferramentasPublicas.mecanismo.enviadoTexto')}
@@ -169,7 +169,7 @@ export default function MecanismoUnicoPublico() {
             <div className="flex items-center justify-center gap-3 pt-2">
               <button
                 onClick={() => exportMecanismoUnicoPDF({ project: { companyName }, mecanismoUnico: data })}
-                className="btn-secondary flex items-center gap-2 text-sm"
+                className="btn-secondary"
               >
                 <FileDown className="w-4 h-4" /> {t('ferramentasPublicas.baixarRespostas')}
               </button>
@@ -212,7 +212,7 @@ export default function MecanismoUnicoPublico() {
                     <p className="text-sm text-rl-text font-semibold">{t('ferramentasPublicas.tudoPronto')}</p>
                     <button
                       onClick={submit}
-                      className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-sm bg-rl-purple text-white hover:opacity-90 transition-opacity"
+                      className="btn-primary btn-lg w-full"
                     >
                       <Send className="w-4 h-4" /> {t('ferramentasPublicas.enviarRevenueLab')}
                     </button>

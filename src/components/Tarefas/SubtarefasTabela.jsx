@@ -36,7 +36,7 @@ function BotaoColunas({ valor, onChange }) {
       ><Plus className="w-3.5 h-3.5" /></button>
       <Popover anchorRef={ref} open={aberto} onClose={() => setAberto(false)} width={260} align="right" alturaMax={520}>
         <div className="p-1.5 overflow-y-auto">
-          <p className="px-2 pt-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ln-t4">{t('tarefaPainel.tabelaSubs.colunas')}</p>
+          <p className="px-2 pt-1 pb-1.5 text-2xs font-semibold uppercase tracking-wide text-ln-t4">{t('tarefaPainel.tabelaSubs.colunas')}</p>
           <EditorColunas valor={valor} onChange={onChange} catalogo={COLUNAS_SUBTAREFAS} ocultasPadrao={OCULTAS_SUBTAREFAS} />
         </div>
       </Popover>
@@ -93,7 +93,7 @@ export default function SubtarefasTabela({ itens, ctx, onAbrir, onAdicionar }) {
       {lista.length > 0 && (
         <div ref={raiz} className="-mx-2 overflow-x-auto" role="table" aria-label={t('tarefaPainel.secao.subtarefas')}>
           <div style={{ minWidth: larguraMin }}>
-            <div role="row" className="grid items-center h-7 border-b border-ln-line/70 text-[11px] text-ln-t4" style={grade}>
+            <div role="row" className="grid items-center h-7 border-b border-ln-line/70 text-2xs text-ln-t4" style={grade}>
               <span role="columnheader" className="sticky left-0 z-[1] bg-ln-panel h-full flex items-center pl-[42px] pr-2 min-w-0"><TituloColuna k="nome" label={t('tarefas.colunas.nome')} ctx={ctxCab} /></span>
               {cols.map((c) => <span key={c.k} role="columnheader" className="px-1.5 min-w-0 flex"><TituloColuna k={c.k} label={c.label} ctx={ctxCab} /></span>)}
               <span className="sticky right-0 z-[1] bg-ln-panel h-full inline-flex items-center justify-center"><BotaoColunas valor={colunas} onChange={mudarColunas} /></span>
@@ -134,7 +134,7 @@ export default function SubtarefasTabela({ itens, ctx, onAbrir, onAdicionar }) {
                       aria-label={t('tarefaPainel.tabelaSubs.mover', { titulo: s.titulo || t('tarefaPainel.semTitulo') })}
                     ><GripVertical className="w-3.5 h-3.5" /></span>
                     <span className="inline-flex shrink-0" onClick={(e) => e.stopPropagation()}><StatusCampo item={s} statuses={ctx.statuses} modo="icon" onChange={(st) => ctx.onMudarStatus(s, st)} /></span>
-                    <span className={`text-[13px] leading-[17px] flex-1 min-w-0 line-clamp-2 break-words ml-0.5 ${s.status_tipo === 'closed' ? 'line-through text-ln-t4' : 'text-ln-t2'}`} title={s.titulo || undefined}>{s.titulo || t('tarefaPainel.semTitulo')}</span>
+                    <span className={`text-13 leading-[17px] flex-1 min-w-0 line-clamp-2 break-words ml-0.5 ${s.status_tipo === 'closed' ? 'line-through text-ln-t4' : 'text-ln-t2'}`} title={s.titulo || undefined}>{s.titulo || t('tarefaPainel.semTitulo')}</span>
                   </span>
                   {cols.map((c) => {
                     const editavel = !SO_LEITURA.has(c.k)

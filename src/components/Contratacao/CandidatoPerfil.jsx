@@ -31,7 +31,7 @@ function EntrevistaItem({ cargo, e, aberta, onToggle, onAbrir, onExcluir }) {
         {aberta ? <ChevronDown className="w-4 h-4 text-rl-muted" /> : <ChevronRight className="w-4 h-4 text-rl-muted" />}
         <div className="flex-1 min-w-0">
           <p className="text-sm font-bold text-rl-text">Entrevista de {fmtData(e.data)}</p>
-          <p className="text-[11px] text-rl-muted">
+          <p className="text-2xs text-rl-muted">
             {e.entrevistador_nome ? `com ${e.entrevistador_nome} · ` : ''}{r.respondidas}/{r.total} atividades
             {!e.finalizada && <span className="text-rl-gold"> · em andamento</span>}
           </p>
@@ -56,8 +56,8 @@ function EntrevistaItem({ cargo, e, aberta, onToggle, onAbrir, onExcluir }) {
             </details>
           )}
           <div className="flex gap-2 justify-end">
-            <button type="button" onClick={onExcluir} className="btn-ghost text-xs inline-flex items-center gap-1.5 hover:!text-rl-red"><Trash2 className="w-3.5 h-3.5" /> Excluir</button>
-            <button type="button" onClick={onAbrir} className="btn-secondary text-xs inline-flex items-center gap-1.5"><ClipboardList className="w-3.5 h-3.5" /> Abrir roteiro</button>
+            <button type="button" onClick={onExcluir} className="btn-ghost btn-sm hover:!text-rl-red"><Trash2 className="w-3.5 h-3.5" /> Excluir</button>
+            <button type="button" onClick={onAbrir} className="btn-secondary btn-sm"><ClipboardList className="w-3.5 h-3.5" /> Abrir roteiro</button>
           </div>
         </div>
       )}
@@ -82,7 +82,7 @@ function FormularioInscricao({ f }) {
       <div className="flex items-center gap-2 flex-wrap">
         <ClipboardList className="w-4 h-4 text-rl-purple" />
         <span className="text-sm font-bold text-rl-text">Formulário de inscrição</span>
-        <span className="text-[11px] text-rl-muted">
+        <span className="text-2xs text-rl-muted">
           {inscricoes.length > 1
             ? `${inscricoes.length} inscrições: ${inscricoes.map((i) => fmtDataHora(i.data)).join(', ')}`
             : `em ${fmtDataHora(ultima?.data)}`}
@@ -98,16 +98,16 @@ function FormularioInscricao({ f }) {
             .map((a) => fmtResposta(campo, a)))]
           return (
             <div key={campo.id}>
-              <dt className="text-[11px] text-rl-muted">{campo.rotulo}</dt>
+              <dt className="text-2xs text-rl-muted">{campo.rotulo}</dt>
               <dd className="text-sm font-semibold text-rl-text">
                 {fmtResposta(campo, v)}
-                {antes.length > 0 && <span className="ml-1.5 text-[11px] font-normal text-rl-muted">antes: {antes.join(', ')}</span>}
+                {antes.length > 0 && <span className="ml-1.5 text-2xs font-normal text-rl-muted">antes: {antes.join(', ')}</span>}
               </dd>
             </div>
           )
         })}
       </dl>
-      {f.campanha && <p className="text-[10px] text-rl-muted">Campanha {f.campanha}{ultima?.plataforma ? ` · veio pelo ${ultima.plataforma}` : ''}</p>}
+      {f.campanha && <p className="text-2xs text-rl-muted">Campanha {f.campanha}{ultima?.plataforma ? ` · veio pelo ${ultima.plataforma}` : ''}</p>}
     </div>
   )
 }
@@ -123,7 +123,7 @@ function TriagemQuadro({ cargoId, t }) {
         <ClipboardList className="w-4 h-4 text-rl-purple" />
         <span className="text-sm font-bold text-rl-text">Triagem do formulário da vaga</span>
         <TriagemBadge triagem={t} comPontos />
-        <span className="text-[11px] text-rl-muted">respondido em {fmtDataHora(t.respondido_em)}{t.anteriores?.length ? ` · respondeu ${t.anteriores.length + 1} vezes` : ''}</span>
+        <span className="text-2xs text-rl-muted">respondido em {fmtDataHora(t.respondido_em)}{t.anteriores?.length ? ` · respondeu ${t.anteriores.length + 1} vezes` : ''}</span>
       </div>
       {(t.eliminatorias?.length > 0 || t.alertas?.length > 0) && (
         <ul className="space-y-1">
@@ -137,10 +137,10 @@ function TriagemQuadro({ cargoId, t }) {
           const longo = p.tipo === 'textarea'
           return (
             <div key={p.k} className={longo ? 'sm:col-span-2' : ''}>
-              <dt className="text-[11px] text-rl-muted">{p.rotulo}</dt>
+              <dt className="text-2xs text-rl-muted">{p.rotulo}</dt>
               <dd className={`text-sm text-rl-text ${longo ? 'whitespace-pre-wrap font-normal' : 'font-semibold'}`}>
                 {respostaTexto(p, r[p.k])}
-                {pp && <span className="ml-1.5 text-[10px] font-normal text-rl-muted tabular-nums">{pp.pontos}/{pp.max}</span>}
+                {pp && <span className="ml-1.5 text-2xs font-normal text-rl-muted tabular-nums">{pp.pontos}/{pp.max}</span>}
               </dd>
             </div>
           )
@@ -261,7 +261,7 @@ export default function CandidatoPerfil({ cargoId, candidatoId, showToast }) {
           {ultima && (
             <div className="text-right">
               <div className="text-4xl font-black tabular-nums text-rl-text leading-none">{ultima.pontuacao ?? '-'}</div>
-              <div className="text-[11px] text-rl-muted mt-1">última entrevista</div>
+              <div className="text-2xs text-rl-muted mt-1">última entrevista</div>
             </div>
           )}
         </div>
@@ -278,7 +278,7 @@ export default function CandidatoPerfil({ cargoId, candidatoId, showToast }) {
               <input className="input-field text-xs mt-2" placeholder="Onde? (opcional)" defaultValue={c.empregado_onde || ''}
                 onBlur={(e) => e.target.value !== (c.empregado_onde || '') && salvar({ empregado_onde: e.target.value || null })} />
             )}
-            <p className="text-[10px] text-rl-muted mt-1.5">
+            <p className="text-2xs text-rl-muted mt-1.5">
               {c.empregado ? 'Fora da lista de disponíveis.' : 'Disponível para nós.'}
               {c.empregado_atualizado_em ? ` Atualizado em ${fmtData(c.empregado_atualizado_em)}.` : ''}
             </p>
@@ -299,7 +299,7 @@ export default function CandidatoPerfil({ cargoId, candidatoId, showToast }) {
                   <FileText className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{c.curriculo_nome || 'Abrir'}</span>
                 </button>
               ) : <span className="text-xs text-rl-muted">Nenhum anexado</span>}
-              <label className="ml-auto btn-ghost text-xs inline-flex items-center gap-1 cursor-pointer shrink-0">
+              <label className="btn-ghost btn-sm ml-auto shrink-0">
                 {enviando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                 {c.curriculo_path ? 'Trocar' : 'Anexar'}
                 <input type="file" className="hidden" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.txt" onChange={(e) => { trocarCurriculo(e.target.files?.[0]); e.target.value = '' }} />
@@ -321,7 +321,7 @@ export default function CandidatoPerfil({ cargoId, candidatoId, showToast }) {
 
       <div className="flex items-center gap-2">
         <h3 className="text-sm font-bold text-rl-text flex-1">Histórico de entrevistas</h3>
-        <button type="button" onClick={novaEntrevista} className="btn-primary text-sm inline-flex items-center gap-2">
+        <button type="button" onClick={novaEntrevista} className="btn-primary">
           <Plus className="w-4 h-4" /> Nova entrevista
         </button>
       </div>

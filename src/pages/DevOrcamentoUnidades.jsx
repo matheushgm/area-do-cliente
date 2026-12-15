@@ -16,7 +16,7 @@ export default function DevOrcamentoUnidades() {
   }, 'Preview'), [])
 
   return (
-    <div className="fx min-h-screen bg-rl-bg">
+    <div className="min-h-screen bg-rl-bg">
       <div className="sticky top-0 z-40 flex items-center gap-3 border-b border-rl-border bg-rl-card/90 px-6 py-2.5 backdrop-blur">
         <span className="text-xs font-semibold text-rl-gold">preview local · edições em memória</span>
         <button onClick={() => setTema(tema === 'dark' ? 'light' : 'dark')} className="text-xs text-rl-muted hover:text-rl-text">

@@ -47,9 +47,9 @@ function Avatar({ nome, avatar, foto = null, tamanho = 16 }) {
 function MiniKpi({ label, valor, sub, tom = 'text-ln-t1', title }) {
   return (
     <div className="min-w-0" title={title}>
-      <p className="text-[10px] text-ln-t4 truncate">{label}</p>
-      <p className={`text-[13px] font-semibold tabular leading-5 truncate ${tom}`}>{valor}</p>
-      {sub && <p className="text-[10px] text-ln-t4 truncate tabular">{sub}</p>}
+      <p className="text-2xs text-ln-t4 truncate">{label}</p>
+      <p className={`text-13 font-semibold tabular leading-5 truncate ${tom}`}>{valor}</p>
+      {sub && <p className="text-2xs text-ln-t4 truncate tabular">{sub}</p>}
     </div>
   )
 }
@@ -77,7 +77,7 @@ export function ResultadoCard({ pl, hoje }) {
 
   return (
     <div className="ln-card p-3">
-      <p className="text-[11px] text-ln-t4">{t('atividadesPlanejador.resultado.entregaPossivel', { nome })}</p>
+      <p className="text-2xs text-ln-t4">{t('atividadesPlanejador.resultado.entregaPossivel', { nome })}</p>
       {cabe ? (
         <>
           <p className="text-base font-semibold text-ln-t1 mt-0.5 capitalize tabular">{fmtLonga(s.entrega)}</p>
@@ -235,11 +235,11 @@ export function Comparacao({ pl }) {
               <div key={row.pessoa?.id || row.pessoa?.clickupId} className="flex items-center gap-2 py-1.5">
                 <Avatar nome={row.pessoa?.nome} avatar={row.pessoa?.avatar} foto={row.pessoa?.foto} tamanho={16} />
                 <div className="flex-1 min-w-0">
-                  <p className="text-[13px] leading-4 text-ln-t2 truncate">
+                  <p className="text-13 leading-4 text-ln-t2 truncate">
                     {row.pessoa?.nome}
-                    {atual && <span className="ml-1.5 text-[10px] font-semibold text-ln-accent">{t('atividadesPlanejador.comparar.atual')}</span>}
+                    {atual && <span className="ml-1.5 text-2xs font-semibold text-ln-accent">{t('atividadesPlanejador.comparar.atual')}</span>}
                   </p>
-                  <p className="text-[11px] leading-4 text-ln-t3 tabular">
+                  <p className="text-2xs leading-4 text-ln-t3 tabular">
                     {t('atividadesPlanejador.comparar.ocupadoFila', { pct: fmtPct(tot.ocupacaoProximosDias), n: Number(tot.consideradas) || 0 })}
                   </p>
                 </div>
@@ -251,7 +251,7 @@ export function Comparacao({ pl }) {
                     type="button"
                     onClick={() => pl.escolherAlternativa?.(row)}
                     title={t('atividadesPlanejador.comparar.usarTitle', { nome: primeiroNome(row.pessoa?.nome) })}
-                    className={`text-[11px] text-ln-accent hover:underline shrink-0 inline-flex items-center gap-0.5 rounded ${FOCO}`}
+                    className={`text-2xs text-ln-accent hover:underline shrink-0 inline-flex items-center gap-0.5 rounded ${FOCO}`}
                   >
                     {t('atividadesPlanejador.comparar.usar')} <ArrowRight className="w-3 h-3" />
                   </button>
@@ -260,7 +260,7 @@ export function Comparacao({ pl }) {
             )
           })}
           {erros.length > 0 && (
-            <p className="text-[11px] text-ln-t4 pt-2" title={erros.map((e) => `${e.clickupUserId}: ${e.error}`).join('; ')}>
+            <p className="text-2xs text-ln-t4 pt-2" title={erros.map((e) => `${e.clickupUserId}: ${e.error}`).join('; ')}>
               {t('atividadesPlanejador.comparar.erros', { count: erros.length })}
             </p>
           )}
@@ -326,7 +326,7 @@ export default function PlannerFloat({ pl, aberto, minimizado = false, onMinimiz
       {/* Header */}
       <div className="h-11 shrink-0 flex items-center gap-2 px-3 border-b border-ln-ink/5">
         <Sparkles className="w-4 h-4 text-ln-accent shrink-0" />
-        <span className="text-[13px] font-medium text-ln-t2 shrink-0">{t('atividadesPlanejador.tituloPainel')}</span>
+        <span className="text-13 font-medium text-ln-t2 shrink-0">{t('atividadesPlanejador.tituloPainel')}</span>
         <span className={`w-2 h-2 rounded-full shrink-0 ${st.dot}`} aria-hidden="true" />
         <span className="text-xs text-ln-t3 truncate flex-1 min-w-0 tabular" aria-live="polite">{textoStatus}</span>
         <button type="button" onClick={() => onMinimizar?.(true)} aria-label={t('atividadesPlanejador.minimizarAria')} title={t('atividadesPlanejador.minimizar')} className={`ln-iconbtn ${FOCO}`}>
@@ -338,7 +338,7 @@ export default function PlannerFloat({ pl, aberto, minimizado = false, onMinimiz
       </div>
 
       {/* Corpo */}
-      <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-3 text-[13px] leading-5">
+      <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-3 text-13 leading-5">
         {pl.criada ? (
           <CriadaCard criada={pl.criada} onNova={() => pl.novaAtividade?.()} />
         ) : (

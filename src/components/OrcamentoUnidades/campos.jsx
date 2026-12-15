@@ -58,7 +58,7 @@ export function CampoNumero({
   return (
     <span className={`relative inline-flex items-center ${largura} ${className}`}>
       {prefixo && (
-        <span className="absolute left-2 text-[10px] font-semibold text-rl-muted pointer-events-none">R$</span>
+        <span className="absolute left-2 text-2xs font-semibold text-rl-muted pointer-events-none">R$</span>
       )}
       <input
         type="text"
@@ -70,10 +70,10 @@ export function CampoNumero({
         onBlur={() => setEditando(false)}
         onChange={aoDigitar}
         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
-        className={`w-full rounded-lg border border-rl-border bg-rl-surface py-1.5 text-right text-[13px] tabular-nums text-rl-text outline-none transition-colors placeholder:text-rl-muted/70 hover:border-rl-purple/40 focus:border-rl-purple focus-visible:ring-2 focus-visible:ring-rl-purple/30 ${prefixo ? 'pl-7' : 'pl-2'} ${sufixo ? 'pr-5' : 'pr-2'}`}
+        className={`w-full rounded-lg border border-rl-border bg-rl-surface py-1.5 text-right text-13 tabular-nums text-rl-text outline-none transition-colors placeholder:text-rl-muted/70 hover:border-rl-purple/40 focus:border-rl-purple focus-visible:ring-2 focus-visible:ring-rl-purple/30 ${prefixo ? 'pl-7' : 'pl-2'} ${sufixo ? 'pr-5' : 'pr-2'}`}
       />
       {sufixo && (
-        <span className="absolute right-1.5 text-[11px] text-rl-muted pointer-events-none">%</span>
+        <span className="absolute right-1.5 text-2xs text-rl-muted pointer-events-none">%</span>
       )}
     </span>
   )
@@ -88,7 +88,7 @@ export function CampoTexto({ valor, onChange, placeholder, rotulo, className = '
       placeholder={placeholder}
       onChange={(e) => onChange(e.target.value)}
       onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
-      className={`w-full rounded-lg border border-rl-border bg-rl-surface px-2 py-1.5 text-[13px] text-rl-text outline-none transition-colors placeholder:text-rl-muted/70 hover:border-rl-purple/40 focus:border-rl-purple focus-visible:ring-2 focus-visible:ring-rl-purple/30 ${alinhar === 'right' ? 'text-right' : ''} ${className}`}
+      className={`w-full rounded-lg border border-rl-border bg-rl-surface px-2 py-1.5 text-13 text-rl-text outline-none transition-colors placeholder:text-rl-muted/70 hover:border-rl-purple/40 focus:border-rl-purple focus-visible:ring-2 focus-visible:ring-rl-purple/30 ${alinhar === 'right' ? 'text-right' : ''} ${className}`}
     />
   )
 }

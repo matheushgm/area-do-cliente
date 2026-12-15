@@ -275,6 +275,9 @@ export function canViewSquadsReport(user) {
   return SQUADS_REPORT_EMAILS.has(String(user.email).toLowerCase().trim())
 }
 
+// Cor de token para `style` inline (as classes rl-* cobrem o resto): corToken('red', .1).
+export const corToken = (nome, alfa = 1) => `rgb(var(--rl-${nome}) / ${alfa})`
+
 // Compatível com IDs numéricos legados e UUIDs
 export function hashId(id) {
   if (!id) return 0

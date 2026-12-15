@@ -173,10 +173,6 @@ function UserMenu({ anchorRef, open, onClose, user, logout, loadingProjects, nav
     setPos({
       left,
       bottom: Math.max(8, window.innerHeight - r.top + 6),
-      // O portal pendura no document.body, fora da árvore da página — e `fx`
-      // (tema Fynix) redefine os tokens rl-* por subárvore. Sem copiar a
-      // classe, o menu sai escuro numa página clara.
-      fx: !!anchorRef.current.closest('.fx'),
     })
   }, [open, anchorRef])
 
@@ -206,12 +202,12 @@ function UserMenu({ anchorRef, open, onClose, user, logout, loadingProjects, nav
       role="menu"
       aria-label={t('sidebar.menuUsuario')}
       style={{ position: 'fixed', left: pos.left, bottom: pos.bottom, width: MENU_WIDTH, zIndex: 90 }}
-      className={`${pos.fx ? 'fx ' : ''}rounded-xl border border-rl-border bg-rl-surface shadow-glow overflow-hidden py-1`}
+      className="rounded-xl border border-rl-border bg-rl-surface shadow-xl overflow-hidden py-1"
     >
       {/* Identificação — não é ação, só contexto de quem está logado */}
       <div className="px-3 py-2 border-b border-rl-border/60">
         <p className="text-xs font-semibold text-rl-text truncate">{user.name}</p>
-        <p className="text-[10px] text-rl-muted truncate">{user.email}</p>
+        <p className="text-2xs text-rl-muted truncate">{user.email}</p>
       </div>
 
       {/* Status da sincronização — informativo, não clicável */}
@@ -245,7 +241,7 @@ function UserMenu({ anchorRef, open, onClose, user, logout, loadingProjects, nav
               aria-checked={lang === i.id}
               title={i.rotulo}
               onClick={() => mudarIdioma(i.id)}
-              className={`px-1.5 py-0.5 rounded-md text-[10px] font-semibold transition-colors ${
+              className={`px-1.5 py-0.5 rounded-md text-2xs font-semibold transition-colors ${
                 lang === i.id ? 'bg-rl-purple/15 text-rl-purple' : 'text-rl-muted hover:text-rl-text'
               }`}
             >
@@ -284,7 +280,7 @@ function UserMenu({ anchorRef, open, onClose, user, logout, loadingProjects, nav
       <button
         role="menuitem"
         onClick={() => { onClose(); logout() }}
-        className={`${item} text-rl-muted hover:bg-red-400/10 hover:text-red-400`}
+        className={`${item} text-rl-muted hover:bg-rl-red/10 hover:text-rl-red`}
       >
         <LogOut className="w-3.5 h-3.5 shrink-0" />
         <span>{t('sidebar.sair')}</span>
@@ -410,7 +406,7 @@ function SidebarContent({
             className="h-7 w-auto shrink-0 object-contain hidden dark:block"
           />
           <div>
-            <p className="text-[10px] text-rl-muted mt-0.5">{t('sidebar.internalTool')}</p>
+            <p className="text-2xs text-rl-muted mt-0.5">{t('sidebar.internalTool')}</p>
           </div>
         </div>
         {/* Recolher (desktop) */}
@@ -456,14 +452,14 @@ function SidebarContent({
                 {label}
               </div>
               {count > 0 && (
-                <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full ${
+                <span className={`text-2xs font-bold px-1.5 py-0.5 rounded-full ${
                   active ? 'bg-rl-purple/30 text-rl-purple' : 'bg-rl-surface text-rl-muted'
                 }`}>
                   {count}
                 </span>
               )}
               {badge && (
-                <span className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-rl-green/15 text-rl-green border border-rl-green/30">
+                <span className="text-2xs font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-rl-green/15 text-rl-green border border-rl-green/30">
                   {badge}
                 </span>
               )}
@@ -475,7 +471,7 @@ function SidebarContent({
       {sections.map((sec) => (
         <div key={sec.label}>
           <div className="border-t border-rl-border/50 mx-1 my-2" />
-          <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-rl-muted/70">
+          <p className="px-3 pb-1 text-2xs font-semibold uppercase tracking-wider text-rl-muted/70">
             {sec.label}
           </p>
           <nav className="space-y-0.5">
@@ -550,7 +546,7 @@ function SidebarContent({
                     {label}
                   </div>
                   {badge && (
-                    <span className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-rl-green/15 text-rl-green border border-rl-green/30">
+                    <span className="text-2xs font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-rl-green/15 text-rl-green border border-rl-green/30">
                       {badge}
                     </span>
                   )}
@@ -608,7 +604,7 @@ function SidebarContent({
         </div>
         <div className="flex-1 min-w-0 text-left">
           <p className="text-xs font-semibold text-rl-text leading-none truncate">{user.name.split(' ')[0]}</p>
-          <p className="text-[10px] text-rl-muted capitalize mt-0.5">{t(`papeis.${user.role}`)}</p>
+          <p className="text-2xs text-rl-muted capitalize mt-0.5">{t(`papeis.${user.role}`)}</p>
         </div>
         <ChevronUp className={`w-3.5 h-3.5 shrink-0 text-rl-muted transition-transform ${menuOpen ? '' : 'rotate-180'}`} />
       </button>

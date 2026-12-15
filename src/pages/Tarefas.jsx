@@ -322,7 +322,7 @@ export default function Tarefas() {
         </button>
         <h1 className="text-xl font-bold text-ln-t1 truncate">{aba === 'horas' ? tt('horas.dash.titulo') : ['intake', 'sprints', 'ciclos', 'templates', 'paginas', 'analytics', 'sincronizacao'].includes(aba) ? tt(`tarefas.pagina.titulo.${aba}`) : tt('tarefas.pagina.titulo.tarefas')}</h1>
         {!aba && (
-          <div className="hidden sm:flex items-center gap-1.5 text-[13px] text-ln-t3 min-w-0">
+          <div className="hidden sm:flex items-center gap-1.5 text-13 text-ln-t3 min-w-0">
             {pastaSel && (<>
               <ChevronRight className="w-3 h-3 text-ln-t4 shrink-0" />
               <button type="button" onClick={() => setSel({ tipo: 'pasta', id: pastaSel.id })} className={`truncate max-w-[200px] rounded ${listaSel ? 'hover:text-ln-t1' : 'text-ln-t2'} ${FOCO}`}>{pastaSel.nome}</button>
@@ -331,7 +331,7 @@ export default function Tarefas() {
             {listaPessoalAberta && (<>
               <ChevronRight className="w-3 h-3 text-ln-t4 shrink-0" />
               <span className="inline-flex items-center gap-1 text-ln-t2"><Lock className="w-3 h-3" />{tt('horas.pessoal.titulo')}</span>
-              <span className="ln-pill !h-5 !px-1.5 text-[10.5px]" title={tt('horas.pessoal.seloTitulo')}>{tt('horas.pessoal.selo')}</span>
+              <span className="ln-pill !h-5 !px-1.5 text-2xs" title={tt('horas.pessoal.seloTitulo')}>{tt('horas.pessoal.selo')}</span>
             </>)}
             {listaSel && !listaPessoalAberta && (<>
               <ChevronRight className="w-3 h-3 text-ln-t4 shrink-0" /><span className="truncate max-w-[200px] text-ln-t2">{listaSel.nome}</span>
@@ -414,7 +414,7 @@ export default function Tarefas() {
           onDuplicar={duplicarTemplate} onExcluir={excluirTemplate}
         />
       ) : (
-        <div className="text-center text-[13px] text-ln-t4 py-20">{tt('tarefas.pagina.templateNaoEncontrado')} <button type="button" onClick={() => abrirTemplate(null)} className="text-ln-accent hover:underline">{tt('tarefas.pagina.verTodos')}</button></div>
+        <div className="text-center text-13 text-ln-t4 py-20">{tt('tarefas.pagina.templateNaoEncontrado')} <button type="button" onClick={() => abrirTemplate(null)} className="text-ln-accent hover:underline">{tt('tarefas.pagina.verTodos')}</button></div>
       )
     ) : (
       <TemplatesView modelos={vt.modelos} membrosMap={membrosMap} onNovo={novoTemplate} onAbrir={abrirTemplate} onAplicar={(m) => api.usarModelo(m)} onDuplicar={duplicarTemplate} onExcluir={excluirTemplate} />

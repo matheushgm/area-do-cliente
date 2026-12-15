@@ -60,8 +60,8 @@ export default function MecanismoWizardShell({
                   active ? 'bg-rl-purple/15 text-rl-text font-semibold' : 'text-rl-muted hover:bg-rl-border/40'
                 }`}
               >
-                <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold ${
-                  filled ? 'bg-green-500 text-white' : active ? 'bg-rl-purple text-white' : 'bg-rl-border text-rl-muted'
+                <span className={`w-4 h-4 rounded-full flex items-center justify-center text-3xs font-bold ${
+                  filled ? 'bg-rl-green-fill text-white' : active ? 'bg-rl-fill text-white' : 'bg-rl-border text-rl-muted'
                 }`}>
                   {filled ? <Check className="w-2.5 h-2.5" /> : i + 1}
                 </span>
@@ -75,7 +75,7 @@ export default function MecanismoWizardShell({
       {/* Corpo do passo */}
       <div className="glass-card p-5 lg:p-6">
         <div className="mb-4">
-          <p className="text-[11px] uppercase tracking-wide text-rl-purple font-semibold">
+          <p className="text-2xs uppercase tracking-wide text-rl-purple font-semibold">
             {t('mecanismo.shell.passoDe', { n: stepIndex + 1, total: STEP_META.length })}{step.optional && t('mecanismo.shell.opcional')}
           </p>
           <h3 className="text-lg font-bold text-rl-text">{step.title}</h3>
@@ -92,7 +92,7 @@ export default function MecanismoWizardShell({
         <button
           onClick={() => goTo(stepIndex - 1)}
           disabled={stepIndex === 0}
-          className="btn-secondary flex items-center gap-1.5 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+          className="btn-secondary"
         >
           <ChevronLeft className="w-4 h-4" /> {t('comum.voltar')}
         </button>
@@ -104,7 +104,7 @@ export default function MecanismoWizardShell({
             </button>
           )}
           {!isFinal ? (
-            <button onClick={() => goTo(stepIndex + 1)} className="btn-primary flex items-center gap-1.5">
+            <button onClick={() => goTo(stepIndex + 1)} className="btn-primary">
               {t('mecanismo.shell.continuar')} <ChevronRight className="w-4 h-4" />
             </button>
           ) : (

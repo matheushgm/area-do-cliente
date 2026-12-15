@@ -61,16 +61,16 @@ import { exportOnboardingPDF, exportProdutoServicoPDF } from '../utils/exportPDF
 // ─── Momento ──────────────────────────────────────────────────────────────────
 
 const MOMENTO_CONFIG = [
-  { value: 'onboarding',     label: 'home.momento.onboarding',      bg: 'bg-orange-400/10',  border: 'border-orange-400/40',  text: 'text-orange-400',  dot: 'bg-orange-400'  },
+  { value: 'onboarding',     label: 'home.momento.onboarding',      bg: 'bg-rl-gold/10',  border: 'border-rl-gold/40',  text: 'text-rl-gold',  dot: 'bg-rl-gold'  },
   { value: 'aceleracao',     label: 'home.momento.aceleracao',      bg: 'bg-rl-green/10',    border: 'border-rl-green/40',    text: 'text-rl-green',    dot: 'bg-rl-green'    },
   { value: 'voo_de_cruzeiro',label: 'home.momento.voo_de_cruzeiro', bg: 'bg-rl-cyan/10',     border: 'border-rl-cyan/40',     text: 'text-rl-cyan',     dot: 'bg-rl-cyan'     },
-  { value: 'churn',          label: 'home.momento.churn',           bg: 'bg-red-700/10',     border: 'border-red-700/40',     text: 'text-red-600',     dot: 'bg-red-600'     },
+  { value: 'churn',          label: 'home.momento.churn',           bg: 'bg-rl-red/10',     border: 'border-rl-red/40',     text: 'text-rl-red',     dot: 'bg-rl-red'     },
 ]
 
 // ─── Risk levels ──────────────────────────────────────────────────────────────
 
 const RISK_CONFIG = [
-  { value: 'em_risco', label: 'home.risco.em_risco', bg: 'bg-red-400/10',    border: 'border-red-400/40',    text: 'text-red-400',    dot: 'bg-red-400'    },
+  { value: 'em_risco', label: 'home.risco.em_risco', bg: 'bg-rl-red/10',    border: 'border-rl-red/40',    text: 'text-rl-red',    dot: 'bg-rl-red'    },
   { value: 'neutro',   label: 'home.risco.neutro',   bg: 'bg-rl-gold/10',    border: 'border-rl-gold/40',    text: 'text-rl-gold',    dot: 'bg-rl-gold'    },
   { value: 'saudavel', label: 'home.risco.saudavel', bg: 'bg-rl-green/10',   border: 'border-rl-green/40',   text: 'text-rl-green',   dot: 'bg-rl-green'   },
 ]
@@ -111,7 +111,7 @@ function InlineChoice({ value, options, onChange }) {
           key={o.value}
           type="button"
           onClick={() => { onChange(o.value); setEditando(false) }}
-          className={`px-2 py-0.5 rounded-md border text-[11px] font-medium transition-all ${
+          className={`px-2 py-0.5 rounded-md border text-2xs font-medium transition-all ${
             o.value === value
               ? 'bg-rl-purple/10 border-rl-purple/40 text-rl-purple'
               : 'border-dashed border-rl-border text-rl-muted hover:border-rl-purple/40 hover:text-rl-text'
@@ -273,8 +273,8 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
       <div className="flex items-center justify-between">
         <p className="text-sm text-rl-muted">{t('cliente.dados.editeAbaixo')}</p>
         <div className="flex gap-2">
-          <button onClick={onCancel} className="btn-ghost text-sm">{t('comum.cancelar')}</button>
-          <button onClick={handleSave} className="btn-primary flex items-center gap-2 text-sm">
+          <button onClick={onCancel} className="btn-ghost">{t('comum.cancelar')}</button>
+          <button onClick={handleSave} className="btn-primary">
             <CheckCircle2 className="w-4 h-4" />
             {t('cliente.dados.salvarAlteracoes')}
           </button>
@@ -295,7 +295,7 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
                 onClick={() => set('businessType', bt.value)}
                 className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border text-center transition-all ${
                   form.businessType === bt.value
-                    ? 'bg-gradient-rl border-transparent text-white shadow-glow'
+                    ? 'bg-gradient-rl border-transparent text-white'
                     : 'bg-rl-surface border-rl-border text-rl-muted hover:border-rl-purple/40 hover:text-rl-text'
                 }`}
               >
@@ -496,7 +496,7 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
               onChange={(e) => set('clientSince', e.target.value)}
               className="input-field sm:max-w-[50%]"
             />
-            <p className="text-[11px] text-rl-muted mt-1">{t('cliente.dados.clienteDesdeDica')}</p>
+            <p className="text-2xs text-rl-muted mt-1">{t('cliente.dados.clienteDesdeDica')}</p>
           </div>
         </div>
       </div>
@@ -517,7 +517,7 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
               />
               <button
                 onClick={() => set('competitors', form.competitors.filter((_, idx) => idx !== i))}
-                className="p-2.5 rounded-xl text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                className="p-2.5 rounded-xl text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -605,7 +605,7 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
                 />
                 <button
                   onClick={() => set('otherPeople', form.otherPeople.filter((_, idx) => idx !== i))}
-                  className="p-2.5 rounded-xl text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                  className="p-2.5 rounded-xl text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -640,7 +640,7 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
         <div className="flex items-center gap-3 bg-rl-surface border border-rl-border rounded-xl px-4 py-3">
           <FileText className="w-4 h-4 text-rl-purple shrink-0" />
           <div className="flex-1 min-w-0">
-            <p className="text-[11px] text-rl-muted">{t('cliente.dados.raioXCliente')}</p>
+            <p className="text-2xs text-rl-muted">{t('cliente.dados.raioXCliente')}</p>
             <p className={`text-xs truncate ${currentRaioX ? 'text-rl-text' : 'text-rl-muted italic'}`}>
               {currentRaioX || t('cliente.dados.nenhumArquivo')}
             </p>
@@ -648,14 +648,14 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
           <div className="flex gap-2 shrink-0">
             {signedUrls.raioX && !raioXRemoved && !raioXNewFile && (
               <a href={signedUrls.raioX} target="_blank" rel="noopener noreferrer"
-                className="text-[11px] font-medium text-rl-purple hover:underline">
+                className="text-2xs font-medium text-rl-purple hover:underline">
                 {t('comum.abrir')}
               </a>
             )}
             <button
               type="button"
               onClick={() => raioXInputRef.current?.click()}
-              className="text-[11px] font-medium text-rl-purple hover:text-rl-purple/80 transition-colors"
+              className="text-2xs font-medium text-rl-purple hover:text-rl-purple/80 transition-colors"
             >
               {currentRaioX ? t('cliente.alterar') : t('cliente.dados.anexar')}
             </button>
@@ -663,7 +663,7 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
               <button
                 type="button"
                 onClick={() => { setRaioXRemoved(true); setRaioXNewFile(null) }}
-                className="text-[11px] font-medium text-red-400 hover:text-red-300 transition-colors"
+                className="text-2xs font-medium text-rl-red hover:text-rl-red transition-colors"
               >
                 {t('comum.remover')}
               </button>
@@ -682,7 +682,7 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
         <div className="flex items-center gap-3 bg-rl-surface border border-rl-border rounded-xl px-4 py-3">
           <FileText className="w-4 h-4 text-rl-cyan shrink-0" />
           <div className="flex-1 min-w-0">
-            <p className="text-[11px] text-rl-muted">{t('cliente.dados.slaPassagem')}</p>
+            <p className="text-2xs text-rl-muted">{t('cliente.dados.slaPassagem')}</p>
             <p className={`text-xs truncate ${currentSla ? 'text-rl-text' : 'text-rl-muted italic'}`}>
               {currentSla || t('cliente.dados.nenhumArquivo')}
             </p>
@@ -690,14 +690,14 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
           <div className="flex gap-2 shrink-0">
             {signedUrls.sla && !slaRemoved && !slaNewFile && (
               <a href={signedUrls.sla} target="_blank" rel="noopener noreferrer"
-                className="text-[11px] font-medium text-rl-cyan hover:underline">
+                className="text-2xs font-medium text-rl-cyan hover:underline">
                 {t('comum.abrir')}
               </a>
             )}
             <button
               type="button"
               onClick={() => slaInputRef.current?.click()}
-              className="text-[11px] font-medium text-rl-cyan hover:text-rl-cyan/80 transition-colors"
+              className="text-2xs font-medium text-rl-cyan hover:text-rl-cyan/80 transition-colors"
             >
               {currentSla ? t('cliente.alterar') : t('cliente.dados.anexar')}
             </button>
@@ -705,7 +705,7 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
               <button
                 type="button"
                 onClick={() => { setSlaRemoved(true); setSlaNewFile(null) }}
-                className="text-[11px] font-medium text-red-400 hover:text-red-300 transition-colors"
+                className="text-2xs font-medium text-rl-red hover:text-rl-red transition-colors"
               >
                 {t('comum.remover')}
               </button>
@@ -723,8 +723,8 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
 
       {/* Bottom action bar */}
       <div className="flex justify-end gap-3 pt-4 border-t border-rl-border">
-        <button onClick={onCancel} className="btn-ghost text-sm" disabled={savingFiles}>{t('comum.cancelar')}</button>
-        <button onClick={handleSave} className="btn-primary flex items-center gap-2" disabled={savingFiles}>
+        <button onClick={onCancel} className="btn-ghost" disabled={savingFiles}>{t('comum.cancelar')}</button>
+        <button onClick={handleSave} className="btn-primary" disabled={savingFiles}>
           <CheckCircle2 className="w-4 h-4" />
           {savingFiles ? t('comum.salvando') : t('cliente.dados.salvarAlteracoes')}
         </button>
@@ -781,7 +781,7 @@ function OnboardingContent({ project, onSave, showToast }) {
     if (!value) return null
     return (
       <div className="rounded-xl bg-rl-surface p-3">
-        <p className="text-[11px] text-rl-muted mb-0.5">{label}</p>
+        <p className="text-2xs text-rl-muted mb-0.5">{label}</p>
         <p className="text-sm text-rl-text font-medium">{value}</p>
       </div>
     )
@@ -797,22 +797,22 @@ function OnboardingContent({ project, onSave, showToast }) {
       <div className="flex justify-end gap-2">
         <button
           onClick={() => setIsEditing(true)}
-          className="btn-ghost flex items-center gap-2 text-sm"
+          className="btn-ghost"
         >
           <Pencil className="w-4 h-4" />
           {t('cliente.dados.editarDados')}
         </button>
         <button
           onClick={handleClientLink}
-          className="btn-ghost flex items-center gap-2 text-sm"
+          className="btn-ghost"
           title={t('cliente.dados.copiarLink')}
         >
-          {clientLinkCopied ? <Check className="w-4 h-4 text-green-400" /> : <Link2 className="w-4 h-4" />}
+          {clientLinkCopied ? <Check className="w-4 h-4 text-rl-green" /> : <Link2 className="w-4 h-4" />}
           {clientLinkCopied ? t('cliente.dados.linkCopiado') : t('cliente.dados.linkCliente')}
         </button>
         <button
           onClick={() => exportOnboardingPDF(project)}
-          className="btn-secondary flex items-center gap-2 text-sm"
+          className="btn-secondary"
           title={t('cliente.dados.exportarPdf')}
         >
           <FileDown className="w-4 h-4" />
@@ -931,14 +931,14 @@ function OnboardingContent({ project, onSave, showToast }) {
 
                 {/* Header com botão Editar / Salvar */}
                 <div className="flex items-center justify-between">
-                  <p className="text-[10px] font-semibold text-rl-muted uppercase tracking-wider">{t('cliente.dados.secaoEntregaveis')}</p>
+                  <p className="text-2xs font-semibold text-rl-muted uppercase tracking-wider">{t('cliente.dados.secaoEntregaveis')}</p>
                   {!editingServices ? (
                     <button
                       onClick={() => {
                         setEditServicesData(JSON.parse(JSON.stringify(project.servicesData || {})))
                         setEditingServices(true)
                       }}
-                      className="flex items-center gap-1 text-[11px] text-rl-muted hover:text-rl-purple transition-colors"
+                      className="flex items-center gap-1 text-2xs text-rl-muted hover:text-rl-purple transition-colors"
                     >
                       <Pencil className="w-3 h-3" />
                       {t('comum.editar')}
@@ -951,14 +951,14 @@ function OnboardingContent({ project, onSave, showToast }) {
                           setEditingServices(false)
                           showToast(t('cliente.toast.entregaveisAtualizados'))
                         }}
-                        className="flex items-center gap-1 text-[11px] text-rl-green font-semibold hover:text-rl-green/80 transition-colors"
+                        className="flex items-center gap-1 text-2xs text-rl-green font-semibold hover:text-rl-green/80 transition-colors"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         {t('comum.salvar')}
                       </button>
                       <button
                         onClick={() => setEditingServices(false)}
-                        className="text-[11px] text-rl-muted hover:text-rl-text transition-colors"
+                        className="text-2xs text-rl-muted hover:text-rl-text transition-colors"
                       >
                         {t('comum.cancelar')}
                       </button>
@@ -977,7 +977,7 @@ function OnboardingContent({ project, onSave, showToast }) {
                         <div className="flex flex-wrap gap-3">
                           {svcConfig.sub.map(({ key, type, options, placeholder }) => (
                             <div key={key} className="flex flex-col gap-1">
-                              <span className="text-[10px] text-rl-muted font-medium">{rotuloSubServico(key)}</span>
+                              <span className="text-2xs text-rl-muted font-medium">{rotuloSubServico(key)}</span>
                               {type === 'select' ? (
                                 <select
                                   value={editServicesData[svcConfig.id]?.[key] || ''}
@@ -1030,7 +1030,7 @@ function OnboardingContent({ project, onSave, showToast }) {
                                     ? <p className="text-xs font-bold">{rotuloOpcaoServico(value)}</p>
                                     : <p className="text-xl font-extrabold leading-none">{value}</p>
                                   }
-                                  <p className="text-[10px] opacity-60">{t(`cliente.dados.entregaveis.${key}`)}</p>
+                                  <p className="text-2xs opacity-60">{t(`cliente.dados.entregaveis.${key}`)}</p>
                                 </div>
                               </div>
                             )
@@ -1068,7 +1068,7 @@ function OnboardingContent({ project, onSave, showToast }) {
         </div>
         {project.upsellNotes && (
           <div className="mt-3 rounded-xl bg-rl-surface p-4">
-            <p className="text-[11px] text-rl-muted mb-1">{t('cliente.dados.obsUpsellCurta')}</p>
+            <p className="text-2xs text-rl-muted mb-1">{t('cliente.dados.obsUpsellCurta')}</p>
             <p className="text-sm text-rl-text">{project.upsellNotes}</p>
           </div>
         )}
@@ -1144,7 +1144,7 @@ function ProjectDocs({ project }) {
       <div className="flex items-center gap-2 bg-rl-surface border border-rl-border rounded-xl px-4 py-2.5">
         <FileText className={`w-4 h-4 ${color}`} />
         <div className="mr-2">
-          <p className="text-[10px] text-rl-muted">{label}</p>
+          <p className="text-2xs text-rl-muted">{label}</p>
           <p className="text-xs text-rl-text">{filename}</p>
         </div>
         {url && (
@@ -1152,7 +1152,7 @@ function ProjectDocs({ project }) {
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-auto text-[10px] font-medium text-rl-purple hover:underline whitespace-nowrap"
+            className="ml-auto text-2xs font-medium text-rl-purple hover:underline whitespace-nowrap"
           >
             {t('comum.abrir')}
           </a>
@@ -1449,7 +1449,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
             <div className="flex justify-end">
               <button
                 onClick={() => exportProdutoServicoPDF(project)}
-                className="btn-secondary flex items-center gap-2 text-sm"
+                className="btn-secondary"
               >
                 <FileDown className="w-4 h-4" />
                 {t('cliente.dados.exportarPdf')}
@@ -1530,7 +1530,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
           )}
           <button
             onClick={() => setApresentando(true)}
-            className="flex-1 min-w-0 whitespace-nowrap flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rl-purple text-white text-sm font-semibold shadow-sm hover:opacity-90 transition-opacity"
+            className="btn-primary flex-1 min-w-0 whitespace-nowrap"
           >
             <Presentation className="w-4 h-4" /> {t('cliente.topo.modoApresentacao')}
           </button>
@@ -1546,18 +1546,18 @@ export default function ClientProfile({ project: projectProp, section, onSection
         <div className="glass-card border border-rl-border/60">
           <div className="relative h-24 fx-hero rounded-t-2xl">
             <div className="absolute inset-0 opacity-[0.12]"
-              style={{ backgroundImage: 'radial-gradient(circle, #164496 1px, transparent 1px)', backgroundSize: '24px 24px' }}
+              style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '24px 24px' }}
             />
             <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-white/15 px-2.5 py-1 rounded-full">
               <CheckCircle2 className="w-3 h-3 text-white" />
-              <span className="text-[11px] font-semibold text-white">{t('cliente.topo.onboardingCompleto')}</span>
+              <span className="text-2xs font-semibold text-white">{t('cliente.topo.onboardingCompleto')}</span>
             </div>
           </div>
 
           <div className="relative px-4 pb-5">
             <div className="absolute -top-10 left-4">
               <div className="relative group">
-                <div className="w-20 h-20 rounded-2xl border-4 border-rl-card bg-rl-card shadow-card overflow-hidden flex items-center justify-center shadow-xl">
+                <div className="w-20 h-20 rounded-2xl border-4 border-rl-card bg-rl-card shadow-sm overflow-hidden flex items-center justify-center">
                   {logoSignedUrl
                     ? <img src={logoSignedUrl} alt={t('cliente.topo.logoAlt')} className="w-full h-full object-cover" />
                     : <span className="text-2xl font-black text-rl-purple">{companyInitials}</span>
@@ -1656,11 +1656,11 @@ export default function ClientProfile({ project: projectProp, section, onSection
                                 className="z-[9999] pointer-events-none"
                               >
                                 <div className="glass-card border border-rl-border shadow-xl py-2 px-3 rounded-xl min-w-[180px]">
-                                  <p className="text-[10px] font-semibold text-rl-muted uppercase tracking-wider mb-1.5">{currentSquad.name}</p>
+                                  <p className="text-2xs font-semibold text-rl-muted uppercase tracking-wider mb-1.5">{currentSquad.name}</p>
                                   {resolveMembers(currentSquad).map((m, i) => (
                                     <div key={i} className="flex items-center justify-between gap-4 py-0.5">
                                       <span className="text-xs text-rl-text whitespace-nowrap">{m.name}</span>
-                                      <span className="text-[10px] text-rl-muted whitespace-nowrap">{m.role}</span>
+                                      <span className="text-2xs text-rl-muted whitespace-nowrap">{m.role}</span>
                                     </div>
                                   ))}
                                 </div>
@@ -1701,7 +1701,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
                                   <div>
                                     <p className="font-bold leading-tight">{sq.name}</p>
                                     {members.length > 0 && (
-                                      <p className="text-[10px] opacity-60 leading-tight">{members.map((m) => m.name).join(' · ')}</p>
+                                      <p className="text-2xs opacity-60 leading-tight">{members.map((m) => m.name).join(' · ')}</p>
                                     )}
                                   </div>
                                   {project.squad === sq.id && <CheckCircle2 className="w-3.5 h-3.5 ml-auto shrink-0" />}
@@ -1929,7 +1929,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
                                       <Icon className="w-4 h-4 shrink-0" />
                                       <span className="truncate">{label}</span>
                                     </a>
-                                    <button onClick={() => { onRemove(); if (overflow.length === 1) setOverflowOpen(false) }} className="shrink-0 rounded p-0.5 text-rl-muted/50 hover:text-red-400 transition-colors" title={t('comum.remover')}><X className="w-3.5 h-3.5" /></button>
+                                    <button onClick={() => { onRemove(); if (overflow.length === 1) setOverflowOpen(false) }} className="shrink-0 rounded p-0.5 text-rl-muted/50 hover:text-rl-red transition-colors" title={t('comum.remover')}><X className="w-3.5 h-3.5" /></button>
                                   </div>
                                 ))}
                               </div>
@@ -1950,9 +1950,9 @@ export default function ClientProfile({ project: projectProp, section, onSection
                           {linkStep === 'dropdown' && (
                             <div className="absolute left-0 top-full mt-1 z-50 glass-card p-1 min-w-[180px] shadow-lg border border-rl-border">
                               {[
-                                { id: 'instagram',   label: 'Instagram',    Icon: Instagram,       color: 'text-pink-400',  hide: !!lnk.instagram        },
-                                { id: 'website',     label: 'Website',      Icon: Globe,           color: 'text-blue-400',  hide: !!lnk.website          },
-                                { id: 'googleDrive', label: 'Google Drive', Icon: HardDrive,       color: 'text-green-400', hide: !!lnk.googleDrive      },
+                                { id: 'instagram',   label: 'Instagram',    Icon: Instagram,       color: 'text-rl-red',  hide: !!lnk.instagram        },
+                                { id: 'website',     label: 'Website',      Icon: Globe,           color: 'text-rl-blue',  hide: !!lnk.website          },
+                                { id: 'googleDrive', label: 'Google Drive', Icon: HardDrive,       color: 'text-rl-green', hide: !!lnk.googleDrive      },
                                 { id: 'dashboard',   label: 'Dashboard',    Icon: LayoutDashboard, color: 'text-rl-cyan',   hide: !!project.dashboardUrl },
                                 { id: 'outro',       label: t('cliente.links.personalizado'), Icon: Link2, color: 'text-rl-purple', hide: false     },
                               ].filter(o => !o.hide).map(({ id, label, Icon, color }) => (
@@ -1970,15 +1970,15 @@ export default function ClientProfile({ project: projectProp, section, onSection
                           {/* Popover de input */}
                           {linkStep === 'input' && (() => {
                             const opts = [
-                              { id: 'instagram',   label: 'Instagram',    Icon: Instagram,       color: 'text-pink-400',  placeholder: 'https://instagram.com/...' },
-                              { id: 'website',     label: 'Website',      Icon: Globe,           color: 'text-blue-400',  placeholder: t('cliente.links.websitePh') },
-                              { id: 'googleDrive', label: 'Google Drive', Icon: HardDrive,       color: 'text-green-400', placeholder: 'https://drive.google.com/...' },
+                              { id: 'instagram',   label: 'Instagram',    Icon: Instagram,       color: 'text-rl-red',  placeholder: 'https://instagram.com/...' },
+                              { id: 'website',     label: 'Website',      Icon: Globe,           color: 'text-rl-blue',  placeholder: t('cliente.links.websitePh') },
+                              { id: 'googleDrive', label: 'Google Drive', Icon: HardDrive,       color: 'text-rl-green', placeholder: 'https://drive.google.com/...' },
                               { id: 'dashboard',   label: 'Dashboard',    Icon: LayoutDashboard, color: 'text-rl-cyan',   placeholder: 'https://lookerstudio.google.com/...' },
                               { id: 'outro',       label: t('cliente.links.personalizado'), Icon: Link2, color: 'text-rl-purple', placeholder: 'https://...' },
                             ]
                             const opt = opts.find(o => o.id === linkPickedType) || opts[0]
                             return (
-                              <div className="absolute left-0 top-full mt-2 z-50 glass-card p-4 shadow-glow w-[min(95vw,20rem)] space-y-3 border border-rl-border">
+                              <div className="absolute left-0 top-full mt-2 z-50 glass-card p-4 shadow-xl w-[min(95vw,20rem)] space-y-3 border border-rl-border">
                                 <p className={`text-sm font-semibold flex items-center gap-1.5 ${opt.color}`}>
                                   <opt.Icon className="w-4 h-4" />{opt.label}
                                 </p>
@@ -2021,7 +2021,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
             <button
               key={id}
               onClick={() => { if (id === 'reuniao') { navigateTo('atas') } else { setActiveSection('hub'); setAcaoRapida({ id, n: Date.now() }) } }}
-              className="flex flex-col items-center gap-1 py-3 text-[11px] text-rl-subtle hover:text-rl-purple hover:bg-rl-surface/60 transition-colors first:rounded-l-xl last:rounded-r-xl"
+              className="flex flex-col items-center gap-1 py-3 text-2xs text-rl-subtle hover:text-rl-purple hover:bg-rl-surface/60 transition-colors first:rounded-l-xl last:rounded-r-xl"
             >
               <Icon className="w-4 h-4" />
               {label}
@@ -2130,9 +2130,9 @@ export default function ClientProfile({ project: projectProp, section, onSection
       <PendingAdsBanner project={project} onNavigate={setActiveSection} />
 
       {churnModalOpen && (
-        <Modal onClose={() => setChurnModalOpen(false)} maxWidth="md" className="border-red-700/30">
+        <Modal onClose={() => setChurnModalOpen(false)} maxWidth="md" className="border-rl-red/30">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-red-700/10 border border-red-700/30 flex items-center justify-center text-red-600 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-rl-red/10 border border-rl-red/30 flex items-center justify-center text-rl-red shrink-0">
               <CalendarDays className="w-5 h-5" />
             </div>
             <div>
@@ -2150,7 +2150,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
             value={churnDateInput}
             onChange={(e) => setChurnDateInput(e.target.value)}
             max={new Date().toISOString().slice(0, 10)}
-            className="w-full px-3 py-2.5 rounded-xl bg-rl-surface border border-rl-border text-rl-text focus:outline-none focus:border-red-700/40 transition-colors"
+            className="w-full px-3 py-2.5 rounded-xl bg-rl-surface border border-rl-border text-rl-text focus:outline-none focus:border-rl-red/40 transition-colors"
             autoFocus
           />
 
@@ -2169,7 +2169,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
                 showToast(t('cliente.churn.marcado'))
               }}
               disabled={!churnDateInput}
-              className="px-4 py-2 rounded-xl text-sm font-semibold bg-red-700/10 border border-red-700/40 text-red-600 hover:bg-red-700/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              className="btn-danger"
             >
               {t('cliente.churn.confirmar')}
             </button>

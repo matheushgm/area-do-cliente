@@ -16,6 +16,12 @@
    → o viewer coloca `th-fynix` no <body> e no .dt-root. Nenhuma regra aqui vale
    fora dessas classes, então as outras contas continuam no visual atual.
 
+   2026-12-14: as cores passaram para a paleta Verta do app (docs/design-system.md):
+   azul #2A25F0, fundo #F8F9FC, texto #0B0B14 / #3D4254 / #646A7C, verde #1B7A50,
+   vermelho #B83F36, âmbar #8A6310; no escuro azul #6C82FF e botão #4362FE. Fonte
+   Manrope com Sora nos títulos e raio 8 nos controles, também como no app. Os
+   valores da lista abaixo são os de antes, guardados como histórico.
+
    Tokens DA MARCA Revenue Lab (design-system.html):
      azul de ação #154490                      — destaque, botão primário, hero
      navy         #020027                      — títulos, botão escuro, linhas
@@ -35,41 +41,42 @@
    ─────────────────────────────────────────────────────────────────────────── */
 
 body.th-fynix {
-  --fx-lime: #154490;
+  --fx-lime: #2A25F0;
   --fx-lime-2: #2F6BD4;
-  --fx-lime-3: #123C86;
-  --fx-lime-soft: #E5EDFB;
+  --fx-lime-3: #1800DB;
+  --fx-lime-soft: #ECECFE;
   --fx-green: #020027;
-  --fx-green-2: #123C86;
-  --fx-ink: #0E1233;
-  --fx-text: #1F2542;
-  --fx-muted: #6F6F6F;
+  --fx-green-2: #1800DB;
+  --fx-ink: #0B0B14;
+  --fx-text: #3D4254;
+  --fx-muted: #646A7C;
   --fx-faint: #A8ACB8;
-  --fx-bg: #F2F3F4;
+  --fx-bg: #F8F9FC;
   --fx-surface: #FFFFFF;
-  --fx-surface-2: #F7F8F9;
+  --fx-surface-2: #F2F4FA;
   --fx-surface-3: #F1F2F4;
-  --fx-border: #E7E9EB;
+  --fx-border: #E4E7F0;
   --fx-border-2: #EEF0F2;
-  --fx-good: #2E8B3D;
+  --fx-good: #1B7A50;
   --fx-good-bg: #EAF8DF;
-  --fx-bad: #D64545;
+  --fx-bad: #B83F36;
   --fx-bad-bg: #FDECEC;
-  --fx-warn: #B8780E;
+  --fx-warn: #8A6310;
   --fx-warn-bg: #FFF4DB;
-  --fx-fill: #154490;          /* preenchimento de botão (texto branco) */
+  --fx-fill: #2A25F0;          /* preenchimento de botão (texto branco) */
   --fx-fill-2: #020027;        /* preenchimento escuro (texto branco) */
-  --fx-fill-hover: #123C86;
+  --fx-fill-hover: #1800DB;
   --fx-border-strong: #D9DDE0;
-  --fx-soft-border: #C3D3F2;
+  --fx-soft-border: #CDCCFB;
   --fx-good-bg-2: #EEF9E6;
-  --fx-good-2: #3A8F2B;
+  --fx-good-2: #1B7A50;
   --fx-shadow-rgb: 2 0 39;
   --fx-radius: 16px;
   --fx-radius-sm: 12px;
-  --fx-radius-btn: 10px;
+  --fx-radius-btn: 8px;
   --fx-shadow: 0 1px 2px rgb(var(--fx-shadow-rgb) / .04), 0 10px 28px rgb(var(--fx-shadow-rgb) / .05);
-  --fx-font: 'Urbanist', 'Inter', system-ui, -apple-system, sans-serif;
+  --fx-font: 'Manrope', system-ui, -apple-system, sans-serif;
+  --fx-font-display: 'Sora', 'Manrope', system-ui, sans-serif;   /* títulos e números grandes */
   background: var(--fx-bg);
 }
 /* ── Variante escura ───────────────────────────────────────────────────────
@@ -79,10 +86,10 @@ body.th-fynix {
    quem preenche botão é --fx-fill*, que precisa ficar escuro o bastante para o
    texto branco por cima. */
 html.dark body.th-fynix {
-  --fx-lime: #5B8DEF;          /* = --rl-purple do escuro único */
+  --fx-lime: #6C82FF;          /* = --rl-purple do escuro único */
   --fx-lime-2: #7BA7F5;        /* = --rl-blue */
   --fx-lime-3: #4FA3E3;        /* = --rl-cyan */
-  --fx-lime-soft: rgba(91,141,239,.16);
+  --fx-lime-soft: rgba(108,130,255,.16);
   --fx-green: #E6EAF2;          /* era o navy dos títulos — vira a tinta clara */
   --fx-green-2: #7BA7F5;
   --fx-ink: #F2F5FA;
@@ -101,14 +108,14 @@ html.dark body.th-fynix {
   --fx-bad-bg: rgba(242,88,95,.16);
   --fx-warn: #F0A641;
   --fx-warn-bg: rgba(240,166,65,.16);
-  --fx-fill: #2B61C4;
+  --fx-fill: #4362FE;            /* = --rl-fill do escuro: 4.8:1 com texto branco */
   /* No claro este é o navy quase preto; no escuro não existe "mais escuro que
      o fundo" para preencher com texto branco — #203044 dava 1.2:1 contra o
      popover e sumia. Vira azul: 2.5:1 contra o fundo, 6.4:1 para o branco. */
-  --fx-fill-2: #2A5BB5;
-  --fx-fill-hover: #2F68CC;   /* 5.3:1 com texto branco */
+  --fx-fill-2: #3651E6;
+  --fx-fill-hover: #3651E6;   /* 6.0:1 com texto branco */
   --fx-border-strong: #3A4556;
-  --fx-soft-border: #35507F;
+  --fx-soft-border: #3B4380;
   --fx-good-bg-2: rgba(60,194,122,.16);
   --fx-good-2: #3CC27A;
   --fx-shadow-rgb: 0 0 0;
@@ -126,6 +133,9 @@ body.th-fynix .api-dot { background: var(--fx-fill-hover); box-shadow: 0 0 0 3px
 /* ── Base ─────────────────────────────────────────────────────────────────── */
 .dt-root.th-fynix { font-family: var(--fx-font); color: var(--fx-text); font-size: 13.5px;
   -webkit-font-smoothing: antialiased; }
+.dt-root.th-fynix h1, .dt-root.th-fynix h2, .dt-root.th-fynix h3, .dt-root.th-fynix h4,
+.dt-root.th-fynix .cp-client-name, .dt-root.th-fynix .hero-value, .dt-root.th-fynix .kc-value, .dt-root.th-fynix .mg-tile-value,
+.dt-root.th-fynix .otm-title { font-family: var(--fx-font-display); }
 .dt-root.th-fynix b, .dt-root.th-fynix strong { color: var(--fx-green); }
 .dt-root.th-fynix .ico, body.th-fynix .ico { width: 15px; height: 15px; vertical-align: -3px; display: inline-block;
   stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
@@ -226,7 +236,7 @@ body.th-fynix .api-dot { background: var(--fx-fill-hover); box-shadow: 0 0 0 3px
 .dt-root.th-fynix .cp-period-custom input:focus { border-color: var(--fx-green); }
 .dt-root.th-fynix .cp-period-info { color: var(--fx-muted); font-size: 12px; }
 .dt-root.th-fynix .cp-camp-filter-panel { border-radius: 14px; border-color: var(--fx-border); box-shadow: 0 16px 40px rgb(var(--fx-shadow-rgb) / .14); }
-.dt-root.th-fynix .cp-camp-search { border-radius: 10px; background: var(--fx-surface-2); border-color: var(--fx-border); font-family: var(--fx-font); }
+.dt-root.th-fynix .cp-camp-search { border-radius: var(--fx-radius-btn); background: var(--fx-surface-2); border-color: var(--fx-border); font-family: var(--fx-font); }
 .dt-root.th-fynix .cp-camp-search:focus { border-color: var(--fx-green); }
 .dt-root.th-fynix .cp-camp-list { border-radius: 10px; border-color: var(--fx-border-2); }
 .dt-root.th-fynix .cp-camp-list-item { border-color: var(--fx-border-2); color: var(--fx-text); }

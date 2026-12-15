@@ -5,6 +5,7 @@ import { useApp } from '../../context/AppContext'
 import { cargoPorId } from '../../lib/contratacao'
 import { atualizarCandidato, criarCandidato, criarEntrevista, enviarCurriculo, listarCandidatos } from './data'
 import { Pagina, DisponivelBadge } from './ui'
+import Tabs from '../UI/Tabs'
 
 const VAZIO = { nome: '', email: '', telefone: '', linkedin: '', cidade: '', pretensao_salarial: '' }
 
@@ -80,17 +81,13 @@ export default function NovaEntrevista({ cargoId, showToast }) {
       migalhas={[{ rotulo: 'Contratação', to: '/contratacao' }, { rotulo: cargo.nome, to: `/contratacao/${cargo.id}` }, { rotulo: 'Nova entrevista' }]}
     >
       <form onSubmit={comecar} className="space-y-5">
-        <div className="inline-flex rounded-xl border border-rl-border bg-rl-surface p-1">
-          {[
-            { id: 'novo', rotulo: 'Candidato novo', Icon: UserPlus },
-            { id: 'existente', rotulo: 'Já está no banco', Icon: UserCheck },
-          ].map((m) => (
-            <button key={m.id} type="button" onClick={() => setModo(m.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${modo === m.id ? 'bg-rl-card text-rl-text shadow-sm' : 'text-rl-muted hover:text-rl-text'}`}>
-              <m.Icon className="w-3.5 h-3.5" /> {m.rotulo}
-            </button>
-          ))}
-        </div>
+        <Tabs
+          valor={modo} onChange={setModo}
+          opcoes={[
+            { id: 'novo', label: 'Candidato novo', icon: UserPlus },
+            { id: 'existente', label: 'Já está no banco', icon: UserCheck },
+          ]}
+        />
 
         {modo === 'novo' ? (
           <div className="glass-card p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -149,7 +146,7 @@ export default function NovaEntrevista({ cargoId, showToast }) {
         </div>
 
         <div className="flex justify-end">
-          <button type="submit" disabled={salvando} className="btn-primary inline-flex items-center gap-2 text-sm">
+          <button type="submit" disabled={salvando} className="btn-primary">
             {salvando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
             Começar entrevista
           </button>

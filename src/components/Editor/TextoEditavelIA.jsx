@@ -18,7 +18,7 @@ import { refinarMarkdown } from '../../lib/refinarMarkdown'
 import { useI18n } from '../../i18n'
 
 const BTN =
-  'flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-lg transition-all disabled:opacity-50'
+  'flex items-center gap-1 text-2xs px-2.5 py-1 rounded-lg transition-all disabled:opacity-50'
 const BTN_ROXO = `${BTN} bg-rl-purple/10 border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/20`
 const BTN_NEUTRO = `${BTN} bg-rl-surface text-rl-muted hover:text-rl-text`
 
@@ -153,7 +153,7 @@ export default function TextoEditavelIA({
         <div className="mt-3 rounded-xl border border-rl-purple/20 bg-rl-purple/5 px-4 pb-4 space-y-2.5">
           {!refino.resultado && !refino.carregando && (
             <>
-              <p className="text-[10px] font-semibold text-rl-purple uppercase tracking-wide pt-3">
+              <p className="text-2xs font-semibold text-rl-purple uppercase tracking-wide pt-3">
                 {refino.trecho ? t('ui.refino.oQueMudarTrecho') : t('ui.refino.oQueMelhorar')}
               </p>
               {refino.trecho && (
@@ -173,7 +173,7 @@ export default function TextoEditavelIA({
                 autoFocus
               />
               {refino.erro && (
-                <p className="text-xs text-red-400 flex items-center gap-1.5">
+                <p className="text-xs text-rl-red flex items-center gap-1.5">
                   <AlertTriangle className={ico} /> {refino.erro}
                 </p>
               )}
@@ -189,7 +189,7 @@ export default function TextoEditavelIA({
                 <button
                   type="button"
                   onClick={() => setRefino(null)}
-                  className="text-[10px] px-2.5 py-1 text-rl-muted hover:text-rl-text transition-all"
+                  className="text-2xs px-2.5 py-1 text-rl-muted hover:text-rl-text transition-all"
                 >
                   {t('comum.cancelar')}
                 </button>
@@ -199,7 +199,7 @@ export default function TextoEditavelIA({
 
           {refino.carregando && (
             <>
-              <p className="text-[10px] font-semibold text-rl-purple uppercase tracking-wide pt-3 flex items-center gap-1.5">
+              <p className="text-2xs font-semibold text-rl-purple uppercase tracking-wide pt-3 flex items-center gap-1.5">
                 <Loader2 className={`${ico} animate-spin`} /> {t('ui.refino.refinando')}
               </p>
               {refino.streaming && (
@@ -212,7 +212,7 @@ export default function TextoEditavelIA({
 
           {refino.resultado && !refino.carregando && (
             <>
-              <p className="text-[10px] font-semibold text-rl-purple uppercase tracking-wide pt-3">
+              <p className="text-2xs font-semibold text-rl-purple uppercase tracking-wide pt-3">
                 {t('ui.refino.versaoRefinada')}
               </p>
               <div className="bg-rl-purple/5 border border-rl-purple/30 rounded-xl p-3">
@@ -222,14 +222,14 @@ export default function TextoEditavelIA({
                 <button
                   type="button"
                   onClick={aprovar}
-                  className={`${BTN} px-3 py-1.5 bg-green-500/10 border border-green-500/30 text-green-400 hover:bg-green-500/20`}
+                  className={`${BTN} px-3 py-1.5 bg-rl-green/10 border border-rl-green/30 text-rl-green hover:bg-rl-green/20`}
                 >
                   <Check className={ico} /> {t('ui.refino.aprovar')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setRefino((r) => ({ ...r, resultado: null }))}
-                  className={`${BTN} px-3 py-1.5 bg-rl-surface text-rl-muted hover:text-red-400`}
+                  className={`${BTN} px-3 py-1.5 bg-rl-surface text-rl-muted hover:text-rl-red`}
                 >
                   <X className={ico} /> {t('ui.refino.recusar')}
                 </button>

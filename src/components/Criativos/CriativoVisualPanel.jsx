@@ -230,7 +230,7 @@ export default function CriativoVisualPanel({ project }) {
                     </option>
                   ))}
                 </select>
-                <p className="text-[10px] text-rl-muted mt-1">
+                <p className="text-2xs text-rl-muted mt-1">
                   {t('criativosVisual.visual.preenchidos')}
                 </p>
               </div>
@@ -304,7 +304,7 @@ export default function CriativoVisualPanel({ project }) {
                         onClick={() => setSelectedTemplateId(tpl.id)}
                         className={`group rounded-xl border overflow-hidden transition-all text-left ${
                           active
-                            ? 'border-rl-purple ring-2 ring-rl-purple/30 shadow-glow'
+                            ? 'border-rl-purple ring-2 ring-rl-purple/30'
                             : 'border-rl-border hover:border-rl-purple/40'
                         }`}
                       >
@@ -312,8 +312,8 @@ export default function CriativoVisualPanel({ project }) {
                           <img src={tpl.thumbnail} alt={tpl.name} className="w-full h-full block" />
                         </div>
                         <div className="px-2 py-1.5 bg-rl-surface">
-                          <p className={`text-[11px] font-semibold ${active ? 'text-rl-purple' : 'text-rl-text'}`}>{tpl.name}</p>
-                          <p className="text-[9px] text-rl-muted line-clamp-1">{tpl.description}</p>
+                          <p className={`text-2xs font-semibold ${active ? 'text-rl-purple' : 'text-rl-text'}`}>{tpl.name}</p>
+                          <p className="text-2xs text-rl-muted line-clamp-1">{tpl.description}</p>
                         </div>
                       </button>
                     )
@@ -326,7 +326,7 @@ export default function CriativoVisualPanel({ project }) {
                 <button
                   onClick={handleGenerateAI}
                   disabled={generating || !headline.trim()}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rl-purple text-white shadow-glow hover:bg-rl-purple/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  className="btn-primary"
                 >
                   {generating
                     ? <><Loader2 className="w-4 h-4 animate-spin" />{t('criativosVisual.visual.gerando')}</>
@@ -335,7 +335,7 @@ export default function CriativoVisualPanel({ project }) {
                 </button>
                 <button
                   onClick={handleApplyDirect}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-rl-border text-rl-muted hover:text-rl-text hover:border-rl-purple/30 transition-all"
+                  className="btn-secondary"
                   title={t('criativosVisual.visual.aplicarSemIaDica')}
                 >
                   {t('criativosVisual.visual.aplicarSemIa')}
@@ -353,9 +353,9 @@ export default function CriativoVisualPanel({ project }) {
               </div>
 
               {errorMsg && (
-                <div className="flex items-start gap-2 p-3 rounded-xl bg-red-400/10 border border-red-400/30">
-                  <AlertCircle className="w-4 h-4 text-red-400 mt-0.5 shrink-0" />
-                  <p className="text-xs text-red-400">{errorMsg}</p>
+                <div className="flex items-start gap-2 p-3 rounded-xl bg-rl-red/10 border border-rl-red/30">
+                  <AlertCircle className="w-4 h-4 text-rl-red mt-0.5 shrink-0" />
+                  <p className="text-xs text-rl-red">{errorMsg}</p>
                 </div>
               )}
             </div>
@@ -382,7 +382,7 @@ export default function CriativoVisualPanel({ project }) {
                   />
                 </div>
               </div>
-              <p className="text-[10px] text-rl-muted mt-2 text-center">
+              <p className="text-2xs text-rl-muted mt-2 text-center">
                 {t('criativosVisual.previewEscala', { pct: 50, tamanho: '1080×1080' })}
               </p>
             </div>

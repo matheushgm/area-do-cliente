@@ -28,7 +28,7 @@ export default function KickoffFunnelRecommendationsPanel({ kickoff }) {
         <Workflow className="w-4 h-4 text-rl-blue" />
         <h3 className="text-sm font-bold text-rl-text">{t('kickoffRecomendacoes.painel.titulo')}</h3>
         {hasData && (
-          <span className="text-[10px] text-rl-muted ml-auto">
+          <span className="text-2xs text-rl-muted ml-auto">
             {t('kickoffRecomendacoes.painel.compativeis', { count: recs.length })}
           </span>
         )}
@@ -50,7 +50,7 @@ export default function KickoffFunnelRecommendationsPanel({ kickoff }) {
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <Star className="w-3.5 h-3.5 text-rl-green fill-rl-green" />
-            <p className="text-[10px] uppercase tracking-wider text-rl-subtle font-bold">
+            <p className="text-2xs uppercase tracking-wider text-rl-subtle font-bold">
               {t('kickoffRecomendacoes.painel.recomendados')}
             </p>
           </div>
@@ -63,7 +63,7 @@ export default function KickoffFunnelRecommendationsPanel({ kickoff }) {
       {/* Vale considerar */}
       {others.length > 0 && (
         <div className="space-y-3">
-          <p className="text-[10px] uppercase tracking-wider text-rl-subtle font-bold">
+          <p className="text-2xs uppercase tracking-wider text-rl-subtle font-bold">
             {t('kickoffRecomendacoes.painel.considerar')}
           </p>
           {others.map((funnel) => (
@@ -99,7 +99,7 @@ function FunnelCard({ funnel, highlighted = false }) {
               {funnel.label}
             </h4>
             <span
-              className={`text-[9px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded-full ${
+              className={`text-2xs uppercase tracking-wider font-bold px-1.5 py-0.5 rounded-full ${
                 highlighted
                   ? 'bg-rl-green/15 text-rl-green'
                   : 'bg-rl-surface text-rl-muted border border-rl-border'
@@ -111,7 +111,7 @@ function FunnelCard({ funnel, highlighted = false }) {
           <p className="text-xs text-rl-subtle mt-1 leading-relaxed">{funnel.desc}</p>
           {funnel.reasons.length > 0 && (
             <div className="mt-3 space-y-1">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-rl-muted">
+              <p className="text-2xs font-bold uppercase tracking-wide text-rl-muted">
                 {t('kickoffRecomendacoes.painel.porQue')}
               </p>
               <ul className="space-y-0.5">

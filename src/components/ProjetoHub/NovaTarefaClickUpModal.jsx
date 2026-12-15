@@ -14,7 +14,7 @@ import { rotuloPrioridade, rotuloTipoTarefa } from '../../lib/tarefas'
 import { useI18n } from '../../i18n'
 
 const INPUT = 'w-full px-3 py-2 rounded-lg bg-rl-surface border border-rl-border text-sm text-rl-text placeholder:text-rl-muted focus:outline-none focus:border-rl-purple/50 transition-colors'
-const LABEL = 'block text-[11px] font-semibold uppercase tracking-wider text-rl-muted mb-1'
+const LABEL = 'block text-2xs font-semibold uppercase tracking-wider text-rl-muted mb-1'
 
 export default function NovaTarefaClickUpModal({ project, sugestao = null, dependeCliente = false, config, showToast, onCriada, onClose }) {
   const { t } = useI18n()
@@ -46,7 +46,7 @@ export default function NovaTarefaClickUpModal({ project, sugestao = null, depen
   return (
     <Modal onClose={onClose} maxWidth="2xl">
       <div className="flex items-center gap-3 mb-4">
-        <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center shrink-0"><Kanban className="w-5 h-5" /></div>
+        <div className="w-10 h-10 rounded-xl bg-rl-purple/10 text-rl-purple flex items-center justify-center shrink-0"><Kanban className="w-5 h-5" /></div>
         <div className="flex-1 min-w-0">
           <h3 className="text-base font-bold text-rl-text">{sugestao ? t('hub.tarefa.tituloAceitar') : t('hub.tarefa.tituloNova')}</h3>
           <p className="text-xs text-rl-muted">{t('hub.tarefa.sub')}</p>
@@ -68,8 +68,8 @@ export default function NovaTarefaClickUpModal({ project, sugestao = null, depen
           <p className="text-xs text-rl-muted mt-1">{pl.criada.responsavel} · {t('hub.tarefa.entrega', { data: fmtLonga(pl.criada.data) })}</p>
           {pl.criada.aviso && <p className="text-xs text-rl-gold mt-2">{pl.criada.aviso}</p>}
           <div className="flex items-center gap-2 mt-4">
-            {pl.criada.url && <a href={pl.criada.url} target="_blank" rel="noreferrer" className="btn-secondary text-sm flex items-center gap-1.5"><ExternalLink className="w-3.5 h-3.5" /> {t('hub.abrirClickup')}</a>}
-            <button onClick={onClose} className="btn-primary text-sm">{t('comum.fechar')}</button>
+            {pl.criada.url && <a href={pl.criada.url} target="_blank" rel="noreferrer" className="btn-secondary flex"><ExternalLink className="w-3.5 h-3.5" /> {t('hub.abrirClickup')}</a>}
+            <button onClick={onClose} className="btn-primary">{t('comum.fechar')}</button>
           </div>
         </div>
       ) : (
@@ -105,7 +105,7 @@ export default function NovaTarefaClickUpModal({ project, sugestao = null, depen
               ) : (
                 <input value={f.listId} onChange={(e) => pl.set('listId', e.target.value)} placeholder={pl.loadingListas ? t('hub.tarefa.carregandoListas') : t('hub.tarefa.idLista')} className={INPUT} />
               )}
-              {pl.listasErro && <p className="text-[11px] text-rl-red mt-1">{pl.listasErro}</p>}
+              {pl.listasErro && <p className="text-2xs text-rl-red mt-1">{pl.listasErro}</p>}
             </div>
             <div>
               <label className={LABEL}>{t('hub.info.responsavel')}</label>
@@ -128,7 +128,7 @@ export default function NovaTarefaClickUpModal({ project, sugestao = null, depen
             </div>
             <label className="col-span-2 flex items-start gap-2 p-2.5 rounded-lg bg-rl-surface border border-rl-border cursor-pointer">
               <input type="checkbox" checked={!!f.dependeCliente} onChange={(e) => pl.set('dependeCliente', e.target.checked)} className="mt-0.5" />
-              <span className="text-sm text-rl-text">{t('hub.tarefa.dependeCliente')}<span className="block text-[11px] text-rl-muted">{t('hub.tarefa.dependeClienteDica')}</span></span>
+              <span className="text-sm text-rl-text">{t('hub.tarefa.dependeCliente')}<span className="block text-2xs text-rl-muted">{t('hub.tarefa.dependeClienteDica')}</span></span>
             </label>
             <div>
               <label className={LABEL}>{t('hub.tarefa.naoAntesDe')}</label>
@@ -170,12 +170,12 @@ export default function NovaTarefaClickUpModal({ project, sugestao = null, depen
           <div className="flex items-center justify-end gap-2 pt-2">
             <button onClick={onClose} className="px-4 py-2 rounded-xl text-sm font-medium text-rl-muted hover:bg-rl-surface">{t('comum.cancelar')}</button>
             {!pl.resultado ? (
-              <button onClick={pl.calcular} disabled={!pl.formOk || pl.calculando} className="btn-primary text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              <button onClick={pl.calcular} disabled={!pl.formOk || pl.calculando} className="btn-primary">
                 {pl.calculando ? <Loader2 className="w-4 h-4 animate-spin" /> : <CalendarDays className="w-4 h-4" />}
                 {t('hub.tarefa.calcular')}
               </button>
             ) : (
-              <button onClick={pl.aprovar} disabled={!pl.podeCriar} className="btn-primary text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              <button onClick={pl.aprovar} disabled={!pl.podeCriar} className="btn-primary">
                 {pl.criando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Kanban className="w-4 h-4" />}
                 {t('hub.tarefa.criar')}
               </button>

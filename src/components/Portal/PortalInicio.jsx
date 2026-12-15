@@ -9,7 +9,7 @@ const int = (n) => Math.round(Number(n) || 0).toLocaleString('pt-BR')
 
 function Bloco({ icone: Ic, titulo, acao, onAcao, children, destaque = false }) {
   return (
-    <div className={`glass-card p-4 sm:p-5 flex flex-col ${destaque ? 'ring-1 ring-amber-500/40' : ''}`}>
+    <div className={`glass-card p-4 sm:p-5 flex flex-col ${destaque ? 'ring-1 ring-rl-gold/40' : ''}`}>
       <div className="flex items-center gap-2 mb-3">
         <span className="w-8 h-8 rounded-lg bg-rl-purple/10 text-rl-purple inline-flex items-center justify-center"><Ic className="w-4 h-4" /></span>
         <p className="text-sm font-bold text-rl-text">{titulo}</p>
@@ -57,11 +57,11 @@ export default function PortalInicio({ company, dashboard, central, podeAprovar,
                   {[['roteiro', 'Roteiros', FileText], ['imagem', 'Imagens', ImageIcon], ['video', 'Vídeos', Film]].map(([k, rot, Ic]) => (
                     <span key={k} className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-rl-surface text-rl-text">
                       <Ic className="w-3.5 h-3.5 text-rl-muted" />{rot}
-                      <span className={`tabular-nums ${cont[k].pendente ? 'text-amber-600 dark:text-amber-400' : 'text-rl-muted'}`}>{cont[k].pendente}</span>
+                      <span className={`tabular-nums ${cont[k].pendente ? 'text-rl-gold' : 'text-rl-muted'}`}>{cont[k].pendente}</span>
                     </span>
                   ))}
                 </div>
-                <p className="mt-3 text-xs text-rl-muted inline-flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />{cont.todos.aprovado} {cont.todos.aprovado === 1 ? 'aprovado' : 'aprovados'} em {nomeDoMes(mesAtual).replace(/ de \d{4}$/, '').toLowerCase()}</p>
+                <p className="mt-3 text-xs text-rl-muted inline-flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5 text-rl-green" />{cont.todos.aprovado} {cont.todos.aprovado === 1 ? 'aprovado' : 'aprovados'} em {nomeDoMes(mesAtual).replace(/ de \d{4}$/, '').toLowerCase()}</p>
               </>
             )}
           </Bloco>
@@ -71,9 +71,9 @@ export default function PortalInicio({ company, dashboard, central, podeAprovar,
           <Bloco icone={LineChart} titulo="Suas campanhas este mês" acao="Ver o dashboard" onAcao={() => onIr('dashboard')}>
             {totalDash.n ? (
               <div className="grid grid-cols-2 gap-3">
-                <div><p className="text-[11px] font-semibold text-rl-muted">Investimento</p><p className="text-2xl font-bold text-rl-text tabular-nums">{brl(totalDash.inv)}</p></div>
-                <div><p className="text-[11px] font-semibold text-rl-muted">Conversões</p><p className="text-2xl font-bold text-rl-text tabular-nums">{int(totalDash.conv)}</p></div>
-                <div className="col-span-2"><p className="text-[11px] font-semibold text-rl-muted">Custo por conversão</p><p className="text-lg font-bold text-rl-text tabular-nums">{totalDash.conv ? brl(totalDash.inv / totalDash.conv) : '—'}</p></div>
+                <div><p className="text-2xs font-semibold text-rl-muted">Investimento</p><p className="text-2xl font-bold text-rl-text tabular-nums">{brl(totalDash.inv)}</p></div>
+                <div><p className="text-2xs font-semibold text-rl-muted">Conversões</p><p className="text-2xl font-bold text-rl-text tabular-nums">{int(totalDash.conv)}</p></div>
+                <div className="col-span-2"><p className="text-2xs font-semibold text-rl-muted">Custo por conversão</p><p className="text-lg font-bold text-rl-text tabular-nums">{totalDash.conv ? brl(totalDash.inv / totalDash.conv) : '—'}</p></div>
               </div>
             ) : <p className="text-sm text-rl-muted">As contas de anúncio ainda não foram ligadas.</p>}
           </Bloco>
@@ -93,7 +93,7 @@ export default function PortalInicio({ company, dashboard, central, podeAprovar,
                   </p>
                 ))}
                 {pedidos.podePedir && (
-                  <button type="button" onClick={() => onIr('solicitacoes')} className="mt-3 btn-secondary text-xs inline-flex items-center gap-1.5"><Plus className="w-3.5 h-3.5" /> Nova solicitação</button>
+                  <button type="button" onClick={() => onIr('solicitacoes')} className="btn-secondary btn-sm mt-3"><Plus className="w-3.5 h-3.5" /> Nova solicitação</button>
                 )}
               </>
             )}

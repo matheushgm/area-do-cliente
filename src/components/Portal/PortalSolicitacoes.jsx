@@ -26,21 +26,21 @@ const FILTROS = [
 
 function Linha({ etapa }) {
   if (etapa === 'recusado') {
-    return <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-500"><XCircle className="w-4 h-4" /> Não vai ser feito</span>
+    return <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-rl-red"><XCircle className="w-4 h-4" /> Não vai ser feito</span>
   }
   const atual = ETAPAS.findIndex((e) => e.id === etapa)
   return (
-    <ol className="flex items-center gap-1.5 text-[11px] sm:text-xs" aria-label="Andamento">
+    <ol className="flex items-center gap-1.5 text-2xs sm:text-xs" aria-label="Andamento">
       {ETAPAS.map((e, i) => {
         const feito = i < atual || (i === atual && etapa === 'concluido')
         const agora = i === atual && etapa !== 'concluido'
         return (
           <li key={e.id} className="flex items-center gap-1.5">
-            <span className={`w-5 h-5 rounded-full inline-flex items-center justify-center shrink-0 ${feito ? 'bg-emerald-600 text-white' : agora ? 'bg-rl-purple text-white' : 'bg-rl-surface text-rl-muted border border-rl-border'}`}>
-              {feito ? <Check className="w-3 h-3" strokeWidth={3} /> : agora ? <span className="w-1.5 h-1.5 rounded-full bg-white" /> : <span className="text-[10px]">{i + 1}</span>}
+            <span className={`w-5 h-5 rounded-full inline-flex items-center justify-center shrink-0 ${feito ? 'bg-rl-green-fill text-white' : agora ? 'bg-rl-fill text-white' : 'bg-rl-surface text-rl-muted border border-rl-border'}`}>
+              {feito ? <Check className="w-3 h-3" strokeWidth={3} /> : agora ? <span className="w-1.5 h-1.5 rounded-full bg-white" /> : <span className="text-2xs">{i + 1}</span>}
             </span>
             <span className={`font-semibold ${feito || agora ? 'text-rl-text' : 'text-rl-muted'}`}>{e.label}</span>
-            {i < ETAPAS.length - 1 && <span className={`w-4 sm:w-8 h-px ${i < atual ? 'bg-emerald-600' : 'bg-rl-border'}`} />}
+            {i < ETAPAS.length - 1 && <span className={`w-4 sm:w-8 h-px ${i < atual ? 'bg-rl-green' : 'bg-rl-border'}`} />}
           </li>
         )
       })}
@@ -59,15 +59,15 @@ function Cartao({ p }) {
         <span className="w-10 h-10 shrink-0 rounded-xl bg-rl-purple/10 text-rl-purple inline-flex items-center justify-center"><Ic className="w-5 h-5" /></span>
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-rl-muted">{p.tipoNome || (p.origem?.startsWith('Aprovação') ? 'Ajuste pedido na aprovação' : 'Pedido')}</span>
-            {p.urgente && <span className="inline-flex items-center gap-0.5 text-[10px] font-bold uppercase tracking-wider text-red-500"><Flame className="w-3 h-3" />urgente</span>}
+            <span className="text-2xs font-semibold uppercase tracking-wider text-rl-muted">{p.tipoNome || (p.origem?.startsWith('Aprovação') ? 'Ajuste pedido na aprovação' : 'Pedido')}</span>
+            {p.urgente && <span className="inline-flex items-center gap-0.5 text-2xs font-bold uppercase tracking-wider text-rl-red"><Flame className="w-3 h-3" />urgente</span>}
           </span>
-          <span className="block text-[15px] font-semibold text-rl-text leading-snug mt-0.5">{p.titulo}</span>
+          <span className="block text-base font-semibold text-rl-text leading-snug mt-0.5">{p.titulo}</span>
           <span className="mt-2.5 block"><Linha etapa={p.etapa} /></span>
           <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-rl-muted">
             <span>Pedido em {dataCurta(p.criadoEm)}</span>
             {previsao && <span className="inline-flex items-center gap-1"><CalendarDays className="w-3.5 h-3.5" />Previsão {dataCurta(t.vencimento)}</span>}
-            {t?.concluidaEm && <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400"><Check className="w-3.5 h-3.5" />Concluído em {dataCurta(t.concluidaEm)}</span>}
+            {t?.concluidaEm && <span className="inline-flex items-center gap-1 text-rl-green"><Check className="w-3.5 h-3.5" />Concluído em {dataCurta(t.concluidaEm)}</span>}
             {t?.subtarefas > 0 && p.etapa !== 'concluido' && <span>{t.feitas} de {t.subtarefas} etapas feitas</span>}
             {p.arquivos?.length > 0 && <span className="inline-flex items-center gap-1"><Paperclip className="w-3.5 h-3.5" />{p.arquivos.length} {p.arquivos.length === 1 ? 'arquivo' : 'arquivos'}</span>}
           </span>
@@ -77,7 +77,7 @@ function Cartao({ p }) {
       {aberto && (
         <div className="px-4 pb-4 pt-0 border-t border-rl-border/60">
           {p.etapa === 'recusado' && p.motivoRecusa && (
-            <div className="mt-3 rounded-xl bg-red-500/[0.06] border border-red-500/20 p-3 text-sm text-rl-text"><b>Por quê:</b> {p.motivoRecusa}</div>
+            <div className="mt-3 rounded-xl bg-rl-red/[0.06] border border-rl-red/20 p-3 text-sm text-rl-text"><b>Por quê:</b> {p.motivoRecusa}</div>
           )}
           {p.itens?.length > 0 ? (
             <dl className="mt-3 grid gap-2">
@@ -131,10 +131,10 @@ export default function PortalSolicitacoes({ projectId, token, pedidosEstado }) 
         <div className="glass-card p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
             <div>
-              <p className="text-[15px] font-bold text-rl-text">Do que você precisa?</p>
+              <p className="text-base font-bold text-rl-text">Do que você precisa?</p>
               <p className="text-xs text-rl-muted">Cada pedido pergunta só o necessário para o time começar sem voltar com dúvida.</p>
             </div>
-            <button type="button" onClick={() => setNovo({ tipo: null })} className="btn-primary text-sm inline-flex items-center gap-1.5"><Plus className="w-4 h-4" /> Nova solicitação</button>
+            <button type="button" onClick={() => setNovo({ tipo: null })} className="btn-primary"><Plus className="w-4 h-4" /> Nova solicitação</button>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             {ATALHOS.map((id) => {
@@ -144,7 +144,7 @@ export default function PortalSolicitacoes({ projectId, token, pedidosEstado }) 
               return (
                 <button key={id} type="button" onClick={() => setNovo({ tipo: id })} className="text-left rounded-xl border border-rl-border bg-rl-card hover:border-rl-purple hover:shadow-sm px-3 py-3 transition flex flex-col gap-2">
                   <span className="w-8 h-8 rounded-lg bg-rl-purple/10 text-rl-purple inline-flex items-center justify-center"><Ic className="w-4 h-4" /></span>
-                  <span className="text-[13px] font-semibold text-rl-text leading-tight">{tp.nome}</span>
+                  <span className="text-13 font-semibold text-rl-text leading-tight">{tp.nome}</span>
                 </button>
               )
             })}
@@ -168,7 +168,7 @@ export default function PortalSolicitacoes({ projectId, token, pedidosEstado }) 
       {carregando && !pedidos.length ? (
         <div className="glass-card p-10 flex justify-center text-rl-muted"><Loader2 className="w-5 h-5 animate-spin" /></div>
       ) : erro && !pedidos.length ? (
-        <div className="glass-card p-8 text-center text-sm text-rl-text"><AlertCircle className="w-7 h-7 mx-auto text-red-400 mb-2" />{erro}</div>
+        <div className="glass-card p-8 text-center text-sm text-rl-text"><AlertCircle className="w-7 h-7 mx-auto text-rl-red mb-2" />{erro}</div>
       ) : lista.length ? (
         <div className="space-y-2.5">{lista.map((p) => <Cartao key={p.id} p={p} />)}</div>
       ) : (

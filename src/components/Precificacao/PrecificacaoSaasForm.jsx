@@ -4,6 +4,7 @@ import PercentInput from '../UI/PercentInput'
 import { calcularSaas } from './precificacaoMath'
 import { fmtMoney } from '../Resultados/resultadosHelpers'
 import { useI18n } from '../../i18n'
+import Field from '../UI/Field'
 
 // Formulário de inputs do modo SaaS.
 // Recebe os values + onChange(field, val) do parent — não cuida de cálculo
@@ -75,7 +76,7 @@ export default function PrecificacaoSaasForm({ values, onChange }) {
             </Field>
 
             <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-rl-surface/50 border border-rl-border">
-              <span className="text-[11px] uppercase tracking-wide text-rl-muted font-semibold">
+              <span className="text-2xs uppercase tracking-wide text-rl-muted font-semibold">
                 {t('precificacao.saas.custoImplantacao')}
               </span>
               <span className="text-sm font-bold text-rl-text tabular-nums">
@@ -244,19 +245,8 @@ function ModeCard({ active, onClick, icon: Icon, title, desc }) {
         <Icon className={`w-3.5 h-3.5 ${active ? 'text-rl-gold' : 'text-rl-muted'}`} />
         <span className={`text-xs font-bold ${active ? 'text-rl-text' : 'text-rl-muted'}`}>{title}</span>
       </div>
-      <p className="text-[10px] text-rl-muted leading-snug">{desc}</p>
+      <p className="text-2xs text-rl-muted leading-snug">{desc}</p>
     </button>
   )
 }
 
-function Field({ label, hint, children }) {
-  return (
-    <div>
-      <label className="text-xs font-bold text-rl-text uppercase tracking-wide mb-1 block">
-        {label}
-      </label>
-      {hint && <p className="text-[11px] text-rl-muted mb-1.5">{hint}</p>}
-      {children}
-    </div>
-  )
-}

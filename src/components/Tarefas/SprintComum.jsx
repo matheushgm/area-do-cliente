@@ -8,16 +8,6 @@ import { fmtDiaMes } from '../../lib/vertatask'
 import { FOLGA_RECOMENDADA, fmtMin, minutosDaTarefa, rotuloOrigemHoras } from '../../lib/sprints'
 import { useI18n } from '../../i18n'
 
-export function Tile({ k, v, sub, tom, dica }) {
-  const cor = tom === 'red' ? 'text-ln-red' : tom === 'green' ? 'text-ln-green' : tom === 'yellow' ? 'text-ln-yellow' : 'text-ln-t1'
-  return (
-    <div className="ln-card px-3 py-2.5 min-w-0" title={dica}>
-      <p className="text-[11px] uppercase tracking-wider text-ln-t4 font-medium truncate">{k}</p>
-      <p className={`text-xl font-semibold tabular tracking-tight ${cor}`}>{v}{sub != null && <span className="text-sm font-normal text-ln-t4"> {sub}</span>}</p>
-    </div>
-  )
-}
-
 const COR_CARGA = { folga: 'bg-ln-green', justa: 'bg-ln-yellow', passou: 'bg-ln-red', vazia: 'bg-ln-ink/20' }
 export const TEXTO_CARGA = { folga: 'text-ln-green', justa: 'text-ln-yellow', passou: 'text-ln-red', vazia: 'text-ln-t4' }
 
@@ -45,7 +35,7 @@ export function CampoTexto({ valor, onSalvar, placeholder, linhas = 1, className
     const novo = txt.trim()
     if (novo !== (valor || '').trim()) onSalvar(novo || null)
   }
-  if (somenteLeitura) return <p className={`text-[13px] whitespace-pre-wrap ${valor ? 'text-ln-t2' : 'text-ln-t4'} ${className}`}>{valor || t('sprints.naoPreenchido')}</p>
+  if (somenteLeitura) return <p className={`text-13 whitespace-pre-wrap ${valor ? 'text-ln-t2' : 'text-ln-t4'} ${className}`}>{valor || t('sprints.naoPreenchido')}</p>
   const comum = {
     value: focado ? txt : (valor || ''), placeholder, 'aria-label': rotulo || placeholder,
     onChange: (e) => { setTxt(e.target.value); setFocado(true) }, onFocus: () => { setTxt(valor || ''); setFocado(true) }, onBlur: salvar,
@@ -67,7 +57,7 @@ export function BotaoDelegar({ pessoas, membrosMap, onEscolher }) {
       </button>
       <Popover anchorRef={ref} open={open} onClose={() => setOpen(false)} width={220} align="right">
         <div className="p-1 overflow-y-auto">
-          <p className="px-2.5 py-1.5 text-[11px] text-ln-t4">{t('sprints.passarPara')}</p>
+          <p className="px-2.5 py-1.5 text-2xs text-ln-t4">{t('sprints.passarPara')}</p>
           {pessoas.map((p) => {
             const m = membrosMap.get(p.pessoa_id)
             if (!m) return null
@@ -88,7 +78,7 @@ export function LinhaTarefa({ tarefa, titulo, ctx, inicio = null, fim = null, ed
   if (!tarefa) {
     // 'Tarefa removida' é o título que classificarItem põe (e grava no transbordo): só a tela traduz
     return (
-      <div className="flex items-center gap-2 h-10 px-3 text-[13px] text-ln-t4">
+      <div className="flex items-center gap-2 h-10 px-3 text-13 text-ln-t4">
         {inicio}<span className="truncate flex-1">{!titulo || titulo === 'Tarefa removida' ? t('sprints.tarefaRemovida') : titulo}</span>{fim}
       </div>
     )
@@ -112,8 +102,8 @@ export function LinhaTarefa({ tarefa, titulo, ctx, inicio = null, fim = null, ed
         ? <span onClick={(e) => e.stopPropagation()} className="contents"><StatusCampo item={tarefa} statuses={statuses} modo="icon" onChange={(s) => ctx.onStatus(tarefa, s)} /></span>
         : <StatusIcon status={tarefa.status} statuses={statuses} />}
       <div className="flex-1 min-w-0">
-        <p className={`text-[13px] leading-snug truncate ${tarefa.status_tipo === 'closed' ? 'text-ln-t4 line-through' : 'text-ln-t1'}`} title={tarefa.titulo}>{titulo || tarefa.titulo}</p>
-        <p className="text-[11px] text-ln-t4 truncate flex items-center gap-1">
+        <p className={`text-13 leading-snug truncate ${tarefa.status_tipo === 'closed' ? 'text-ln-t4 line-through' : 'text-ln-t1'}`} title={tarefa.titulo}>{titulo || tarefa.titulo}</p>
+        <p className="text-2xs text-ln-t4 truncate flex items-center gap-1">
           {pai && <><CornerDownRight className="w-3 h-3 shrink-0" /><span className="truncate max-w-[45%]" title={pai.titulo}>{pai.titulo}</span><span>·</span></>}
           <span className="truncate" title={cliente}>{cliente}</span>
         </p>
@@ -167,15 +157,15 @@ export function CartaoBurndown({ bd, nome }) {
   return (
     <div className="ln-card p-3">
       <div className="flex items-center justify-between mb-1 gap-3 flex-wrap">
-        <p className="text-[13px] font-medium text-ln-t2">{t('sprints.burndownHoras')}</p>
-        <div className="flex items-center gap-3 text-[11px] text-ln-t4">
+        <p className="text-13 font-medium text-ln-t2">{t('sprints.burndownHoras')}</p>
+        <div className="flex items-center gap-3 text-2xs text-ln-t4">
           <span className="inline-flex items-center gap-1.5"><i className="w-3 h-0.5 bg-ln-ink/25" />{t('sprints.ritmoIdeal')}</span>
           <span className="inline-flex items-center gap-1.5"><i className="w-3 h-0.5 bg-ln-accent" />{t('sprints.oQueFalta')}</span>
         </div>
       </div>
       {bd.compromisso > 0
         ? <GraficoBurndown bd={bd} nome={nome} />
-        : <p className="py-8 text-center text-[13px] text-ln-t4">{t('sprints.nenhumaTarefaAinda')}</p>}
+        : <p className="py-8 text-center text-13 text-ln-t4">{t('sprints.nenhumaTarefaAinda')}</p>}
     </div>
   )
 }

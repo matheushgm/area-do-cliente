@@ -181,7 +181,7 @@ function DynamicList({ items, onChange, placeholder, withRole = false, roleLabel
           ) : (
             <input value={item} onChange={(e) => update(i, e.target.value)} placeholder={placeholder} className="input-field flex-1" />
           )}
-          <button type="button" onClick={() => remove(i)} aria-label={t('comum.remover')} className="p-2.5 rounded-xl text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all shrink-0">
+          <button type="button" onClick={() => remove(i)} aria-label={t('comum.remover')} className="p-2.5 rounded-xl text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all shrink-0">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -222,7 +222,7 @@ function FileUpload({ label, file, onChange, description }) {
               <p className="text-sm font-medium text-rl-text">{file.name}</p>
               <p className="text-xs text-rl-muted">{t('onboarding.kb', { n: (file.size / 1024).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}</p>
             </div>
-            <button type="button" onClick={(e) => { e.stopPropagation(); onChange(null) }} aria-label={t('onboarding.removerArquivo')} className="ml-auto p-1 rounded text-rl-muted hover:text-red-400">
+            <button type="button" onClick={(e) => { e.stopPropagation(); onChange(null) }} aria-label={t('onboarding.removerArquivo')} className="ml-auto p-1 rounded text-rl-muted hover:text-rl-red">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -543,7 +543,7 @@ export default function NewOnboarding() {
       <div className="min-h-screen bg-gradient-dark flex items-center justify-center px-4">
         <div className="max-w-md w-full text-center animate-slide-up">
           <div className="relative inline-flex mb-6">
-            <div className="w-24 h-24 rounded-3xl bg-gradient-rl flex items-center justify-center shadow-glow animate-float">
+            <div className="w-24 h-24 rounded-3xl bg-gradient-rl flex items-center justify-center animate-float">
               <Rocket className="w-12 h-12 text-white" />
             </div>
             <div className="absolute -top-1 -right-1 w-7 h-7 rounded-full bg-rl-gold flex items-center justify-center">
@@ -557,13 +557,13 @@ export default function NewOnboarding() {
           </p>
 
           <div className="flex gap-3 justify-center">
-            <button onClick={() => navigate('/clientes')} className="btn-ghost flex items-center gap-2">
+            <button onClick={() => navigate('/clientes')} className="btn-ghost">
               <ArrowLeft className="w-4 h-4" /> {t('onboarding.dashboard')}
             </button>
             {createdId && (
               <button
                 onClick={() => navigate(cliente(createdId))}
-                className="btn-primary flex items-center gap-2"
+                className="btn-primary"
               >
                 {t('onboarding.verProjeto')} <ArrowRight className="w-4 h-4" />
               </button>
@@ -633,13 +633,13 @@ export default function NewOnboarding() {
               <div key={s.id} className="flex items-center gap-1">
                 <div className="flex flex-col items-center gap-1 min-w-[52px]">
                   <div className={`step-indicator
-                    ${isCompleted ? 'bg-rl-green text-white' : ''}
-                    ${isCurrent && !isCompleted ? 'bg-gradient-rl text-white shadow-glow scale-110' : ''}
+                    ${isCompleted ? 'bg-rl-green-fill text-white' : ''}
+                    ${isCurrent && !isCompleted ? 'bg-gradient-rl text-white scale-110' : ''}
                     ${!isCurrent && !isCompleted ? 'bg-rl-surface text-rl-muted border border-rl-border' : ''}
                   `}>
                     {isCompleted ? <Check className="w-4 h-4" /> : <Icon className="w-4 h-4" />}
                   </div>
-                  <span className={`text-[10px] font-medium whitespace-nowrap ${isCurrent ? 'text-rl-purple' : isCompleted ? 'text-rl-green' : 'text-rl-muted'}`}>
+                  <span className={`text-2xs font-medium whitespace-nowrap ${isCurrent ? 'text-rl-purple' : isCompleted ? 'text-rl-green' : 'text-rl-muted'}`}>
                     {t(`onboarding.passos.${s.chave}.label`)}
                   </span>
                 </div>
@@ -658,7 +658,7 @@ export default function NewOnboarding() {
 
           {/* Step header */}
           <div className="flex items-center gap-4 mb-8">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-rl flex items-center justify-center shadow-glow shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-rl flex items-center justify-center shrink-0">
               <StepIcon className="w-6 h-6 text-white" />
             </div>
             <div>
@@ -681,7 +681,7 @@ export default function NewOnboarding() {
                       onClick={() => set('businessType', bt.value)}
                       className={`flex flex-col items-center gap-2 p-4 rounded-xl border text-center transition-all duration-150 ${
                         form.businessType === bt.value
-                          ? 'bg-gradient-rl border-transparent text-white shadow-glow scale-[1.02]'
+                          ? 'bg-gradient-rl border-transparent text-white scale-[1.02]'
                           : 'bg-rl-surface border-rl-border text-rl-muted hover:border-rl-purple/40 hover:text-rl-text'
                       }`}
                     >
@@ -788,7 +788,7 @@ export default function NewOnboarding() {
                   {t('onboarding.servicosContratados')} <span className="text-rl-red">*</span>
                 </label>
                 {form.services.length > 0 && (
-                  <span className="text-[11px] font-semibold text-rl-purple bg-rl-purple/10 border border-rl-purple/20 px-2.5 py-1 rounded-full">
+                  <span className="text-2xs font-semibold text-rl-purple bg-rl-purple/10 border border-rl-purple/20 px-2.5 py-1 rounded-full">
                     {t('onboarding.selecionados', { count: form.services.length })}
                   </span>
                 )}
@@ -828,7 +828,7 @@ export default function NewOnboarding() {
                       onClick={() => set('contractModel', opt.value)}
                       className={`flex flex-col items-center gap-2 p-4 rounded-xl border text-center transition-all duration-150 ${
                         form.contractModel === opt.value
-                          ? 'bg-gradient-rl border-transparent text-white shadow-glow scale-[1.02]'
+                          ? 'bg-gradient-rl border-transparent text-white scale-[1.02]'
                           : 'bg-rl-surface border-rl-border text-rl-muted hover:border-rl-purple/40 hover:text-rl-text'
                       }`}
                     >
@@ -866,7 +866,7 @@ export default function NewOnboarding() {
                             onClick={() => set('contractPaymentType', opt.value)}
                             className={`flex-1 py-2.5 rounded-xl border text-sm font-medium transition-all ${
                               form.contractPaymentType === opt.value
-                                ? 'bg-gradient-rl border-transparent text-white shadow-glow'
+                                ? 'bg-gradient-rl border-transparent text-white'
                                 : 'bg-rl-bg border-rl-border text-rl-muted hover:border-rl-purple/40'
                             }`}
                           >
@@ -928,7 +928,7 @@ export default function NewOnboarding() {
                         onClick={() => set(q.key, opt.value)}
                         className={`flex-1 py-2.5 rounded-xl border text-sm font-medium transition-all ${
                           form[q.key] === opt.value
-                            ? 'bg-gradient-rl border-transparent text-white shadow-glow'
+                            ? 'bg-gradient-rl border-transparent text-white'
                             : 'bg-rl-surface border-rl-border text-rl-muted hover:border-rl-purple/40 hover:text-rl-text'
                         }`}
                       >
@@ -1020,7 +1020,7 @@ export default function NewOnboarding() {
                           >
                             {/* Badge de recomendação no canto — fica visível mesmo selecionado */}
                             {recommended && (
-                              <span className="absolute -top-2 -right-2 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rl-green text-white shadow-sm">
+                              <span className="absolute -top-2 -right-2 px-2 py-0.5 rounded-full text-2xs font-bold uppercase tracking-wider bg-rl-green-fill text-white shadow-sm">
                                 {t('onboarding.recomendado')}
                               </span>
                             )}
@@ -1040,26 +1040,26 @@ export default function NewOnboarding() {
                                 {memberNames.map((name, i) => (
                                   <span
                                     key={i}
-                                    className="text-[10px] px-2 py-0.5 rounded-full bg-rl-bg/60 border border-rl-border text-rl-muted"
+                                    className="text-2xs px-2 py-0.5 rounded-full bg-rl-bg/60 border border-rl-border text-rl-muted"
                                   >
                                     {name}
                                   </span>
                                 ))}
                               </div>
                             ) : (
-                              <span className="text-[10px] text-rl-muted italic">{t('onboarding.semMembros')}</span>
+                              <span className="text-2xs text-rl-muted italic">{t('onboarding.semMembros')}</span>
                             )}
 
                             {/* Linha 3: métricas em duas colunas */}
                             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-rl-border/60">
                               <div>
-                                <p className="text-[9px] uppercase tracking-wider text-rl-muted font-semibold">{t('onboarding.clientes')}</p>
+                                <p className="text-2xs uppercase tracking-wider text-rl-muted font-semibold">{t('onboarding.clientes')}</p>
                                 <p className={`text-base font-bold tabular-nums ${selected ? c.text : 'text-rl-text'}`}>
                                   {clientsCount}
                                 </p>
                               </div>
                               <div>
-                                <p className="text-[9px] uppercase tracking-wider text-rl-muted font-semibold">{t('onboarding.mrrGerenciado')}</p>
+                                <p className="text-2xs uppercase tracking-wider text-rl-muted font-semibold">{t('onboarding.mrrGerenciado')}</p>
                                 <p className={`text-base font-bold tabular-nums ${selected ? c.text : 'text-rl-text'}`}>
                                   {fmtCurrency(totalMRR)}
                                 </p>
@@ -1084,7 +1084,7 @@ export default function NewOnboarding() {
                       onClick={() => set('hasSalesTeam', opt.value)}
                       className={`flex-1 py-3 rounded-xl border text-sm font-medium transition-all ${
                         form.hasSalesTeam === opt.value
-                          ? 'bg-gradient-rl border-transparent text-white shadow-glow'
+                          ? 'bg-gradient-rl border-transparent text-white'
                           : 'bg-rl-surface border-rl-border text-rl-muted hover:border-rl-purple/40'
                       }`}
                     >
@@ -1153,7 +1153,7 @@ export default function NewOnboarding() {
                       className={`flex-1 py-3 rounded-xl border text-sm font-medium transition-all ${
                         form.upsellPotential === opt.value
                           ? opt.value
-                            ? 'bg-gradient-rl border-transparent text-white shadow-glow'
+                            ? 'bg-gradient-rl border-transparent text-white'
                             : 'bg-rl-muted/10 border-rl-muted/40 text-rl-muted'
                           : 'bg-rl-surface border-rl-border text-rl-muted hover:border-rl-purple/40'
                       }`}
@@ -1182,7 +1182,7 @@ export default function NewOnboarding() {
 
           {/* ─── Navigation ────────────────────────────────────── */}
           <div className="flex items-center justify-between mt-8 pt-6 border-t border-rl-border">
-            <button onClick={prev} className="btn-secondary flex items-center gap-2">
+            <button onClick={prev} className="btn-secondary">
               <ArrowLeft className="w-4 h-4" />
               {step === 0 ? t('comum.cancelar') : t('onboarding.anterior')}
             </button>
@@ -1198,7 +1198,7 @@ export default function NewOnboarding() {
               ))}
             </div>
 
-            <button onClick={next} className="btn-primary flex items-center gap-2">
+            <button onClick={next} className="btn-primary">
               {step === STEPS.length - 1
                 ? <><Rocket className="w-4 h-4" /> {t('onboarding.criarProjeto')}</>
                 : <>{t('onboarding.proximo')} <ArrowRight className="w-4 h-4" /></>

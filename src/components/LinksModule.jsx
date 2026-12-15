@@ -146,7 +146,7 @@ export default function LinksModule({ project, onSave }) {
 
         <LinkField
           icon={Instagram}
-          iconColor="text-pink-400"
+          iconColor="text-rl-red"
           label="Instagram"
           value={instagram}
           onChange={setInstagram}
@@ -210,7 +210,7 @@ export default function LinksModule({ project, onSave }) {
               <button
                 onClick={() => removeOutro(i)}
                 title={t('comum.remover')}
-                className="p-1 rounded text-rl-muted/50 hover:text-red-400 transition-colors"
+                className="p-1 rounded text-rl-muted/50 hover:text-rl-red transition-colors"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -269,7 +269,7 @@ export default function LinksModule({ project, onSave }) {
         <div className="flex justify-end pt-2">
           <button
             onClick={handleSave}
-            className="btn-primary flex items-center gap-2"
+            className="btn-primary"
           >
             <CheckCircle2 className="w-4 h-4" />
             {t('links.salvar')}

@@ -32,7 +32,7 @@ export default function CampaignRow({ campaign, stageMonthly, daysLeft, onUpdate
           {hasOwnPeriod && (
             <button
               onClick={() => setDatesOpen((v) => !v)}
-              className="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/30 whitespace-nowrap"
+              className="shrink-0 text-2xs font-semibold px-1.5 py-0.5 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/30 whitespace-nowrap"
               title={t('campanhas.campanha.periodoProprio')}
             >
               {periodLabel}
@@ -64,7 +64,7 @@ export default function CampaignRow({ campaign, stageMonthly, daysLeft, onUpdate
           )}
           <button
             onClick={onDelete}
-            className="p-1 rounded text-rl-muted hover:text-red-400 transition-colors"
+            className="p-1 rounded text-rl-muted hover:text-rl-red transition-colors"
             title={t('campanhas.campanha.remover')}
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -76,7 +76,7 @@ export default function CampaignRow({ campaign, stageMonthly, daysLeft, onUpdate
       {datesOpen && (
         <div className="ml-8 mr-2 mb-1.5 flex flex-wrap items-end gap-2 px-3 py-2 rounded-lg bg-rl-purple/5 border border-rl-purple/20">
           <div className="flex flex-col">
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-rl-muted">{t('campanhas.inicio')}</label>
+            <label className="text-2xs font-semibold uppercase tracking-wider text-rl-muted">{t('campanhas.inicio')}</label>
             <input
               type="date"
               value={campaign.startDate || ''}
@@ -91,7 +91,7 @@ export default function CampaignRow({ campaign, stageMonthly, daysLeft, onUpdate
             />
           </div>
           <div className="flex flex-col">
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-rl-muted">{t('campanhas.fim')}</label>
+            <label className="text-2xs font-semibold uppercase tracking-wider text-rl-muted">{t('campanhas.fim')}</label>
             <input
               type="date"
               value={campaign.endDate || ''}
@@ -101,13 +101,13 @@ export default function CampaignRow({ campaign, stageMonthly, daysLeft, onUpdate
             />
           </div>
           {hasOwnPeriod && (
-            <span className="text-[11px] font-medium text-rl-purple ml-1">
+            <span className="text-2xs font-medium text-rl-purple ml-1">
               {t('comum.dias', { count: ownDays })} · {periodLabel}
             </span>
           )}
           <button
             onClick={() => { onUpdate({ startDate: null, endDate: null }); setDatesOpen(false) }}
-            className="ml-auto p-1.5 text-rl-muted hover:text-red-400 transition-colors"
+            className="ml-auto p-1.5 text-rl-muted hover:text-rl-red transition-colors"
             title={t('campanhas.campanha.removerPeriodo')}
           >
             <X className="w-3.5 h-3.5" />

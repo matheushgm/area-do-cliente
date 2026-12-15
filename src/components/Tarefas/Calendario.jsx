@@ -148,18 +148,18 @@ export function CalendarioPrazo({ valor, onEscolher, min = '', max = '', motivoM
           return (
             <button
               key={a.chave} type="button" onClick={() => onEscolher(a.valor)} disabled={!!bloqueio} title={bloqueio || (cap ? tituloCapacidade(cap, t) : undefined)}
-              className={`shrink-0 flex items-center justify-between gap-3 h-8 px-2.5 rounded-md text-[12px] font-medium text-left whitespace-nowrap transition-colors duration-150 ${bloqueio ? 'text-ln-t4 opacity-50 cursor-not-allowed' : a.valor === valor ? 'bg-ln-accent/10 text-ln-accent' : factivel ? 'text-ln-t1 font-semibold hover:bg-ln-accent/[0.07] hover:text-ln-accent' : 'text-ln-t2 hover:bg-ln-accent/[0.07] hover:text-ln-accent'} ${FOCO}`}
+              className={`shrink-0 flex items-center justify-between gap-3 h-8 px-2.5 rounded-md text-xs font-medium text-left whitespace-nowrap transition-colors duration-150 ${bloqueio ? 'text-ln-t4 opacity-50 cursor-not-allowed' : a.valor === valor ? 'bg-ln-accent/10 text-ln-accent' : factivel ? 'text-ln-t1 font-semibold hover:bg-ln-accent/[0.07] hover:text-ln-accent' : 'text-ln-t2 hover:bg-ln-accent/[0.07] hover:text-ln-accent'} ${FOCO}`}
             >
               <span className="inline-flex items-center gap-1.5">
                 {cap && <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${COR_PONTO[cap.nivel]}`} aria-hidden="true" />}
                 {factivel ? t('tarefas.calendario.capacidade.maisFactivel') : t(`tarefas.calendario.atalho.${a.chave}`)}
               </span>
-              <span className="hidden sm:inline text-[11px] text-ln-t4 tabular">{fmtCurto(a.valor)}</span>
+              <span className="hidden sm:inline text-2xs text-ln-t4 tabular">{fmtCurto(a.valor)}</span>
             </button>
           )
         })}
         {valor && (
-          <button type="button" onClick={() => onEscolher('')} className={`shrink-0 flex items-center gap-1.5 h-8 px-2.5 rounded-md text-[12px] font-medium text-ln-t3 hover:bg-ln-red/[0.07] hover:text-ln-red sm:mt-auto ${FOCO}`}>
+          <button type="button" onClick={() => onEscolher('')} className={`shrink-0 flex items-center gap-1.5 h-8 px-2.5 rounded-md text-xs font-medium text-ln-t3 hover:bg-ln-red/[0.07] hover:text-ln-red sm:mt-auto ${FOCO}`}>
             <X className="w-3 h-3" /> {t('tarefas.calendario.semData')}
           </button>
         )}
@@ -168,11 +168,11 @@ export function CalendarioPrazo({ valor, onEscolher, min = '', max = '', motivoM
       <div className="flex flex-col w-[248px] max-w-full mx-auto sm:mx-0">
         <div className="flex items-center justify-between px-3 pt-3 pb-2">
           <button type="button" onClick={() => setMes(ymAdd(mes, -1))} className="ln-iconbtn !w-6 !h-6 border border-ln-ink/[0.08]" aria-label={t('tarefas.calendario.mesAnterior')}><ChevronLeft className="w-3.5 h-3.5" /></button>
-          <span className="text-[12.5px] font-semibold text-ln-t1 capitalize">{nomeMes(m - 1)} {y}</span>
+          <span className="text-13 font-semibold text-ln-t1 capitalize">{nomeMes(m - 1)} {y}</span>
           <button type="button" onClick={() => setMes(ymAdd(mes, 1))} className="ln-iconbtn !w-6 !h-6 border border-ln-ink/[0.08]" aria-label={t('tarefas.calendario.mesSeguinte')}><ChevronRight className="w-3.5 h-3.5" /></button>
         </div>
         <div ref={gridRef} role="grid" aria-label={`${nomeMes(m - 1)} ${y}`} onKeyDown={onTecla} className="grid grid-cols-7 gap-y-0.5 px-3">
-          {DOW.map((d, i) => <span key={i} className="text-center text-[10px] font-semibold uppercase text-ln-t4 pb-1">{inicialDia(i)}</span>)}
+          {DOW.map((d, i) => <span key={i} className="text-center text-2xs font-semibold uppercase text-ln-t4 pb-1">{inicialDia(i)}</span>)}
           {Array.from({ length: vazios }, (_, i) => <span key={`v${i}`} />)}
           {Array.from({ length: diasNoMes }, (_, i) => {
             const dia = `${mes}-${String(i + 1).padStart(2, '0')}`
@@ -189,7 +189,7 @@ export function CalendarioPrazo({ valor, onEscolher, min = '', max = '', motivoM
                 onClick={() => { if (!bloqueio) onEscolher(dia) }} onFocus={() => setFoco(dia)}
                 aria-label={cap ? `${fmtDataLonga(dia)}, ${t(`tarefas.calendario.capacidade.${cap.nivel}`)}${ehSugerida ? `, ${t('tarefas.calendario.capacidade.sugerida')}` : ''}` : fmtDataLonga(dia)}
                 aria-pressed={escolhido} aria-disabled={bloqueio ? true : undefined} title={titulo}
-                className={`relative h-8 rounded-md text-[12px] tabular transition-colors duration-150 ${FOCO} ${
+                className={`relative h-8 rounded-md text-xs tabular transition-colors duration-150 ${FOCO} ${
                   bloqueio ? 'text-ln-t4 opacity-40 line-through cursor-not-allowed'
                   : escolhido ? 'bg-ln-accent text-white font-semibold'
                     : cap ? `${COR_DIA[cap.nivel]} font-medium ${ehHoje ? 'font-semibold ring-1 ring-inset ring-ln-accent/50' : ''} ${ehSugerida ? 'font-semibold ring-[1.5px] ring-inset ring-ln-green' : ''}`
@@ -208,17 +208,17 @@ export function CalendarioPrazo({ valor, onEscolher, min = '', max = '', motivoM
             value={digitado} onChange={(e) => { setDigitado(e.target.value); setErro(false) }}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); confirmarDigitada() } }}
             placeholder={t('tarefas.calendario.formatoData')} aria-label={t('tarefas.calendario.digitarData')} aria-invalid={!!erro} title={typeof erro === 'string' ? erro : undefined}
-            className={`ln-input !h-7 !text-[12px] flex-1 min-w-0 tabular ${erro ? '!border-ln-red' : ''}`}
+            className={`ln-input !h-7 !text-xs flex-1 min-w-0 tabular ${erro ? '!border-ln-red' : ''}`}
           />
           {mes !== hojeS.slice(0, 7) && (
-            <button type="button" onClick={() => { setMes(hojeS.slice(0, 7)); setFoco(hojeS) }} className={`h-7 px-2 rounded-md text-[12px] font-medium text-ln-t3 hover:text-ln-accent hover:bg-ln-accent/[0.07] ${FOCO}`}>{t('tarefas.calendario.hoje')}</button>
+            <button type="button" onClick={() => { setMes(hojeS.slice(0, 7)); setFoco(hojeS) }} className={`h-7 px-2 rounded-md text-xs font-medium text-ln-t3 hover:text-ln-accent hover:bg-ln-accent/[0.07] ${FOCO}`}>{t('tarefas.calendario.hoje')}</button>
           )}
         </div>
         {onAbrirRecorrencia && (
           <div className="px-3 pb-2.5 -mt-1">
             <button
               type="button" onClick={onAbrirRecorrencia}
-              className={`w-full h-7 px-2 rounded-md inline-flex items-center gap-1.5 text-[12px] font-medium transition-colors ${recorrencia ? 'bg-ln-accent/10 text-ln-accent hover:bg-ln-accent/15' : 'text-ln-t3 hover:text-ln-accent hover:bg-ln-accent/[0.07]'} ${FOCO}`}
+              className={`w-full h-7 px-2 rounded-md inline-flex items-center gap-1.5 text-xs font-medium transition-colors ${recorrencia ? 'bg-ln-accent/10 text-ln-accent hover:bg-ln-accent/15' : 'text-ln-t3 hover:text-ln-accent hover:bg-ln-accent/[0.07]'} ${FOCO}`}
             >
               <Repeat className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">{recorrencia ? resumoRegra(recorrencia, t) : t('tarefaRecorrencia.repetir')}</span>
@@ -227,7 +227,7 @@ export function CalendarioPrazo({ valor, onEscolher, min = '', max = '', motivoM
         )}
         {capacidade && <LegendaCapacidade capacidade={capacidade} />}
         {(min || max) && (
-          <p className="px-3 pb-2.5 -mt-1 text-[11px] leading-snug text-ln-t4">
+          <p className="px-3 pb-2.5 -mt-1 text-2xs leading-snug text-ln-t4">
             {t('tarefas.calendario.bloqueado', { textos: [textoMin, textoMax].filter(Boolean).join(' · ') })}
           </p>
         )}
@@ -240,16 +240,16 @@ export function CalendarioPrazo({ valor, onEscolher, min = '', max = '', motivoM
 function LegendaCapacidade({ capacidade }) {
   const { t } = useI18n()
   const nomes = (capacidade.nomes || []).join(', ')
-  if (capacidade.carregando) return <p className="px-3 pb-2.5 -mt-1 text-[11px] text-ln-t4 ln-shimmer">{t('tarefas.calendario.capacidade.lendo', { nomes })}</p>
-  if (capacidade.erro && !capacidade.porDia?.size) return <p className="px-3 pb-2.5 -mt-1 text-[11px] text-ln-red">{t('tarefas.calendario.capacidade.erro', { erro: capacidade.erro })}</p>
+  if (capacidade.carregando) return <p className="px-3 pb-2.5 -mt-1 text-2xs text-ln-t4 ln-shimmer">{t('tarefas.calendario.capacidade.lendo', { nomes })}</p>
+  if (capacidade.erro && !capacidade.porDia?.size) return <p className="px-3 pb-2.5 -mt-1 text-2xs text-ln-red">{t('tarefas.calendario.capacidade.erro', { erro: capacidade.erro })}</p>
   return (
     <div className="px-3 pb-2.5 -mt-1 flex flex-col gap-1">
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-ln-t3">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-2xs text-ln-t3">
         {['verde', 'amarelo', 'vermelho'].map((n) => (
           <span key={n} className="inline-flex items-center gap-1"><span className={`w-2 h-2 rounded-sm ${COR_PONTO[n]}`} aria-hidden="true" />{t(`tarefas.calendario.capacidade.${n}`)}</span>
         ))}
       </div>
-      <p className="text-[11px] leading-snug text-ln-t4">
+      <p className="text-2xs leading-snug text-ln-t4">
         {t('tarefas.calendario.capacidade.base', { horas: fmtHoras(capacidade.horas), nomes })}
         {!capacidade.sugerida && <> · {t('tarefas.calendario.capacidade.semFactivel')}</>}
       </p>

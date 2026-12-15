@@ -248,7 +248,7 @@ export default function RoteirosExpress() {
               </div>
               {tab === 'criar' && step === 'result' && (
                 <button onClick={reset} disabled={loading}
-                  className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all disabled:opacity-50">
+                  className="btn-secondary btn-sm">
                   <RotateCcw className="w-3.5 h-3.5" /> {t('roteiros.novoRoteiro')}
                 </button>
               )}
@@ -260,8 +260,8 @@ export default function RoteirosExpress() {
                 <Link2 className="w-4 h-4 text-rl-purple" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[13px] font-semibold text-rl-text">{t('roteiros.link.titulo')}</p>
-                <p className="text-[11px] text-rl-muted mb-2">
+                <p className="text-13 font-semibold text-rl-text">{t('roteiros.link.titulo')}</p>
+                <p className="text-2xs text-rl-muted mb-2">
                   {t('roteiros.link.descricao')}
                 </p>
                 <div className="flex items-center gap-2">
@@ -272,7 +272,7 @@ export default function RoteirosExpress() {
                     className="input-field flex-1 text-xs font-mono !py-1.5 truncate"
                   />
                   <button onClick={copyLink}
-                    className="btn-primary flex items-center gap-1.5 text-xs px-3 py-2 shrink-0">
+                    className="btn-primary btn-sm shrink-0">
                     {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     {copied ? t('roteiros.link.copiado') : t('comum.copiar')}
                   </button>
@@ -288,9 +288,9 @@ export default function RoteirosExpress() {
             </div>
 
             {error && (
-              <div className="flex items-start gap-2 rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3">
-                <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                <p className="text-sm text-red-400">{error}</p>
+              <div className="flex items-start gap-2 rounded-xl border border-rl-red/30 bg-rl-red/10 px-4 py-3">
+                <AlertTriangle className="w-4 h-4 text-rl-red shrink-0 mt-0.5" />
+                <p className="text-sm text-rl-red">{error}</p>
               </div>
             )}
 
@@ -298,7 +298,7 @@ export default function RoteirosExpress() {
             {tab === 'criar' && step === 'form' && (
               <>
                 {sourceResponseId && (
-                  <p className="text-[11px] text-rl-blue">{t('roteiros.form.aPartirDeResposta')}</p>
+                  <p className="text-2xs text-rl-blue">{t('roteiros.form.aPartirDeResposta')}</p>
                 )}
                 <QuestionGroup Icon={Package} title={t('roteiros.form.grupoProduto')}
                   questions={PRODUTO_QS} answers={answers} onChange={setAnswer} />
@@ -309,7 +309,7 @@ export default function RoteirosExpress() {
                     {allFilled ? t('roteiros.form.tudoPreenchido') : t('roteiros.form.preencha')}
                   </p>
                   <button onClick={() => generate(answers, sourceResponseId)} disabled={!allFilled || loading}
-                    className="btn-primary flex items-center gap-2 text-sm px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                    className="btn-primary">
                     {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                     {t('roteiros.form.gerar')}
                   </button>
@@ -335,15 +335,15 @@ export default function RoteirosExpress() {
                   return (
                     <div key={idx} className="glass-card p-5 space-y-4">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full text-rl-purple bg-rl-purple/10 border border-rl-purple/30">
+                        <span className="inline-flex items-center gap-1.5 text-2xs font-bold px-2.5 py-1 rounded-full text-rl-purple bg-rl-purple/10 border border-rl-purple/30">
                           <Clapperboard className="w-3 h-3" /> {t('roteiros.resultado.roteiroN', { n: idx + 1 })}
                         </span>
                         {script.refineUsed ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-rl-green">
+                          <span className="inline-flex items-center gap-1 text-2xs font-medium text-rl-green">
                             <CheckCircle2 className="w-3 h-3" /> {t('roteiros.resultado.refinado')}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[10px] text-rl-muted">
+                          <span className="inline-flex items-center gap-1 text-2xs text-rl-muted">
                             <Wand2 className="w-3 h-3" /> {t('roteiros.resultado.refinoDisponivel')}
                           </span>
                         )}
@@ -354,37 +354,37 @@ export default function RoteirosExpress() {
                       {!script.refineUsed && !loading && (
                         isRefiningThis ? (
                           <div className="rounded-xl border border-rl-purple/30 bg-rl-purple/5 p-3 space-y-2">
-                            <label className="text-[11px] font-bold text-rl-text flex items-center gap-1.5">
+                            <label className="text-2xs font-bold text-rl-text flex items-center gap-1.5">
                               <PenLine className="w-3.5 h-3.5 text-rl-purple" />
                               {t('roteiros.resultado.ajustar')}
                             </label>
                             <textarea autoFocus value={refineNote} onChange={(e) => setRefineNote(e.target.value)}
                               rows={3} placeholder={t('roteiros.resultado.ajustarPh')}
                               className="input-field w-full text-sm resize-none" />
-                            <p className="text-[10px] text-rl-muted">
+                            <p className="text-2xs text-rl-muted">
                               {t('roteiros.resultado.atencaoAntes')} <strong>{t('roteiros.resultado.atencaoNegrito')}</strong> {t('roteiros.resultado.atencaoDepois')}
                             </p>
                             <div className="flex items-center gap-2">
                               <button onClick={() => applyRefine(idx)} disabled={!refineNote.trim()}
-                                className="btn-primary flex items-center gap-1.5 text-xs px-3 py-1.5 disabled:opacity-50">
+                                className="btn-primary btn-sm">
                                 <Send className="w-3.5 h-3.5" /> {t('roteiros.resultado.aplicar')}
                               </button>
                               <button onClick={() => { setRefiningIdx(null); setRefineNote('') }}
-                                className="text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-text transition-all">
+                                className="btn-secondary btn-sm">
                                 {t('comum.cancelar')}
                               </button>
                             </div>
                           </div>
                         ) : (
                           <button onClick={() => startRefine(idx)}
-                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/40 transition-all">
+                            className="btn-secondary btn-sm">
                             <Wand2 className="w-3.5 h-3.5" /> {t('roteiros.resultado.refinar')}
                           </button>
                         )
                       )}
 
                       {script.refineUsed && (
-                        <div className="flex items-center gap-1.5 text-[11px] text-rl-muted">
+                        <div className="flex items-center gap-1.5 text-2xs text-rl-muted">
                           <Lock className="w-3 h-3" /> {t('roteiros.resultado.refinoUsado')}
                         </div>
                       )}
@@ -427,15 +427,15 @@ export default function RoteirosExpress() {
                               {r.nome || t('roteiros.respostas.semIdentificacao')}
                             </span>
                             {r.empresa && (
-                              <span className="inline-flex items-center gap-1 text-[10px] text-rl-blue bg-rl-blue/10 border border-rl-blue/30 px-1.5 py-0.5 rounded-full">
+                              <span className="inline-flex items-center gap-1 text-2xs text-rl-blue bg-rl-blue/10 border border-rl-blue/30 px-1.5 py-0.5 rounded-full">
                                 <Building2 className="w-2.5 h-2.5" /> {r.empresa}
                               </span>
                             )}
-                            <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${badge.cls}`}>
+                            <span className={`text-2xs font-bold px-1.5 py-0.5 rounded-full border ${badge.cls}`}>
                               {t(badge.label)}
                             </span>
                           </div>
-                          <div className="flex items-center gap-2 mt-1 flex-wrap text-[11px] text-rl-muted">
+                          <div className="flex items-center gap-2 mt-1 flex-wrap text-2xs text-rl-muted">
                             <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {fmtDate(r.created_at, locale)}</span>
                             {r.email && <span className="inline-flex items-center gap-1"><Mail className="w-3 h-3" /> {r.email}</span>}
                             {r.telefone && <span className="inline-flex items-center gap-1"><Phone className="w-3 h-3" /> {r.telefone}</span>}
@@ -451,7 +451,7 @@ export default function RoteirosExpress() {
                             <ChevronDown className={`w-4 h-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
                           </button>
                           <button onClick={() => deleteResponse(r)} title={t('comum.excluir')}
-                            className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all">
+                            className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all">
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
@@ -466,7 +466,7 @@ export default function RoteirosExpress() {
                             <div className="space-y-2 pt-1">
                               <div className="flex items-center gap-1.5">
                                 <Clapperboard className="w-3.5 h-3.5 text-rl-purple" />
-                                <h4 className="text-[10px] font-bold text-rl-purple uppercase tracking-wider">
+                                <h4 className="text-2xs font-bold text-rl-purple uppercase tracking-wider">
                                   {t('roteiros.respostas.roteirosRecebidos')}
                                 </h4>
                               </div>
@@ -480,12 +480,12 @@ export default function RoteirosExpress() {
 
                           <div className="flex items-center gap-2 pt-1">
                             <button onClick={() => runFromResponse(r)} disabled={loading}
-                              className="btn-primary flex items-center gap-1.5 text-xs px-3 py-1.5 disabled:opacity-50">
+                              className="btn-primary btn-sm">
                               <Sparkles className="w-3.5 h-3.5" />
                               {r.status === 'gerado' ? t('roteiros.respostas.gerarNovamente') : t('roteiros.respostas.gerar2')}
                             </button>
                             {r.status === 'gerado' && (
-                              <span className="text-[10px] text-rl-green inline-flex items-center gap-1">
+                              <span className="text-2xs text-rl-green inline-flex items-center gap-1">
                                 <CheckCircle2 className="w-3 h-3" /> {t('roteiros.respostas.jaGerados')}
                               </span>
                             )}
@@ -531,10 +531,10 @@ function QuestionGroup({ Icon, title, questions, answers, onChange }) {
       <div className="space-y-4">
         {questions.map((q, i) => (
           <div key={q.id}>
-            <label className="text-[13px] font-semibold text-rl-text block">
+            <label className="text-13 font-semibold text-rl-text block">
               <span className="text-rl-purple mr-1">{i + 1}.</span>{t(`roteiros.perguntas.${q.id}.label`)}
             </label>
-            {q.hint && <p className="text-[11px] text-rl-muted mb-1.5">{t(`roteiros.perguntas.${q.id}.hint`)}</p>}
+            {q.hint && <p className="text-2xs text-rl-muted mb-1.5">{t(`roteiros.perguntas.${q.id}.hint`)}</p>}
             <textarea value={answers[q.id]} onChange={(e) => onChange(q.id, e.target.value)}
               rows={2} placeholder={t(`roteiros.perguntas.${q.id}.ph`)} className="input-field w-full text-sm resize-none" />
           </div>
@@ -550,12 +550,12 @@ function AnswerList({ Icon, title, qs, answers }) {
     <div>
       <div className="flex items-center gap-1.5 mb-1.5">
         <Icon className="w-3.5 h-3.5 text-rl-purple" />
-        <h4 className="text-[10px] font-bold text-rl-purple uppercase tracking-wider">{title}</h4>
+        <h4 className="text-2xs font-bold text-rl-purple uppercase tracking-wider">{title}</h4>
       </div>
       <div className="space-y-2">
         {qs.map((q) => (
           <div key={q.id}>
-            <p className="text-[11px] font-semibold text-rl-muted">{t(`roteiros.perguntas.${q.id}.label`)}</p>
+            <p className="text-2xs font-semibold text-rl-muted">{t(`roteiros.perguntas.${q.id}.label`)}</p>
             <p className="text-sm text-rl-text">{answers?.[q.id] || '—'}</p>
           </div>
         ))}

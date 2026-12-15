@@ -20,7 +20,7 @@ export default function PortalExtensao({ projectId }) {
     <div className="space-y-4">
       <Section title={t('portalExtensao.instalar')} subtitle={t('portalExtensao.oQueFaz')}>
         <div className="flex items-center gap-3 flex-wrap mb-4">
-          <a href={ZIP_EXTENSAO} download className="btn-primary text-sm inline-flex items-center gap-1.5">
+          <a href={ZIP_EXTENSAO} download className="btn-primary">
             <Download className="w-4 h-4" /> {t('portalExtensao.baixar')}
           </a>
           <span className="text-xs text-rl-muted">{t('portalExtensao.versao', { versao: VERSAO_EXTENSAO })}</span>
@@ -35,7 +35,7 @@ export default function PortalExtensao({ projectId }) {
         <div className="space-y-3">
           <div className="flex gap-2 items-stretch">
             <code className="flex-1 min-w-0 break-all text-xs bg-rl-surface rounded-lg px-2 py-1.5 select-all">{link}</code>
-            <button type="button" onClick={copiar} className="btn-secondary text-xs inline-flex items-center gap-1 shrink-0">
+            <button type="button" onClick={copiar} className="btn-secondary btn-sm shrink-0">
               {copiado ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />} {copiado ? t('portalExtensao.copiado') : t('portalExtensao.copiarLink')}
             </button>
           </div>
