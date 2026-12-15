@@ -4,8 +4,8 @@ import { ArrowLeft, Menu, RefreshCw } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { useColaboradores } from '../hooks/useColaboradores'
 import { fmtLonga } from '../lib/atividadesCarga'
-import { PERIODOS } from '../lib/colaboradores'
-import { Esqueleto } from '../components/Colaboradores/pecas'
+import { PERIODOS, SEM_SQUAD } from '../lib/colaboradores'
+import { Esqueleto, FiltroSquad } from '../components/Colaboradores/pecas'
 import VisaoTime from '../components/Colaboradores/VisaoTime'
 import PerfilColaborador from '../components/Colaboradores/PerfilColaborador'
 import VisoesInicial from '../components/Inicial/VisoesInicial'
@@ -23,14 +23,27 @@ function lerDias() {
   try { const n = Number(localStorage.getItem(CHAVE_DIAS)); return PERIODOS.includes(n) ? n : 7 } catch { return 7 }
 }
 
+const CHAVE_SQUAD = 'colaboradores.squad'
+function lerSquad() {
+  try { return localStorage.getItem(CHAVE_SQUAD) || '' } catch { return '' }
+}
+
 export default function Colaboradores() {
   const { openSidebar } = useOutletContext() || {}
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const { id } = useParams()
   const { t, locale } = useI18n()
-  const painel = useColaboradores()
-  const { pessoas, loading, error, atualizadoEm, hoje, pronto, recarregar } = painel
+  // Filtro por squad: lembrado por navegador, vale para a visão do time e para a daily.
+  const [squadEscolhido, setSquadState] = useState(lerSquad)
+  const setSquad = useCallback((v) => {
+    setSquadState(v)
+    try { localStorage.setItem(CHAVE_SQUAD, v) } catch { /* sem espaço: vale só nesta visita */ }
+  }, [])
+  const painel = useColaboradores({ squad: squadEscolhido })
+  const { pessoas, todas, squad, squads, temSemSquad, loading, error, atualizadoEm, hoje, pronto, recarregar } = painel
+  const nomeSquad = squad === SEM_SQUAD ? null : squads.find((s) => s.id === squad)?.name
+  const filtroSquad = <FiltroSquad squads={squads} temSemSquad={temSemSquad} valor={squad} onChange={setSquad} t={t} />
 
   const [dias, setDiasState] = useState(lerDias)
   const setDias = useCallback((n) => {
@@ -44,8 +57,10 @@ export default function Colaboradores() {
   const voltar = useCallback(() => navigate(base), [navigate, base])
 
   // Ordem da daily: alfabética (não muda no meio da reunião), com o perfil "Cliente" por último.
-  const ordem = useMemo(() => [...pessoas.filter((p) => !p.externo), ...pessoas.filter((p) => p.externo)], [pessoas])
-  const pessoa = id ? ordem.find((p) => p.id === id) || null : null
+  // Segue o filtro de squad; abrir alguém de fora do squad filtrado anda pelo time inteiro.
+  const naOrdem = (lista) => [...lista.filter((p) => !p.externo), ...lista.filter((p) => p.externo)]
+  const pessoa = id ? todas.find((p) => p.id === id) || null : null
+  const ordem = useMemo(() => naOrdem(pessoa && !pessoas.some((p) => p.id === pessoa.id) ? todas : pessoas), [pessoa, pessoas, todas])
 
   // ← → passam para a pessoa anterior / próxima; Esc volta para o time.
   useEffect(() => {
@@ -96,14 +111,23 @@ export default function Colaboradores() {
                   {hora && <> · {t('colaboradores.atualizadoAs', { hora })}</>}
                 </p>
               </div>
-              <button
-                type="button" onClick={recarregar} disabled={loading}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white hover:bg-white/15 hover:border-white/25 transition disabled:opacity-60"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-                {t('colaboradores.atualizar')}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {filtroSquad}
+                <button
+                  type="button" onClick={recarregar} disabled={loading}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white hover:bg-white/15 hover:border-white/25 transition disabled:opacity-60"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                  {t('colaboradores.atualizar')}
+                </button>
+              </div>
             </header>
+          )}
+
+          {squad && pronto && !id && (
+            <p className="-mt-2 mb-5 text-xs leading-relaxed text-indigo-100/70">
+              {nomeSquad ? t('colaboradores.squad.nota', { squad: nomeSquad }) : t('colaboradores.squad.notaSem')}
+            </p>
           )}
 
           {error && (
@@ -127,7 +151,7 @@ export default function Colaboradores() {
               </button>
             </div>
           ) : pessoa ? (
-            <PerfilColaborador key={pessoa.id} painel={painel} pessoa={pessoa} ordem={ordem} dias={dias} setDias={setDias} onVoltar={voltar} onIr={abrir} />
+            <PerfilColaborador key={pessoa.id} painel={painel} pessoa={pessoa} ordem={ordem} dias={dias} setDias={setDias} onVoltar={voltar} onIr={abrir} filtroSquad={filtroSquad} />
           ) : pronto ? (
             <VisaoTime painel={painel} dias={dias} setDias={setDias} onAbrir={abrir} />
           ) : null}

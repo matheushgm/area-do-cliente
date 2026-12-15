@@ -28,6 +28,14 @@ export default {
   tarefas: { one: 'tarefa', other: 'tarefas' },
   semanasTitulo: 'Entregas por semana nas últimas {n} semanas',
 
+  squad: {
+    rotulo: 'Filtrar por squad',
+    todos: 'Todos os squads',
+    sem: 'Sem squad',
+    nota: 'Squad {squad}: aparecem as pessoas que atendem o squad e só as tarefas e entregas dos clientes dele. A ocupação continua sendo a carga total de cada pessoa, somando os outros squads.',
+    notaSem: 'Sem squad: aparecem só as tarefas e entregas de clientes sem squad e das listas internas. A ocupação continua sendo a carga total de cada pessoa.',
+  },
+
   topo: {
     ocupacao: 'Ocupação do time',
     ocupacaoSub: '{horas} de {capacidade} nos próximos 10 dias úteis',
