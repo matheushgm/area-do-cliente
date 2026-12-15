@@ -303,6 +303,13 @@ Quando as 3 estão completas (`allDone`), a página renderiza diretamente `Clien
 
 ### Funções `/api/*` — helpers compartilhados (`api/_http.js`)
 
+**Limite da Vercel:** o plano Hobby aceita 12 funções Node por deploy; as com `runtime: 'edge'` não contam (conferido em
+15/12/2026: deploy com 12 Node e ~50 edge passou). São 9 Node: `ata-ia`, `atividades`, `calls-analise-public`,
+`calls-metodologia`, `clarity`, `clickup-webhook`, `ext`, `tarefas-push` e `tarefas-sync`. Função nova nasce edge, salvo se
+precisar de módulo do Node ou demorar mais de 25 s para começar a responder. A `clickup-proxy` foi apagada em 15/12/2026: a
+aba Atividades do Dashboard de Tráfego lê as tarefas do VertaTask direto do Supabase (pasta ativa do projeto da conta,
+todas as listas não arquivadas, cada tarefa abre em `/tarefas?tarefa=`).
+
 Toda função importa de `./_http.js` em vez de redefinir: `json`/`jsonCors`/`jsonErr` (resposta
 JSON; `jsonCors` para endpoints públicos, `NO_STORE` quando não pode ir pra CDN), `preflight()`
 (OPTIONS), `getUser(req, apikey?)` (valida o JWT do Supabase e devolve `{ ok, jwt, user }` ou
@@ -563,7 +570,7 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
 - **Criar tarefas** (`src/lib/atasTarefas.js`): um passo = uma tarefa na lista Geral do cliente, com o token de quem
   clicou (vai ao ClickUp pela outbox); passo do cliente vai para o usuário Cliente. A ata mostra "Concluída" pela tarefa.
 - **Busca do Meet** (`api/_meet.js`, `api/_meet_varrer.js`, a cada 10 min pelo pg_cron da 177, que chama `GET /api/ata-ia`;
-  o plano Hobby só aceita **12 funções Node** por deploy e já são 12: função nova é edge ou entra numa existente): a conta de serviço do
+  o plano Hobby só aceita **12 funções Node** por deploy e hoje são 9; as edge não contam): a conta de serviço do
   `GCHAT_SA_KEY` age como cada pessoa com `google_chat_id` (delegação para o domínio, escopos `ESCOPOS_MEET`, só leitura),
   lista as reuniões que ela organizou, espera a transcrição ficar `FILE_GENERATED` (sem transcrição, usa as anotações do Gemini,
   `smartNotes` + export do Drive com token e escopo próprios, `ESCOPO_ANOTACOES`; sem acesso = `sem_transcricao` com `erro` `anotacoes_sem_acesso`), acha o cliente (domínio aprendido em
@@ -2208,7 +2215,7 @@ Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
   resposta ("**Nome** criou uma tarefa no VertaTask.") vai na thread só se o comando foi digitado numa thread que já
   existe (`threadReply`). O reenvio do Google não duplica: a chave usa um id gerado ao abrir o formulário (`pedido`).
 - **Espaço do cliente novo (2026-12-04, pedido do Matheus):** o onboarding (`/cliente/novo`) chama
-  `api/gchat-espaco.js` (Node) junto com a pasta do ClickUp, no lugar do antigo canal do ClickUp Chat (o
+  `api/gchat-espaco.js` (edge) junto com a pasta do ClickUp, no lugar do antigo canal do ClickUp Chat (o
   `/api/clickup` não cria mais canal; a coluna `clickup_chat_channel_id` ficou, sem uso). A conta de serviço do
   `GCHAT_SA_KEY` cria o espaço com o nome do cliente (igual ao da pasta, então o `/tarefa` sugere a pasta pelo
   nome; o app já entra no espaço) e põe quem cadastrou (tenta como administradora do espaço) e os membros do squad

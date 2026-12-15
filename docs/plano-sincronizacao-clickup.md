@@ -2,7 +2,7 @@
 
 Data da análise: 2026-10-29. Objetivo: manter um espelho fiel do ClickUp sem exceder o
 limite da API (100 requisições por minuto no token pessoal; todos os caminhos abaixo e
-também `api/atividades.js`, `api/clickup.js` e `api/clickup-proxy.js` dividem esse limite).
+também `api/atividades.js` e `api/clickup.js` dividem esse limite).
 
 ## Status da execução (2026-10-29, branch `vertatask-painel-sincronizacao`)
 

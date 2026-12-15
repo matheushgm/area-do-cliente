@@ -347,7 +347,8 @@
 .dt-root .cu-progress{ background:rgb(var(--rl-scroll-track)); border-radius:6px; height:8px; overflow:hidden; }
 .dt-root .cu-progress-bar{ height:100%; background:rgb(var(--rl-green)); border-radius:6px; transition:width .4s; }
 .dt-root .cu-section-title{ font-size:11px; font-weight:700; color:rgb(var(--dt-text-2)); text-transform:uppercase; letter-spacing:.5px; margin:20px 0 10px; }
-.dt-root .cu-task{ background:rgb(var(--rl-card)); border:1px solid rgb(var(--rl-border)); border-radius:10px; padding:10px 13px; margin-bottom:6px; display:flex; align-items:flex-start; gap:9px; }
+.dt-root .cu-task{ background:rgb(var(--rl-card)); border:1px solid rgb(var(--rl-border)); border-radius:10px; padding:10px 13px; margin-bottom:6px; display:flex; align-items:flex-start; gap:9px; text-decoration:none; }
+.dt-root a.cu-task:hover{ border-color:rgb(var(--rl-purple)); }
 .dt-root .cu-task-done{ opacity:.55; }
 .dt-root .cu-check{ font-size:14px; flex-shrink:0; margin-top:1px; }
 .dt-root .cu-task-name{ font-size:12px; color:rgb(var(--rl-subtle)); flex:1; line-height:1.5; word-break:break-word; }

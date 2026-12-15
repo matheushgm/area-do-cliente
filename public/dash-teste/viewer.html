@@ -1129,7 +1129,7 @@ async function fetchLazyChannel(canal, account, extra = '') {
 }
 
 // Metadados de conta: espelha o `accounts` de useDashboardData (deriva do projeto
-// vinculado; squad/clickup/CPL vêm do projeto, com override na própria conta).
+// vinculado; squad/CPL vêm do projeto, com override na própria conta).
 async function fetchAccounts() {
   const headers = { apikey: SB_KEY, Authorization: `Bearer ${supabaseToken() || SB_KEY}` }
   const get = async (path) => {
@@ -1137,8 +1137,8 @@ async function fetchAccounts() {
     catch { return [] }
   }
   const [acc, proj, cpl, sq, plans, projLinks] = await Promise.all([
-    get('dashboard_accounts_public?select=account_name,project_id,squad_id,clickup_folder_id,hidden'),
-    get('dashboard_projects_public?select=id,company_name,squad_name,clickup_folder_id'),
+    get('dashboard_accounts_public?select=account_name,project_id,squad_id,hidden'),
+    get('dashboard_projects_public?select=id,company_name,squad_name'),
     get('cpl_targets_public?select=company_name,cpl_target,cac_target,mql_target,metrica_formulario,funil,cpa_target,cpc2_target,checkout2_target,pagamento_target,taxa_clique_checkout,taxa_checkout_pagamento,taxa_pagamento_compra'),
     get('dashboard_squads_public?select=id,name'),
     // Último plano de campanha por projeto (verba planejada do período, por
@@ -1171,12 +1171,11 @@ async function fetchAccounts() {
     const project = row.project_id ? projById[row.project_id] : null
     const acCompanyName = project?.company_name ?? null
     const squad = (row.squad_id ? sqById[row.squad_id] : null) ?? project?.squad_name ?? null
-    const clickupFolderId = row.clickup_folder_id ?? project?.clickup_folder_id ?? null
     // cplBy é indexado pelo nome aparado (WJK "Travel " tem espaço no fim): apara aqui também
     const nomeCia = acCompanyName?.trim()
     const cplVal = nomeCia != null ? cplBy[nomeCia] : null
     out[row.account_name] = {
-      acCompanyName, squad, clickupFolderId,
+      acCompanyName, squad,
       projectId: row.project_id || null,
       hidden: !!row.hidden,
       cplTarget: cplVal != null ? { value: cplVal, acName: acCompanyName } : null,
@@ -6378,64 +6377,60 @@ async function renderGoogleTerms(container, client, period, campanha, grupo) {
   draw()
 }
 
-// ─── Aba ATIVIDADES (ClickUp via /api/clickup-proxy) ──────────────────────────
-async function fetchClickupJson(url) {
-  const res = await fetch(url, { headers: { 'X-Idioma': idiomaAtual(), Authorization: `Bearer ${supabaseToken() || ''}` } })
-  const text = await res.text()
-  let data
-  try { data = JSON.parse(text) } catch {
-    throw new Error(tt('v4.atv.erroApi'))
-  }
-  if (!res.ok) throw new Error(data?.error || tt('v4.atv.erroHttp', { status: res.status }))
-  if (data.err) throw new Error(data.err)
-  return data
+// ─── Aba ATIVIDADES (tarefas do VertaTask, lidas do Supabase) ─────────────────
+// Dias entre hoje e o vencimento, pelo dia de São Paulo (negativo = atrasada).
+const diaSP = d => Date.parse(new Date(d).toLocaleDateString('en-CA', { timeZone:'America/Sao_Paulo' }))
+const diasAte = iso => Math.round((diaSP(iso) - diaSP(Date.now())) / 86400000)
+async function lerVertaTask(path) {
+  const r = await fetch(`${SB_URL}/rest/v1/${path}`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${supabaseToken() || SB_KEY}`, Prefer: 'count=exact' } })
+  if (!r.ok) throw new Error(tt('v4.atv.erroHttp', { status: r.status }))
+  // content-range: "0-9/143" (o total não depende do limit)
+  return { rows: await r.json(), total: Number((r.headers.get('content-range') || '').split('/')[1]) || 0 }
 }
-async function renderAtividades(container, client, folderId) {
-  if (!folderId) {
+async function renderAtividades(container, projectId) {
+  const semPasta = () => {
     container.innerHTML = `<div class="cp-panel"><div class="empty" style="padding:32px 20px">
       <div style="margin-bottom:14px;font-size:14px">${tt('v4.atv.semPasta')}</div>
       <div style="font-size:12px;color:rgb(var(--rl-muted));margin-bottom:16px">${tt('v4.atv.semPastaTexto')}</div>
     </div></div>`
-    return
   }
+  if (!projectId) return semPasta()
   container.innerHTML = `<div class="cp-panel"><div class="empty"><div class="spinner" style="margin:0 auto 12px"></div><p>${tt('v4.atv.carregando')}</p></div></div>`
   try {
-    const listsData = await fetchClickupJson(`/api/clickup-proxy?path=folder/${folderId}/list`)
-    const lists = listsData.lists || []
-    const geral = lists.find(l => l.name?.toLowerCase()==='geral') || lists[0]
-    if (!geral) { container.innerHTML = `<div class="cp-panel"><div class="empty">${tt('v4.atv.semGeral')}<br><small>${tt('v4.atv.disponiveis', { lista: lists.map(l=>esc(l.name)).join(', ') })}</small></div></div>`; return }
-    const tasksData = await fetchClickupJson(`/api/clickup-proxy?path=list/${geral.id}/task&subtasks=true&include_closed=true&page=0`)
-    const tasks = tasksData.tasks || []
-
-    const isClosed = t => { const st=(t.status?.status||'').toLowerCase(); return t.status?.type==='closed' || ['complete','done','concluído','concluida','closed'].includes(st) }
-    const closed = tasks.filter(isClosed)
-    const open = tasks.filter(t=>!isClosed(t))
-    const total = tasks.length
-    const pct = total>0 ? Math.round(closed.length/total*100) : 0
-    const today = Date.now()
-    const fmtDue = ts => { if(!ts) return null; const ms=parseInt(ts); const d=new Date(ms); const diff=Math.ceil((ms-today)/86400000); return { str:d.toLocaleDateString(localeAtual(),{day:'2-digit',month:'2-digit'}), overdue:diff<0, diff } }
-    const buckets = { atrasoMaisSemana:[], atrasoAteSemana:[], hoje:[], proximosSete:[], semData:[] }
+    const { rows: pastas } = await lerVertaTask(`tarefas_pastas?project_id=eq.${encodeURIComponent(projectId)}&arquivada=is.false&select=id,tarefas_listas(id,statuses)&tarefas_listas.arquivada=is.false`)
+    const listas = pastas.flatMap(p => p.tarefas_listas || [])
+    if (!listas.length) return semPasta()
+    const statusDe = Object.fromEntries(listas.map(l => [l.id, l.statuses || []]))
+    const base = `tarefas_itens?lista_id=in.(${listas.map(l => l.id).join(',')})&arquivada=is.false&select=id,titulo,status,status_tipo,lista_id,data_vencimento`
+    // shortcut: até 1000 abertas por cliente (teto do PostgREST; a maior tinha 144 em 15/12/2026), paginar se passar
+    const [abertas, concluidas] = await Promise.all([
+      lerVertaTask(`${base}&status_tipo=neq.closed&order=data_vencimento.asc.nullslast,id`),
+      lerVertaTask(`${base}&status_tipo=eq.closed&order=data_conclusao.desc.nullslast,id&limit=10`),
+    ])
+    const open = abertas.rows, recentClosed = concluidas.rows
+    const total = abertas.total + concluidas.total
+    const pct = total>0 ? Math.round(concluidas.total/total*100) : 0
+    const buckets = { atrasoMaisSemana:[], atrasoAteSemana:[], hoje:[], proximosSete:[], depois:[], semData:[] }
     open.forEach(t=>{
-      if(!t.due_date){ buckets.semData.push(t); return }
-      const diff = fmtDue(t.due_date).diff
+      if(!t.data_vencimento){ buckets.semData.push(t); return }
+      const diff = diasAte(t.data_vencimento)
       if(diff<-7) buckets.atrasoMaisSemana.push(t)
       else if(diff<0) buckets.atrasoAteSemana.push(t)
       else if(diff===0) buckets.hoje.push(t)
-      else buckets.proximosSete.push(t)
+      else if(diff<=7) buckets.proximosSete.push(t)
+      else buckets.depois.push(t)
     })
-    const sortByDue = (a,b)=>parseInt(a.due_date)-parseInt(b.due_date)
-    Object.values(buckets).forEach(arr=>arr.sort(sortByDue))
-    const recentClosed = [...closed].sort((a,b)=>parseInt(b.date_closed||b.date_updated||0)-parseInt(a.date_closed||a.date_updated||0)).slice(0,10)
 
     const taskHTML = t => {
-      const done=isClosed(t), due=t.due_date?fmtDue(t.due_date):null
-      const sc=t.status?.color||'#94A3B8', sn=t.status?.status||''
-      return `<div class="cu-task${done?' cu-task-done':''}">
+      const done = t.status_tipo==='closed', overdue = !done && t.data_vencimento && diasAte(t.data_vencimento)<0
+      const due = t.data_vencimento ? new Date(t.data_vencimento).toLocaleDateString(localeAtual(),{day:'2-digit',month:'2-digit',timeZone:'America/Sao_Paulo'}) : ''
+      const st = statusDe[t.lista_id].find(s=>s.key===t.status), sc = esc(st?.cor||'#94A3B8'), sn = st?.label||t.status||''
+      return `<a class="cu-task${done?' cu-task-done':''}" href="/tarefas?tarefa=${t.id}" target="_blank" rel="noopener" title="${tt('v4.atv.abrir')}">
         <span class="cu-check">${done?'✅':'⬜'}</span>
-        <div class="cu-task-name">${esc(t.name)}</div>
+        <div class="cu-task-name">${esc(t.titulo)}</div>
         ${sn?`<span class="cu-status-badge" style="background:${sc}22;color:${sc};border:1px solid ${sc}44">${esc(sn)}</span>`:''}
-        ${due?`<span class="cu-due${due.overdue?' overdue':''}">${due.overdue?'⚠️ ':''}${due.str}</span>`:''}
-      </div>`
+        ${due?`<span class="cu-due${overdue?' overdue':''}">${overdue?'⚠️ ':''}${due}</span>`:''}
+      </a>`
     }
     const bucketHTML = (title, arr) => arr.length ? `<div class="cu-section-title">${title} (${arr.length})</div>${arr.map(taskHTML).join('')}` : ''
     const openHTML = open.length ? `
@@ -6443,12 +6438,13 @@ async function renderAtividades(container, client, folderId) {
         ${bucketHTML(tt('v4.atv.atrasoAte'), buckets.atrasoAteSemana)}
         ${bucketHTML(tt('v4.atv.hoje'), buckets.hoje)}
         ${bucketHTML(tt('v4.atv.proximos'), buckets.proximosSete)}
+        ${bucketHTML(tt('v4.atv.depois'), buckets.depois)}
         ${bucketHTML(tt('v4.atv.semData'), buckets.semData)}`
       : `<div class="cu-section-title">${tt('v4.atv.emAberto')}</div><div class="cu-task"><span class="cu-check">🎉</span><div class="cu-task-name">${tt('v4.atv.nenhumaAberta')}</div></div>`
     const closedHTML = recentClosed.length ? `<div class="cu-section-title">${tt('v4.atv.concluidasRecentes')} (${recentClosed.length})</div>${recentClosed.map(taskHTML).join('')}` : ''
     container.innerHTML = `<div class="cp-panel">
       <div class="cu-progress-wrap">
-        <div class="cu-progress-label">${tt('v4.atv.progresso', { feitas: closed.length, total, pct, lista: `<b>${esc(geral.name)}</b>` })}</div>
+        <div class="cu-progress-label">${tt('v4.atv.progresso', { feitas: concluidas.total, total, pct })}</div>
         <div class="cu-progress"><div class="cu-progress-bar" style="width:${pct}%"></div></div>
       </div>
       ${openHTML}
@@ -6627,7 +6623,6 @@ function renderClient() {
   const target = acc.cplTarget || null
   const squad = acc.squad || null
   const acName = acc.acCompanyName || null
-  const folderId = acc.clickupFolderId || null
 
   const channelRows = rawRows(ch, client)
   if (!state.cPeriod) state.cPeriod = computeClientPeriod(channelRows, ch, state.cDays, state.cFrom, state.cTo)
@@ -6756,10 +6751,10 @@ function renderClient() {
     ${content}
     ${modal}
   `
-  wireClient(client, ch, period, allRows, prevRows, acName, folderId)
+  wireClient(client, ch, period, allRows, prevRows, acName)
 }
 
-function wireClient(client, ch, period, allRows, prevRows, acName, folderId) {
+function wireClient(client, ch, period, allRows, prevRows, acName) {
   // Charts (aba resultados)
   if (state.tab==='resultados' && period) initResultadosCharts(period, allRows, prevRows, ch)
   // Mini-gráficos dos quadrantes na aba Campanhas — escopados ao nível do drill
@@ -6773,7 +6768,7 @@ function wireClient(client, ch, period, allRows, prevRows, acName, folderId) {
   }
   redrawChartsWhenFontLoads()
   // Abas async
-  if (state.tab==='atividades') renderAtividades(document.getElementById('asyncTab'), client, folderId)
+  if (state.tab==='atividades') renderAtividades(document.getElementById('asyncTab'), state.accounts[client]?.projectId)
   if (state.tab==='parametros') renderParametros(document.getElementById('asyncTab'), client, acName)
   // Landing pages (Meta, sub-aba 3): o link vem do criativo, lido sob demanda.
   if (state.tab==='campanhas' && ch==='meta' && !state.drillCampaign && !state.drillAdset && state.sub===3) renderMetaPages(document.getElementById('mpagesPanel'), allRows)

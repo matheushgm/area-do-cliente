@@ -1,4 +1,4 @@
-import { getUser, msg } from './_http.js'
+import { getUser, json, jsonErr, msg } from './_http.js'
 // ADS Roadmap: lê a página "Roadmap Ads" do Playbook Operacional no ClickUp e
 // devolve as tabelas por faixa de verba em JSON.
 //
@@ -16,6 +16,8 @@ import { getUser, msg } from './_http.js'
 //
 // Env: CLICKUP_API_TOKEN, CLICKUP_TEAM_ID (default 9009170774),
 //      ADS_ROADMAP_DOC_ID / ADS_ROADMAP_PAGE_ID (defaults abaixo).
+
+export const config = { runtime: 'edge' }
 
 const DEFAULT_TEAM = '9009170774'
 const DEFAULT_DOC = '8cfu2ap-40333'
@@ -109,18 +111,18 @@ export function parseRoadmap(md) {
 }
 
 // ─── Handler ─────────────────────────────────────────────────────────────────
-export default async function handler(req, res) {
-  if (req.method !== 'GET') return res.status(405).json({ error: { message: 'Method not allowed' } })
+export default async function handler(req) {
+  if (req.method !== 'GET') return jsonErr('Method not allowed', 405)
   const auth = await validarJwt(req)
-  if (auth.error) return res.status(auth.status).json({ error: { message: auth.error } })
+  if (auth.error) return jsonErr(auth.error, auth.status)
 
-  const refresh = String(req.query?.refresh || '') === '1'
+  const refresh = new URL(req.url).searchParams.get('refresh') === '1'
   if (!refresh && cache.data && Date.now() - cache.at < CACHE_MS) {
-    return res.status(200).json({ ...cache.data, cached: true })
+    return json({ ...cache.data, cached: true })
   }
 
   const token = envClean('CLICKUP_API_TOKEN')
-  if (!token) return res.status(500).json({ error: { message: msg(req, { pt: 'CLICKUP_API_TOKEN não configurado.', en: 'CLICKUP_API_TOKEN isn\'t set.' }) } })
+  if (!token) return jsonErr(msg(req, { pt: 'CLICKUP_API_TOKEN não configurado.', en: 'CLICKUP_API_TOKEN isn\'t set.' }), 500)
   const team = envClean('CLICKUP_TEAM_ID') || DEFAULT_TEAM
   const doc = envClean('ADS_ROADMAP_DOC_ID') || DEFAULT_DOC
   const page = envClean('ADS_ROADMAP_PAGE_ID') || DEFAULT_PAGE
@@ -130,21 +132,21 @@ export default async function handler(req, res) {
       `https://api.clickup.com/api/v3/workspaces/${team}/docs/${doc}/pages/${page}?content_format=text%2Fmd`,
       { headers: { Authorization: token } },
     )
-    const json = await r.json().catch(() => null)
+    const pagina = await r.json().catch(() => null)
     if (!r.ok) {
-      const erro = json?.err || msg(req, { pt: `ClickUp respondeu ${r.status}`, en: `ClickUp responded ${r.status}` })
-      return res.status(502).json({ error: { message: erro } })
+      const erro = pagina?.err || msg(req, { pt: `ClickUp respondeu ${r.status}`, en: `ClickUp responded ${r.status}` })
+      return jsonErr(erro, 502)
     }
-    const faixas = parseRoadmap(String(json?.content || ''))
+    const faixas = parseRoadmap(String(pagina?.content || ''))
     const data = {
       faixas,
-      pageName: json?.name || 'Roadmap Ads',
-      updatedAt: json?.date_updated ? new Date(Number(json.date_updated)).toISOString() : null,
+      pageName: pagina?.name || 'Roadmap Ads',
+      updatedAt: pagina?.date_updated ? new Date(Number(pagina.date_updated)).toISOString() : null,
       url: `https://app.clickup.com/${team}/docs/${doc}/${page}`,
     }
     cache = { at: Date.now(), data }
-    return res.status(200).json({ ...data, cached: false })
+    return json({ ...data, cached: false })
   } catch (e) {
-    return res.status(502).json({ error: { message: e?.message || msg(req, { pt: 'Erro ao ler o ClickUp', en: 'Error reading ClickUp' }) } })
+    return jsonErr(e?.message || msg(req, { pt: 'Erro ao ler o ClickUp', en: 'Error reading ClickUp' }), 502)
   }
 }
