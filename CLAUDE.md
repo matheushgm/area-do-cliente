@@ -1459,6 +1459,18 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
     por cima, a lista não muda de largura e não entra no modo `compacto` por causa dele.
     Setas ↑↓ no hover da linha mudam a ordem manual (`posicao`, não vai para o ClickUp); com ordenação por
     coluna, a primeira seta congela a ordem da tela como manual, tira a ordenação e então move.
+  - **Tabela de subtarefas no painel da tarefa (15/12/2026, pedido do Matheus, `SubtarefasTabela.jsx`):** cada subtarefa é
+    uma linha com colunas editáveis (as células da Lista). Catálogo em `COLUNAS_SUBTAREFAS` (`viewsTarefas.js`): Prioridade,
+    Vencimento e Responsável vêm por padrão, as demais (tipo, dificuldade, departamento, etiquetas, status…) entram pelo "+" do
+    cabeçalho, com o mesmo `EditorColunas` da Lista. Clicar no título da coluna classifica (sobe → desce → ordem manual).
+    Colunas e classificação são de quem usa (`localStorage['tarefas.subtarefas.colunas' | '.ordenar']`), iguais em todas as
+    tarefas; a ordem manual (arrastar pela alça, ou ↑ ↓ com ela em foco) grava `posicao` e vale para o time e para a Lista.
+    **Marca da ordem manual: `posicao <= -1000`** (`PASSO_POSICAO`, `posicoesEmOrdem`: as irmãs viram -n*1000…-1000). O
+    ClickUp manda orderindex negativo só de um dígito e tarefa criada aqui nasce com `Date.now()`, então sem a marca a tela
+    segue a data de criação, e subtarefa nova entra no fim. A sincronização e o webhook preservam a posição marcada de subtarefa
+    (`posicaoNaSync` em `api/_tarefas_clickup_map.js`); trocar de mãe zera a marca. Quem renumera irmãs (Lista, Gantt, tabela)
+    usa `posicoesEmOrdem`/`moverSubtarefa`. A ordem manual de tarefa de topo ainda pode ser trocada pelo orderindex do ClickUp.
+    Conferir sem login: `/dev/cascata` (arrastar e editar de verdade, em memória) e `/dev/lista` (dados reais, só leitura).
   - **Calendário:** Mês ou Semana, sempre de domingo a sábado (igual aos grupos de vencimento da Lista e
     aos períodos "Esta semana"/"Próxima semana" dos filtros). Na Semana cada dia é uma coluna com todas as
     tarefas; no Mês, "+N mais" abre a semana do dia.
@@ -1597,7 +1609,7 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
     `render` para isso.
     **Painel lateral igual nos três (2026-10-23):** `src/components/Tarefas/SecoesTarefa.jsx` tem `Secao`,
     `ListaSubtarefas` e `ListaRelacoes`, usadas pelo painel da tarefa (`TarefaPanel` + `RelacoesSecao`), pelo do
-    editor de template e pelo da prévia. Ordem: Propriedades → Descrição → Subtarefas (no painel da tarefa, se ela é subtarefa, vira **Hierarquia**: pais da raiz ao pai direto, irmãs com ela destacada e as subtarefas dela, irmãs e subtarefas por data de criação (`ordenarPorCriacao`; a Lista segue a ordem manual), e o "Adicionar subtarefa" no fim das irmãs cria irmã (filha do pai), nunca neta; `carregarTarefa` roda ao abrir qualquer tarefa, uma vez por tarefa, e traz subtarefas, pais e irmãs fora do escopo, porque "Minhas" só carrega o que é da pessoa e "Todas" só as abertas; em "Minhas" a lista fica só com as subtarefas da pessoa, `filhosVisao`, e o painel recebe todas; conferir em `/dev/lista`) →
+    editor de template e pelo da prévia. Ordem: Propriedades → Descrição → Subtarefas (no painel da tarefa, se ela é subtarefa, vira **Hierarquia**: pais da raiz ao pai direto, irmãs com ela destacada e as subtarefas dela, irmãs e subtarefas por data de criação até alguém ordenar à mão (`ordenarSubtarefas`, ver "Tabela de subtarefas"), e o "Adicionar subtarefa" no fim das irmãs cria irmã (filha do pai), nunca neta; `carregarTarefa` roda ao abrir qualquer tarefa, uma vez por tarefa, e traz subtarefas, pais e irmãs fora do escopo, porque "Minhas" só carrega o que é da pessoa e "Todas" só as abertas; em "Minhas" a lista fica só com as subtarefas da pessoa, `filhosVisao`, e o painel recebe todas; conferir em `/dev/lista`) →
     Relações → Checklists. No template a relação é só `depende_de`: "Bloqueada por" (o que está em
     `depende_de`) e "Bloqueia" (quem tem esta em `depende_de`), editáveis no painel; na prévia entram nos
     ajustes e valem ao criar. O "Depende de" saiu das propriedades do editor (a coluna da lista ficou). O

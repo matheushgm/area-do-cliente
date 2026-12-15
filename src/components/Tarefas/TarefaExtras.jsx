@@ -23,7 +23,8 @@ export function EtiquetaChip({ etiqueta, onRemover }) {
   )
 }
 
-export function EtiquetasCampo({ valor = [], etiquetas, onChange, onCriar }) {
+/** `compacto`: uma linha só (a primeira etiqueta e "+N"), para célula de lista. */
+export function EtiquetasCampo({ valor = [], etiquetas, onChange, onCriar, compacto = false }) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [nome, setNome] = useState('')
@@ -40,8 +41,9 @@ export function EtiquetasCampo({ valor = [], etiquetas, onChange, onCriar }) {
   }
   return (
     <>
-      <button ref={ref} type="button" onClick={() => setOpen((v) => !v)} className={`flex flex-wrap gap-1 text-left rounded-md ${FOCO}`}>
-        {valor.length ? valor.map((id) => <EtiquetaChip key={id} etiqueta={map.get(id)} />) : <span className="text-ln-t4 text-xs">{t('tarefaPainel.nenhumaEtiqueta')}</span>}
+      <button ref={ref} type="button" onClick={() => setOpen((v) => !v)} title={compacto ? valor.map((id) => map.get(id)?.nome).filter(Boolean).join(', ') || undefined : undefined} className={`flex gap-1 text-left rounded-md ${compacto ? 'items-center min-w-0 max-w-full' : 'flex-wrap'} ${FOCO}`}>
+        {compacto ? (valor.length ? (<><EtiquetaChip etiqueta={map.get(valor[0])} />{valor.length > 1 && <span className="text-xs text-ln-t4 tabular shrink-0">+{valor.length - 1}</span>}</>) : <span className="text-ln-t4 text-xs">–</span>)
+          : valor.length ? valor.map((id) => <EtiquetaChip key={id} etiqueta={map.get(id)} />) : <span className="text-ln-t4 text-xs">{t('tarefaPainel.nenhumaEtiqueta')}</span>}
       </button>
       <Popover anchorRef={ref} open={open} onClose={() => setOpen(false)} width={250}>
         <div className="p-1 max-h-[260px] overflow-y-auto">

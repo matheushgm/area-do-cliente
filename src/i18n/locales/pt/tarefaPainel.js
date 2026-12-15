@@ -81,6 +81,13 @@ export default {
   pai: 'pai',
   estaTarefa: 'esta tarefa',
   adicionarSubtarefa: 'Adicionar subtarefa',
+  tabelaSubs: {
+    colunas: 'Colunas das subtarefas',
+    adicionarColuna: 'Adicionar ou tirar colunas',
+    mover: 'Mover {titulo} (setas para cima e para baixo)',
+    arraste: 'Arraste para mudar a ordem',
+    arrasteOrdenada: 'Arraste para mudar a ordem (a ordem da tela vira a manual)',
+  },
   nenhumaSubtarefa: 'Nenhuma subtarefa.',
   // etiquetas
   removerNome: 'Remover {nome}',

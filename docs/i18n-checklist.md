@@ -186,6 +186,7 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/components/Tarefas/GanttLista.jsx`
 - [x] `src/components/Tarefas/GanttView.jsx`
 - [x] `src/components/Tarefas/ColunasLista.jsx`
+- [x] `src/components/Tarefas/SubtarefasTabela.jsx`
 - [x] `src/components/Tarefas/PainelFiltros.jsx`
 - [x] `src/components/Tarefas/PainelView.jsx`
 - [x] `src/components/Tarefas/Campos.jsx`

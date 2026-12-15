@@ -57,6 +57,23 @@ export const COLUNAS_GANTT = [
   { k: 'criada', label: 'Data criada' },
   { k: 'concluida', label: 'Data de conclusão' },
 ]
+// Colunas das subtarefas no painel da tarefa (o Nome, com o status antes dele, é fixo). A Prioridade é a
+// primeira e aparece por padrão; a escolha é de quem usa e vale para todas as tarefas (SubtarefasTabela.jsx).
+export const COLUNAS_SUBTAREFAS = [
+  { k: 'prio', label: 'Prioridade', w: 90 },
+  { k: 'venc', label: 'Vencimento', w: 80 },
+  { k: 'resp', label: 'Responsável', w: 78 },
+  { k: 'tipo', label: 'Tipo de tarefa', w: 150 },
+  { k: 'dificuldade', label: 'Dificuldade', w: 110 },
+  { k: 'departamento', label: 'Departamento', w: 150 },
+  { k: 'etiquetas', label: 'Etiquetas', w: 140 },
+  { k: 'status', label: 'Status', w: 140 },
+  { k: 'estim', label: 'Estimativa', w: 96 },
+  { k: 'sprint', label: 'Sprints', w: 150 },
+  { k: 'criada', label: 'Criada em', w: 92 },
+  { k: 'concluida', label: 'Concluída em', w: 100 },
+]
+export const OCULTAS_SUBTAREFAS = ['tipo', 'dificuldade', 'departamento', 'etiquetas', 'status', 'estim', 'sprint', 'criada', 'concluida']
 export const OCULTAS_GANTT = ['status', 'duracao', 'prio', 'estim', 'tipo', 'sprint', 'cliente', 'criada', 'concluida']
 
 /**
@@ -84,7 +101,7 @@ export function colunasDaView(c, catalogo = COLUNAS_LISTA, ocultasPadrao = []) {
 }
 /** Rótulo traduzido de uma coluna do catálogo (o `label` dos catálogos fica em português). */
 export function rotuloColuna(k, catalogo = COLUNAS_LISTA) {
-  const grupo = catalogo === COLUNAS_GANTT ? 'colunasGantt' : 'colunasLista'
+  const grupo = catalogo === COLUNAS_GANTT ? 'colunasGantt' : catalogo === COLUNAS_SUBTAREFAS ? 'colunasSubtarefas' : 'colunasLista'
   return catalogo.some((x) => x.k === k) ? tr(`tarefas.${grupo}.${k}`) : k
 }
 /** Chaves das colunas visíveis, na ordem da view. */

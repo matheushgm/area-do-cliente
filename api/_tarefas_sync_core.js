@@ -25,7 +25,7 @@
 //
 // Conflito: tarefa editada na Área depois da última sincronização
 // (updated_at > clickup_sync_at) só é sobrescrita se o ClickUp for mais novo.
-import { STATUSES_PADRAO, mapStatuses, mapTarefa, mapComentario, mapAnexos, comAnexosDoClickup, mesmosAnexosDoClickup, mapLista, mapPasta, fazPerfilDe, projetoDaPasta } from './_tarefas_clickup_map.js'
+import { STATUSES_PADRAO, mapStatuses, mapTarefa, mapComentario, mapAnexos, comAnexosDoClickup, mesmosAnexosDoClickup, mapLista, mapPasta, fazPerfilDe, projetoDaPasta, posicaoNaSync } from './_tarefas_clickup_map.js'
 import { reconciliarRelacoes } from './_tarefas_relacoes.js'
 
 const CLICKUP_BASE = 'https://api.clickup.com/api/v2'
@@ -255,7 +255,7 @@ export async function sincronizar({
   const carregarExistentes = async (ids) => {
     const arr = [...ids].filter((id) => !existentes.has(id))
     for (let i = 0; i < arr.length; i += 200) {
-      const { data } = await sb.from('tarefas_itens').select('id, clickup_task_id, parent_id, lista_id, updated_at, clickup_sync_at, clickup_updated_at, status_tipo, arquivada').in('clickup_task_id', arr.slice(i, i + 200))
+      const { data } = await sb.from('tarefas_itens').select('id, clickup_task_id, parent_id, lista_id, updated_at, clickup_sync_at, clickup_updated_at, status_tipo, arquivada, posicao').in('clickup_task_id', arr.slice(i, i + 200))
       for (const r of data || []) existentes.set(r.clickup_task_id, r)
     }
   }
@@ -310,7 +310,7 @@ export async function sincronizar({
     } else {
       resumo.criadas++
     }
-    linhas.set(t.id, { ...row, id: idDe.get(t.id), lista_id: lista.id, _parentCu: t.parent || null, _aberta: row.status_tipo !== 'closed', _novo: !ex })
+    linhas.set(t.id, { ...row, posicao: posicaoNaSync(ex, row), id: idDe.get(t.id), lista_id: lista.id, _parentCu: t.parent || null, _aberta: row.status_tipo !== 'closed', _novo: !ex })
   }
   const presente = (cu) => existentes.has(cu) || linhas.has(cu)
   // profundidade só sobre o que vai ser gravado agora (pai já no banco = 0)
@@ -372,7 +372,7 @@ export async function sincronizar({
     const listasDosSpaces = new Set([...listaPorCu.values()].filter((l) => spacesOk.includes(String(l.clickup_space_id))).map((l) => l.id))
     const abertasAqui = []
     for (let from = 0; ; from += 1000) {
-      const { data, error } = await sb.from('tarefas_itens').select('id, clickup_task_id, lista_id').not('clickup_task_id', 'is', null).neq('status_tipo', 'closed').eq('arquivada', false).range(from, from + 999)
+      const { data, error } = await sb.from('tarefas_itens').select('id, clickup_task_id, lista_id, posicao').not('clickup_task_id', 'is', null).neq('status_tipo', 'closed').eq('arquivada', false).range(from, from + 999)
       if (error) { aviso(`reconciliar: ${error.message}`); break }
       abertasAqui.push(...(data || []).filter((r) => listasDosSpaces.has(r.lista_id)))
       if (!data || data.length < 1000) break
@@ -387,6 +387,7 @@ export async function sincronizar({
         if (!lista) { aviso(`reconciliar ${t.id}: lista desconhecida (${t.list?.id})`); continue }
         const paiEx = t.parent ? (await sb.from('tarefas_itens').select('id').eq('clickup_task_id', t.parent).maybeSingle()).data : null
         const row = { ...mapTarefa(t, perfilDe), id: r.id, lista_id: lista.id, parent_id: paiEx?.id || null, clickup_sync_at: agora, updated_at: agora }
+        row.posicao = posicaoNaSync(r, row)
         delete row.created_at; delete row.criado_por; delete row.criador_nome // linha existente mantém o autor
         const { error } = await sb.from('tarefas_itens').upsert(row, { onConflict: 'clickup_task_id' })
         if (error) aviso(`reconciliar ${t.id}: ${error.message}`); else resumo.reconciliadas++

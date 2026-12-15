@@ -11,7 +11,7 @@ import AnexoPreview from '../UI/AnexoPreview'
 import { tipoDoAnexo, nomeDoAnexo } from '../../lib/anexos'
 import { LIMITE_ANEXO_BYTES, LIMITE_ANEXO_MB } from '../../lib/anexosLimite'
 import {
-  ordenarPorCriacao, fmtDataHora, fmtDataNumerica, descricaoVazia, novoId, progressoChecklists, corDaPessoa, iniciais, DEPARTAMENTOS, rotuloDepartamento,
+  ordenarSubtarefas, fmtDataHora, fmtDataNumerica, descricaoVazia, novoId, progressoChecklists, corDaPessoa, iniciais, DEPARTAMENTOS, rotuloDepartamento,
 } from '../../lib/tarefas'
 import { useI18n } from '../../i18n'
 import {
@@ -20,7 +20,8 @@ import {
 } from './Campos'
 import RelacaoCampo from './RelacaoCampo'
 import { TimerTarefa } from './TimerTarefa'
-import { Secao, ListaSubtarefas } from './SecoesTarefa'
+import { Secao } from './SecoesTarefa'
+import SubtarefasTabela from './SubtarefasTabela'
 import { EtiquetasCampo, RelacoesSecao, HistoricoSecao } from './TarefaExtras'
 import { faseDoCiclo, fmtDiaMes } from '../../lib/vertatask'
 import { extrairMencoes } from '../../lib/pessoas'
@@ -400,7 +401,7 @@ function Comentarios({ item, comentarios, user, membrosMap, onComentar, onExclui
 }
 
 
-// Colunas das linhas de subtarefa: status editável antes do título; vencimento e responsáveis depois.
+// Colunas das linhas de irmã na Hierarquia: status editável antes do título; vencimento e responsáveis depois.
 const inicioSub = (s, statuses, onMudarStatus) => (
   <span onClick={(e) => e.stopPropagation()}><StatusCampo item={s} statuses={statuses} modo="icon" onChange={(st) => onMudarStatus(s, st)} /></span>
 )
@@ -414,10 +415,10 @@ const RECUO = 18
  * Onde a subtarefa fica na árvore: os pais da raiz até o pai direto, as irmãs na ordem
  * da lista com esta destacada no meio delas, e as subtarefas desta logo abaixo dela.
  */
-function Hierarquia({ item, subs, ancestrais, irmas, statuses, membrosMap, onAbrir, onAtualizar, onMudarStatus, onCriarSub }) {
+function Hierarquia({ item, subs, ctxSubs, ancestrais, irmas, statuses, membrosMap, onAbrir, onAtualizar, onMudarStatus, onCriarSub }) {
   const { t } = useI18n()
   const nivel = ancestrais.length
-  const lista = ordenarPorCriacao(irmas?.length ? irmas : [item])
+  const lista = ordenarSubtarefas(irmas?.length ? irmas : [item])
   const recuo = (n) => ({ paddingLeft: 8 + n * RECUO })
   return (
     <div className="flex flex-col">
@@ -442,11 +443,7 @@ function Hierarquia({ item, subs, ancestrais, irmas, statuses, membrosMap, onAbr
           </div>
           {subs.length > 0 && (
             <div style={{ paddingLeft: (nivel + 1) * RECUO }}>
-              <ListaSubtarefas
-                itens={subs.map((x) => ({ ...x, concluida: x.status_tipo === 'closed' }))} onAbrir={onAbrir}
-                inicio={(x) => inicioSub(x, statuses, onMudarStatus)}
-                fim={(x) => fimSub(x, membrosMap, onAtualizar)}
-              />
+              <SubtarefasTabela itens={subs} ctx={ctxSubs} onAbrir={onAbrir} />
             </div>
           )}
         </div>
@@ -514,8 +511,18 @@ export default function TarefaPanel({
   }, [titulo])
 
   if (!item) return <p className="p-4 text-[13px] text-ln-t4">{t('tarefaPainel.selecioneTarefa')}</p>
-  const subs = ordenarPorCriacao(subtarefas || [])
+  const subs = subtarefas || []
   const feitas = subs.filter((s) => s.status_tipo === 'closed').length
+
+  const ctxSubs = {
+    statuses, membros, membrosMap, ciclos, etiquetasMap, onAtualizar, onMudarStatus,
+    renderCelula: (k, s) => {
+      if (k === 'departamento') return <DepartamentoCampo compacto valor={s.departamento || []} onChange={(v) => onAtualizar(s.id, { departamento: v })} />
+      if (k === 'dificuldade') return <DificuldadeCampo valor={s.dificuldade} placeholder="–" onChange={(v) => onAtualizar(s.id, { dificuldade: v })} />
+      if (k === 'etiquetas') return <EtiquetasCampo compacto valor={s.etiquetas || []} etiquetas={etiquetas} onChange={(v) => onAtualizar(s.id, { etiquetas: v })} onCriar={onCriarEtiqueta} />
+      return undefined
+    },
+  }
 
   function salvarTitulo() {
     const novo = titulo.trim()
@@ -587,15 +594,11 @@ export default function TarefaPanel({
       >
         {item.parent_id ? (
           <Hierarquia
-            item={item} subs={subs} ancestrais={ancestrais} irmas={irmas} statuses={statuses} membrosMap={membrosMap}
+            item={item} subs={subs} ctxSubs={ctxSubs} ancestrais={ancestrais} irmas={irmas} statuses={statuses} membrosMap={membrosMap}
             onAbrir={onAbrir} onAtualizar={onAtualizar} onMudarStatus={onMudarStatus} onCriarSub={onCriarSub}
           />
         ) : (
-          <ListaSubtarefas
-            itens={subs.map((s) => ({ ...s, concluida: s.status_tipo === 'closed' }))} onAbrir={onAbrir} onAdicionar={(t) => onCriarSub(item, t)}
-            inicio={(s) => inicioSub(s, statuses, onMudarStatus)}
-            fim={(s) => fimSub(s, membrosMap, onAtualizar)}
-          />
+          <SubtarefasTabela itens={subs} ctx={ctxSubs} onAbrir={onAbrir} onAdicionar={(nome) => onCriarSub(item, nome)} />
         )}
       </Secao>
 

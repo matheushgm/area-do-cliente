@@ -461,7 +461,7 @@ export function useTarefas(user) {
       frente = (data || []).map((r) => r.id).filter((x) => !ids.includes(x))
       ids.push(...frente)
     }
-    const { data: linhas, error: errLer } = await supabase.from('tarefas_itens').select('id, lista_id, parent_id, status, status_tipo, data_conclusao, clickup_task_id').in('id', ids)
+    const { data: linhas, error: errLer } = await supabase.from('tarefas_itens').select('id, lista_id, parent_id, posicao, status, status_tipo, data_conclusao, clickup_task_id').in('id', ids)
     if (errLer) return { error: errLer.message }
     // lista pessoal não vai para o ClickUp: tarefa que já existe lá ficaria nas duas listas
     // (a sincronização a traria de volta para a lista do cliente)
@@ -492,7 +492,11 @@ export function useTarefas(user) {
           if ((st.tipo === 'closed') !== (row.status_tipo === 'closed')) patch.data_conclusao = st.tipo === 'closed' ? new Date().toISOString() : null
         }
       }
-      if (row.id === id && parentId !== undefined && parentId !== row.parent_id) { patch.parent_id = parentId; desfazer.parent_id = row.parent_id }
+      if (row.id === id && parentId !== undefined && parentId !== row.parent_id) {
+        // entra no fim das novas irmãs: a posição antiga só valia entre as da outra mãe
+        Object.assign(patch, { parent_id: parentId, posicao: Date.now() })
+        Object.assign(desfazer, { parent_id: row.parent_id, posicao: row.posicao })
+      }
       if (!Object.keys(patch).length) continue
       const { data, error } = await supabase.from('tarefas_itens').update(patch).eq('id', row.id).select().single()
       if (error) { if (gravadas.length) { mesclar(gravadas); agendarPush() } return { error: error.message } }
