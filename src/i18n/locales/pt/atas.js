@@ -65,6 +65,7 @@ export default {
     mudancas: 'Conferir no cadastro do cliente',
     mudancasAjuda: 'A IA notou estas mudanças na conversa. Nada foi alterado: atualize o cadastro, a Calculadora de ROI ou o Planejamento se for o caso.',
     transcricao: 'Transcrição da reunião',
+    transcricaoBotao: 'Transcrição',
     semTranscricao: 'A transcrição desta ata não foi guardada.',
     selo: 'Rascunho da IA',
     rascunhoTitulo: 'Rascunho gerado pela IA',

@@ -572,9 +572,10 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   `api/meeting-minute.js` só responde GET. `internal_signatures`, `client_signature` e `client_acknowledgements` ficaram no banco, sem uso.
 - **Rascunho:** `status = 'rascunho'` só vem da busca do Meet; "Salvar ata" vira `revisada` (aprovar tarefa não muda o status). Rascunho não
   compartilha e não aparece no portal nem no link público (`api/portal.js` e `api/meeting-minute.js` filtram `status=eq.revisada`).
-- **Layout da ata (2026-12-15):** título, data, pessoas e links no topo; Resumo e Decisões à esquerda (2/3), Atenção, "Conferir no
-  cadastro" e números à direita; Próximos passos na largura toda; IA e transcrição no fim (numa ata em branco a IA vem antes do texto).
-  Os textos leem como página e viram campo ao passar o mouse (`TEXTO_LIVRE`, altura por `field-sizing`).
+- **Layout da ata (2026-12-15, pedido do Matheus):** uma coluna só: título, data, pessoas e links; Resumo, Decisões e Atenção; "Conferir no
+  cadastro"; anotações do Gemini; números; Próximos passos. "Preencher com IA" e "Transcrição" são botões da barra do topo e abrem em `Modal`
+  (montados fora da barra: o `backdrop-blur` dela prenderia a janela). Os textos leem como página e viram campo ao passar o mouse
+  (`TEXTO_LIVRE`, altura por `field-sizing`).
 - **Próximo passo = rascunho de tarefa** (`src/components/Atas/TarefasDaAta.jsx`, 2026-12-15, pedido do Matheus): a mesma `ListaView`
   do VertaTask e, ao clicar, o mesmo painel lateral da tarefa nova (`NovaTarefaPanel` com `onMudar`: mostra também cycle, etiquetas e
   dificuldade). O passo guarda `title`/`owner`/`due_date`/`lado`/`responsaveis`, que o cliente lê, e **todo o resto em `tarefa`**, que é

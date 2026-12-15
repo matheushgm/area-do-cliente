@@ -147,7 +147,7 @@ export function etiquetaDaAcao(acao) {
 }
 
 // ─── Retrato dos números ─────────────────────────────────────────────────────
-export function RetratoAta({ retrato, emColuna = false }) {
+export function RetratoAta({ retrato }) {
   const { t } = useI18n()
   if (!retrato) return null
   const acima = retrato.cpl != null && retrato.cplMeta != null && retrato.cpl > retrato.cplMeta
@@ -158,7 +158,7 @@ export function RetratoAta({ retrato, emColuna = false }) {
       retrato.cplMeta != null ? t('atas.retrato.meta', { valor: fmtCurrency(retrato.cplMeta, 2) }) : null],
   ]
   return (
-    <div className="glass-card p-5 space-y-3" title={emColuna ? t('atas.retrato.ajuda') : undefined}>
+    <div className="glass-card p-5 space-y-3">
       <div className="flex items-center gap-2 flex-wrap">
         <BarChart3 className="w-4 h-4 text-rl-green" />
         <h4 className="text-xs font-bold uppercase tracking-wider text-rl-text">{t('atas.retrato.titulo')}</h4>
@@ -166,16 +166,16 @@ export function RetratoAta({ retrato, emColuna = false }) {
           {t('atas.retrato.periodo', { de: fmtDate(retrato.de), ate: fmtDate(retrato.ate) })}
         </span>
       </div>
-      <div className={emColuna ? 'divide-y divide-rl-border/60' : 'grid grid-cols-1 sm:grid-cols-3 gap-3'}>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {itens.map(([rotulo, valor, sub], i) => (
-          <div key={rotulo} className={emColuna ? 'flex items-baseline gap-2 flex-wrap py-2' : 'rounded-xl border border-rl-border bg-rl-surface/40 p-3'}>
+          <div key={rotulo} className="rounded-xl border border-rl-border bg-rl-surface/40 p-3">
             <p className="text-2xs font-bold uppercase tracking-wider text-rl-muted">{rotulo}</p>
-            <p className={`font-black leading-tight ${emColuna ? 'ml-auto text-sm' : 'text-lg mt-1'} ${i === 2 && acima ? 'text-rl-red' : 'text-rl-text'}`}>{valor}</p>
-            {sub && <p className={`text-2xs text-rl-muted ${emColuna ? 'w-full text-right' : 'mt-0.5'}`}>{sub}</p>}
+            <p className={`text-lg font-black leading-tight mt-1 ${i === 2 && acima ? 'text-rl-red' : 'text-rl-text'}`}>{valor}</p>
+            {sub && <p className="text-2xs text-rl-muted mt-0.5">{sub}</p>}
           </div>
         ))}
       </div>
-      {!emColuna && <p className="text-2xs text-rl-muted">{t('atas.retrato.ajuda')}</p>}
+      <p className="text-2xs text-rl-muted">{t('atas.retrato.ajuda')}</p>
     </div>
   )
 }
@@ -184,9 +184,9 @@ export function RetratoAta({ retrato, emColuna = false }) {
 // `rows` é a estimativa para o navegador que ainda não tem isso.
 const TEXTO_LIVRE = 'block w-[calc(100%+1rem)] -mx-2 px-2 py-1.5 rounded-lg border border-transparent bg-transparent text-rl-text placeholder:text-rl-muted hover:border-rl-border focus:border-rl-purple focus:outline-none transition-colors'
 const ROTULO = 'flex items-center gap-1.5 text-2xs font-semibold text-rl-muted mb-1.5 uppercase tracking-wider'
-const linhasDe = (texto, porLinha) => Math.min(40, String(texto || '').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / porLinha)), 0))
+const linhasDe = (texto) => Math.min(40, String(texto || '').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 110)), 0))
 
-function SecaoTexto({ sec, valor, porLinha, onChange }) {
+function SecaoTexto({ sec, valor, onChange }) {
   return (
     <div>
       <label htmlFor={`ata-${sec.id}`} title={sec.description} className="flex items-center gap-1.5 text-sm font-semibold text-rl-text mb-1">
@@ -196,7 +196,7 @@ function SecaoTexto({ sec, valor, porLinha, onChange }) {
         id={`ata-${sec.id}`}
         value={valor || ''}
         onChange={(e) => onChange(e.target.value)}
-        rows={Math.max(3, linhasDe(valor, porLinha))}
+        rows={Math.max(3, linhasDe(valor))}
         placeholder={sec.placeholder}
         className={`${TEXTO_LIVRE} text-sm leading-relaxed resize-none min-h-[5rem] [field-sizing:content]`}
       />
@@ -218,6 +218,7 @@ function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClo
   const [template,     setTemplate]     = useState(initial?.template || {})
   const [actions,      setActions]      = useState(Array.isArray(initial?.next_actions) ? initial.next_actions : [])
   const [saving,       setSaving]       = useState(false)
+  const [janela,       setJanela]       = useState(null) // 'ia' | 'transcricao'
   const [aprovando,    setAprovando]    = useState(null) // ids dos passos que estão virando tarefa
   const [confirmar, dialogo] = useConfirmar()
   const rascunho = initial?.status === 'rascunho'
@@ -250,10 +251,6 @@ function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClo
 
   // Seções antigas só aparecem se a ata já as tinha preenchidas.
   const secoes = TEMPLATE_SECTIONS.filter((s) => !s.antiga || (initial?.template?.[s.id] || '').trim())
-
-  // Ata em branco começa pela IA; com texto, ela vai para o fim da página. Decidido ao abrir, para não pular enquanto a pessoa digita.
-  const [comecouVazia] = useState(() => !secoes.some((s) => (initial?.template?.[s.id] || '').trim()))
-  const preencherIA = <PreencherComIA projectId={projectId} data={meetingDate} onGerado={aplicarIA} />
 
   // Grava o que está na tela e devolve a linha do banco (null se falhou).
   async function gravar(status) {
@@ -357,20 +354,29 @@ function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClo
     <div className="space-y-5">
       {/* Header com voltar/salvar */}
       <div className="flex items-center justify-between gap-2 sticky top-0 bg-rl-bg/95 backdrop-blur z-10 -mx-2 px-2 py-2 border-b border-rl-border">
-        <button onClick={sair} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-rl-muted hover:text-rl-text hover:bg-rl-surface transition">
-          <ArrowLeft className="w-4 h-4" /> {t('comum.voltar')}
+        <button onClick={sair} aria-label={t('comum.voltar')} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-rl-muted hover:text-rl-text hover:bg-rl-surface transition">
+          <ArrowLeft className="w-4 h-4" /> <span className="hidden sm:inline">{t('comum.voltar')}</span>
         </button>
         <div className="flex items-center gap-2">
+          <button type="button" onClick={() => setJanela('ia')} disabled={ocupado} className="btn-soft btn-sm" aria-label={t('atas.ia.titulo')} title={t('atas.ia.subtitulo')}>
+            <Sparkles className="w-4 h-4" /> <span className="hidden md:inline">{t('atas.ia.titulo')}</span>
+          </button>
+          {initial?.id && initial.origem && initial.origem !== 'manual' && (
+            <button type="button" onClick={() => setJanela('transcricao')} className="btn-secondary btn-sm" aria-label={t('atas.ia.transcricao')} title={t('atas.ia.transcricao')}>
+              <FileText className="w-4 h-4" /> <span className="hidden md:inline">{t('atas.ia.transcricaoBotao')}</span>
+            </button>
+          )}
           {initial?.id && (
             <button
               type="button"
+              aria-label={t('atas.compartilhar')}
               onClick={() => onShare(initial)}
               disabled={rascunho || ocupado}
               className="btn-secondary btn-sm"
               title={rascunho ? t('atas.ia.revisarAntes') : t('atas.compartilharTitulo')}
             >
               {copiado ? <Check className="w-4 h-4 text-rl-green" /> : <Link2 className="w-4 h-4" />}
-              {copiado ? t('atas.linkCopiadoBotao') : t('atas.compartilhar')}
+              <span className="hidden md:inline">{copiado ? t('atas.linkCopiadoBotao') : t('atas.compartilhar')}</span>
             </button>
           )}
           <button type="button" onClick={salvar} disabled={ocupado || !title.trim() || !meetingDate} className="btn-primary btn-sm">
@@ -426,34 +432,22 @@ function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClo
           <DocumentosAta documentos={ia?.documentos} />
         </div>
 
-        {comecouVazia && preencherIA}
-
-        {/* O texto da reunião à esquerda; o que pede cuidado e os números à direita */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
-          <div className="space-y-5 lg:col-span-2 min-w-0">
-            <div className="glass-card p-5 space-y-5">
-              {secoes.filter((s) => s.id !== 'pontos_atencao').map((sec) => <SecaoTexto key={sec.id} sec={sec} valor={template[sec.id]} porLinha={85} onChange={(v) => setField(sec.id, v)} />)}
-            </div>
-            <AnotacoesNaIntegra minuteId={initial?.id} template={template} onTemplate={setTemplate} />
-          </div>
-          <div className="space-y-5 min-w-0">
-            <div className="glass-card p-5">
-              {secoes.filter((s) => s.id === 'pontos_atencao').map((sec) => <SecaoTexto key={sec.id} sec={sec} valor={template[sec.id]} porLinha={40} onChange={(v) => setField(sec.id, v)} />)}
-            </div>
-            <MudancasIA mudancas={ia?.mudancas} />
-            <RetratoAta retrato={template.retrato} emColuna />
-          </div>
+        <div className="glass-card p-5 space-y-5">
+          {secoes.map((sec) => <SecaoTexto key={sec.id} sec={sec} valor={template[sec.id]} onChange={(v) => setField(sec.id, v)} />)}
         </div>
+        <MudancasIA mudancas={ia?.mudancas} />
+        <AnotacoesNaIntegra minuteId={initial?.id} template={template} onTemplate={setTemplate} />
+        <RetratoAta retrato={template.retrato} />
 
         <TarefasDaAta
           passos={actions} onPassos={setActions} projectId={projectId} user={currentUser} membros={members}
           ocupado={ocupado} aprovando={aprovando} onAprovar={aprovar}
         />
-
-        {!comecouVazia && preencherIA}
       </fieldset>
 
-      {initial?.id && initial.origem && initial.origem !== 'manual' && <TranscricaoAta minuteId={initial.id} />}
+      {/* fora do cabeçalho: o desfoque dele prenderia a janela lá dentro */}
+      <PreencherComIA aberto={janela === 'ia'} onFechar={() => setJanela(null)} projectId={projectId} data={meetingDate} onGerado={aplicarIA} />
+      {janela === 'transcricao' && <TranscricaoAta minuteId={initial.id} onFechar={() => setJanela(null)} />}
       {dialogo}
     </div>
   )

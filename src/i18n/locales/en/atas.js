@@ -64,6 +64,7 @@ export default {
     mudancas: 'Check in the client record',
     mudancasAjuda: 'The AI noticed these changes in the conversation. Nothing was changed: update the client record, the ROI Calculator or the Planning if needed.',
     transcricao: 'Meeting transcript',
+    transcricaoBotao: 'Transcript',
     semTranscricao: "This meeting's transcript was not saved.",
     selo: 'AI draft',
     rascunhoTitulo: 'Draft written by AI',
