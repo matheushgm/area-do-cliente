@@ -572,11 +572,20 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   `api/meeting-minute.js` só responde GET. `internal_signatures`, `client_signature` e `client_acknowledgements` ficaram no banco, sem uso.
 - **Rascunho:** `status = 'rascunho'` só vem da busca do Meet; "Salvar ata" vira `revisada` (aprovar tarefa não muda o status). Rascunho não
   compartilha e não aparece no portal nem no link público (`api/portal.js` e `api/meeting-minute.js` filtram `status=eq.revisada`).
-- **Aprovar tarefas** (`criarTarefasDaAta` em `src/lib/atasTarefas.js`; "Aprovar" no passo, "Aprovar selecionadas" pelos
-  checkboxes ou "Aprovar todas", que pula os `done` das atas antigas; também no rascunho): grava o que está
-  na tela e cria um passo = uma tarefa na lista Geral do cliente, com o token de quem
-  clicou (vai ao ClickUp pela outbox); passo do cliente vai para o usuário Cliente. Passo com `tarefa_id` fica só
-  para leitura, com o link (dali em diante edita-se a tarefa), e mostra "Concluída" pela tarefa.
+- **Layout da ata (2026-12-15):** título, data, pessoas e links no topo; Resumo e Decisões à esquerda (2/3), Atenção, "Conferir no
+  cadastro" e números à direita; Próximos passos na largura toda; IA e transcrição no fim (numa ata em branco a IA vem antes do texto).
+  Os textos leem como página e viram campo ao passar o mouse (`TEXTO_LIVRE`, altura por `field-sizing`).
+- **Próximo passo = rascunho de tarefa** (`src/components/Atas/TarefasDaAta.jsx`, 2026-12-15, pedido do Matheus): a mesma `ListaView`
+  do VertaTask e, ao clicar, o mesmo painel lateral da tarefa nova (`NovaTarefaPanel` com `onMudar`: mostra também cycle, etiquetas e
+  dificuldade). O passo guarda `title`/`owner`/`due_date`/`lado`/`responsaveis`, que o cliente lê, e **todo o resto em `tarefa`**, que é
+  interno: `passosPublicos` (`api/_ata_publica.js`) tira essa chave do link público e do portal. Ida e volta em `tarefaDoPasso` e
+  `editarPasso` (`src/lib/atasTarefas.js`); campo novo da tarefa entra em `tarefa`, nunca solto no passo. Anexos, comentários e timer só
+  existem depois de criada, como na tarefa nova do VertaTask.
+- **Aprovar** (linha, painel, "Aprovar selecionadas" ou "Aprovar todas", que pula os `done` das atas antigas; também no rascunho): sem
+  nome, responsável ou vencimento (`camposFaltando`) nada é criado, nem as completas do grupo, e um aviso lista o que falta em cada uma.
+  Salvar a ata com passo incompleto continua liberado. `criarTarefasDaAta` grava o que está na tela e cria a tarefa (com subtarefas e relações)
+  pelo `criarTarefa` do `useTarefas`, na lista escolhida (padrão: Geral), com a descrição terminando no link da ata. Passo do cliente
+  já vem com o usuário Cliente de responsável. Passo com `tarefa_id` fica só para leitura, com o link para o VertaTask.
 - **Busca do Meet** (`api/_meet.js`, `api/_meet_varrer.js`, a cada 10 min pelo pg_cron da 177, que chama `GET /api/ata-ia`;
   o plano Hobby só aceita **12 funções Node** por deploy e hoje são 9; as edge não contam): a conta de serviço do
   `GCHAT_SA_KEY` age como cada pessoa com `google_chat_id` (delegação para o domínio, escopos `ESCOPOS_MEET`, só leitura),
@@ -589,7 +598,7 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   squad (sem AM, o organizador) por mensagem direta com o link `/cliente/:id/atas?ata=`. Sem cliente e com convidado de
   fora = `sem_cliente`, listado no módulo de atas ("É deste cliente" gera a ata e aprende o domínio); só quem organizou a reunião, ou admin, vê, liga e descarta. A Meet API apaga a
   transcrição 30 dias depois da reunião. `meet_reunioes`/`meet_dominios` só com a chave de serviço.
-- Self-check: `node scripts/ata_ia.check.mjs`.
+- Self-check: `node scripts/ata_ia.check.mjs` e `node scripts/atas_tarefas.check.mjs`.
 
 ### Roteiros de vídeo do Criativos com IA (habilidade, 2026-11-03)
 

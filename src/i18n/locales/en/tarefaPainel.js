@@ -170,5 +170,6 @@ export default {
     tirarSubtarefa: 'Remove subtask {titulo}',
     relacaoNaLista: 'This relationship is already on the list',
     criarTarefa: 'Create task',
+    obrigatorio: 'required to approve',
   },
 }

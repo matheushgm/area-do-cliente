@@ -81,6 +81,7 @@ const squads = [{ id: SQUAD_ID, name: 'Caça ROI', emoji: '🏹', members: [{ pr
 const teamMembers = [
   { id: P1, name: 'Matheus Martins', avatar: 'MM', clickup_user_id: 1, clickupUserId: 1 },
   { id: P2, name: 'Bárbara Luiza', avatar: 'BL', clickup_user_id: 2, clickupUserId: 2 },
+  { id: '00000000-0000-4000-8000-0000000000c1', name: 'Cliente', avatar: 'CL', clickup_user_id: 84048101, clickupUserId: 84048101 }, // recebe os passos do cliente
 ]
 const user = { id: P1, name: 'Matheus Martins', email: 'matheus@revenuelab.com.br', role: 'admin' }
 

@@ -1,4 +1,5 @@
 import { jsonCors, preflight, sb, msg } from './_http.js'
+import { passosPublicos } from './_ata_publica.js'
 // Edge Function pública da ata compartilhada com o cliente: só leitura, validada pelo share_token (sem JWT).
 // Até 15/12/2026 o cliente também marcava ciência e assinava aqui; as assinaturas antigas continuam no banco.
 export const config = { runtime: 'edge' }
@@ -40,7 +41,7 @@ export default async function handler(req) {
       ? projects[0].company_name
       : ''
 
-    return json({ minute, companyName })
+    return json({ minute: { ...minute, next_actions: passosPublicos(minute.next_actions) }, companyName })
   }
 
   return json({ error: msg(req, { pt: 'Método não permitido.', en: 'Method not allowed.' }) }, 405)

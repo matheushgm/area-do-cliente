@@ -2,13 +2,16 @@
 // propriedades e só então confirma em "Criar tarefa" (Ctrl+Enter). Nada vai para o banco antes.
 // Usado pelo "+ Tarefa" e pelo atalho C da AreaTarefas (em Minhas/Todas a lista é escolhida aqui).
 // Subtarefas, relações e checklists também ficam no rascunho e são criados junto (AreaTarefas).
+// Com `onMudar` o rascunho é de quem chama (próximos passos da ata, TarefasDaAta): cada mudança sai na hora,
+// `inicial` traz o valor atual, e aparecem também cycle, etiquetas e dificuldade.
 import { useMemo, useRef, useState, useEffect } from 'react'
 import { Loader2, ChevronDown, X } from 'lucide-react'
 import MarkdownEditor from '../Editor/MarkdownEditor'
-import { StatusCampo, ResponsavelCampo, PrioridadeCampo, DataCampo, limitesInicio, limitesVencimento, EstimativaCampo, TipoTarefaCampo, Popover, ListasBusca, FOCO } from './Campos'
+import { StatusCampo, ResponsavelCampo, PrioridadeCampo, DataCampo, limitesInicio, limitesVencimento, EstimativaCampo, TipoTarefaCampo, Popover, ListasBusca, DificuldadeCampo, FOCO } from './Campos'
 import { Propriedade, DepartamentoCampo, Checklists } from './TarefaPanel'
 import { Secao, ListaSubtarefas, ListaRelacoes } from './SecoesTarefa'
-import { TIPOS_RELACAO, ROTULO_DIRETO } from './TarefaExtras'
+import { TIPOS_RELACAO, ROTULO_DIRETO, EtiquetasCampo } from './TarefaExtras'
+import RelacaoCampo from './RelacaoCampo'
 import { useBuscaRelacao } from '../../hooks/useBuscaRelacao'
 import { useCapacidadeResponsaveis } from '../../hooks/useCapacidadeResponsaveis'
 import { fmtCurto, fmtHoras, COR_PONTO } from './Calendario'
@@ -62,18 +65,28 @@ function SugestaoVencimento({ capacidade, valor, min, onUsar }) {
 /**
  * grupos = [{ pasta, listas }] com as listas que podem receber a tarefa; inicial = valores
  * pré-preenchidos (lista_id, responsaveis). onCriar(payload) devolve { data } ou { error }.
+ * Só com onMudar: topo = linhas antes das propriedades; faltando = campos marcados como obrigatórios.
  */
-export default function NovaTarefaPanel({ grupos, listasMap, inicial, membros, membrosMap, onCriar, onCancelar }) {
+export default function NovaTarefaPanel({
+  grupos, listasMap, inicial, membros, membrosMap, onCriar, onCancelar,
+  onMudar = null, topo = null, faltando = [], ciclos = [], etiquetas = [], onCriarEtiqueta, rotuloCriar = null,
+}) {
   const { t } = useI18n()
-  const [f, setF] = useState(() => ({
+  const [proprio, setProprio] = useState(() => ({
     titulo: '', descricao: '', prioridade: null, data_inicio: null, data_vencimento: null, estimativa_min: null,
     tipo_tarefa: null, departamento: [], responsaveis: [], status: null, subtarefas: [], relacoes: [], checklists: [], recorrencia: null, ...inicial,
   }))
+  const f = onMudar ? inicial : proprio
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
   const tituloRef = useRef(null)
   useEffect(() => { tituloRef.current?.focus() }, [])
-  const mudar = (patch) => { setF((p) => ({ ...p, ...patch })); setErro('') }
+  const mudar = (patch) => {
+    if (onMudar) onMudar(patch)
+    else setProprio((p) => ({ ...p, ...patch }))
+    setErro('')
+  }
+  const obrigatorio = (campo) => faltando.includes(campo) && <span className="text-2xs font-medium text-ln-red whitespace-nowrap">{t('tarefaPainel.nova.obrigatorio')}</span>
 
   const lista = f.lista_id ? listasMap.get(f.lista_id) : null
   // relações: a busca conhece o cliente pela lista escolhida (a tarefa ainda não existe)
@@ -111,13 +124,14 @@ export default function NovaTarefaPanel({ grupos, listasMap, inicial, membros, m
             rows={1}
             placeholder={t('tarefaPainel.nova.nomeTarefa')}
             aria-label={t('tarefaPainel.tituloTarefa')}
-            className="w-full bg-transparent text-xl font-semibold tracking-[-0.01em] leading-tight outline-none resize-none rounded-md -mx-1 px-1 text-ln-t1 placeholder:text-ln-t4 hover:bg-ln-ink/[0.03] focus:bg-ln-ink/[0.04]"
+            className="w-full bg-transparent text-xl font-semibold tracking-[-0.01em] leading-tight outline-none resize-none [field-sizing:content] rounded-md -mx-1 px-1 pb-1 text-ln-t1 placeholder:text-ln-t4 hover:bg-ln-ink/[0.03] focus:bg-ln-ink/[0.04]"
           />
         </header>
 
         <section>
           <p className="ln-label">{t('tarefaPainel.propriedades')}</p>
           <dl className="flex flex-col">
+            {topo}
             <Propriedade label={t('tarefaPainel.prop.lista')}>
               <ListaCampo grupos={grupos} valor={f.lista_id} onChange={(id) => mudar({ lista_id: id })} />
             </Propriedade>
@@ -126,6 +140,7 @@ export default function NovaTarefaPanel({ grupos, listasMap, inicial, membros, m
             </Propriedade>
             <Propriedade label={t('tarefaPainel.prop.responsaveis')}>
               <ResponsavelCampo item={{ responsaveis: f.responsaveis, responsaveis_extra: [] }} membros={membros} membrosMap={membrosMap} size={16} max={4} comNome onChange={(ids) => mudar({ responsaveis: ids })} />
+              {obrigatorio('responsaveis')}
             </Propriedade>
             <Propriedade label={t('tarefaPainel.prop.prioridade')}><PrioridadeCampo valor={f.prioridade} onChange={(v) => mudar({ prioridade: v })} /></Propriedade>
             <Propriedade label={t('tarefaPainel.prop.inicio')}><DataCampo valor={f.data_inicio} placeholder={t('tarefaPainel.definir')} {...limitesInicio(f)} onChange={(v) => mudar({ data_inicio: v })} /></Propriedade>
@@ -136,9 +151,19 @@ export default function NovaTarefaPanel({ grupos, listasMap, inicial, membros, m
                 onRecorrencia={(regra, venc) => mudar(regra && venc ? { recorrencia: regra, data_vencimento: deInputDate(venc) } : { recorrencia: regra })}
               />
               <SugestaoVencimento capacidade={capacidade} valor={f.data_vencimento} min={f.data_inicio} onUsar={(d) => mudar({ data_vencimento: deInputDate(d) })} />
+              {obrigatorio('data_vencimento')}
             </Propriedade>
+            {onMudar && (<>
+              <Propriedade label={t('tarefaPainel.prop.cycle')}>
+                <RelacaoCampo valor={f.ciclo_id} vazio={t('tarefaPainel.nenhumCycle')} opcoes={ciclos.map((c) => ({ id: c.id, rotulo: c.nome }))} onChange={(v) => mudar({ ciclo_id: v })} />
+              </Propriedade>
+              <Propriedade label={t('tarefaPainel.prop.etiquetas')}>
+                <EtiquetasCampo valor={f.etiquetas} etiquetas={etiquetas} onChange={(v) => mudar({ etiquetas: v })} onCriar={onCriarEtiqueta} />
+              </Propriedade>
+            </>)}
             <Propriedade label={t('tarefaPainel.prop.estimativa')}><EstimativaCampo valor={f.estimativa_min} onChange={(v) => mudar({ estimativa_min: v })} /></Propriedade>
             <Propriedade label={t('tarefaPainel.prop.tipo')}><TipoTarefaCampo valor={f.tipo_tarefa} onChange={(v) => mudar({ tipo_tarefa: v })} /></Propriedade>
+            {onMudar && <Propriedade label={t('tarefaPainel.prop.dificuldade')}><DificuldadeCampo valor={f.dificuldade} onChange={(v) => mudar({ dificuldade: v })} /></Propriedade>}
             <Propriedade label={t('tarefaPainel.prop.departamento')}><DepartamentoCampo valor={f.departamento} onChange={(v) => mudar({ departamento: v })} /></Propriedade>
           </dl>
         </section>
@@ -181,9 +206,9 @@ export default function NovaTarefaPanel({ grupos, listasMap, inicial, membros, m
       <div className="shrink-0 flex items-center gap-2 px-4 py-3 border-t border-ln-ink/[0.06]">
         {erro && <span className="text-xs text-ln-red truncate" role="alert">{erro}</span>}
         <span className="ml-auto text-2xs text-ln-t4 hidden sm:inline-flex items-center gap-1"><kbd className="ln-kbd">Ctrl</kbd>+<kbd className="ln-kbd">Enter</kbd></span>
-        <button type="button" onClick={onCancelar} className="ln-pill">{t('comum.cancelar')}</button>
+        <button type="button" onClick={onCancelar} className="ln-pill">{t(onMudar ? 'comum.fechar' : 'comum.cancelar')}</button>
         <button type="button" onClick={criar} disabled={salvando} className="ln-primary inline-flex items-center gap-1.5 disabled:opacity-60">
-          {salvando && <Loader2 className="w-3.5 h-3.5 animate-spin" />} {t('tarefaPainel.nova.criarTarefa')}
+          {salvando && <Loader2 className="w-3.5 h-3.5 animate-spin" />} {rotuloCriar || t('tarefaPainel.nova.criarTarefa')}
         </button>
       </div>
     </div>

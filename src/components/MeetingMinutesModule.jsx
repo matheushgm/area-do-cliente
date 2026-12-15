@@ -2,24 +2,22 @@ import { fmtDate, todayISO, fmtCurrency, fmtNum } from '../lib/utils'
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { lerRetrato, periodoDoRetrato } from '../lib/retratoAta'
-import { criarTarefasDaAta, passosSemTarefa } from '../lib/atasTarefas'
+import { criarTarefasDaAta } from '../lib/atasTarefas'
 import { PreencherComIA, MudancasIA, TranscricaoAta, ReunioesSemCliente, DocumentosAta, AnotacoesNaIntegra } from './Atas/AtaIA'
-import { ResponsavelCampo, DataCampo } from './Tarefas/Campos'
+import TarefasDaAta from './Atas/TarefasDaAta'
 import AtasTabela from './Atas/AtasTabela'
 import { useConfirmar } from './Tarefas/Confirmacao'
-import PessoaAvatar from './UI/PessoaAvatar'
-import { paraInputDate } from '../lib/tarefas'
 import { useApp } from '../context/AppContext'
 import Modal from './UI/Modal'
 import Toast from './UI/Toast'
 import { useToast } from '../hooks/useToast'
 import { useI18n, t as tGlobal } from '../i18n'
 import {
-  FileText, Plus, Calendar, Video, Users, Trash2,
+  FileText, Plus, Calendar, Video, Users,
   X, Loader2, ExternalLink, Save, ArrowLeft,
   Megaphone, ShoppingCart, Target, Lightbulb, AlertTriangle,
-  TrendingUp, CheckSquare, Link2, Check, CheckCircle2,
-  UserCircle2, ChevronDown, Flag, BarChart3, Sparkles,
+  TrendingUp, CheckSquare, Link2, Check,
+  ChevronDown, Flag, BarChart3, Sparkles,
 } from 'lucide-react'
 
 // Iniciais de um nome pra fallback de avatar (ex.: "João Silva" → "JS")
@@ -106,14 +104,14 @@ function ParticipantsSelect({ members, selectedIds, onChange }) {
 // retrato automático dos números. As seções `antiga` vêm do template anterior (até
 // 14/12/2026): só aparecem nas atas que as preencheram, para nada sumir delas.
 const SECOES_BASE = [
-  { id: 'resumo',         Icon: FileText,      color: 'text-rl-cyan',   rows: 4 },
-  { id: 'decisoes',       Icon: Flag,          color: 'text-rl-purple', rows: 4 },
-  { id: 'pontos_atencao', Icon: AlertTriangle, color: 'text-rl-gold',   rows: 3 },
-  { id: 'resultados',           Icon: TrendingUp,  color: 'text-rl-green',  rows: 4, antiga: true },
-  { id: 'metricas',             Icon: Target,      color: 'text-rl-purple', rows: 4, antiga: true },
-  { id: 'discussoes',           Icon: Lightbulb,   color: 'text-rl-cyan',   rows: 4, antiga: true },
-  { id: 'compromissos_cliente', Icon: Users,       color: 'text-rl-gold',   rows: 3, antiga: true },
-  { id: 'compromissos_agencia', Icon: CheckSquare, color: 'text-rl-purple', rows: 3, antiga: true },
+  { id: 'resumo',         Icon: FileText,      color: 'text-rl-cyan' },
+  { id: 'decisoes',       Icon: Flag,          color: 'text-rl-purple' },
+  { id: 'pontos_atencao', Icon: AlertTriangle, color: 'text-rl-gold' },
+  { id: 'resultados',           Icon: TrendingUp,  color: 'text-rl-green', antiga: true },
+  { id: 'metricas',             Icon: Target,      color: 'text-rl-purple', antiga: true },
+  { id: 'discussoes',           Icon: Lightbulb,   color: 'text-rl-cyan', antiga: true },
+  { id: 'compromissos_cliente', Icon: Users,       color: 'text-rl-gold', antiga: true },
+  { id: 'compromissos_agencia', Icon: CheckSquare, color: 'text-rl-purple', antiga: true },
 ]
 
 // Próximos passos antigos eram separados por área (marketing/vendas); os novos dizem
@@ -149,7 +147,7 @@ export function etiquetaDaAcao(acao) {
 }
 
 // ─── Retrato dos números ─────────────────────────────────────────────────────
-export function RetratoAta({ retrato }) {
+export function RetratoAta({ retrato, emColuna = false }) {
   const { t } = useI18n()
   if (!retrato) return null
   const acima = retrato.cpl != null && retrato.cplMeta != null && retrato.cpl > retrato.cplMeta
@@ -160,7 +158,7 @@ export function RetratoAta({ retrato }) {
       retrato.cplMeta != null ? t('atas.retrato.meta', { valor: fmtCurrency(retrato.cplMeta, 2) }) : null],
   ]
   return (
-    <div className="glass-card p-5 space-y-3">
+    <div className="glass-card p-5 space-y-3" title={emColuna ? t('atas.retrato.ajuda') : undefined}>
       <div className="flex items-center gap-2 flex-wrap">
         <BarChart3 className="w-4 h-4 text-rl-green" />
         <h4 className="text-xs font-bold uppercase tracking-wider text-rl-text">{t('atas.retrato.titulo')}</h4>
@@ -168,22 +166,43 @@ export function RetratoAta({ retrato }) {
           {t('atas.retrato.periodo', { de: fmtDate(retrato.de), ate: fmtDate(retrato.ate) })}
         </span>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className={emColuna ? 'divide-y divide-rl-border/60' : 'grid grid-cols-1 sm:grid-cols-3 gap-3'}>
         {itens.map(([rotulo, valor, sub], i) => (
-          <div key={rotulo} className="rounded-xl border border-rl-border bg-rl-surface/40 p-3">
+          <div key={rotulo} className={emColuna ? 'flex items-baseline gap-2 flex-wrap py-2' : 'rounded-xl border border-rl-border bg-rl-surface/40 p-3'}>
             <p className="text-2xs font-bold uppercase tracking-wider text-rl-muted">{rotulo}</p>
-            <p className={`text-lg font-black leading-tight mt-1 ${i === 2 && acima ? 'text-rl-red' : 'text-rl-text'}`}>{valor}</p>
-            {sub && <p className="text-2xs text-rl-muted mt-0.5">{sub}</p>}
+            <p className={`font-black leading-tight ${emColuna ? 'ml-auto text-sm' : 'text-lg mt-1'} ${i === 2 && acima ? 'text-rl-red' : 'text-rl-text'}`}>{valor}</p>
+            {sub && <p className={`text-2xs text-rl-muted ${emColuna ? 'w-full text-right' : 'mt-0.5'}`}>{sub}</p>}
           </div>
         ))}
       </div>
-      <p className="text-2xs text-rl-muted">{t('atas.retrato.ajuda')}</p>
+      {!emColuna && <p className="text-2xs text-rl-muted">{t('atas.retrato.ajuda')}</p>}
     </div>
   )
 }
 
-// Linhas que o texto ocupa, contando as que quebram: a caixa abre mostrando tudo, sem rolagem dentro dela.
-const linhasDe = (texto, minimo) => Math.max(minimo, Math.min(40, String(texto || '').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 110)), 0)))
+// Texto da ata: lê como página e vira campo ao passar o mouse ou clicar. A altura acompanha o texto (field-sizing);
+// `rows` é a estimativa para o navegador que ainda não tem isso.
+const TEXTO_LIVRE = 'block w-[calc(100%+1rem)] -mx-2 px-2 py-1.5 rounded-lg border border-transparent bg-transparent text-rl-text placeholder:text-rl-muted hover:border-rl-border focus:border-rl-purple focus:outline-none transition-colors'
+const ROTULO = 'flex items-center gap-1.5 text-2xs font-semibold text-rl-muted mb-1.5 uppercase tracking-wider'
+const linhasDe = (texto, porLinha) => Math.min(40, String(texto || '').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / porLinha)), 0))
+
+function SecaoTexto({ sec, valor, porLinha, onChange }) {
+  return (
+    <div>
+      <label htmlFor={`ata-${sec.id}`} title={sec.description} className="flex items-center gap-1.5 text-sm font-semibold text-rl-text mb-1">
+        <sec.Icon className={`w-4 h-4 ${sec.color}`} /> {sec.title}
+      </label>
+      <textarea
+        id={`ata-${sec.id}`}
+        value={valor || ''}
+        onChange={(e) => onChange(e.target.value)}
+        rows={Math.max(3, linhasDe(valor, porLinha))}
+        placeholder={sec.placeholder}
+        className={`${TEXTO_LIVRE} text-sm leading-relaxed resize-none min-h-[5rem] [field-sizing:content]`}
+      />
+    </div>
+  )
+}
 
 // ─── Ata aberta ──────────────────────────────────────────────────────────────
 // Leitura e edição são a mesma tela. "Salvar ata" é a revisão humana (o rascunho da IA vira ata revisada,
@@ -200,27 +219,12 @@ function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClo
   const [actions,      setActions]      = useState(Array.isArray(initial?.next_actions) ? initial.next_actions : [])
   const [saving,       setSaving]       = useState(false)
   const [aprovando,    setAprovando]    = useState(null) // ids dos passos que estão virando tarefa
-  const [tarefas,      setTarefas]      = useState({})   // tarefa_id → { status_tipo }
   const [confirmar, dialogo] = useConfirmar()
   const rascunho = initial?.status === 'rascunho'
   const ocupado = saving || !!aprovando
-  const idsTarefas = actions.map((a) => a.tarefa_id).filter(Boolean).join(',')
-  const [selecionados, setSelecionados] = useState([]) // ids dos passos marcados; só da tela, não é gravado
-  const semTarefa = passosSemTarefa({ next_actions: actions })
-  const marcados = semTarefa.filter((a) => selecionados.includes(a.id))
-  // Sem seleção, todos menos os `done`: marca "Feito" das atas antigas, que a tela não edita mais.
-  const aprovaveis = marcados.length ? marcados : semTarefa.filter((a) => !a.done)
-
   const retratoTela = JSON.stringify([title, meetingDate, recordingUrl, participantIds, template, actions])
   const [gravado, setGravado] = useState(retratoTela) // o que está no banco, para avisar ao sair sem salvar
 
-  useEffect(() => {
-    if (!idsTarefas) return
-    let vivo = true
-    supabase.from('tarefas_itens').select('id,status_tipo').in('id', idsTarefas.split(','))
-      .then(({ data }) => { if (vivo) setTarefas(Object.fromEntries((data || []).map((x) => [x.id, x]))) })
-    return () => { vivo = false }
-  }, [idsTarefas])
   // Ata pela IA: o que ela devolveu (mudanças para conferir) e a transcrição nova, gravada ao salvar.
   const [ia,           setIa]           = useState(initial?.ia || null)
   const [transcricao,  setTranscricao]  = useState(null)
@@ -247,24 +251,9 @@ function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClo
   // Seções antigas só aparecem se a ata já as tinha preenchidas.
   const secoes = TEMPLATE_SECTIONS.filter((s) => !s.antiga || (initial?.template?.[s.id] || '').trim())
 
-  function addAction() {
-    setActions((prev) => [...prev, {
-      id: crypto.randomUUID(),
-      lado: 'agencia',
-      title: '',
-      due_date: '',
-      owner: '',
-      done: false,
-    }])
-  }
-
-  function updateAction(id, patch) {
-    setActions((prev) => prev.map((a) => a.id === id ? { ...a, ...patch } : a))
-  }
-
-  function removeAction(id) {
-    setActions((prev) => prev.filter((a) => a.id !== id))
-  }
+  // Ata em branco começa pela IA; com texto, ela vai para o fim da página. Decidido ao abrir, para não pular enquanto a pessoa digita.
+  const [comecouVazia] = useState(() => !secoes.some((s) => (initial?.template?.[s.id] || '').trim()))
+  const preencherIA = <PreencherComIA projectId={projectId} data={meetingDate} onGerado={aplicarIA} />
 
   // Grava o que está na tela e devolve a linha do banco (null se falhou).
   async function gravar(status) {
@@ -340,15 +329,17 @@ function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClo
   }
 
   // Aprovar = gravar o que está na tela e criar no VertaTask as tarefas dos passos escolhidos.
-  async function aprovar(ids) {
+  async function aprovar(ids, vertaTask) {
     setAprovando(ids)
     let salva = null
     try {
       salva = await gravar(initial?.status || 'revisada')
       if (!salva) return
-      const r = await criarTarefasDaAta({ supabase, minute: salva, projectId, user: currentUser, membros: members, ids })
+      const r = await criarTarefasDaAta({ supabase, minute: salva, projectId, user: currentUser, ids, ...vertaTask })
       salva = r.minute
-      showToast(r.falhas ? t('atas.tarefas.algumasFalharam', { count: r.falhas }) : t('atas.tarefas.criadas', { count: r.criadas }), r.falhas ? 'error' : 'success')
+      if (r.falhas) showToast(t('atas.tarefas.algumasFalharam', { count: r.falhas }), 'error')
+      else if (r.incompletas) showToast(t('atas.tarefas.incompletas', { count: r.incompletas }), 'error')
+      else showToast(t('atas.tarefas.criadas', { count: r.criadas }))
     } catch (e) {
       showToast(e.message, 'error')
     } finally {
@@ -401,265 +392,70 @@ function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClo
 
       {/* Travado enquanto grava: a tela recebe a linha do banco no fim e apagaria o que fosse digitado. */}
       <fieldset disabled={ocupado} className="space-y-5 min-w-0">
-      {/* Cabeçalho da ata */}
-      <div className="glass-card p-5 space-y-4">
-        <div>
-          <label className="block text-xs font-semibold text-rl-muted mb-1.5 uppercase tracking-wider">{t('atas.tituloReuniao')}</label>
+        {/* Identificação: título, quando, quem e os links */}
+        <div className="glass-card p-5 space-y-4">
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={t('atas.tituloPlaceholder')}
-            className="input-field w-full"
+            aria-label={t('atas.tituloReuniao')}
+            className={`${TEXTO_LIVRE} text-xl font-bold`}
           />
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-semibold text-rl-muted mb-1.5 uppercase tracking-wider">
-              <Calendar className="w-3.5 h-3.5 inline mr-1" /> {t('atas.dataReuniao')}
-            </label>
-            <input
-              type="date"
-              value={meetingDate}
-              onChange={(e) => setMeetingDate(e.target.value)}
-              className="input-field w-full"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-rl-muted mb-1.5 uppercase tracking-wider">
-              <Video className="w-3.5 h-3.5 inline mr-1" /> {t('atas.linkGravacao')}
-            </label>
-            <input
-              type="url"
-              value={recordingUrl}
-              onChange={(e) => setRecordingUrl(e.target.value)}
-              placeholder="https://..."
-              className="input-field w-full"
-            />
-            {recordingUrl.trim() && (
-              <a href={recordingUrl.trim()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-2xs text-rl-cyan hover:underline mt-1">
-                {t('atas.acessarGravacao')} <ExternalLink className="w-3 h-3" />
-              </a>
-            )}
-          </div>
-        </div>
-        <div>
-          <label className="block text-xs font-semibold text-rl-muted mb-1.5 uppercase tracking-wider">
-            <Users className="w-3.5 h-3.5 inline mr-1" /> {t('atas.participantes')}
-          </label>
-          <ParticipantsSelect
-            members={members}
-            selectedIds={participantIds}
-            onChange={setParticipantIds}
-          />
-          <p className="text-2xs text-rl-muted mt-1">
-            {externos.length ? t('atas.participantesExternos', { nomes: externos.join(', ') }) : t('atas.participantesAjuda')}
-          </p>
-        </div>
-      </div>
-
-      <DocumentosAta documentos={ia?.documentos} />
-      <AnotacoesNaIntegra minuteId={initial?.id} template={template} onTemplate={setTemplate} />
-      <PreencherComIA projectId={projectId} data={meetingDate} onGerado={aplicarIA} />
-      <MudancasIA mudancas={ia?.mudancas} />
-
-      {/* Template — passo a passo */}
-      <div className="glass-card p-5 space-y-5">
-        <div className="flex items-center gap-2">
-          <FileText className="w-4 h-4 text-rl-purple" />
-          <h3 className="text-sm font-bold text-rl-text">{t('atas.templateTitulo')}</h3>
-        </div>
-        {secoes.map((sec, i) => (
-          <div key={sec.id} className="border-l-2 border-rl-border pl-4">
-            <div className="flex items-start gap-2 mb-1.5">
-              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-rl-surface text-3xs font-bold text-rl-muted shrink-0 mt-0.5">{i + 1}</span>
-              <div className="flex-1 min-w-0">
-                <label className="text-sm font-semibold text-rl-text inline-flex items-center gap-1.5">
-                  <sec.Icon className={`w-4 h-4 ${sec.color}`} />
-                  {sec.title}
-                </label>
-                <p className="text-2xs text-rl-muted mt-0.5">{sec.description}</p>
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[170px_minmax(0,1fr)_minmax(0,1fr)] gap-4">
+            <div>
+              <label htmlFor="ata-data" className={ROTULO}><Calendar className="w-3.5 h-3.5" /> {t('atas.dataReuniao')}</label>
+              <input id="ata-data" type="date" value={meetingDate} onChange={(e) => setMeetingDate(e.target.value)} className="input-field w-full" />
             </div>
-            <textarea
-              value={template[sec.id] || ''}
-              onChange={(e) => setField(sec.id, e.target.value)}
-              rows={linhasDe(template[sec.id], sec.rows)}
-              placeholder={sec.placeholder}
-              className="input-field w-full resize-y"
-            />
+            <div>
+              <p className={ROTULO}><Users className="w-3.5 h-3.5" /> {t('atas.participantes')}</p>
+              <ParticipantsSelect members={members} selectedIds={participantIds} onChange={setParticipantIds} />
+              {externos.length > 0 && <p className="text-2xs text-rl-muted mt-1">{t('atas.participantesExternos', { nomes: externos.join(', ') })}</p>}
+            </div>
+            <div>
+              <label htmlFor="ata-gravacao" className={ROTULO}>
+                <Video className="w-3.5 h-3.5" /> {t('atas.linkGravacao')}
+                {recordingUrl.trim() && (
+                  <a href={recordingUrl.trim()} target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 text-rl-cyan hover:underline">
+                    {t('atas.acessarGravacao')} <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+              </label>
+              <input id="ata-gravacao" type="url" value={recordingUrl} onChange={(e) => setRecordingUrl(e.target.value)} placeholder="https://..." className="input-field w-full" />
+            </div>
           </div>
-        ))}
-      </div>
-
-      <RetratoAta retrato={template.retrato} />
-
-      {/* Próximos passos: uma lista só; cada passo diz de quem é (agência ou cliente). Aprovar cria a
-          tarefa no VertaTask; daí em diante ela é editada lá, e o passo fica só para leitura. */}
-      <div className="glass-card p-5 space-y-3">
-        <div className="flex items-center gap-2 flex-wrap">
-          <CheckSquare className="w-4 h-4 text-rl-green" />
-          <h3 className="text-sm font-bold text-rl-text">{t('atas.proximosPassos')}</h3>
-          <span className="text-2xs text-rl-muted">{t('atas.proximosPassosAjuda')}</span>
-          <button
-            type="button"
-            onClick={addAction}
-            disabled={ocupado}
-            className="ml-auto btn-soft btn-sm"
-          >
-            <Plus className="w-3.5 h-3.5" /> {t('atas.adicionarPasso')}
-          </button>
-          {aprovaveis.length > 0 && (
-            <button type="button" onClick={() => aprovar(aprovaveis.map((a) => a.id))} disabled={ocupado} title={t('atas.tarefas.ajuda')} className="btn-primary btn-sm">
-              {aprovando?.length > 1 ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-              {t(marcados.length ? 'atas.tarefas.aprovarSelecionadas' : 'atas.tarefas.aprovarTodas', { count: aprovaveis.length })}
-            </button>
-          )}
+          <DocumentosAta documentos={ia?.documentos} />
         </div>
-        {actions.length === 0 ? (
-          <p className="text-2xs text-rl-muted px-2 py-2">{t('atas.nenhumPasso')}</p>
-        ) : (
-          <ul className="space-y-2">
-            {actions.map((action) => action.tarefa_id ? (
-              <PassoAprovado key={action.id} passo={action} concluida={tarefas[action.tarefa_id]?.status_tipo === 'closed'} />
-            ) : (
-              <li key={action.id} className="flex items-start gap-2 p-2 bg-rl-surface/40 border border-rl-border rounded-lg">
-                <input
-                  type="checkbox"
-                  checked={selecionados.includes(action.id)}
-                  onChange={(e) => setSelecionados((prev) => (e.target.checked ? [...prev, action.id] : prev.filter((id) => id !== action.id)))}
-                  disabled={!action.title.trim()}
-                  className="mt-2 w-4 h-4 accent-rl-purple shrink-0"
-                  title={t('atas.tarefas.selecionar')}
-                  aria-label={t('atas.tarefas.selecionar')}
-                />
-                <div className="flex-1 min-w-0 space-y-1.5">
-                  <input
-                    value={action.title}
-                    onChange={(e) => updateAction(action.id, { title: e.target.value })}
-                    placeholder={t('atas.passoPlaceholder')}
-                    className={`input-field w-full text-sm ${action.done ? 'line-through opacity-60' : ''}`}
-                  />
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <div className="inline-flex rounded-lg border border-rl-border overflow-hidden shrink-0" role="group" aria-label={t('atas.deQuem')}>
-                      {ACTION_LADOS.map((lado) => (
-                        <button
-                          key={lado.value}
-                          type="button"
-                          onClick={() => action.lado !== lado.value && updateAction(action.id, { lado: lado.value, responsaveis: [], owner: '' })}
-                          aria-pressed={action.lado === lado.value}
-                          className={`px-2.5 py-1 text-2xs font-semibold transition ${
-                            action.lado === lado.value ? `${lado.bg} ${lado.color}` : 'text-rl-muted hover:text-rl-text'
-                          }`}
-                        >
-                          {lado.label}
-                        </button>
-                      ))}
-                    </div>
-                    {action.lado === 'cliente' ? (
-                      <input
-                        value={action.owner || ''}
-                        onChange={(e) => updateAction(action.id, { owner: e.target.value })}
-                        placeholder={t('atas.quemDoCliente')}
-                        className="input-field text-xs flex-1"
-                      />
-                    ) : (
-                      <QuemDaAgencia action={action} members={members} onChange={(patch) => updateAction(action.id, patch)} />
-                    )}
-                    <DataCampo
-                      valor={action.due_date ? `${action.due_date}T12:00:00` : null}
-                      onChange={(v) => updateAction(action.id, { due_date: v ? paraInputDate(v) : '' })}
-                      item={{ responsaveis: action.lado === 'cliente' ? [] : (action.responsaveis || []) }}
-                      carga
-                      className="sm:w-40 shrink-0"
-                      render={(
-                        <span className={`input-field text-xs w-full sm:w-40 inline-flex items-center gap-1.5 ${action.due_date ? 'text-rl-text' : 'text-rl-muted'}`}>
-                          <Calendar className="w-3.5 h-3.5 shrink-0" />
-                          {action.due_date ? fmtDate(action.due_date) : t('atas.ateQuando')}
-                        </span>
-                      )}
-                    />
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => aprovar([action.id])}
-                  disabled={ocupado || !action.title.trim()}
-                  title={t('atas.tarefas.ajuda')}
-                  className="btn-secondary btn-sm shrink-0"
-                >
-                  {aprovando?.includes(action.id) ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                  {t('atas.tarefas.aprovar')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => removeAction(action.id)}
-                  disabled={ocupado}
-                  className="p-1 rounded text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition shrink-0"
-                  aria-label={t('atas.removerAcao')}
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
 
+        {comecouVazia && preencherIA}
+
+        {/* O texto da reunião à esquerda; o que pede cuidado e os números à direita */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+          <div className="space-y-5 lg:col-span-2 min-w-0">
+            <div className="glass-card p-5 space-y-5">
+              {secoes.filter((s) => s.id !== 'pontos_atencao').map((sec) => <SecaoTexto key={sec.id} sec={sec} valor={template[sec.id]} porLinha={85} onChange={(v) => setField(sec.id, v)} />)}
+            </div>
+            <AnotacoesNaIntegra minuteId={initial?.id} template={template} onTemplate={setTemplate} />
+          </div>
+          <div className="space-y-5 min-w-0">
+            <div className="glass-card p-5">
+              {secoes.filter((s) => s.id === 'pontos_atencao').map((sec) => <SecaoTexto key={sec.id} sec={sec} valor={template[sec.id]} porLinha={40} onChange={(v) => setField(sec.id, v)} />)}
+            </div>
+            <MudancasIA mudancas={ia?.mudancas} />
+            <RetratoAta retrato={template.retrato} emColuna />
+          </div>
+        </div>
+
+        <TarefasDaAta
+          passos={actions} onPassos={setActions} projectId={projectId} user={currentUser} membros={members}
+          ocupado={ocupado} aprovando={aprovando} onAprovar={aprovar}
+        />
+
+        {!comecouVazia && preencherIA}
       </fieldset>
 
       {initial?.id && initial.origem && initial.origem !== 'manual' && <TranscricaoAta minuteId={initial.id} />}
       {dialogo}
     </div>
-  )
-}
-
-// Passo que já virou tarefa: leitura e o link para o VertaTask.
-function PassoAprovado({ passo, concluida }) {
-  const { t } = useI18n()
-  const etiqueta = etiquetaDaAcao(passo)
-  return (
-    <li className="flex items-center gap-2 p-2 bg-rl-surface/40 border border-rl-border rounded-lg">
-      <CheckCircle2 className="w-4 h-4 text-rl-green shrink-0" aria-hidden="true" />
-      <div className="flex-1 min-w-0">
-        <p className={`text-sm text-rl-text ${concluida ? 'line-through opacity-60' : ''}`}>{passo.title}</p>
-        <p className="text-2xs text-rl-muted">{[etiqueta?.label, passo.owner, passo.due_date && fmtDate(passo.due_date)].filter(Boolean).join(' · ')}</p>
-      </div>
-      <a href={`/tarefas?tarefa=${passo.tarefa_id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-2xs font-semibold text-rl-purple hover:underline shrink-0">
-        {concluida ? t('atas.tarefas.concluida') : t('atas.tarefas.abrir')} <ExternalLink className="w-3 h-3" />
-      </a>
-    </li>
-  )
-}
-
-// "Quem" de um passo da agência: o seletor de responsáveis do VertaTask. Grava os ids em
-// `responsaveis` (o formato da tarefa, para virar tarefa depois) e os nomes em `owner`, que é
-// o que o link público, o portal e o hub leem. Passo antigo com `owner` em texto livre
-// mostra o texto até alguém escolher pelo seletor.
-function QuemDaAgencia({ action, members, onChange }) {
-  const { t } = useI18n()
-  const ids = action.responsaveis || []
-  const porId = new Map(members.map((m) => [m.id, m]))
-  const escolhidos = ids.map((id) => porId.get(id)).filter(Boolean)
-  return (
-    <ResponsavelCampo
-      item={{ responsaveis: ids }}
-      membros={members}
-      membrosMap={porId}
-      onChange={(next) => onChange({ responsaveis: next, owner: next.map((id) => porId.get(id)?.name).filter(Boolean).join(', ') })}
-      className="input-field text-xs flex-1 !justify-start"
-      render={escolhidos.length ? (
-        <span className="inline-flex items-center gap-1.5 min-w-0">
-          <span className="inline-flex shrink-0">
-            {escolhidos.slice(0, 3).map((m, i) => <PessoaAvatar key={m.id} pessoa={m} size={18} className={i ? '-ml-1.5' : ''} />)}
-          </span>
-          <span className="truncate text-rl-text">{escolhidos.map((m) => m.name.split(' ')[0]).join(', ')}</span>
-        </span>
-      ) : (
-        <span className={`inline-flex items-center gap-1.5 ${action.owner ? 'text-rl-text' : 'text-rl-muted'}`}>
-          <UserCircle2 className="w-3.5 h-3.5 shrink-0" /> {action.owner || t('atas.quem')}
-        </span>
-      )}
-    />
   )
 }
 
