@@ -212,7 +212,7 @@ function ChunkCard({ item, index, type, companyName, onChange, onRefine, onDelet
               </button>
               <button
                 onClick={cancelEdit}
-                className="flex items-center gap-1 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-red-400 transition-all"
+                className="flex items-center gap-1 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-red transition-all"
               >
                 <X className="w-3 h-3" /> {t('comum.cancelar')}
               </button>
@@ -259,7 +259,7 @@ function ChunkCard({ item, index, type, companyName, onChange, onRefine, onDelet
                   <span className="flex items-center gap-1">
                     <button
                       onClick={() => { setConfirmDelete(false); onDelete() }}
-                      className="flex items-center gap-1 text-2xs px-2.5 py-1 rounded-lg bg-red-400/10 border border-red-400/30 text-red-400 hover:bg-red-400/20 transition-all"
+                      className="flex items-center gap-1 text-2xs px-2.5 py-1 rounded-lg bg-rl-red/10 border border-rl-red/30 text-rl-red hover:bg-rl-red/20 transition-all"
                     >
                       <Check className="w-3 h-3" /> {t('comum.excluir')}
                     </button>
@@ -274,7 +274,7 @@ function ChunkCard({ item, index, type, companyName, onChange, onRefine, onDelet
                   <button
                     onClick={() => setConfirmDelete(true)}
                     title={t('criativos.resultado.excluirCriativo')}
-                    className="flex items-center gap-1 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-red-400 transition-all"
+                    className="flex items-center gap-1 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-red transition-all"
                   >
                     <Trash2 className="w-3 h-3" /> {t('comum.excluir')}
                   </button>
@@ -363,13 +363,13 @@ function ChunkCard({ item, index, type, companyName, onChange, onRefine, onDelet
               <div className="flex items-center gap-2">
                 <button
                   onClick={approveRefine}
-                  className="flex items-center gap-1.5 text-2xs px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/30 text-green-400 hover:bg-green-500/20 transition-all"
+                  className="flex items-center gap-1.5 text-2xs px-3 py-1.5 rounded-lg bg-rl-green/10 border border-rl-green/30 text-rl-green hover:bg-rl-green/20 transition-all"
                 >
                   <Check className="w-3 h-3" /> {t('criativos.resultado.aprovar')}
                 </button>
                 <button
                   onClick={rejectRefine}
-                  className="flex items-center gap-1.5 text-2xs px-3 py-1.5 rounded-lg bg-rl-surface text-rl-muted hover:text-red-400 transition-all"
+                  className="flex items-center gap-1.5 text-2xs px-3 py-1.5 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-red transition-all"
                 >
                   <X className="w-3 h-3" /> {t('criativos.resultado.recusar')}
                 </button>

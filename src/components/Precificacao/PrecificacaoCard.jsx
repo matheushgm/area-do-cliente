@@ -46,7 +46,7 @@ export default function PrecificacaoCard({ item, mode, onEdit, onDelete }) {
               e.stopPropagation()
               if (window.confirm(t('precificacao.confirmarExcluir', { nome: item.nome || t('precificacao.esteItem') }))) onDelete()
             }}
-            className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+            className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
             title={t('comum.excluir')}
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -97,7 +97,7 @@ export default function PrecificacaoCard({ item, mode, onEdit, onDelete }) {
       )}
 
       {result.erro && (
-        <p className="mt-2 text-2xs text-red-400 font-medium leading-snug">
+        <p className="mt-2 text-2xs text-rl-red font-medium leading-snug">
           {result.erro}
         </p>
       )}

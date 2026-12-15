@@ -132,7 +132,7 @@ export default function MatrizObjecaoModule({ project }) {
                     <td className="px-1 py-2 text-center">
                       <button
                         onClick={() => removeRow(row.id)}
-                        className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                        className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
                         title={t('matrizObjecao.removerLinha')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />

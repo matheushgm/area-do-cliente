@@ -85,7 +85,7 @@ function calcLab(budget) {
   } else if (f1.conjuntos >= 5) {
     labTipo = 'reduzido';  labColor = 'text-rl-gold';   labBg = 'bg-rl-gold/10';   labBorder = 'border-rl-gold/20'
   } else {
-    labTipo = 'minimo';    labColor = 'text-red-400';   labBg = 'bg-red-400/10';   labBorder = 'border-red-400/20'
+    labTipo = 'minimo';    labColor = 'text-rl-red';   labBg = 'bg-rl-red/10';   labBorder = 'border-rl-red/20'
   }
 
   return { f1, f2, f3, total, duration, phases, labTipo, labColor, labBg, labBorder }
@@ -101,7 +101,7 @@ function PhaseCard({ def, plan, audienceType, isFirst }) {
   const Icon = def.icon
   const colorMap = {
     'rl-purple': { text: 'text-rl-purple', bg: 'bg-rl-purple/10', border: 'border-rl-purple/20', badge: 'bg-rl-fill text-white' },
-    'rl-blue':   { text: 'text-rl-blue',   bg: 'bg-rl-blue/10',   border: 'border-rl-blue/20',   badge: 'bg-rl-blue text-white' },
+    'rl-blue':   { text: 'text-rl-blue',   bg: 'bg-rl-blue/10',   border: 'border-rl-blue/20',   badge: 'bg-rl-fill text-white' },
     'rl-gold':   { text: 'text-rl-gold',   bg: 'bg-rl-gold/10',   border: 'border-rl-gold/20',   badge: 'bg-rl-gold text-rl-bg' },
   }
   const c = colorMap[def.color]

@@ -65,7 +65,7 @@ export default function PendingAdsBanner({ project, onNavigate }) {
             <div className="w-10 h-10 rounded-xl bg-rl-purple/10 flex items-center justify-center">
               <Megaphone className="w-5 h-5 text-rl-purple" />
             </div>
-            <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1.5 rounded-full bg-rl-red text-white text-2xs font-black flex items-center justify-center shadow-sm">
+            <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1.5 rounded-full bg-rl-red-fill text-white text-2xs font-black flex items-center justify-center shadow-sm">
               {count}
             </span>
           </div>

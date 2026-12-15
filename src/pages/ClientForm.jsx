@@ -339,7 +339,7 @@ export default function ClientForm() {
     return (
       <div className="min-h-screen bg-rl-dark flex items-center justify-center p-6">
         <div className="glass-card p-8 max-w-md w-full text-center space-y-4">
-          <AlertTriangle className="w-10 h-10 text-red-400 mx-auto" />
+          <AlertTriangle className="w-10 h-10 text-rl-red mx-auto" />
           <h2 className="text-lg font-bold text-rl-text">{t('formCliente.linkInvalido')}</h2>
           <p className="text-sm text-rl-muted">{error}</p>
         </div>
@@ -428,7 +428,7 @@ export default function ClientForm() {
                     {p.nome || t('produto.nomePadrao', { n: i + 1 })}
                   </button>
                   {produtos.length > 1 && (
-                    <button onClick={() => removeProduto(i)} className="p-1 text-rl-muted/50 hover:text-red-400">
+                    <button onClick={() => removeProduto(i)} className="p-1 text-rl-muted/50 hover:text-rl-red">
                       <X className="w-3 h-3" />
                     </button>
                   )}
@@ -554,7 +554,7 @@ export default function ClientForm() {
                   />
                   {/* Error */}
                   {questionError && (
-                    <p className="text-xs text-red-400 flex items-center gap-1.5">
+                    <p className="text-xs text-rl-red flex items-center gap-1.5">
                       <AlertTriangle className="w-3 h-3 shrink-0" /> {questionError}
                     </p>
                   )}
@@ -624,7 +624,7 @@ export default function ClientForm() {
                     {p.name || t('personas.nomePadrao', { n: i + 1 })}
                   </button>
                   {personas.length > 1 && (
-                    <button onClick={() => removePersona(i)} className="p-1 text-rl-muted/50 hover:text-red-400">
+                    <button onClick={() => removePersona(i)} className="p-1 text-rl-muted/50 hover:text-rl-red">
                       <X className="w-3 h-3" />
                     </button>
                   )}
@@ -705,7 +705,7 @@ export default function ClientForm() {
                     className="input-field resize-none text-sm leading-relaxed"
                   />
                   {questionError && (
-                    <p className="text-xs text-red-400 flex items-center gap-1.5">
+                    <p className="text-xs text-rl-red flex items-center gap-1.5">
                       <AlertTriangle className="w-3 h-3 shrink-0" /> {questionError}
                     </p>
                   )}

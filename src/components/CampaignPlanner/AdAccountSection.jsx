@@ -61,7 +61,7 @@ export default function AdAccountSection({
         </span>
         <button
           onClick={onDelete}
-          className="p-1.5 text-rl-muted hover:text-red-400 transition-colors shrink-0"
+          className="p-1.5 text-rl-muted hover:text-rl-red transition-colors shrink-0"
           title={t('campanhas.contaAnuncio.remover')}
         >
           <Trash2 className="w-4 h-4" />

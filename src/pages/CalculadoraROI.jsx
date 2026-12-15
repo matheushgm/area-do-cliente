@@ -181,7 +181,7 @@ export default function CalculadoraROI() {
                       </button>
                       <button
                         onClick={() => excluir(c.id)}
-                        className="absolute top-3 right-3 p-1 rounded text-rl-muted opacity-0 group-hover:opacity-100 hover:text-red-400 hover:bg-red-400/10 transition-all"
+                        className="absolute top-3 right-3 p-1 rounded text-rl-muted opacity-0 group-hover:opacity-100 hover:text-rl-red hover:bg-rl-red/10 transition-all"
                         title={t('comum.excluir')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />

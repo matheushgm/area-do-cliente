@@ -156,7 +156,7 @@ function mascaraTelefone(s) {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
 }
 
-const inputCls = (erro) => `w-full rounded-lg border bg-white px-3 text-base sm:text-sm text-[#0B0B14] placeholder:text-[#9AA0B2] outline-none transition focus:border-[#2A25F0] focus:ring-2 focus:ring-[#2A25F0]/20 ${erro ? 'border-[#E2564B]' : 'border-[#E4E7F0]'}`
+const inputCls = (erro) => `w-full rounded-lg border bg-rl-card px-3 text-base sm:text-sm text-rl-text placeholder:text-rl-muted outline-none transition focus:border-rl-purple focus:ring-2 focus:ring-rl-purple/20 ${erro ? 'border-rl-red' : 'border-rl-border'}`
 
 // ── Campos ───────────────────────────────────────────────────────────────────
 
@@ -179,14 +179,14 @@ function Opcoes({ tipo, campo, valor, multi, onChange, erro, tx }) {
         return (
           <button
             key={o.v} type="button" role={multi ? 'checkbox' : 'radio'} aria-checked={on} onClick={() => alternar(o.v)}
-            className={`text-left rounded-lg border transition flex items-start gap-2.5 ${comDesc ? 'px-3.5 py-3' : 'px-3.5 h-10 items-center'} ${on ? 'border-[#2A25F0] bg-[#2A25F0]/[0.06] ring-1 ring-[#2A25F0]' : `${erro ? 'border-[#E2564B]/60' : 'border-[#E4E7F0]'} bg-white hover:border-[#B9BCF7]`}`}
+            className={`text-left rounded-lg border transition flex items-start gap-2.5 ${comDesc ? 'px-3.5 py-3' : 'px-3.5 h-10 items-center'} ${on ? 'border-rl-purple bg-rl-purple/[0.06] ring-1 ring-rl-purple' : `${erro ? 'border-rl-red/60' : 'border-rl-border'} bg-rl-card hover:border-rl-purple/40`}`}
           >
-            <span className={`mt-px shrink-0 w-4 h-4 inline-flex items-center justify-center border ${multi ? 'rounded' : 'rounded-full'} ${on ? 'bg-[#2A25F0] border-[#2A25F0] text-white' : 'border-[#C9CDDA] bg-white'}`}>
+            <span className={`mt-px shrink-0 w-4 h-4 inline-flex items-center justify-center border ${multi ? 'rounded' : 'rounded-full'} ${on ? 'bg-rl-fill border-rl-purple text-white' : 'border-rl-muted/40 bg-rl-card'}`}>
               {on && (multi ? <Check className="w-3 h-3" strokeWidth={3} /> : <span className="w-1.5 h-1.5 rounded-full bg-white" />)}
             </span>
             <span className="min-w-0">
-              <span className="block text-sm font-semibold text-[#0B0B14] leading-tight">{tx.opcaoTxt(tipo, campo, o)}</span>
-              {o.desc && <span className="block text-xs text-[#767C8E] mt-0.5">{tx.opcaoTxt(tipo, campo, o, 'desc')}</span>}
+              <span className="block text-sm font-semibold text-rl-text leading-tight">{tx.opcaoTxt(tipo, campo, o)}</span>
+              {o.desc && <span className="block text-xs text-rl-muted mt-0.5">{tx.opcaoTxt(tipo, campo, o, 'desc')}</span>}
             </span>
           </button>
         )
@@ -198,15 +198,15 @@ function Opcoes({ tipo, campo, valor, multi, onChange, erro, tx }) {
 function StatusDrive({ st, onConferir }) {
   const { t } = useI18n()
   if (!st) return null
-  if (st.estado === 'conferindo') return <p className="text-xs text-[#5A6072] inline-flex items-center gap-1.5"><Loader2 className="w-3.5 h-3.5 animate-spin" /> {t('pedido.drive.conferindo')}</p>
-  if (st.estado === 'ok') return <p className="text-xs font-semibold text-[#1F8A5B] inline-flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> {st.nome ? t('pedido.drive.abertoNome', { nome: st.nome }) : t('pedido.drive.aberto')}</p>
-  if (st.estado === 'incerto') return <p className="text-xs text-[#8a6a14] inline-flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" /> {t('pedido.drive.incerto')}</p>
+  if (st.estado === 'conferindo') return <p className="text-xs text-rl-muted inline-flex items-center gap-1.5"><Loader2 className="w-3.5 h-3.5 animate-spin" /> {t('pedido.drive.conferindo')}</p>
+  if (st.estado === 'ok') return <p className="text-xs font-semibold text-rl-green inline-flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> {st.nome ? t('pedido.drive.abertoNome', { nome: st.nome }) : t('pedido.drive.aberto')}</p>
+  if (st.estado === 'incerto') return <p className="text-xs text-rl-gold inline-flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" /> {t('pedido.drive.incerto')}</p>
   const fechado = st.estado === 'fechado'
   return (
-    <div className="rounded-lg border border-[#E2564B]/30 bg-[#E2564B]/[0.05] px-3 py-2.5 text-xs text-[#3D4254]">
-      <p className="font-semibold text-[#C2392F] inline-flex items-center gap-1.5">{fechado ? <Lock className="w-3.5 h-3.5" /> : <AlertCircle className="w-3.5 h-3.5" />}{fechado ? t('pedido.drive.fechado') : t('pedido.drive.inexistente')}</p>
+    <div className="rounded-lg border border-rl-red/30 bg-rl-red/5 px-3 py-2.5 text-xs text-rl-subtle">
+      <p className="font-semibold text-rl-red inline-flex items-center gap-1.5">{fechado ? <Lock className="w-3.5 h-3.5" /> : <AlertCircle className="w-3.5 h-3.5" />}{fechado ? t('pedido.drive.fechado') : t('pedido.drive.inexistente')}</p>
       {fechado && <p className="mt-1">{t('pedido.drive.comoLiberar1')}<b>{t('pedido.drive.compartilhar')}</b>{t('pedido.drive.comoLiberar2')}<b>{t('pedido.drive.acessoGeral')}</b>{t('pedido.drive.comoLiberar3')}<b>{t('pedido.drive.qualquerPessoa')}</b>.</p>}
-      <button type="button" onClick={onConferir} className="mt-2 inline-flex items-center gap-1.5 font-semibold text-[#2A25F0]"><RefreshCw className="w-3.5 h-3.5" /> {t('pedido.drive.conferirDeNovo')}</button>
+      <button type="button" onClick={onConferir} className="mt-2 inline-flex items-center gap-1.5 font-semibold text-rl-purple"><RefreshCw className="w-3.5 h-3.5" /> {t('pedido.drive.conferirDeNovo')}</button>
     </div>
   )
 }
@@ -226,21 +226,21 @@ function Campo({ tipo, campo, r, set, erro: erroPt, driveSt, conferirDrive, envi
     if (!enviarArquivo) return null
     return (
       <div className="flex flex-col gap-1.5" data-campo={campo.k}>
-        <p className="text-13 font-semibold text-[#3D4254]">{label}</p>
+        <p className="text-13 font-semibold text-rl-subtle">{label}</p>
         <CampoArquivos valor={v || []} onChange={(lista) => set(campo.k, lista)} enviarArquivo={enviarArquivo} />
-        {ajuda && <p className="text-xs text-[#767C8E]">{ajuda}</p>}
-        {erro && <p className="text-xs font-semibold text-[#E2564B]">{erro}</p>}
+        {ajuda && <p className="text-xs text-rl-muted">{ajuda}</p>}
+        {erro && <p className="text-xs font-semibold text-rl-red">{erro}</p>}
       </div>
     )
   }
   if (campo.tipo === 'aviso') {
-    return <div className="rounded-lg bg-[#2A25F0]/[0.06] border border-[#2A25F0]/15 px-3.5 py-3 text-13 text-[#3D4254] flex gap-2.5"><Info className="w-4 h-4 text-[#2A25F0] shrink-0 mt-0.5" /><p>{label}</p></div>
+    return <div className="rounded-lg bg-rl-purple/[0.06] border border-rl-purple/15 px-3.5 py-3 text-13 text-rl-subtle flex gap-2.5"><Info className="w-4 h-4 text-rl-purple shrink-0 mt-0.5" /><p>{label}</p></div>
   }
   if (campo.tipo === 'check') {
     return (
-      <button type="button" role="checkbox" aria-checked={!!v} onClick={() => set(campo.k, !v)} className={`text-left rounded-lg border px-3.5 py-3 flex items-start gap-2.5 transition ${v ? 'border-[#E2564B] bg-[#E2564B]/[0.05]' : 'border-[#E4E7F0] bg-white hover:border-[#C9CDDA]'}`}>
-        <span className={`mt-px shrink-0 w-4 h-4 rounded inline-flex items-center justify-center border ${v ? 'bg-[#E2564B] border-[#E2564B] text-white' : 'border-[#C9CDDA] bg-white'}`}>{v && <Check className="w-3 h-3" strokeWidth={3} />}</span>
-        <span className="text-sm font-semibold text-[#3D4254]">{label}</span>
+      <button type="button" role="checkbox" aria-checked={!!v} onClick={() => set(campo.k, !v)} className={`text-left rounded-lg border px-3.5 py-3 flex items-start gap-2.5 transition ${v ? 'border-rl-red bg-rl-red/5' : 'border-rl-border bg-rl-card hover:border-rl-muted/40'}`}>
+        <span className={`mt-px shrink-0 w-4 h-4 rounded inline-flex items-center justify-center border ${v ? 'bg-rl-red-fill border-rl-red text-white' : 'border-rl-muted/40 bg-rl-card'}`}>{v && <Check className="w-3 h-3" strokeWidth={3} />}</span>
+        <span className="text-sm font-semibold text-rl-subtle">{label}</span>
       </button>
     )
   }
@@ -261,13 +261,13 @@ function Campo({ tipo, campo, r, set, erro: erroPt, driveSt, conferirDrive, envi
       const per = r[`${campo.k}_periodo`] || 'mes'
       controle = (
         <div className="flex flex-wrap items-center gap-2">
-          <div className={`flex items-center h-11 sm:h-10 rounded-lg border bg-white focus-within:border-[#2A25F0] focus-within:ring-2 focus-within:ring-[#2A25F0]/20 ${erro ? 'border-[#E2564B]' : 'border-[#E4E7F0]'}`}>
-            <span className="pl-3 pr-1 text-sm font-semibold text-[#767C8E]">R$</span>
+          <div className={`flex items-center h-11 sm:h-10 rounded-lg border bg-rl-card focus-within:border-rl-purple focus-within:ring-2 focus-within:ring-rl-purple/20 ${erro ? 'border-rl-red' : 'border-rl-border'}`}>
+            <span className="pl-3 pr-1 text-sm font-semibold text-rl-muted">R$</span>
             <input id={id} inputMode="decimal" value={v || ''} onChange={(e) => set(campo.k, e.target.value.replace(/[^\d.,]/g, ''))} placeholder="0" className="w-32 h-full pr-3 bg-transparent outline-none text-base sm:text-sm" />
           </div>
-          <div className="inline-flex rounded-lg border border-[#E4E7F0] bg-white p-0.5" role="radiogroup" aria-label={tx.t('pedido.periodo')}>
+          <div className="inline-flex rounded-lg border border-rl-border bg-rl-card p-0.5" role="radiogroup" aria-label={tx.t('pedido.periodo')}>
             {[['mes', tx.t('pedido.porMes')], ['dia', tx.t('pedido.porDia')]].map(([k, rot]) => (
-              <button key={k} type="button" role="radio" aria-checked={per === k} onClick={() => set(`${campo.k}_periodo`, k)} className={`h-9 sm:h-8 px-3 rounded-md text-sm font-semibold transition ${per === k ? 'bg-[#2A25F0] text-white' : 'text-[#5A6072] hover:text-[#0B0B14]'}`}>{rot}</button>
+              <button key={k} type="button" role="radio" aria-checked={per === k} onClick={() => set(`${campo.k}_periodo`, k)} className={`h-9 sm:h-8 px-3 rounded-md text-sm font-semibold transition ${per === k ? 'bg-rl-fill text-white' : 'text-rl-muted hover:text-rl-text'}`}>{rot}</button>
             ))}
           </div>
         </div>
@@ -296,14 +296,14 @@ function Campo({ tipo, campo, r, set, erro: erroPt, driveSt, conferirDrive, envi
 
   return (
     <div className="flex flex-col gap-1.5" data-campo={campo.k}>
-      <label htmlFor={id} className="text-13 font-semibold text-[#3D4254]">
-        {label}{!obrig && !/opcional/i.test(labelPt) && campo.tipo !== 'escolha' && campo.tipo !== 'multi' ? <span className="font-normal text-[#9AA0B2]"> {tx.t('pedido.opcional')}</span> : null}
+      <label htmlFor={id} className="text-13 font-semibold text-rl-subtle">
+        {label}{!obrig && !/opcional/i.test(labelPt) && campo.tipo !== 'escolha' && campo.tipo !== 'multi' ? <span className="font-normal text-rl-muted"> {tx.t('pedido.opcional')}</span> : null}
       </label>
       {controle}
-      {campo.tipo === 'drive' && !lerLinkDrive(v) && !campo.aceitaOutros && <p className="text-xs text-[#767C8E]">{tx.t('pedido.drive.dica')}</p>}
+      {campo.tipo === 'drive' && !lerLinkDrive(v) && !campo.aceitaOutros && <p className="text-xs text-rl-muted">{tx.t('pedido.drive.dica')}</p>}
       {campo.tipo === 'drive' && lerLinkDrive(v) && <StatusDrive st={driveSt} onConferir={() => conferirDrive(campo.k, v, true)} />}
-      {ajuda && <p className="text-xs text-[#767C8E]">{ajuda}</p>}
-      {erro && <p className="text-xs font-semibold text-[#E2564B]">{erro}</p>}
+      {ajuda && <p className="text-xs text-rl-muted">{ajuda}</p>}
+      {erro && <p className="text-xs font-semibold text-rl-red">{erro}</p>}
     </div>
   )
 }
@@ -480,66 +480,66 @@ export function PedidoFormulario({ token, portal, embedded = false, onEnviado, o
   const camposDoTipo = tipo ? camposVisiveis(tipo, r) : []
 
   return (
-    <div className={embedded ? 'rounded-2xl bg-[#F8F9FC] text-[#0B0B14] border border-[#E4E7F0]' : 'min-h-screen bg-[#F8F9FC] text-[#0B0B14]'} style={{ fontFamily: "'Manrope', system-ui, sans-serif", colorScheme: 'light' }}>
+    <div className={embedded ? 'rounded-2xl bg-rl-bg text-rl-text border border-rl-border' : 'min-h-screen bg-rl-bg text-rl-text'} style={{ fontFamily: "'Manrope', system-ui, sans-serif", colorScheme: 'light' }}>
       <div ref={topo} className={embedded ? 'mx-auto w-full max-w-2xl px-4 sm:px-6 py-5 sm:py-7 scroll-mt-20' : 'mx-auto w-full max-w-2xl px-4 py-6 sm:py-10'}>
         <header className="flex items-center gap-2.5 mb-6">
           {embedded ? (
-            onVoltar && <button type="button" onClick={onVoltar} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5A6072] hover:text-[#0B0B14]"><ArrowLeft className="w-4 h-4" /> {t('pedido.minhasSolicitacoes')}</button>
+            onVoltar && <button type="button" onClick={onVoltar} className="inline-flex items-center gap-1.5 text-sm font-semibold text-rl-muted hover:text-rl-text"><ArrowLeft className="w-4 h-4" /> {t('pedido.minhasSolicitacoes')}</button>
           ) : (
             <>
               <img src="/vertatask-simbolo.png" alt="" className="w-7 h-7" />
               <div className="min-w-0">
-                <p className="text-2xs font-bold uppercase tracking-[0.14em] text-[#2A25F0]">{t('pedido.marca')}</p>
-                {info?.empresa && <p className="text-sm text-[#5A6072] truncate">{info.empresa}</p>}
+                <p className="text-2xs font-bold uppercase tracking-[0.14em] text-rl-purple">{t('pedido.marca')}</p>
+                {info?.empresa && <p className="text-sm text-rl-muted truncate">{info.empresa}</p>}
               </div>
             </>
           )}
           {info && !enviado && (
             <ol className="ml-auto hidden sm:flex items-center gap-1.5 text-xs" aria-label={t('pedido.etapasAria')}>
               {ETAPAS.map((id, i) => (
-                <li key={id} className={`flex items-center gap-1.5 ${i <= etapa ? 'text-[#0B0B14] font-semibold' : 'text-[#9AA0B2]'}`}>
-                  <span className={`w-5 h-5 rounded-full inline-flex items-center justify-center text-2xs ${i < etapa ? 'bg-[#2A25F0] text-white' : i === etapa ? 'border-2 border-[#2A25F0] text-[#2A25F0]' : 'border border-[#C9CDDA]'}`}>{i < etapa ? <Check className="w-3 h-3" strokeWidth={3} /> : i + 1}</span>
-                  {t(`pedido.etapas.${id}`)}{i < ETAPAS.length - 1 && <span className="w-4 h-px bg-[#D7DAE5] ml-0.5" />}
+                <li key={id} className={`flex items-center gap-1.5 ${i <= etapa ? 'text-rl-text font-semibold' : 'text-rl-muted'}`}>
+                  <span className={`w-5 h-5 rounded-full inline-flex items-center justify-center text-2xs ${i < etapa ? 'bg-rl-fill text-white' : i === etapa ? 'border-2 border-rl-purple text-rl-purple' : 'border border-rl-muted/40'}`}>{i < etapa ? <Check className="w-3 h-3" strokeWidth={3} /> : i + 1}</span>
+                  {t(`pedido.etapas.${id}`)}{i < ETAPAS.length - 1 && <span className="w-4 h-px bg-rl-border ml-0.5" />}
                 </li>
               ))}
             </ol>
           )}
-          {info && !enviado && <p className="sm:hidden ml-auto text-xs font-semibold text-[#767C8E]">{t('pedido.etapaDe', { n: etapa + 1, total: ETAPAS.length })}</p>}
+          {info && !enviado && <p className="sm:hidden ml-auto text-xs font-semibold text-rl-muted">{t('pedido.etapaDe', { n: etapa + 1, total: ETAPAS.length })}</p>}
         </header>
 
         {!info && !erroLink ? (
-          <div className="py-24 flex justify-center text-[#767C8E]"><Loader2 className="w-5 h-5 animate-spin" /></div>
+          <div className="py-24 flex justify-center text-rl-muted"><Loader2 className="w-5 h-5 animate-spin" /></div>
         ) : erroLink ? (
-          <div className="bg-white border border-[#E4E7F0] rounded-2xl p-8 text-center"><AlertCircle className="w-9 h-9 mx-auto text-[#E2564B] mb-2" /><p className="text-sm">{msg(erroLink)}</p></div>
+          <div className="bg-rl-card border border-rl-border rounded-2xl p-8 text-center"><AlertCircle className="w-9 h-9 mx-auto text-rl-red mb-2" /><p className="text-sm">{msg(erroLink)}</p></div>
         ) : enviado ? (
-          <div className="bg-white border border-[#E4E7F0] rounded-2xl p-8 text-center shadow-sm">
-            <CheckCircle2 className="w-11 h-11 mx-auto text-[#1F8A5B] mb-3" />
-            <h1 className="text-xl font-bold !text-[#0B0B14]" style={{ fontFamily: "'Sora', sans-serif" }}>{t('pedido.enviadoTitulo')}</h1>
-            {enviado.titulo && <p className="mt-2 text-sm font-semibold text-[#3D4254]">{tipo ? tx.tituloTxt(tipo, r, enviado.titulo) : enviado.titulo}</p>}
-            <p className="mt-2 text-sm text-[#5A6072] max-w-md mx-auto">{t('pedido.enviadoTexto', { contato: /@/.test(r.contato || '') ? r.contato : telefoneTexto(r.contato) })}{portal ? ` ${t('pedido.acompanhaNoPortal')}` : ''}</p>
+          <div className="bg-rl-card border border-rl-border rounded-2xl p-8 text-center shadow-sm">
+            <CheckCircle2 className="w-11 h-11 mx-auto text-rl-green mb-3" />
+            <h1 className="text-xl font-bold !text-rl-text" style={{ fontFamily: "'Sora', sans-serif" }}>{t('pedido.enviadoTitulo')}</h1>
+            {enviado.titulo && <p className="mt-2 text-sm font-semibold text-rl-subtle">{tipo ? tx.tituloTxt(tipo, r, enviado.titulo) : enviado.titulo}</p>}
+            <p className="mt-2 text-sm text-rl-muted max-w-md mx-auto">{t('pedido.enviadoTexto', { contato: /@/.test(r.contato || '') ? r.contato : telefoneTexto(r.contato) })}{portal ? ` ${t('pedido.acompanhaNoPortal')}` : ''}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-2.5">
-              {onVoltar && <button type="button" onClick={onVoltar} className="h-11 px-5 rounded-lg bg-[#2A25F0] hover:bg-[#1800DB] text-sm font-semibold text-white">{t('pedido.acompanharSolicitacoes')}</button>}
-              <button type="button" onClick={novoPedido} className="h-11 px-5 rounded-lg border border-[#E4E7F0] bg-white text-sm font-semibold text-[#2A25F0] hover:border-[#B9BCF7]">{t('pedido.outroPedido')}</button>
+              {onVoltar && <button type="button" onClick={onVoltar} className="h-11 px-5 rounded-lg bg-rl-fill hover:bg-rl-fill-hover text-sm font-semibold text-white">{t('pedido.acompanharSolicitacoes')}</button>}
+              <button type="button" onClick={novoPedido} className="h-11 px-5 rounded-lg border border-rl-border bg-rl-card text-sm font-semibold text-rl-purple hover:border-rl-purple/40">{t('pedido.outroPedido')}</button>
             </div>
           </div>
         ) : etapa === 0 || !tipo ? (
           <>
-            <h1 className="text-2xl font-bold leading-tight !text-[#0B0B14]" style={{ fontFamily: "'Sora', sans-serif" }}>{info.empresa ? t('pedido.oQuePrecisaEmpresa', { empresa: info.empresa }) : t('pedido.oQuePrecisa')}</h1>
-            <p className="text-sm text-[#5A6072] mt-1.5 mb-6">{t('pedido.escolhaTipo')}</p>
+            <h1 className="text-2xl font-bold leading-tight !text-rl-text" style={{ fontFamily: "'Sora', sans-serif" }}>{info.empresa ? t('pedido.oQuePrecisaEmpresa', { empresa: info.empresa }) : t('pedido.oQuePrecisa')}</h1>
+            <p className="text-sm text-rl-muted mt-1.5 mb-6">{t('pedido.escolhaTipo')}</p>
             {GRUPOS_PEDIDO.map((g) => (
               <section key={g.id} className="mb-6">
-                <p className="text-2xs font-bold uppercase tracking-[0.12em] text-[#767C8E] mb-2">{tx.tr(`grupos.${g.id}`, g.nome)}</p>
+                <p className="text-2xs font-bold uppercase tracking-[0.12em] text-rl-muted mb-2">{tx.tr(`grupos.${g.id}`, g.nome)}</p>
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   {TIPOS_PEDIDO.filter((tp) => tp.grupo === g.id).map((tp) => {
                     const Ic = ICONES[tp.id]
                     return (
-                      <button key={tp.id} type="button" onClick={() => escolherTipo(tp.id)} className="group text-left bg-white border border-[#E4E7F0] rounded-xl px-4 py-3.5 flex items-center gap-3 transition hover:border-[#2A25F0] hover:shadow-[0_2px_12px_rgba(42,37,240,0.08)]">
-                        <span className="w-10 h-10 shrink-0 rounded-lg bg-[#2A25F0]/[0.08] text-[#2A25F0] inline-flex items-center justify-center"><Ic className="w-5 h-5" /></span>
+                      <button key={tp.id} type="button" onClick={() => escolherTipo(tp.id)} className="group text-left bg-rl-card border border-rl-border rounded-xl px-4 py-3.5 flex items-center gap-3 transition hover:border-rl-purple hover:shadow-[0_2px_12px_rgba(42,37,240,0.08)]">
+                        <span className="w-10 h-10 shrink-0 rounded-lg bg-rl-purple/[0.08] text-rl-purple inline-flex items-center justify-center"><Ic className="w-5 h-5" /></span>
                         <span className="min-w-0 flex-1">
-                          <span className="block text-base font-bold text-[#0B0B14]">{nomeTipo(tp)}</span>
-                          <span className="block text-13 text-[#767C8E] leading-snug">{resumoTipo(tp)}</span>
+                          <span className="block text-base font-bold text-rl-text">{nomeTipo(tp)}</span>
+                          <span className="block text-13 text-rl-muted leading-snug">{resumoTipo(tp)}</span>
                         </span>
-                        <ArrowRight className="w-4 h-4 text-[#C9CDDA] group-hover:text-[#2A25F0] shrink-0" />
+                        <ArrowRight className="w-4 h-4 text-rl-muted/40 group-hover:text-rl-purple shrink-0" />
                       </button>
                     )
                   })}
@@ -549,63 +549,63 @@ export function PedidoFormulario({ token, portal, embedded = false, onEnviado, o
           </>
         ) : etapa === 1 ? (
           <>
-            <button type="button" onClick={() => setEtapa(0)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5A6072] hover:text-[#0B0B14] mb-3"><ArrowLeft className="w-4 h-4" /> {t('pedido.trocarTipo')}</button>
+            <button type="button" onClick={() => setEtapa(0)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-rl-muted hover:text-rl-text mb-3"><ArrowLeft className="w-4 h-4" /> {t('pedido.trocarTipo')}</button>
             <div className="flex items-center gap-3 mb-1">
-              <span className="w-10 h-10 shrink-0 rounded-lg bg-[#2A25F0] text-white inline-flex items-center justify-center"><Icone className="w-5 h-5" /></span>
-              <h1 className="text-2xl font-bold leading-tight !text-[#0B0B14]" style={{ fontFamily: "'Sora', sans-serif" }}>{nomeTipo(tipo)}</h1>
+              <span className="w-10 h-10 shrink-0 rounded-lg bg-rl-fill text-white inline-flex items-center justify-center"><Icone className="w-5 h-5" /></span>
+              <h1 className="text-2xl font-bold leading-tight !text-rl-text" style={{ fontFamily: "'Sora', sans-serif" }}>{nomeTipo(tipo)}</h1>
             </div>
-            <p className="text-sm text-[#5A6072] mb-5">{resumoTipo(tipo)}.</p>
-            {prazoMsg && <p className="mb-4 rounded-lg bg-white border border-[#E4E7F0] px-3.5 py-2.5 text-13 text-[#3D4254] flex gap-2"><Clock className="w-4 h-4 text-[#2A25F0] shrink-0 mt-0.5" />{prazoMsg}</p>}
+            <p className="text-sm text-rl-muted mb-5">{resumoTipo(tipo)}.</p>
+            {prazoMsg && <p className="mb-4 rounded-lg bg-rl-card border border-rl-border px-3.5 py-2.5 text-13 text-rl-subtle flex gap-2"><Clock className="w-4 h-4 text-rl-purple shrink-0 mt-0.5" />{prazoMsg}</p>}
 
-            <div className="bg-white border border-[#E4E7F0] rounded-2xl p-5 sm:p-6 flex flex-col gap-5">
+            <div className="bg-rl-card border border-rl-border rounded-2xl p-5 sm:p-6 flex flex-col gap-5">
               {camposTipo.map((c) => <Campo key={c.k} tipo={tipo} tx={tx} campo={c} r={r} set={set} erro={erros[c.k]} driveSt={drive[c.k]?.url === r[c.k] ? drive[c.k] : null} conferirDrive={conferirDrive} enviarArquivo={enviarArquivo} />)}
             </div>
 
-            <h2 className="text-2xs font-bold uppercase !text-[#767C8E] tracking-[0.12em] text-[#767C8E] mt-7 mb-2">{t('pedido.prazoContato')}</h2>
-            <div className="bg-white border border-[#E4E7F0] rounded-2xl p-5 sm:p-6 flex flex-col gap-5">
+            <h2 className="text-2xs font-bold uppercase !text-rl-muted tracking-[0.12em] text-rl-muted mt-7 mb-2">{t('pedido.prazoContato')}</h2>
+            <div className="bg-rl-card border border-rl-border rounded-2xl p-5 sm:p-6 flex flex-col gap-5">
               {camposFinais.map((c) => <Campo key={c.k} tipo={tipo} tx={tx} campo={c} r={r} set={set} erro={erros[c.k]} driveSt={null} conferirDrive={conferirDrive} />)}
             </div>
 
-            {Object.values(erros).some(Boolean) && <p className="mt-4 text-sm font-semibold text-[#E2564B]">{t('pedido.faltou')}</p>}
-            {subindo && <p className="mt-4 text-sm text-[#5A6072] inline-flex items-center gap-1.5"><Loader2 className="w-4 h-4 animate-spin" /> {t('pedido.esperandoArquivos')}</p>}
-            <button type="button" onClick={revisar} disabled={subindo || Object.values(drive).some((d) => d.estado === 'conferindo')} className="mt-5 w-full h-12 rounded-lg bg-[#2A25F0] hover:bg-[#1800DB] text-white font-semibold text-base inline-flex items-center justify-center gap-2 disabled:opacity-60">
+            {Object.values(erros).some(Boolean) && <p className="mt-4 text-sm font-semibold text-rl-red">{t('pedido.faltou')}</p>}
+            {subindo && <p className="mt-4 text-sm text-rl-muted inline-flex items-center gap-1.5"><Loader2 className="w-4 h-4 animate-spin" /> {t('pedido.esperandoArquivos')}</p>}
+            <button type="button" onClick={revisar} disabled={subindo || Object.values(drive).some((d) => d.estado === 'conferindo')} className="mt-5 w-full h-12 rounded-lg bg-rl-fill hover:bg-rl-fill-hover text-white font-semibold text-base inline-flex items-center justify-center gap-2 disabled:opacity-60">
               {Object.values(drive).some((d) => d.estado === 'conferindo') ? <Loader2 className="w-4 h-4 animate-spin" /> : null} {t('pedido.revisarPedido')} <ArrowRight className="w-4 h-4" />
             </button>
           </>
         ) : (
           <>
-            <button type="button" onClick={() => setEtapa(1)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5A6072] hover:text-[#0B0B14] mb-3"><ArrowLeft className="w-4 h-4" /> {t('pedido.voltarEditar')}</button>
-            <h1 className="text-2xl font-bold leading-tight !text-[#0B0B14]" style={{ fontFamily: "'Sora', sans-serif" }}>{t('pedido.confereTitulo')}</h1>
-            <p className="text-sm text-[#5A6072] mt-1.5 mb-5">{t('pedido.confereTexto')}</p>
-            <div className="bg-white border border-[#E4E7F0] rounded-2xl overflow-hidden">
-              <div className="px-5 sm:px-6 py-4 border-b border-[#EEF0F5] flex items-center gap-3">
-                <span className="w-9 h-9 shrink-0 rounded-lg bg-[#2A25F0]/[0.08] text-[#2A25F0] inline-flex items-center justify-center"><Icone className="w-[18px] h-[18px]" /></span>
+            <button type="button" onClick={() => setEtapa(1)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-rl-muted hover:text-rl-text mb-3"><ArrowLeft className="w-4 h-4" /> {t('pedido.voltarEditar')}</button>
+            <h1 className="text-2xl font-bold leading-tight !text-rl-text" style={{ fontFamily: "'Sora', sans-serif" }}>{t('pedido.confereTitulo')}</h1>
+            <p className="text-sm text-rl-muted mt-1.5 mb-5">{t('pedido.confereTexto')}</p>
+            <div className="bg-rl-card border border-rl-border rounded-2xl overflow-hidden">
+              <div className="px-5 sm:px-6 py-4 border-b border-rl-border flex items-center gap-3">
+                <span className="w-9 h-9 shrink-0 rounded-lg bg-rl-purple/[0.08] text-rl-purple inline-flex items-center justify-center"><Icone className="w-[18px] h-[18px]" /></span>
                 <div className="min-w-0">
-                  <p className="text-2xs font-bold uppercase tracking-[0.12em] text-[#2A25F0]">{nomeTipo(tipo)}</p>
-                  <p className="text-base font-bold text-[#0B0B14] leading-snug">{tx.tituloTxt(tipo, r, resumo.titulo)}</p>
+                  <p className="text-2xs font-bold uppercase tracking-[0.12em] text-rl-purple">{nomeTipo(tipo)}</p>
+                  <p className="text-base font-bold text-rl-text leading-snug">{tx.tituloTxt(tipo, r, resumo.titulo)}</p>
                 </div>
-                {r.urgente && <span className="ml-auto shrink-0 text-2xs font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-[#E2564B]/10 text-[#C2392F]">{t('pedido.urgente')}</span>}
+                {r.urgente && <span className="ml-auto shrink-0 text-2xs font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-rl-red/10 text-rl-red">{t('pedido.urgente')}</span>}
               </div>
-              <dl className="divide-y divide-[#EEF0F5]">
+              <dl className="divide-y divide-rl-border">
                 {resumo.itens.filter((i) => i.k !== 'urgente').map((i) => {
                   const c = camposDoTipo.find((x) => x.k === i.k)
                   return (
                   <div key={i.k} className="px-5 sm:px-6 py-3 grid gap-0.5 sm:grid-cols-[170px_1fr] sm:gap-4">
-                    <dt className="text-xs font-semibold text-[#767C8E] sm:pt-0.5">{c ? (c.curto ? tx.campoTxt(tipo, c, 'curto', r) : tx.campoTxt(tipo, c, 'label', r)) : i.label}</dt>
-                    <dd className="text-sm text-[#0B0B14] whitespace-pre-line break-words min-w-0">
-                      {i.tipo === 'link' || i.tipo === 'drive' ? <a href={i.valor} target="_blank" rel="noreferrer" className="text-[#2A25F0] underline underline-offset-2 break-all">{i.valor}</a> : i.tipo === 'telefone' ? telefoneTexto(i.valor) : c ? tx.valorTxt(tipo, c, r[i.k], r) : i.valor}
-                      {i.drive?.publico === true && <span className="mt-1 flex items-center gap-1 text-xs font-semibold text-[#1F8A5B]"><CheckCircle2 className="w-3.5 h-3.5" /> {i.drive.nome ? t('pedido.drive.abertoNome', { nome: i.drive.nome }) : t('pedido.drive.aberto')}</span>}
-                      {i.drive && i.drive.publico == null && <span className="mt-1 flex items-center gap-1 text-xs text-[#8a6a14]"><AlertTriangle className="w-3.5 h-3.5" /> {t('pedido.drive.timeConfere')}</span>}
+                    <dt className="text-xs font-semibold text-rl-muted sm:pt-0.5">{c ? (c.curto ? tx.campoTxt(tipo, c, 'curto', r) : tx.campoTxt(tipo, c, 'label', r)) : i.label}</dt>
+                    <dd className="text-sm text-rl-text whitespace-pre-line break-words min-w-0">
+                      {i.tipo === 'link' || i.tipo === 'drive' ? <a href={i.valor} target="_blank" rel="noreferrer" className="text-rl-purple underline underline-offset-2 break-all">{i.valor}</a> : i.tipo === 'telefone' ? telefoneTexto(i.valor) : c ? tx.valorTxt(tipo, c, r[i.k], r) : i.valor}
+                      {i.drive?.publico === true && <span className="mt-1 flex items-center gap-1 text-xs font-semibold text-rl-green"><CheckCircle2 className="w-3.5 h-3.5" /> {i.drive.nome ? t('pedido.drive.abertoNome', { nome: i.drive.nome }) : t('pedido.drive.aberto')}</span>}
+                      {i.drive && i.drive.publico == null && <span className="mt-1 flex items-center gap-1 text-xs text-rl-gold"><AlertTriangle className="w-3.5 h-3.5" /> {t('pedido.drive.timeConfere')}</span>}
                     </dd>
                   </div>
                   )
                 })}
               </dl>
             </div>
-            {erroEnvio && <p className="mt-4 text-sm font-semibold text-[#E2564B]">{msg(erroEnvio)}</p>}
+            {erroEnvio && <p className="mt-4 text-sm font-semibold text-rl-red">{msg(erroEnvio)}</p>}
             <div className="mt-5 flex flex-col-reverse sm:flex-row gap-2.5">
-              <button type="button" onClick={() => setEtapa(1)} className="h-12 sm:w-auto px-5 rounded-lg border border-[#E4E7F0] bg-white text-sm font-semibold text-[#3D4254] inline-flex items-center justify-center gap-2 hover:border-[#B9BCF7]"><Pencil className="w-4 h-4" /> {t('pedido.editar')}</button>
-              <button type="button" onClick={enviar} disabled={enviando} className="flex-1 h-12 rounded-lg bg-[#2A25F0] hover:bg-[#1800DB] text-white font-semibold text-base inline-flex items-center justify-center gap-2 disabled:opacity-60">
+              <button type="button" onClick={() => setEtapa(1)} className="h-12 sm:w-auto px-5 rounded-lg border border-rl-border bg-rl-card text-sm font-semibold text-rl-subtle inline-flex items-center justify-center gap-2 hover:border-rl-purple/40"><Pencil className="w-4 h-4" /> {t('pedido.editar')}</button>
+              <button type="button" onClick={enviar} disabled={enviando} className="flex-1 h-12 rounded-lg bg-rl-fill hover:bg-rl-fill-hover text-white font-semibold text-base inline-flex items-center justify-center gap-2 disabled:opacity-60">
                 {enviando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} {t('pedido.enviarPedido')}
               </button>
             </div>

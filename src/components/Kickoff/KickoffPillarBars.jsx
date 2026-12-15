@@ -3,12 +3,11 @@ import { Eye, X } from 'lucide-react'
 import { PILLARS, PILLARS_BY_ID } from './KickoffQuestions'
 import { extractScore } from './KickoffScorer'
 import Modal from '../UI/Modal'
+import { corToken } from '../../lib/utils'
 import { formatAnswer, severityColor, severityLabel } from './kickoffViewHelpers'
 import { useI18n } from '../../i18n'
 
 // Barras horizontais 0-100 por pilar, coloridas por severidade.
-// O app inteiro é light theme (rl-bg = #EEF2F9). Mantemos o param `theme`
-// apenas pra eventual reuso, mas o default sempre força contraste alto.
 //
 // Props extras:
 // - questions: lista de perguntas (do tipo do projeto) — usada pra abrir
@@ -20,9 +19,9 @@ export default function KickoffPillarBars({
   answers = {},
 }) {
   const { t } = useI18n()
-  const trackColor = '#E2E8F0'
-  const labelColor = '#0F172A'
-  const subColor   = '#334155'
+  const trackColor = corToken('border')
+  const labelColor = corToken('text')
+  const subColor   = corToken('subtle')
 
   const [openPillar, setOpenPillar] = useState(null) // pillarId | null
 
@@ -136,7 +135,7 @@ function PillarDetailModal({ pillarId, questions, answers, score, onClose }) {
           const formatted = formatAnswer(q, raw)
           const partial = extractScore(q, raw)
           const isAnswered = partial != null
-          const partialColor = isAnswered ? severityColor(partial) : '#94A3B8'
+          const partialColor = isAnswered ? severityColor(partial) : corToken('muted')
           return (
             <div
               key={q.id}

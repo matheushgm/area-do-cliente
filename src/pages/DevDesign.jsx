@@ -1,6 +1,6 @@
 // Catálogo do design system (só em DEV): /dev/design
-// Mostra lado a lado a base rl, a variante densa ln (Atividades, VertaTask) e o bento da Inicial,
-// com a paleta Verta, nos dois temas. O fx (Fynix) e o vt sumiram: viraram a base e o ln nas ondas
+// Mostra lado a lado a base rl e a variante densa ln (Atividades, VertaTask), com a paleta Verta,
+// nos dois temas. O fx (Fynix) e o vt sumiram: viraram a base e o ln nas ondas
 // 2 e 3. Serve para aprovar o visual antes de qualquer tela mudar. As cores de cada estilo são lidas do CSS real (getComputedStyle no
 // escopo), então a página acompanha o que estiver no src/index.css. Ver docs/design-system.md.
 import { useEffect, useRef, useState } from 'react'
@@ -23,9 +23,8 @@ const ESTILOS = [
   { id: 'rl', nome: 'Base rl', onde: 'todo o app', classe: '', vars: RL, fonte: 'Sora + Manrope' },
   { id: 'ln', nome: 'Densa ln', onde: 'Atividades, VertaTask', classe: 'ln', vars: LN, fonte: 'mesma fonte, 13px' },
 ]
-// Bento da Inicial: hex direto no JSX (src/pages/Inicial.jsx), sem tema. Claro = escuro.
-// null = papel que o bento resolve com paleta crua do Tailwind (white/xx, gray-…), sem hex.
-const BENTO = ['#020027', '#141416', '#FFFFFF', null, null, null, null, '#2A25F0', '#1F8A5B', '#F6C344', '#DC3F45']
+// Fundo cheio: texto branco em cima (navy no amarelo). Não mudam com o tema, menos o rl-fill.
+const CHEIOS = ['bg-rl-fill text-white', 'bg-rl-green-fill text-white', 'bg-rl-red-fill text-white', 'bg-rl-gold-fill text-white', 'bg-rl-navy text-white', 'bg-rl-yellow text-rl-navy']
 
 // Paleta Verta (docs/design-system.md, "Paleta"), a mesma do :root / .dark. Fica escrita aqui
 // para a coluna de referência; se o CSS mudar, as outras colunas mostram a diferença.
@@ -85,15 +84,6 @@ function ColunaEstilo({ estilo, tema }) {
     <div ref={ref} className={`${estilo.classe} rounded-xl p-3 border border-black/10 dark:border-white/10`}>
       <Cabecalho nome={estilo.nome} sub={`${estilo.onde} · ${estilo.fonte}`} />
       {cores.map((c, i) => <Amostra key={i} cor={c} rotulo={estilo.vars[i]} />)}
-    </div>
-  )
-}
-
-function ColunaFixa({ nome, onde, cores }) {
-  return (
-    <div className="rounded-xl p-3 border border-black/10 dark:border-white/10">
-      <Cabecalho nome={nome} sub={onde} />
-      {cores.map((c, i) => <Amostra key={i} cor={c} rotulo={c} />)}
     </div>
   )
 }
@@ -217,13 +207,12 @@ export default function DevDesign() {
         <button className="btn-secondary shrink-0" onClick={toggleTheme}>{escuro ? 'Ver no claro' : 'Ver no escuro'}</button>
       </header>
 
-      <Secao titulo="Paletas, papel a papel" texto="Mesma linha = mesmo papel. O bento da Inicial ainda usa hex próprio e ignora o tema.">
-        <div className="grid gap-3 grid-cols-[110px_repeat(4,minmax(150px,1fr))] overflow-x-auto">
+      <Secao titulo="Paletas, papel a papel" texto="Mesma linha = mesmo papel.">
+        <div className="grid gap-3 grid-cols-[110px_repeat(3,minmax(150px,1fr))] overflow-x-auto">
           <div className="pt-[85px]">
             {PAPEIS.map((p) => <div key={p} className="h-7 flex items-center text-xs font-medium">{p}</div>)}
           </div>
           {ESTILOS.map((e) => <ColunaEstilo key={e.id} estilo={e} tema={theme} />)}
-          <ColunaFixa nome="Bento (hex)" onde="Inicial, Colaboradores · sem tema" cores={BENTO} />
           <div className="rounded-xl p-3 ring-2 ring-rl-purple">
             <Cabecalho nome="Paleta Verta" sub={`${escuro ? 'escuro único' : 'claro'} · aplicada`} />
             {(escuro ? ALVO.escuro : ALVO.claro).map((c, i) => <Amostra key={i} cor={c} rotulo={c} />)}
@@ -232,6 +221,12 @@ export default function DevDesign() {
               Primário
             </button>
           </div>
+        </div>
+      </Secao>
+
+      <Secao titulo="Fundos cheios" texto="Botão, selo e cartão colorido. Texto branco só sobre estes.">
+        <div className="flex flex-wrap gap-2">
+          {CHEIOS.map((c) => <span key={c} className={`rounded-lg px-4 py-2 text-sm font-semibold ${c}`}>{c.split(' ')[0].slice(3)}</span>)}
         </div>
       </Secao>
 

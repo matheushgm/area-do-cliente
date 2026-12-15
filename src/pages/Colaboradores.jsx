@@ -5,7 +5,7 @@ import { useI18n } from '../i18n'
 import { useColaboradores } from '../hooks/useColaboradores'
 import { fmtLonga } from '../lib/atividadesCarga'
 import { PERIODOS } from '../lib/colaboradores'
-import { Esqueleto } from '../components/Colaboradores/pecas'
+import { BOTAO_NAVY, Esqueleto, FUNDO } from '../components/Inicial/bento'
 import VisaoTime from '../components/Colaboradores/VisaoTime'
 import PerfilColaborador from '../components/Colaboradores/PerfilColaborador'
 import VisoesInicial from '../components/Inicial/VisoesInicial'
@@ -72,12 +72,12 @@ export default function Colaboradores() {
   return (
     <div
       ref={topo}
-      className="flex-1 min-w-0 flex flex-col overflow-x-clip bg-[#020027] text-white"
-      style={{ backgroundImage: 'radial-gradient(1100px 520px at 12% -8%, rgba(42,37,240,0.38), transparent 62%), radial-gradient(900px 480px at 100% 0%, rgba(53,49,254,0.16), transparent 60%)' }}
+      className={`flex-1 min-w-0 flex flex-col overflow-x-clip ${FUNDO.className}`}
+      style={FUNDO.style}
     >
       {/* Top bar mobile */}
-      <div className="lg:hidden sticky top-0 z-40 flex items-center gap-3 px-4 h-14 border-b border-white/10 bg-[#020027]/90 backdrop-blur-xl">
-        <button onClick={openSidebar} aria-label={t('colaboradores.abrirMenu')} className="p-2 rounded-lg text-indigo-100/70 hover:text-white hover:bg-white/10 transition-all">
+      <div className="lg:hidden sticky top-0 z-40 flex items-center gap-3 px-4 h-14 border-b border-white/10 bg-rl-navy/90 backdrop-blur-xl">
+        <button onClick={openSidebar} aria-label={t('colaboradores.abrirMenu')} className="p-2 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-all">
           <Menu className="w-5 h-5" />
         </button>
         <span className="font-semibold text-sm truncate">{pessoa ? pessoa.nome : t('inicial.titulo')}</span>
@@ -88,17 +88,17 @@ export default function Colaboradores() {
           {!id && (
             <header className="flex flex-wrap items-end justify-between gap-4 mb-6">
               <div>
-                <p className="text-2xs font-medium uppercase tracking-[0.14em] text-indigo-200/70">{t('inicial.rotulo')}</p>
+                <p className="text-2xs font-medium uppercase tracking-[0.14em] text-white/70">{t('inicial.rotulo')}</p>
                 <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white">{t('inicial.titulo')}</h1>
                 <div className="mt-3"><VisoesInicial atual="colaboradores" /></div>
-                <p className="mt-2.5 text-xs text-indigo-100/60">
+                <p className="mt-2.5 text-xs text-white/70">
                   <span className="first-letter:uppercase inline-block">{fmtLonga(hoje)}</span>
                   {hora && <> · {t('colaboradores.atualizadoAs', { hora })}</>}
                 </p>
               </div>
               <button
                 type="button" onClick={recarregar} disabled={loading}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white hover:bg-white/15 hover:border-white/25 transition disabled:opacity-60"
+                className={BOTAO_NAVY}
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
                 {t('colaboradores.atualizar')}
@@ -107,9 +107,9 @@ export default function Colaboradores() {
           )}
 
           {error && (
-            <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-100">
+            <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-white/20 bg-rl-red-fill px-4 py-3 text-sm text-white">
               <span>{t('colaboradores.erro', { msg: error })}</span>
-              <button type="button" onClick={recarregar} className="rounded-full border border-red-300/40 px-3 py-1 text-xs font-medium hover:bg-red-500/20 transition">{t('colaboradores.tentarDeNovo')}</button>
+              <button type="button" onClick={recarregar} className="rounded-full bg-white/15 px-3 py-1 text-xs hover:bg-white/25">{t('colaboradores.tentarDeNovo')}</button>
             </div>
           )}
 
@@ -120,7 +120,7 @@ export default function Colaboradores() {
             </div>
           ) : id && !pessoa ? (
             <div className="rounded-2xl border border-white/10 bg-white/[.06] px-6 py-10 text-center">
-              <p className="text-sm text-indigo-100/80">{t('colaboradores.naoEncontrado')}</p>
+              <p className="text-sm text-white/80">{t('colaboradores.naoEncontrado')}</p>
               <button type="button" onClick={voltar} className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white hover:bg-white/15 transition">
                 <ArrowLeft className="w-3.5 h-3.5" />
                 {t('colaboradores.titulo')}

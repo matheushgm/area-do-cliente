@@ -49,17 +49,17 @@ export default function AnexoPreview({ anexos = [], indice = 0, bucket, onFechar
   ) : a.source === 'clickup' && (tipo === 'pdf' || tipo === 'texto') ? (
     // o ClickUp só exibe com ?view=open (sem isso, manda baixar) e não tem CORS: o texto também vai em iframe.
     // A cor do texto puro segue o tema do sistema, não o do app: o fundo Canvas acompanha (branco fixo sumia com ele).
-    <iframe src={urlParaExibir(url)} title={nome} className="w-[min(1000px,94vw)] h-full rounded-md shadow-2xl" style={{ colorScheme: 'light dark', background: tipo === 'pdf' ? '#fff' : 'Canvas' }} />
+    <iframe src={urlParaExibir(url)} title={nome} className="w-[min(1000px,94vw)] h-full rounded-md shadow-2xl" style={{ colorScheme: 'light dark', background: tipo === 'pdf' ? 'white' : 'Canvas' }} />
   ) : tipo === 'imagem' ? (
     <img src={url} alt={nome} className="max-w-full max-h-full object-contain rounded-md shadow-2xl" />
   ) : tipo === 'video' ? (
     <video src={url} controls autoPlay className="max-w-full max-h-full rounded-md shadow-2xl" />
   ) : tipo === 'audio' ? (
-    <div className="bg-white rounded-xl p-6 w-[min(520px,90vw)] shadow-2xl"><p className="text-sm font-medium mb-3 truncate">{nome}</p><audio src={url} controls autoPlay className="w-full" /></div>
+    <div className="bg-rl-card text-rl-text rounded-xl p-6 w-[min(520px,90vw)] shadow-2xl"><p className="text-sm font-medium mb-3 truncate">{nome}</p><audio src={url} controls autoPlay className="w-full" /></div>
   ) : tipo === 'pdf' ? (
     <iframe src={`${url}#toolbar=1`} title={nome} className="w-[min(1000px,94vw)] h-full bg-white rounded-md shadow-2xl" />
   ) : tipo === 'texto' && texto != null ? (
-    <pre className="w-[min(900px,94vw)] h-full overflow-auto bg-white text-13 leading-5 text-gray-800 rounded-md p-4 shadow-2xl whitespace-pre-wrap">{texto}</pre>
+    <pre className="w-[min(900px,94vw)] h-full overflow-auto bg-rl-card text-13 leading-5 text-rl-text rounded-md p-4 shadow-2xl whitespace-pre-wrap">{texto}</pre>
   ) : (
     <Cartao nome={nome} a={a} url={url} />
   )
@@ -93,12 +93,12 @@ export default function AnexoPreview({ anexos = [], indice = 0, bucket, onFechar
 function Cartao({ nome, a, url, aviso }) {
   const { t } = useI18n()
   return (
-    <div className="bg-white rounded-xl p-6 w-[min(460px,90vw)] text-center shadow-2xl">
-      <FileText className="w-10 h-10 mx-auto text-gray-400" />
-      <p className="mt-3 text-sm font-medium text-gray-900 truncate">{nome}</p>
-      <p className="text-xs text-gray-500 mt-0.5">{fmtBytes(a.size)}{a.type ? ` · ${a.type}` : ''}</p>
-      {aviso ? <p className="text-xs text-red-500 mt-3">{aviso}</p> : <p className="text-xs text-gray-500 mt-3">{t('ui.anexo.semPrevia')}</p>}
-      {url && <a href={url} download={nome} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-md bg-gray-900 text-white text-sm"><Download className="w-4 h-4" /> {t('ui.anexo.baixar')}</a>}
+    <div className="bg-rl-card rounded-xl p-6 w-[min(460px,90vw)] text-center shadow-2xl">
+      <FileText className="w-10 h-10 mx-auto text-rl-muted" />
+      <p className="mt-3 text-sm font-medium text-rl-text truncate">{nome}</p>
+      <p className="text-xs text-rl-muted mt-0.5">{fmtBytes(a.size)}{a.type ? ` · ${a.type}` : ''}</p>
+      {aviso ? <p className="text-xs text-rl-red mt-3">{aviso}</p> : <p className="text-xs text-rl-muted mt-3">{t('ui.anexo.semPrevia')}</p>}
+      {url && <a href={url} download={nome} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-md bg-rl-fill text-white text-sm"><Download className="w-4 h-4" /> {t('ui.anexo.baixar')}</a>}
     </div>
   )
 }

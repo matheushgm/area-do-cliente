@@ -13,7 +13,7 @@ export function SaveStatus({ status, savedAt, pendingEdit }) {
     </span>
   )
   if (status === 'error') return (
-    <span className="flex items-center gap-1.5 text-xs text-red-400 font-medium">
+    <span className="flex items-center gap-1.5 text-xs text-rl-red font-medium">
       <AlertTriangle className="w-3 h-3" /> {t('resultados.save.naoSalvou')}
     </span>
   )

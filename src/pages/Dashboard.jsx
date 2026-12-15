@@ -144,7 +144,7 @@ function RiskBadge({ riskLevel }) {
 // Onboarding segue laranja: não há token laranja e o âmbar (rl-gold) já é "Neutro".
 // `chip`: o chip da lista (só tinta, sem borda); `dot` também vai no filtro.
 const MOMENTO_OPTIONS = [
-  { value: 'onboarding',      label: 'home.momento.onboarding',      dot: 'bg-orange-500', chip: 'bg-orange-500/10 dark:bg-orange-400/[.12] text-orange-700 dark:text-orange-400' },
+  { value: 'onboarding',      label: 'home.momento.onboarding',      dot: 'bg-rl-gold', chip: 'bg-rl-gold/10 text-rl-gold' },
   { value: 'aceleracao',      label: 'home.momento.aceleracao',      dot: 'bg-rl-green', chip: 'bg-rl-green/10 dark:bg-rl-green/[.12] text-rl-green' },
   { value: 'voo_de_cruzeiro', label: 'home.momento.voo_de_cruzeiro', dot: 'bg-rl-cyan', chip: 'bg-rl-cyan/10 dark:bg-rl-cyan/[.12] text-rl-cyan' },
   { value: 'churn',           label: 'home.momento.churn',           dot: 'bg-rl-red', chip: 'bg-rl-red/10 dark:bg-rl-red/[.12] text-rl-red' },
@@ -189,7 +189,7 @@ const CREATOR_COLORS = [
   { bg: 'bg-rl-green/15',  text: 'text-rl-green',  avatar: 'bg-rl-green'  },
   { bg: 'bg-rl-cyan/15',   text: 'text-rl-cyan',   avatar: 'bg-rl-cyan'   },
   { bg: 'bg-rl-gold/15',   text: 'text-rl-gold',   avatar: 'bg-rl-gold'   },
-  { bg: 'bg-red-500/15',   text: 'text-red-400',   avatar: 'bg-red-400'   },
+  { bg: 'bg-rl-red/15',   text: 'text-rl-red',   avatar: 'bg-rl-red'   },
 ]
 
 
@@ -620,11 +620,11 @@ function DeleteConfirmModal({ project, onConfirm, onCancel }) {
   const canDelete = typed === 'DELETE'
 
   return (
-    <Modal onClose={onCancel} maxWidth="md" className="border-red-500/30">
+    <Modal onClose={onCancel} maxWidth="md" className="border-rl-red/30">
         {/* Header */}
         <div className="flex items-center gap-3 mb-5">
-          <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-5 h-5 text-red-400" />
+          <div className="w-10 h-10 rounded-xl bg-rl-red/10 flex items-center justify-center shrink-0">
+            <AlertTriangle className="w-5 h-5 text-rl-red" />
           </div>
           <div>
             <h2 className="text-base font-bold text-rl-text">{t('home.excluir.titulo')}</h2>
@@ -635,7 +635,7 @@ function DeleteConfirmModal({ project, onConfirm, onCancel }) {
         {/* Project name */}
         <div className="rounded-xl bg-rl-surface border border-rl-border px-4 py-3 mb-5">
           <p className="text-2xs text-rl-muted mb-0.5">{t('home.excluir.alvo')}</p>
-          <p className="text-sm font-bold text-red-400">{project.companyName}</p>
+          <p className="text-sm font-bold text-rl-red">{project.companyName}</p>
           {project.responsibleName && (
             <p className="text-xs text-rl-muted mt-0.5">{project.responsibleName} · {project.responsibleRole}</p>
           )}
@@ -644,7 +644,7 @@ function DeleteConfirmModal({ project, onConfirm, onCancel }) {
         {/* Confirmation input */}
         <div className="space-y-2 mb-6">
           <label className="text-sm text-rl-text">
-            {t('home.excluir.digite')} <span className="font-mono font-bold text-red-400">DELETE</span> {t('home.excluir.paraConfirmar')}
+            {t('home.excluir.digite')} <span className="font-mono font-bold text-rl-red">DELETE</span> {t('home.excluir.paraConfirmar')}
           </label>
           <input
             type="text"

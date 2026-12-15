@@ -3,8 +3,10 @@ import { t, idiomaAtual, localeAtual } from '../i18n'
 // Helpers puros do módulo Tarefas (réplica do ClickUp): statuses, prioridades,
 // agrupamentos, formatação de datas e cores. Sem React, sem Supabase.
 
+// Cinza do ClickUp para o que não tem cor própria (hex porque a tela calcula o contraste).
+export const COR_NEUTRA = '#87909e'
 export const STATUSES_PADRAO = [
-  { key: '💡 backlog',   label: '💡 Backlog',   cor: '#87909e', tipo: 'open',   ordem: 0 },
+  { key: '💡 backlog',   label: '💡 Backlog',   cor: COR_NEUTRA, tipo: 'open',   ordem: 0 },
   { key: 'a fazer',      label: 'A fazer',      cor: '#4466ff', tipo: 'custom', ordem: 1 },
   { key: 'em progresso', label: 'Em progresso', cor: '#b660e0', tipo: 'custom', ordem: 2 },
   { key: 'em revisão',   label: 'Em revisão',   cor: '#aa8d80', tipo: 'custom', ordem: 3 },
@@ -99,7 +101,7 @@ export function statusDasListas(listas) {
 }
 
 export function acharStatus(statuses, key) {
-  return statuses.find((s) => s.key === key) || { key, label: key, cor: '#87909e', tipo: 'custom' }
+  return statuses.find((s) => s.key === key) || { key, label: key, cor: COR_NEUTRA, tipo: 'custom' }
 }
 
 export function statusInicial(statuses) {
@@ -323,7 +325,7 @@ export function corDaData(item) {
   if (item.status_tipo === 'closed') return 'text-rl-muted'
   const d = inicioDoDia(paraData(item.data_vencimento)).getTime()
   const h = inicioDoDia().getTime()
-  if (d < h) return 'text-red-500'
+  if (d < h) return 'text-rl-red'
   if (d === h) return 'text-rl-green'
   return 'text-rl-subtle'
 }
@@ -393,7 +395,7 @@ export const BUCKETS_VENC = [
   { key: 'semana',    label: 'Esta semana',              cor: '#0091ff' },
   { key: 'proxima',   label: 'Próxima semana',           cor: '#3e63dd' },
   { key: 'futuro',    label: 'Futuro',                   cor: '#7b68ee' },
-  { key: 'semdata',   label: 'Sem data de vencimento',   cor: '#87909e' },
+  { key: 'semdata',   label: 'Sem data de vencimento',   cor: COR_NEUTRA },
   { key: 'concluida', label: 'Concluído',                cor: '#008844' },
 ]
 
@@ -440,14 +442,14 @@ export function agruparItens(itens, modo, { statuses = [], membrosMap = new Map(
       }
       case 'responsavel': {
         const pessoas = pessoasDaTarefa(it, membrosMap)
-        if (!pessoas.length) push('nenhum', t('tarefasCampos.grupo.semResponsavel'), '#87909e', it)
+        if (!pessoas.length) push('nenhum', t('tarefasCampos.grupo.semResponsavel'), COR_NEUTRA, it)
         else pessoas.forEach((p) => push(p.id, p.nome, p.cor, it))
         break
       }
       case 'prioridade': {
         const p = prioridade(it.prioridade)
         if (p) push(p.key, rotuloPrioridade(p.key), p.cor, it)
-        else push('nenhuma', t('tarefasCampos.grupo.semPrioridade'), '#87909e', it)
+        else push('nenhuma', t('tarefasCampos.grupo.semPrioridade'), COR_NEUTRA, it)
         break
       }
       case 'lista': {
@@ -458,11 +460,11 @@ export function agruparItens(itens, modo, { statuses = [], membrosMap = new Map(
       case 'ciclo': {
         const c = ciclosMap.get(it.ciclo_id)
         if (c) push(c.id, c.nome, '#2A25F0', it)
-        else push('nenhum', t('tarefasCampos.grupo.semCycle'), '#87909e', it)
+        else push('nenhum', t('tarefasCampos.grupo.semCycle'), COR_NEUTRA, it)
         break
       }
       default:
-        push('todas', t('tarefasCampos.grupo.tarefas'), '#87909e', it)
+        push('todas', t('tarefasCampos.grupo.tarefas'), COR_NEUTRA, it)
     }
   }
 

@@ -169,7 +169,7 @@ export default function OfertaWizardShell({
                   }`}
                 >
                   <span className={`w-4 h-4 rounded-full flex items-center justify-center text-3xs font-bold ${
-                    filled ? 'bg-green-500 text-white' : active ? 'bg-rl-gold text-white' : 'bg-rl-border text-rl-muted'
+                    filled ? 'bg-rl-green-fill text-white' : active ? 'bg-rl-gold-fill text-white' : 'bg-rl-border text-rl-muted'
                   }`}>
                     {filled ? <Check className="w-2.5 h-2.5" /> : i}
                   </span>

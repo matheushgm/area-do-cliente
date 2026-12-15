@@ -26,6 +26,7 @@ const STATUS_ICON = {
 // dele — inclusive o que ele pediu pra mudar, quando reprovou.
 // Títulos em centralAnuncio.copyTitulo.<status> (status gravado em copyAprovacao).
 const COPY_TITULO = ['aprovado', 'reprovado', 'pendente', 'revisao', 'reprovado_interno']
+import { corToken } from '../../lib/utils'
 
 function CopyAprovadaBlock({ copy, origem, aprovacao }) {
   const { t } = useI18n()
@@ -89,8 +90,8 @@ function CopyAprovadaBlock({ copy, origem, aprovacao }) {
       )}
       {st === 'reprovado' && (
         <div className="px-4 pb-4 space-y-2">
-          <div className="rounded-lg bg-red-500/10 border border-red-500/30 px-3 py-2">
-            <p className="text-2xs uppercase tracking-wider font-bold text-red-500">
+          <div className="rounded-lg bg-rl-red/10 border border-rl-red/30 px-3 py-2">
+            <p className="text-2xs uppercase tracking-wider font-bold text-rl-red">
               {t('centralAnuncio.motivoReprovacao')}
             </p>
             <p className="text-xs text-rl-text mt-1 whitespace-pre-wrap">{aprovacao.motivo || '—'}</p>
@@ -507,7 +508,7 @@ export default function DebriefingAdModal({
                   <button
                     type="button"
                     onClick={() => handleRemoveArquivo(a.path)}
-                    className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                    className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
                     title={t('centralAnuncio.removerArquivo')}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -536,7 +537,7 @@ export default function DebriefingAdModal({
             className="hidden"
           />
           {uploadError && (
-            <p className="text-2xs text-red-400 mt-1.5">{uploadError}</p>
+            <p className="text-2xs text-rl-red mt-1.5">{uploadError}</p>
           )}
         </Field>
 
@@ -657,7 +658,7 @@ export default function DebriefingAdModal({
                 type="checkbox"
                 checked={enviarAprovacao}
                 onChange={(e) => setEnviarAprovacao(e.target.checked)}
-                className="mt-0.5 accent-[#7C3AED]"
+                className="mt-0.5 accent-rl-fill"
               />
               <span>
                 <span className="text-xs font-bold text-rl-text uppercase tracking-wide block">
@@ -745,8 +746,8 @@ export default function DebriefingAdModal({
                         className="flex flex-col items-center gap-1 px-3 py-3 rounded-xl border-2 text-xs font-bold transition-all"
                         style={{
                           background: active ? r.bgColor : undefined,
-                          borderColor: active ? r.borderColor : '#E2E8F0',
-                          color: active ? r.color : '#64748B',
+                          borderColor: active ? r.borderColor : corToken('border'),
+                          color: active ? r.color : corToken('muted'),
                         }}
                       >
                         <span className="text-2xl">{r.emoji}</span>
@@ -908,8 +909,8 @@ function AprovacaoStatus({ aprovacao, version = 1, versionHistory = [], onEnviar
 
       {aprovacao.status === 'reprovado' && (
         <>
-          <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-3 py-2.5">
-            <p className="text-2xs uppercase tracking-wider font-bold text-red-500">{t('centralAnuncio.motivoReprovacao')}</p>
+          <div className="rounded-xl bg-rl-red/10 border border-rl-red/30 px-3 py-2.5">
+            <p className="text-2xs uppercase tracking-wider font-bold text-rl-red">{t('centralAnuncio.motivoReprovacao')}</p>
             <p className="text-sm text-rl-text mt-1 whitespace-pre-wrap">{aprovacao.motivo || '—'}</p>
           </div>
           <div className="rounded-xl bg-rl-surface/60 border border-rl-border px-3 py-2.5">

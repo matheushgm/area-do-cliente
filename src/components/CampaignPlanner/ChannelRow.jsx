@@ -150,7 +150,7 @@ export default function ChannelRow({
           )}
           <button
             onClick={onDelete}
-            className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-rl-surface transition-colors shrink-0"
+            className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-surface transition-colors shrink-0"
             title={t('campanhas.canal.remover')}
           >
             <Trash2 className="w-4 h-4" />

@@ -20,6 +20,7 @@ import { Propriedade, DepartamentoCampo, Descricao, Checklists } from './TarefaP
 import { EtiquetasCampo } from './TarefaExtras'
 import BarraSelecao, { BotaoBarra, DepartamentosEmMassa, aplicarDiferenca } from './BarraSelecao'
 import { contarTarefas, useConfirmar } from './Confirmacao'
+import { corToken } from '../../lib/utils'
 
 // ─── Campos próprios do template ─────────────────────────────────────────────
 
@@ -446,7 +447,7 @@ export default function TemplateEditor({ template, novo = false, membros, membro
 
   // ── ListaView: um grupo só, subtarefas abertas, colunas do template ──
   const colunas = COLUNAS_TEMPLATE.map((c) => ({ ...c, label: t(`templates.campos.${c.label}`) }))
-  const grupos = [{ key: 'template', label: t('templates.tarefasDoTemplate'), cor: '#2A25F0', itens: itens.map((it, i) => comoLinha(it, i)) }]
+  const grupos = [{ key: 'template', label: t('templates.tarefasDoTemplate'), cor: corToken('purple'), itens: itens.map((it, i) => comoLinha(it, i)) }]
   const filhosDe = new Map(itens.map((it) => [it.id, it.subtarefas.map((s, j) => comoLinha(s, j, it.id))]))
   const ctx = {
     statuses: STATUSES_PADRAO, membros, membrosMap, itensMap: {}, listaPadraoId: 'template', agrupar: 'nenhum',

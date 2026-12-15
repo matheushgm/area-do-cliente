@@ -90,7 +90,7 @@ export default function AdsHistory({ project, updateProject }) {
                 </button>
                 <button
                   onClick={() => handleDelete(entry.id)}
-                  className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                  className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
                   title={t('comum.excluir')}
                 >
                   <Trash2 className="w-3.5 h-3.5" />

@@ -267,7 +267,7 @@ export default function WebinarModule({ project, webinars: webinarsProp, onPersi
                     </button>
                     <button
                       onClick={() => deleteWebinar(w.id)}
-                      className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                      className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
                       title={t('comum.excluir')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -363,12 +363,12 @@ function HistoriaForm({ data, onChange }) {
               ))}
             </ul>
           </div>
-          <div className="rounded-xl bg-red-400/5 border border-red-400/30 p-3">
-            <p className="text-2xs font-bold uppercase tracking-wider text-red-400 mb-2">{t('webinar.oQueNaoFazer')}</p>
+          <div className="rounded-xl bg-rl-red/5 border border-rl-red/30 p-3">
+            <p className="text-2xs font-bold uppercase tracking-wider text-rl-red mb-2">{t('webinar.oQueNaoFazer')}</p>
             <ul className="space-y-1">
               {HISTORIA_REGRAS.naoFazer.map((r, i) => (
                 <li key={i} className="flex items-start gap-1.5 text-2xs text-rl-subtle">
-                  <X className="w-3 h-3 text-red-400 mt-0.5 shrink-0" /> {r}
+                  <X className="w-3 h-3 text-rl-red mt-0.5 shrink-0" /> {r}
                 </li>
               ))}
             </ul>
@@ -486,12 +486,12 @@ function RulesCard({ titulo, descricao, fazer, naoFazer }) {
             ))}
           </ul>
         </div>
-        <div className="rounded-xl bg-red-400/5 border border-red-400/30 p-3">
-          <p className="text-2xs font-bold uppercase tracking-wider text-red-400 mb-2">{t('webinar.oQueNaoFazer')}</p>
+        <div className="rounded-xl bg-rl-red/5 border border-rl-red/30 p-3">
+          <p className="text-2xs font-bold uppercase tracking-wider text-rl-red mb-2">{t('webinar.oQueNaoFazer')}</p>
           <ul className="space-y-1">
             {naoFazer.map((r, i) => (
               <li key={i} className="flex items-start gap-1.5 text-2xs text-rl-subtle">
-                <X className="w-3 h-3 text-red-400 mt-0.5 shrink-0" /> {r}
+                <X className="w-3 h-3 text-rl-red mt-0.5 shrink-0" /> {r}
               </li>
             ))}
           </ul>
@@ -526,7 +526,7 @@ function ConteudoForm({ data, onChange }) {
               ? { box: 'bg-rl-green/5 border-rl-green/30', txt: 'text-rl-green' }
               : n.tone === 'gold'
                 ? { box: 'bg-rl-gold/5 border-rl-gold/30', txt: 'text-rl-gold' }
-                : { box: 'bg-red-400/5 border-red-400/30', txt: 'text-red-400' }
+                : { box: 'bg-rl-red/5 border-rl-red/30', txt: 'text-rl-red' }
             return (
               <div key={n.nivel} className={`rounded-xl border p-3 ${cls.box}`}>
                 <p className={`text-xs font-bold ${cls.txt}`}>{t('webinar.conteudo.nivel', { n: n.nivel, rotulo: n.label })}</p>
@@ -624,7 +624,7 @@ function ConteudoForm({ data, onChange }) {
             <div key={i} className="rounded-xl border border-rl-border p-3">
               <p className="text-xs font-bold text-rl-text mb-1.5">{s.tipo}</p>
               <p className="text-2xs text-rl-green">✅ {s.bom}</p>
-              <p className="text-2xs text-red-400 mt-0.5">❌ {s.ruim}</p>
+              <p className="text-2xs text-rl-red mt-0.5">❌ {s.ruim}</p>
             </div>
           ))}
         </div>

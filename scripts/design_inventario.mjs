@@ -27,6 +27,19 @@ export const REGRAS = [
   { id: 'raioPx', nome: 'raio fora da escala', peso: 1, re: /\brounded(?:-[a-z]{1,2})?-\[\d+(?:\.\d+)?px\]/g },
   { id: 'modal', nome: 'modal à mão', peso: 2, re: /\bfixed inset-0\b/g },
 ]
+// Onde a cor fixa é de propósito: sai do app (PDF, arte, desenho da página do cliente) ou é dado
+// (cor do ClickUp, do canal, gravada no banco). Arquivo novo aqui precisa de um motivo.
+export const ISENTOS = [
+  [/PDF\.js$|printDoc\.js$|pages\/ClientForm\.jsx$/, 'documento impresso, sempre claro'],
+  [/components\/Wireframes\/|Criativos\/(?:templates|adWireframes)\/|(?:wireframeHtml|htmlToJpg|criativoTemplate)\.js$|CriativoVisualPanel\.jsx$/, 'arte ou página do cliente, não é tela do app'],
+  [/lib\/(?:tarefas|pessoas|constants)\.js$|campaignHelpers\.js$/, 'cor do ClickUp, da pessoa ou do canal'],
+  [/(?:TarefaExtras|TarefasSidebar|BancoMidiaModule)\.jsx$|useVertaTask\.js$/, 'paleta que a pessoa escolhe (etiqueta, marca) ou que identifica a pasta'],
+  [/CRMModule\.jsx$|CRMPublico\.jsx$|Kickoff(?:OfertaMatadora|Questions)\.js$|KickoffModule\.jsx$/, 'cor gravada no banco junto do registro'],
+  [/kickoffViewHelpers\.js$|mecanismoUnicoData\.js$|ofertaShared\.js$/, 'escala de nota com cinco faixas, a mesma do PDF'],
+  [/pages\/Login\.jsx$/, 'logo do Google'],
+]
+const isento = (f) => ISENTOS.some(([re]) => re.test(f))
+
 export const DIALETOS = [
   { id: 'rl', re: /\b(?:bg|text|border|ring|from|to|fill|stroke|placeholder)-rl-[a-z]+|\b(?:glass-card|btn-primary|btn-secondary|btn-ghost|input-field|label-field|tag-chip)\b/ },
   { id: 'fx', re: /(?:className=|class=)[^>]*\bfx\b|\bfx-(?:hero|soft)\b/ },
@@ -40,11 +53,12 @@ export function semComentarios(src) {
     .replace(/(^|[^:'"`\\])\/\/[^\n]*/g, (m, a) => a + ' '.repeat(m.length - a.length))
 }
 
-export function analisar(src) {
+export function analisar(src, arquivo = '') {
   const limpo = semComentarios(src)
   const linhaDe = (i) => limpo.slice(0, i).split('\n').length
   const desvios = []
-  for (const r of REGRAS) for (const m of limpo.matchAll(r.re)) desvios.push({ regra: r.id, linha: linhaDe(m.index), trecho: m[0] })
+  const regras = isento(arquivo) ? REGRAS.filter((r) => r.id === 'modal') : REGRAS
+  for (const r of regras) for (const m of limpo.matchAll(r.re)) desvios.push({ regra: r.id, linha: linhaDe(m.index), trecho: m[0] })
   const conta = Object.fromEntries(REGRAS.map((r) => [r.id, desvios.filter((d) => d.regra === r.id).length]))
   const pontos = REGRAS.reduce((s, r) => s + conta[r.id] * r.peso, 0)
   const dialetos = DIALETOS.filter((d) => d.re.test(limpo)).map((d) => d.id)
@@ -76,6 +90,8 @@ function autoteste() {
   assert.deepEqual(analisar('<div className="fx min-h-screen" />').dialetos, ['fx'])
   assert.equal(analisar('url("#abc-def") id="#topo"').conta.hex, 0) // âncora não é cor
   assert.equal(analisar('<div className="bg-rl-purple/15 text-rl-text" />').pontos, 0)
+  assert.equal(analisar("cor: '#2A25F0'", 'src/lib/kickoffPDF.js').pontos, 0) // isento
+  assert.equal(analisar("cor: '#2A25F0'", 'src/pages/Inicial.jsx').pontos, 3)
   console.log('design_inventario: autoteste ok')
 }
 
@@ -85,7 +101,7 @@ if (args.includes('--check')) { autoteste(); process.exit(0) }
 const iArq = args.indexOf('--arquivo')
 if (iArq >= 0) {
   const arq = args[iArq + 1]
-  const { desvios, dialetos } = analisar(readFileSync(arq, 'utf8'))
+  const { desvios, dialetos } = analisar(readFileSync(arq, 'utf8'), arq)
   console.log(`${arq}  dialetos: ${dialetos.join(', ') || '—'}  desvios: ${desvios.length}`)
   for (const d of desvios.sort((a, b) => a.linha - b.linha)) console.log(`  ${String(d.linha).padStart(5)}  ${d.regra.padEnd(8)} ${d.trecho}`)
   process.exit(0)
@@ -93,7 +109,7 @@ if (iArq >= 0) {
 
 const alvos = args.filter((a) => !a.startsWith('--'))
 const arquivos = (alvos.length ? alvos : ['src']).flatMap((a) => (statSync(a).isDirectory() ? listar(a) : [a]))
-const linhas = arquivos.map((f) => ({ f: relative(RAIZ, f), ...analisar(readFileSync(f, 'utf8')) }))
+const linhas = arquivos.map((f) => ({ f: relative(RAIZ, f), ...analisar(readFileSync(f, 'utf8'), relative(RAIZ, f)) }))
 
 if (args.includes('--resumo')) {
   const total = Object.fromEntries(REGRAS.map((r) => [r.id, linhas.reduce((s, l) => s + l.conta[r.id], 0)]))

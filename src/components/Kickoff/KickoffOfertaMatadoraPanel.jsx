@@ -90,7 +90,7 @@ export default function KickoffOfertaMatadoraPanel({ value, onSave }) {
         </div>
         <button
           onClick={() => { setStepIndex(0); setPhase('asking') }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rl-gold text-white hover:bg-rl-gold/90 transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rl-gold-fill text-white hover:brightness-110 transition-all"
         >
           <Flame className="w-4 h-4" />
           {t('kickoff.om.iniciar')}
@@ -144,7 +144,7 @@ export default function KickoffOfertaMatadoraPanel({ value, onSave }) {
           {safeStep < total - 1 ? (
             <button
               onClick={nextStep}
-              className="flex items-center gap-1.5 text-sm font-semibold px-3 py-2 rounded-xl bg-rl-gold text-white hover:bg-rl-gold/90 transition-all"
+              className="flex items-center gap-1.5 text-sm font-semibold px-3 py-2 rounded-xl bg-rl-gold-fill text-white hover:brightness-110 transition-all"
             >
               {t('kickoff.proxima')} <ChevronRight className="w-4 h-4" />
             </button>

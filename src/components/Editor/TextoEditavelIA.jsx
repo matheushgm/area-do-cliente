@@ -173,7 +173,7 @@ export default function TextoEditavelIA({
                 autoFocus
               />
               {refino.erro && (
-                <p className="text-xs text-red-400 flex items-center gap-1.5">
+                <p className="text-xs text-rl-red flex items-center gap-1.5">
                   <AlertTriangle className={ico} /> {refino.erro}
                 </p>
               )}
@@ -222,14 +222,14 @@ export default function TextoEditavelIA({
                 <button
                   type="button"
                   onClick={aprovar}
-                  className={`${BTN} px-3 py-1.5 bg-green-500/10 border border-green-500/30 text-green-400 hover:bg-green-500/20`}
+                  className={`${BTN} px-3 py-1.5 bg-rl-green/10 border border-rl-green/30 text-rl-green hover:bg-rl-green/20`}
                 >
                   <Check className={ico} /> {t('ui.refino.aprovar')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setRefino((r) => ({ ...r, resultado: null }))}
-                  className={`${BTN} px-3 py-1.5 bg-rl-surface text-rl-muted hover:text-red-400`}
+                  className={`${BTN} px-3 py-1.5 bg-rl-surface text-rl-muted hover:text-rl-red`}
                 >
                   <X className={ico} /> {t('ui.refino.recusar')}
                 </button>

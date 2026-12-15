@@ -15,8 +15,8 @@ function AdCard({ ad }) {
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col group relative">
-      <div className="relative bg-gray-50 aspect-video flex items-center justify-center overflow-hidden">
+    <div className="bg-rl-card rounded-2xl shadow-sm border border-rl-border overflow-hidden flex flex-col group relative">
+      <div className="relative bg-rl-surface aspect-video flex items-center justify-center overflow-hidden">
         {ad.type === 'video' ? (
           <video
             src={ad.url}
@@ -39,14 +39,14 @@ function AdCard({ ad }) {
             target="_blank"
             rel="noopener noreferrer"
             title={t('bancosPublicos.anuncios.visualizar')}
-            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-purple-600/80 transition-colors"
+            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-rl-fill transition-colors"
           >
             <Maximize2 className="w-3.5 h-3.5" />
           </a>
           <button
             onClick={handleDownload}
             title={t('bancosPublicos.anuncios.baixar')}
-            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-blue-600/80 transition-colors"
+            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-rl-fill transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
           </button>
@@ -57,20 +57,20 @@ function AdCard({ ad }) {
         <div className="flex flex-wrap gap-1.5">
           <span className={`text-2xs font-bold px-2 py-0.5 rounded-full ${
             ad.type === 'video'
-              ? 'bg-purple-100 text-purple-600'
-              : 'bg-blue-100 text-blue-600'
+              ? 'bg-rl-purple/10 text-rl-purple'
+              : 'bg-rl-blue/10 text-rl-blue'
           }`}>
             {ad.type === 'video' ? t('bancosPublicos.anuncios.video') : t('bancosPublicos.anuncios.estatico')}
           </span>
-          <span className="text-2xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200 truncate max-w-[200px]">
+          <span className="text-2xs px-2 py-0.5 rounded-full bg-rl-gold/10 text-rl-gold border border-rl-gold/30 truncate max-w-[200px]">
             {rotuloFunil(ad.funil)}
           </span>
         </div>
         {ad.title && (
-          <p className="text-xs font-semibold text-gray-800 line-clamp-1">{ad.title}</p>
+          <p className="text-xs font-semibold text-rl-text line-clamp-1">{ad.title}</p>
         )}
         {ad.notes && (
-          <p className="text-2xs text-gray-500 line-clamp-2">{ad.notes}</p>
+          <p className="text-2xs text-rl-muted line-clamp-2">{ad.notes}</p>
         )}
       </div>
     </div>
@@ -119,22 +119,22 @@ export default function BancoDeAnunciosPublico() {
   ].filter(Boolean).join(' · ')
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-rl-surface">
 
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+      <div className="bg-rl-card border-b border-rl-border sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-rl-fill flex items-center justify-center">
               <Zap className="w-4 h-4 text-white" />
             </div>
             <div>
-              <p className="font-bold text-gray-900 text-sm leading-none">{t('bancosPublicos.marca')}</p>
-              <p className="text-2xs text-gray-400 mt-0.5">{t('bancosPublicos.anuncios.titulo')}</p>
+              <p className="font-bold text-rl-text text-sm leading-none">{t('bancosPublicos.marca')}</p>
+              <p className="text-2xs text-rl-muted mt-0.5">{t('bancosPublicos.anuncios.titulo')}</p>
             </div>
           </div>
           {activeLabel && (
-            <span className="text-xs px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200 font-medium">
+            <span className="text-xs px-3 py-1 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/30 font-medium">
               {activeLabel}
             </span>
           )}
@@ -146,7 +146,7 @@ export default function BancoDeAnunciosPublico() {
         {/* Filters */}
         <div className="flex flex-wrap gap-3 items-center">
           {/* Type pills */}
-          <div className="flex gap-1 p-1 bg-white rounded-xl border border-gray-200 shadow-sm">
+          <div className="flex gap-1 p-1 bg-rl-card rounded-xl border border-rl-border shadow-sm">
             {[
               { id: 'todos',    label: t('bancosPublicos.anuncios.todos'),    Icon: Library },
               { id: 'video',    label: t('bancosPublicos.anuncios.video'),    Icon: Film },
@@ -157,8 +157,8 @@ export default function BancoDeAnunciosPublico() {
                 onClick={() => setFilterType(id)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   filterType === id
-                    ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'text-gray-500 hover:text-gray-800'
+                    ? 'bg-rl-fill text-white shadow-sm'
+                    : 'text-rl-muted hover:text-rl-text'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -172,27 +172,27 @@ export default function BancoDeAnunciosPublico() {
             <select
               value={filterFunil}
               onChange={(e) => setFilterFunil(e.target.value)}
-              className="text-xs border border-gray-200 rounded-xl bg-white px-3 py-2 pr-7 text-gray-700 appearance-none cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 min-w-[180px]"
+              className="text-xs border border-rl-border rounded-xl bg-rl-card px-3 py-2 pr-7 text-rl-subtle appearance-none cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-rl-purple/30 min-w-[180px]"
             >
               <option value="todos">{t('bancosPublicos.todosFunis')}</option>
               {FUNILS.map((f) => <option key={f} value={f}>{rotuloFunil(f)}</option>)}
             </select>
-            <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+            <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-rl-muted pointer-events-none" />
           </div>
 
-          <span className="text-xs text-gray-400 ml-auto">
+          <span className="text-xs text-rl-muted ml-auto">
             {loading ? '...' : t('bancosPublicos.anuncios.contagem', { count: filtered.length })}
           </span>
         </div>
 
         {/* Grid */}
         {loading ? (
-          <div className="flex items-center justify-center py-20 gap-2 text-gray-400">
+          <div className="flex items-center justify-center py-20 gap-2 text-rl-muted">
             <Loader2 className="w-5 h-5 animate-spin" />
             <span className="text-sm">{t('bancosPublicos.carregando')}</span>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 gap-3 text-gray-400">
+          <div className="flex flex-col items-center justify-center py-20 gap-3 text-rl-muted">
             <Library className="w-10 h-10 opacity-30" />
             <p className="text-sm">{t('bancosPublicos.anuncios.vazio')}</p>
           </div>

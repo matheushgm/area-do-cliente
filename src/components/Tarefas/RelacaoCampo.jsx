@@ -4,8 +4,9 @@ import { useState, useRef } from 'react'
 import { Check, X } from 'lucide-react'
 import { Popover, FOCO } from './Campos'
 import { useI18n } from '../../i18n'
+import { corToken } from '../../lib/utils'
 
-export default function RelacaoCampo({ valor, opcoes, onChange, vazio: vazioPedido, cor = '#7b68ee' }) {
+export default function RelacaoCampo({ valor, opcoes, onChange, vazio: vazioPedido, cor = corToken('purple') }) {
   const { t } = useI18n()
   const vazio = vazioPedido ?? t('tarefaPainel.nenhum')
   const [open, setOpen] = useState(false)

@@ -356,13 +356,13 @@ function ToggleConfirmModal({ user, onConfirm, onClose, saving }) {
   const isDisabling = !user.disabled
   const { t } = useI18n()
   return (
-    <Modal onClose={onClose} maxWidth="sm" className={isDisabling ? 'border-red-500/30' : 'border-rl-green/30'}>
+    <Modal onClose={onClose} maxWidth="sm" className={isDisabling ? 'border-rl-red/30' : 'border-rl-green/30'}>
         <div className="flex items-center gap-3 mb-5">
           <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-            isDisabling ? 'bg-red-500/10' : 'bg-rl-green/10'
+            isDisabling ? 'bg-rl-red/10' : 'bg-rl-green/10'
           }`}>
             {isDisabling
-              ? <UserX className="w-5 h-5 text-red-400" />
+              ? <UserX className="w-5 h-5 text-rl-red" />
               : <UserCheck className="w-5 h-5 text-rl-green" />
             }
           </div>
@@ -393,7 +393,7 @@ function ToggleConfirmModal({ user, onConfirm, onClose, saving }) {
             disabled={saving}
             className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
               isDisabling
-                ? 'bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20'
+                ? 'bg-rl-red/10 border border-rl-red/30 text-rl-red hover:bg-rl-red/20'
                 : 'bg-rl-green/10 border border-rl-green/30 text-rl-green hover:bg-rl-green/20'
             }`}
           >
@@ -494,14 +494,14 @@ function SquadFormModal({ initial, teamMembers, perfis, onSave, onClose, saving 
             <label className="block text-xs font-semibold text-rl-text mb-2">{t('usuarios.equipe.membros')}</label>
             <div className="space-y-2">
               {inativos.length > 0 && (
-                <p className="text-2xs text-red-400">
+                <p className="text-2xs text-rl-red">
                   {t('usuarios.equipe.inativosAviso', { count: inativos.length })}
                 </p>
               )}
               {inativos.map((m) => {
                 const info = rotuloInativo(perfis, m.profile_id)
                 return (
-                  <div key={m.profile_id} className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-red-500/30 bg-red-500/5 cursor-pointer" onClick={() => toggleMember(m.profile_id)}>
+                  <div key={m.profile_id} className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-rl-red/30 bg-rl-red/5 cursor-pointer" onClick={() => toggleMember(m.profile_id)}>
                     <input type="checkbox" checked onChange={() => toggleMember(m.profile_id)} onClick={(e) => e.stopPropagation()} className="w-4 h-4 accent-rl-purple shrink-0" aria-label={t('usuarios.equipe.tirar', { nome: info.nome })} />
                     <div className="w-8 h-8 rounded-full bg-rl-surface border border-rl-border flex items-center justify-center text-xs font-bold text-rl-muted shrink-0">{initials(info.nome)}</div>
                     <span className="text-base text-rl-muted flex-1 min-w-0 truncate leading-none line-through">{info.nome}</span>
@@ -575,7 +575,7 @@ function rotuloInativo(perfis, id) {
 function SeloInativo({ motivo }) {
   const { t } = useI18n()
   return (
-    <span className="text-2xs font-semibold px-1.5 py-0.5 rounded-full border border-red-500/30 bg-red-500/10 text-red-400 whitespace-nowrap">
+    <span className="text-2xs font-semibold px-1.5 py-0.5 rounded-full border border-rl-red/30 bg-rl-red/10 text-rl-red whitespace-nowrap">
       {motivo === 'removido' ? t('usuarios.inativo.removido') : t('usuarios.inativo.desativado')}
     </span>
   )
@@ -586,10 +586,10 @@ function SeloInativo({ motivo }) {
 function DeleteSquadModal({ squad, onConfirm, onClose, saving }) {
   const { t } = useI18n()
   return (
-    <Modal onClose={onClose} maxWidth="sm" className="border-red-500/30">
+    <Modal onClose={onClose} maxWidth="sm" className="border-rl-red/30">
         <div className="flex items-center gap-3 mb-5">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-red-500/10">
-            <Trash2 className="w-5 h-5 text-red-400" />
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-rl-red/10">
+            <Trash2 className="w-5 h-5 text-rl-red" />
           </div>
           <div>
             <h2 className="text-base font-bold text-rl-text">{t('usuarios.excluirEquipe.titulo')}</h2>
@@ -675,7 +675,7 @@ function SquadDepartmentsModal({ squad, teamMembers, perfis, onSave, onClose, sa
           const inativo = value && !selected ? rotuloInativo(perfis, value) : null
           const noClickup = selected && !(selected.clickupUserId ?? selected.clickup_user_id)
           return (
-            <div key={dep.id} className={`flex flex-col sm:flex-row sm:items-center gap-2 px-3 py-2.5 rounded-xl border ${inativo ? 'border-red-500/30 bg-red-500/5' : 'border-rl-border bg-rl-surface/40'}`}>
+            <div key={dep.id} className={`flex flex-col sm:flex-row sm:items-center gap-2 px-3 py-2.5 rounded-xl border ${inativo ? 'border-rl-red/30 bg-rl-red/5' : 'border-rl-border bg-rl-surface/40'}`}>
               <div className="flex items-center gap-2 sm:w-44 shrink-0">
                 <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: dep.color }} />
                 <span className="text-sm font-semibold text-rl-text truncate">{rotuloDepartamento(dep.name)}</span>
@@ -991,7 +991,7 @@ export default function UserManagement() {
                 <span className="text-sm">{t('usuarios.carregandoUsuarios')}</span>
               </div>
             ) : error ? (
-              <div className="flex flex-col items-center gap-3 px-6 py-8 text-red-400">
+              <div className="flex flex-col items-center gap-3 px-6 py-8 text-rl-red">
                 <div className="flex items-center gap-3">
                   <AlertTriangle className="w-5 h-5 shrink-0" />
                   <p className="text-sm">{error}</p>
@@ -1081,7 +1081,7 @@ export default function UserManagement() {
                               className={`p-1.5 rounded-lg transition-all ${
                                 u.disabled
                                   ? 'text-rl-muted hover:text-rl-green hover:bg-rl-green/10'
-                                  : 'text-rl-muted hover:text-red-400 hover:bg-red-400/10'
+                                  : 'text-rl-muted hover:text-rl-red hover:bg-rl-red/10'
                               }`}
                               aria-label={u.disabled ? t('usuarios.reativarUsuario') : t('usuarios.desativarUsuario')}
                               title={u.disabled ? t('usuarios.reativar') : t('usuarios.desativar')}
@@ -1156,7 +1156,7 @@ export default function UserManagement() {
                             <button
                               onClick={() => setDeleteSquadTarget(sq)}
                               aria-label={t('usuarios.equipe.excluir')}
-                              className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                              className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
                               title={t('comum.excluir')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1181,7 +1181,7 @@ export default function UserManagement() {
                         )}
 
                         {depsInativos.length > 0 && (
-                          <button type="button" onClick={() => setDepartmentSquadTarget(sq)} className="w-full text-left text-2xs text-red-400 px-3 py-2 rounded-lg border border-red-500/30 bg-red-500/5 hover:bg-red-500/10 transition-all">
+                          <button type="button" onClick={() => setDepartmentSquadTarget(sq)} className="w-full text-left text-2xs text-rl-red px-3 py-2 rounded-lg border border-rl-red/30 bg-rl-red/5 hover:bg-rl-red/10 transition-all">
                             {t('usuarios.equipe.depsInativos', { count: depsInativos.length, lista: depsInativos.map((d) => rotuloDepartamento(d)).join(', ') })}
                           </button>
                         )}

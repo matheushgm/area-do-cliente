@@ -9,7 +9,7 @@ const int = (n) => Math.round(Number(n) || 0).toLocaleString('pt-BR')
 
 function Bloco({ icone: Ic, titulo, acao, onAcao, children, destaque = false }) {
   return (
-    <div className={`glass-card p-4 sm:p-5 flex flex-col ${destaque ? 'ring-1 ring-amber-500/40' : ''}`}>
+    <div className={`glass-card p-4 sm:p-5 flex flex-col ${destaque ? 'ring-1 ring-rl-gold/40' : ''}`}>
       <div className="flex items-center gap-2 mb-3">
         <span className="w-8 h-8 rounded-lg bg-rl-purple/10 text-rl-purple inline-flex items-center justify-center"><Ic className="w-4 h-4" /></span>
         <p className="text-sm font-bold text-rl-text">{titulo}</p>
@@ -57,11 +57,11 @@ export default function PortalInicio({ company, dashboard, central, podeAprovar,
                   {[['roteiro', 'Roteiros', FileText], ['imagem', 'Imagens', ImageIcon], ['video', 'Vídeos', Film]].map(([k, rot, Ic]) => (
                     <span key={k} className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-rl-surface text-rl-text">
                       <Ic className="w-3.5 h-3.5 text-rl-muted" />{rot}
-                      <span className={`tabular-nums ${cont[k].pendente ? 'text-amber-600 dark:text-amber-400' : 'text-rl-muted'}`}>{cont[k].pendente}</span>
+                      <span className={`tabular-nums ${cont[k].pendente ? 'text-rl-gold' : 'text-rl-muted'}`}>{cont[k].pendente}</span>
                     </span>
                   ))}
                 </div>
-                <p className="mt-3 text-xs text-rl-muted inline-flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />{cont.todos.aprovado} {cont.todos.aprovado === 1 ? 'aprovado' : 'aprovados'} em {nomeDoMes(mesAtual).replace(/ de \d{4}$/, '').toLowerCase()}</p>
+                <p className="mt-3 text-xs text-rl-muted inline-flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5 text-rl-green" />{cont.todos.aprovado} {cont.todos.aprovado === 1 ? 'aprovado' : 'aprovados'} em {nomeDoMes(mesAtual).replace(/ de \d{4}$/, '').toLowerCase()}</p>
               </>
             )}
           </Bloco>

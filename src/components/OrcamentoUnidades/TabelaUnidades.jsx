@@ -75,7 +75,7 @@ function CabecalhoUnidade({ unidade, indice, onNome, onRemover, focar }) {
         />
         {confirmando ? (
           <span className="flex shrink-0 items-center gap-1 text-2xs">
-            <button type="button" onClick={onRemover} className="rounded px-1.5 py-0.5 font-semibold text-red-500 hover:bg-red-500/10">
+            <button type="button" onClick={onRemover} className="rounded px-1.5 py-0.5 font-semibold text-rl-red hover:bg-rl-red/10">
               {t('orcamentoUnidades.tabela.sim')}
             </button>
             <button type="button" onClick={() => setConfirmando(false)} className="rounded px-1.5 py-0.5 text-rl-muted hover:bg-rl-surface">
@@ -88,13 +88,13 @@ function CabecalhoUnidade({ unidade, indice, onNome, onRemover, focar }) {
             onClick={() => setConfirmando(true)}
             title={t('orcamentoUnidades.tabela.remover')}
             aria-label={`${t('orcamentoUnidades.tabela.remover')}: ${unidade.nome || indice + 1}`}
-            className="shrink-0 rounded p-1 text-rl-muted/50 opacity-0 transition-opacity hover:text-red-500 focus-visible:opacity-100 group-hover:opacity-100"
+            className="shrink-0 rounded p-1 text-rl-muted/50 opacity-0 transition-opacity hover:text-rl-red focus-visible:opacity-100 group-hover:opacity-100"
           >
             <X className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
-      {confirmando && <p className="px-2 pt-0.5 text-2xs text-red-500">{t('orcamentoUnidades.tabela.removerConfirma')}</p>}
+      {confirmando && <p className="px-2 pt-0.5 text-2xs text-rl-red">{t('orcamentoUnidades.tabela.removerConfirma')}</p>}
     </th>
   )
 }

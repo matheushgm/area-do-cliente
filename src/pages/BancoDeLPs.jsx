@@ -111,7 +111,7 @@ function LpCard({ lp, onDelete }) {
             onClick={(e) => { e.preventDefault(); handleDelete() }}
             disabled={deleting}
             title={t('comum.excluir')}
-            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-red-500/80 transition-colors"
+            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-rl-red-fill transition-colors"
           >
             {deleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
           </button>
@@ -168,7 +168,7 @@ function ImageUploadZone({ preview, onSelect, onClear }) {
           <img src={preview} alt={t('bancoLps.upload.previa')} className="w-full max-h-56 object-cover rounded-2xl" />
           <button
             onClick={(e) => { e.stopPropagation(); onClear() }}
-            className="absolute top-2 right-2 p-1 rounded-full bg-black/60 text-white hover:bg-red-500"
+            className="absolute top-2 right-2 p-1 rounded-full bg-black/60 text-white hover:brightness-110"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -442,7 +442,7 @@ export default function BancoDeLPs() {
               </div>
 
               {formError && (
-                <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">{formError}</p>
+                <p className="text-xs text-rl-red bg-rl-red/10 border border-rl-red/20 rounded-xl px-3 py-2">{formError}</p>
               )}
 
               <button

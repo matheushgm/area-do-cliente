@@ -314,8 +314,8 @@ const STATUS_FILTROS = [
 ]
 const STATUS_CHIP_ATIVO = {
   todos: 'bg-rl-fill text-white border-rl-purple',
-  aceita: 'bg-rl-green text-white border-rl-green',
-  recusada: 'bg-rl-red text-white border-rl-red',
+  aceita: 'bg-rl-green-fill text-white border-rl-green',
+  recusada: 'bg-rl-red-fill text-white border-rl-red',
   descartada: 'bg-rl-muted text-white border-rl-muted',
 }
 const ehAdiada = (d) => !['aceita', 'recusada'].includes(d.status)
@@ -712,7 +712,7 @@ export default function Otimizacoes() {
               {[['pendentes', t('otimizacoes.abas.pendentes'), Inbox, filtrando ? t('otimizacoes.abas.nDeTotal', { n: totalFiltrado, total: sg.pendentes.length }) : sg.pendentes.length], ['critico', t('otimizacoes.abas.critico'), ShieldAlert, sg.criticas.length], ['historico', t('otimizacoes.abas.historico'), History, sg.historico.length]].map(([id, label, Icon, n]) => (
                 <button key={id} onClick={() => setTab(id)} className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-sm transition-colors ${tab === id ? 'bg-rl-fill text-white font-semibold' : 'text-rl-subtle hover:text-rl-text hover:bg-rl-surface'}`}>
                   <Icon className="w-4 h-4" /> {label}
-                  <span className={`text-2xs font-bold min-w-[18px] h-[18px] px-1.5 rounded-full flex items-center justify-center whitespace-nowrap ${tab === id ? 'bg-white/20 text-white' : id === 'critico' && n > 0 ? 'bg-rl-red text-white' : 'bg-rl-surface text-rl-muted'}`}>{n}</span>
+                  <span className={`text-2xs font-bold min-w-[18px] h-[18px] px-1.5 rounded-full flex items-center justify-center whitespace-nowrap ${tab === id ? 'bg-white/20 text-white' : id === 'critico' && n > 0 ? 'bg-rl-red-fill text-white' : 'bg-rl-surface text-rl-muted'}`}>{n}</span>
                 </button>
               ))}
             </div>

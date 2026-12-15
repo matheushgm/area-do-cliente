@@ -4,6 +4,7 @@ import {
   PHASES, getModuleStatus, computeProgress, computePhaseProgress,
 } from './jornadaPhases'
 import { useI18n } from '../../i18n'
+import { corToken } from '../../lib/utils'
 
 // Página de jornada do cliente — vai como primeiro item da sidebar.
 // Mostra todas as fases (Preparação / Criação / Campanhas no ar / Primeiros
@@ -100,7 +101,7 @@ function PhaseCard({ phase, project, onClick }) {
           <div className="flex items-center gap-3">
             <div
               className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm shrink-0"
-              style={{ background: `${phase.accent}15`, color: phase.accent }}
+              style={{ background: corToken(phase.accent, 0.08), color: corToken(phase.accent) }}
             >
               0{phase.number}
             </div>
@@ -118,7 +119,7 @@ function PhaseCard({ phase, project, onClick }) {
             {phase.badge && (
               <span
                 className="text-2xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
-                style={{ background: `${phase.accent}15`, color: phase.accent }}
+                style={{ background: corToken(phase.accent, 0.08), color: corToken(phase.accent) }}
               >
                 {phase.badge}
               </span>
@@ -132,7 +133,7 @@ function PhaseCard({ phase, project, onClick }) {
             className="h-full transition-all"
             style={{
               width: `${stats.total > 0 ? Math.round(((stats.done + stats.andamento * 0.5) / stats.total) * 100) : 0}%`,
-              background: phase.accent,
+              background: corToken(phase.accent),
               opacity: isComplete ? 1 : 0.75,
             }}
           />

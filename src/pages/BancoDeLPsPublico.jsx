@@ -46,9 +46,9 @@ function LpCard({ lp }) {
       href={lp.url || undefined}
       target="_blank"
       rel="noopener noreferrer"
-      className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col group relative"
+      className="bg-rl-card rounded-2xl shadow-sm border border-rl-border overflow-hidden flex flex-col group relative"
     >
-      <div className="relative bg-gray-50 aspect-[4/3] flex items-center justify-center overflow-hidden">
+      <div className="relative bg-rl-surface aspect-[4/3] flex items-center justify-center overflow-hidden">
         {lp.image_url ? (
           <img
             src={lp.image_url}
@@ -56,7 +56,7 @@ function LpCard({ lp }) {
             className="w-full h-full object-cover object-top"
           />
         ) : (
-          <div className="flex flex-col items-center gap-2 text-gray-400 p-4 text-center">
+          <div className="flex flex-col items-center gap-2 text-rl-muted p-4 text-center">
             <Layout className="w-8 h-8 opacity-40" />
             <span className="text-2xs break-all">{lp.url ? prettyDomain(lp.url) : t('bancosPublicos.lps.semPreview')}</span>
           </div>
@@ -71,17 +71,17 @@ function LpCard({ lp }) {
       </div>
 
       <div className="p-3 flex flex-col gap-1.5">
-        <span className="text-2xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200 truncate max-w-full w-fit">
+        <span className="text-2xs px-2 py-0.5 rounded-full bg-rl-gold/10 text-rl-gold border border-rl-gold/30 truncate max-w-full w-fit">
           {rotuloFunil(lp.funil)}
         </span>
         {lp.title && (
-          <p className="text-xs font-semibold text-gray-800 line-clamp-1">{lp.title}</p>
+          <p className="text-xs font-semibold text-rl-text line-clamp-1">{lp.title}</p>
         )}
         {lp.notes && (
-          <p className="text-2xs text-gray-500 line-clamp-2">{lp.notes}</p>
+          <p className="text-2xs text-rl-muted line-clamp-2">{lp.notes}</p>
         )}
         {lp.url && (
-          <span className="text-2xs text-indigo-500 truncate">🔗 {prettyDomain(lp.url)}</span>
+          <span className="text-2xs text-rl-purple truncate">🔗 {prettyDomain(lp.url)}</span>
         )}
       </div>
     </a>
@@ -122,22 +122,22 @@ export default function BancoDeLPsPublico() {
   })
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-rl-surface">
 
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+      <div className="bg-rl-card border-b border-rl-border sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-rl-fill flex items-center justify-center">
               <Zap className="w-4 h-4 text-white" />
             </div>
             <div>
-              <p className="font-bold text-gray-900 text-sm leading-none">{t('bancosPublicos.marca')}</p>
-              <p className="text-2xs text-gray-400 mt-0.5">{t('bancosPublicos.lps.titulo')}</p>
+              <p className="font-bold text-rl-text text-sm leading-none">{t('bancosPublicos.marca')}</p>
+              <p className="text-2xs text-rl-muted mt-0.5">{t('bancosPublicos.lps.titulo')}</p>
             </div>
           </div>
           {filterFunil !== 'todos' && (
-            <span className="text-xs px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200 font-medium">
+            <span className="text-xs px-3 py-1 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/30 font-medium">
               {rotuloFunil(filterFunil)}
             </span>
           )}
@@ -149,24 +149,24 @@ export default function BancoDeLPsPublico() {
         {/* Modelos padrão */}
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <LayoutTemplate className="w-4 h-4 text-purple-500" />
-            <h2 className="text-sm font-bold text-gray-800">{t('bancosPublicos.lps.modelosPadrao')}</h2>
-            <span className="text-xs text-gray-400">{t('bancosPublicos.lps.modelosSub')}</span>
+            <LayoutTemplate className="w-4 h-4 text-rl-purple" />
+            <h2 className="text-sm font-bold text-rl-text">{t('bancosPublicos.lps.modelosPadrao')}</h2>
+            <span className="text-xs text-rl-muted">{t('bancosPublicos.lps.modelosSub')}</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {READY_WIREFRAMES.map((wf) => (
               <button
                 key={wf.id}
                 onClick={() => setTemplateOpen(wf)}
-                className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 text-left flex flex-col gap-2 hover:border-purple-300 transition-colors"
+                className="bg-rl-card rounded-2xl shadow-sm border border-rl-border p-4 text-left flex flex-col gap-2 hover:border-rl-purple/30 transition-colors"
               >
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center shrink-0">
-                    <LayoutTemplate className="w-4 h-4 text-purple-500" />
+                  <div className="w-8 h-8 rounded-lg bg-rl-purple/10 flex items-center justify-center shrink-0">
+                    <LayoutTemplate className="w-4 h-4 text-rl-purple" />
                   </div>
-                  <span className="text-sm font-bold text-gray-800">{wf.name}</span>
+                  <span className="text-sm font-bold text-rl-text">{wf.name}</span>
                 </div>
-                <p className="text-2xs text-gray-500 line-clamp-2 leading-snug">{wf.description}</p>
+                <p className="text-2xs text-rl-muted line-clamp-2 leading-snug">{wf.description}</p>
               </button>
             ))}
           </div>
@@ -178,27 +178,27 @@ export default function BancoDeLPsPublico() {
             <select
               value={filterFunil}
               onChange={(e) => setFilterFunil(e.target.value)}
-              className="text-xs border border-gray-200 rounded-xl bg-white px-3 py-2 pr-7 text-gray-700 appearance-none cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 min-w-[180px]"
+              className="text-xs border border-rl-border rounded-xl bg-rl-card px-3 py-2 pr-7 text-rl-subtle appearance-none cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-rl-purple/30 min-w-[180px]"
             >
               <option value="todos">{t('bancosPublicos.todosFunis')}</option>
               {FUNILS.map((f) => <option key={f} value={f}>{rotuloFunil(f)}</option>)}
             </select>
-            <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+            <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-rl-muted pointer-events-none" />
           </div>
 
-          <span className="text-xs text-gray-400 ml-auto">
+          <span className="text-xs text-rl-muted ml-auto">
             {loading ? '...' : t('bancosPublicos.lps.contagem', { count: filtered.length })}
           </span>
         </div>
 
         {/* Grid */}
         {loading ? (
-          <div className="flex items-center justify-center py-20 gap-2 text-gray-400">
+          <div className="flex items-center justify-center py-20 gap-2 text-rl-muted">
             <Loader2 className="w-5 h-5 animate-spin" />
             <span className="text-sm">{t('bancosPublicos.carregando')}</span>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 gap-3 text-gray-400">
+          <div className="flex flex-col items-center justify-center py-20 gap-3 text-rl-muted">
             <Layout className="w-10 h-10 opacity-30" />
             <p className="text-sm">{t('bancosPublicos.lps.vazio')}</p>
           </div>

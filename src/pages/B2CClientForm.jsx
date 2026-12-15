@@ -417,7 +417,7 @@ export default function B2CClientForm() {
     return (
       <div className="min-h-screen bg-rl-dark flex items-center justify-center p-6">
         <div className="glass-card p-8 max-w-md w-full text-center space-y-4">
-          <AlertTriangle className="w-10 h-10 text-red-400 mx-auto" />
+          <AlertTriangle className="w-10 h-10 text-rl-red mx-auto" />
           <h2 className="text-lg font-bold text-rl-text">{t('formB2c.linkInvalido')}</h2>
           <p className="text-sm text-rl-muted">{error}</p>
         </div>

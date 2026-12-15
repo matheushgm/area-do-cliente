@@ -19,9 +19,9 @@ const EMPTY = { levas: [] }
 
 const STATUS_META = {
   pendente: { chave: 'aguardando', Icon: Clock, cls: 'text-rl-gold bg-rl-gold/10 border-rl-gold/30' },
-  aprovado: { chave: 'aprovado', Icon: CheckCircle2, cls: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/30' },
-  aprovado_editado: { chave: 'aprovadoEditado', Icon: Pencil, cls: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/30' },
-  reprovado: { chave: 'reprovado', Icon: XCircle, cls: 'text-red-500 bg-red-500/10 border-red-500/30' },
+  aprovado: { chave: 'aprovado', Icon: CheckCircle2, cls: 'text-rl-green bg-rl-green/10 border-rl-green/30' },
+  aprovado_editado: { chave: 'aprovadoEditado', Icon: Pencil, cls: 'text-rl-green bg-rl-green/10 border-rl-green/30' },
+  reprovado: { chave: 'reprovado', Icon: XCircle, cls: 'text-rl-red bg-rl-red/10 border-rl-red/30' },
 }
 
 // Chave de exibição: "aprovado" com `editado` (o cliente mexeu no texto antes
@@ -317,7 +317,7 @@ function LevaCard({ leva, url, copied, onCopy, onDelete }) {
         </button>
         <button
           onClick={onDelete}
-          className="ml-auto text-2xs text-rl-muted hover:text-red-400 transition-colors"
+          className="ml-auto text-2xs text-rl-muted hover:text-rl-red transition-colors"
         >
           {t('criativos.aprovacao.excluirLeva')}
         </button>
@@ -341,8 +341,8 @@ function LevaCard({ leva, url, copied, onCopy, onDelete }) {
                 </div>
                 {st === 'reprovado' && (
                   <div className="space-y-1.5">
-                    <div className="rounded-lg bg-red-500/10 border border-red-500/30 px-2.5 py-2">
-                      <p className="text-2xs uppercase tracking-wider font-bold text-red-500">
+                    <div className="rounded-lg bg-rl-red/10 border border-rl-red/30 px-2.5 py-2">
+                      <p className="text-2xs uppercase tracking-wider font-bold text-rl-red">
                         {t('criativos.aprovacao.motivo')}
                       </p>
                       <p className="text-xs text-rl-text mt-0.5 whitespace-pre-wrap">
@@ -360,7 +360,7 @@ function LevaCard({ leva, url, copied, onCopy, onDelete }) {
                   </div>
                 )}
                 {(st === 'aprovado' || st === 'aprovado_editado') && (
-                  <p className="text-2xs text-emerald-500 font-semibold">
+                  <p className="text-2xs text-rl-green font-semibold">
                     {t('criativos.aprovacao.naCentral')}
                     {it.aprovacao?.decididoEm ? ` · ${fmtDateTime(it.aprovacao.decididoEm)}` : ''}
                   </p>

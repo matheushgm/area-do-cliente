@@ -357,7 +357,7 @@ function CopyCard({ lp, index, onDelete, onRegenerate, onRatingChange, onRefineD
             </button>
             <button
               onClick={onDelete}
-              className="p-1.5 rounded-lg bg-rl-surface text-rl-muted hover:text-red-400 transition-all"
+              className="p-1.5 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-red transition-all"
               title={t('landingPage.excluir')}
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -817,7 +817,7 @@ Crie uma copy COMPLETA de landing page com as 6 dobras.${baseClause} Use APENAS 
 
       {/* Error */}
       {error && (
-        <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 text-red-400 text-sm">
+        <div className="flex items-start gap-2 bg-rl-red/10 border border-rl-red/20 rounded-xl px-4 py-3 text-rl-red text-sm">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>

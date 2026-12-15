@@ -44,7 +44,7 @@ export function DynamicStringList({ title, hint, placeholder, items = [], onChan
             <button
               type="button"
               onClick={() => remove(i)}
-              className="p-1 text-rl-muted hover:text-red-400 transition-colors"
+              className="p-1 text-rl-muted hover:text-rl-red transition-colors"
               aria-label={t('comum.remover')}
             >
               <X className="w-3.5 h-3.5" />
@@ -114,7 +114,7 @@ export function DynamicTable({ title, hint, columns = [], rows = [], onChange })
             <button
               type="button"
               onClick={() => remove(i)}
-              className="p-2 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+              className="p-2 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
               aria-label={t('mecanismo.campos.removerLinha')}
             >
               <X className="w-3.5 h-3.5" />

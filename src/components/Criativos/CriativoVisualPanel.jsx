@@ -353,9 +353,9 @@ export default function CriativoVisualPanel({ project }) {
               </div>
 
               {errorMsg && (
-                <div className="flex items-start gap-2 p-3 rounded-xl bg-red-400/10 border border-red-400/30">
-                  <AlertCircle className="w-4 h-4 text-red-400 mt-0.5 shrink-0" />
-                  <p className="text-xs text-red-400">{errorMsg}</p>
+                <div className="flex items-start gap-2 p-3 rounded-xl bg-rl-red/10 border border-rl-red/30">
+                  <AlertCircle className="w-4 h-4 text-rl-red mt-0.5 shrink-0" />
+                  <p className="text-xs text-rl-red">{errorMsg}</p>
                 </div>
               )}
             </div>

@@ -11,7 +11,7 @@ import { useI18n, t as tr } from '../../i18n'
 // pílula de prioridade do protótipo: urgente vermelho, alta âmbar, normal azul, baixa cinza
 const PILULA_PRIO = {
   urgent: 'bg-ln-red/10 text-ln-red',
-  high: 'bg-ln-yellow/15 text-[#8a6a14] dark:text-ln-yellow',
+  high: 'bg-ln-yellow/15 text-rl-gold dark:text-ln-yellow',
   normal: 'bg-ln-accent/10 text-ln-accent',
   low: 'bg-ln-ink/[0.06] text-ln-t3',
 }

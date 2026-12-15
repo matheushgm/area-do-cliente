@@ -5,6 +5,7 @@ import {
   CheckCircle2, Lock, PenLine, ChevronRight,
 } from 'lucide-react'
 import { useI18n, idiomaAtual, localeAtual, t as tFora } from '../i18n'
+import { corToken } from '../lib/utils'
 
 // Mesmas seções do template original — replicamos aqui (sem importar) pra que
 // a página pública não dependa do bundle do app interno. Os títulos vêm do
@@ -151,7 +152,7 @@ export default function MeetingMinutePublico() {
     return (
       <div className="min-h-screen bg-rl-bg flex items-center justify-center p-6">
         <div className="glass-card p-8 max-w-md w-full text-center space-y-4">
-          <AlertTriangle className="w-10 h-10 text-red-400 mx-auto" />
+          <AlertTriangle className="w-10 h-10 text-rl-red mx-auto" />
           <h2 className="text-lg font-bold text-rl-text">{t('ataPublica.linkInvalido')}</h2>
           <p className="text-sm text-rl-muted">{error || t('ataPublica.naoEncontrada')}</p>
         </div>
@@ -270,7 +271,7 @@ export default function MeetingMinutePublico() {
                       className={`w-full flex items-start gap-3 text-left p-3 rounded-xl border transition-all ${
                         checked
                           ? 'bg-rl-green/5 border-rl-green/30'
-                          : 'bg-white border-rl-border hover:border-rl-purple/40'
+                          : 'bg-rl-card border-rl-border hover:border-rl-purple/40'
                       } ${isSigned ? 'cursor-default' : 'cursor-pointer'}`}
                     >
                       <span className={`mt-0.5 w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 ${
@@ -314,8 +315,8 @@ export default function MeetingMinutePublico() {
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
-                { id: 'account_manager', label: t('atas.papeis.account_manager'), color: '#7C3AED' },
-                { id: 'trafego',         label: t('atas.papeis.trafego'), color: '#2563EB' },
+                { id: 'account_manager', label: t('atas.papeis.account_manager'), color: corToken('purple') },
+                { id: 'trafego',         label: t('atas.papeis.trafego'), color: corToken('blue') },
               ].map((r) => {
                 const sig = internalSigs[r.id]
                 return (
@@ -383,7 +384,7 @@ export default function MeetingMinutePublico() {
                 />
               </div>
               {signError && (
-                <div className="flex items-center gap-2 text-xs text-red-400">
+                <div className="flex items-center gap-2 text-xs text-rl-red">
                   <AlertTriangle className="w-3.5 h-3.5" /> {signError}
                 </div>
               )}
@@ -438,7 +439,7 @@ function SectionCard({ index, title, content, checked, onToggle, disabled }) {
           className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border transition-all whitespace-nowrap ${
             checked
               ? 'bg-rl-green/10 border-rl-green/30 text-rl-green'
-              : 'bg-white border-rl-border text-rl-muted hover:border-rl-purple/40 hover:text-rl-purple'
+              : 'bg-rl-card border-rl-border text-rl-muted hover:border-rl-purple/40 hover:text-rl-purple'
           } ${disabled ? 'cursor-default' : 'cursor-pointer'}`}
         >
           {checked

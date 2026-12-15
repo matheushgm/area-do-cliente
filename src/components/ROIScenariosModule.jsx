@@ -156,7 +156,7 @@ export default function ROIScenariosModule({ project, onSave }) {
                 {cenarios.length > 1 && (
                   <button
                     onClick={() => deleteCenario(c.id)}
-                    className={`p-1 rounded ${isActive ? 'hover:bg-white/20' : 'hover:bg-red-400/10 hover:text-red-400'}`}
+                    className={`p-1 rounded ${isActive ? 'hover:bg-white/20' : 'hover:bg-rl-red/10 hover:text-rl-red'}`}
                     title={t('comum.excluir')}
                   >
                     <Trash2 className="w-3 h-3" />

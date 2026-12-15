@@ -34,7 +34,7 @@ const SLOTS = buildSlots()
 const PRIORIDADES = [
   { id: 'alta',  label: 'atividades15.prioridade.alta',  Icon: TrendingUp,   cls: 'text-rl-green bg-rl-green/15 border-rl-green/40',       dot: 'bg-rl-green' },
   { id: 'media', label: 'atividades15.prioridade.media', Icon: Minus,        cls: 'text-rl-gold bg-rl-gold/15 border-rl-gold/40',         dot: 'bg-rl-gold' },
-  { id: 'baixa', label: 'atividades15.prioridade.baixa', Icon: TrendingDown, cls: 'text-red-400 bg-red-400/10 border-red-400/30',         dot: 'bg-red-400' },
+  { id: 'baixa', label: 'atividades15.prioridade.baixa', Icon: TrendingDown, cls: 'text-rl-red bg-rl-red/10 border-rl-red/30',         dot: 'bg-rl-red' },
 ]
 
 const toISO = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`

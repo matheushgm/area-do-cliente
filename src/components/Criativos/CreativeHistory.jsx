@@ -228,7 +228,7 @@ export default function CreativeHistory({ project, updateProject, onOpen }) {
                   <button
                     onClick={(e) => handleDelete(e, c.id)}
                     title={t('comum.excluir')}
-                    className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                    className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

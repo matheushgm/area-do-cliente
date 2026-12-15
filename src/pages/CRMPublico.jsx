@@ -13,11 +13,11 @@ import { useI18n, t } from '../i18n'
 // `name` das etapas padrão é gravado em crm_data (dado, em português); o rótulo da
 // categoria é traduzido na leitura (getter, mesmas chaves do CRMModule interno).
 const CATEGORIES = [
-  { id: 'lead_novo',    label: 'Lead Novo',        color: '#2563EB', bgClass: 'bg-blue-100',   textClass: 'text-blue-700',   borderClass: 'border-blue-200'   },
-  { id: 'conectado',    label: 'Lead Conectado',   color: '#0891B2', bgClass: 'bg-cyan-100',   textClass: 'text-cyan-700',   borderClass: 'border-cyan-200'   },
-  { id: 'qualificado',  label: 'Lead Qualificado', color: '#7C3AED', bgClass: 'bg-purple-100', textClass: 'text-purple-700', borderClass: 'border-purple-200' },
-  { id: 'oportunidade', label: 'Oportunidade',     color: '#B45309', bgClass: 'bg-amber-100',  textClass: 'text-amber-700',  borderClass: 'border-amber-200'  },
-  { id: 'venda',        label: 'Venda',            color: '#16A34A', bgClass: 'bg-green-100',  textClass: 'text-green-700',  borderClass: 'border-green-200'  },
+  { id: 'lead_novo',    label: 'Lead Novo',        color: '#2563EB', bgClass: 'bg-rl-blue/10',   textClass: 'text-rl-blue',   borderClass: 'border-rl-blue/30'   },
+  { id: 'conectado',    label: 'Lead Conectado',   color: '#0891B2', bgClass: 'bg-rl-cyan/10',   textClass: 'text-rl-cyan',   borderClass: 'border-rl-cyan/30'   },
+  { id: 'qualificado',  label: 'Lead Qualificado', color: '#7C3AED', bgClass: 'bg-rl-purple/10', textClass: 'text-rl-purple', borderClass: 'border-rl-purple/30' },
+  { id: 'oportunidade', label: 'Oportunidade',     color: '#B45309', bgClass: 'bg-rl-gold/10',  textClass: 'text-rl-gold',  borderClass: 'border-rl-gold/30'  },
+  { id: 'venda',        label: 'Venda',            color: '#16A34A', bgClass: 'bg-rl-green/10',  textClass: 'text-rl-green',  borderClass: 'border-rl-green/30'  },
 ]
 
 const DEFAULT_STAGES = CATEGORIES.map((c, i) => ({
@@ -44,28 +44,28 @@ function ContactCard({ contact, onDelete, onDragStart }) {
     <div
       draggable
       onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; onDragStart(contact.id) }}
-      className="group bg-white rounded-xl border border-gray-200 p-3 shadow-sm cursor-grab active:cursor-grabbing select-none"
+      className="group bg-rl-card rounded-xl border border-rl-border p-3 shadow-sm cursor-grab active:cursor-grabbing select-none"
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="text-sm font-semibold text-gray-800 leading-tight">{contact.nome}</p>
+        <p className="text-sm font-semibold text-rl-text leading-tight">{contact.nome}</p>
         <button
           onClick={() => onDelete(contact.id)}
           title={t('crm.removerContato')}
-          className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-gray-400 hover:text-red-500 transition-all shrink-0"
+          className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-rl-muted hover:text-rl-red transition-all shrink-0"
         >
           <X className="w-3 h-3" />
         </button>
       </div>
       {contact.valor > 0 && (
-        <p className="text-xs font-bold text-green-600 mt-1">{fmtCurrency(contact.valor)}</p>
+        <p className="text-xs font-bold text-rl-green mt-1">{fmtCurrency(contact.valor)}</p>
       )}
       {contact.email && (
-        <p className="text-2xs text-gray-500 flex items-center gap-1 mt-1 truncate">
+        <p className="text-2xs text-rl-muted flex items-center gap-1 mt-1 truncate">
           <Mail className="w-3 h-3 shrink-0" />{contact.email}
         </p>
       )}
       {contact.telefone && (
-        <p className="text-2xs text-gray-500 flex items-center gap-1 truncate">
+        <p className="text-2xs text-rl-muted flex items-center gap-1 truncate">
           <Phone className="w-3 h-3 shrink-0" />{contact.telefone}
         </p>
       )}
@@ -93,19 +93,19 @@ function AddContactForm({ onAdd, onCancel }) {
     })
   }
 
-  const inputClass = 'w-full border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-800 placeholder-gray-400 outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-200'
+  const inputClass = 'w-full border border-rl-border rounded-lg px-3 py-2 text-xs text-rl-text placeholder:text-rl-muted outline-none focus:border-rl-purple focus:ring-1 focus:ring-rl-purple/30'
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-gray-200 p-3 space-y-2 shadow-sm">
+    <form onSubmit={handleSubmit} className="bg-rl-card rounded-xl border border-rl-border p-3 space-y-2 shadow-sm">
       <input autoFocus value={form.nome} onChange={(e) => set('nome', e.target.value)} placeholder={t('crm.form.nome')} className={inputClass} required />
       <input value={form.email} onChange={(e) => set('email', e.target.value)} placeholder={t('crm.form.email')} type="email" className={inputClass} />
       <input value={form.telefone} onChange={(e) => set('telefone', e.target.value)} placeholder={t('crm.form.telefone')} className={inputClass} />
       <input value={form.valor} onChange={(e) => set('valor', e.target.value)} placeholder={t('crm.form.valor')} className={inputClass} />
       <div className="flex gap-2">
-        <button type="submit" className="flex-1 bg-purple-600 hover:bg-purple-700 text-white text-xs py-1.5 rounded-lg flex items-center justify-center gap-1 transition-colors">
+        <button type="submit" className="flex-1 bg-rl-fill hover:bg-rl-fill-hover text-white text-xs py-1.5 rounded-lg flex items-center justify-center gap-1 transition-colors">
           <Check className="w-3 h-3" /> {t('comum.adicionar')}
         </button>
-        <button type="button" onClick={onCancel} className="px-3 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-50 transition-colors">
+        <button type="button" onClick={onCancel} className="px-3 border border-rl-border rounded-lg text-rl-muted hover:bg-rl-surface transition-colors">
           <X className="w-3 h-3" />
         </button>
       </div>
@@ -129,24 +129,24 @@ function StageModal({ initial, onSave, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm space-y-4">
+      <form onSubmit={handleSubmit} className="bg-rl-card rounded-2xl shadow-xl p-6 w-full max-w-sm space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-bold text-gray-800">{initial ? t('crm.etapa.editar') : t('crm.etapa.nova')}</h3>
-          <button type="button" onClick={onClose}><X className="w-4 h-4 text-gray-400" /></button>
+          <h3 className="font-bold text-rl-text">{initial ? t('crm.etapa.editar') : t('crm.etapa.nova')}</h3>
+          <button type="button" onClick={onClose}><X className="w-4 h-4 text-rl-muted" /></button>
         </div>
         <div>
-          <label className="block text-xs font-medium text-gray-600 mb-1">{t('crm.etapa.nome')}</label>
+          <label className="block text-xs font-medium text-rl-subtle mb-1">{t('crm.etapa.nome')}</label>
           <input autoFocus value={name} onChange={(e) => setName(e.target.value)}
-            className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-purple-400" required />
+            className="w-full border border-rl-border rounded-xl px-3 py-2 text-sm outline-none focus:border-rl-purple" required />
         </div>
         <div>
-          <label className="block text-xs font-medium text-gray-600 mb-1">{t('crm.etapa.categoria')}</label>
+          <label className="block text-xs font-medium text-rl-subtle mb-1">{t('crm.etapa.categoria')}</label>
           <div className="relative">
             <select value={category} onChange={(e) => setCategory(e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm appearance-none pr-8 outline-none focus:border-purple-400">
+              className="w-full border border-rl-border rounded-xl px-3 py-2 text-sm appearance-none pr-8 outline-none focus:border-rl-purple">
               {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
             </select>
-            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-rl-muted pointer-events-none" />
           </div>
           <div className={`mt-2 flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg ${CAT_MAP[category].bgClass} ${CAT_MAP[category].textClass} border ${CAT_MAP[category].borderClass}`}>
             <span className="w-2 h-2 rounded-full" style={{ background: CAT_MAP[category].color }} />
@@ -154,8 +154,8 @@ function StageModal({ initial, onSave, onClose }) {
           </div>
         </div>
         <div className="flex gap-2">
-          <button type="submit" className="flex-1 bg-purple-600 text-white rounded-xl py-2 text-sm font-semibold hover:bg-purple-700 transition-colors">{t('comum.salvar')}</button>
-          <button type="button" onClick={onClose} className="px-4 border border-gray-200 rounded-xl text-sm text-gray-600 hover:bg-gray-50 transition-colors">{t('comum.cancelar')}</button>
+          <button type="submit" className="flex-1 bg-rl-fill text-white rounded-xl py-2 text-sm font-semibold hover:bg-rl-fill-hover transition-colors">{t('comum.salvar')}</button>
+          <button type="button" onClick={onClose} className="px-4 border border-rl-border rounded-xl text-sm text-rl-subtle hover:bg-rl-surface transition-colors">{t('comum.cancelar')}</button>
         </div>
       </form>
     </div>
@@ -174,24 +174,24 @@ function KanbanColumn({ stage, contacts, draggingId, onDragStart, onDrop, onAddC
   return (
     <div
       className={`flex flex-col min-w-[260px] w-[260px] rounded-2xl border transition-all ${
-        over ? 'border-purple-400 bg-purple-50' : 'border-gray-200 bg-gray-50'
+        over ? 'border-rl-purple bg-rl-purple/10' : 'border-rl-border bg-rl-surface'
       }`}
       onDragOver={(e) => { e.preventDefault(); setOver(true) }}
       onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); onDrop(stage.id) }}
     >
-      <div className="p-3 border-b border-gray-200">
+      <div className="p-3 border-b border-rl-border">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: stage.color }} />
-            <span className="text-sm font-bold text-gray-800 truncate">{stage.name}</span>
-            <span className="text-2xs font-bold px-1.5 py-0.5 rounded-full bg-white border border-gray-200 text-gray-500 shrink-0">{contacts.length}</span>
+            <span className="text-sm font-bold text-rl-text truncate">{stage.name}</span>
+            <span className="text-2xs font-bold px-1.5 py-0.5 rounded-full bg-rl-card border border-rl-border text-rl-muted shrink-0">{contacts.length}</span>
           </div>
           <div className="flex gap-1 shrink-0">
-            <button onClick={() => onEditStage(stage)} title={t('crm.etapa.editar')} className="p-1 rounded text-gray-400 hover:text-gray-700 transition-colors">
+            <button onClick={() => onEditStage(stage)} title={t('crm.etapa.editar')} className="p-1 rounded text-rl-muted hover:text-rl-subtle transition-colors">
               <Edit2 className="w-3 h-3" />
             </button>
-            <button onClick={() => onDeleteStage(stage.id)} title={t('crm.etapa.excluir')} className="p-1 rounded text-gray-400 hover:text-red-500 transition-colors">
+            <button onClick={() => onDeleteStage(stage.id)} title={t('crm.etapa.excluir')} className="p-1 rounded text-rl-muted hover:text-rl-red transition-colors">
               <Trash2 className="w-3 h-3" />
             </button>
           </div>
@@ -199,7 +199,7 @@ function KanbanColumn({ stage, contacts, draggingId, onDragStart, onDrop, onAddC
         <div className={`mt-1.5 text-2xs px-2 py-0.5 rounded-full w-fit ${cat.bgClass} ${cat.textClass} border ${cat.borderClass}`}>
           {cat.label}
         </div>
-        {total > 0 && <p className="text-2xs font-semibold text-green-600 mt-1">{fmtCurrency(total)}</p>}
+        {total > 0 && <p className="text-2xs font-semibold text-rl-green mt-1">{fmtCurrency(total)}</p>}
       </div>
 
       <div className="flex-1 p-2 space-y-2 overflow-y-auto max-h-[420px]">
@@ -216,7 +216,7 @@ function KanbanColumn({ stage, contacts, draggingId, onDragStart, onDrop, onAddC
         ) : (
           <button
             onClick={() => setAdding(true)}
-            className="w-full text-2xs text-gray-400 hover:text-gray-700 border border-dashed border-gray-300 hover:border-purple-400 rounded-xl py-2 transition-all flex items-center justify-center gap-1"
+            className="w-full text-2xs text-rl-muted hover:text-rl-subtle border border-dashed border-rl-muted/40 hover:border-rl-purple rounded-xl py-2 transition-all flex items-center justify-center gap-1"
           >
             <Plus className="w-3 h-3" /> {t('crm.novoContato')}
           </button>
@@ -302,31 +302,31 @@ export default function CRMPublico() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-purple-600" />
+      <div className="min-h-screen bg-rl-surface flex items-center justify-center">
+        <Loader2 className="w-6 h-6 animate-spin text-rl-purple" />
       </div>
     )
   }
 
   if (notFound) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-3">
-        <KanbanSquare className="w-12 h-12 text-gray-300" />
-        <p className="text-gray-500 font-medium">{t('crmPublico.naoEncontrado')}</p>
+      <div className="min-h-screen bg-rl-surface flex flex-col items-center justify-center gap-3">
+        <KanbanSquare className="w-12 h-12 text-rl-muted/60" />
+        <p className="text-rl-muted font-medium">{t('crmPublico.naoEncontrado')}</p>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50" onDragEnd={() => setDraggingId(null)}>
+    <div className="min-h-screen bg-rl-surface" onDragEnd={() => setDraggingId(null)}>
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center gap-3">
-        <div className="w-8 h-8 rounded-xl bg-purple-100 flex items-center justify-center">
-          <KanbanSquare className="w-4 h-4 text-purple-600" />
+      <div className="bg-rl-card border-b border-rl-border px-6 py-4 flex items-center gap-3">
+        <div className="w-8 h-8 rounded-xl bg-rl-purple/10 flex items-center justify-center">
+          <KanbanSquare className="w-4 h-4 text-rl-purple" />
         </div>
         <div>
-          <p className="text-xs text-gray-400 font-medium uppercase tracking-wider">CRM</p>
-          <h1 className="text-base font-bold text-gray-800">{companyName}</h1>
+          <p className="text-xs text-rl-muted font-medium uppercase tracking-wider">CRM</p>
+          <h1 className="text-base font-bold text-rl-text">{companyName}</h1>
         </div>
       </div>
 
@@ -334,10 +334,10 @@ export default function CRMPublico() {
         {/* Metrics */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {metrics.map(({ cat, count, valor }) => (
-            <div key={cat.id} className={`bg-white rounded-2xl border p-4 ${cat.borderClass}`}>
+            <div key={cat.id} className={`bg-rl-card rounded-2xl border p-4 ${cat.borderClass}`}>
               <p className={`text-2xs font-bold uppercase tracking-wider ${cat.textClass}`}>{cat.label}</p>
               <p className={`text-3xl font-black mt-1 ${cat.textClass}`}>{count}</p>
-              {valor > 0 && <p className="text-2xs text-gray-400 mt-0.5">{fmtCurrency(valor)}</p>}
+              {valor > 0 && <p className="text-2xs text-rl-muted mt-0.5">{fmtCurrency(valor)}</p>}
             </div>
           ))}
         </div>
@@ -362,7 +362,7 @@ export default function CRMPublico() {
             <div className="flex items-start pt-1">
               <button
                 onClick={() => setStageModal('new')}
-                className="flex items-center gap-2 px-4 py-3 rounded-2xl border-2 border-dashed border-gray-300 text-gray-400 hover:border-purple-400 hover:text-purple-600 transition-all text-sm whitespace-nowrap"
+                className="flex items-center gap-2 px-4 py-3 rounded-2xl border-2 border-dashed border-rl-muted/40 text-rl-muted hover:border-rl-purple hover:text-rl-purple transition-all text-sm whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" /> {t('crm.etapa.nova')}
               </button>

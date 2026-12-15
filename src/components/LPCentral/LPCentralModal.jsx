@@ -187,7 +187,7 @@ export default function LPCentralModal({ initial, onSave, onClose }) {
                 type="checkbox"
                 checked={enviarAprovacao}
                 onChange={(e) => setEnviarAprovacao(e.target.checked)}
-                className="mt-0.5 accent-[#7C3AED]"
+                className="mt-0.5 accent-rl-fill"
               />
               <span>
                 <span className="text-xs font-bold text-rl-text uppercase tracking-wide block">
@@ -296,8 +296,8 @@ function AprovacaoStatus({ aprovacao, onEnviar }) {
 
       {aprovacao.status === 'reprovado' && (
         <>
-          <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-3 py-2.5">
-            <p className="text-2xs uppercase tracking-wider font-bold text-red-500">{t('lpCentral.modal.motivoReprovacao')}</p>
+          <div className="rounded-xl bg-rl-red/10 border border-rl-red/30 px-3 py-2.5">
+            <p className="text-2xs uppercase tracking-wider font-bold text-rl-red">{t('lpCentral.modal.motivoReprovacao')}</p>
             <p className="text-sm text-rl-text mt-1 whitespace-pre-wrap">{aprovacao.motivo || '—'}</p>
           </div>
           <div className="rounded-xl bg-rl-surface/60 border border-rl-border px-3 py-2.5">

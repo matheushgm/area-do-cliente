@@ -58,7 +58,7 @@ function AdCard({ ad, onDelete }) {
             target="_blank"
             rel="noopener noreferrer"
             title={t('bancoAnuncios.visualizar')}
-            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-rl-purple/80 transition-colors"
+            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-rl-fill transition-colors"
           >
             <Maximize2 className="w-3.5 h-3.5" />
           </a>
@@ -66,7 +66,7 @@ function AdCard({ ad, onDelete }) {
           <button
             onClick={handleDownload}
             title={t('bancoAnuncios.baixarArquivo')}
-            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-rl-blue/80 transition-colors"
+            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-rl-fill transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
           </button>
@@ -75,7 +75,7 @@ function AdCard({ ad, onDelete }) {
             onClick={handleDelete}
             disabled={deleting}
             title={t('comum.excluir')}
-            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-red-500/80 transition-colors"
+            className="p-1.5 rounded-lg bg-black/60 text-white hover:bg-rl-red-fill transition-colors"
           >
             {deleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
           </button>
@@ -184,7 +184,7 @@ function UploadZone({ type, file, preview, onSelect, onClear }) {
           )}
           <button
             onClick={(e) => { e.stopPropagation(); onClear() }}
-            className="absolute top-2 right-2 p-1 rounded-full bg-black/60 text-white hover:bg-red-500"
+            className="absolute top-2 right-2 p-1 rounded-full bg-black/60 text-white hover:brightness-110"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -455,7 +455,7 @@ export default function BancoDeAnuncios() {
               </div>
 
               {formError && (
-                <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">{formError}</p>
+                <p className="text-xs text-rl-red bg-rl-red/10 border border-rl-red/20 rounded-xl px-3 py-2">{formError}</p>
               )}
 
               <button

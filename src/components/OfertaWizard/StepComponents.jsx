@@ -387,7 +387,7 @@ export function StepNucleo({ oferta, set, project, publicMode, q }) {
       ], q)}
 
       {(total > 0 || preco > 0) && (isAll(q) || q === 1 || q === 2) && (
-        <div className={`rounded-xl p-3 text-sm border ${ratio >= 10 ? 'border-green-500/40 bg-green-500/5' : ratio >= 3 ? 'border-rl-gold/40 bg-rl-gold/5' : 'border-rl-red/40 bg-rl-red/5'}`}>
+        <div className={`rounded-xl p-3 text-sm border ${ratio >= 10 ? 'border-rl-green/40 bg-rl-green/5' : ratio >= 3 ? 'border-rl-gold/40 bg-rl-gold/5' : 'border-rl-red/40 bg-rl-red/5'}`}>
           <p className="text-rl-text font-semibold">{t('ofertaPassos.nucleo.razao', { total: total.toLocaleString(locale), preco: preco.toLocaleString(locale) })}
             {ratio > 0 && <> · <b>{ratio.toFixed(1)}x</b></>}</p>
           <p className="text-xs text-rl-muted mt-0.5">
@@ -777,7 +777,7 @@ export function StepReview({ stepId, title, oferta, onEdit }) {
           {t('ofertaPassos.revisao.intro1')}<b className="text-rl-text">{title}</b>{t('ofertaPassos.revisao.intro2')}
         </p>
         <span className={`text-xs font-semibold px-2 py-1 rounded-full ${
-          respondidas === editaveis.length ? 'bg-green-500/10 text-green-600' : 'bg-rl-gold/10 text-rl-gold'
+          respondidas === editaveis.length ? 'bg-rl-green/10 text-rl-green' : 'bg-rl-gold/10 text-rl-gold'
         }`}>
           {t('ofertaPassos.revisao.respondidas', { feitas: respondidas, total: editaveis.length })}
         </span>

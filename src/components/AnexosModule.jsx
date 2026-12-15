@@ -37,7 +37,7 @@ function FileIcon({ type, className = 'w-4 h-4' }) {
 
 function fileColor(type) {
   if (type?.startsWith('image/'))    return 'text-rl-blue   bg-rl-blue/10'
-  if (type === 'application/pdf')    return 'text-red-400   bg-red-400/10'
+  if (type === 'application/pdf')    return 'text-rl-red   bg-rl-red/10'
   if (type?.includes('sheet') || type?.includes('excel') || type?.includes('csv'))
                                      return 'text-rl-green  bg-rl-green/10'
   if (type?.includes('video'))       return 'text-rl-purple bg-rl-purple/10'
@@ -119,7 +119,7 @@ function PreviewModal({ file, onClose, onDownload }) {
           )}
 
           {err && !loading && (
-            <div className="flex flex-col items-center gap-3 py-16 text-red-400">
+            <div className="flex flex-col items-center gap-3 py-16 text-rl-red">
               <AlertCircle className="w-8 h-8" />
               <p className="text-sm">{err}</p>
             </div>
@@ -335,10 +335,10 @@ export default function AnexosModule({ project }) {
 
       {/* Error */}
       {error && (
-        <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 text-red-400 text-sm">
+        <div className="flex items-start gap-2 bg-rl-red/10 border border-rl-red/20 rounded-xl px-4 py-3 text-rl-red text-sm">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{error}</span>
-          <button onClick={() => setError(null)} title={t('comum.fechar')} className="ml-auto shrink-0 text-red-400/60 hover:text-red-400">✕</button>
+          <button onClick={() => setError(null)} title={t('comum.fechar')} className="ml-auto shrink-0 text-rl-red/60 hover:text-rl-red">✕</button>
         </div>
       )}
 
@@ -420,7 +420,7 @@ export default function AnexosModule({ project }) {
                 </button>
                 <button
                   onClick={() => handleDelete(a)}
-                  className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                  className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
                   title={t('anexos.remover')}
                 >
                   <Trash2 className="w-4 h-4" />

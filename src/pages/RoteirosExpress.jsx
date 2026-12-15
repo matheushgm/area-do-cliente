@@ -288,9 +288,9 @@ export default function RoteirosExpress() {
             </div>
 
             {error && (
-              <div className="flex items-start gap-2 rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3">
-                <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                <p className="text-sm text-red-400">{error}</p>
+              <div className="flex items-start gap-2 rounded-xl border border-rl-red/30 bg-rl-red/10 px-4 py-3">
+                <AlertTriangle className="w-4 h-4 text-rl-red shrink-0 mt-0.5" />
+                <p className="text-sm text-rl-red">{error}</p>
               </div>
             )}
 
@@ -451,7 +451,7 @@ export default function RoteirosExpress() {
                             <ChevronDown className={`w-4 h-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
                           </button>
                           <button onClick={() => deleteResponse(r)} title={t('comum.excluir')}
-                            className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all">
+                            className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all">
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>

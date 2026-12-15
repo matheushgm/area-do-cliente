@@ -168,7 +168,7 @@ export default function OfertaMatadora({ project, onSave }) {
             className="btn-secondary"
             title={t('oferta.linkDica')}
           >
-            {linkCopied ? <Check className="w-4 h-4 text-green-400" /> : <Link2 className="w-4 h-4" />}
+            {linkCopied ? <Check className="w-4 h-4 text-rl-green" /> : <Link2 className="w-4 h-4" />}
             {linkCopied ? t('oferta.linkCopiado') : t('oferta.linkCliente')}
           </button>
           <button

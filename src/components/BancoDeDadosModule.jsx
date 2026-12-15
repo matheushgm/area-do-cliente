@@ -360,7 +360,7 @@ export default function BancoDeDadosModule({ project }) {
                 ))}
                 <div className="flex-1" />
                 <button onClick={() => excluirBanco(selected)} title={t('bancoDados.excluirBanco')}
-                  className="p-2 text-rl-muted hover:text-red-400 transition-all">
+                  className="p-2 text-rl-muted hover:text-rl-red transition-all">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
@@ -503,7 +503,7 @@ function ShareModal({ banco, campos, onSave, onClose }) {
                 <RotateCcw className="w-3.5 h-3.5" /> {t('bancoDados.share.gerarOutro')}
               </button>
               <button onClick={() => window.confirm(t('bancoDados.share.confirmarDesativar')) && run({ share_token: null })}
-                disabled={salvando} className="flex items-center gap-1 text-red-400 hover:text-red-500">
+                disabled={salvando} className="flex items-center gap-1 text-rl-red hover:text-rl-red">
                 <X className="w-3.5 h-3.5" /> {t('bancoDados.share.desativar')}
               </button>
             </div>
@@ -631,13 +631,13 @@ function PlanilhaTab({ campos, registros, loadingReg, busca, setBusca, onAddLinh
                   }`}>{ORIGENS.includes(r.origem) ? t(`bancoDados.origens.${r.origem}`) : r.origem}</span>
                   {r.crm_status && (
                     <span title={r.crm_response || ''} className={`ml-1 text-2xs px-1.5 py-0.5 rounded-full border ${
-                      r.crm_status === 'ok' ? 'text-rl-green border-rl-green/30 bg-rl-green/10' : 'text-red-400 border-red-400/30 bg-red-400/10'
+                      r.crm_status === 'ok' ? 'text-rl-green border-rl-green/30 bg-rl-green/10' : 'text-rl-red border-rl-red/30 bg-rl-red/10'
                     }`}>CRM {r.crm_status}</span>
                   )}
                 </td>
                 <td className="px-3 py-1.5 text-rl-muted text-xs whitespace-nowrap overflow-hidden text-ellipsis">{fmtDateTime(r.created_at)}</td>
                 <td className="px-1">
-                  <button onClick={() => onDelete(r.id)} title={t('bancoDados.planilha.excluirLinha')} aria-label={t('bancoDados.planilha.excluirLinha')} className="p-1 text-rl-muted/40 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all">
+                  <button onClick={() => onDelete(r.id)} title={t('bancoDados.planilha.excluirLinha')} aria-label={t('bancoDados.planilha.excluirLinha')} className="p-1 text-rl-muted/40 hover:text-rl-red opacity-0 group-hover:opacity-100 transition-all">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </td>
@@ -720,7 +720,7 @@ function CamposTab({ campos, onSave }) {
                 {FIELD_TYPES.map((ft) => <option key={ft.id} value={ft.id}>{t(`bancoDados.tipos.${ft.id}`)}</option>)}
               </select>
             </div>
-            <button onClick={() => remove(i)} title={t('bancoDados.campos.remover')} aria-label={t('bancoDados.campos.remover')} className="p-1.5 mt-4 text-rl-muted hover:text-red-400"><Trash2 className="w-4 h-4" /></button>
+            <button onClick={() => remove(i)} title={t('bancoDados.campos.remover')} aria-label={t('bancoDados.campos.remover')} className="p-1.5 mt-4 text-rl-muted hover:text-rl-red"><Trash2 className="w-4 h-4" /></button>
             {c.type === 'select' && (
               <div className="w-full">
                 <label className="text-2xs text-rl-muted">{t('bancoDados.campos.opcoes')}</label>
@@ -827,7 +827,7 @@ Regra final: não altere nada visual — apenas a lógica de envio (submit) do f
             <span key={c.key} className="text-xs font-mono bg-rl-surface border border-rl-border rounded-md pl-2 pr-1 py-1 text-rl-text flex items-center gap-1">
               {c.key}
               <button onClick={() => onRemoveCampo(c.key)} title={t('bancoDados.campos.remover')}
-                className="text-rl-muted/50 hover:text-red-400 transition-colors">
+                className="text-rl-muted/50 hover:text-rl-red transition-colors">
                 <X className="w-3 h-3" />
               </button>
             </span>
@@ -1022,7 +1022,7 @@ function CrmTab({ cfgInicial, campos, amostra, onSave }) {
                 className="flex-1 min-w-0 bg-rl-bg border border-rl-border rounded-md px-2 py-1.5 text-sm text-rl-text font-mono outline-none focus:border-rl-purple" />
               <input value={h.value} onChange={(e) => setHeader(i, { value: e.target.value })} placeholder={t('bancoDados.crm.bearerPlaceholder')}
                 className="flex-1 min-w-0 bg-rl-bg border border-rl-border rounded-md px-2 py-1.5 text-sm text-rl-text font-mono outline-none focus:border-rl-purple" />
-              <button onClick={() => rmHeader(i)} title={t('comum.remover')} aria-label={t('comum.remover')} className="p-1.5 text-rl-muted hover:text-red-400"><Trash2 className="w-4 h-4" /></button>
+              <button onClick={() => rmHeader(i)} title={t('comum.remover')} aria-label={t('comum.remover')} className="p-1.5 text-rl-muted hover:text-rl-red"><Trash2 className="w-4 h-4" /></button>
             </div>
           ))}
           <p className="text-2xs text-rl-muted flex items-center gap-1.5">
@@ -1067,10 +1067,10 @@ function CrmTab({ cfgInicial, campos, amostra, onSave }) {
         {teste && (
           <div className="space-y-2">
             {teste.error ? (
-              <p className="text-sm text-red-400 flex items-center gap-1.5"><AlertTriangle className="w-4 h-4" />{teste.error}</p>
+              <p className="text-sm text-rl-red flex items-center gap-1.5"><AlertTriangle className="w-4 h-4" />{teste.error}</p>
             ) : (
               <span className={`inline-block text-xs px-2 py-1 rounded-full border ${
-                teste.ok ? 'text-rl-green border-rl-green/30 bg-rl-green/10' : 'text-red-400 border-red-400/30 bg-red-400/10'
+                teste.ok ? 'text-rl-green border-rl-green/30 bg-rl-green/10' : 'text-rl-red border-rl-red/30 bg-rl-red/10'
               }`}>
                 {teste.ok ? t('bancoDados.crm.sucesso') : t('bancoDados.crm.falhou')} — HTTP {teste.status}
               </span>

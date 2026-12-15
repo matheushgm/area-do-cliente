@@ -18,13 +18,14 @@ import {
   STATUS_OPTIONS, STATUS_BY_ID, RESULTADO_BY_ID, APROVACAO_BY_ID,
   ETAPAS, etapaDoAd, dataDoAd, agruparPorMes, agruparPorSemana, semanaDoMes, agruparPorPasta,
   pastasDoProjeto, normalizarPasta,
-  fmtDateBR, fmtDateTimeBR, todayISO,
+  fmtDateBR, fmtDateTimeBR, todayISO, tom,
 } from './debriefingData'
 import { linkDaLeva, linkDaRevisao, podeIrPraRevisao } from '../../lib/copyLevas'
 import CentralAprovacaoModal from './CentralAprovacaoModal'
 import { useI18n } from '../../i18n'
 import Tabs from '../UI/Tabs'
 import EmptyState from '../UI/EmptyState'
+import { corToken } from '../../lib/utils'
 
 const ATTACHMENT_BUCKET = 'attachments'
 
@@ -338,9 +339,7 @@ export default function DebriefingModule({ project }) {
             value={ad.tipo || ''}
             onChange={(v) => updateAd(ad.id, { tipo: v })}
             options={TIPOS_ANUNCIO.map((tp) => ({ value: tp.id, label: tp.label }))}
-            color="#7C3AED"
-            bgColor="rgba(124,58,237,0.10)"
-            borderColor="rgba(124,58,237,0.30)"
+            {...tom('purple')}
             LeftIcon={TipoIcon}
           />
         </Td>
@@ -403,9 +402,6 @@ export default function DebriefingModule({ project }) {
                 label: `[${c.stageLabel}] ${c.name}${c.channel ? ' · ' + c.channel : ''}`,
               })),
             ]}
-            color="#0F172A"
-            bgColor="#F8FAFC"
-            borderColor="#E2E8F0"
             textPlaceholder={t('central.semCampanha')}
           />
         </Td>
@@ -417,9 +413,7 @@ export default function DebriefingModule({ project }) {
               { value: '', label: t('central.semFunil') },
               ...FUNNELS.map((f) => ({ value: f.id, label: `${f.icon} ${f.label}` })),
             ]}
-            color="#2563EB"
-            bgColor="rgba(37,99,235,0.08)"
-            borderColor="rgba(37,99,235,0.25)"
+            {...tom('blue')}
             textPlaceholder={t('central.semFunil')}
           />
         </Td>
@@ -499,7 +493,7 @@ export default function DebriefingModule({ project }) {
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); handleDelete(ad.id) }}
-              className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+              className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
               title={t('comum.excluir')}
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -985,7 +979,7 @@ function Caixa({ marcada, parcial = false, onChange, label }) {
       onChange={onChange}
       onClick={(e) => e.stopPropagation()}
       aria-label={label}
-      className="w-3.5 h-3.5 cursor-pointer accent-[#7C3AED] align-middle"
+      className="w-3.5 h-3.5 cursor-pointer accent-rl-fill align-middle"
     />
   )
 }
@@ -1014,12 +1008,12 @@ const COPY_BADGE = {
   // Revisão interna (levas da Central): o time aprova antes do cliente ver.
   // Rótulo em central.copyBadge.<chave> (a chave é o copyAprovacao.status gravado).
   revisao:   { cls: 'border-rl-purple/30 bg-rl-purple/10 text-rl-purple' },
-  reprovado_interno: { cls: 'border-red-500/30 bg-red-500/10 text-red-500' },
+  reprovado_interno: { cls: 'border-rl-red/30 bg-rl-red/10 text-rl-red' },
   pendente:  { cls: 'border-rl-gold/30 bg-rl-gold/10 text-rl-gold' },
-  aprovado:  { cls: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-500' },
+  aprovado:  { cls: 'border-rl-green/30 bg-rl-green/10 text-rl-green' },
   // O cliente ajustou o texto antes de aprovar: a copy do anúncio já é a dele.
-  aprovado_editado: { cls: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-500' },
-  reprovado: { cls: 'border-red-500/30 bg-red-500/10 text-red-500' },
+  aprovado_editado: { cls: 'border-rl-green/30 bg-rl-green/10 text-rl-green' },
+  reprovado: { cls: 'border-rl-red/30 bg-rl-red/10 text-rl-red' },
 }
 
 function AprovacaoCell({ ad, onEnviar, mostrarCopy = false }) {
@@ -1135,14 +1129,14 @@ function Td({ children, className = '', onClick }) {
 // Stop-propagation no click pra não disparar o onClick da linha (que abre o modal).
 function InlineSelect({
   value, onChange, options = [],
-  color = '#0F172A', bgColor = '#F8FAFC', borderColor = '#E2E8F0',
+  color = corToken('text'), bgColor = corToken('surface'), borderColor = corToken('border'),
   LeftIcon = null,
   textPlaceholder = null,
 }) {
   const isEmpty = !value
-  const displayColor = isEmpty && textPlaceholder ? '#94A3B8' : color
+  const displayColor = isEmpty && textPlaceholder ? corToken('muted') : color
   const displayBg    = isEmpty && textPlaceholder ? 'transparent' : bgColor
-  const displayBorder= isEmpty && textPlaceholder ? '#E2E8F0' : borderColor
+  const displayBorder= isEmpty && textPlaceholder ? corToken('border') : borderColor
 
   return (
     <div
@@ -1158,7 +1152,7 @@ function InlineSelect({
       <select
         value={value || ''}
         onChange={(e) => onChange(e.target.value)}
-        className={`appearance-none cursor-pointer text-2xs font-bold rounded-full border focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-white focus:ring-rl-purple/30 transition-all ${
+        className={`appearance-none cursor-pointer text-2xs font-bold rounded-full border focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-rl-card focus:ring-rl-purple/30 transition-all ${
           LeftIcon && !isEmpty ? 'pl-7' : 'pl-2.5'
         } pr-6 py-0.5`}
         style={{

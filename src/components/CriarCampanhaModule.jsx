@@ -476,8 +476,8 @@ export default function CriarCampanhaModule({ project }) {
 
 function Aviso({ tom = 'aviso', children }) {
   const cls = tom === 'erro'
-    ? 'border-red-500/30 bg-red-500/5 text-red-500'
-    : tom === 'ok' ? 'border-rl-green/30 bg-rl-green/5 text-rl-green' : 'border-amber-500/30 bg-amber-500/5 text-amber-600 dark:text-amber-400'
+    ? 'border-rl-red/30 bg-rl-red/5 text-rl-red'
+    : tom === 'ok' ? 'border-rl-green/30 bg-rl-green/5 text-rl-green' : 'border-rl-gold/30 bg-rl-gold/5 text-rl-gold'
   const Icon = tom === 'ok' ? CheckCircle2 : AlertTriangle
   return (
     <div className={`rounded-xl border px-4 py-3 text-sm flex items-start gap-2 ${cls}`}>
@@ -538,7 +538,7 @@ function Chip({ children, onRemove }) {
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-rl-purple/10 text-rl-purple text-xs px-2.5 py-1">
       {children}
-      {onRemove && <button type="button" onClick={onRemove} className="hover:text-red-500"><X className="w-3 h-3" /></button>}
+      {onRemove && <button type="button" onClick={onRemove} className="hover:text-rl-red"><X className="w-3 h-3" /></button>}
     </span>
   )
 }
@@ -947,7 +947,7 @@ function PassoRegiao({ t, e, set, project, objetivo }) {
             >
               {[1, 5, 10, 15, 20, 30, 40, 50, 80].map((km) => <option key={km} value={km}>{t('criarCampanha.regiao.raio', { km })}</option>)}
             </select>
-            <button type="button" onClick={() => setReg((x) => ({ cidades: x.cidades.filter((y) => y.key !== c.key) }))} className="hover:text-red-500"><X className="w-3 h-3" /></button>
+            <button type="button" onClick={() => setReg((x) => ({ cidades: x.cidades.filter((y) => y.key !== c.key) }))} className="hover:text-rl-red"><X className="w-3 h-3" /></button>
           </span>
         ))}
       </div>
@@ -983,7 +983,7 @@ function PassoRegiao({ t, e, set, project, objetivo }) {
         {alcance.valor?.min != null && (
           <span className="text-sm text-rl-text">{t('criarCampanha.regiao.alcanceValor', { min: fmtNum(alcance.valor.min), max: fmtNum(alcance.valor.max) })}</span>
         )}
-        {alcance.erro && <span className="text-sm text-red-500">{t('criarCampanha.regiao.alcanceErro', { erro: alcance.erro })}</span>}
+        {alcance.erro && <span className="text-sm text-rl-red">{t('criarCampanha.regiao.alcanceErro', { erro: alcance.erro })}</span>}
       </div>
     </div>
   )
@@ -1050,7 +1050,7 @@ function PassoCriativos({ t, e, set, objetivo, anunciosPorConj }) {
                 {c.lendo ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />} {c.lendo ? t('criarCampanha.criativos.lendo') : t('criarCampanha.criativos.ler')}
               </button>
             </div>
-            {c.erro && <p className="text-sm text-red-500">{c.erro}</p>}
+            {c.erro && <p className="text-sm text-rl-red">{c.erro}</p>}
             {!!c.arquivos.length && (
               <div>
                 <p className="text-xs text-rl-muted mb-1">{t('criarCampanha.criativos.arquivos', { count: c.arquivos.length })}</p>
@@ -1176,7 +1176,7 @@ function PassoRevisao(props) {
       {exec.log.length > 0 && (
         <ul className="rounded-xl bg-rl-surface/60 border border-rl-border p-3 text-xs space-y-1 max-h-64 overflow-y-auto">
           {exec.log.map((l, i) => (
-            <li key={i} className={`flex items-start gap-2 ${l.tipo === 'erro' ? 'text-red-500' : l.tipo === 'ok' ? 'text-rl-green' : 'text-rl-muted'}`}>
+            <li key={i} className={`flex items-start gap-2 ${l.tipo === 'erro' ? 'text-rl-red' : l.tipo === 'ok' ? 'text-rl-green' : 'text-rl-muted'}`}>
               {l.tipo === 'erro' ? <X className="w-3.5 h-3.5 shrink-0" /> : l.tipo === 'ok' ? <Check className="w-3.5 h-3.5 shrink-0" />
                 : i === exec.log.length - 1 && subindo ? <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" /> : <Check className="w-3.5 h-3.5 shrink-0" />}
               <span>{l.texto}</span>
@@ -1303,7 +1303,7 @@ function PainelVerba({ t, conta, project, verbaDia, imposto, exec, ativar }) {
                         {ajs.length ? (
                           <>
                             <span className="text-rl-muted line-through mr-1">{fmtBRL(c.daily)}</span>
-                            <span className="font-semibold text-amber-600 dark:text-amber-400">{fmtBRL(novo)}</span>
+                            <span className="font-semibold text-rl-gold">{fmtBRL(novo)}</span>
                           </>
                         ) : (
                           <span className="text-rl-muted">{fmtBRL(c.daily)} · {t('criarCampanha.revisao.semMudanca')}</span>
@@ -1343,9 +1343,9 @@ function PainelVerba({ t, conta, project, verbaDia, imposto, exec, ativar }) {
 
 function Numero({ rotulo, valor, sub, destaque, alerta }) {
   return (
-    <div className={`rounded-lg border px-3 py-2 ${alerta ? 'border-red-500/40 bg-red-500/5' : destaque ? 'border-rl-purple/40 bg-rl-purple/5' : 'border-rl-border'}`}>
+    <div className={`rounded-lg border px-3 py-2 ${alerta ? 'border-rl-red/40 bg-rl-red/5' : destaque ? 'border-rl-purple/40 bg-rl-purple/5' : 'border-rl-border'}`}>
       <p className="text-2xs text-rl-muted leading-tight">{rotulo}</p>
-      <p className={`text-base font-semibold ${alerta ? 'text-red-500' : 'text-rl-text'}`}>{valor}</p>
+      <p className={`text-base font-semibold ${alerta ? 'text-rl-red' : 'text-rl-text'}`}>{valor}</p>
       {sub && <p className="text-2xs text-rl-muted">{sub}</p>}
     </div>
   )
@@ -1354,8 +1354,8 @@ function Numero({ rotulo, valor, sub, destaque, alerta }) {
 function Historico({ t, locale, itens, onLigar, ligandoId }) {
   if (!itens.length) return null
   const cor = {
-    pedido: 'text-rl-purple', criando: 'text-rl-muted', pausada: 'text-amber-600 dark:text-amber-400', ativa: 'text-rl-green',
-    erro: 'text-red-500', devolvida: 'text-red-500',
+    pedido: 'text-rl-purple', criando: 'text-rl-muted', pausada: 'text-rl-gold', ativa: 'text-rl-green',
+    erro: 'text-rl-red', devolvida: 'text-rl-red',
   }
   return (
     <div className="glass-card p-5">
@@ -1390,12 +1390,12 @@ function Historico({ t, locale, itens, onLigar, ligandoId }) {
               )}
               {h.status === 'criando' && ultimo && <span className="basis-full text-xs text-rl-muted">{ultimo.texto}</span>}
               {h.gestor_nota && (
-                <span className={`basis-full text-xs ${h.status === 'devolvida' ? 'text-red-500' : 'text-rl-muted'}`}>
+                <span className={`basis-full text-xs ${h.status === 'devolvida' ? 'text-rl-red' : 'text-rl-muted'}`}>
                   <strong>{t('criarCampanha.historico.gestorDisse')}</strong> {h.gestor_nota}
                 </span>
               )}
-              {falhas > 0 && <span className="basis-full text-xs text-amber-600 dark:text-amber-400">{t('criarCampanha.historico.falhas', { count: falhas })}</span>}
-              {h.erro && <span className="basis-full text-xs text-red-500">{h.erro}</span>}
+              {falhas > 0 && <span className="basis-full text-xs text-rl-gold">{t('criarCampanha.historico.falhas', { count: falhas })}</span>}
+              {h.erro && <span className="basis-full text-xs text-rl-red">{h.erro}</span>}
             </li>
           )
         })}

@@ -126,7 +126,7 @@ export default function ContasVinculadas({ project, dash, showToast }) {
             {salvando === n ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin text-rl-muted" />
             ) : (
-              <button onClick={() => desvincular(n)} title={t('resultados.contas.desvincular')} className="p-0.5 rounded-md text-rl-muted hover:text-red-500 hover:bg-red-500/10 transition-colors">
+              <button onClick={() => desvincular(n)} title={t('resultados.contas.desvincular')} className="p-0.5 rounded-md text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-colors">
                 <X className="w-3.5 h-3.5" />
               </button>
             )}

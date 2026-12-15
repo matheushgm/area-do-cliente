@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom'
 import { Check, Search, X, Clock3, Plus, User, Flag, CalendarDays, Folder, Lock } from 'lucide-react'
 import {
   PRIORIDADES, TIPOS_TAREFA, DIFICULDADES, rotuloStatus, rotuloPrioridade, rotuloTipoTarefa, rotuloDificuldade, statusInicial, pessoasDaTarefa, pessoaDoPerfil, pessoaExtra,
-  fmtDataNumerica, fmtDataCurta, paraInputDate, deInputDate, fmtEstimativa, parseEstimativa, paraData, inicioDoDia,
+  fmtDataNumerica, fmtDataCurta, paraInputDate, deInputDate, fmtEstimativa, parseEstimativa, paraData, inicioDoDia, COR_NEUTRA,
 } from '../../lib/tarefas'
 import { PopoverCalendario } from './Calendario'
 import { IconeRecorrencia } from './Recorrencia'
@@ -140,7 +140,7 @@ export function ListasBusca({ grupos, valor, onEscolher, desabilitada }) {
 /** Círculo de status como no Linear: vazio (aberto), meio (em andamento), check (concluído). */
 export function StatusIcon({ status, statuses, size = 16, className = '' }) {
   useI18n() // redesenha o rótulo na troca de idioma
-  const s = statuses?.find((x) => x.key === status) || { key: status, label: status, cor: '#87909e', tipo: 'custom' }
+  const s = statuses?.find((x) => x.key === status) || { key: status, label: status, cor: COR_NEUTRA, tipo: 'custom' }
   const label = nomeStatus(s)
   return (
     <svg viewBox="0 0 16 16" width={size} height={size} role="img" aria-label={label} className={`shrink-0 ${className}`} style={{ color: s.cor }}>
@@ -148,7 +148,7 @@ export function StatusIcon({ status, statuses, size = 16, className = '' }) {
       {s.tipo === 'closed' ? (
         <>
           <circle cx="8" cy="8" r="6.5" fill="currentColor" />
-          <path d="M5 8.2l2 2 4-4.2" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M5 8.2l2 2 4-4.2" fill="none" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </>
       ) : s.tipo === 'open' ? (
         <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2.2 2" />
@@ -164,7 +164,7 @@ export function StatusIcon({ status, statuses, size = 16, className = '' }) {
 
 export function StatusPill({ status, statuses, className = '' }) {
   useI18n()
-  const s = statuses?.find((x) => x.key === status) || { key: status, label: status, cor: '#87909e', tipo: 'custom' }
+  const s = statuses?.find((x) => x.key === status) || { key: status, label: status, cor: COR_NEUTRA, tipo: 'custom' }
   return (
     <span className={`inline-flex items-center gap-1.5 h-6 px-2 rounded-full ring-1 ring-inset ring-ln-line text-xs text-ln-t2 whitespace-nowrap max-w-full ${className}`} title={nomeStatus(s)}>
       <StatusIcon status={status} statuses={statuses} size={13} />
@@ -431,7 +431,7 @@ export function Chip({ texto, cor, className = '' }) {
   if (!texto) return null
   return (
     <span className={`inline-flex items-center gap-1.5 h-6 px-2 rounded-full ring-1 ring-inset ring-ln-line text-xs text-ln-t3 max-w-full ${className}`} title={texto}>
-      <i className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: cor || '#87909e' }} />
+      <i className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: cor || COR_NEUTRA }} />
       <span className="truncate">{texto}</span>
     </span>
   )
@@ -442,7 +442,7 @@ export function OpcaoCampo({ valor, opcoes, onChange, placeholder, render = null
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
-  const atual = opcoes.find((o) => o.key === valor) || (valor ? { key: valor, cor: '#87909e' } : null)
+  const atual = opcoes.find((o) => o.key === valor) || (valor ? { key: valor, cor: COR_NEUTRA } : null)
   return (
     <>
       <button ref={ref} type="button" onClick={(e) => { e.stopPropagation(); setOpen((v) => !v) }} className={`inline-flex items-center max-w-full rounded-md ${FOCO} ${className}`}>

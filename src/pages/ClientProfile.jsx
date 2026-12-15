@@ -61,16 +61,16 @@ import { exportOnboardingPDF, exportProdutoServicoPDF } from '../utils/exportPDF
 // ─── Momento ──────────────────────────────────────────────────────────────────
 
 const MOMENTO_CONFIG = [
-  { value: 'onboarding',     label: 'home.momento.onboarding',      bg: 'bg-orange-400/10',  border: 'border-orange-400/40',  text: 'text-orange-400',  dot: 'bg-orange-400'  },
+  { value: 'onboarding',     label: 'home.momento.onboarding',      bg: 'bg-rl-gold/10',  border: 'border-rl-gold/40',  text: 'text-rl-gold',  dot: 'bg-rl-gold'  },
   { value: 'aceleracao',     label: 'home.momento.aceleracao',      bg: 'bg-rl-green/10',    border: 'border-rl-green/40',    text: 'text-rl-green',    dot: 'bg-rl-green'    },
   { value: 'voo_de_cruzeiro',label: 'home.momento.voo_de_cruzeiro', bg: 'bg-rl-cyan/10',     border: 'border-rl-cyan/40',     text: 'text-rl-cyan',     dot: 'bg-rl-cyan'     },
-  { value: 'churn',          label: 'home.momento.churn',           bg: 'bg-red-700/10',     border: 'border-red-700/40',     text: 'text-red-600',     dot: 'bg-red-600'     },
+  { value: 'churn',          label: 'home.momento.churn',           bg: 'bg-rl-red/10',     border: 'border-rl-red/40',     text: 'text-rl-red',     dot: 'bg-rl-red'     },
 ]
 
 // ─── Risk levels ──────────────────────────────────────────────────────────────
 
 const RISK_CONFIG = [
-  { value: 'em_risco', label: 'home.risco.em_risco', bg: 'bg-red-400/10',    border: 'border-red-400/40',    text: 'text-red-400',    dot: 'bg-red-400'    },
+  { value: 'em_risco', label: 'home.risco.em_risco', bg: 'bg-rl-red/10',    border: 'border-rl-red/40',    text: 'text-rl-red',    dot: 'bg-rl-red'    },
   { value: 'neutro',   label: 'home.risco.neutro',   bg: 'bg-rl-gold/10',    border: 'border-rl-gold/40',    text: 'text-rl-gold',    dot: 'bg-rl-gold'    },
   { value: 'saudavel', label: 'home.risco.saudavel', bg: 'bg-rl-green/10',   border: 'border-rl-green/40',   text: 'text-rl-green',   dot: 'bg-rl-green'   },
 ]
@@ -517,7 +517,7 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
               />
               <button
                 onClick={() => set('competitors', form.competitors.filter((_, idx) => idx !== i))}
-                className="p-2.5 rounded-xl text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                className="p-2.5 rounded-xl text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -605,7 +605,7 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
                 />
                 <button
                   onClick={() => set('otherPeople', form.otherPeople.filter((_, idx) => idx !== i))}
-                  className="p-2.5 rounded-xl text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                  className="p-2.5 rounded-xl text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -663,7 +663,7 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
               <button
                 type="button"
                 onClick={() => { setRaioXRemoved(true); setRaioXNewFile(null) }}
-                className="text-2xs font-medium text-red-400 hover:text-red-300 transition-colors"
+                className="text-2xs font-medium text-rl-red hover:text-rl-red transition-colors"
               >
                 {t('comum.remover')}
               </button>
@@ -705,7 +705,7 @@ function OnboardingEditForm({ project, onSave, onCancel }) {
               <button
                 type="button"
                 onClick={() => { setSlaRemoved(true); setSlaNewFile(null) }}
-                className="text-2xs font-medium text-red-400 hover:text-red-300 transition-colors"
+                className="text-2xs font-medium text-rl-red hover:text-rl-red transition-colors"
               >
                 {t('comum.remover')}
               </button>
@@ -807,7 +807,7 @@ function OnboardingContent({ project, onSave, showToast }) {
           className="btn-ghost"
           title={t('cliente.dados.copiarLink')}
         >
-          {clientLinkCopied ? <Check className="w-4 h-4 text-green-400" /> : <Link2 className="w-4 h-4" />}
+          {clientLinkCopied ? <Check className="w-4 h-4 text-rl-green" /> : <Link2 className="w-4 h-4" />}
           {clientLinkCopied ? t('cliente.dados.linkCopiado') : t('cliente.dados.linkCliente')}
         </button>
         <button
@@ -1546,7 +1546,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
         <div className="glass-card border border-rl-border/60">
           <div className="relative h-24 fx-hero rounded-t-2xl">
             <div className="absolute inset-0 opacity-[0.12]"
-              style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '24px 24px' }}
+              style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '24px 24px' }}
             />
             <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-white/15 px-2.5 py-1 rounded-full">
               <CheckCircle2 className="w-3 h-3 text-white" />
@@ -1929,7 +1929,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
                                       <Icon className="w-4 h-4 shrink-0" />
                                       <span className="truncate">{label}</span>
                                     </a>
-                                    <button onClick={() => { onRemove(); if (overflow.length === 1) setOverflowOpen(false) }} className="shrink-0 rounded p-0.5 text-rl-muted/50 hover:text-red-400 transition-colors" title={t('comum.remover')}><X className="w-3.5 h-3.5" /></button>
+                                    <button onClick={() => { onRemove(); if (overflow.length === 1) setOverflowOpen(false) }} className="shrink-0 rounded p-0.5 text-rl-muted/50 hover:text-rl-red transition-colors" title={t('comum.remover')}><X className="w-3.5 h-3.5" /></button>
                                   </div>
                                 ))}
                               </div>
@@ -1950,9 +1950,9 @@ export default function ClientProfile({ project: projectProp, section, onSection
                           {linkStep === 'dropdown' && (
                             <div className="absolute left-0 top-full mt-1 z-50 glass-card p-1 min-w-[180px] shadow-lg border border-rl-border">
                               {[
-                                { id: 'instagram',   label: 'Instagram',    Icon: Instagram,       color: 'text-pink-400',  hide: !!lnk.instagram        },
-                                { id: 'website',     label: 'Website',      Icon: Globe,           color: 'text-blue-400',  hide: !!lnk.website          },
-                                { id: 'googleDrive', label: 'Google Drive', Icon: HardDrive,       color: 'text-green-400', hide: !!lnk.googleDrive      },
+                                { id: 'instagram',   label: 'Instagram',    Icon: Instagram,       color: 'text-rl-red',  hide: !!lnk.instagram        },
+                                { id: 'website',     label: 'Website',      Icon: Globe,           color: 'text-rl-blue',  hide: !!lnk.website          },
+                                { id: 'googleDrive', label: 'Google Drive', Icon: HardDrive,       color: 'text-rl-green', hide: !!lnk.googleDrive      },
                                 { id: 'dashboard',   label: 'Dashboard',    Icon: LayoutDashboard, color: 'text-rl-cyan',   hide: !!project.dashboardUrl },
                                 { id: 'outro',       label: t('cliente.links.personalizado'), Icon: Link2, color: 'text-rl-purple', hide: false     },
                               ].filter(o => !o.hide).map(({ id, label, Icon, color }) => (
@@ -1970,9 +1970,9 @@ export default function ClientProfile({ project: projectProp, section, onSection
                           {/* Popover de input */}
                           {linkStep === 'input' && (() => {
                             const opts = [
-                              { id: 'instagram',   label: 'Instagram',    Icon: Instagram,       color: 'text-pink-400',  placeholder: 'https://instagram.com/...' },
-                              { id: 'website',     label: 'Website',      Icon: Globe,           color: 'text-blue-400',  placeholder: t('cliente.links.websitePh') },
-                              { id: 'googleDrive', label: 'Google Drive', Icon: HardDrive,       color: 'text-green-400', placeholder: 'https://drive.google.com/...' },
+                              { id: 'instagram',   label: 'Instagram',    Icon: Instagram,       color: 'text-rl-red',  placeholder: 'https://instagram.com/...' },
+                              { id: 'website',     label: 'Website',      Icon: Globe,           color: 'text-rl-blue',  placeholder: t('cliente.links.websitePh') },
+                              { id: 'googleDrive', label: 'Google Drive', Icon: HardDrive,       color: 'text-rl-green', placeholder: 'https://drive.google.com/...' },
                               { id: 'dashboard',   label: 'Dashboard',    Icon: LayoutDashboard, color: 'text-rl-cyan',   placeholder: 'https://lookerstudio.google.com/...' },
                               { id: 'outro',       label: t('cliente.links.personalizado'), Icon: Link2, color: 'text-rl-purple', placeholder: 'https://...' },
                             ]
@@ -2130,9 +2130,9 @@ export default function ClientProfile({ project: projectProp, section, onSection
       <PendingAdsBanner project={project} onNavigate={setActiveSection} />
 
       {churnModalOpen && (
-        <Modal onClose={() => setChurnModalOpen(false)} maxWidth="md" className="border-red-700/30">
+        <Modal onClose={() => setChurnModalOpen(false)} maxWidth="md" className="border-rl-red/30">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-red-700/10 border border-red-700/30 flex items-center justify-center text-red-600 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-rl-red/10 border border-rl-red/30 flex items-center justify-center text-rl-red shrink-0">
               <CalendarDays className="w-5 h-5" />
             </div>
             <div>
@@ -2150,7 +2150,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
             value={churnDateInput}
             onChange={(e) => setChurnDateInput(e.target.value)}
             max={new Date().toISOString().slice(0, 10)}
-            className="w-full px-3 py-2.5 rounded-xl bg-rl-surface border border-rl-border text-rl-text focus:outline-none focus:border-red-700/40 transition-colors"
+            className="w-full px-3 py-2.5 rounded-xl bg-rl-surface border border-rl-border text-rl-text focus:outline-none focus:border-rl-red/40 transition-colors"
             autoFocus
           />
 

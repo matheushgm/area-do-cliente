@@ -78,40 +78,40 @@ export default function CampoArquivos({ valor = [], onChange, enviarArquivo }) {
         onDragOver={(e) => { e.preventDefault(); setArrastando(true) }}
         onDragLeave={() => setArrastando(false)}
         onDrop={(e) => { e.preventDefault(); setArrastando(false); if (e.dataTransfer.files?.length) adicionar(e.dataTransfer.files) }}
-        className={`w-full rounded-xl border-2 border-dashed px-4 py-6 flex flex-col items-center gap-1.5 text-center transition ${arrastando ? 'border-[#2A25F0] bg-[#2A25F0]/[0.06]' : 'border-[#D7DAE5] bg-white hover:border-[#B9BCF7]'}`}
+        className={`w-full rounded-xl border-2 border-dashed px-4 py-6 flex flex-col items-center gap-1.5 text-center transition ${arrastando ? 'border-rl-purple bg-rl-purple/[0.06]' : 'border-rl-muted/30 bg-rl-card hover:border-rl-purple/40'}`}
       >
-        <UploadCloud className="w-7 h-7 text-[#2A25F0]" />
-        <span className="text-sm font-semibold text-[#0B0B14]">Arraste os arquivos aqui ou clique para escolher</span>
-        <span className="text-xs text-[#767C8E]">Imagens, vídeos ou PDF, até 50 MB cada</span>
+        <UploadCloud className="w-7 h-7 text-rl-purple" />
+        <span className="text-sm font-semibold text-rl-text">Arraste os arquivos aqui ou clique para escolher</span>
+        <span className="text-xs text-rl-muted">Imagens, vídeos ou PDF, até 50 MB cada</span>
       </button>
       <input ref={input} type="file" multiple className="hidden" accept="image/*,video/*,application/pdf,.zip,.psd,.ai,.svg" onChange={(e) => { if (e.target.files?.length) adicionar(e.target.files); e.target.value = '' }} />
 
       {valor.length > 0 && (
-        <ul className="rounded-xl border border-[#E4E7F0] bg-white divide-y divide-[#EEF0F5]">
+        <ul className="rounded-xl border border-rl-border bg-rl-card divide-y divide-rl-border">
           {valor.map((a) => {
             const id = a.uid || a.path
             const p = progresso[a.uid]
             return (
               <li key={id} className="px-3 py-2.5 flex items-center gap-3">
-                <span className="w-8 h-8 shrink-0 rounded-lg bg-[#2A25F0]/[0.08] text-[#2A25F0] inline-flex items-center justify-center"><Icone mime={a.mime} /></span>
+                <span className="w-8 h-8 shrink-0 rounded-lg bg-rl-purple/[0.08] text-rl-purple inline-flex items-center justify-center"><Icone mime={a.mime} /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium text-[#0B0B14] truncate">{a.name}</span>
+                  <span className="block text-sm font-medium text-rl-text truncate">{a.name}</span>
                   {a.subindo ? (
-                    <span className="mt-1 block h-1.5 rounded-full bg-[#EEF0F5] overflow-hidden"><span className="block h-full bg-[#2A25F0] transition-[width]" style={{ width: `${Math.round((p || 0.03) * 100)}%` }} /></span>
+                    <span className="mt-1 block h-1.5 rounded-full bg-rl-border overflow-hidden"><span className="block h-full bg-rl-fill transition-[width]" style={{ width: `${Math.round((p || 0.03) * 100)}%` }} /></span>
                   ) : (
-                    <span className="block text-xs text-[#767C8E]">{tamanho(a.size)} · enviado</span>
+                    <span className="block text-xs text-rl-muted">{tamanho(a.size)} · enviado</span>
                   )}
                 </span>
                 {a.subindo
-                  ? <Loader2 className="w-4 h-4 animate-spin text-[#767C8E] shrink-0" />
-                  : <button type="button" onClick={() => tirar(id)} className="p-1.5 rounded-lg text-[#767C8E] hover:text-[#E2564B] hover:bg-[#E2564B]/10 shrink-0" aria-label={`Tirar ${a.name}`}><X className="w-4 h-4" /></button>}
+                  ? <Loader2 className="w-4 h-4 animate-spin text-rl-muted shrink-0" />
+                  : <button type="button" onClick={() => tirar(id)} className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 shrink-0" aria-label={`Tirar ${a.name}`}><X className="w-4 h-4" /></button>}
               </li>
             )
           })}
         </ul>
       )}
       {erros.map((e, i) => (
-        <p key={i} className="text-xs text-[#C2392F] inline-flex items-start gap-1.5"><AlertCircle className="w-3.5 h-3.5 mt-px shrink-0" /><span><b>{e.name}</b>: {e.msg}</span></p>
+        <p key={i} className="text-xs text-rl-red inline-flex items-start gap-1.5"><AlertCircle className="w-3.5 h-3.5 mt-px shrink-0" /><span><b>{e.name}</b>: {e.msg}</span></p>
       ))}
     </div>
   )

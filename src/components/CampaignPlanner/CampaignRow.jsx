@@ -64,7 +64,7 @@ export default function CampaignRow({ campaign, stageMonthly, daysLeft, onUpdate
           )}
           <button
             onClick={onDelete}
-            className="p-1 rounded text-rl-muted hover:text-red-400 transition-colors"
+            className="p-1 rounded text-rl-muted hover:text-rl-red transition-colors"
             title={t('campanhas.campanha.remover')}
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -107,7 +107,7 @@ export default function CampaignRow({ campaign, stageMonthly, daysLeft, onUpdate
           )}
           <button
             onClick={() => { onUpdate({ startDate: null, endDate: null }); setDatesOpen(false) }}
-            className="ml-auto p-1.5 text-rl-muted hover:text-red-400 transition-colors"
+            className="ml-auto p-1.5 text-rl-muted hover:text-rl-red transition-colors"
             title={t('campanhas.campanha.removerPeriodo')}
           >
             <X className="w-3.5 h-3.5" />

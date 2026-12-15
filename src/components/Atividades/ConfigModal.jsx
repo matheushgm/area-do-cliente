@@ -69,8 +69,8 @@ export default function ConfigModal({ config, responsaveis, userId, onClose, onS
           </div>
         </div>
         <div className="flex flex-wrap gap-4 text-13 text-ln-t2">
-          <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={backlog} onChange={(e) => setBacklog(e.target.checked)} className="w-3.5 h-3.5 accent-[#5e6ad2]" /> {t('atividades.config.backlog')}</label>
-          <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={semData} onChange={(e) => setSemData(e.target.checked)} className="w-3.5 h-3.5 accent-[#5e6ad2]" /> {t('atividades.config.semData')}</label>
+          <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={backlog} onChange={(e) => setBacklog(e.target.checked)} className="w-3.5 h-3.5 accent-rl-fill" /> {t('atividades.config.backlog')}</label>
+          <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={semData} onChange={(e) => setSemData(e.target.checked)} className="w-3.5 h-3.5 accent-rl-fill" /> {t('atividades.config.semData')}</label>
         </div>
 
         <div>

@@ -32,7 +32,7 @@ import { useI18n } from '../../i18n'
 import EditorColunas from './ColunasLista'
 import { ChevronRight, ChevronDown, ArrowUp, ArrowDown, CornerDownRight, MessageSquare, ListChecks, Plus, MoreHorizontal, Hourglass, CloudUpload, GripVertical } from 'lucide-react'
 import { IconeRelacao } from './SecoesTarefa'
-import { ordenarItens, ordenarPorCampo, fmtDataNumerica, fmtVencimentoClickUp, progressoChecklists, rotuloStatus, rotuloPrioridade, rotuloTipoTarefa, PRIORIDADES, TIPOS_TAREFA, pessoasDaTarefa, deInputDate, paraInputDate } from '../../lib/tarefas'
+import { ordenarItens, ordenarPorCampo, fmtDataNumerica, fmtVencimentoClickUp, progressoChecklists, rotuloStatus, rotuloPrioridade, rotuloTipoTarefa, PRIORIDADES, TIPOS_TAREFA, pessoasDaTarefa, deInputDate, paraInputDate, COR_NEUTRA } from '../../lib/tarefas'
 import {
   StatusCampo, StatusIcon, ResponsavelCampo, DataCampo, limitesVencimento, propsRecorrencia, PrioridadeCampo, PrioridadeIcon, TipoTarefaCampo, EstimativaCampo, AdicionarInline, Popover, ItemMenu, FOCO,
 } from './Campos'
@@ -99,31 +99,31 @@ function Caixa({ marcada, parcial = false, visivel, onChange, onClique, label })
       ref={(el) => { if (el) el.indeterminate = parcial && !marcada }}
       onChange={onClique ? () => {} : onChange}
       onClick={(e) => { e.stopPropagation(); onClique?.(e.shiftKey) }}
-      className={`w-3.5 h-3.5 cursor-pointer accent-[#2A25F0] transition-opacity ${marcada || parcial || visivel ? 'opacity-100' : 'opacity-0 group-hover/linha:opacity-100 focus-visible:opacity-100'}`}
+      className={`w-3.5 h-3.5 cursor-pointer accent-rl-fill transition-opacity ${marcada || parcial || visivel ? 'opacity-100' : 'opacity-0 group-hover/linha:opacity-100 focus-visible:opacity-100'}`}
     />
   )
 }
 
 // ── Células no estilo ClickUp ─────────────────────────────────────────────────
 
-const hex = (c) => (c || '#87909e')
+const hex = (c) => (c || COR_NEUTRA)
 function corTexto(bg) {
   // texto escuro em fundos claros (pills de tipo de tarefa), branco nos escuros
   const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(bg || '')
-  if (!m) return '#fff'
+  if (!m) return 'white'
   const [r, g, b] = [1, 2, 3].map((i) => parseInt(m[i], 16))
-  return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#1f2330' : '#fff'
+  return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? 'rgb(var(--rl-navy))' : 'white'
 }
 
 /** Pill de status preenchida: "A FAZER" azul, "BACKLOG" cinza-claro, etc. */
 function StatusPillCU({ status, statuses }) {
-  const s = statuses?.find((x) => x.key === status) || { key: status, label: rotuloStatus(status), cor: '#87909e', tipo: 'custom' }
+  const s = statuses?.find((x) => x.key === status) || { key: status, label: rotuloStatus(status), cor: COR_NEUTRA, tipo: 'custom' }
   const aberto = s.tipo === 'open'
   const label = rotuloStatus(s.label || s.key).replace(/^[^\p{L}\p{N}]+/u, '')
   return (
     <span
       className="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-md text-2xs font-bold uppercase tracking-wide whitespace-nowrap max-w-full"
-      style={aberto ? { background: 'rgb(var(--ln-level2))', color: 'rgb(var(--ln-t2))' } : { background: hex(s.cor), color: '#fff' }}
+      style={aberto ? { background: 'rgb(var(--ln-level2))', color: 'rgb(var(--ln-t2))' } : { background: hex(s.cor), color: 'white' }}
       title={rotuloStatus(s.label || s.key)}
     >
       <StatusIcon status={status} statuses={statuses} size={12} className={aberto ? '' : '!text-white'} />
@@ -359,7 +359,7 @@ function arrasteDaLinha(item, ctx) {
       // fantasma pequeno com o título (a linha inteira tem a largura da tabela)
       const g = document.createElement('div')
       g.textContent = item.titulo || ''
-      g.style.cssText = 'position:fixed;top:-1000px;left:0;max-width:320px;padding:6px 10px;border-radius:8px;background:#2A25F0;color:#fff;font:500 12px/1.3 Manrope,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'
+      g.style.cssText = 'position:fixed;top:-1000px;left:0;max-width:320px;padding:6px 10px;border-radius:8px;background:rgb(var(--rl-fill));color:white;font:500 12px/1.3 Manrope,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'
       document.body.appendChild(g)
       e.dataTransfer.setDragImage(g, 12, 12)
       setTimeout(() => g.remove(), 0)

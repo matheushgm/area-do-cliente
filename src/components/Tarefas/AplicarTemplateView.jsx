@@ -18,6 +18,7 @@ import { PainelLateral } from './TemplateEditor'
 import BarraSelecao, { BotaoBarra, ResponsaveisEmMassa, aplicarDiferenca } from './BarraSelecao'
 import { DataInput } from './Calendario'
 import { useI18n } from '../../i18n'
+import { corToken } from '../../lib/utils'
 
 const nomeProjeto = (p) => p?.company_name || p?.companyName || ''
 
@@ -164,7 +165,7 @@ export default function AplicarTemplateView({ template, pastas, listas, projetos
   }
 
   const topo = linhas.filter((r) => !r.parent_id)
-  const grupos = [{ key: 'previa', label: cliente ? t('templates.aplicarTela.tarefasPara', { cliente }) : t('templates.aplicarTela.tarefasQueSeraoCriadas'), cor: '#2A25F0', itens: topo }]
+  const grupos = [{ key: 'previa', label: cliente ? t('templates.aplicarTela.tarefasPara', { cliente }) : t('templates.aplicarTela.tarefasQueSeraoCriadas'), cor: corToken('purple'), itens: topo }]
   const filhosDe = new Map(topo.map((r) => [r.id, linhas.filter((x) => x.parent_id === r.id)]))
   const ctx = {
     statuses: STATUSES_PADRAO, membros, membrosMap, itensMap: {}, listaPadraoId: null, agrupar: 'nenhum',

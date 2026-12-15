@@ -100,7 +100,7 @@ export default function PrecificacaoServicoForm({ values, onChange }) {
                   <button
                     type="button"
                     onClick={() => removeColab(c.id)}
-                    className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all shrink-0"
+                    className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all shrink-0"
                     title={t('precificacao.servico.removerColab')}
                   >
                     <Trash2 className="w-3.5 h-3.5" />

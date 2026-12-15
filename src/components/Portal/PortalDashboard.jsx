@@ -21,7 +21,7 @@ function Delta({ v, inverso = false }) {
   const bom = inverso ? v < 0 : v > 0
   const Ic = v >= 0 ? TrendingUp : TrendingDown
   return (
-    <span className={`inline-flex items-center gap-1 text-2xs font-semibold ${Math.abs(v) < 0.005 ? 'text-rl-muted' : bom ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`}>
+    <span className={`inline-flex items-center gap-1 text-2xs font-semibold ${Math.abs(v) < 0.005 ? 'text-rl-muted' : bom ? 'text-rl-green' : 'text-rl-red'}`}>
       <Ic className="w-3.5 h-3.5" />{v >= 0 ? '+' : ''}{(v * 100).toFixed(0)}% vs mês passado
     </span>
   )

@@ -63,7 +63,7 @@ export function AutofillButton({ projectId, year, month, onFilled }) {
   return (
     <div className="flex items-center gap-2">
       {msg && (
-        <span className={`text-xs ${state === 'error' ? 'text-red-400' : 'text-rl-muted'}`}>{msg}</span>
+        <span className={`text-xs ${state === 'error' ? 'text-rl-red' : 'text-rl-muted'}`}>{msg}</span>
       )}
       <button
         onClick={run}

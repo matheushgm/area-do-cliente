@@ -1,5 +1,6 @@
 import { PILLARS } from './KickoffQuestions'
 import { useI18n } from '../../i18n'
+import { corToken } from '../../lib/utils'
 
 // Radar/aranha dos 9 pilares em SVG puro. Sem dep externa.
 // Pode ser usado na tela (com bg do design system) e dentro do HTML do PDF
@@ -8,7 +9,7 @@ export default function KickoffRadar({
   pillarScores = {},
   width = 420,
   height = 420,
-  fillColor = '#7C3AED',
+  fillColor = corToken('purple'),
 }) {
   const { t } = useI18n()
   const cx = width / 2
@@ -28,13 +29,11 @@ export default function KickoffRadar({
     }
   }
 
-  // App é light theme (rl-bg = #EEF2F9). Forçamos preto sólido nos labels
-  // independente do theme passado pra garantir leitura nos cards translúcidos.
-  const gridColor   = '#D8E0F0'   // rl-border
-  const axisColor   = '#CBD5E1'
-  const labelColor  = '#0F172A'   // rl-text — quase preto
-  const scoreColor  = '#000000'   // preto absoluto pros números
-  const ringTextCol = '#94A3B8'   // rl-muted
+  const gridColor   = corToken('border')
+  const axisColor   = corToken('border')
+  const labelColor  = corToken('text')
+  const scoreColor  = corToken('text')
+  const ringTextCol = corToken('muted')
 
   // Polígono de scores
   const points = PILLARS.map((p, i) => {
@@ -105,7 +104,7 @@ export default function KickoffRadar({
             key={`pt-${p.id}`}
             cx={x} cy={y} r={4}
             fill={fillColor}
-            stroke="#FFFFFF"
+            stroke={corToken('card')}
             strokeWidth={1.5}
           />
         )

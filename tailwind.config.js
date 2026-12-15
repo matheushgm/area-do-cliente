@@ -17,6 +17,11 @@ export default {
           'fill':     'rgb(var(--rl-fill) / <alpha-value>)',     // azul de botão preenchido (texto branco por cima)
           'fill-hover': 'rgb(var(--rl-fill-hover) / <alpha-value>)',
           'navy':     'rgb(var(--rl-navy) / <alpha-value>)',     // navy Verta, fundo de destaque
+          // preenchimento com texto branco por cima: não clareiam no escuro
+          'red-fill':   'rgb(var(--rl-red-fill) / <alpha-value>)',
+          'green-fill': 'rgb(var(--rl-green-fill) / <alpha-value>)',
+          'gold-fill':  'rgb(var(--rl-gold-fill) / <alpha-value>)',
+          'yellow':     'rgb(var(--rl-yellow) / <alpha-value>)',   // cartão amarelo, com texto navy
           'blue':     'rgb(var(--rl-blue) / <alpha-value>)',     // azul secundário
           'cyan':     'rgb(var(--rl-cyan) / <alpha-value>)',     // ciano informativo
           'gold':     'rgb(var(--rl-gold) / <alpha-value>)',     // âmbar / alertas

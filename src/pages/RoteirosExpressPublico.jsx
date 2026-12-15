@@ -166,7 +166,7 @@ export default function RoteirosExpressPublico() {
     return (
       <Shell>
         <div className="glass-card p-8 text-center max-w-md w-full">
-          <AlertTriangle className="w-10 h-10 text-red-400 mx-auto mb-3" />
+          <AlertTriangle className="w-10 h-10 text-rl-red mx-auto mb-3" />
           <h1 className="text-lg font-bold text-rl-text mb-1">{t('roteirosPublico.problema')}</h1>
           <p className="text-sm text-rl-muted mb-1">{error}</p>
           <p className="text-xs text-rl-muted mb-5">{t('roteirosPublico.respostasSalvas')}</p>
@@ -196,9 +196,9 @@ export default function RoteirosExpressPublico() {
           </div>
 
           {error && (
-            <div className="flex items-start gap-2 rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3">
-              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-              <p className="text-sm text-red-400">{error}</p>
+            <div className="flex items-start gap-2 rounded-xl border border-rl-red/30 bg-rl-red/10 px-4 py-3">
+              <AlertTriangle className="w-4 h-4 text-rl-red shrink-0 mt-0.5" />
+              <p className="text-sm text-rl-red">{error}</p>
             </div>
           )}
 
@@ -318,9 +318,9 @@ export default function RoteirosExpressPublico() {
           )}
 
           {error && (
-            <div className="flex items-start gap-2 mt-4 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2">
-              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-              <p className="text-sm text-red-400">{error}</p>
+            <div className="flex items-start gap-2 mt-4 rounded-lg border border-rl-red/30 bg-rl-red/10 px-3 py-2">
+              <AlertTriangle className="w-4 h-4 text-rl-red shrink-0 mt-0.5" />
+              <p className="text-sm text-rl-red">{error}</p>
             </div>
           )}
 

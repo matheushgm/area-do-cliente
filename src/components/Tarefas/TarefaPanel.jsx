@@ -25,6 +25,7 @@ import { EtiquetasCampo, RelacoesSecao, HistoricoSecao } from './TarefaExtras'
 import { faseDoCiclo, fmtDiaMes } from '../../lib/vertatask'
 import { extrairMencoes } from '../../lib/pessoas'
 import { destacarMencoes } from '../../lib/mencoes'
+import { corToken } from '../../lib/utils'
 
 const BUCKET = 'task-attachments'
 
@@ -554,7 +555,7 @@ export default function TarefaPanel({
           <Propriedade label={t('tarefaPainel.prop.vencimento')}><DataCampo valor={item.data_vencimento} item={item} carga membrosMap={membrosMap} placeholder={t('tarefaPainel.definir')} {...limitesVencimento(item)} {...propsRecorrencia(item, onAtualizar, statuses)} onChange={(v) => onAtualizar(item.id, { data_vencimento: v })} /></Propriedade>
           <Propriedade label={t('tarefaPainel.prop.cycle')}>
             <RelacaoCampo
-              valor={item.ciclo_id} cor="#2A25F0" vazio={t('tarefaPainel.nenhumCycle')}
+              valor={item.ciclo_id} cor={corToken('purple')} vazio={t('tarefaPainel.nenhumCycle')}
               opcoes={ciclos.map((c) => ({ id: c.id, rotulo: c.nome, sub: t('tarefaPainel.periodoCycle', { inicio: fmtDiaMes(c.inicio), fim: fmtDiaMes(c.fim), fase: t(`tarefaPainel.faseCycle.${faseDoCiclo(c)}`) }) }))}
               onChange={(v) => onAtualizar(item.id, { ciclo_id: v })}
             />

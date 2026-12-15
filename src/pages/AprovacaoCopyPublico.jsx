@@ -110,7 +110,7 @@ export default function AprovacaoCopyPublico({ modo = 'cliente' }) {
     return (
       <div className="min-h-screen bg-rl-bg flex items-center justify-center p-6">
         <div className="glass-card p-8 max-w-md w-full text-center space-y-4">
-          <AlertTriangle className="w-10 h-10 text-red-400 mx-auto" />
+          <AlertTriangle className="w-10 h-10 text-rl-red mx-auto" />
           <h2 className="text-lg font-bold text-rl-text">{t('aprovacaoCopy.linkInvalido')}</h2>
           <p className="text-sm text-rl-muted">{error}</p>
         </div>
@@ -238,7 +238,7 @@ export default function AprovacaoCopyPublico({ modo = 'cliente' }) {
             <button
               onClick={aprovarTodos}
               disabled={bulk}
-              className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border border-emerald-500/40 text-emerald-600 hover:bg-emerald-500/10 transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border border-rl-green/40 text-rl-green hover:bg-rl-green/10 transition-all disabled:opacity-50"
             >
               {bulk ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
               {t('aprovacaoCopy.aprovarTodos')}
@@ -362,7 +362,7 @@ function CopyCard({ item, index, token, onDecided, decided = false, tipo, compan
             className="inline-flex items-center gap-1 text-2xs font-semibold px-2 py-1 rounded-lg text-rl-muted hover:text-rl-purple transition-all"
             title={t('aprovacaoCopy.copiarTexto')}
           >
-            {copied ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+            {copied ? <Check className="w-3 h-3 text-rl-green" /> : <Copy className="w-3 h-3" />}
           </button>
           <button
             onClick={exportar}
@@ -373,12 +373,12 @@ function CopyCard({ item, index, token, onDecided, decided = false, tipo, compan
           </button>
           {decided && (
             st === 'aprovado' ? (
-              <span className="inline-flex items-center gap-1.5 text-2xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-300">
+              <span className="inline-flex items-center gap-1.5 text-2xs font-bold px-2.5 py-1 rounded-full bg-rl-green/10 text-rl-green border border-rl-green/30">
                 {editado ? <Pencil className="w-3.5 h-3.5" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
                 {editado ? rotuloAprovadoEditado : rotuloAprovado}
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-2xs font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-700 border border-red-300">
+              <span className="inline-flex items-center gap-1.5 text-2xs font-bold px-2.5 py-1 rounded-full bg-rl-red/10 text-rl-red border border-rl-red/30">
                 <XCircle className="w-3.5 h-3.5" /> {rotuloReprovado}
               </span>
             )
@@ -442,8 +442,8 @@ function CopyCard({ item, index, token, onDecided, decided = false, tipo, compan
       {/* Registro da decisão */}
       {decided && st === 'reprovado' && (
         <div className="px-5 pb-4 space-y-2">
-          <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-3 py-2.5">
-            <p className="text-2xs uppercase tracking-wider font-bold text-red-500">
+          <div className="rounded-xl bg-rl-red/10 border border-rl-red/30 px-3 py-2.5">
+            <p className="text-2xs uppercase tracking-wider font-bold text-rl-red">
               {t('aprovacaoCopy.motivoReprovacao')}
             </p>
             <p className="text-sm text-rl-text mt-1 whitespace-pre-wrap">{item.aprovacao.motivo}</p>
@@ -476,7 +476,7 @@ function CopyCard({ item, index, token, onDecided, decided = false, tipo, compan
               <button
                 onClick={() => decide('aprovado')}
                 disabled={submitting}
-                className="flex-1 min-w-[150px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-all disabled:opacity-50"
+                className="flex-1 min-w-[150px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rl-green-fill text-white text-sm font-bold hover:brightness-110 transition-all disabled:opacity-50"
               >
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                 {interno ? t('aprovacaoCopy.aprovarLiberar') : t('aprovacaoCopy.aprovarTexto')}
@@ -502,7 +502,7 @@ function CopyCard({ item, index, token, onDecided, decided = false, tipo, compan
           )}
           {mode === 'editando' && (
             <div className="space-y-2">
-              {error && <p className="text-xs text-red-500">{error}</p>}
+              {error && <p className="text-xs text-rl-red">{error}</p>}
               <div className="flex items-center justify-end gap-2 flex-wrap">
                 <button
                   onClick={() => { setMode(null); setTexto(item.conteudo || ''); setError('') }}
@@ -515,7 +515,7 @@ function CopyCard({ item, index, token, onDecided, decided = false, tipo, compan
                   onClick={() => decide('aprovado', { comAlteracoes: true })}
                   disabled={submitting || !textoMudou}
                   title={!textoMudou ? t('aprovacaoCopy.altereAlgo') : undefined}
-                  className="flex items-center gap-1.5 text-xs px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1.5 text-xs px-4 py-2 rounded-xl bg-rl-green-fill text-white font-bold hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
                   {interno ? t('aprovacaoCopy.liberarAlteracoes') : t('aprovacaoCopy.aprovarAlteracoes')}
@@ -524,10 +524,10 @@ function CopyCard({ item, index, token, onDecided, decided = false, tipo, compan
             </div>
           )}
           {mode === 'reprovando' && (
-            <div className="space-y-3 rounded-xl border border-red-500/30 bg-red-500/5 p-4">
+            <div className="space-y-3 rounded-xl border border-rl-red/30 bg-rl-red/5 p-4">
               <div>
                 <label className="text-xs font-bold text-rl-text uppercase tracking-wide mb-1 block">
-                  {t('aprovacaoCopy.porQue')} <span className="text-red-500">*</span>
+                  {t('aprovacaoCopy.porQue')} <span className="text-rl-red">*</span>
                 </label>
                 <textarea
                   value={motivo}
@@ -540,7 +540,7 @@ function CopyCard({ item, index, token, onDecided, decided = false, tipo, compan
               <div>
                 <label className="text-xs font-bold text-rl-text uppercase tracking-wide mb-1 block">
                   {t('aprovacaoCopy.comoTexto')}{' '}
-                  {interno ? <span className="text-rl-muted normal-case font-normal">({t('aprovacaoCopy.opcional')})</span> : <span className="text-red-500">*</span>}
+                  {interno ? <span className="text-rl-muted normal-case font-normal">({t('aprovacaoCopy.opcional')})</span> : <span className="text-rl-red">*</span>}
                 </label>
                 <textarea
                   value={sugestao}
@@ -550,7 +550,7 @@ function CopyCard({ item, index, token, onDecided, decided = false, tipo, compan
                   className="input-field w-full resize-none"
                 />
               </div>
-              {error && <p className="text-xs text-red-500">{error}</p>}
+              {error && <p className="text-xs text-rl-red">{error}</p>}
               <div className="flex items-center justify-end gap-2">
                 <button
                   onClick={() => { setMode(null); setError('') }}
@@ -562,7 +562,7 @@ function CopyCard({ item, index, token, onDecided, decided = false, tipo, compan
                 <button
                   onClick={() => decide('reprovado')}
                   disabled={submitting || !canReprovar}
-                  className="flex items-center gap-1.5 text-xs px-4 py-2 rounded-xl bg-red-600 text-white font-bold hover:bg-red-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1.5 text-xs px-4 py-2 rounded-xl bg-rl-red-fill text-white font-bold hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                   {t('aprovacaoCopy.enviarReprovacao')}
@@ -570,7 +570,7 @@ function CopyCard({ item, index, token, onDecided, decided = false, tipo, compan
               </div>
             </div>
           )}
-          {error && mode === null && <p className="text-xs text-red-500 mt-2">{error}</p>}
+          {error && mode === null && <p className="text-xs text-rl-red mt-2">{error}</p>}
         </div>
       )}
     </div>

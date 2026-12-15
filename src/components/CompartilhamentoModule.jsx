@@ -17,7 +17,7 @@ const LEVELS = ['none', 'view', 'edit']
 
 function statusOf(share) {
   if (!share.enabled) return { label: tt('compartilhamento.status.desativada'), cls: 'text-rl-muted bg-rl-surface border-rl-border' }
-  if (share.expires_at && new Date(share.expires_at) < new Date()) return { label: tt('compartilhamento.status.expirada'), cls: 'text-amber-400 bg-amber-400/10 border-amber-400/30' }
+  if (share.expires_at && new Date(share.expires_at) < new Date()) return { label: tt('compartilhamento.status.expirada'), cls: 'text-rl-gold bg-rl-gold/10 border-rl-gold/30' }
   return { label: tt('compartilhamento.status.ativa'), cls: 'text-rl-green bg-rl-green/10 border-rl-green/30' }
 }
 
@@ -188,7 +188,7 @@ export default function CompartilhamentoModule({ project, showToast }) {
           <Loader2 className="w-4 h-4 animate-spin" /> {t('compartilhamento.carregando')}
         </div>
       ) : error ? (
-        <div className="glass-card p-5 flex items-center gap-2 text-sm text-red-400">
+        <div className="glass-card p-5 flex items-center gap-2 text-sm text-rl-red">
           <AlertTriangle className="w-4 h-4 shrink-0" /> {error}
         </div>
       ) : shares.length === 0 ? (
@@ -225,7 +225,7 @@ export default function CompartilhamentoModule({ project, showToast }) {
                     <button onClick={() => openEdit(s)} title={t('comum.editar')} className="p-1.5 rounded-lg text-rl-muted hover:text-rl-purple hover:bg-rl-purple/10 transition-all">
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
-                    <button onClick={() => setConfirmDelete(s)} title={t('comum.excluir')} className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all">
+                    <button onClick={() => setConfirmDelete(s)} title={t('comum.excluir')} className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>

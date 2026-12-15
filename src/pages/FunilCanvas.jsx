@@ -3,7 +3,7 @@ import { useOutletContext } from 'react-router-dom'
 import Modal from '../components/UI/Modal'
 import Toast from '../components/UI/Toast'
 import { useToast } from '../hooks/useToast'
-import { fmtCurrency } from '../lib/utils'
+import { fmtCurrency, corToken } from '../lib/utils'
 import { useI18n, t as tSolto } from '../i18n'
 import {
   GitFork, Zap, Menu, Plus, Trash2, Copy,
@@ -24,28 +24,28 @@ const CANVAS_H      = 2000
 
 const NODE_TYPES = [
   // ── Traffic sources ──────────────────────────────────────────────────────────
-  { type: 'meta',        label: 'funil.nos.meta',             accent: 'border-blue-300 bg-blue-50',        text: 'text-blue-600'     },
-  { type: 'google',      label: 'funil.nos.google',            accent: 'border-red-300 bg-red-50',          text: 'text-red-600'      },
-  { type: 'remarketing', label: 'funil.nos.remarketing',      accent: 'border-sky-300 bg-sky-50',          text: 'text-sky-600'      },
+  { type: 'meta',        label: 'funil.nos.meta',             accent: 'border-rl-blue/30 bg-rl-blue/10',        text: 'text-rl-blue'     },
+  { type: 'google',      label: 'funil.nos.google',            accent: 'border-rl-red/30 bg-rl-red/10',          text: 'text-rl-red'      },
+  { type: 'remarketing', label: 'funil.nos.remarketing',      accent: 'border-rl-cyan/30 bg-rl-cyan/10',          text: 'text-rl-cyan'      },
   // ── Pages ────────────────────────────────────────────────────────────────────
-  { type: 'optinpage',   label: 'funil.nos.optinpage',    accent: 'border-purple-300 bg-purple-50',    text: 'text-purple-600'   },
-  { type: 'thankyou',    label: 'funil.nos.thankyou',              accent: 'border-green-300 bg-green-50',      text: 'text-green-600'    },
-  { type: 'salespage',   label: 'funil.nos.salespage',      accent: 'border-yellow-300 bg-yellow-50',    text: 'text-yellow-600'   },
-  { type: 'apppage',     label: 'funil.nos.apppage',     accent: 'border-amber-300 bg-amber-50',      text: 'text-amber-600'    },
-  { type: 'custompage',  label: 'funil.nos.custompage',  accent: 'border-fuchsia-300 bg-fuchsia-50',  text: 'text-fuchsia-600'  },
+  { type: 'optinpage',   label: 'funil.nos.optinpage',    accent: 'border-rl-purple/30 bg-rl-purple/10',    text: 'text-rl-purple'   },
+  { type: 'thankyou',    label: 'funil.nos.thankyou',              accent: 'border-rl-green/30 bg-rl-green/10',      text: 'text-rl-green'    },
+  { type: 'salespage',   label: 'funil.nos.salespage',      accent: 'border-rl-gold/30 bg-rl-gold/10',    text: 'text-rl-gold'   },
+  { type: 'apppage',     label: 'funil.nos.apppage',     accent: 'border-rl-gold/30 bg-rl-gold/10',      text: 'text-rl-gold'    },
+  { type: 'custompage',  label: 'funil.nos.custompage',  accent: 'border-rl-purple/30 bg-rl-purple/10',  text: 'text-rl-purple'  },
   // ── Sales & checkout ─────────────────────────────────────────────────────────
-  { type: 'orderform',   label: 'funil.nos.orderform',   accent: 'border-emerald-300 bg-emerald-50',  text: 'text-emerald-600'  },
+  { type: 'orderform',   label: 'funil.nos.orderform',   accent: 'border-rl-green/30 bg-rl-green/10',  text: 'text-rl-green'  },
   // ── Communication ────────────────────────────────────────────────────────────
-  { type: 'email',       label: 'funil.nos.email',                accent: 'border-cyan-300 bg-cyan-50',        text: 'text-cyan-600'     },
-  { type: 'whatsapp',    label: 'funil.nos.whatsapp',              accent: 'border-green-400 bg-green-50',      text: 'text-green-700'    },
-  { type: 'call',        label: 'funil.nos.call',               accent: 'border-lime-300 bg-lime-50',        text: 'text-lime-700'     },
-  { type: 'webinar',     label: 'funil.nos.webinar',               accent: 'border-violet-300 bg-violet-50',    text: 'text-violet-600'   },
-  { type: 'meeting',     label: 'funil.nos.meeting',      accent: 'border-indigo-300 bg-indigo-50',    text: 'text-indigo-600'   },
+  { type: 'email',       label: 'funil.nos.email',                accent: 'border-rl-cyan/30 bg-rl-cyan/10',        text: 'text-rl-cyan'     },
+  { type: 'whatsapp',    label: 'funil.nos.whatsapp',              accent: 'border-rl-green bg-rl-green/10',      text: 'text-rl-green'    },
+  { type: 'call',        label: 'funil.nos.call',               accent: 'border-rl-green/30 bg-rl-green/10',        text: 'text-rl-green'     },
+  { type: 'webinar',     label: 'funil.nos.webinar',               accent: 'border-rl-purple/30 bg-rl-purple/10',    text: 'text-rl-purple'   },
+  { type: 'meeting',     label: 'funil.nos.meeting',      accent: 'border-rl-purple/30 bg-rl-purple/10',    text: 'text-rl-purple'   },
   // ── Utilities ────────────────────────────────────────────────────────────────
-  { type: 'wait',        label: 'funil.nos.wait',              accent: 'border-gray-300 bg-gray-50',        text: 'text-gray-500'     },
-  { type: 'upsell',      label: 'funil.nos.upsell',                accent: 'border-orange-300 bg-orange-50',    text: 'text-orange-600'   },
-  { type: 'downsell',    label: 'funil.nos.downsell',              accent: 'border-teal-300 bg-teal-50',        text: 'text-teal-600'     },
-  { type: 'textlabel',   label: 'funil.nos.textlabel',   accent: 'border-slate-300 bg-slate-50',      text: 'text-slate-500'    },
+  { type: 'wait',        label: 'funil.nos.wait',              accent: 'border-rl-border bg-rl-surface',        text: 'text-rl-muted'     },
+  { type: 'upsell',      label: 'funil.nos.upsell',                accent: 'border-rl-gold/30 bg-rl-gold/10',    text: 'text-rl-gold'   },
+  { type: 'downsell',    label: 'funil.nos.downsell',              accent: 'border-rl-green/30 bg-rl-green/10',        text: 'text-rl-green'     },
+  { type: 'textlabel',   label: 'funil.nos.textlabel',   accent: 'border-rl-border bg-rl-surface',      text: 'text-rl-muted'    },
 ]
 
 // Traffic source types (no input port, appear at the top of the funnel)
@@ -82,56 +82,56 @@ function NodeIcon({ type, size = 36 }) {
   const frame = (
     <>
       <rect x="0.75" y="0.75" width="38.5" height="50.5" rx="3.5"
-        fill="white" stroke="#9CA3AF" strokeWidth="1.5"/>
-      <rect x="0.75" y="0.75" width="38.5" height="8.5" rx="3.5" fill="#E5E7EB"/>
-      <rect x="0.75" y="5" width="38.5" height="4.5" fill="#E5E7EB"/>
-      <line x1="0.75" y1="9.25" x2="39.25" y2="9.25" stroke="#D1D5DB" strokeWidth="0.75"/>
-      <circle cx="6"    cy="5" r="1.3" fill="#9CA3AF"/>
-      <circle cx="10.5" cy="5" r="1.3" fill="#9CA3AF"/>
-      <circle cx="15"   cy="5" r="1.3" fill="#9CA3AF"/>
+        fill={corToken('card')} stroke={corToken('muted')} strokeWidth="1.5"/>
+      <rect x="0.75" y="0.75" width="38.5" height="8.5" rx="3.5" fill={corToken('border')}/>
+      <rect x="0.75" y="5" width="38.5" height="4.5" fill={corToken('border')}/>
+      <line x1="0.75" y1="9.25" x2="39.25" y2="9.25" stroke={corToken('border')} strokeWidth="0.75"/>
+      <circle cx="6"    cy="5" r="1.3" fill={corToken('muted')}/>
+      <circle cx="10.5" cy="5" r="1.3" fill={corToken('muted')}/>
+      <circle cx="15"   cy="5" r="1.3" fill={corToken('muted')}/>
     </>
   )
 
   // ── Meta Ads ──
   if (type === 'meta') return (
     <svg viewBox="0 0 40 40" width={size} height={size}>
-      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="8" fill="white" stroke="#93C5FD" strokeWidth="1.5"/>
+      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="8" fill={corToken('card')} stroke={corToken('blue', 0.4)} strokeWidth="1.5"/>
       {/* Simplified Meta "M" / infinity-like mark */}
       <path d="M8 25 C8 25 8 14 14 14 C18 14 19 20 20 22 C21 20 22 14 26 14 C32 14 32 25 32 25"
-        fill="none" stroke="#3B82F6" strokeWidth="2.5" strokeLinecap="round"/>
-      <ellipse cx="14" cy="20.5" rx="3.5" ry="5.5" fill="none" stroke="#3B82F6" strokeWidth="2" opacity="0.4"/>
-      <ellipse cx="26" cy="20.5" rx="3.5" ry="5.5" fill="none" stroke="#3B82F6" strokeWidth="2" opacity="0.4"/>
+        fill="none" stroke={corToken('blue')} strokeWidth="2.5" strokeLinecap="round"/>
+      <ellipse cx="14" cy="20.5" rx="3.5" ry="5.5" fill="none" stroke={corToken('blue')} strokeWidth="2" opacity="0.4"/>
+      <ellipse cx="26" cy="20.5" rx="3.5" ry="5.5" fill="none" stroke={corToken('blue')} strokeWidth="2" opacity="0.4"/>
     </svg>
   )
 
   // ── Google Ads ──
   if (type === 'google') return (
     <svg viewBox="0 0 40 40" width={size} height={size}>
-      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="8" fill="white" stroke="#FCA5A5" strokeWidth="1.5"/>
+      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="8" fill={corToken('card')} stroke={corToken('red', 0.4)} strokeWidth="1.5"/>
       {/* Magnifying glass */}
-      <circle cx="17" cy="17" r="8.5" fill="none" stroke="#EF4444" strokeWidth="2.5"/>
-      <line x1="23.5" y1="23.5" x2="31" y2="31" stroke="#EF4444" strokeWidth="2.5" strokeLinecap="round"/>
+      <circle cx="17" cy="17" r="8.5" fill="none" stroke={corToken('red')} strokeWidth="2.5"/>
+      <line x1="23.5" y1="23.5" x2="31" y2="31" stroke={corToken('red')} strokeWidth="2.5" strokeLinecap="round"/>
       {/* "G" hint inside circle */}
-      <path d="M20 17 L17.5 17 A4.5 4.5 0 1 1 20.5 20" fill="none" stroke="#EF4444" strokeWidth="1.5" strokeLinecap="round"/>
+      <path d="M20 17 L17.5 17 A4.5 4.5 0 1 1 20.5 20" fill="none" stroke={corToken('red')} strokeWidth="1.5" strokeLinecap="round"/>
     </svg>
   )
 
   // ── Wait ──
   if (type === 'wait') return (
     <svg viewBox="0 0 40 40" width={size} height={size}>
-      <circle cx="20" cy="20" r="18.25" fill="#E5E7EB" stroke="#9CA3AF" strokeWidth="1.5"/>
-      <text x="20" y="19" textAnchor="middle" fontSize="14" fontWeight="700" fontFamily="sans-serif" fill="#4B5563">X</text>
-      <text x="20" y="29" textAnchor="middle" fontSize="7.5" fontWeight="600" fontFamily="sans-serif" fill="#6B7280">{t('funil.iconeDias')}</text>
+      <circle cx="20" cy="20" r="18.25" fill={corToken('border')} stroke={corToken('muted')} strokeWidth="1.5"/>
+      <text x="20" y="19" textAnchor="middle" fontSize="14" fontWeight="700" fontFamily="sans-serif" fill={corToken('subtle')}>X</text>
+      <text x="20" y="29" textAnchor="middle" fontSize="7.5" fontWeight="600" fontFamily="sans-serif" fill={corToken('muted')}>{t('funil.iconeDias')}</text>
     </svg>
   )
 
   // ── Email ──
   if (type === 'email') return (
     <svg viewBox="0 0 40 30" width={size} height={size * 30 / 40}>
-      <rect x="0.75" y="0.75" width="38.5" height="28.5" rx="3" fill="white" stroke="#9CA3AF" strokeWidth="1.5"/>
-      <path d="M1.5 3.5 L20 16 L38.5 3.5" fill="none" stroke="#9CA3AF" strokeWidth="1.5" strokeLinejoin="round"/>
-      <line x1="1.5" y1="28.5" x2="11" y2="17"  stroke="#9CA3AF" strokeWidth="1"/>
-      <line x1="38.5" y1="28.5" x2="29" y2="17" stroke="#9CA3AF" strokeWidth="1"/>
+      <rect x="0.75" y="0.75" width="38.5" height="28.5" rx="3" fill={corToken('card')} stroke={corToken('muted')} strokeWidth="1.5"/>
+      <path d="M1.5 3.5 L20 16 L38.5 3.5" fill="none" stroke={corToken('muted')} strokeWidth="1.5" strokeLinejoin="round"/>
+      <line x1="1.5" y1="28.5" x2="11" y2="17"  stroke={corToken('muted')} strokeWidth="1"/>
+      <line x1="38.5" y1="28.5" x2="29" y2="17" stroke={corToken('muted')} strokeWidth="1"/>
     </svg>
   )
 
@@ -139,13 +139,13 @@ function NodeIcon({ type, size = 36 }) {
   if (type === 'optinpage') return (
     <svg viewBox={`0 0 ${W} ${H}`} width={size} height={size * H / W}>
       {frame}
-      <rect x="5"  y="12.5" width="22" height="2" rx="1" fill="#9CA3AF"/>
-      <rect x="5"  y="16.5" width="15" height="1.5" rx="0.75" fill="#D1D5DB"/>
-      <rect x="5"  y="21"   width="30" height="4"   rx="1.5" fill="white" stroke="#D1D5DB" strokeWidth="1"/>
-      <rect x="5"  y="27"   width="30" height="4"   rx="1.5" fill="white" stroke="#D1D5DB" strokeWidth="1"/>
-      <rect x="5"  y="33.5" width="30" height="5.5" rx="2"   fill="#9CA3AF"/>
-      <rect x="8"  y="41"   width="24" height="1.5" rx="0.75" fill="#E5E7EB"/>
-      <rect x="12" y="44"   width="16" height="1.5" rx="0.75" fill="#E5E7EB"/>
+      <rect x="5"  y="12.5" width="22" height="2" rx="1" fill={corToken('muted')}/>
+      <rect x="5"  y="16.5" width="15" height="1.5" rx="0.75" fill={corToken('border')}/>
+      <rect x="5"  y="21"   width="30" height="4"   rx="1.5" fill={corToken('card')} stroke={corToken('border')} strokeWidth="1"/>
+      <rect x="5"  y="27"   width="30" height="4"   rx="1.5" fill={corToken('card')} stroke={corToken('border')} strokeWidth="1"/>
+      <rect x="5"  y="33.5" width="30" height="5.5" rx="2"   fill={corToken('muted')}/>
+      <rect x="8"  y="41"   width="24" height="1.5" rx="0.75" fill={corToken('border')}/>
+      <rect x="12" y="44"   width="16" height="1.5" rx="0.75" fill={corToken('border')}/>
     </svg>
   )
 
@@ -153,12 +153,12 @@ function NodeIcon({ type, size = 36 }) {
   if (type === 'thankyou') return (
     <svg viewBox={`0 0 ${W} ${H}`} width={size} height={size * H / W}>
       {frame}
-      <rect x="8"  y="12.5" width="24" height="2"   rx="1"    fill="#9CA3AF"/>
-      <rect x="12" y="16.5" width="16" height="1.5"  rx="0.75" fill="#D1D5DB"/>
-      <circle cx="20" cy="32" r="10.5" fill="none" stroke="#9CA3AF" strokeWidth="1.5"/>
-      <path d="M14.5 32 L18.5 36 L25.5 27" fill="none" stroke="#9CA3AF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-      <rect x="8"  y="45"  width="24" height="1.5"  rx="0.75" fill="#D1D5DB"/>
-      <rect x="12" y="48"  width="16" height="1.5"  rx="0.75" fill="#E5E7EB"/>
+      <rect x="8"  y="12.5" width="24" height="2"   rx="1"    fill={corToken('muted')}/>
+      <rect x="12" y="16.5" width="16" height="1.5"  rx="0.75" fill={corToken('border')}/>
+      <circle cx="20" cy="32" r="10.5" fill="none" stroke={corToken('muted')} strokeWidth="1.5"/>
+      <path d="M14.5 32 L18.5 36 L25.5 27" fill="none" stroke={corToken('muted')} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+      <rect x="8"  y="45"  width="24" height="1.5"  rx="0.75" fill={corToken('border')}/>
+      <rect x="12" y="48"  width="16" height="1.5"  rx="0.75" fill={corToken('border')}/>
     </svg>
   )
 
@@ -166,12 +166,12 @@ function NodeIcon({ type, size = 36 }) {
   if (type === 'salespage') return (
     <svg viewBox={`0 0 ${W} ${H}`} width={size} height={size * H / W}>
       {frame}
-      <rect x="4"  y="11.5" width="32" height="17" rx="2" fill="#F3F4F6" stroke="#D1D5DB" strokeWidth="1"/>
-      <polygon points="17,17 17,24 25,20.5" fill="#9CA3AF"/>
-      <rect x="5"  y="31"   width="30" height="2"   rx="1"    fill="#9CA3AF"/>
-      <rect x="5"  y="35"   width="24" height="1.5"  rx="0.75" fill="#D1D5DB"/>
-      <rect x="5"  y="38.5" width="18" height="1.5"  rx="0.75" fill="#E5E7EB"/>
-      <rect x="5"  y="43"   width="30" height="5.5"  rx="2"    fill="#9CA3AF"/>
+      <rect x="4"  y="11.5" width="32" height="17" rx="2" fill={corToken('surface')} stroke={corToken('border')} strokeWidth="1"/>
+      <polygon points="17,17 17,24 25,20.5" fill={corToken('muted')}/>
+      <rect x="5"  y="31"   width="30" height="2"   rx="1"    fill={corToken('muted')}/>
+      <rect x="5"  y="35"   width="24" height="1.5"  rx="0.75" fill={corToken('border')}/>
+      <rect x="5"  y="38.5" width="18" height="1.5"  rx="0.75" fill={corToken('border')}/>
+      <rect x="5"  y="43"   width="30" height="5.5"  rx="2"    fill={corToken('muted')}/>
     </svg>
   )
 
@@ -179,19 +179,19 @@ function NodeIcon({ type, size = 36 }) {
   if (type === 'orderform') return (
     <svg viewBox={`0 0 ${W} ${H}`} width={size} height={size * H / W}>
       {frame}
-      <rect x="5"  y="12"  width="20" height="2"   rx="1"    fill="#9CA3AF"/>
-      <rect x="5"  y="16"  width="30" height="3.5"  rx="1.5"  fill="white" stroke="#D1D5DB" strokeWidth="1"/>
-      <rect x="5"  y="21.5" width="30" height="3.5" rx="1.5"  fill="white" stroke="#D1D5DB" strokeWidth="1"/>
+      <rect x="5"  y="12"  width="20" height="2"   rx="1"    fill={corToken('muted')}/>
+      <rect x="5"  y="16"  width="30" height="3.5"  rx="1.5"  fill={corToken('card')} stroke={corToken('border')} strokeWidth="1"/>
+      <rect x="5"  y="21.5" width="30" height="3.5" rx="1.5"  fill={corToken('card')} stroke={corToken('border')} strokeWidth="1"/>
       {/* Card 1 (Visa-style) */}
-      <rect x="5"  y="27.5" width="13.5" height="8.5" rx="1.5" fill="#F3F4F6" stroke="#D1D5DB" strokeWidth="1"/>
-      <rect x="5"  y="29.5" width="13.5" height="2.5" fill="#D1D5DB"/>
-      <rect x="6.5" y="33.5" width="6" height="1"  rx="0.5" fill="#9CA3AF"/>
+      <rect x="5"  y="27.5" width="13.5" height="8.5" rx="1.5" fill={corToken('surface')} stroke={corToken('border')} strokeWidth="1"/>
+      <rect x="5"  y="29.5" width="13.5" height="2.5" fill={corToken('border')}/>
+      <rect x="6.5" y="33.5" width="6" height="1"  rx="0.5" fill={corToken('muted')}/>
       {/* Card 2 (MC-style circles) */}
-      <rect x="21" y="27.5" width="14" height="8.5" rx="1.5" fill="#F3F4F6" stroke="#D1D5DB" strokeWidth="1"/>
-      <circle cx="26" cy="31.75" r="3.2" fill="none" stroke="#D1D5DB" strokeWidth="1.2"/>
-      <circle cx="30" cy="31.75" r="3.2" fill="none" stroke="#D1D5DB" strokeWidth="1.2"/>
-      <rect x="5"  y="38.5" width="30" height="5.5" rx="2" fill="#9CA3AF"/>
-      <rect x="5"  y="46"   width="30" height="1.5" rx="0.75" fill="#E5E7EB"/>
+      <rect x="21" y="27.5" width="14" height="8.5" rx="1.5" fill={corToken('surface')} stroke={corToken('border')} strokeWidth="1"/>
+      <circle cx="26" cy="31.75" r="3.2" fill="none" stroke={corToken('border')} strokeWidth="1.2"/>
+      <circle cx="30" cy="31.75" r="3.2" fill="none" stroke={corToken('border')} strokeWidth="1.2"/>
+      <rect x="5"  y="38.5" width="30" height="5.5" rx="2" fill={corToken('muted')}/>
+      <rect x="5"  y="46"   width="30" height="1.5" rx="0.75" fill={corToken('border')}/>
     </svg>
   )
 
@@ -199,12 +199,12 @@ function NodeIcon({ type, size = 36 }) {
   if (type === 'upsell') return (
     <svg viewBox={`0 0 ${W} ${H}`} width={size} height={size * H / W}>
       {frame}
-      <rect x="5"  y="12.5" width="25" height="2"   rx="1"    fill="#9CA3AF"/>
-      <rect x="5"  y="16.5" width="30" height="1.5"  rx="0.75" fill="#D1D5DB"/>
-      <rect x="5"  y="20"   width="20" height="1.5"  rx="0.75" fill="#E5E7EB"/>
+      <rect x="5"  y="12.5" width="25" height="2"   rx="1"    fill={corToken('muted')}/>
+      <rect x="5"  y="16.5" width="30" height="1.5"  rx="0.75" fill={corToken('border')}/>
+      <rect x="5"  y="20"   width="20" height="1.5"  rx="0.75" fill={corToken('border')}/>
       {/* Up arrow */}
-      <polygon points="20,24 13.5,31 17,31 17,37 23,37 23,31 26.5,31" fill="#9CA3AF"/>
-      <rect x="5"  y="42"   width="30" height="5.5"  rx="2"    fill="#9CA3AF"/>
+      <polygon points="20,24 13.5,31 17,31 17,37 23,37 23,31 26.5,31" fill={corToken('muted')}/>
+      <rect x="5"  y="42"   width="30" height="5.5"  rx="2"    fill={corToken('muted')}/>
     </svg>
   )
 
@@ -212,49 +212,49 @@ function NodeIcon({ type, size = 36 }) {
   if (type === 'downsell') return (
     <svg viewBox={`0 0 ${W} ${H}`} width={size} height={size * H / W}>
       {frame}
-      <rect x="5"  y="12.5" width="25" height="2"   rx="1"    fill="#9CA3AF"/>
-      <rect x="5"  y="16.5" width="30" height="1.5"  rx="0.75" fill="#D1D5DB"/>
-      <rect x="5"  y="20"   width="20" height="1.5"  rx="0.75" fill="#E5E7EB"/>
+      <rect x="5"  y="12.5" width="25" height="2"   rx="1"    fill={corToken('muted')}/>
+      <rect x="5"  y="16.5" width="30" height="1.5"  rx="0.75" fill={corToken('border')}/>
+      <rect x="5"  y="20"   width="20" height="1.5"  rx="0.75" fill={corToken('border')}/>
       {/* Down arrow */}
-      <polygon points="20,37 13.5,30 17,30 17,24 23,24 23,30 26.5,30" fill="#9CA3AF"/>
-      <rect x="5"  y="42"   width="30" height="5.5"  rx="2"    fill="#9CA3AF"/>
+      <polygon points="20,37 13.5,30 17,30 17,24 23,24 23,30 26.5,30" fill={corToken('muted')}/>
+      <rect x="5"  y="42"   width="30" height="5.5"  rx="2"    fill={corToken('muted')}/>
     </svg>
   )
 
   // ── Remarketing Meta ──
   if (type === 'remarketing') return (
     <svg viewBox="0 0 40 40" width={size} height={size}>
-      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="8" fill="white" stroke="#7DD3FC" strokeWidth="1.5"/>
+      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="8" fill={corToken('card')} stroke={corToken('cyan', 0.4)} strokeWidth="1.5"/>
       {/* Circular refresh arc */}
-      <path d="M28 10 A12 12 0 1 1 8.5 22" fill="none" stroke="#0EA5E9" strokeWidth="2.2" strokeLinecap="round"/>
+      <path d="M28 10 A12 12 0 1 1 8.5 22" fill="none" stroke={corToken('cyan')} strokeWidth="2.2" strokeLinecap="round"/>
       {/* Arrowhead at arc start (top-right area) */}
-      <polygon points="28,7 24,12 32,12" fill="#0EA5E9"/>
+      <polygon points="28,7 24,12 32,12" fill={corToken('cyan')}/>
       {/* Meta M-like mark */}
       <path d="M14 25 C14 25 14 20 16.5 20 C18 20 18.8 22 19.8 23.5 C20.8 22 21.5 20 23 20 C25.5 20 25.5 25 25.5 25"
-        fill="none" stroke="#0EA5E9" strokeWidth="1.8" strokeLinecap="round"/>
-      <ellipse cx="16.5" cy="22.5" rx="2" ry="3" fill="none" stroke="#0EA5E9" strokeWidth="1.2" opacity="0.4"/>
-      <ellipse cx="23"   cy="22.5" rx="2" ry="3" fill="none" stroke="#0EA5E9" strokeWidth="1.2" opacity="0.4"/>
+        fill="none" stroke={corToken('cyan')} strokeWidth="1.8" strokeLinecap="round"/>
+      <ellipse cx="16.5" cy="22.5" rx="2" ry="3" fill="none" stroke={corToken('cyan')} strokeWidth="1.2" opacity="0.4"/>
+      <ellipse cx="23"   cy="22.5" rx="2" ry="3" fill="none" stroke={corToken('cyan')} strokeWidth="1.2" opacity="0.4"/>
     </svg>
   )
 
   // ── Webinar ──
   if (type === 'webinar') return (
     <svg viewBox="0 0 40 40" width={size} height={size}>
-      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="8" fill="white" stroke="#C4B5FD" strokeWidth="1.5"/>
+      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="8" fill={corToken('card')} stroke={corToken('purple', 0.4)} strokeWidth="1.5"/>
       {/* Monitor */}
-      <rect x="4" y="8" width="25" height="17" rx="2" fill="none" stroke="#7C3AED" strokeWidth="1.8"/>
+      <rect x="4" y="8" width="25" height="17" rx="2" fill="none" stroke={corToken('purple')} strokeWidth="1.8"/>
       {/* Play button */}
-      <polygon points="12,13 12,21 21,17" fill="none" stroke="#7C3AED" strokeWidth="1.5" strokeLinejoin="round"/>
+      <polygon points="12,13 12,21 21,17" fill="none" stroke={corToken('purple')} strokeWidth="1.5" strokeLinejoin="round"/>
       {/* Camera (right side) */}
-      <rect x="30" y="12.5" width="6" height="8" rx="1.5" fill="none" stroke="#7C3AED" strokeWidth="1.5"/>
-      <polygon points="30,14 27,16.5 30,19" fill="#7C3AED"/>
+      <rect x="30" y="12.5" width="6" height="8" rx="1.5" fill="none" stroke={corToken('purple')} strokeWidth="1.5"/>
+      <polygon points="30,14 27,16.5 30,19" fill={corToken('purple')}/>
       {/* Monitor stand */}
-      <line x1="16.5" y1="25" x2="16.5" y2="29" stroke="#7C3AED" strokeWidth="1.5" strokeLinecap="round"/>
-      <line x1="11"   y1="29" x2="22"   y2="29" stroke="#7C3AED" strokeWidth="1.5" strokeLinecap="round"/>
+      <line x1="16.5" y1="25" x2="16.5" y2="29" stroke={corToken('purple')} strokeWidth="1.5" strokeLinecap="round"/>
+      <line x1="11"   y1="29" x2="22"   y2="29" stroke={corToken('purple')} strokeWidth="1.5" strokeLinecap="round"/>
       {/* Audience dots */}
-      <circle cx="9"  cy="35" r="2.5" fill="none" stroke="#7C3AED" strokeWidth="1.2"/>
-      <circle cx="20" cy="35" r="2.5" fill="none" stroke="#7C3AED" strokeWidth="1.2"/>
-      <circle cx="31" cy="35" r="2.5" fill="none" stroke="#7C3AED" strokeWidth="1.2"/>
+      <circle cx="9"  cy="35" r="2.5" fill="none" stroke={corToken('purple')} strokeWidth="1.2"/>
+      <circle cx="20" cy="35" r="2.5" fill="none" stroke={corToken('purple')} strokeWidth="1.2"/>
+      <circle cx="31" cy="35" r="2.5" fill="none" stroke={corToken('purple')} strokeWidth="1.2"/>
     </svg>
   )
 
@@ -262,18 +262,18 @@ function NodeIcon({ type, size = 36 }) {
   if (type === 'apppage') return (
     <svg viewBox={`0 0 ${W} ${H}`} width={size} height={size * H / W}>
       {frame}
-      <rect x="5"  y="11.5" width="20" height="2"   rx="1"    fill="#9CA3AF"/>
-      <rect x="5"  y="15.5" width="30" height="3.5"  rx="1.5"  fill="white" stroke="#D1D5DB" strokeWidth="1"/>
-      <rect x="5"  y="20.5" width="30" height="3.5"  rx="1.5"  fill="white" stroke="#D1D5DB" strokeWidth="1"/>
+      <rect x="5"  y="11.5" width="20" height="2"   rx="1"    fill={corToken('muted')}/>
+      <rect x="5"  y="15.5" width="30" height="3.5"  rx="1.5"  fill={corToken('card')} stroke={corToken('border')} strokeWidth="1"/>
+      <rect x="5"  y="20.5" width="30" height="3.5"  rx="1.5"  fill={corToken('card')} stroke={corToken('border')} strokeWidth="1"/>
       {/* Checkbox row 1 */}
-      <rect x="5"  y="26.5" width="3.5" height="3.5" rx="0.75" fill="none" stroke="#F59E0B" strokeWidth="1.2"/>
-      <path d="M5.8 28.5 L7 30 L8.7 27" fill="none" stroke="#F59E0B" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-      <rect x="11" y="27"   width="20" height="1.5"  rx="0.75" fill="#D1D5DB"/>
+      <rect x="5"  y="26.5" width="3.5" height="3.5" rx="0.75" fill="none" stroke={corToken('gold')} strokeWidth="1.2"/>
+      <path d="M5.8 28.5 L7 30 L8.7 27" fill="none" stroke={corToken('gold')} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+      <rect x="11" y="27"   width="20" height="1.5"  rx="0.75" fill={corToken('border')}/>
       {/* Checkbox row 2 */}
-      <rect x="5"  y="32"   width="3.5" height="3.5" rx="0.75" fill="none" stroke="#F59E0B" strokeWidth="1.2"/>
-      <rect x="11" y="32.5" width="16" height="1.5"  rx="0.75" fill="#D1D5DB"/>
+      <rect x="5"  y="32"   width="3.5" height="3.5" rx="0.75" fill="none" stroke={corToken('gold')} strokeWidth="1.2"/>
+      <rect x="11" y="32.5" width="16" height="1.5"  rx="0.75" fill={corToken('border')}/>
       {/* CTA button */}
-      <rect x="5"  y="38"   width="30" height="5.5"  rx="2"    fill="#F59E0B"/>
+      <rect x="5"  y="38"   width="30" height="5.5"  rx="2"    fill={corToken('gold')}/>
     </svg>
   )
 
@@ -282,77 +282,77 @@ function NodeIcon({ type, size = 36 }) {
     <svg viewBox={`0 0 ${W} ${H}`} width={size} height={size * H / W}>
       {frame}
       {/* Dashed content border */}
-      <rect x="5" y="11" width="30" height="37" rx="2" fill="none" stroke="#E879F9" strokeWidth="1" strokeDasharray="3 2"/>
+      <rect x="5" y="11" width="30" height="37" rx="2" fill="none" stroke={corToken('purple', 0.5)} strokeWidth="1" strokeDasharray="3 2"/>
       {/* 5-point star in center */}
       <polygon
         points="20,14 21.9,19.5 27.6,19.5 23,23 24.8,28.5 20,25 15.2,28.5 17,23 12.4,19.5 18.1,19.5"
-        fill="none" stroke="#C026D3" strokeWidth="1.5" strokeLinejoin="round"
+        fill="none" stroke={corToken('purple')} strokeWidth="1.5" strokeLinejoin="round"
       />
       {/* Pencil icon (bottom-right) */}
-      <path d="M27 34 L24 37 L23 36 L26 33 Z" fill="#E879F9" stroke="#C026D3" strokeWidth="0.75"/>
-      <path d="M26 33 L28.5 30.5 C29 30 29 29.5 28.5 29 C28 28.5 27.5 28.5 27 29 L24.5 31.5 Z" fill="#F0ABFC" stroke="#C026D3" strokeWidth="0.75"/>
+      <path d="M27 34 L24 37 L23 36 L26 33 Z" fill={corToken('purple', 0.5)} stroke={corToken('purple')} strokeWidth="0.75"/>
+      <path d="M26 33 L28.5 30.5 C29 30 29 29.5 28.5 29 C28 28.5 27.5 28.5 27 29 L24.5 31.5 Z" fill={corToken('purple', 0.3)} stroke={corToken('purple')} strokeWidth="0.75"/>
       {/* Text lines */}
-      <rect x="8"  y="41" width="18" height="1.2" rx="0.6" fill="#F0ABFC"/>
-      <rect x="8"  y="44" width="12" height="1.2" rx="0.6" fill="#F0ABFC"/>
+      <rect x="8"  y="41" width="18" height="1.2" rx="0.6" fill={corToken('purple', 0.3)}/>
+      <rect x="8"  y="44" width="12" height="1.2" rx="0.6" fill={corToken('purple', 0.3)}/>
     </svg>
   )
 
   // ── Ligação ──
   if (type === 'call') return (
     <svg viewBox="0 0 40 40" width={size} height={size}>
-      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="8" fill="white" stroke="#BEF264" strokeWidth="1.5"/>
+      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="8" fill={corToken('card')} stroke={corToken('green', 0.4)} strokeWidth="1.5"/>
       {/* Phone receiver: earpiece (top-left) + mouthpiece (bottom-right) + handle */}
-      <rect x="9"  y="7"  width="9" height="13" rx="4.5" fill="none" stroke="#65A30D" strokeWidth="2"/>
-      <rect x="22" y="20" width="9" height="13" rx="4.5" fill="none" stroke="#65A30D" strokeWidth="2"/>
+      <rect x="9"  y="7"  width="9" height="13" rx="4.5" fill="none" stroke={corToken('green')} strokeWidth="2"/>
+      <rect x="22" y="20" width="9" height="13" rx="4.5" fill="none" stroke={corToken('green')} strokeWidth="2"/>
       <path d="M13.5 20 C13.5 25 17 28 20 28 C23 28 26.5 25 26.5 20"
-        fill="none" stroke="#65A30D" strokeWidth="2" strokeLinecap="round"/>
+        fill="none" stroke={corToken('green')} strokeWidth="2" strokeLinecap="round"/>
       {/* Sound waves */}
-      <path d="M31 13 A5 5 0 0 1 31 20" fill="none" stroke="#A3E635" strokeWidth="1.4" strokeLinecap="round"/>
-      <path d="M34 10.5 A9 9 0 0 1 34 22.5" fill="none" stroke="#BEF264" strokeWidth="1.2" strokeLinecap="round"/>
+      <path d="M31 13 A5 5 0 0 1 31 20" fill="none" stroke={corToken('green', 0.6)} strokeWidth="1.4" strokeLinecap="round"/>
+      <path d="M34 10.5 A9 9 0 0 1 34 22.5" fill="none" stroke={corToken('green', 0.4)} strokeWidth="1.2" strokeLinecap="round"/>
     </svg>
   )
 
   // ── WhatsApp ──
   if (type === 'whatsapp') return (
     <svg viewBox="0 0 40 40" width={size} height={size}>
-      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="8" fill="white" stroke="#4ADE80" strokeWidth="1.5"/>
+      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="8" fill={corToken('card')} stroke={corToken('green', 0.4)} strokeWidth="1.5"/>
       {/* Speech bubble with tail */}
       <path d="M20 5.5 A14.5 14.5 0 0 1 34.5 20 A14.5 14.5 0 0 1 20 34.5 L12.5 37 L14.5 29.5 A14.5 14.5 0 0 1 5.5 20 A14.5 14.5 0 0 1 20 5.5 Z"
-        fill="#DCFCE7" stroke="#22C55E" strokeWidth="1.5" strokeLinejoin="round"/>
+        fill={corToken('green', 0.12)} stroke={corToken('green')} strokeWidth="1.5" strokeLinejoin="round"/>
       {/* Phone handset inside */}
       <path d="M14 15 C13.5 16 13.5 18 14.5 19.5 C15.5 21 17 22 18.5 22.5 L20 21 C20.5 20.5 21.5 20.5 22 21 L23.5 22.5 C24 23 24 24 23.5 24.5 L22.5 25 C20.5 26 17.5 24.5 15 22 C12.5 19.5 11.5 16.5 13 14.5 L14 14 C14.5 13.5 15.5 13.5 16 14 Z"
-        fill="none" stroke="#16A34A" strokeWidth="1.5" strokeLinejoin="round"/>
+        fill="none" stroke={corToken('green')} strokeWidth="1.5" strokeLinejoin="round"/>
     </svg>
   )
 
   // ── Reunião de Venda ──
   if (type === 'meeting') return (
     <svg viewBox="0 0 40 40" width={size} height={size}>
-      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="8" fill="white" stroke="#A5B4FC" strokeWidth="1.5"/>
+      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="8" fill={corToken('card')} stroke={corToken('purple', 0.4)} strokeWidth="1.5"/>
       {/* Meeting table */}
-      <ellipse cx="20" cy="25" rx="14" ry="5" fill="none" stroke="#4338CA" strokeWidth="1.8"/>
+      <ellipse cx="20" cy="25" rx="14" ry="5" fill="none" stroke={corToken('purple')} strokeWidth="1.8"/>
       {/* Person left */}
-      <circle cx="11" cy="14" r="4" fill="none" stroke="#4338CA" strokeWidth="1.5"/>
-      <path d="M5 24 C5 20 7.5 18 11 18 C12.5 18 14 18.8 15 20" fill="none" stroke="#4338CA" strokeWidth="1.5" strokeLinecap="round"/>
+      <circle cx="11" cy="14" r="4" fill="none" stroke={corToken('purple')} strokeWidth="1.5"/>
+      <path d="M5 24 C5 20 7.5 18 11 18 C12.5 18 14 18.8 15 20" fill="none" stroke={corToken('purple')} strokeWidth="1.5" strokeLinecap="round"/>
       {/* Person right */}
-      <circle cx="29" cy="14" r="4" fill="none" stroke="#4338CA" strokeWidth="1.5"/>
-      <path d="M35 24 C35 20 32.5 18 29 18 C27.5 18 26 18.8 25 20" fill="none" stroke="#4338CA" strokeWidth="1.5" strokeLinecap="round"/>
+      <circle cx="29" cy="14" r="4" fill="none" stroke={corToken('purple')} strokeWidth="1.5"/>
+      <path d="M35 24 C35 20 32.5 18 29 18 C27.5 18 26 18.8 25 20" fill="none" stroke={corToken('purple')} strokeWidth="1.5" strokeLinecap="round"/>
       {/* Handshake at table center */}
       <path d="M16 26 C17.5 24.5 19 24 20 24.5 C21 24 22.5 24.5 24 26"
-        fill="none" stroke="#6366F1" strokeWidth="1.5" strokeLinecap="round"/>
+        fill="none" stroke={corToken('purple')} strokeWidth="1.5" strokeLinecap="round"/>
     </svg>
   )
 
   // ── Texto Personalizado ──
   if (type === 'textlabel') return (
     <svg viewBox="0 0 40 40" width={size} height={size}>
-      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="8" fill="white" stroke="#CBD5E1" strokeWidth="1.5"/>
+      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="8" fill={corToken('card')} stroke={corToken('border')} strokeWidth="1.5"/>
       {/* Large "T" */}
-      <line x1="20" y1="11" x2="20" y2="28" stroke="#64748B" strokeWidth="3"   strokeLinecap="round"/>
-      <line x1="11" y1="11" x2="29" y2="11" stroke="#64748B" strokeWidth="3"   strokeLinecap="round"/>
+      <line x1="20" y1="11" x2="20" y2="28" stroke={corToken('muted')} strokeWidth="3"   strokeLinecap="round"/>
+      <line x1="11" y1="11" x2="29" y2="11" stroke={corToken('muted')} strokeWidth="3"   strokeLinecap="round"/>
       {/* Text lines */}
-      <rect x="8"  y="31" width="24" height="1.5" rx="0.75" fill="#94A3B8"/>
-      <rect x="8"  y="34.5" width="18" height="1.5" rx="0.75" fill="#CBD5E1"/>
+      <rect x="8"  y="31" width="24" height="1.5" rx="0.75" fill={corToken('muted')}/>
+      <rect x="8"  y="34.5" width="18" height="1.5" rx="0.75" fill={corToken('border')}/>
     </svg>
   )
 
@@ -612,15 +612,15 @@ function FunnelNode({
   const showZeroWarn = node.conversionRate === 0 && !TRAFFIC_TYPES.includes(node.type)
 
   const borderCls = isSelected
-    ? 'border-2 border-blue-500 shadow-lg shadow-blue-200'
+    ? 'border-2 border-rl-blue shadow-lg'
     : connectingFrom
-      ? 'border-2 border-cyan-400 shadow-md shadow-cyan-100 cursor-crosshair'
-      : `border ${def.accent}`
+      ? 'border-2 border-rl-cyan shadow-md cursor-crosshair'
+      : `border ${def.accent.split(' ')[0]}`
 
   return (
     <div
       style={{ position: 'absolute', left: node.x, top: node.y, width: NODE_W, zIndex: isSelected ? 10 : 1 }}
-      className={`rounded-xl bg-white select-none transition-shadow group ${borderCls}`}
+      className={`rounded-xl bg-rl-card select-none transition-shadow group ${borderCls}`}
       onMouseDown={e => { if (e.target.closest('[data-port]')) return; onMouseDown(e) }}
       onDoubleClick={onDoubleClick}
       onClick={e => {
@@ -636,7 +636,7 @@ function FunnelNode({
           data-port="input"
           onClick={e => { e.stopPropagation(); if (connectingFrom) onInputPortClick() }}
           style={{ position: 'absolute', left: -PORT_R - 1, top: '50%', transform: 'translateY(-50%)', width: PORT_R * 2, height: PORT_R * 2 }}
-          className="rounded-full bg-white border-2 border-gray-300 hover:border-blue-400 cursor-pointer transition-colors z-10"
+          className="rounded-full bg-rl-card border-2 border-rl-border hover:border-rl-blue cursor-pointer transition-colors z-10"
         />
       )}
 
@@ -645,7 +645,7 @@ function FunnelNode({
         <button
           data-port="delete"
           onClick={e => { e.stopPropagation(); onDelete() }}
-          className="absolute top-1.5 right-1.5 p-0.5 rounded text-gray-400 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100"
+          className="absolute top-1.5 right-1.5 p-0.5 rounded text-rl-muted hover:text-rl-red transition-colors opacity-0 group-hover:opacity-100"
           title={t('funil.no.excluir')}
         >
           <X className="w-3 h-3" />
@@ -657,7 +657,7 @@ function FunnelNode({
       </div>
 
       {/* Info area — conversion rate + visitor counts */}
-      <div className="px-3 pt-2 pb-2.5 space-y-1.5 border-t border-gray-100">
+      <div className="px-3 pt-2 pb-2.5 space-y-1.5 border-t border-rl-border">
         {!TRAFFIC_TYPES.includes(node.type) && (
           <div className="flex items-center gap-1.5">
             <span className="text-2xs text-rl-muted whitespace-nowrap">{t('funil.no.taxaConv')}</span>
@@ -673,7 +673,7 @@ function FunnelNode({
                 const evt = new CustomEvent('nodeUpdate', { detail: { id: node.id, conversionRate: v }, bubbles: true })
                 e.target.dispatchEvent(evt)
               }}
-              className="w-14 text-xs border border-rl-border rounded-lg px-1.5 py-0.5 text-center focus:border-blue-400 outline-none bg-white"
+              className="w-14 text-xs border border-rl-border rounded-lg px-1.5 py-0.5 text-center focus:border-rl-blue outline-none bg-rl-card"
             />
             <span className="text-2xs text-rl-muted">%</span>
           </div>
@@ -688,22 +688,22 @@ function FunnelNode({
             {!TRAFFIC_TYPES.includes(node.type) && (
               <div className="flex justify-between">
                 <span>{t('funil.no.convertem')}</span>
-                <span className={`font-semibold ${convertedCount === 0 ? 'text-red-500' : 'text-green-600'}`}>
+                <span className={`font-semibold ${convertedCount === 0 ? 'text-rl-red' : 'text-rl-green'}`}>
                   {convertedCount?.toLocaleString(locale)}
                 </span>
               </div>
             )}
             {cpl != null && cpl > 0 && (
-              <div className="flex justify-between pt-0.5 mt-0.5 border-t border-dashed border-orange-200">
-                <span className="text-orange-500 font-medium">{t('funil.no.custoLead')}</span>
-                <span className="font-bold text-orange-500">{fmtCurrency(cpl)}</span>
+              <div className="flex justify-between pt-0.5 mt-0.5 border-t border-dashed border-rl-gold/30">
+                <span className="text-rl-gold font-medium">{t('funil.no.custoLead')}</span>
+                <span className="font-bold text-rl-gold">{fmtCurrency(cpl)}</span>
               </div>
             )}
           </div>
         )}
 
         {showZeroWarn && (
-          <div className="flex items-center gap-1 text-amber-500">
+          <div className="flex items-center gap-1 text-rl-gold">
             <AlertCircle className="w-3 h-3 shrink-0" />
             <span className="text-2xs">{t('funil.no.taxaZero')}</span>
           </div>
@@ -717,8 +717,8 @@ function FunnelNode({
         style={{ position: 'absolute', right: -20, top: '50%', transform: 'translateY(-50%)', width: 40, height: 20, zIndex: 10 }}
         className={`flex items-center justify-center rounded text-2xs font-bold border cursor-pointer transition-all select-none ${
           connectingFrom?.nodeId === node.id && connectingFrom?.port === 'yes'
-            ? 'bg-green-500 border-green-500 text-white scale-110 shadow-sm'
-            : 'bg-white border-green-400 text-green-600 hover:bg-green-50 hover:border-green-500 hover:shadow-sm'
+            ? 'bg-rl-green-fill border-rl-green text-white scale-110 shadow-sm'
+            : 'bg-rl-card border-rl-green text-rl-green hover:bg-rl-green/10 hover:border-rl-green hover:shadow-sm'
         }`}
         title={!TRAFFIC_TYPES.includes(node.type)
           ? t('funil.no.simTituloTaxa', { taxa: node.conversionRate ?? DEFAULT_CONV[node.type] ?? 100 })
@@ -735,8 +735,8 @@ function FunnelNode({
           style={{ position: 'absolute', bottom: -20, left: '50%', transform: 'translateX(-50%)', width: 40, height: 20, zIndex: 10 }}
           className={`flex items-center justify-center rounded text-2xs font-bold border cursor-pointer transition-all select-none ${
             connectingFrom?.nodeId === node.id && connectingFrom?.port === 'no'
-              ? 'bg-red-500 border-red-500 text-white scale-110 shadow-sm'
-              : 'bg-white border-red-400 text-red-500 hover:bg-red-50 hover:border-red-500 hover:shadow-sm'
+              ? 'bg-rl-red-fill border-rl-red text-white scale-110 shadow-sm'
+              : 'bg-rl-card border-rl-red text-rl-red hover:bg-rl-red/10 hover:border-rl-red hover:shadow-sm'
           }`}
           title={t('funil.no.naoTitulo', { taxa: 100 - (node.conversionRate ?? DEFAULT_CONV[node.type] ?? 100) })}
         >
@@ -765,17 +765,17 @@ function SVGConnections({ connections, nodes, selectedConnId, onSelectConn }) {
       <defs>
         {/* YES (green) arrowheads */}
         <marker id="arr-yes"     markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#16A34A" />
+          <polygon points="0 0, 8 3, 0 6" fill={corToken('green')} />
         </marker>
         <marker id="arr-yes-sel" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#15803D" />
+          <polygon points="0 0, 8 3, 0 6" fill={corToken('green')} />
         </marker>
         {/* NO (red/orange) arrowheads */}
         <marker id="arr-no"      markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#EA580C" />
+          <polygon points="0 0, 8 3, 0 6" fill={corToken('gold')} />
         </marker>
         <marker id="arr-no-sel"  markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#DC2626" />
+          <polygon points="0 0, 8 3, 0 6" fill={corToken('red')} />
         </marker>
       </defs>
 
@@ -800,8 +800,8 @@ function SVGConnections({ connections, nodes, selectedConnId, onSelectConn }) {
         const isSel  = conn.id === selectedConnId
         const isNo   = fromPort === 'no'
         const stroke = isNo
-          ? (isSel ? '#DC2626' : '#EA580C')
-          : (isSel ? '#15803D' : '#16A34A')
+          ? (isSel ? corToken('red') : corToken('gold'))
+          : corToken('green')
         const marker = isNo
           ? (isSel ? 'url(#arr-no-sel)' : 'url(#arr-no)')
           : (isSel ? 'url(#arr-yes-sel)' : 'url(#arr-yes)')
@@ -875,7 +875,7 @@ function CalcSidebar({ scenario, metrics, onUpdateCalc }) {
             </div>
             <div className="flex justify-between text-xs">
               <span className="text-rl-muted">{t('funil.metricas.lucroLiquido')}</span>
-              <span className={`font-bold ${summary.netProfit >= 0 ? 'text-green-600' : 'text-red-500'}`}>
+              <span className={`font-bold ${summary.netProfit >= 0 ? 'text-rl-green' : 'text-rl-red'}`}>
                 {fmtCurrency(summary.netProfit)}
               </span>
             </div>
@@ -907,7 +907,7 @@ function CalcSidebar({ scenario, metrics, onUpdateCalc }) {
         {/* ── Meta Ads ── */}
         {hasMeta && (
           <>
-            <p className="text-2xs font-bold text-blue-500 uppercase tracking-wider flex items-center gap-1.5">
+            <p className="text-2xs font-bold text-rl-blue uppercase tracking-wider flex items-center gap-1.5">
               <NodeIcon type="meta" size={14} />
               Meta Ads
             </p>
@@ -923,9 +923,9 @@ function CalcSidebar({ scenario, metrics, onUpdateCalc }) {
               onChange={v => onUpdateCalc('metaCPM', Math.max(0.01, v))}
               prefix="R$" min={0.01} step={0.5}
             />
-            <div className="flex justify-between items-center bg-blue-50 border border-blue-100 rounded-xl px-3 py-2">
+            <div className="flex justify-between items-center bg-rl-blue/10 border border-rl-blue/20 rounded-xl px-3 py-2">
               <span className="text-xs text-rl-muted">{t('funil.calc.impressoes')}</span>
-              <span className="text-xs font-bold text-blue-600">{metaImpressoes.toLocaleString(locale)}</span>
+              <span className="text-xs font-bold text-rl-blue">{metaImpressoes.toLocaleString(locale)}</span>
             </div>
             <NumInput
               label={t('funil.calc.ctrLink')}
@@ -933,9 +933,9 @@ function CalcSidebar({ scenario, metrics, onUpdateCalc }) {
               onChange={v => onUpdateCalc('metaCTR', Math.min(100, Math.max(0, v)))}
               suffix="%" min={0} max={100} step={0.1}
             />
-            <div className="flex justify-between items-center bg-blue-50 border border-blue-100 rounded-xl px-3 py-2">
+            <div className="flex justify-between items-center bg-rl-blue/10 border border-rl-blue/20 rounded-xl px-3 py-2">
               <span className="text-xs text-rl-muted">{t('funil.calc.cliques')}</span>
-              <span className="text-xs font-bold text-blue-600">{metaCliques.toLocaleString(locale)}</span>
+              <span className="text-xs font-bold text-rl-blue">{metaCliques.toLocaleString(locale)}</span>
             </div>
           </>
         )}
@@ -948,7 +948,7 @@ function CalcSidebar({ scenario, metrics, onUpdateCalc }) {
         {/* ── Google Ads ── */}
         {hasGoogle && (
           <>
-            <p className="text-2xs font-bold text-red-500 uppercase tracking-wider flex items-center gap-1.5">
+            <p className="text-2xs font-bold text-rl-red uppercase tracking-wider flex items-center gap-1.5">
               <NodeIcon type="google" size={14} />
               Google Ads
             </p>
@@ -964,9 +964,9 @@ function CalcSidebar({ scenario, metrics, onUpdateCalc }) {
               onChange={v => onUpdateCalc('googleCPC', Math.max(0.01, v))}
               prefix="R$" min={0.01} step={0.5}
             />
-            <div className="flex justify-between items-center bg-red-50 border border-red-100 rounded-xl px-3 py-2">
+            <div className="flex justify-between items-center bg-rl-red/10 border border-rl-red/20 rounded-xl px-3 py-2">
               <span className="text-xs text-rl-muted">{t('funil.calc.cliques')}</span>
-              <span className="text-xs font-bold text-red-600">{googleCliques.toLocaleString(locale)}</span>
+              <span className="text-xs font-bold text-rl-red">{googleCliques.toLocaleString(locale)}</span>
             </div>
           </>
         )}
@@ -1032,7 +1032,7 @@ function CalcSidebar({ scenario, metrics, onUpdateCalc }) {
             })}
 
             {disconnectedCount > 0 && (
-              <div className="flex items-center gap-1.5 text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 mt-2">
+              <div className="flex items-center gap-1.5 text-rl-gold bg-rl-gold/10 border border-rl-gold/30 rounded-lg px-2.5 py-2 mt-2">
                 <AlertCircle className="w-3 h-3 shrink-0" />
                 <span className="text-2xs">{t(disconnectedCount === 1 ? 'funil.calc.desconectados.um' : 'funil.calc.desconectados.outros', { n: disconnectedCount })}</span>
               </div>
@@ -1070,9 +1070,9 @@ function MetricsView({ metrics, scenarioName }) {
       </div>
 
       {disconnectedCount > 0 && (
-        <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
-          <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
-          <p className="text-sm text-amber-700">{t(disconnectedCount === 1 ? 'funil.visao.desconectados.um' : 'funil.visao.desconectados.outros', { n: disconnectedCount })}</p>
+        <div className="flex items-center gap-2 bg-rl-gold/10 border border-rl-gold/30 rounded-xl px-4 py-3">
+          <AlertCircle className="w-4 h-4 text-rl-gold shrink-0" />
+          <p className="text-sm text-rl-gold">{t(disconnectedCount === 1 ? 'funil.visao.desconectados.um' : 'funil.visao.desconectados.outros', { n: disconnectedCount })}</p>
         </div>
       )}
 
@@ -1101,7 +1101,7 @@ function MetricsView({ metrics, scenarioName }) {
                 <div className="flex gap-4 text-xs text-rl-muted">
                   <span><strong className="text-rl-text">{s.visitors.toLocaleString(locale)}</strong> {t('funil.visao.entram')}</span>
                   {!TRAFFIC_TYPES.includes(s.node.type) && (
-                    <span><strong className={s.converted === 0 ? 'text-red-500' : 'text-green-600'}>{s.converted.toLocaleString(locale)}</strong> {t('funil.visao.convertem')}</span>
+                    <span><strong className={s.converted === 0 ? 'text-rl-red' : 'text-rl-green'}>{s.converted.toLocaleString(locale)}</strong> {t('funil.visao.convertem')}</span>
                   )}
                 </div>
               </div>
@@ -1119,12 +1119,12 @@ function MetricsView({ metrics, scenarioName }) {
       {summary && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2">
           {[
-            { label: t('funil.metricas.faturamento'), value: fmtCurrency(summary.revenue), color: 'text-blue-600' },
-            { label: t('funil.metricas.lucroLiquido'), value: fmtCurrency(summary.netProfit), color: summary.netProfit >= 0 ? 'text-green-600' : 'text-red-500' },
-            { label: 'ROAS', value: `${summary.roas.toFixed(2)}×`, color: 'text-purple-600' },
-            { label: 'CAC', value: summary.finalSales > 0 ? fmtCurrency(summary.cac) : '—', color: 'text-orange-600' },
-            { label: 'CPL', value: summary.leads > 0 ? fmtCurrency(summary.cpl) : '—', color: 'text-cyan-600' },
-            { label: t('funil.metricas.vendas'), value: summary.finalSales.toLocaleString(locale), color: 'text-emerald-600' },
+            { label: t('funil.metricas.faturamento'), value: fmtCurrency(summary.revenue), color: 'text-rl-blue' },
+            { label: t('funil.metricas.lucroLiquido'), value: fmtCurrency(summary.netProfit), color: summary.netProfit >= 0 ? 'text-rl-green' : 'text-rl-red' },
+            { label: 'ROAS', value: `${summary.roas.toFixed(2)}×`, color: 'text-rl-purple' },
+            { label: 'CAC', value: summary.finalSales > 0 ? fmtCurrency(summary.cac) : '—', color: 'text-rl-gold' },
+            { label: 'CPL', value: summary.leads > 0 ? fmtCurrency(summary.cpl) : '—', color: 'text-rl-cyan' },
+            { label: t('funil.metricas.vendas'), value: summary.finalSales.toLocaleString(locale), color: 'text-rl-green' },
           ].map(c => (
             <div key={c.label} className="glass-card p-3 text-center">
               <p className={`text-base font-bold ${c.color}`}>{c.value}</p>
@@ -1147,7 +1147,7 @@ function ScenariosView({ scenarios, activeId, onSwitch, onDuplicate, onDelete, o
 
   const ROWS = [
     { label: t('funil.metricas.faturamento'), key: s => s.summary ? fmtCurrency(s.summary.revenue)    : '—' },
-    { label: t('funil.metricas.lucroLiquido'), key: s => s.summary ? fmtCurrency(s.summary.netProfit)  : '—', colorFn: s => s.summary?.netProfit >= 0 ? 'text-green-600' : 'text-red-500' },
+    { label: t('funil.metricas.lucroLiquido'), key: s => s.summary ? fmtCurrency(s.summary.netProfit)  : '—', colorFn: s => s.summary?.netProfit >= 0 ? 'text-rl-green' : 'text-rl-red' },
     { label: 'ROAS',           key: s => s.summary ? `${s.summary.roas.toFixed(2)}×`   : '—' },
     { label: 'CAC',            key: s => s.summary?.finalSales > 0 ? fmtCurrency(s.summary.cac) : '—' },
     { label: 'CPL',            key: s => s.summary?.leads > 0 ? fmtCurrency(s.summary.cpl) : '—' },
@@ -1193,7 +1193,7 @@ function ScenariosView({ scenarios, activeId, onSwitch, onDuplicate, onDelete, o
                           autoFocus
                           className="text-xs border border-rl-border rounded px-2 py-0.5 w-24 text-center"
                         />
-                        <button onClick={() => { onRename(s.id, draftName); setEditingId(null) }} className="text-green-600 hover:text-green-700"><Check className="w-3 h-3" /></button>
+                        <button onClick={() => { onRename(s.id, draftName); setEditingId(null) }} className="text-rl-green hover:text-rl-green"><Check className="w-3 h-3" /></button>
                       </div>
                     ) : (
                       <button
@@ -1217,7 +1217,7 @@ function ScenariosView({ scenarios, activeId, onSwitch, onDuplicate, onDelete, o
                       {scenarios.length > 1 && (
                         <button
                           onClick={() => onDelete(s.id)}
-                          className="text-2xs text-rl-muted hover:text-red-500 transition-colors"
+                          className="text-2xs text-rl-muted hover:text-rl-red transition-colors"
                         >
                           {t('funil.cenarios.excluir')}
                         </button>
@@ -1439,7 +1439,7 @@ function FunnelList({ funnels, onOpen, onCreate, onDuplicate, onRename, onDelete
                   <button
                     onClick={() => onDelete(f.id)}
                     title={t('funil.lista.excluir')}
-                    className="p-1.5 rounded-lg text-rl-muted hover:text-red-500 hover:bg-red-50 transition-all border border-transparent hover:border-red-100"
+                    className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all border border-transparent hover:border-rl-red/20"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -1846,7 +1846,7 @@ export default function FunilCanvas() {
                     key={tab.id}
                     onClick={() => setView(tab.id)}
                     className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
-                      view === tab.id ? 'bg-white shadow text-rl-text' : 'text-rl-muted hover:text-rl-text'
+                      view === tab.id ? 'bg-rl-card shadow text-rl-text' : 'text-rl-muted hover:text-rl-text'
                     }`}
                   >
                     {tab.label}
@@ -1883,8 +1883,8 @@ export default function FunilCanvas() {
               {/* Keyboard hints */}
               {view === 'canvas' && (
                 <div className="hidden xl:flex items-center gap-3 text-2xs text-rl-muted">
-                  <span className="text-green-600 font-medium">{t('funil.no.sim')}</span><span>{t('funil.cabecalho.convertidos')}</span>
-                  <span className="text-red-500 font-medium">{t('funil.no.nao')}</span><span>{t('funil.cabecalho.naoConvertidos')}</span>
+                  <span className="text-rl-green font-medium">{t('funil.no.sim')}</span><span>{t('funil.cabecalho.convertidos')}</span>
+                  <span className="text-rl-red font-medium">{t('funil.no.nao')}</span><span>{t('funil.cabecalho.naoConvertidos')}</span>
                   <span>{t('funil.cabecalho.duploClique')}</span>
                   <span>{t('funil.cabecalho.del')}</span>
                   <span>{t('funil.cabecalho.esc')}</span>
@@ -1920,7 +1920,7 @@ export default function FunilCanvas() {
                 >
                   {/* Controles de zoom — sticky no canto superior direito do canvas */}
                   <div
-                    className="absolute top-3 right-3 z-30 flex items-center gap-1 bg-white border border-rl-border rounded-xl shadow-md p-1"
+                    className="absolute top-3 right-3 z-30 flex items-center gap-1 bg-rl-card border border-rl-border rounded-xl shadow-md p-1"
                     style={{ pointerEvents: 'auto' }}
                     onMouseDown={(e) => e.stopPropagation()}
                     onClick={(e) => e.stopPropagation()}
@@ -2028,10 +2028,10 @@ export default function FunilCanvas() {
                         <h3 className="text-base font-semibold text-rl-muted/60 mb-1">{t('funil.vazio.titulo')}</h3>
                         <p className="text-sm text-rl-muted/40 mb-4">{t('funil.vazio.dica')}</p>
                         <div className="pointer-events-auto flex gap-2">
-                          <button onClick={() => addNode('meta', 300, 200)} className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-blue-200 text-sm font-semibold text-blue-600 hover:bg-blue-50 transition-all shadow-sm">
+                          <button onClick={() => addNode('meta', 300, 200)} className="flex items-center gap-2 px-3 py-2 rounded-xl bg-rl-card border border-rl-blue/30 text-sm font-semibold text-rl-blue hover:bg-rl-blue/10 transition-all shadow-sm">
                             <NodeIcon type="meta" size={18} /> Meta Ads
                           </button>
-                          <button onClick={() => addNode('google', 520, 200)} className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-red-200 text-sm font-semibold text-red-600 hover:bg-red-50 transition-all shadow-sm">
+                          <button onClick={() => addNode('google', 520, 200)} className="flex items-center gap-2 px-3 py-2 rounded-xl bg-rl-card border border-rl-red/30 text-sm font-semibold text-rl-red hover:bg-rl-red/10 transition-all shadow-sm">
                             <NodeIcon type="google" size={18} /> Google Ads
                           </button>
                         </div>

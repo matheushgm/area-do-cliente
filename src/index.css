@@ -27,6 +27,12 @@
     --rl-subtle:    61  66  84;   /* #3D4254 */
     --rl-muted:    100 106 124;   /* #646A7C */
     --rl-navy:       2   0  39;   /* #020027 navy Verta (fundo de destaque) */
+    /* preenchimentos com texto branco (5:1 ou mais) e o amarelo (texto navy; também barra e ponto de
+       atenção, onde o gold de texto vira marrom): iguais nos dois temas */
+    --rl-red-fill:   200  52  57;  /* #C83439 */
+    --rl-green-fill:  27 122  80;  /* #1B7A50 */
+    --rl-gold-fill:  138  99  16;  /* #8A6310 */
+    --rl-yellow:     246 195  68;  /* #F6C344 */
 
     /* fundo da página (bg-gradient-dark): liso, sem gradiente */
     --rl-grad-from: 248 249 252;

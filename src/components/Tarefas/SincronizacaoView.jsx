@@ -126,7 +126,7 @@ function ItemFila({ it, ctx, mostrarTarefa = true }) {
           {traduzirErro(it.erro) !== it.erro && <span className="text-ln-t4 font-mono text-2xs break-all">{it.erro}</span>}
         </div>
       )}
-      {it.avisos?.map((a, i) => <p key={i} className="pl-12 text-xs text-[#8a6a14] dark:text-ln-yellow inline-flex items-start gap-1.5"><AlertTriangle className="w-3.5 h-3.5 mt-px shrink-0" />{traduzirAviso(a)}</p>)}
+      {it.avisos?.map((a, i) => <p key={i} className="pl-12 text-xs text-rl-gold dark:text-ln-yellow inline-flex items-start gap-1.5"><AlertTriangle className="w-3.5 h-3.5 mt-px shrink-0" />{traduzirAviso(a)}</p>)}
       {it.resolvido_por && <p className="pl-12 text-2xs text-ln-t4">{t(it.status === 'cancelado' ? 'sincronizacao.ignoradoPor' : 'sincronizacao.reenviadoPor', { nome: ctx.membrosMap.get(it.resolvido_por)?.name || t('sincronizacao.valor.alguem'), quando: tempoRelativo(it.resolvido_em) })}</p>}
       {it.status === 'erro' && (
         <div className="pl-12 flex gap-2 mt-0.5">
@@ -381,7 +381,7 @@ export default function SincronizacaoView({ membrosMap, listasMap, pastasMap, ta
     <div className="p-5 flex flex-col gap-4 max-w-6xl">
       {sync.erro && <p className="text-13 text-ln-red">{t('sincronizacao.erroCarregar', { erro: sync.erro })}</p>}
       {sync.logIndisponivel && (
-        <p className="ln-card px-4 py-2.5 text-xs text-[#8a6a14] dark:text-ln-yellow inline-flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" />{t('sincronizacao.logIndisponivel')}</p>
+        <p className="ln-card px-4 py-2.5 text-xs text-rl-gold dark:text-ln-yellow inline-flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" />{t('sincronizacao.logIndisponivel')}</p>
       )}
 
       {/* ── saúde + números ── */}
@@ -434,7 +434,7 @@ export default function SincronizacaoView({ membrosMap, listasMap, pastasMap, ta
                 <div className="flex flex-col gap-2">
                   <PorDia itens={historico} render={(h) => (
                     <div key={`${h.tipo}-${h.x.id}`} className="ln-card overflow-hidden flex">
-                      <span className={`w-[92px] shrink-0 px-2 py-2.5 text-2xs font-semibold inline-flex items-start gap-1 ${h.tipo === 'edicao' ? 'text-ln-t3' : h.tipo === 'fila' ? 'text-ln-accent' : 'text-[#2a7a4f] dark:text-ln-green'}`}>
+                      <span className={`w-[92px] shrink-0 px-2 py-2.5 text-2xs font-semibold inline-flex items-start gap-1 ${h.tipo === 'edicao' ? 'text-ln-t3' : h.tipo === 'fila' ? 'text-ln-accent' : 'text-ln-green'}`}>
                         {h.tipo === 'edicao' ? <><CircleDot className="w-3 h-3 mt-px" />{t('sincronizacao.historico.edicaoAqui')}</> : h.tipo === 'fila' ? <><ArrowUpRight className="w-3 h-3 mt-px" />{t('sincronizacao.historico.paraClickup')}</> : <><ArrowDownLeft className="w-3 h-3 mt-px" />{t('sincronizacao.historico.doClickup')}</>}
                       </span>
                       <div className="flex-1 min-w-0">

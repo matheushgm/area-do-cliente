@@ -97,7 +97,7 @@ export default function ProjectTrafficDashboard({ project, dash, viewerExtra = '
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-red-500/30 bg-red-500/5 px-4 py-3 text-sm text-red-500 flex items-center gap-2">
+      <div className="rounded-2xl border border-rl-red/30 bg-rl-red/5 px-4 py-3 text-sm text-rl-red flex items-center gap-2">
         <AlertTriangle className="w-4 h-4 shrink-0" /> {t('resultados.dashboard.erro', { erro: error })}
       </div>
     )

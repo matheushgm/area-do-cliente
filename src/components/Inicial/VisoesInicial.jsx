@@ -25,7 +25,7 @@ export default function VisoesInicial({ atual }) {
           <button
             key={v.id} type="button" role="tab" aria-selected={ativa}
             onClick={() => { if (!ativa) navigate(destino(v)) }}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${ativa ? 'bg-white text-[#020027] shadow-sm' : 'text-indigo-100/75 hover:text-white hover:bg-white/10'}`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${ativa ? 'bg-white text-rl-navy shadow-sm' : 'text-white/75 hover:text-white hover:bg-white/10'}`}
           >
             <v.Icone className="w-3.5 h-3.5" />
             {t(v.rotulo)}

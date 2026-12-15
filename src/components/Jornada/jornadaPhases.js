@@ -15,7 +15,7 @@ const FASES_BASE = [
     color: 'rl-blue',
     bgClass: 'bg-rl-blue/5',
     borderClass: 'border-rl-blue/30',
-    accent: '#2563EB',
+    accent: 'blue',
     modules: [
       { id: 'dados',        emoji: '🗂' },
       { id: 'produtos',     emoji: '📦' },
@@ -30,7 +30,7 @@ const FASES_BASE = [
     color: 'rl-purple',
     bgClass: 'bg-rl-purple/5',
     borderClass: 'border-rl-purple/30',
-    accent: '#7C3AED',
+    accent: 'purple',
     modules: [
       { id: 'mecanismo_unico', emoji: '✨', viaFerramentas: true },
       { id: 'oferta',          emoji: '⚡' },
@@ -49,7 +49,7 @@ const FASES_BASE = [
     color: 'rl-gold',
     bgClass: 'bg-rl-gold/5',
     borderClass: 'border-rl-gold/30',
-    accent: '#D97706',
+    accent: 'gold',
     modules: [
       { id: 'debriefing', emoji: '📣' },
       { id: 'resultados', emoji: '📈' },
@@ -61,7 +61,7 @@ const FASES_BASE = [
     color: 'rl-green',
     bgClass: 'bg-rl-green/5',
     borderClass: 'border-rl-green/30',
-    accent: '#059669',
+    accent: 'green',
     modules: [
       { id: 'nps', emoji: '⭐' },
     ],

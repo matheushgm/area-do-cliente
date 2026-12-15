@@ -7,6 +7,7 @@ import { itensDoTemplate, resumoDoTemplate } from '../../lib/templates'
 import { fmtEstimativa, fmtDataNumerica, STATUSES_PADRAO, rotuloDepartamento } from '../../lib/tarefas'
 import ListaView from './ListaView'
 import { useI18n } from '../../i18n'
+import { corToken } from '../../lib/utils'
 
 // label = chave de templates.colunas, traduzida no render
 const COLUNAS = [
@@ -68,7 +69,7 @@ export default function TemplatesView({ modelos, membrosMap, onNovo, onAbrir, on
       </div>
       <div className="flex-1 min-h-0 overflow-auto bg-ln-panel">
         <ListaView
-          grupos={linhas.length ? [{ key: 'templates', label: t('templates.grupo'), cor: '#2A25F0', itens: linhas }] : []}
+          grupos={linhas.length ? [{ key: 'templates', label: t('templates.grupo'), cor: corToken('purple'), itens: linhas }] : []}
           filhosDe={new Map()} ctx={ctx} mostrarConcluidas colunas={colunas}
           vazio={(
             <div className="py-16 text-center px-6">

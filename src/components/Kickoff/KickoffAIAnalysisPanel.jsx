@@ -169,7 +169,7 @@ export default function KickoffAIAnalysisPanel({
         {t('kickoff.ia.gerar')}
       </button>
       {error && (
-        <div className="flex items-center gap-2 justify-center text-xs text-red-400">
+        <div className="flex items-center gap-2 justify-center text-xs text-rl-red">
           <AlertTriangle className="w-3.5 h-3.5" /> {error}
         </div>
       )}

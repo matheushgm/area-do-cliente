@@ -41,9 +41,9 @@ export default function ResultCard({ content, index }) {
       const count = countMatch ? parseInt(countMatch[1]) : 0
       const isOver = count > 30
       return (
-        <p key={i} className={`text-xs font-mono pl-4 leading-5 ${isOver ? 'text-red-400' : 'text-rl-text'}`}>
+        <p key={i} className={`text-xs font-mono pl-4 leading-5 ${isOver ? 'text-rl-red' : 'text-rl-text'}`}>
           {line.trim()}
-          {isOver && <span className="ml-1 text-red-400 font-bold">{t('googleAds.resultado.excede', { n: 30 })}</span>}
+          {isOver && <span className="ml-1 text-rl-red font-bold">{t('googleAds.resultado.excede', { n: 30 })}</span>}
         </p>
       )
     }
@@ -53,9 +53,9 @@ export default function ResultCard({ content, index }) {
       const count = countMatch ? parseInt(countMatch[1]) : 0
       const isOver = count > 90
       return (
-        <p key={i} className={`text-xs font-mono pl-4 leading-5 ${isOver ? 'text-red-400' : 'text-rl-subtle'}`}>
+        <p key={i} className={`text-xs font-mono pl-4 leading-5 ${isOver ? 'text-rl-red' : 'text-rl-subtle'}`}>
           {line.trim()}
-          {isOver && <span className="ml-1 text-red-400 font-bold">{t('googleAds.resultado.excede', { n: 90 })}</span>}
+          {isOver && <span className="ml-1 text-rl-red font-bold">{t('googleAds.resultado.excede', { n: 90 })}</span>}
         </p>
       )
     }

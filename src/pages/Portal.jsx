@@ -124,7 +124,7 @@ function LoginScreen({ projectId, onLogged }) {
           </div>
         </div>
         {error && (
-          <p className="flex items-center gap-2 text-sm text-red-400"><AlertTriangle className="w-4 h-4 shrink-0" />{error}</p>
+          <p className="flex items-center gap-2 text-sm text-rl-red"><AlertTriangle className="w-4 h-4 shrink-0" />{error}</p>
         )}
         <button type="submit" disabled={loading || !password} className="btn-primary btn-lg w-full">
           {loading && <Loader2 className="w-4 h-4 animate-spin" />} {t('portal.entrar')}
@@ -148,7 +148,7 @@ function NavItem({ m, active, onPick, badge }) {
     >
       <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-rl-cyan'}`} />
       <span className="truncate flex-1 text-left">{rotuloModulo(t, m)}</span>
-      {badge > 0 && <span className={`text-2xs font-bold tabular-nums px-1.5 min-w-[20px] h-5 rounded-full inline-flex items-center justify-center ${isActive ? 'bg-white/25 text-white' : 'bg-amber-500 text-white'}`}>{badge}</span>}
+      {badge > 0 && <span className={`text-2xs font-bold tabular-nums px-1.5 min-w-[20px] h-5 rounded-full inline-flex items-center justify-center ${isActive ? 'bg-white/25 text-white' : 'bg-rl-gold-fill text-white'}`}>{badge}</span>}
     </button>
   )
 }
@@ -243,7 +243,7 @@ export default function Portal() {
   if (error || !data) {
     return (
       <Shell>
-        <p className="flex items-center gap-2 text-sm text-red-400"><AlertTriangle className="w-4 h-4 shrink-0" />{error || t('portal.erroCarregar')}</p>
+        <p className="flex items-center gap-2 text-sm text-rl-red"><AlertTriangle className="w-4 h-4 shrink-0" />{error || t('portal.erroCarregar')}</p>
         <button onClick={logout} className="btn-secondary btn-lg w-full mt-4">{t('portal.voltar')}</button>
       </Shell>
     )
@@ -264,7 +264,7 @@ export default function Portal() {
             <p className="text-sm font-semibold text-rl-text truncate">{data.company}</p>
             <p className="text-2xs text-rl-muted truncate">{t('portal.portalDe', { rotulo: data.label })}</p>
           </div>
-          <button onClick={logout} className="p-2 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10" title={t('portal.sair')}>
+          <button onClick={logout} className="p-2 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10" title={t('portal.sair')}>
             <LogOut className="w-4 h-4" />
           </button>
         </div>

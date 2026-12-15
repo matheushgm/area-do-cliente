@@ -27,7 +27,7 @@ const CONCORRENCIA_CHAVE = { Baixo: 'baixo', Médio: 'medio', Alto: 'alto' }
 const CONCORRENCIA_STYLE = {
   Baixo: 'text-rl-green  bg-rl-green/10  border-rl-green/30',
   Médio: 'text-rl-gold   bg-rl-gold/10   border-rl-gold/30',
-  Alto:  'text-red-400   bg-red-400/10   border-red-400/30',
+  Alto:  'text-rl-red   bg-rl-red/10   border-rl-red/30',
 }
 
 function newKeyword() {
@@ -165,7 +165,7 @@ function KeywordRow({ kw, onUpdate, onRemove, isOnly }) {
       <button
         onClick={onRemove}
         disabled={isOnly}
-        className="w-8 h-8 flex items-center justify-center rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all disabled:opacity-20 disabled:cursor-not-allowed"
+        className="w-8 h-8 flex items-center justify-center rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all disabled:opacity-20 disabled:cursor-not-allowed"
       >
         <Trash2 className="w-3.5 h-3.5" />
       </button>
@@ -201,7 +201,7 @@ function KeywordGroupCard({ group, index, onUpdateName, onAddKeyword, onRemoveKe
           <button
             onClick={onRemoveGroup}
             disabled={!canRemoveGroup}
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all disabled:opacity-20 disabled:cursor-not-allowed"
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all disabled:opacity-20 disabled:cursor-not-allowed"
             title={t('googleAds.removerGrupo')}
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -576,7 +576,7 @@ Use as informações do CONTEXTO COMPLETO DO CLIENTE (empresa, produto, personas
 
       {/* Error */}
       {error && (
-        <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 text-red-400 text-sm">
+        <div className="flex items-start gap-2 bg-rl-red/10 border border-rl-red/20 rounded-xl px-4 py-3 text-rl-red text-sm">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>

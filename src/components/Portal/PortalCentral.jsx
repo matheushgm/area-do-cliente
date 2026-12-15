@@ -68,7 +68,7 @@ function Cartao({ item, onAbrir, podeDecidir, onAprovarRapido, decidindo }) {
           {item.status === 'pendente' && podeDecidir ? (
             <div className="flex items-center gap-1.5">
               <button type="button" onClick={onAbrir} className="text-xs font-semibold px-2.5 py-1.5 rounded-lg text-rl-muted hover:text-rl-text hover:bg-rl-surface">Ver</button>
-              <button type="button" disabled={decidindo} onClick={onAprovarRapido} className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center gap-1 disabled:opacity-60">
+              <button type="button" disabled={decidindo} onClick={onAprovarRapido} className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rl-green-fill hover:brightness-110 text-white inline-flex items-center gap-1 disabled:opacity-60">
                 {decidindo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" strokeWidth={3} />} Aprovar
               </button>
             </div>
@@ -167,10 +167,10 @@ function Decisao({ item, podeDecidir, onDecidir }) {
           <span className="text-xs font-semibold text-rl-muted">Como deveria ficar?</span>
           <textarea rows={3} value={sugestao} onChange={(e) => setSugestao(e.target.value)} className="input-field w-full mt-1 text-sm" placeholder="Ex.: usar o azul do logo e trocar a foto pela da loja" />
         </label>
-        {erro && <p className="text-xs font-semibold text-red-500">{erro}</p>}
+        {erro && <p className="text-xs font-semibold text-rl-red">{erro}</p>}
         <div className="flex gap-2">
           <button type="button" onClick={() => setModo(null)} className="btn-secondary flex-1">Voltar</button>
-          <button type="button" disabled={enviando || !motivo.trim() || !sugestao.trim()} onClick={() => decidir('reprovado', { motivo: motivo.trim(), sugestao: sugestao.trim() })} className="flex-1 text-sm font-semibold rounded-xl px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white disabled:opacity-50 inline-flex items-center justify-center gap-2">
+          <button type="button" disabled={enviando || !motivo.trim() || !sugestao.trim()} onClick={() => decidir('reprovado', { motivo: motivo.trim(), sugestao: sugestao.trim() })} className="flex-1 text-sm font-semibold rounded-xl px-4 py-2.5 bg-rl-red-fill hover:brightness-110 text-white disabled:opacity-50 inline-flex items-center justify-center gap-2">
             {enviando && <Loader2 className="w-4 h-4 animate-spin" />} Enviar pedido de ajuste
           </button>
         </div>
@@ -183,10 +183,10 @@ function Decisao({ item, podeDecidir, onDecidir }) {
         <p className="text-sm font-semibold text-rl-text">Ajuste o texto e aprove</p>
         <textarea autoFocus rows={12} value={texto} onChange={(e) => setTexto(e.target.value)} className="input-field w-full text-sm font-mono leading-relaxed" />
         <p className="text-xs text-rl-muted">O time recebe o seu texto e mantém o original guardado.</p>
-        {erro && <p className="text-xs font-semibold text-red-500">{erro}</p>}
+        {erro && <p className="text-xs font-semibold text-rl-red">{erro}</p>}
         <div className="flex gap-2">
           <button type="button" onClick={() => setModo(null)} className="btn-secondary flex-1">Cancelar</button>
-          <button type="button" disabled={enviando || !texto.trim()} onClick={() => decidir('aprovado', { conteudo: texto })} className="flex-1 text-sm font-semibold rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50 inline-flex items-center justify-center gap-2">
+          <button type="button" disabled={enviando || !texto.trim()} onClick={() => decidir('aprovado', { conteudo: texto })} className="flex-1 text-sm font-semibold rounded-xl px-4 py-2.5 bg-rl-green-fill hover:brightness-110 text-white disabled:opacity-50 inline-flex items-center justify-center gap-2">
             {enviando && <Loader2 className="w-4 h-4 animate-spin" />} Aprovar com ajustes
           </button>
         </div>
@@ -195,14 +195,14 @@ function Decisao({ item, podeDecidir, onDecidir }) {
   }
   return (
     <div className="space-y-2.5">
-      <button type="button" disabled={enviando} onClick={() => decidir('aprovado')} className="w-full text-sm font-semibold rounded-xl px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center justify-center gap-2 disabled:opacity-60">
+      <button type="button" disabled={enviando} onClick={() => decidir('aprovado')} className="w-full text-sm font-semibold rounded-xl px-4 py-3 bg-rl-green-fill hover:brightness-110 text-white inline-flex items-center justify-center gap-2 disabled:opacity-60">
         {enviando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" strokeWidth={3} />} Aprovar
       </button>
       {item.kind === 'copy' && (
         <button type="button" onClick={() => setModo('editar')} className="btn-secondary btn-lg w-full"><Pencil className="w-4 h-4" /> Editar o texto e aprovar</button>
       )}
       <button type="button" onClick={() => setModo('ajuste')} className="btn-danger btn-lg w-full"><MessageSquareWarning className="w-4 h-4" /> Pedir ajuste</button>
-      {erro && <p className="text-xs font-semibold text-red-500">{erro}</p>}
+      {erro && <p className="text-xs font-semibold text-rl-red">{erro}</p>}
       <p className="text-2xs text-rl-muted text-center pt-1">Atalhos: A aprova · ← → navegam · Esc fecha</p>
     </div>
   )
@@ -327,7 +327,7 @@ export default function PortalCentral({ projectId, token, level, central }) {
   if (erro && !itens.length) {
     return (
       <div className="glass-card p-8 text-center space-y-3">
-        <AlertCircle className="w-8 h-8 mx-auto text-red-400" />
+        <AlertCircle className="w-8 h-8 mx-auto text-rl-red" />
         <p className="text-sm text-rl-text">{erro}</p>
         <button type="button" onClick={recarregar} className="btn-secondary">Tentar de novo</button>
       </div>
@@ -353,11 +353,11 @@ export default function PortalCentral({ projectId, token, level, central }) {
         </div>
         <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-4">
           <div className="rounded-xl p-3 sm:p-4" style={{ background: 'rgba(245, 158, 11, 0.10)' }}>
-            <p className="text-2xs sm:text-xs font-semibold text-amber-700 dark:text-amber-400">Esperando você</p>
+            <p className="text-2xs sm:text-xs font-semibold text-rl-gold">Esperando você</p>
             <p className="text-2xl sm:text-3xl font-bold text-rl-text tabular-nums mt-0.5">{totalPend}</p>
           </div>
           <div className="rounded-xl p-3 sm:p-4" style={{ background: 'rgba(16, 185, 129, 0.10)' }}>
-            <p className="text-2xs sm:text-xs font-semibold text-emerald-700 dark:text-emerald-400">Aprovados{mes ? ` em ${nomeDoMes(mes, { curto: true }).toLowerCase()}` : ''}</p>
+            <p className="text-2xs sm:text-xs font-semibold text-rl-green">Aprovados{mes ? ` em ${nomeDoMes(mes, { curto: true }).toLowerCase()}` : ''}</p>
             <p className="text-2xl sm:text-3xl font-bold text-rl-text tabular-nums mt-0.5">{contagem.todos.aprovado}</p>
           </div>
           <div className="rounded-xl p-3 sm:p-4 bg-rl-surface">
@@ -385,8 +385,8 @@ export default function PortalCentral({ projectId, token, level, central }) {
                 <span className="text-sm sm:text-base font-bold text-rl-text">{c.label}</span>
               </span>
               <span className="mt-2 sm:mt-2.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-3 gap-y-1 text-2xs sm:text-xs">
-                <span className={`inline-flex items-center gap-1 font-semibold whitespace-nowrap ${n.pendente ? 'text-amber-700 dark:text-amber-400' : 'text-rl-muted'}`}><Clock className="w-3.5 h-3.5 shrink-0" /><b className="tabular-nums">{n.pendente}</b> <span className="sm:hidden">pendentes</span><span className="hidden sm:inline">para aprovar</span></span>
-                <span className="inline-flex items-center gap-1 font-semibold whitespace-nowrap text-emerald-700 dark:text-emerald-400"><CheckCircle2 className="w-3.5 h-3.5 shrink-0" /><b className="tabular-nums">{n.aprovado}</b> {n.aprovado === 1 ? 'aprovado' : 'aprovados'}</span>
+                <span className={`inline-flex items-center gap-1 font-semibold whitespace-nowrap ${n.pendente ? 'text-rl-gold' : 'text-rl-muted'}`}><Clock className="w-3.5 h-3.5 shrink-0" /><b className="tabular-nums">{n.pendente}</b> <span className="sm:hidden">pendentes</span><span className="hidden sm:inline">para aprovar</span></span>
+                <span className="inline-flex items-center gap-1 font-semibold whitespace-nowrap text-rl-green"><CheckCircle2 className="w-3.5 h-3.5 shrink-0" /><b className="tabular-nums">{n.aprovado}</b> {n.aprovado === 1 ? 'aprovado' : 'aprovados'}</span>
               </span>
             </button>
           )
@@ -437,7 +437,7 @@ export default function PortalCentral({ projectId, token, level, central }) {
 
       {aviso && (
         <div className="fixed bottom-5 right-5 z-[60] glass-card px-4 py-3 shadow-xl flex items-center gap-2 text-sm text-rl-text animate-slide-up">
-          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" /> {aviso}
+          <CheckCircle2 className="w-4 h-4 text-rl-green shrink-0" /> {aviso}
         </div>
       )}
     </div>

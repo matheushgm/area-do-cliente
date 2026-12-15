@@ -36,13 +36,13 @@ const FUNIL_OPTIONS = [
 const NIVEL_COLORS = {
   baixo: 'text-rl-green bg-rl-green/10 border-rl-green/30',
   medio: 'text-rl-gold  bg-rl-gold/10  border-rl-gold/30',
-  alto:  'text-red-400  bg-red-400/10  border-red-400/30',
+  alto:  'text-rl-red  bg-rl-red/10  border-rl-red/30',
 }
 
 // Rótulo e placeholder de cada quadrante: estrategia.swot.<key>.{label,placeholder}
 const SWOT_CONFIG = [
   { key: 'forcas',        icon: TrendingUp,   border: 'border-rl-green/30', bg: 'bg-rl-green/5',  text: 'text-rl-green' },
-  { key: 'fraquezas',     icon: AlertTriangle, border: 'border-red-400/30',  bg: 'bg-red-400/5',   text: 'text-red-400' },
+  { key: 'fraquezas',     icon: AlertTriangle, border: 'border-rl-red/30',  bg: 'bg-rl-red/5',   text: 'text-rl-red' },
   { key: 'oportunidades', icon: Target,        border: 'border-rl-blue/30',  bg: 'bg-rl-blue/5',   text: 'text-rl-blue' },
   { key: 'ameacas',       icon: Shield,        border: 'border-rl-gold/30',  bg: 'bg-rl-gold/5',   text: 'text-rl-gold' },
 ]
@@ -505,7 +505,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
               {/* Remover concorrente */}
               <button
                 onClick={() => removeConcorrente(c.id)}
-                className="flex items-center gap-1.5 text-xs text-red-400 hover:text-red-300 transition-colors"
+                className="flex items-center gap-1.5 text-xs text-rl-red hover:text-rl-red transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {t('estrategia.benchmark.remover')}
@@ -530,7 +530,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
           icon={Shield}
           title={t('estrategia.riscos.titulo')}
           subtitle={t('estrategia.riscos.subtitulo')}
-          color="text-red-400"
+          color="text-rl-red"
         />
 
         {riscos.length > 0 && (
@@ -573,7 +573,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
                 </select>
                 <button
                   onClick={() => removeRisco(r.id)}
-                  className="p-2 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                  className="p-2 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -621,7 +621,7 @@ export default function EstrategiaV2Module({ project, onSave }) {
                   <div className="space-y-2">
                     {[
                       { key: 'resultado', label: t('estrategia.icps.deseja'), color: 'bg-rl-green/10 text-rl-green' },
-                      { key: 'objecoes',  label: t('estrategia.icps.objecao'), color: 'bg-red-400/10 text-red-400' },
+                      { key: 'objecoes',  label: t('estrategia.icps.objecao'), color: 'bg-rl-red/10 text-rl-red' },
                       { key: 'medos',     label: t('estrategia.icps.medo'),    color: 'bg-rl-gold/10 text-rl-gold' },
                       { key: 'sonhos',    label: t('estrategia.icps.sonha'),   color: 'bg-rl-purple/10 text-rl-purple' },
                     ].map(({ key, label, color }) => {
@@ -715,8 +715,8 @@ export default function EstrategiaV2Module({ project, onSave }) {
                 { label: t('estrategia.metas.totalInvestido'), value: fmtBRL(roiResult.totalInvestimento),   color: 'text-rl-text',   bg: 'bg-rl-surface border-rl-border' },
                 { label: t('estrategia.metas.faturamentoAlvo'), value: fmtBRL(roiResult.faturamento),          color: 'text-rl-blue',   bg: 'bg-rl-blue/10 border-rl-blue/20' },
                 { label: t('estrategia.metas.lucroLiquido'), value: fmtBRL(roiResult.lucroLiquido),
-                  color: roiResult.lucroLiquido >= 0 ? 'text-rl-green' : 'text-red-400',
-                  bg:    roiResult.lucroLiquido >= 0 ? 'bg-rl-green/10 border-rl-green/20' : 'bg-red-400/10 border-red-400/20' },
+                  color: roiResult.lucroLiquido >= 0 ? 'text-rl-green' : 'text-rl-red',
+                  bg:    roiResult.lucroLiquido >= 0 ? 'bg-rl-green/10 border-rl-green/20' : 'bg-rl-red/10 border-rl-red/20' },
               ].map(({ label, value, color, bg }) => (
                 <div key={label} className={`rounded-xl border px-4 py-3 ${bg}`}>
                   <p className="text-2xs font-bold text-rl-muted uppercase tracking-wider mb-1">{label}</p>

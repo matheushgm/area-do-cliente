@@ -4,6 +4,7 @@ import { PILLARS_BY_ID } from './KickoffQuestions'
 import { extractScore } from './KickoffScorer'
 import { formatAnswer, severityColor } from './kickoffViewHelpers'
 import { useI18n } from '../../i18n'
+import { corToken } from '../../lib/utils'
 
 // Lista única com todas as perguntas + respostas do questionário, em ordem.
 // Conta também respostas em branco (mostradas com "— sem resposta —").
@@ -52,7 +53,7 @@ export default function KickoffAnswersModal({ questions = [], answers = {}, onCl
           const formatted = formatAnswer(q, raw)
           const partial = extractScore(q, raw)
           const isAnswered = partial != null
-          const partialColor = isAnswered ? severityColor(partial) : '#94A3B8'
+          const partialColor = isAnswered ? severityColor(partial) : corToken('muted')
           const pillarLabels = (q.pillarIds || [])
             .map((pid) => PILLARS_BY_ID[pid]?.short || pid)
             .join(' · ')

@@ -52,7 +52,7 @@ function ContactCard({ contact, onDelete, onDragStart }) {
           onClick={() => onDelete(contact.id)}
           title={t('crm.removerContato')}
           aria-label={t('crm.removerContato')}
-          className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-rl-muted hover:text-red-400 transition-all shrink-0"
+          className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-rl-muted hover:text-rl-red transition-all shrink-0"
         >
           <X className="w-3 h-3" />
         </button>
@@ -226,7 +226,7 @@ function KanbanColumn({ stage, contacts, draggingId, onDragStart, onDrop, onAddC
             <button onClick={() => onEditStage(stage)} title={t('crm.etapa.editar')} aria-label={t('crm.etapa.editar')} className="p-1 rounded text-rl-muted hover:text-rl-text transition-colors">
               <Edit2 className="w-3 h-3" />
             </button>
-            <button onClick={() => onDeleteStage(stage.id)} title={t('crm.etapa.excluir')} aria-label={t('crm.etapa.excluir')} className="p-1 rounded text-rl-muted hover:text-red-400 transition-colors">
+            <button onClick={() => onDeleteStage(stage.id)} title={t('crm.etapa.excluir')} aria-label={t('crm.etapa.excluir')} className="p-1 rounded text-rl-muted hover:text-rl-red transition-colors">
               <Trash2 className="w-3 h-3" />
             </button>
           </div>

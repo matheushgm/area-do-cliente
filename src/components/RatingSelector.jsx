@@ -17,7 +17,7 @@ const OPTS = [
   {
     id:     'ruim',
     label:  'ui.avaliacao.ruim',
-    active: 'text-red-400 bg-red-400/15 border-red-400/40',
+    active: 'text-rl-red bg-rl-red/15 border-rl-red/40',
   },
 ]
 

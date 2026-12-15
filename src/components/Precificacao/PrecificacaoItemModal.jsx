@@ -155,9 +155,9 @@ export default function PrecificacaoItemModal({
       {/* Preview ao vivo */}
       <div className="mt-4 pt-4 border-t border-rl-border">
         {result.erro ? (
-          <div className="flex items-start gap-2 p-3 rounded-xl bg-red-400/10 border border-red-400/30">
-            <AlertTriangle className="w-4 h-4 text-red-400 mt-0.5 shrink-0" />
-            <p className="text-xs text-red-400 font-medium">{result.erro}</p>
+          <div className="flex items-start gap-2 p-3 rounded-xl bg-rl-red/10 border border-rl-red/30">
+            <AlertTriangle className="w-4 h-4 text-rl-red mt-0.5 shrink-0" />
+            <p className="text-xs text-rl-red font-medium">{result.erro}</p>
           </div>
         ) : isSaas ? (
           <SaasPreviewBlock result={result} />

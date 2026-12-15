@@ -68,7 +68,7 @@ export default function CreativeCard({ content, index, type, companyName, onChan
               <button
                 onClick={cancelEdit}
                 title={t('criativos.card.cancelarEdicao')}
-                className="flex items-center gap-1.5 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-red-400 transition-all"
+                className="flex items-center gap-1.5 text-2xs px-2.5 py-1 rounded-lg bg-rl-surface text-rl-muted hover:text-rl-red transition-all"
               >
                 <X className="w-3 h-3" />
                 {t('comum.cancelar')}

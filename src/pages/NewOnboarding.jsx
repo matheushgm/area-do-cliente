@@ -181,7 +181,7 @@ function DynamicList({ items, onChange, placeholder, withRole = false, roleLabel
           ) : (
             <input value={item} onChange={(e) => update(i, e.target.value)} placeholder={placeholder} className="input-field flex-1" />
           )}
-          <button type="button" onClick={() => remove(i)} aria-label={t('comum.remover')} className="p-2.5 rounded-xl text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all shrink-0">
+          <button type="button" onClick={() => remove(i)} aria-label={t('comum.remover')} className="p-2.5 rounded-xl text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all shrink-0">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -222,7 +222,7 @@ function FileUpload({ label, file, onChange, description }) {
               <p className="text-sm font-medium text-rl-text">{file.name}</p>
               <p className="text-xs text-rl-muted">{t('onboarding.kb', { n: (file.size / 1024).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}</p>
             </div>
-            <button type="button" onClick={(e) => { e.stopPropagation(); onChange(null) }} aria-label={t('onboarding.removerArquivo')} className="ml-auto p-1 rounded text-rl-muted hover:text-red-400">
+            <button type="button" onClick={(e) => { e.stopPropagation(); onChange(null) }} aria-label={t('onboarding.removerArquivo')} className="ml-auto p-1 rounded text-rl-muted hover:text-rl-red">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -633,7 +633,7 @@ export default function NewOnboarding() {
               <div key={s.id} className="flex items-center gap-1">
                 <div className="flex flex-col items-center gap-1 min-w-[52px]">
                   <div className={`step-indicator
-                    ${isCompleted ? 'bg-rl-green text-white' : ''}
+                    ${isCompleted ? 'bg-rl-green-fill text-white' : ''}
                     ${isCurrent && !isCompleted ? 'bg-gradient-rl text-white scale-110' : ''}
                     ${!isCurrent && !isCompleted ? 'bg-rl-surface text-rl-muted border border-rl-border' : ''}
                   `}>
@@ -1020,7 +1020,7 @@ export default function NewOnboarding() {
                           >
                             {/* Badge de recomendação no canto — fica visível mesmo selecionado */}
                             {recommended && (
-                              <span className="absolute -top-2 -right-2 px-2 py-0.5 rounded-full text-2xs font-bold uppercase tracking-wider bg-rl-green text-white shadow-sm">
+                              <span className="absolute -top-2 -right-2 px-2 py-0.5 rounded-full text-2xs font-bold uppercase tracking-wider bg-rl-green-fill text-white shadow-sm">
                                 {t('onboarding.recomendado')}
                               </span>
                             )}

@@ -3,6 +3,7 @@
 //   • imagens e vídeos = peças prontas enviadas pra aprovação (api/anuncios-aprovacao.js);
 //   • páginas = landing pages enviadas pra aprovação (mesma API das peças).
 // Puro, sem React: a tela só desenha o que sai daqui.
+import { corToken } from './utils'
 
 export const CATEGORIAS = [
   { id: 'roteiro', label: 'Roteiros', singular: 'roteiro' },
@@ -12,9 +13,9 @@ export const CATEGORIAS = [
 ]
 
 export const STATUS = {
-  pendente: { label: 'Para aprovar', cor: '#B45309', fundo: '#FEF3C7' },
-  aprovado: { label: 'Aprovado', cor: '#15803D', fundo: '#D1FAE5' },
-  reprovado: { label: 'Pedido de ajuste', cor: '#B91C1C', fundo: '#FEE2E2' },
+  pendente: { label: 'Para aprovar', cor: corToken('gold'), fundo: corToken('gold', 0.12) },
+  aprovado: { label: 'Aprovado', cor: corToken('green'), fundo: corToken('green', 0.12) },
+  reprovado: { label: 'Pedido de ajuste', cor: corToken('red'), fundo: corToken('red', 0.12) },
 }
 
 const statusValido = (s) => (s === 'aprovado' || s === 'reprovado' ? s : 'pendente')

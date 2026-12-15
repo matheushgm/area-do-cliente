@@ -10,6 +10,7 @@ import KickoffAnswersModal from './KickoffAnswersModal'
 import KickoffFunnelRecommendationsPanel from './KickoffFunnelRecommendationsPanel'
 import { PILLARS_BY_ID } from './KickoffQuestions'
 import { useI18n } from '../../i18n'
+import { corToken } from '../../lib/utils'
 
 export default function KickoffResultView({
   project,
@@ -23,7 +24,7 @@ export default function KickoffResultView({
 }) {
   const { t } = useI18n()
   const [answersModalOpen, setAnswersModalOpen] = useState(false)
-  const stageColor = kickoff.stageColor || '#7C3AED'
+  const stageColor = kickoff.stageColor || corToken('fill')
   const businessLabel = ['b2b', 'b2c', 'hibrido'].includes(kickoff.businessType)
     ? t(`kickoff.tipos.${kickoff.businessType}.completo`)
     : kickoff.businessType

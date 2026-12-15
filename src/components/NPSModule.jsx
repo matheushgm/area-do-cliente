@@ -17,10 +17,10 @@ import {
 // avança. Como o número é indeterminado, tema e ícone são cíclicos por posição
 // — mesmo princípio do SQUAD_COLORS.
 const MARCO_THEMES = [
-  { text: 'text-rl-purple', bg: 'bg-rl-purple/10', border: 'border-rl-purple/25', badge: 'bg-rl-fill text-white', btn: 'bg-rl-fill hover:bg-rl-purple/90 text-white' },
-  { text: 'text-rl-blue',   bg: 'bg-rl-blue/10',   border: 'border-rl-blue/25',   badge: 'bg-rl-blue text-white',   btn: 'bg-rl-blue hover:bg-rl-blue/90 text-white' },
+  { text: 'text-rl-purple', bg: 'bg-rl-purple/10', border: 'border-rl-purple/25', badge: 'bg-rl-fill text-white', btn: 'bg-rl-fill hover:bg-rl-fill-hover text-white' },
+  { text: 'text-rl-blue',   bg: 'bg-rl-blue/10',   border: 'border-rl-blue/25',   badge: 'bg-rl-fill text-white',   btn: 'bg-rl-fill hover:bg-rl-fill-hover text-white' },
   { text: 'text-rl-gold',   bg: 'bg-rl-gold/10',   border: 'border-rl-gold/25',   badge: 'bg-rl-gold text-rl-bg',   btn: 'bg-rl-gold hover:bg-rl-gold/90 text-rl-bg' },
-  { text: 'text-rl-green',  bg: 'bg-rl-green/10',  border: 'border-rl-green/25',  badge: 'bg-rl-green text-white',  btn: 'bg-rl-green hover:bg-rl-green/90 text-white' },
+  { text: 'text-rl-green',  bg: 'bg-rl-green/10',  border: 'border-rl-green/25',  badge: 'bg-rl-green-fill text-white',  btn: 'bg-rl-green-fill hover:brightness-110 text-white' },
 ]
 
 const MARCO_ICONS = [Rocket, TrendingUp, Award, Star]
@@ -46,13 +46,13 @@ const SEM_NOME = 'Sem nome'
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function getNPSCategory(score) {
-  if (score <= 6) return { label: tGlobal('nps.categoria.detrator'), color: 'text-red-400',  bg: 'bg-red-400/10',  border: 'border-red-400/20',  Icon: ThumbsDown }
+  if (score <= 6) return { label: tGlobal('nps.categoria.detrator'), color: 'text-rl-red',  bg: 'bg-rl-red/10',  border: 'border-rl-red/20',  Icon: ThumbsDown }
   if (score <= 8) return { label: tGlobal('nps.categoria.neutro'),   color: 'text-rl-gold',  bg: 'bg-rl-gold/10',  border: 'border-rl-gold/20',  Icon: Minus      }
   return              { label: tGlobal('nps.categoria.promotor'), color: 'text-rl-green', bg: 'bg-rl-green/10', border: 'border-rl-green/20', Icon: ThumbsUp   }
 }
 
 function getActionLabel(score) {
-  if (score <= 6) return { text: tGlobal('nps.acao.detrator'), color: 'text-red-400', bg: 'bg-red-400/5', border: 'border-red-400/15' }
+  if (score <= 6) return { text: tGlobal('nps.acao.detrator'), color: 'text-rl-red', bg: 'bg-rl-red/5', border: 'border-rl-red/15' }
   if (score <= 8) return { text: tGlobal('nps.acao.neutro'), color: 'text-rl-gold', bg: 'bg-rl-gold/5', border: 'border-rl-gold/15' }
   return              { text: tGlobal('nps.acao.promotor'), color: 'text-rl-green', bg: 'bg-rl-green/5', border: 'border-rl-green/15' }
 }
@@ -129,7 +129,7 @@ function NPSForm({ tw, onSubmit, onCancel }) {
         {['nota', 'diagnostico', 'avaliacao', 'encerramento'].map((k) => t(`nps.form.passos.${k}`)).map((s, i) => (
           <div key={i} className="flex items-center gap-2">
             <div className={`flex items-center justify-center w-6 h-6 rounded-full text-2xs font-bold transition-all ${
-              i < step ? 'bg-rl-green text-white' : i === step ? tw.badge : 'bg-rl-surface text-rl-muted border border-rl-border'
+              i < step ? 'bg-rl-green-fill text-white' : i === step ? tw.badge : 'bg-rl-surface text-rl-muted border border-rl-border'
             }`}>
               {i < step ? '✓' : i + 1}
             </div>
@@ -444,7 +444,7 @@ function MarcoCard({ marco, index, onAddResponse, onClearAll, onCopyLink, isCopi
             <button
               onClick={onDelete}
               title={t('nps.excluirMarco')}
-              className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-colors"
+              className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -465,7 +465,7 @@ function MarcoCard({ marco, index, onAddResponse, onClearAll, onCopyLink, isCopi
                 </p>
                 <button
                   onClick={onClearAll}
-                  className="text-2xs text-red-400/70 hover:text-red-400 transition-colors"
+                  className="text-2xs text-rl-red/70 hover:text-rl-red transition-colors"
                 >
                   {t('nps.limparTudo')}
                 </button>
@@ -536,7 +536,7 @@ function NPSSummary({ marcos }) {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="text-center">
           <p className="text-2xs text-rl-muted mb-1">{t('nps.resumo.npsScore')}</p>
-          <p className={`text-2xl font-black ${npsScore >= 50 ? 'text-rl-green' : npsScore >= 0 ? 'text-rl-gold' : 'text-red-400'}`}>
+          <p className={`text-2xl font-black ${npsScore >= 50 ? 'text-rl-green' : npsScore >= 0 ? 'text-rl-gold' : 'text-rl-red'}`}>
             {npsScore > 0 ? `+${npsScore}` : npsScore}
           </p>
         </div>
@@ -550,7 +550,7 @@ function NPSSummary({ marcos }) {
         </div>
         <div className="text-center">
           <p className="text-2xs text-rl-muted mb-1">{t('nps.resumo.detratores')}</p>
-          <p className="text-2xl font-black text-red-400">{detratores}</p>
+          <p className="text-2xl font-black text-rl-red">{detratores}</p>
         </div>
       </div>
     </div>
@@ -730,10 +730,10 @@ export default function NPSModule({ project }) {
       <div className="glass-card p-4 space-y-3">
         <p className="text-xs font-bold text-rl-muted uppercase tracking-wide">{t('nps.comoUsar')}</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-          <div className="flex items-start gap-2 p-2.5 rounded-xl bg-red-400/5 border border-red-400/15">
-            <ThumbsDown className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2 p-2.5 rounded-xl bg-rl-red/5 border border-rl-red/15">
+            <ThumbsDown className="w-4 h-4 text-rl-red shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-red-400">{t('nps.faixaDetrator')}</p>
+              <p className="font-semibold text-rl-red">{t('nps.faixaDetrator')}</p>
               <p className="text-rl-muted mt-0.5">{t('nps.acao.detrator')}</p>
             </div>
           </div>

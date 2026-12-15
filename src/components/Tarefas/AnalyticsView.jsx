@@ -8,9 +8,10 @@ import { fmtDiaMes } from '../../lib/vertatask'
 import { useI18n } from '../../i18n'
 import Kpi from '../UI/Kpi'
 import Section from '../UI/Section'
+import { corToken } from '../../lib/utils'
 
 const PERIODOS = [7, 14, 30, 90]
-const COR_PRIO = { urgent: '#E2564B', high: '#C99A2E', normal: '#518CFF', low: '#9AA0B2', sem: '#C2C6D2' }
+const COR_PRIO = { urgent: corToken('red'), high: corToken('yellow'), normal: corToken('blue'), low: corToken('muted'), sem: corToken('muted', 0.5) }
 
 function BarrasH({ linhas, cor = 'rgb(var(--ln-accent))', vazio }) {
   const { t } = useI18n()

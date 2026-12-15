@@ -5,13 +5,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Loader2, Download, X, Lock } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
-import { TIPOS_TAREFA, rotuloTipoTarefa, pessoaDoPerfil } from '../../lib/tarefas'
+import { TIPOS_TAREFA, rotuloTipoTarefa, pessoaDoPerfil, COR_NEUTRA } from '../../lib/tarefas'
 import { PERIODOS, intervaloDoPeriodo, diasDoIntervalo, agregarHoras, fmtDuracao, fmtHoras, partesPorDia } from '../../lib/tempo'
 import { useAoMudarTempo, useAgora } from '../../hooks/useTimer'
 import { Avatar, FOCO } from './Campos'
 import { useI18n } from '../../i18n'
 import Kpi from '../UI/Kpi'
 import Section from '../UI/Section'
+import { corToken } from '../../lib/utils'
 
 const LOTE = 1000
 const COR_TIPO = new Map(TIPOS_TAREFA.map((x) => [x.key, x.cor]))
@@ -191,7 +192,7 @@ export default function HorasView({ membros = [], membrosMap = new Map(), pastas
 
   const rotuloCliente = (k) => (k === '__privada' ? t('horas.dash.privada') : k === '__pessoal' ? t('horas.dash.pessoal') : k === '__sem' ? t('horas.dash.semCliente') : pastasMap.get(k)?.nome || t('horas.dash.semCliente'))
   const rotuloTipo = (k) => (k === '__privada' ? t('horas.dash.privada') : k === '__sem' ? t('horas.dash.semTipo') : rotuloTipoTarefa(k))
-  const pessoaDe = (id) => { const m = membrosMap.get(id); return m ? pessoaDoPerfil(m) : { id, nome: '?', iniciais: '?', cor: '#87909e' } }
+  const pessoaDe = (id) => { const m = membrosMap.get(id); return m ? pessoaDoPerfil(m) : { id, nome: '?', iniciais: '?', cor: COR_NEUTRA } }
 
   const exportar = () => {
     if (!dados) return
@@ -253,7 +254,7 @@ export default function HorasView({ membros = [], membrosMap = new Map(), pastas
                 <Section denso title={t('horas.dash.porTipo')}>
                   <BarrasHoras
                     total={ag.total} ativo={filtro.tipo} onFiltrar={(k) => setFiltro((f) => ({ ...f, tipo: k }))}
-                    linhas={ag.porTipo.map((l) => ({ ...l, rotulo: rotuloTipo(l.chave), cor: COR_TIPO.get(l.chave) || (l.chave.startsWith('__') ? '#C2C6D2' : undefined) }))}
+                    linhas={ag.porTipo.map((l) => ({ ...l, rotulo: rotuloTipo(l.chave), cor: COR_TIPO.get(l.chave) || (l.chave.startsWith('__') ? corToken('muted', 0.5) : undefined) }))}
                   />
                 </Section>
                 <Section denso title={t('horas.dash.porPessoa')}>
@@ -265,7 +266,7 @@ export default function HorasView({ membros = [], membrosMap = new Map(), pastas
                 <Section denso title={t('horas.dash.porCliente')} className="lg:col-span-2">
                   <BarrasHoras
                     total={ag.total} ativo={filtro.cliente} onFiltrar={(k) => setFiltro((f) => ({ ...f, cliente: k }))}
-                    linhas={ag.porCliente.map((l) => ({ ...l, rotulo: rotuloCliente(l.chave), icone: l.chave === '__pessoal' || l.chave === '__privada' ? <Lock className="w-3 h-3 text-ln-t4" /> : null, cor: l.chave.startsWith('__') ? '#9AA0B2' : undefined }))}
+                    linhas={ag.porCliente.map((l) => ({ ...l, rotulo: rotuloCliente(l.chave), icone: l.chave === '__pessoal' || l.chave === '__privada' ? <Lock className="w-3 h-3 text-ln-t4" /> : null, cor: l.chave.startsWith('__') ? corToken('muted') : undefined }))}
                   />
                 </Section>
               </div>
@@ -300,7 +301,7 @@ export default function HorasView({ membros = [], membrosMap = new Map(), pastas
                               ) : <span className="inline-flex items-center gap-1 text-ln-t4"><Lock className="w-3 h-3" />{t('horas.dash.privada')}</span>}
                             </td>
                             <td className="px-2 py-2">
-                              {tipo ? <span className="inline-flex items-center h-5 px-2 rounded-full text-2xs font-medium text-white whitespace-nowrap" style={{ backgroundColor: COR_TIPO.get(tipo) || '#87909e' }}>{rotuloTipo(tipo)}</span> : <span className="text-ln-t4">-</span>}
+                              {tipo ? <span className="inline-flex items-center h-5 px-2 rounded-full text-2xs font-medium text-white whitespace-nowrap" style={{ backgroundColor: COR_TIPO.get(tipo) || COR_NEUTRA }}>{rotuloTipo(tipo)}</span> : <span className="text-ln-t4">-</span>}
                             </td>
                             <td className="px-2 py-2 text-ln-t3 truncate max-w-[160px]">{tarefa ? rotuloCliente(clienteDe(tarefa) || '__sem') : '-'}</td>
                             <td className="px-2 py-2">

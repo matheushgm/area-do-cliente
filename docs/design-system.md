@@ -1,7 +1,8 @@
 # Design system da Área do Cliente
 
-Estado em 15/12/2026: **ondas 0 a 5 feitas** (paleta Verta, `ln`/`vt` ligados a ela, `fx` virou o
-padrão do app, uma fonte só, uma escala de texto, raio e sombra e um jogo só de botões e componentes). Este documento registra os estilos que conviviam, o alvo e a ordem da unificação. O catálogo visual fica em `/dev/design` (só em DEV:
+Estado em 15/12/2026: **ondas 0 a 6 feitas** (paleta Verta, `ln`/`vt` ligados a ela, `fx` virou o
+padrão do app, uma fonte só, uma escala de texto, raio e sombra, um jogo só de botões e componentes e nenhuma
+cor fixa nas telas). Este documento registra os estilos que conviviam, o alvo e a ordem da unificação. O catálogo visual fica em `/dev/design` (só em DEV:
 `npm run dev` e abrir a rota); ele lê as cores do CSS real, então mostra o efeito de cada mudança.
 
 ## Por que há tantos estilos
@@ -13,8 +14,8 @@ então cada sessão nova escolhia um.
 
 ## Os estilos que havia (retrato de 14/12/2026, antes da onda 1)
 
-Hoje restam a base `rl`, a variante densa `ln` (Atividades, VertaTask), o bento e as telas sem tema;
-o viewer do Dashboard segue os mesmos valores numa cópia.
+Hoje restam a base `rl` e a variante densa `ln` (Atividades, VertaTask); o bento é só um layout, com as
+mesmas cores; o viewer do Dashboard segue os mesmos valores numa cópia.
 
 | Estilo | Escopo | Tokens | Fonte | Onde |
 |---|---|---|---|---|
@@ -55,9 +56,10 @@ Medido em 14/12/2026 (429 arquivos de `src/`, sem `dev/` e `Dev*`):
 | raio fora da escala | 16 | 11 |
 | modal à mão | 19 | 19 |
 
-166 arquivos já não têm desvio. Hex que **não** é desvio de tela e fica de fora da meta: cor de
-dado (status e prioridade do ClickUp em `src/lib/tarefas.js`, cores de canal), e os PDFs
-(`src/utils/exportPDF.js`, `src/lib/*PDF.js`), que são HTML impresso e terão a sua própria etapa.
+Em 15/12/2026, depois da onda 6: **zero** hex, paleta crua, texto e raio fora da escala; restam os 19 modais
+montados à mão. Cor fixa que **não** é desvio está na lista `ISENTOS` do script, cada grupo com o motivo: PDF,
+arte e wireframe do cliente, cor do ClickUp ou do canal, paleta que a pessoa escolhe, cor gravada no banco,
+escala de nota e o logo do Google.
 
 ## O alvo
 
@@ -101,6 +103,14 @@ O `ln` aponta para eles (`--ln-card: var(--rl-card)` etc.), o que unificou as co
 do VertaTask sem tocar em JSX. Ficaram próprios do `ln` a densidade (13px, controles de 28px) e as
 cores de status sem par no `rl` (`--ln-yellow`, `--ln-orange`, `--ln-teal`), que preenchem ícone e
 não são texto. `--ln-t3` e `--ln-t4` são ambos `--rl-muted`.
+
+A onda 6 trouxe mais quatro, iguais nos dois temas: `rl-red-fill` (`#C83439`), `rl-green-fill` (`#1B7A50`) e
+`rl-gold-fill` (`#8A6310`), para fundo com texto branco (todos acima de 5:1), e `rl-yellow` (`#F6C344`), para cartão
+amarelo com texto navy e para barra ou ponto de atenção. **Regra:** texto branco só sobre `*-fill` ou `rl-navy`;
+`rl-red`, `rl-green`, `rl-gold` e `rl-purple` são cor de texto e de fundo suave (`/10`), porque clareiam no escuro.
+
+Em `style` e atributo de SVG, `corToken('purple', 0.12)` (`src/lib/utils.js`) devolve o token com alfa. Não
+concatene alfa em hex (`${cor}15`).
 
 ### Fontes
 
@@ -164,8 +174,11 @@ Cada onda é um PR, conferido no claro e no escuro, com o `--resumo` antes e dep
 5. ✅ **Componentes de `UI/`** (15/12/2026): mais de 100 combinações de tamanho de `btn-*` viraram três, 129 botões
    montados à mão passaram para as classes, e as cópias locais de campo, número, selo, seção, abas e
    lista vazia saíram. O botão sem tamanho ficou mais baixo (48 → 38 px). As ilhas da onda 6 ficaram de fora.
-6. **Ilhas:** os arquivos do topo do inventário (`FunilCanvas`, `Inicial`, `NPSClientForm`,
-   `PedidoPublico`, `Wireframes/`, `Colaboradores/`, `CRMPublico`, `BancoDadosPublico`…).
+6. ✅ **Ilhas** (15/12/2026): mais de 130 arquivos sem cor fixa (hex e paleta crua a zero, fora os isentos).
+   `FunilCanvas`, NPS, Pedido, Vaga, CRM, Banco de dados e os bancos públicos passaram a ter tema escuro: as
+   páginas públicas seguem o tema do aparelho do cliente. Inicial e Colaboradores dividem as peças de
+   `src/components/Inicial/bento.jsx`. O violeta saiu: o que era violeta é o azul da marca. `Wireframes/` ficou
+   isento, porque desenha a página do cliente.
 7. **Guarda:** regra de ESLint contra hex e paleta crua em `className` e `style` (aviso primeiro,
    erro quando o inventário zerar).
 

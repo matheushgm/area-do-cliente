@@ -411,7 +411,7 @@ export default function GrupoAnunciosModal({ projectId, campaignPlan, existingAd
                     <button
                       type="button"
                       onClick={() => removerArquivo(it.uid)}
-                      className="absolute top-1 right-1 p-0.5 rounded bg-black/60 text-white hover:bg-red-500/80"
+                      className="absolute top-1 right-1 p-0.5 rounded bg-black/60 text-white hover:bg-rl-red-fill"
                       title={t('central.grupo.tirarCarrossel')}
                     >
                       <X className="w-3 h-3" />
@@ -504,7 +504,7 @@ export default function GrupoAnunciosModal({ projectId, campaignPlan, existingAd
               type="checkbox"
               checked={enviarAprovacao}
               onChange={(e) => setEnviarAprovacao(e.target.checked)}
-              className="mt-0.5 accent-[#7C3AED]"
+              className="mt-0.5 accent-rl-fill"
             />
             <span>
               <span className="text-xs font-bold text-rl-text uppercase tracking-wide block">{t('central.grupo.enviarAprovacao')}</span>
@@ -516,7 +516,7 @@ export default function GrupoAnunciosModal({ projectId, campaignPlan, existingAd
 
       {/* Rodapé */}
       <div className="mt-4 pt-4 border-t border-rl-border flex items-center justify-between gap-3 flex-wrap">
-        <p className={`text-xs ${erro ? 'text-red-500' : 'text-rl-muted'}`}>
+        <p className={`text-xs ${erro ? 'text-rl-red' : 'text-rl-muted'}`}>
           {erro || (subindo
             ? t('central.grupo.subindo', { feitos: progresso.feitos, total: progresso.total })
             : bloqueio || t('central.grupo.vaiCriar', { count: planos.length }))}
@@ -604,7 +604,7 @@ function Slot({ item, formato, onSoltar, onRemover }) {
             <button
               type="button"
               onClick={() => onRemover(item.uid)}
-              className="absolute top-0.5 right-0.5 p-0.5 rounded bg-black/60 text-white hover:bg-red-500/80"
+              className="absolute top-0.5 right-0.5 p-0.5 rounded bg-black/60 text-white hover:bg-rl-red-fill"
               title={t('central.grupo.tirarArquivo')}
             >
               <Trash2 className="w-2.5 h-2.5" />

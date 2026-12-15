@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react'
 import { Play, Square, Plus, Trash2, ChevronDown } from 'lucide-react'
 import { useTimer, useTempoDaTarefa, useAgora } from '../../hooks/useTimer'
 import { segundosDaEntrada, fmtRelogio, fmtDuracao, lerDuracao } from '../../lib/tempo'
-import { pessoaDoPerfil } from '../../lib/tarefas'
+import { pessoaDoPerfil, COR_NEUTRA } from '../../lib/tarefas'
 import { Avatar, FOCO } from './Campos'
 import { useI18n } from '../../i18n'
 
@@ -124,7 +124,7 @@ export function TimerTarefa({ item, user, membrosMap, onAviso }) {
           {!n && <p className="text-2xs text-ln-t4 py-1">{t('horas.timer.semRegistros')}</p>}
           {tempo.entradas.map((e) => {
             const m = membrosMap?.get(e.user_id)
-            const pessoa = m ? pessoaDoPerfil(m) : { id: e.user_id, nome: '?', iniciais: '?', cor: '#87909e' }
+            const pessoa = m ? pessoaDoPerfil(m) : { id: e.user_id, nome: '?', iniciais: '?', cor: COR_NEUTRA }
             const meuReg = e.user_id === user?.id
             return (
               <div key={e.id} className="group/reg flex items-center gap-2 min-h-[28px] text-xs">

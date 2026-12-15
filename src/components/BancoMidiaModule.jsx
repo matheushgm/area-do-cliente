@@ -77,7 +77,7 @@ function PhotoGrid({ fotos, urlMap, onDelete }) {
               </button>
               <button
                 onClick={() => onDelete(f.id)}
-                className="p-2 rounded-lg bg-red-500/60 hover:bg-red-500/80 text-white transition-all"
+                className="p-2 rounded-lg bg-rl-red-fill hover:brightness-110 text-white transition-all"
                 title={t('comum.remover')}
               >
                 <Trash2 className="w-4 h-4" />

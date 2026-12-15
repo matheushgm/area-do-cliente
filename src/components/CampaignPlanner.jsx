@@ -542,7 +542,7 @@ export default function CampaignPlanner({ project, onSave }) {
             {accounts.length > 1 && (
               <button
                 onClick={() => removeAccount(i)}
-                className="p-1 rounded text-rl-muted/50 hover:text-red-400 transition-colors"
+                className="p-1 rounded text-rl-muted/50 hover:text-rl-red transition-colors"
                 title={t('campanhas.removerConta')}
               >
                 <X className="w-3 h-3" />
@@ -708,7 +708,7 @@ export default function CampaignPlanner({ project, onSave }) {
           <div className="flex items-center gap-5">
             <div className="text-right">
               <p className="text-xs text-rl-muted">{t('campanhas.porDia')}</p>
-              <p className={`text-lg font-bold ${budgetDisponivel > 0 ? 'text-rl-cyan' : 'text-red-400'}`}>
+              <p className={`text-lg font-bold ${budgetDisponivel > 0 ? 'text-rl-cyan' : 'text-rl-red'}`}>
                 {fmtBRL(idealDaily)}
               </p>
               <p className="text-2xs text-rl-muted/60">
@@ -717,7 +717,7 @@ export default function CampaignPlanner({ project, onSave }) {
             </div>
             <div className="text-right">
               <p className="text-xs text-rl-muted">{t('campanhas.total')}</p>
-              <p className={`text-lg font-bold ${budgetDisponivel > 0 ? 'text-rl-green' : 'text-red-400'}`}>
+              <p className={`text-lg font-bold ${budgetDisponivel > 0 ? 'text-rl-green' : 'text-rl-red'}`}>
                 {fmtBRL(budgetDisponivel)}
               </p>
             </div>

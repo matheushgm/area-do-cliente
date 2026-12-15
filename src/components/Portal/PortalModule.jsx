@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { ExternalLink, FileText, Loader2, Star } from 'lucide-react'
 import { rotuloNegocio, rotuloMaturidade, rotuloSegmento, rotuloServico } from '../../lib/constants'
-import { fmtCurrency } from '../../lib/utils'
+import { fmtCurrency, corToken } from '../../lib/utils'
 import { portalFileUrl } from '../../lib/portal'
 import MarkdownView from '../Editor/MarkdownView'
 import { CampanhasView } from '../../pages/CampanhasPublico'
@@ -89,7 +89,7 @@ function Kickoff({ data }) {
   const stage = STAGES.find((s) => s.id === data.stageId)
   const passosIdioma = (data.weaknesses || []).map((w) => NEXT_STEPS[w]?.[data.businessType]).filter(Boolean)
   const nextSteps = passosIdioma.length === (data.nextSteps || []).length ? passosIdioma : (data.nextSteps || [])
-  const color = data.stageColor || '#7C3AED'
+  const color = data.stageColor || corToken('fill')
   return (
     <div className="space-y-4">
       <Section>
@@ -473,7 +473,7 @@ function MetaLab({ data }) {
 }
 
 // ─── Estratégia ──────────────────────────────────────────────────────────────
-const SWOT = [['forcas', 'text-rl-green'], ['fraquezas', 'text-red-400'], ['oportunidades', 'text-rl-blue'], ['ameacas', 'text-rl-gold']]
+const SWOT = [['forcas', 'text-rl-green'], ['fraquezas', 'text-rl-red'], ['oportunidades', 'text-rl-blue'], ['ameacas', 'text-rl-gold']]
 function Estrategia({ data }) {
   const { t } = useI18n()
   const nivel = (n) => (['baixo', 'medio', 'alto'].includes(n) ? t(`portal.estrategia.niveis.${n}`) : n)
@@ -549,7 +549,7 @@ function Nps({ data }) {
       {withResp.map((m) => {
         const score = npsScore(m.respostas)
         return (
-          <Section key={m.id} title={m.label} subtitle={m.descricao} right={score !== null ? <div className="text-right"><p className="text-2xs uppercase tracking-wider text-rl-muted">NPS</p><p className={`text-xl font-bold ${score >= 50 ? 'text-rl-green' : score >= 0 ? 'text-rl-gold' : 'text-red-400'}`}>{score}</p></div> : null}>
+          <Section key={m.id} title={m.label} subtitle={m.descricao} right={score !== null ? <div className="text-right"><p className="text-2xs uppercase tracking-wider text-rl-muted">NPS</p><p className={`text-xl font-bold ${score >= 50 ? 'text-rl-green' : score >= 0 ? 'text-rl-gold' : 'text-rl-red'}`}>{score}</p></div> : null}>
             <div className="space-y-2">
               {m.respostas.map((r) => (
                 <div key={r.id} className="rounded-xl bg-rl-surface p-3">

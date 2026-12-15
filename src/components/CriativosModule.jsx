@@ -1143,7 +1143,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
             <button
               onClick={handleDelete}
               title={t('comum.excluir')}
-              className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+              className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -1237,7 +1237,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                         {u.active ? t('criativos.modulo.ativo') : t('criativos.modulo.inativo')}
                       </button>
                       <button onClick={() => deleteUser(u)} title={t('comum.remover')}
-                        className="p-1 rounded text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all shrink-0">
+                        className="p-1 rounded text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all shrink-0">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1264,9 +1264,9 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
               </div>
 
               {shareError && (
-                <div className="flex items-start gap-2 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2">
-                  <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                  <p className="text-sm text-red-400">{shareError}</p>
+                <div className="flex items-start gap-2 rounded-lg border border-rl-red/30 bg-rl-red/10 px-3 py-2">
+                  <AlertTriangle className="w-4 h-4 text-rl-red shrink-0 mt-0.5" />
+                  <p className="text-sm text-rl-red">{shareError}</p>
                 </div>
               )}
             </div>
@@ -1445,7 +1445,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                     setLastCreativeId(null)
                   }}
                   title={t('comum.excluir')}
-                  className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all"
+                  className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -1676,7 +1676,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
 
               {/* Error */}
               {error && (
-                <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 text-red-400 text-sm">
+                <div className="flex items-start gap-2 bg-rl-red/10 border border-rl-red/20 rounded-xl px-4 py-3 text-rl-red text-sm">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{error}</span>
                 </div>
@@ -1824,7 +1824,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
               type="button"
               onClick={() => setVariacaoRef(null)}
               title={t('criativos.modulo.removerReferencia')}
-              className="p-1 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all shrink-0"
+              className="p-1 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all shrink-0"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -1968,7 +1968,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                   />
                 </div>
                 {qtdInsuficiente && (
-                  <p className="text-2xs text-red-400 leading-snug">
+                  <p className="text-2xs text-rl-red leading-snug">
                     {t(isVideo ? 'criativos.modulo.insuficienteVideo' : 'criativos.modulo.insuficienteEstatico', { qtd: quantidade, blocos: blocosAtuais })}
                   </p>
                 )}
@@ -2103,7 +2103,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                                     deleteCustomDor(dor.id)
                                   }}
                                   title={t('comum.remover')}
-                                  className="p-1 rounded hover:bg-red-400/10 transition-all text-rl-muted hover:text-red-400"
+                                  className="p-1 rounded hover:bg-rl-red/10 transition-all text-rl-muted hover:text-rl-red"
                                 >
                                   <X className="w-3 h-3" />
                                 </button>
@@ -2131,7 +2131,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
                                     </span>
                                     <button
                                       onClick={() => toggleDorType(dor.id, typeId)}
-                                      className="p-0.5 rounded text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition-all shrink-0"
+                                      className="p-0.5 rounded text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all shrink-0"
                                       title={t('comum.remover')}
                                     >
                                       <X className="w-3 h-3" />
@@ -2173,7 +2173,7 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
 
                               {Object.keys(cfg.typeQtys || {}).length === 0 &&
                                 openTypeSelectorDorId !== dor.id && (
-                                  <p className="text-2xs text-red-400">
+                                  <p className="text-2xs text-rl-red">
                                     {t('criativos.modulo.selecioneTipo')}
                                   </p>
                                 )}
@@ -2426,9 +2426,9 @@ function RoteirosValidadosPanel({ project, onGerarVariacoes }) {
       </div>
 
       {error && (
-        <div className="flex items-start gap-2 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 mb-3">
-          <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-          <p className="text-xs text-red-400">{error}</p>
+        <div className="flex items-start gap-2 rounded-lg border border-rl-red/30 bg-rl-red/10 px-3 py-2 mb-3">
+          <AlertTriangle className="w-4 h-4 text-rl-red shrink-0 mt-0.5" />
+          <p className="text-xs text-rl-red">{error}</p>
         </div>
       )}
 

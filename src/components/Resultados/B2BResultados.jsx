@@ -272,7 +272,7 @@ export default function B2BView({ resultados, onUpdate, companyName, roiCalc, ge
                   const alvo = weeklyTargets?.[k]
                   if (!alvo || !wk || wk.parcial || !wk[k]) return ''
                   const r = wk[k] / alvo
-                  return r >= 1 ? 'text-rl-green' : r >= 0.8 ? 'text-rl-gold' : 'text-red-500'
+                  return r >= 1 ? 'text-rl-green' : r >= 0.8 ? 'text-rl-gold' : 'text-rl-red'
                 }
                 const metaTitulo = (k) => (weeklyTargets?.[k] ? t('resultados.tabela.metaSemanal', { n: weeklyTargets[k] }) : undefined)
                 const cel = 'px-3 py-2.5 text-right tabular-nums'
@@ -344,7 +344,7 @@ export default function B2BView({ resultados, onUpdate, companyName, roiCalc, ge
         </div>
         {weeklyTargets && (
           <p className="px-3 py-2 text-xs text-rl-muted border-t border-rl-border/60">
-            {t('resultados.tabela.legenda')} <span className="text-rl-green">{t('resultados.tabela.naMeta')}</span>, <span className="text-rl-gold">{t('resultados.tabela.faixa')}</span>, <span className="text-red-500">{t('resultados.tabela.abaixo')}</span>.
+            {t('resultados.tabela.legenda')} <span className="text-rl-green">{t('resultados.tabela.naMeta')}</span>, <span className="text-rl-gold">{t('resultados.tabela.faixa')}</span>, <span className="text-rl-red">{t('resultados.tabela.abaixo')}</span>.
           </p>
         )}
       </div>

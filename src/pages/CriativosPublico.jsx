@@ -307,9 +307,9 @@ export function CriativosTool({ auth, embedded = false }) {
             />
           </div>
           {error && (
-            <div className="flex items-start gap-2 mt-3 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2">
-              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-              <p className="text-sm text-red-400">{error}</p>
+            <div className="flex items-start gap-2 mt-3 rounded-lg border border-rl-red/30 bg-rl-red/10 px-3 py-2">
+              <AlertTriangle className="w-4 h-4 text-rl-red shrink-0 mt-0.5" />
+              <p className="text-sm text-rl-red">{error}</p>
             </div>
           )}
           <button onClick={login} disabled={!email.trim() || !password || busy}
@@ -441,7 +441,7 @@ export function CriativosTool({ auth, embedded = false }) {
     return (
       <Shell subtitle={ctx?.companyName} embedded={embedded}>
         <div className="glass-card p-8 text-center max-w-md w-full">
-          <AlertTriangle className="w-10 h-10 text-red-400 mx-auto mb-3" />
+          <AlertTriangle className="w-10 h-10 text-rl-red mx-auto mb-3" />
           <h1 className="text-lg font-bold text-rl-text mb-1">{t('criativosPublico.problema')}</h1>
           <p className="text-sm text-rl-muted mb-5">{error}</p>
           <button onClick={() => (ctx ? setStatus('config') : login())} className="btn-primary">
@@ -630,7 +630,7 @@ export function CriativosTool({ auth, embedded = false }) {
                 />
               </div>
               {qtdInsuficiente && (
-                <p className="text-2xs text-red-400 leading-snug">
+                <p className="text-2xs text-rl-red leading-snug">
                   {t(isVideo ? 'criativosPublico.qtdInsuficienteVideo' : 'criativosPublico.qtdInsuficienteEstatico', { qtd: quantidade, blocos })}
                 </p>
               )}
@@ -701,7 +701,7 @@ export function CriativosTool({ auth, embedded = false }) {
                         </div>
                         {dor.isCustom && (
                           <button onClick={(e) => { e.stopPropagation(); setCustomDores((p) => p.filter((d) => d.id !== dor.id)); setDorConfig((p) => { const n = { ...p }; delete n[dor.id]; return n }) }}
-                            className="p-1 rounded hover:bg-red-400/10 text-rl-muted hover:text-red-400 shrink-0">
+                            className="p-1 rounded hover:bg-rl-red/10 text-rl-muted hover:text-rl-red shrink-0">
                             <X className="w-3 h-3" />
                           </button>
                         )}
@@ -773,9 +773,9 @@ export function CriativosTool({ auth, embedded = false }) {
         )}
 
         {error && (
-          <div className="flex items-start gap-2 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2">
-            <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-            <p className="text-sm text-red-400">{error}</p>
+          <div className="flex items-start gap-2 rounded-lg border border-rl-red/30 bg-rl-red/10 px-3 py-2">
+            <AlertTriangle className="w-4 h-4 text-rl-red shrink-0 mt-0.5" />
+            <p className="text-sm text-rl-red">{error}</p>
           </div>
         )}
 

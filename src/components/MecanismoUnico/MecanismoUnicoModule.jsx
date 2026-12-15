@@ -386,7 +386,7 @@ Regras: português brasileiro consultivo, direto, sem jargão vazio. NÃO use tr
             className="btn-secondary btn-sm"
             title={t('mecanismo.linkTitle')}
           >
-            {linkCopied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Link2 className="w-3.5 h-3.5" />}
+            {linkCopied ? <Check className="w-3.5 h-3.5 text-rl-green" /> : <Link2 className="w-3.5 h-3.5" />}
             {linkCopied ? t('mecanismo.linkCopiado') : t('mecanismo.linkCliente')}
           </button>
           <button

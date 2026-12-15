@@ -1,4 +1,4 @@
-import { fmtDate, todayISO } from '../lib/utils'
+import { fmtDate, todayISO, corToken } from '../lib/utils'
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useApp } from '../context/AppContext'
@@ -96,9 +96,9 @@ function ParticipantsSelect({ members, selectedIds, onChange }) {
 // ─── Configuração das 3 assinaturas ──────────────────────────────────────────
 // label/shortLabel são getters do dicionário `atas` (o id é a chave gravada).
 const SIGNATURE_ROLES = [
-  { id: 'account_manager', source: 'internal', color: '#7C3AED' },
-  { id: 'trafego',         source: 'internal', color: '#2563EB' },
-  { id: 'client',          source: 'client',   color: '#059669' },
+  { id: 'account_manager', source: 'internal', color: corToken('fill') },
+  { id: 'trafego',         source: 'internal', color: corToken('fill-hover') },
+  { id: 'client',          source: 'client',   color: corToken('green-fill') },
 ].map((r) => Object.defineProperties(r, {
   label:      { get: () => tGlobal(`atas.papeis.${r.id}`), enumerable: true },
   shortLabel: { get: () => tGlobal(`atas.papeisCurto.${r.id}`), enumerable: true },
@@ -407,7 +407,7 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
                       <button
                         type="button"
                         onClick={() => removeAction(action.id)}
-                        className="p-1 rounded text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition shrink-0"
+                        className="p-1 rounded text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition shrink-0"
                         aria-label={t('atas.removerAcao')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -473,7 +473,7 @@ function MinuteCard({ minute, onOpen, onDelete }) {
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
           <button
             onClick={(e) => { e.stopPropagation(); onDelete(minute) }}
-            className="p-1.5 rounded-lg text-rl-muted hover:text-red-400 hover:bg-red-400/10 transition"
+            className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition"
             aria-label={t('atas.excluirAta')}
           >
             <Trash2 className="w-3.5 h-3.5" />

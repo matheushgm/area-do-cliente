@@ -9,7 +9,7 @@ import MarkdownView from '../components/Editor/MarkdownView'
 import AnexoPreview from '../components/UI/AnexoPreview'
 import { tipoDoAnexo, fmtBytes } from '../lib/anexos'
 import { StatusIcon, Avatar, PrioridadeIcon } from '../components/Tarefas/Campos'
-import { corDaPessoa, iniciais, fmtVencimentoClickUp, fmtDataNumerica, rotuloStatus, rotuloPrioridade, progressoChecklists } from '../lib/tarefas'
+import { corDaPessoa, iniciais, fmtVencimentoClickUp, fmtDataNumerica, rotuloStatus, rotuloPrioridade, progressoChecklists, COR_NEUTRA } from '../lib/tarefas'
 import { useI18n, idiomaAtual } from '../i18n'
 
 const semAcento = (x) => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -151,7 +151,7 @@ export default function ListaPublica() {
   const grupos = useMemo(() => {
     const porStatus = new Map()
     for (const x of topoAbertas) {
-      const s = statusesDe(x).find((st) => st.key === x.status) || { key: x.status, label: x.status, cor: '#87909e', ordem: 99 }
+      const s = statusesDe(x).find((st) => st.key === x.status) || { key: x.status, label: x.status, cor: COR_NEUTRA, ordem: 99 }
       const k = semAcento(s.key)
       if (!porStatus.has(k)) porStatus.set(k, { status: s, itens: [] })
       porStatus.get(k).itens.push(x)
@@ -229,7 +229,7 @@ export default function ListaPublica() {
             grupos.length ? grupos.map((g) => (
               <section key={g.status.key} className="ln-card mb-4 overflow-hidden">
                 <h2 className="flex items-center gap-2 px-4 py-2.5 border-b border-ln-line/70">
-                  <span className="inline-flex items-center h-[22px] px-2 rounded-md text-2xs font-semibold uppercase tracking-wide text-white" style={{ backgroundColor: g.status.cor || '#87909e' }}>{rotuloStatus(g.status.label || g.status.key)}</span>
+                  <span className="inline-flex items-center h-[22px] px-2 rounded-md text-2xs font-semibold uppercase tracking-wide text-white" style={{ backgroundColor: g.status.cor || COR_NEUTRA }}>{rotuloStatus(g.status.label || g.status.key)}</span>
                   <span className="text-xs text-ln-t4 tabular">{g.itens.length}</span>
                 </h2>
                 <ul>{g.itens.map((x) => <Linha key={x.id} tarefa={x} subs={filhos.get(x.id) || []} statusesDe={statusesDe} pessoas={dados.pessoas} nomeLista={nomeLista(x)} onAbrir={abrir} />)}</ul>
@@ -278,7 +278,7 @@ function Detalhe({ tarefa, estado, statusesDe, pessoas, lista, pai, subs, onAbri
     document.addEventListener('keydown', h)
     return () => document.removeEventListener('keydown', h)
   }, [onFechar, preview])
-  const st = statusesDe(tarefa).find((s) => s.key === tarefa.status) || { key: tarefa.status, label: tarefa.status, cor: '#87909e' }
+  const st = statusesDe(tarefa).find((s) => s.key === tarefa.status) || { key: tarefa.status, label: tarefa.status, cor: COR_NEUTRA }
   const resp = pessoasDe(tarefa, pessoas)
   const d = estado?.dados
   const anexos = (d?.anexos || []).map((a) => ({ ...a, name: a.nome }))
@@ -299,7 +299,7 @@ function Detalhe({ tarefa, estado, statusesDe, pessoas, lista, pai, subs, onAbri
           </header>
 
           <dl>
-            <Prop rotulo={t('listaPublica.status')}><span className="inline-flex items-center h-[22px] px-2 rounded-md text-2xs font-semibold uppercase tracking-wide text-white" style={{ backgroundColor: st.cor || '#87909e' }}>{rotuloStatus(st.label || st.key)}</span></Prop>
+            <Prop rotulo={t('listaPublica.status')}><span className="inline-flex items-center h-[22px] px-2 rounded-md text-2xs font-semibold uppercase tracking-wide text-white" style={{ backgroundColor: st.cor || COR_NEUTRA }}>{rotuloStatus(st.label || st.key)}</span></Prop>
             <Prop rotulo={t('listaPublica.responsaveis')}>
               {resp.length ? <span className="flex flex-wrap gap-x-3 gap-y-1.5">{resp.map((p) => <span key={p.id} className="inline-flex items-center gap-1.5"><Avatar pessoa={p} size={20} />{p.nome}</span>)}</span> : <span className="text-ln-t4">-</span>}
             </Prop>

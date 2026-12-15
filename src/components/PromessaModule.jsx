@@ -316,8 +316,8 @@ function HeadlineCard({ block, index, editedData, onSaveEdit, onDelete, onRegene
                 disabled={busy}
                 className={`flex items-center gap-1.5 text-2xs px-2.5 py-1 rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
                   confirmDelete
-                    ? 'bg-red-500 text-white font-semibold hover:bg-red-600'
-                    : 'bg-rl-surface text-rl-muted hover:text-red-400 hover:bg-red-50/10'
+                    ? 'bg-rl-red-fill text-white font-semibold hover:brightness-110'
+                    : 'bg-rl-surface text-rl-muted hover:text-rl-red hover:bg-rl-red/10'
                 }`}
               >
                 <Trash2 className="w-3 h-3" />
@@ -385,9 +385,9 @@ function HeadlineCard({ block, index, editedData, onSaveEdit, onDelete, onRegene
 
       {/* ── Regen error ── */}
       {regenError && (
-        <div className="mt-3 flex items-center gap-2 px-3 py-2 rounded-lg bg-red-400/10 border border-red-400/20">
-          <AlertCircle className="w-3.5 h-3.5 text-red-400 shrink-0" />
-          <p className="text-xs text-red-400">{regenError}</p>
+        <div className="mt-3 flex items-center gap-2 px-3 py-2 rounded-lg bg-rl-red/10 border border-rl-red/20">
+          <AlertCircle className="w-3.5 h-3.5 text-rl-red shrink-0" />
+          <p className="text-xs text-rl-red">{regenError}</p>
         </div>
       )}
     </div>
@@ -426,7 +426,7 @@ function ResultBlock({ content, editedBlocks, onSaveEdit, deletedBlocks, onDelet
             </span>
           )}
           {deletedCount > 0 && (
-            <span className="text-2xs px-2 py-0.5 rounded-full bg-red-400/10 border border-red-400/20 text-red-400 font-semibold">
+            <span className="text-2xs px-2 py-0.5 rounded-full bg-rl-red/10 border border-rl-red/20 text-rl-red font-semibold">
               {t('promessa.excluidas', { count: deletedCount })}
             </span>
           )}
@@ -947,7 +947,7 @@ Com base nessas informações, crie 10 headlines e subheadlines seguindo todas a
         disabled={!canGenerate || loading}
         className={`w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl text-sm font-bold transition-all border ${
           canGenerate && !loading
-            ? 'bg-rl-fill hover:bg-rl-purple/90 border-rl-purple/30 text-white shadow-md hover:shadow-lg'
+            ? 'bg-rl-fill hover:bg-rl-fill-hover border-rl-purple/30 text-white shadow-md hover:shadow-lg'
             : 'bg-rl-surface border-rl-border text-rl-muted cursor-not-allowed'
         }`}
       >
@@ -959,9 +959,9 @@ Com base nessas informações, crie 10 headlines e subheadlines seguindo todas a
 
       {/* Error */}
       {error && (
-        <div className="flex items-start gap-2 px-4 py-3 rounded-xl bg-red-400/10 border border-red-400/25">
-          <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-          <p className="text-xs text-red-400">{error}</p>
+        <div className="flex items-start gap-2 px-4 py-3 rounded-xl bg-rl-red/10 border border-rl-red/25">
+          <AlertCircle className="w-4 h-4 text-rl-red shrink-0 mt-0.5" />
+          <p className="text-xs text-rl-red">{error}</p>
         </div>
       )}
 

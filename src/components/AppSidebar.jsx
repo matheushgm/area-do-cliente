@@ -280,7 +280,7 @@ function UserMenu({ anchorRef, open, onClose, user, logout, loadingProjects, nav
       <button
         role="menuitem"
         onClick={() => { onClose(); logout() }}
-        className={`${item} text-rl-muted hover:bg-red-400/10 hover:text-red-400`}
+        className={`${item} text-rl-muted hover:bg-rl-red/10 hover:text-rl-red`}
       >
         <LogOut className="w-3.5 h-3.5 shrink-0" />
         <span>{t('sidebar.sair')}</span>

@@ -111,7 +111,7 @@ export function AprovacaoView({ auth, readOnly = false, embedded = false }) {
     return (
       <div className={`${embedded ? 'py-8' : 'min-h-screen bg-rl-bg p-6'} flex items-center justify-center`}>
         <div className="glass-card p-8 max-w-md w-full text-center space-y-4">
-          <AlertTriangle className="w-10 h-10 text-red-400 mx-auto" />
+          <AlertTriangle className="w-10 h-10 text-rl-red mx-auto" />
           <h2 className="text-lg font-bold text-rl-text">{embedded ? t('aprovacao.naoCarregou') : t('aprovacao.linkInvalido')}</h2>
           <p className="text-sm text-rl-muted">{error}</p>
         </div>
@@ -392,11 +392,11 @@ function AdCard({ ad, auth, onDecided, decided = false, readOnly = false }) {
         </div>
         {decided && (
           st === 'aprovado' ? (
-            <span className="inline-flex items-center gap-1.5 text-2xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-300 shrink-0">
+            <span className="inline-flex items-center gap-1.5 text-2xs font-bold px-2.5 py-1 rounded-full bg-rl-green/10 text-rl-green border border-rl-green/30 shrink-0">
               <CheckCircle2 className="w-3.5 h-3.5" /> {t('aprovacao.aprovado')}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-2xs font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-700 border border-red-300 shrink-0">
+            <span className="inline-flex items-center gap-1.5 text-2xs font-bold px-2.5 py-1 rounded-full bg-rl-red/10 text-rl-red border border-rl-red/30 shrink-0">
               <XCircle className="w-3.5 h-3.5" /> {t('aprovacao.reprovado')}
             </span>
           )
@@ -486,8 +486,8 @@ function AdCard({ ad, auth, onDecided, decided = false, readOnly = false }) {
       {/* Decisão já tomada — mostra o registro */}
       {decided && st === 'reprovado' && (
         <div className="px-5 pb-4 space-y-2">
-          <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-3 py-2.5">
-            <p className="text-2xs uppercase tracking-wider font-bold text-red-500">{t('aprovacao.motivoReprovacao')}</p>
+          <div className="rounded-xl bg-rl-red/10 border border-rl-red/30 px-3 py-2.5">
+            <p className="text-2xs uppercase tracking-wider font-bold text-rl-red">{t('aprovacao.motivoReprovacao')}</p>
             <p className="text-sm text-rl-text mt-1 whitespace-pre-wrap">{ad.aprovacao.motivo}</p>
           </div>
           <div className="rounded-xl bg-rl-surface/60 border border-rl-border px-3 py-2.5">
@@ -511,7 +511,7 @@ function AdCard({ ad, auth, onDecided, decided = false, readOnly = false }) {
               <button
                 onClick={() => decide('aprovado')}
                 disabled={submitting}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-all disabled:opacity-50"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rl-green-fill text-white text-sm font-bold hover:brightness-110 transition-all disabled:opacity-50"
               >
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                 {t('aprovacao.aprovar')}
@@ -525,10 +525,10 @@ function AdCard({ ad, auth, onDecided, decided = false, readOnly = false }) {
               </button>
             </div>
           ) : (
-            <div className="space-y-3 rounded-xl border border-red-500/30 bg-red-500/5 p-4">
+            <div className="space-y-3 rounded-xl border border-rl-red/30 bg-rl-red/5 p-4">
               <div>
                 <label className="text-xs font-bold text-rl-text uppercase tracking-wide mb-1 block">
-                  {t('aprovacao.porQue')} <span className="text-red-500">*</span>
+                  {t('aprovacao.porQue')} <span className="text-rl-red">*</span>
                 </label>
                 <textarea
                   value={motivo}
@@ -540,7 +540,7 @@ function AdCard({ ad, auth, onDecided, decided = false, readOnly = false }) {
               </div>
               <div>
                 <label className="text-xs font-bold text-rl-text uppercase tracking-wide mb-1 block">
-                  {isLp ? t('aprovacao.comoLp') : t('aprovacao.comoAnuncio')} <span className="text-red-500">*</span>
+                  {isLp ? t('aprovacao.comoLp') : t('aprovacao.comoAnuncio')} <span className="text-rl-red">*</span>
                 </label>
                 <textarea
                   value={sugestao}
@@ -550,7 +550,7 @@ function AdCard({ ad, auth, onDecided, decided = false, readOnly = false }) {
                   className="input-field w-full resize-none"
                 />
               </div>
-              {error && <p className="text-xs text-red-500">{error}</p>}
+              {error && <p className="text-xs text-rl-red">{error}</p>}
               <div className="flex items-center justify-end gap-2">
                 <button
                   onClick={() => { setMode(null); setError('') }}
@@ -562,7 +562,7 @@ function AdCard({ ad, auth, onDecided, decided = false, readOnly = false }) {
                 <button
                   onClick={() => decide('reprovado')}
                   disabled={submitting || !canReprovar}
-                  className="flex items-center gap-1.5 text-xs px-4 py-2 rounded-xl bg-red-600 text-white font-bold hover:bg-red-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1.5 text-xs px-4 py-2 rounded-xl bg-rl-red-fill text-white font-bold hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                   {t('aprovacao.enviarReprovacao')}
@@ -570,7 +570,7 @@ function AdCard({ ad, auth, onDecided, decided = false, readOnly = false }) {
               </div>
             </div>
           )}
-          {error && mode !== 'reprovando' && <p className="text-xs text-red-500 mt-2">{error}</p>}
+          {error && mode !== 'reprovando' && <p className="text-xs text-rl-red mt-2">{error}</p>}
         </div>
       )}
     </div>
@@ -642,7 +642,7 @@ function VersionCompare({ versions }) {
               <div className="px-3 py-2 flex items-center justify-between gap-2 border-b border-rl-border/60">
                 <span className="text-2xs font-bold text-rl-text">{t('aprovacao.versao', { n: v.version })}</span>
                 {v.aprovacao?.status === 'reprovado' && (
-                  <span className="inline-flex items-center gap-1 text-2xs font-bold px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-300">
+                  <span className="inline-flex items-center gap-1 text-2xs font-bold px-1.5 py-0.5 rounded-full bg-rl-red/10 text-rl-red border border-rl-red/30">
                     <XCircle className="w-3 h-3" /> {t('aprovacao.reprovado')}
                   </span>
                 )}

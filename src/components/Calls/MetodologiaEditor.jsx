@@ -41,10 +41,10 @@ const criterioNovo = (etapaId) => ({ id: novoId(), etapa_id: etapaId, nome: '', 
 const rubricaVazia = (r) => !r || FAIXAS.every((f) => !String(r[f] || '').trim())
 // Cor de cada faixa da rubrica (vermelho → verde), na leitura e na edição.
 const COR_FAIXA = {
-  band1_3: { caixa: 'border-red-500/25 bg-red-500/[0.06]', ponto: 'bg-red-500', nota: 'text-red-600 dark:text-red-400' },
-  band4_6: { caixa: 'border-amber-500/30 bg-amber-500/[0.07]', ponto: 'bg-amber-500', nota: 'text-amber-600 dark:text-amber-400' },
-  band7_8: { caixa: 'border-blue-500/25 bg-blue-500/[0.06]', ponto: 'bg-blue-500', nota: 'text-blue-600 dark:text-blue-400' },
-  band9_10: { caixa: 'border-emerald-500/25 bg-emerald-500/[0.06]', ponto: 'bg-emerald-500', nota: 'text-emerald-600 dark:text-emerald-400' },
+  band1_3: { caixa: 'border-rl-red/25 bg-rl-red/[0.06]', ponto: 'bg-rl-red', nota: 'text-rl-red' },
+  band4_6: { caixa: 'border-rl-gold/30 bg-rl-gold/[0.07]', ponto: 'bg-rl-gold', nota: 'text-rl-gold' },
+  band7_8: { caixa: 'border-rl-blue/25 bg-rl-blue/[0.06]', ponto: 'bg-rl-blue', nota: 'text-rl-blue' },
+  band9_10: { caixa: 'border-rl-green/25 bg-rl-green/[0.06]', ponto: 'bg-rl-green', nota: 'text-rl-green' },
 }
 const BTN_ICONE = 'p-1.5 rounded-lg text-rl-muted hover:text-rl-text hover:bg-rl-surface disabled:opacity-30 disabled:hover:bg-transparent'
 
@@ -77,7 +77,7 @@ function Itens({ itens, editar, onMudar, vazio }) {
         <div key={i} className="flex items-start gap-2">
           <span className="mt-2.5 w-5 shrink-0 text-xs text-rl-muted tabular-nums">{i + 1}.</span>
           <textarea value={x} rows={2} maxLength={500} onChange={(ev) => onMudar(mudar(itens, i, () => ev.target.value))} className="input-field w-full text-sm" />
-          <button type="button" onClick={() => onMudar(tirar(itens, i))} className={`${BTN_ICONE} mt-1.5 hover:!text-red-500`} aria-label={t('callsMetodologia.tirarItem')}><Trash2 className="w-4 h-4" /></button>
+          <button type="button" onClick={() => onMudar(tirar(itens, i))} className={`${BTN_ICONE} mt-1.5 hover:!text-rl-red`} aria-label={t('callsMetodologia.tirarItem')}><Trash2 className="w-4 h-4" /></button>
         </div>
       ))}
     </div>
@@ -130,15 +130,15 @@ function Criterio({ c, editar, etapas, onMudar, onTirar, aberta, onAlternar, ger
           <span className="text-sm font-semibold text-rl-text">{c.nome}</span>
           <span className="rounded-full border border-rl-border px-2 py-0.5 text-2xs text-rl-muted tabular-nums">{t('callsMetodologia.pesoChip', { peso: c.peso })}</span>
           {c.critico && (
-            <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-2xs font-semibold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1">
+            <span className="rounded-full bg-rl-gold/10 px-2 py-0.5 text-2xs font-semibold text-rl-gold inline-flex items-center gap-1">
               <AlertTriangle className="w-3 h-3" /> {t('callsMetodologia.campos.critico')}
             </span>
           )}
           {botaoRubrica}
         </div>
         {c.descricao && <p className="text-xs text-rl-muted">{c.descricao}</p>}
-        {c.sinais && <p className="text-xs text-emerald-600 dark:text-emerald-400 flex items-start gap-1"><Check className="w-3.5 h-3.5 mt-px shrink-0" />{c.sinais}</p>}
-        {c.erros && <p className="text-xs text-red-500 flex items-start gap-1"><X className="w-3.5 h-3.5 mt-px shrink-0" />{c.erros}</p>}
+        {c.sinais && <p className="text-xs text-rl-green flex items-start gap-1"><Check className="w-3.5 h-3.5 mt-px shrink-0" />{c.sinais}</p>}
+        {c.erros && <p className="text-xs text-rl-red flex items-start gap-1"><X className="w-3.5 h-3.5 mt-px shrink-0" />{c.erros}</p>}
         {rubrica}
       </div>
     )
@@ -153,11 +153,11 @@ function Criterio({ c, editar, etapas, onMudar, onTirar, aberta, onAlternar, ger
         />
         <button
           type="button" role="switch" aria-checked={!!c.critico} onClick={() => onMudar('critico', !c.critico)} title={t('callsMetodologia.criticoDica')}
-          className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${c.critico ? 'border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'border-rl-border text-rl-muted hover:text-rl-text'}`}
+          className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${c.critico ? 'border-rl-gold/40 bg-rl-gold/10 text-rl-gold' : 'border-rl-border text-rl-muted hover:text-rl-text'}`}
         >
           <AlertTriangle className="w-3.5 h-3.5" /> {t('callsMetodologia.campos.critico')}
         </button>
-        <button type="button" onClick={onTirar} className={`${BTN_ICONE} hover:!text-red-500`} aria-label={t('callsMetodologia.tirarCriterio')}><Trash2 className="w-4 h-4" /></button>
+        <button type="button" onClick={onTirar} className={`${BTN_ICONE} hover:!text-rl-red`} aria-label={t('callsMetodologia.tirarCriterio')}><Trash2 className="w-4 h-4" /></button>
       </div>
       {c.descricao && (
         <label className="block">
@@ -218,7 +218,7 @@ function Lista({ metodologias, padroes, carregando, erro, podeEditar, onAbrir, o
       {carregando && !metodologias.length ? (
         <div className="glass-card p-10 flex justify-center text-rl-muted"><Loader2 className="w-5 h-5 animate-spin" /></div>
       ) : erro && !metodologias.length ? (
-        <div className="glass-card p-8 text-center text-sm text-rl-text"><AlertCircle className="w-7 h-7 mx-auto text-red-400 mb-2" />{erro}</div>
+        <div className="glass-card p-8 text-center text-sm text-rl-text"><AlertCircle className="w-7 h-7 mx-auto text-rl-red mb-2" />{erro}</div>
       ) : metodologias.length ? (
         <div className="space-y-2">
           {metodologias.map((m) => <Cartao key={m.id} m={m} onAbrir={() => onAbrir(m)} />)}
@@ -446,7 +446,7 @@ function Editor({ chamar, inicial, podeEditar: podeEditarNivel, onVoltar, onSalv
               </button>
               {podeEditar && (
                 // O critério da etapa removida fica em "Critérios gerais" (o servidor faz o mesmo).
-                <button type="button" onClick={() => editar((v) => ({ ...v, etapas: tirar(v.etapas, i), criterios: v.criterios.map((c) => (c.etapa_id === e.id ? { ...c, etapa_id: null } : c)) }))} className={`${BTN_ICONE} hover:!text-red-500`} aria-label={t('callsMetodologia.tirarEtapa')}>
+                <button type="button" onClick={() => editar((v) => ({ ...v, etapas: tirar(v.etapas, i), criterios: v.criterios.map((c) => (c.etapa_id === e.id ? { ...c, etapa_id: null } : c)) }))} className={`${BTN_ICONE} hover:!text-rl-red`} aria-label={t('callsMetodologia.tirarEtapa')}>
                   <Trash2 className="w-4 h-4" />
                 </button>
               )}
@@ -471,12 +471,12 @@ function Editor({ chamar, inicial, podeEditar: podeEditarNivel, onVoltar, onSalv
                   </Bloco>
                 )}
                 {(podeEditar || e.perguntas.length > 0) && (
-                  <Bloco icone={HelpCircle} cor="text-emerald-500" titulo={t('callsMetodologia.perguntasChave')} onAdicionar={podeEditar ? () => setEtapa(i, 'perguntas', [...e.perguntas, '']) : null}>
+                  <Bloco icone={HelpCircle} cor="text-rl-green" titulo={t('callsMetodologia.perguntasChave')} onAdicionar={podeEditar ? () => setEtapa(i, 'perguntas', [...e.perguntas, '']) : null}>
                     <Itens itens={e.perguntas} editar={podeEditar} onMudar={(l) => setEtapa(i, 'perguntas', l)} vazio={t('callsMetodologia.semPerguntas')} />
                   </Bloco>
                 )}
                 {(podeEditar || daEtapa.length > 0) && (
-                  <Bloco icone={Target} cor="text-amber-500" titulo={t('callsMetodologia.criterios')} onAdicionar={podeEditar ? () => addCriterio(e.id) : null}>
+                  <Bloco icone={Target} cor="text-rl-gold" titulo={t('callsMetodologia.criterios')} onAdicionar={podeEditar ? () => addCriterio(e.id) : null}>
                     {criterios(daEtapa)}
                   </Bloco>
                 )}
@@ -489,7 +489,7 @@ function Editor({ chamar, inicial, podeEditar: podeEditarNivel, onVoltar, onSalv
 
       {(gerais.length > 0 || podeEditar) && (
         <div className="glass-card p-4 space-y-3">
-          <Bloco icone={Target} cor="text-amber-500" titulo={t('callsMetodologia.criteriosGerais')} onAdicionar={podeEditar ? () => addCriterio(null) : null}>
+          <Bloco icone={Target} cor="text-rl-gold" titulo={t('callsMetodologia.criteriosGerais')} onAdicionar={podeEditar ? () => addCriterio(null) : null}>
             <p className="text-xs text-rl-muted -mt-1">{t('callsMetodologia.criteriosGeraisDica')}</p>
             {criterios(gerais)}
           </Bloco>
@@ -502,8 +502,8 @@ function Editor({ chamar, inicial, podeEditar: podeEditarNivel, onVoltar, onSalv
         </button>
       )}
 
-      {erro && <p className="flex items-center gap-2 text-sm text-red-500"><AlertCircle className="w-4 h-4 shrink-0" />{erro}</p>}
-      {aviso && !erro && <p className="text-sm text-emerald-600 dark:text-emerald-400">{aviso}</p>}
+      {erro && <p className="flex items-center gap-2 text-sm text-rl-red"><AlertCircle className="w-4 h-4 shrink-0" />{erro}</p>}
+      {aviso && !erro && <p className="text-sm text-rl-green">{aviso}</p>}
       {podeEditar && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button type="button" onClick={salvar} disabled={salvando || !sujo || !m.nome.trim()} className="btn-primary">
@@ -512,11 +512,11 @@ function Editor({ chamar, inicial, podeEditar: podeEditarNivel, onVoltar, onSalv
           {meta && (confirmando ? (
             <span className="inline-flex items-center gap-2 text-sm">
               <span className="text-rl-muted">{t('callsMetodologia.confirmarApagar')}</span>
-              <button type="button" onClick={apagar} disabled={salvando} className="font-semibold text-red-500 hover:underline">{t('callsMetodologia.simApagar')}</button>
+              <button type="button" onClick={apagar} disabled={salvando} className="font-semibold text-rl-red hover:underline">{t('callsMetodologia.simApagar')}</button>
               <button type="button" onClick={() => setConfirmando(false)} className="font-semibold text-rl-muted hover:text-rl-text">{t('callsMetodologia.cancelar')}</button>
             </span>
           ) : (
-            <button type="button" onClick={() => setConfirmando(true)} className="text-sm font-semibold text-rl-muted hover:text-red-500 inline-flex items-center gap-1.5"><Trash2 className="w-4 h-4" /> {t('callsMetodologia.apagar')}</button>
+            <button type="button" onClick={() => setConfirmando(true)} className="text-sm font-semibold text-rl-muted hover:text-rl-red inline-flex items-center gap-1.5"><Trash2 className="w-4 h-4" /> {t('callsMetodologia.apagar')}</button>
           ))}
         </div>
       )}

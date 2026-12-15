@@ -36,7 +36,7 @@ function Situacao({ o }) {
   }
   if (o.status === 'erro') {
     return (
-      <span className="flex flex-wrap items-center gap-2 text-xs text-red-500" role="alert">
+      <span className="flex flex-wrap items-center gap-2 text-xs text-rl-red" role="alert">
         <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
         {t('orcamentoUnidades.status.erro', { erro: o.erro || '' })}
         <button type="button" onClick={o.salvarAgora} className="font-semibold underline">
@@ -75,7 +75,7 @@ export default function OrcamentoUnidades({ projectId, fonte: fonteExterna }) {
   }
   if (o.erroCarga) {
     return (
-      <div className="glass-card flex items-start gap-2 px-4 py-6 text-sm text-red-500" role="alert">
+      <div className="glass-card flex items-start gap-2 px-4 py-6 text-sm text-rl-red" role="alert">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
         {t('orcamentoUnidades.erroCarregar', { erro: o.erroCarga })}
       </div>
