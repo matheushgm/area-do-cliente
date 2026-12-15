@@ -39,6 +39,11 @@ const projetos = [{ id: 'p1', company_name: 'Boa Noite Colchões' }, { id: 'p2',
 assert.equal(clienteDaReuniao({ dominios: ['cliente.com.br'], titulo: 'Nectar x Verta' }, { 'cliente.com.br': 'p1' }, projetos), 'p1')
 assert.equal(clienteDaReuniao({ dominios: [], titulo: 'Alinhamento - Boa Noite Colchoes' }, {}, projetos), 'p1')
 assert.equal(clienteDaReuniao({ dominios: ['x.com'], titulo: 'Daily' }, {}, projetos), null)
+// A agência é um projeto, mas o nome dela no título não faz a reunião ser dela (só o título igual ao nome).
+const comCasa = [...projetos, { id: 'casa', company_name: 'Verta' }]
+assert.equal(clienteDaReuniao({ dominios: ['nomus.com.br'], titulo: 'FUP MKT: Nomus <> Verta' }, {}, comCasa), null)
+assert.equal(clienteDaReuniao({ dominios: [], titulo: 'Nectar <> Verta' }, {}, comCasa), 'p2')
+assert.equal(clienteDaReuniao({ dominios: [], titulo: 'Verta' }, {}, comCasa), 'casa')
 
 // Transcrição: falante e horário relativo ao início.
 assert.equal(

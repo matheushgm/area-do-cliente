@@ -117,6 +117,8 @@ export function chaveNome(s) {
 
 // Nomes curtos e genéricos não valem para comparar por "contém" (ex.: "dux" sim, "a" não).
 const MIN_CONTIDO = 3
+// A agência também é um cliente cadastrado, mas "Nomus <> Verta" é do Nomus: dentro de um nome maior, ela não conta.
+const DA_CASA = new Set(['verta', 'revenue lab', 'revenuelab'])
 
 // candidatos: [{ pastaId, nomes: [string] }]. Devolve o pastaId ou null.
 // 1) nome do espaço igual a um nome; 2) um nome inteiro aparece como palavra(s) dentro do nome do
@@ -133,7 +135,7 @@ export function pastaPeloNome(nomeEspaco, candidatos) {
   for (const c of candidatos) {
     for (const n of c.nomes) {
       const k = chaveNome(n)
-      if (k.length < MIN_CONTIDO || !comEspacos.includes(` ${k} `)) continue
+      if (k.length < MIN_CONTIDO || DA_CASA.has(k) || !comEspacos.includes(` ${k} `)) continue
       if (!melhor || k.length > melhor.tam) melhor = { pastaId: c.pastaId, tam: k.length, empate: false }
       else if (k.length === melhor.tam && c.pastaId !== melhor.pastaId) melhor.empate = true
     }
