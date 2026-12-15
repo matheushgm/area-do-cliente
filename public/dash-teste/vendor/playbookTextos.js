@@ -111,6 +111,14 @@ const pt = {
       ev: {},
       passos: () => ['Pausar o anúncio e marcar _TESTADO', 'Se for o único anúncio priorizado do conjunto, subir um substituto antes'],
     },
+    adCtrBaixo: {
+      titulo: ({ nome, ctr, gasto }) => `Desligar o anúncio "${nome}" (CTR de link ${ctr} com ${gasto} gastos)`,
+      acao: ({ ctr }) => `Pausar este anúncio (CTR de link de ${ctr}) e renomear com o sufixo _TESTADO.`,
+      regra: 'anúncio que gastou 1× o CPL alvo com CTR de link de 0,5% ou menos, depois de 72h, é desligado e marcado _TESTADO; anúncio com conversão é julgado pelo custo, não pelo CTR (sem meta que sirva de régua, vale a média real da conta)',
+      contexto: ({ conj, camp, ctr, gasto, dias, j, lbl, ref, media, frase, nota }) => `No conjunto "${conj}" da campanha "${camp}", este anúncio gastou ${gasto} em ${dias} dias (${j}) com CTR de link de ${ctr} e nenhuma conversão. O gasto já chegou a 1× ${media ? `a média real da conta (${lbl} de ${ref})` : `a meta (${lbl} de ${ref})`}.${nota}${frase}`,
+      ev: {},
+      passos: () => ['Pausar o anúncio no Gerenciador', 'Renomear com o sufixo _TESTADO', 'Registrar a otimização na Área do Cliente'],
+    },
     adTrocar: {
       titulo: ({ nome }) => `Trocar o criativo "${nome}" (único anúncio ativo do conjunto)`,
       acao: () => 'Subir um criativo novo neste conjunto e só pausar este depois que o novo começar a entregar. A campanha não tem outro conjunto com resultado melhor pra receber a verba, então desligar agora deixaria o conjunto sem entrega.',
@@ -371,6 +379,14 @@ const en = {
       contexto: ({ conj, camp, lbl, x, j, nota, frase }) => `In the ad set "${conj}" of the campaign "${camp}", this ad's ${lbl} is ${x}× the account's real average in ${j}.${nota}${frase}`,
       ev: {},
       passos: () => ['Pause the ad and tag it _TESTADO', 'If it is the only prioritized ad in the ad set, launch a replacement first'],
+    },
+    adCtrBaixo: {
+      titulo: ({ nome, ctr, gasto }) => `Pause the ad "${nome}" (link CTR ${ctr} after spending ${gasto})`,
+      acao: ({ ctr }) => `Pause this ad (link CTR of ${ctr}) and rename it with the _TESTADO suffix.`,
+      regra: "an ad that spent 1× the target CPL with a link CTR of 0.5% or less, after 72h, is paused and tagged _TESTADO; ads with conversions are judged by cost, not CTR (with no usable target, the benchmark is the account's real average)",
+      contexto: ({ conj, camp, ctr, gasto, dias, j, lbl, ref, media, frase, nota }) => `In the ad set "${conj}" of the campaign "${camp}", this ad spent ${gasto} over ${dias} days (${j}) with a link CTR of ${ctr} and no conversions. Spend has reached 1× ${media ? `the account's real average (${lbl} of ${ref})` : `the target (${lbl} of ${ref})`}.${nota}${frase}`,
+      ev: {},
+      passos: () => ['Pause the ad in Ads Manager', 'Rename it with the _TESTADO suffix', 'Log the optimization in the Client Area'],
     },
     adTrocar: {
       titulo: ({ nome }) => `Replace the creative "${nome}" (only active ad in the ad set)`,

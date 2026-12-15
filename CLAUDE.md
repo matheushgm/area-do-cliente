@@ -2413,7 +2413,7 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
   ar mesmo acima da meta. Textos `adCplAltoMedia` / `gCampCplAltoMedia` e `T.regua` em
   `playbookTextos.js`; a chave da sugestão não muda. Escalar continua só pela meta.
   **Último anúncio do conjunto (2026-11-14, `MIN_ADS_CONJUNTO = 1`, `separarPausaTroca`):** antes
-  de sugerir pausa (`ad_sem_conv`, `ad_cpl_alto`, `topo_gancho`), o motor conta os anúncios ativos do
+  de sugerir pausa (`ad_sem_conv`, `ad_cpl_alto`, `ad_ctr_baixo`, `topo_gancho`), o motor conta os anúncios ativos do
   conjunto (`adset_id`, senão campanha + conjunto) e desconta do pior pro menos pior (sem conversão
   antes de custo alto). O último ativo nunca é pausado sozinho: se outro conjunto ativo da mesma
   campanha está melhor (com conversão, custo menor que o do anúncio e abaixo do corte da régua; no
@@ -2421,6 +2421,12 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
   conjunto, verba pro conjunto melhor); senão vira `meta:ad_trocar:<ad_id>` (`T.regras.adTrocar`,
   sobe o substituto e só depois pausa). As duas chaves ficam fora de `REGRA_AUTOMATICA` (sempre
   `manual`).
+  **Anúncio com CTR baixo (2026-12-15, `meta:ad_ctr_baixo:<ad_id>`, `T.regras.adCtrBaixo`):** anúncio
+  ativo de fundo/meio que otimiza para conversão, ≥ 3 dias, que gastou ≥ 1× a régua (`reguaDeCusto`) com
+  CTR de link ≤ 0,5% (`CTR_MIN_ANUNCIO`) e zero conversão é pausado com `_TESTADO`. Com
+  conversão, quem decide é `ad_cpl_alto`. Sem régua a regra não dispara. Entra depois de `ad_sem_conv` e `ad_cpl_alto` (o anúncio nunca sai em
+  duas regras) e respeita o último anúncio do conjunto. Modo `auto` em `otimizacoesAgente.js`; fila na
+  migration 176.
   **Conjunto caro remaneja verba (2026-11-21, `meta:conj_remanejar:<adset_id>`, `T.regras.conjRemanejar`):**
   conjunto ativo de fundo/meio em **ABO**, ≥ 3 dias, que gastou ≥ corte da régua (2× a meta, ou 1,5× a
   média) com zero conversão ou custo ≥ corte, perde 20% do orçamento diário para o conjunto ativo da mesma
