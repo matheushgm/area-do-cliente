@@ -43,7 +43,6 @@ export const COLUNAS_LISTA = [
   { k: 'venc', label: 'Data de vencimento' },
   { k: 'concluida', label: 'Data de conclusão' },
   { k: 'prio', label: 'Prioridade' },
-  { k: 'sprint', label: 'Sprints' },
   { k: 'estim', label: 'Estimativa de tempo' },
   { k: 'cliente', label: 'Cliente' },
 ]
@@ -58,7 +57,6 @@ export const COLUNAS_GANTT = [
   { k: 'prio', label: 'Prioridade' },
   { k: 'estim', label: 'Estimativa de tempo' },
   { k: 'tipo', label: 'Tipo de tarefa' },
-  { k: 'sprint', label: 'Sprints' },
   { k: 'cliente', label: 'Cliente' },
   { k: 'criada', label: 'Data criada' },
   { k: 'concluida', label: 'Data de conclusão' },
@@ -72,15 +70,13 @@ export const COLUNAS_SUBTAREFAS = [
   { k: 'tipo', label: 'Tipo de tarefa', w: 150 },
   { k: 'dificuldade', label: 'Dificuldade', w: 110 },
   { k: 'departamento', label: 'Departamento', w: 150 },
-  { k: 'etiquetas', label: 'Etiquetas', w: 140 },
   { k: 'status', label: 'Status', w: 140 },
   { k: 'estim', label: 'Estimativa', w: 96 },
-  { k: 'sprint', label: 'Sprints', w: 150 },
   { k: 'criada', label: 'Criada em', w: 92 },
   { k: 'concluida', label: 'Concluída em', w: 100 },
 ]
-export const OCULTAS_SUBTAREFAS = ['tipo', 'dificuldade', 'departamento', 'etiquetas', 'status', 'estim', 'sprint', 'criada', 'concluida']
-export const OCULTAS_GANTT = ['status', 'duracao', 'prio', 'estim', 'tipo', 'sprint', 'cliente', 'criada', 'concluida']
+export const OCULTAS_SUBTAREFAS = ['tipo', 'dificuldade', 'departamento', 'status', 'estim', 'criada', 'concluida']
+export const OCULTAS_GANTT = ['status', 'duracao', 'prio', 'estim', 'tipo', 'cliente', 'criada', 'concluida']
 
 /**
  * { ordem, ocultas } válido, ou null quando igual ao padrão (ordem do catálogo e `ocultasPadrao`).
@@ -141,20 +137,18 @@ export function configPadrao(tipo = 'lista') {
   return { tipo, agrupar: tipo === 'quadro' ? 'status' : 'vencimento', subtarefas: 'recolhidas', responsaveis: [], concluidas: false, filtros: FILTROS_VAZIOS, ordenar: null, calendario: 'mes', colunas: null, colunasGantt: null }
 }
 
-/** Config de uma linha do banco (aceita o formato antigo: view/filtroResp/mostrarConcluidas/etiqueta). */
+/** Config de uma linha do banco (aceita o formato antigo: view/filtroResp/mostrarConcluidas). */
 export function normalizarConfig(c = {}, tipoPadrao = 'lista') {
   const tipo = TIPOS_VIEW.some((t) => t.key === (c.tipo || c.view)) ? (c.tipo || c.view) : tipoPadrao
   const base = configPadrao(tipo)
   const resp = Array.isArray(c.responsaveis) ? c.responsaveis : (c.filtroResp && !['todos', 'eu'].includes(c.filtroResp) ? [c.filtroResp] : [])
-  let filtros = normalizarFiltros(c.filtros)
-  if (!c.filtros && c.etiqueta) filtros = { op: 'e', grupos: [{ id: 'etq', op: 'e', regras: [{ id: 'etq', campo: 'etiquetas', operador: 'qualquer', valor: [c.etiqueta] }] }] }
   return {
     tipo,
     agrupar: agrupamentoValido(c.agrupar, base.agrupar),
     subtarefas: SUBTAREFAS.some((s) => s.key === c.subtarefas) ? c.subtarefas : 'recolhidas',
     responsaveis: resp,
     concluidas: typeof c.concluidas === 'boolean' ? c.concluidas : !!c.mostrarConcluidas,
-    filtros,
+    filtros: normalizarFiltros(c.filtros),
     calendario: c.calendario === 'semana' ? 'semana' : 'mes',
     colunas: normalizarColunas(c.colunas),
     colunasGantt: normalizarColunas(c.colunasGantt, COLUNAS_GANTT, OCULTAS_GANTT),
@@ -171,7 +165,7 @@ export const igualConfig = (a, b) => a.tipo === b.tipo && a.agrupar === b.agrupa
 
 /**
  * Onde as views da seleção moram: pasta (também para uma lista dela), "minhas" ou "todas".
- * null = sem views salvas (cycles, lista solta): só as 4 padrão, sem gravar.
+ * null = sem views salvas (lista solta): só as 4 padrão, sem gravar.
  */
 export function escopoDaSelecao(sel, listasMap) {
   if (sel.tipo === 'pasta') return { escopo: 'pasta', pastaId: sel.id }

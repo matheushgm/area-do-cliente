@@ -17,7 +17,7 @@ export const ISENTOS = [
   [/PDF\.js$|printDoc\.js$|pages\/ClientForm\.jsx$/, 'documento impresso, sempre claro'],
   [/components\/Wireframes\/|Criativos\/(?:templates|adWireframes)\/|(?:wireframeHtml|htmlToJpg|criativoTemplate)\.js$|CriativoVisualPanel\.jsx$/, 'arte ou página do cliente, não é tela do app'],
   [/lib\/(?:tarefas|pessoas|constants)\.js$|campaignHelpers\.js$/, 'cor do ClickUp, da pessoa ou do canal'],
-  [/(?:TarefaExtras|TarefasSidebar|BancoMidiaModule)\.jsx$|useVertaTask\.js$/, 'paleta que a pessoa escolhe (etiqueta, marca) ou que identifica a pasta'],
+  [/(?:TarefasSidebar|BancoMidiaModule)\.jsx$/, 'paleta que a pessoa escolhe (marca) ou que identifica a pasta'],
   [/CRMModule\.jsx$|CRMPublico\.jsx$|Kickoff(?:OfertaMatadora|Questions)\.js$|KickoffModule\.jsx$/, 'cor gravada no banco junto do registro'],
   [/kickoffViewHelpers\.js$|mecanismoUnicoData\.js$|ofertaShared\.js$/, 'escala de nota com cinco faixas, a mesma do PDF'],
   [/pages\/Login\.jsx$/, 'logo do Google'],

@@ -76,7 +76,6 @@ export default {
     responsavel: 'Assignee',
     prioridade: 'Priority',
     lista: 'List',
-    ciclo: 'Cycle',
     nenhum: 'None',
   },
   venc: {
@@ -93,7 +92,6 @@ export default {
     semResponsavel: 'Unassigned',
     semPrioridade: 'No priority',
     lista: 'List',
-    semCycle: 'No cycle',
     tarefas: 'Tasks',
   },
   data: {

@@ -17,7 +17,6 @@ import { PrioridadeCampo, TipoTarefaCampo, DificuldadeCampo, EstimativaCampo, Po
 import ListaView from './ListaView'
 import { Secao, ListaSubtarefas, ListaRelacoes } from './SecoesTarefa'
 import { Propriedade, DepartamentoCampo, Descricao, Checklists } from './TarefaPanel'
-import { EtiquetasCampo } from './TarefaExtras'
 import BarraSelecao, { BotaoBarra, DepartamentosEmMassa, aplicarDiferenca } from './BarraSelecao'
 import { contarTarefas, useConfirmar } from './Confirmacao'
 import { corToken } from '../../lib/utils'
@@ -126,7 +125,7 @@ function relacoesDoItem(item, itens, num, { onAbrir, set, onPatchOutro }) {
   return { linhas, buscar, onAdicionar, tipos: [{ value: 'bloqueada', label: tr('templates.bloqueadaPor') }, { value: 'bloqueia', label: tr('templates.bloqueia') }] }
 }
 
-function ItemForm({ item, itens, num, membros, etiquetas, onCriarEtiqueta, onPatch, ehSub, onAbrir, onAdicionarSub, onPatchOutro }) {
+function ItemForm({ item, itens, num, membros, onPatch, ehSub, onAbrir, onAdicionarSub, onPatchOutro }) {
   const { t } = useI18n()
   const set = (patch) => onPatch(patch)
   const rel = relacoesDoItem(item, itens, num, { onAbrir, set, onPatchOutro })
@@ -152,7 +151,6 @@ function ItemForm({ item, itens, num, membros, etiquetas, onCriarEtiqueta, onPat
           <Propriedade label={t('templates.campos.tipo')}><TipoTarefaCampo valor={item.tipo_tarefa} onChange={(v) => set({ tipo_tarefa: v })} /></Propriedade>
           <Propriedade label={t('templates.campos.dificuldade')}><DificuldadeCampo valor={item.dificuldade} onChange={(v) => set({ dificuldade: v })} /></Propriedade>
           <Propriedade label={t('templates.campos.estimativa')}><EstimativaCampo valor={item.estimativa_min} onChange={(v) => set({ estimativa_min: v })} /></Propriedade>
-          <Propriedade label={t('templates.campos.etiquetas')}><EtiquetasCampo valor={item.etiquetas} etiquetas={etiquetas} onChange={(v) => set({ etiquetas: v })} onCriar={onCriarEtiqueta} /></Propriedade>
         </dl>
         <p className="mt-2 text-2xs text-ln-t4 flex items-start gap-1.5">
           <Info className="w-3 h-3 mt-px shrink-0" />
@@ -330,7 +328,7 @@ export function PainelLateral({ titulo, acoes, onFechar, children, label }) {
 
 // `novo`: rascunho ainda não gravado (só o Salvar grava); nasce "não salvo" e não tem
 // Duplicar nem Apagar.
-export default function TemplateEditor({ template, novo = false, membros, membrosMap, etiquetas, onCriarEtiqueta, onSalvar, onVoltar, onAplicar, onDuplicar, onExcluir }) {
+export default function TemplateEditor({ template, novo = false, membros, membrosMap, onSalvar, onVoltar, onAplicar, onDuplicar, onExcluir }) {
   const { t, lang } = useI18n()
   const [nome, setNome] = useState(template.nome || '')
   const [descricao, setDescricao] = useState(template.descricao || '')
@@ -550,7 +548,7 @@ export default function TemplateEditor({ template, novo = false, membros, membro
           >
             <ItemForm
               key={sel.item.id}
-              item={sel.item} itens={itens} num={num} membros={membros} etiquetas={etiquetas} onCriarEtiqueta={onCriarEtiqueta}
+              item={sel.item} itens={itens} num={num} membros={membros}
               onPatch={(p) => patch(sel.item.id, p)} ehSub={sel.nivel === 1} onAbrir={(id) => setSelId(id)}
               onAdicionarSub={(paiId, t) => addSub(paiId, t)}
               onPatchOutro={(id, fn) => setItens((prev) => atualizarItem(prev, id, (it) => ({ ...it, ...fn(it) })))}

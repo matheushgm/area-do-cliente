@@ -2,7 +2,7 @@
 //
 // Cada item de fase referencia o `id` do módulo na sidebar de ClientProfile,
 // pra que clicar abra direto aquele módulo. Pra ferramentas internas
-// (Mecanismo Único, Promessa, Planejamento Anual), usamos a flag
+// (Mecanismo Único, Promessa), usamos a flag
 // `viaFerramentas: true` — o navegador da Jornada manda pra Ferramentas
 // passando o tool id, e a FerramentasModule abre direto naquele tool.
 

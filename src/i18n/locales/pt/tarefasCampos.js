@@ -77,7 +77,6 @@ export default {
     responsavel: 'Responsável',
     prioridade: 'Prioridade',
     lista: 'Lista',
-    ciclo: 'Cycle',
     nenhum: 'Nenhum',
   },
   venc: {
@@ -94,7 +93,6 @@ export default {
     semResponsavel: 'Sem responsável',
     semPrioridade: 'Sem prioridade',
     lista: 'Lista',
-    semCycle: 'Sem cycle',
     tarefas: 'Tarefas',
   },
   data: {

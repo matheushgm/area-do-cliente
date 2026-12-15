@@ -3,7 +3,6 @@ export default {
   copia: '{nome} (copy)',
   semTitulo: 'Untitled',
   tarefa: 'task',
-  etiquetaDuplicada: 'A label with this name already exists.',
   // lista
   grupo: 'Templates',
   buscar: 'Search templates',
@@ -45,7 +44,6 @@ export default {
     tipoTarefa: 'Task type',
     dificuldade: 'Difficulty',
     estimativa: 'Estimate',
-    etiquetas: 'Labels',
     dependeDe: 'Depends on',
     atencao: 'Heads-up',
   },

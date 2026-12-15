@@ -57,7 +57,7 @@ export default {
     manter_marcados: 'Keep checked items',
     subtarefas: 'Subtasks',
     remapear_subtarefas: 'Shift subtask dates',
-    etiquetas: 'Labels and tags',
+    etiquetas: 'Tags',
     campos: 'Priority, type, estimate and fields',
     seguidores: 'Followers',
     relacoes: 'Relationships',

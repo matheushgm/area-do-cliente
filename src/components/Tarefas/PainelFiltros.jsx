@@ -141,8 +141,8 @@ function RegraFiltro({ r, ctx, indice, opGrupo, onOpGrupo, onChange, onRemover, 
 }
 
 /**
- * filtros/onChange = rascunho da view. ctx = opções dos campos { statuses, membros, etiquetas,
- * ciclos, listas }. barra = textos dos filtros da barra que somam com estes.
+ * filtros/onChange = rascunho da view. ctx = opções dos campos { statuses, membros,
+ * listas }. barra = textos dos filtros da barra que somam com estes.
  */
 export default function PainelFiltros({ filtros, onChange, ctx, barra, total, mostrando, alterados, podeEditar, persistente, onSalvar, onReverter, onFechar }) {
   const { t } = useI18n()

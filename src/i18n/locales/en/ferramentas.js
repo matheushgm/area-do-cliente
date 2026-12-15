@@ -8,10 +8,6 @@ export default {
       titulo: 'Promise Builder',
       descricao: 'Build a killer value promise (specific, measurable and believable) for the client’s positioning.',
     },
-    planejamento: {
-      titulo: 'Annual Plan',
-      descricao: 'Set the annual goal, split it month by month and track actual vs. planned throughout the year.',
-    },
     planejamento_marketing: {
       titulo: 'Marketing Plan',
       descricao: 'Starting from the annual goal, works out the monthly growth you need and the reverse funnel (leads → MQLs → SQLs → sales) to hit it.',

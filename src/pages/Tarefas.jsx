@@ -3,8 +3,8 @@ import { apiFetch } from '../lib/api'
 // Linear (tokens ln-*, mesmo frame do módulo Atividades).
 //
 // Esta página é a moldura: coluna de pastas (uma por cliente) → listas, cabeçalho com
-// breadcrumb e ações, e as seções próprias do VertaTask (Intake, Cycles, Templates, Pages,
-// Analytics, Sincronização, Atividades). A área de tarefas em si (views, Lista/Quadro/Calendário/Gantt,
+// breadcrumb e ações, e as seções próprias do VertaTask (Intake, Templates, Analytics,
+// Sincronização, Atividades). A área de tarefas em si (views, Lista/Quadro/Calendário/Gantt,
 // filtros, seleção em massa, painel da tarefa) é o componente AreaTarefas, o mesmo do módulo
 // Tarefas da página do cliente.
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
@@ -18,17 +18,11 @@ import { useToast } from '../hooks/useToast'
 import { useTarefas } from '../hooks/useTarefas'
 import { useVertaTask } from '../hooks/useVertaTask'
 import AtividadesModulo from '../components/Atividades/AtividadesModulo'
-import PaginasView from '../components/Tarefas/PaginasView'
 import AnalyticsView from '../components/Tarefas/AnalyticsView'
 import SincronizacaoView from '../components/Tarefas/SincronizacaoView'
 import HorasView from '../components/Tarefas/HorasView'
 import { TimerAtivo } from '../components/Tarefas/TimerTarefa'
-import { usePaginas } from '../hooks/usePaginas'
-import { cicloPadrao } from '../lib/vertatask'
 import TarefasSidebar from '../components/Tarefas/TarefasSidebar'
-import CiclosView from '../components/Tarefas/CiclosView'
-import SprintsView from '../components/Tarefas/SprintsView'
-import { useSprints } from '../hooks/useSprints'
 import TemplatesView from '../components/Tarefas/TemplatesView'
 import TemplateEditor from '../components/Tarefas/TemplateEditor'
 import { clonarItens, itensDoTemplate, resumoDoTemplate } from '../lib/templates'
@@ -133,6 +127,8 @@ function LinkClickUp({ href, titulo }) {
   )
 }
 
+const ABAS = ['intake', 'templates', 'analytics', 'horas', 'sincronizacao', 'atividades']
+
 export default function Tarefas() {
   const { user, projects, teamMembers, squads } = useApp()
   const { t: tt } = useI18n() // `t` é o useTarefas, logo abaixo
@@ -142,7 +138,6 @@ export default function Tarefas() {
   const [params, setParams] = useSearchParams()
   const t = useTarefas(user)
   const vt = useVertaTask(user)
-  const pgHook = usePaginas(user)
 
   const conteudoRef = useRef(null)
   const largura = useLarguraDoConteudo(conteudoRef)
@@ -151,7 +146,6 @@ export default function Tarefas() {
   // não tem esse cabeçalho, então lá ela aparece sempre (senão não haveria como voltar às seções)
   const [colunaRecolhida, setColunaRecolhida] = useState(() => lerPref('colunaRecolhida', false))
   const [recarregarTick, setRecarregarTick] = useState(0)
-  const [unidadeBurn, setUnidadeBurn] = useState(() => lerPref('burn', 'tarefas'))
   const sync = useSyncClickup({
     ativo: !t.loadingEstrutura,
     aoTerminar: useCallback((r) => {
@@ -162,26 +156,24 @@ export default function Tarefas() {
     }, [t, showToast, tt]),
   })
 
-  useEffect(() => gravarPref('burn', unidadeBurn), [unidadeBurn])
   useEffect(() => gravarPref('colunaRecolhida', colunaRecolhida), [colunaRecolhida])
 
   // ── Seleção (pasta / lista / minhas) via URL ─────────────────────────────
   // usuário só VertaTask (terceiro): só as tarefas dos clientes dele, sem as outras seções
   const restrito = !!user?.restrito
-  // null = tarefas | 'intake' | 'sprints' | 'ciclos' | 'templates' | 'paginas' | 'analytics' | 'horas' | 'sincronizacao' | 'atividades'
-  // ('chat' saiu em 04/12/2026: link antigo com ?aba=chat cai nas tarefas)
+  // null = tarefas; aba que não existe (mais) cai nas tarefas: links antigos de chat, sprints, ciclos e paginas
   const abaUrl = params.get('aba')
-  const aba = restrito || abaUrl === 'chat' ? null : abaUrl
-  const sprints = useSprints(user, { ativo: aba === 'sprints' })
+  const aba = !restrito && ABAS.includes(abaUrl) ? abaUrl : null
+  // seções que trocam a área de tarefas por outro conteúdo (Atividades tem tela própria)
+  const ehSecao = !!aba && aba !== 'atividades'
   const sel = useMemo(() => {
-    if (aba === 'ciclos') return { tipo: 'ciclo', id: params.get('ciclo') || cicloPadrao(vt.ciclos)?.id || null }
-    if (aba === 'sprints' || aba === 'templates' || aba === 'intake' || aba === 'atividades' || aba === 'paginas' || aba === 'analytics' || aba === 'horas' || aba === 'sincronizacao') return { tipo: 'nenhum' }
+    if (aba) return { tipo: 'nenhum' }
     if (params.get('lista')) return { tipo: 'lista', id: params.get('lista') }
     if (params.get('pasta')) return { tipo: 'pasta', id: params.get('pasta') }
     if (params.get('minhas') === '1') return { tipo: 'minhas' }
     if (params.get('todas') === '1') return { tipo: 'todas' }
     return lerPref('sel', null) || { tipo: 'minhas' }
-  }, [params, aba, vt.ciclos])
+  }, [params, aba])
   const syncErros = useErrosSync()
 
   const setSel = useCallback((s) => {
@@ -260,15 +252,6 @@ export default function Tarefas() {
     return r
   }, [vt, showToast, abrirTemplate, tt])
 
-  const moverPendentes = useCallback(async (origem, destino) => {
-    const ids = Object.values(t.itens).filter((it) => it.ciclo_id === origem && !it.parent_id && it.status_tipo !== 'closed').map((i) => i.id)
-    if (!ids.length) return
-    const { error } = await supabase.from('tarefas_itens').update({ ciclo_id: destino }).in('id', ids)
-    if (error) { showToast(error.message, 'error'); return }
-    t.aplicarLocal(ids, { ciclo_id: destino })
-    showToast(tt('tarefas.pagina.movidasCycle', { count: ids.length }))
-  }, [t, showToast, tt])
-
   useEffect(() => {
     if (t.loadingEstrutura) return
     if (sel.tipo === 'pasta' && !t.pastasMap.has(sel.id)) setSel({ tipo: 'minhas' })
@@ -306,8 +289,6 @@ export default function Tarefas() {
   const pastaSel = sel.tipo === 'pasta' ? t.pastasMap.get(sel.id) : sel.tipo === 'lista' ? t.pastasMap.get(t.listasMap.get(sel.id)?.pasta_id) : null
   const listaSel = sel.tipo === 'lista' ? t.listasMap.get(sel.id) : null
   const listaPessoalAberta = !!listaSel?.dono_id
-  // seções que trocam a área de tarefas por outro conteúdo (Cycles mantém a área, com o resumo em cima)
-  const ehSecao = aba === 'intake' || aba === 'sprints' || aba === 'templates' || aba === 'paginas' || aba === 'analytics' || aba === 'horas' || aba === 'sincronizacao'
 
   const cabecalho = (api) => (
     <header className="min-h-[56px] shrink-0 flex items-center justify-between gap-3 px-6 py-2 border-b border-ln-ink/[0.08]">
@@ -320,7 +301,7 @@ export default function Tarefas() {
         >
           {colunaRecolhida ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
         </button>
-        <h1 className="text-xl font-bold text-ln-t1 truncate">{aba === 'horas' ? tt('horas.dash.titulo') : ['intake', 'sprints', 'ciclos', 'templates', 'paginas', 'analytics', 'sincronizacao'].includes(aba) ? tt(`tarefas.pagina.titulo.${aba}`) : tt('tarefas.pagina.titulo.tarefas')}</h1>
+        <h1 className="text-xl font-bold text-ln-t1 truncate">{aba === 'horas' ? tt('horas.dash.titulo') : tt(`tarefas.pagina.titulo.${aba || 'tarefas'}`)}</h1>
         {!aba && (
           <div className="hidden sm:flex items-center gap-1.5 text-13 text-ln-t3 min-w-0">
             {pastaSel && (<>
@@ -345,7 +326,7 @@ export default function Tarefas() {
         {!aba && !restrito && !listaPessoalAberta && (listaSel || pastaSel) && (
           <CompartilharLista key={listaSel?.id || pastaSel?.id} listaId={listaSel?.id || null} pastaId={listaSel ? null : pastaSel?.id} nome={listaSel?.nome || pastaSel?.nome} user={user} avisar={showToast} />
         )}
-        {(!aba || aba === 'ciclos') && <span className="hidden xl:inline text-xs text-ln-t4 tabular whitespace-nowrap">{tt('tarefas.pagina.nAbertas', { count: api.totalAbertas })}</span>}
+        {!aba && <span className="hidden xl:inline text-xs text-ln-t4 tabular whitespace-nowrap">{tt('tarefas.pagina.nAbertas', { count: api.totalAbertas })}</span>}
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <TimerAtivo user={user} onAbrir={api.abrirTarefa} onAviso={showToast} />
@@ -387,10 +368,6 @@ export default function Tarefas() {
           else api.usarModelo(tpl, lista.id, it)
         }}
       />
-    ) : aba === 'sprints' ? (
-      <SprintsView s={sprints} t={t} squads={squads} projetos={projects || []} user={user} membros={teamMembers || []} membrosMap={membrosMap} onAbrirTarefa={api.abrirTarefa} tarefaAbertaId={params.get('tarefa')} onToast={showToast} confirmar={confirmar} />
-    ) : aba === 'paginas' ? (
-      <PaginasView pg={pgHook} projetos={projects || []} user={user} paginaId={params.get('pagina')} onSelecionar={(id) => setParams(id ? new URLSearchParams({ aba: 'paginas', pagina: id }) : new URLSearchParams({ aba: 'paginas' }))} onToast={showToast} />
     ) : aba === 'analytics' ? (
       <AnalyticsView />
     ) : aba === 'horas' ? (
@@ -407,7 +384,6 @@ export default function Tarefas() {
         <TemplateEditor
           key={editandoRascunho ? `${ID_RASCUNHO_TEMPLATE}:${templateAberto.chave}` : templateAberto.id}
           template={templateAberto} novo={editandoRascunho} membros={teamMembers || []} membrosMap={membrosMap}
-          etiquetas={vt.etiquetas} onCriarEtiqueta={vt.criarEtiqueta}
           onSalvar={(patch) => salvarTemplate(templateAberto.id, patch)}
           onVoltar={() => { if (editandoRascunho) limparRascunhoTemplate(); abrirTemplate(null) }}
           onAplicar={(tpl) => api.usarModelo(tpl)}
@@ -444,11 +420,8 @@ export default function Tarefas() {
                 t={t} vt={vt} sel={sel} user={user} projects={projects} teamMembers={teamMembers} squads={squads} showToast={showToast}
                 largura={largura} recarregarTick={recarregarTick}
                 cabecalho={cabecalho} secao={secao}
-                antesDaView={aba === 'ciclos' ? (
-                  <CiclosView ciclos={vt.ciclos} ciclo={sel.id ? vt.ciclosMap.get(sel.id) : null} itens={todos} onSel={(id) => irAba('ciclos', { ciclo: id })} vt={vt} onToast={showToast} unidade={unidadeBurn} onUnidade={setUnidadeBurn} membros={teamMembers || []} onMoverPendentes={moverPendentes} />
-                ) : null}
-                semRolagem={aba === 'paginas' || aba === 'templates' || aba === 'sprints'}
-                atalhoCriar={aba !== 'paginas' && aba !== 'templates' && aba !== 'horas'}
+                semRolagem={aba === 'templates'}
+                atalhoCriar={aba !== 'templates' && aba !== 'horas'}
                 onIrParaLista={irParaLista} onAbrirTemplate={abrirTemplate}
               />
             )}

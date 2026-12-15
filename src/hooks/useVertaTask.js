@@ -1,38 +1,27 @@
-// Dados do VertaTask: ciclos, Intake, etiquetas, visualizações (views) e templates,
+// Dados do VertaTask: Intake, visualizações (views) e templates,
 // direto no Supabase (RLS: todo o time). As tarefas em si continuam em useTarefas.
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { supabase } from '../lib/supabase'
 import { colunasEscopo, padraoPessoal } from '../lib/viewsTarefas'
-import { t } from '../i18n'
 
 const porNome = (a, b) => a.nome.localeCompare(b.nome, 'pt-BR')
 
 export function useVertaTask(user) {
-  const [ciclos, setCiclos] = useState([])
   const [intake, setIntake] = useState([])
-  const [etiquetas, setEtiquetas] = useState([])
   const [views, setViews] = useState([])
   const [modelos, setModelos] = useState([])
   const [loading, setLoading] = useState(true)
 
-  const ciclosMap = useMemo(() => new Map(ciclos.map((c) => [c.id, c])), [ciclos])
-  const etiquetasMap = useMemo(() => new Map(etiquetas.map((e) => [e.id, e])), [etiquetas])
-
   const carregar = useCallback(async () => {
     if (!supabase) { setLoading(false); return }
     try {
-      const [c, i, et, vw, md] = await Promise.all([
-        supabase.from('tarefas_ciclos').select('*').eq('arquivado', false).order('inicio'),
+      const [i, vw, md] = await Promise.all([
         supabase.from('tarefas_intake').select('*').order('created_at', { ascending: false }).limit(300),
-        supabase.from('tarefas_etiquetas').select('*').order('nome'),
         supabase.from('tarefas_views').select('*').order('posicao').order('created_at'),
         supabase.from('tarefas_modelos').select('*').order('nome'),
       ])
-      if (c.error) throw c.error
       if (i.error) throw i.error
-      setCiclos(c.data || [])
       setIntake(i.data || [])
-      setEtiquetas(et.data || [])
       setViews(vw.data || [])
       setModelos(md.data || [])
     } catch (e) {
@@ -43,28 +32,6 @@ export function useVertaTask(user) {
   }, [])
 
   useEffect(() => { carregar() }, [carregar])
-
-  // ── Ciclos ─────────────────────────────────────────────────────────────────
-  const criarCiclo = useCallback(async ({ nome, inicio, fim }) => {
-    const { data, error } = await supabase.from('tarefas_ciclos').insert({ nome: nome.trim(), inicio, fim }).select().single()
-    if (error) return { error: error.message }
-    setCiclos((prev) => (prev.some((c) => c.id === data.id) ? prev : [...prev, data].sort((a, b) => a.inicio.localeCompare(b.inicio))))
-    return { data }
-  }, [])
-
-  const atualizarCiclo = useCallback(async (id, patch) => {
-    const { data, error } = await supabase.from('tarefas_ciclos').update(patch).eq('id', id).select().single()
-    if (error) return { error: error.message }
-    setCiclos((prev) => prev.map((c) => (c.id === id ? data : c)).filter((c) => !c.arquivado))
-    return { data }
-  }, [])
-
-  const excluirCiclo = useCallback(async (id) => {
-    const { error } = await supabase.from('tarefas_ciclos').delete().eq('id', id)
-    if (error) return { error: error.message }
-    setCiclos((prev) => prev.filter((c) => c.id !== id))
-    return {}
-  }, [])
 
   // ── Intake ─────────────────────────────────────────────────────────────────
   const criarIntake = useCallback(async ({ titulo, descricao, origem, project_id, prioridade }) => {
@@ -90,20 +57,6 @@ export function useVertaTask(user) {
     if (error) return { error: error.message }
     setIntake((prev) => prev.map((i) => (i.id === id ? data : i)))
     return { data }
-  }, [])
-
-  // ── Etiquetas ──────────────────────────────────────────────────────────────
-  const criarEtiqueta = useCallback(async ({ nome, cor }) => {
-    const { data, error } = await supabase.from('tarefas_etiquetas').insert({ nome: nome.trim(), cor: cor || '#2A25F0' }).select().single()
-    if (error) return { error: error.code === '23505' ? t('templates.etiquetaDuplicada') : error.message }
-    setEtiquetas((prev) => (prev.some((e) => e.id === data.id) ? prev : [...prev, data].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))))
-    return { data }
-  }, [])
-  const excluirEtiqueta = useCallback(async (id) => {
-    const { error } = await supabase.from('tarefas_etiquetas').delete().eq('id', id)
-    if (error) return { error: error.message }
-    setEtiquetas((prev) => prev.filter((e) => e.id !== id))
-    return {}
   }, [])
 
   // ── Visualizações (abas da pasta / Minhas / Todas, migration 112) ──────────
@@ -188,21 +141,12 @@ export function useVertaTask(user) {
     }
     const ch = supabase
       .channel('vertatask-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'tarefas_ciclos' }, aplicar(setCiclos, (a, b) => a.inicio.localeCompare(b.inicio)))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'tarefas_modelos' }, aplicar(setModelos, porNome))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'tarefas_intake' }, ({ eventType, new: row, old }) => {
         setIntake((prev) => {
           if (eventType === 'DELETE') return prev.filter((x) => x.id !== old.id)
           const i = prev.findIndex((x) => x.id === row.id)
           if (i < 0) return [row, ...prev]
-          const n = [...prev]; n[i] = row; return n
-        })
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'tarefas_etiquetas' }, ({ eventType, new: row, old }) => {
-        setEtiquetas((prev) => {
-          if (eventType === 'DELETE') return prev.filter((x) => x.id !== old.id)
-          const i = prev.findIndex((x) => x.id === row.id)
-          if (i < 0) return [...prev, row].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
           const n = [...prev]; n[i] = row; return n
         })
       })
@@ -223,10 +167,10 @@ export function useVertaTask(user) {
   const intakeAdiados = useMemo(() => intake.filter((i) => i.status === 'adiado' && i.adiado_ate && new Date(i.adiado_ate) > new Date()), [intake])
 
   return {
-    ciclos, intake, intakePendentes, intakeAdiados, ciclosMap, loading,
-    etiquetas, etiquetasMap, views, modelos,
-    criarEtiqueta, excluirEtiqueta, criarView, atualizarView, salvarViewPadrao, excluirView, criarModelo, atualizarModelo, excluirModelo,
-    carregar, criarCiclo, atualizarCiclo, excluirCiclo,
+    intake, intakePendentes, intakeAdiados, loading,
+    views, modelos,
+    criarView, atualizarView, salvarViewPadrao, excluirView, criarModelo, atualizarModelo, excluirModelo,
+    carregar,
     criarIntake, decidirIntake, reabrirIntake,
   }
 }

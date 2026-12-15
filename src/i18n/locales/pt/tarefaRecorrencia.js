@@ -57,7 +57,7 @@ export default {
     manter_marcados: 'Manter itens marcados',
     subtarefas: 'Subtarefas',
     remapear_subtarefas: 'Mover datas das subtarefas',
-    etiquetas: 'Etiquetas e tags',
+    etiquetas: 'Tags',
     campos: 'Prioridade, tipo, estimativa e campos',
     seguidores: 'Seguidores',
     relacoes: 'Relações',

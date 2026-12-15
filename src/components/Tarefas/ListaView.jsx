@@ -2,7 +2,7 @@
 // 2026-10-18): grupos por data de vencimento ("Em atraso 47"), cabeçalho de
 // colunas em cada grupo, linhas finas separadas por borda, e as colunas na
 // ordem do ClickUp: Nome · Status · Tipo de tarefa · Responsável · Data criada
-// · Data de vencimento · Data de conclusão · Prioridade · Sprints · Estimativa de tempo · Cliente. Edição inline continua em cada célula (Popovers de
+// · Data de vencimento · Data de conclusão · Prioridade · Estimativa de tempo · Cliente. Edição inline continua em cada célula (Popovers de
 // Campos.jsx). Subtarefas indentadas abaixo do pai quando expandidas.
 //
 // Também serve o construtor e a aplicação de templates, com ganchos opcionais:
@@ -34,7 +34,7 @@ import { ChevronRight, ChevronDown, ArrowUp, ArrowDown, CornerDownRight, Message
 import { IconeRelacao } from './SecoesTarefa'
 import { ordenarItens, ordenarPorCampo, posicoesEmOrdem, moverSubtarefa, saoIrmas, PASSO_POSICAO, fmtDataNumerica, fmtVencimentoClickUp, progressoChecklists, rotuloStatus, rotuloPrioridade, rotuloTipoTarefa, PRIORIDADES, TIPOS_TAREFA, pessoasDaTarefa, deInputDate, paraInputDate, COR_NEUTRA } from '../../lib/tarefas'
 import {
-  StatusCampo, StatusIcon, ResponsavelCampo, DataCampo, limitesVencimento, propsRecorrencia, PrioridadeCampo, PrioridadeIcon, TipoTarefaCampo, EstimativaCampo, AdicionarInline, Popover, ItemMenu, FOCO,
+  StatusCampo, StatusIcon, ResponsavelCampo, DataCampo, limitesVencimento, propsRecorrencia, PrioridadeCampo, PrioridadeIcon, TipoTarefaCampo, EstimativaCampo, AdicionarInline, Popover, FOCO,
 } from './Campos'
 
 // ── Colunas (larguras fixas como no ClickUp; o Nome ocupa o resto) ────────────
@@ -48,7 +48,6 @@ const COLS = {
     { k: 'venc',       label: 'Data de vencimento',  w: 140 },
     { k: 'concluida',  label: 'Data de conclusão',   w: 140 },
     { k: 'prio',       label: 'Prioridade',          w: 140 },
-    { k: 'sprint',     label: 'Sprints',             w: 160 },
     { k: 'estim',      label: 'Estimativa de tempo', w: 140 },
     { k: 'cliente',    label: 'Cliente',             w: 140 },
   ],
@@ -77,7 +76,7 @@ const grid = (cols, larguraNome) => `${larguraNome ? `${larguraNome}px` : `minma
 // Célula editável: a célula inteira é o alvo do clique (com hover), não só o valor. Assim
 // dá para editar mesmo quando o campo está vazio. Colunas padrão editáveis por chave; coluna
 // própria marca `editavel: true`.
-const EDITAVEIS = new Set(['status', 'tipo', 'resp', 'venc', 'prio', 'sprint', 'estim'])
+const EDITAVEIS = new Set(['status', 'tipo', 'resp', 'venc', 'prio', 'estim'])
 const INTERATIVO = 'button, input, select, textarea, a, [contenteditable="true"]'
 export function cliqueNaCelula(e, editavel) {
   const alvo = e.target.closest(INTERATIVO)
@@ -152,31 +151,6 @@ function PrioridadeCU({ valor }) {
       <PrioridadeIcon valor={valor} />
       {p && <span>{rotuloPrioridade(p.key)}</span>}
     </span>
-  )
-}
-
-function SprintCampo({ item, ciclos, onChange }) {
-  const { t } = useI18n()
-  const [open, setOpen] = useState(false)
-  const ref = useRef(null)
-  const atual = (ciclos || []).find((c) => c.id === item.ciclo_id)
-  return (
-    <>
-      <button ref={ref} type="button" onClick={(e) => { e.stopPropagation(); setOpen((v) => !v) }} className={`inline-flex items-center h-[22px] px-2 rounded-md text-xs whitespace-nowrap max-w-full ${atual ? 'bg-ln-accent/10 text-ln-accent font-medium' : 'ring-1 ring-inset ring-ln-line text-ln-t3 hover:bg-ln-level2'} ${FOCO}`} title={atual ? t('tarefas.lista.sprintDe', { nome: atual.nome }) : t('tarefas.lista.adicionarSprint')}>
-        <span className="truncate">{atual ? atual.nome : t('tarefas.lista.adicionarSprint')}</span>
-      </button>
-      <Popover anchorRef={ref} open={open} onClose={() => setOpen(false)} width={240}>
-        <div className="p-1 overflow-y-auto">
-          {(ciclos || []).length === 0 && <p className="px-2 py-1.5 text-xs text-ln-t4">{t('tarefas.lista.nenhumCycle')}</p>}
-          {(ciclos || []).map((c) => (
-            <ItemMenu key={c.id} ativo={c.id === item.ciclo_id} onClick={() => { setOpen(false); onChange(c.id) }}>
-              <span className="truncate">{c.nome}</span>
-            </ItemMenu>
-          ))}
-          {item.ciclo_id && (<><div className="border-t border-ln-ink/5 my-1" /><ItemMenu onClick={() => { setOpen(false); onChange(null) }}>{t('tarefas.lista.removerSprint')}</ItemMenu></>)}
-        </div>
-      </Popover>
-    </>
   )
 }
 
@@ -276,7 +250,6 @@ export function Celula({ k, item, ctx }) {
       return <DataCampo valor={item.data_vencimento} item={item} carga membrosMap={ctx.membrosMap} placeholder="" {...limitesVencimento(item)} {...(ctx.simples ? {} : propsRecorrencia(item, onAtualizar, statuses))} onChange={(v) => onAtualizar(item.id, { data_vencimento: v })} render={<span className={`text-13 tabular whitespace-nowrap ${classe}`}>{texto}</span>} />
     }
     case 'prio': return <PrioridadeCampo valor={item.prioridade} onChange={(v) => onAtualizar(item.id, { prioridade: v })} render={<PrioridadeCU valor={item.prioridade} />} />
-    case 'sprint': return <SprintCampo item={item} ciclos={ctx.ciclos} onChange={(id) => onAtualizar(item.id, { ciclo_id: id })} />
     case 'estim': return (
       <span className="inline-flex items-center gap-1.5 text-13 text-ln-t2 tabular whitespace-nowrap">
         <Hourglass className="w-3.5 h-3.5 text-ln-t4 shrink-0" />
@@ -510,7 +483,7 @@ export function MaisLinhas({ restantes, onMais, ctx }) {
 }
 
 // Título da coluna: clicável quando a lista aceita ordenar (ctx.onOrdenar) e a coluna é padrão.
-const ORDENAVEIS = new Set(['nome', 'status', 'tipo', 'resp', 'criada', 'venc', 'concluida', 'prio', 'sprint', 'estim', 'cliente', 'dificuldade', 'departamento', 'etiquetas'])
+const ORDENAVEIS = new Set(['nome', 'status', 'tipo', 'resp', 'criada', 'venc', 'concluida', 'prio', 'estim', 'cliente', 'dificuldade', 'departamento'])
 /** Alça na borda direita do cabeçalho do Nome: arrastar muda a largura ao vivo (todos os grupos) e grava ao soltar. */
 function AlcaNome({ ctx }) {
   const { t } = useI18n()
@@ -758,7 +731,7 @@ export default function ListaView({ grupos, filhosDe, ctx, mostrarConcluidas, co
   if (ctx.selecao) ctxLinhas.onSelecionarLinha = selecionarLinha
   const colsChave = cols.map((c) => c.k).join(',')
   const versao = useMemo(() => ({}), [ // eslint-disable-line react-hooks/exhaustive-deps
-    ctx.statuses, ctx.membros, ctx.membrosMap, ctx.ciclos, ctx.listas, ctx.pastas, ctx.projetos, ctx.listasComClickup, ctx.ordenar, ctx.bloqueadasPor,
+    ctx.statuses, ctx.membros, ctx.membrosMap, ctx.listas, ctx.pastas, ctx.projetos, ctx.listasComClickup, ctx.ordenar, ctx.bloqueadasPor,
     ctx.expandirTudo, ctx.semStatus, ctx.acoesHover, ctx.renderCelula, ctx.acaoLinha, ctx.rotuloPai, ctx.numeroLinha, ctx.renderAcoesHover, larguraNome, colsChave, lang,
   ])
   if (!grupos.length && vazio) return vazio

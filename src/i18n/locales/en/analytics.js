@@ -3,9 +3,7 @@ export default {
   erroCarregar: 'Couldn’t load: {erro}',
   semDados: 'No data for this period.',
   semPrioridade: 'No priority',
-  semCiclos: 'No cycles yet.',
   serieAria: 'Tasks created and completed per day',
-  ciclosValor: '{feitas} of {total} · {pct}%',
   legenda: {
     abertas: 'Open',
     concluidasPeriodo: 'Completed in period',
@@ -29,6 +27,5 @@ export default {
     porPrioridade: 'Open by priority',
     porPessoa: 'By person',
     porCliente: 'By client',
-    ciclos: 'Cycles: what came in and what got done',
   },
 }

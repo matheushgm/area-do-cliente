@@ -4,7 +4,6 @@ export default {
   copia: '{nome} (cópia)',
   semTitulo: 'Sem título',
   tarefa: 'tarefa',
-  etiquetaDuplicada: 'Já existe uma etiqueta com esse nome.',
   // lista
   grupo: 'Templates',
   buscar: 'Buscar template',
@@ -46,7 +45,6 @@ export default {
     tipoTarefa: 'Tipo de tarefa',
     dificuldade: 'Dificuldade',
     estimativa: 'Estimativa',
-    etiquetas: 'Etiquetas',
     dependeDe: 'Depende de',
     atencao: 'Atenção',
   },

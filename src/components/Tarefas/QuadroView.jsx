@@ -39,10 +39,9 @@ function Card({ item, filhos, ctx, arrastavel, onArrastar }) {
       {ctx.nomePai?.(item) && (
         <p className="mt-1 pl-[22px] flex items-center gap-1 text-2xs text-ln-t4 min-w-0" title={tr('tarefas.area.subtarefaDe', { titulo: ctx.nomePai(item) })}><CornerDownRight className="w-3 h-3 shrink-0" /><span className="truncate">{ctx.nomePai(item)}</span></p>
       )}
-      {(item.tipo_tarefa || item.tags?.length > 0 || item.etiquetas?.length > 0) && (
+      {(item.tipo_tarefa || item.tags?.length > 0) && (
         <div className="flex flex-wrap gap-1 mt-2">
           {item.tipo_tarefa && <Chip texto={rotuloTipoTarefa(item.tipo_tarefa)} cor={tipo?.cor} />}
-          {(item.etiquetas || []).map((id) => { const e = ctx.etiquetasMap?.get(id); return e ? <Chip key={id} texto={e.nome} cor={e.cor} /> : null })}
           {(item.tags || []).map((t) => <span key={t} className="inline-flex items-center h-6 px-2 rounded-full ring-1 ring-inset ring-ln-line text-xs text-ln-t3">{t}</span>)}
         </div>
       )}
