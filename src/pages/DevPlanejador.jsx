@@ -53,7 +53,7 @@ export default function DevPlanejador() {
 
   return (
     <AppContext.Provider value={contexto}>
-      <div className="fx min-h-screen bg-rl-bg">
+      <div className="min-h-screen bg-rl-bg">
         <div className="sticky top-0 z-40 flex items-center gap-3 px-6 py-2.5 border-b border-rl-border bg-rl-card/90 backdrop-blur">
           <span className="text-xs font-semibold text-rl-gold">preview local · dados fictícios</span>
           <button onClick={() => setTema(tema === 'dark' ? 'light' : 'dark')} className="text-xs text-rl-muted hover:text-rl-text">

@@ -127,7 +127,7 @@ export default function DevHub() {
   }), [proj])
   return (
     <AppContext.Provider value={value}>
-      <div className="fx min-h-screen bg-gradient-dark">
+      <div className="min-h-screen bg-gradient-dark">
         {/* como o ProjectDetail: sem barra superior */}
         <span className="fixed top-2 right-3 z-50 text-xs text-rl-gold">preview local (fixture)</span>
         <div className="w-full min-w-0 px-4 sm:px-6 2xl:px-8 py-6">

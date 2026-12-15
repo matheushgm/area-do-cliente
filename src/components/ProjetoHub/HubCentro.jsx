@@ -190,7 +190,7 @@ export function ResultadosEmbed({ contas, ativa, onTrocar, loading, apresentacao
     </button>
   )
   return (
-    <div className={cheia ? 'fx fixed inset-0 z-[70] bg-rl-bg flex flex-col' : 'space-y-3'}>
+    <div className={cheia ? 'fixed inset-0 z-[70] bg-rl-bg flex flex-col' : 'space-y-3'}>
       <div className={`flex items-center gap-1.5 flex-wrap ${cheia ? 'px-4 py-2.5 border-b border-rl-border bg-rl-card shrink-0' : 'px-1'}`}>
         {cheia && <span className="text-sm font-semibold text-rl-text mr-2">{c.conta}</span>}
         {pilulas}

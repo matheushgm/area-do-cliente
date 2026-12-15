@@ -78,7 +78,7 @@ function SquadBadge({ name, emoji, colorIndex = 0, members = [] }) {
       {pos && createPortal(
         <div
           role="tooltip"
-          className="fx fixed z-[60] pointer-events-none w-60"
+          className="fixed z-[60] pointer-events-none w-60"
           style={{ left: pos.left, top: pos.top, transform: pos.emCima ? 'translateY(-100%)' : undefined }}
         >
           <div className="bg-rl-card border border-rl-border shadow-xl rounded-xl overflow-hidden">

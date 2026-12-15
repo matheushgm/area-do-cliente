@@ -109,7 +109,7 @@ export default function ProjectTrafficDashboard({ project, dash, viewerExtra = '
   if (contas.length === 0) return vazio(t('resultados.dashboard.semDados'))
 
   return (
-    <div className={cheia ? 'fx fixed inset-0 z-[70] bg-rl-bg flex flex-col' : 'space-y-3'}>
+    <div className={cheia ? 'fixed inset-0 z-[70] bg-rl-bg flex flex-col' : 'space-y-3'}>
       <div className={`flex items-center gap-1.5 flex-wrap ${cheia ? 'px-4 py-2.5 border-b border-rl-border bg-rl-card shrink-0' : ''}`}>
         {contas.length > 1 && contas.map((x, i) => (
           <button key={x.canal + x.conta} onClick={() => trocarConta(i)}

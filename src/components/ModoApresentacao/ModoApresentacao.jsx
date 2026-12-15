@@ -400,7 +400,7 @@ export default function ModoApresentacao({ project, hub, config, showToast, onCl
   const idx = TABS.findIndex((x) => x.id === tab)
 
   return (
-    <div className="fx fixed inset-0 z-[60] bg-rl-bg flex flex-col">
+    <div className="fixed inset-0 z-[60] bg-rl-bg flex flex-col">
       <header className="shrink-0 flex items-center gap-4 px-4 sm:px-6 h-16 border-b border-rl-border bg-rl-card">
         <div className="min-w-0">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-rl-muted">{t('apresentacao.titulo')}</p>

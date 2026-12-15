@@ -55,12 +55,13 @@ const SUBTITULOS = {
 function Shell({ children }) {
   const { t } = useI18n()
   return (
-    <div className="fx min-h-screen bg-gradient-dark flex items-center justify-center px-4 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-dark flex items-center justify-center px-4 relative overflow-hidden">
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-rl-purple/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-rl-blue/10 rounded-full blur-3xl pointer-events-none" />
       <div className="relative z-10 w-full max-w-md animate-slide-up">
         <div className="text-center mb-8">
-          <img src="/verta/logo-vertical.png" alt={t('portal.logoAlt')} className="h-24 w-auto mx-auto mb-3 object-contain" />
+          <img src="/verta/logo-vertical.png" alt={t('portal.logoAlt')} className="h-24 w-auto mx-auto mb-3 object-contain dark:hidden" />
+          <img src="/verta/logo-branca.png" alt={t('portal.logoAlt')} className="h-9 w-auto mx-auto mb-5 object-contain hidden dark:block" />
           <p className="text-rl-muted text-sm">{t('portal.subtitulo')}</p>
         </div>
         <div className="glass-card p-8">{children}</div>
@@ -251,13 +252,14 @@ export default function Portal() {
   const current = modules.find((m) => m.id === active)
 
   return (
-    <div className="fx min-h-screen bg-rl-bg text-rl-text">
+    <div className="min-h-screen bg-rl-bg text-rl-text">
       <header className="sticky top-0 z-40 bg-rl-card/90 backdrop-blur border-b border-rl-border">
         <div className="max-w-7xl mx-auto px-4 h-14 flex items-center gap-3">
           <button onClick={() => setMenuOpen(true)} className="lg:hidden p-2 -ml-2 rounded-lg text-rl-muted hover:text-rl-text hover:bg-rl-surface" aria-label={t('portal.abrirMenu')}>
             <Menu className="w-5 h-5" />
           </button>
-          <img src="/verta/logo-azul.png" alt="Verta" className="h-7 w-auto object-contain" />
+          <img src="/verta/logo-azul.png" alt="Verta" className="h-7 w-auto object-contain dark:hidden" />
+          <img src="/verta/logo-branca.png" alt="Verta" className="h-7 w-auto object-contain hidden dark:block" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-rl-text truncate">{data.company}</p>
             <p className="text-[11px] text-rl-muted truncate">{t('portal.portalDe', { rotulo: data.label })}</p>

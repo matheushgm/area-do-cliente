@@ -1,8 +1,7 @@
 // Catálogo do design system (só em DEV): /dev/design
-// Mostra lado a lado os estilos (base rl, Fynix fx, Linear ln, Verta vt e o bento da Inicial) e a
-// paleta Verta, nos dois temas. Desde 14/12/2026 a paleta está aplicada: as colunas rl, fx, ln e vt
-// leem os mesmos valores, e o que ainda diverge aparece nos controles, nas fontes e nos raios. Serve para aprovar o visual antes de
-// qualquer tela mudar. As cores de cada estilo são lidas do CSS real (getComputedStyle no
+// Mostra lado a lado a base rl, a variante densa ln (Atividades, VertaTask) e o bento da Inicial,
+// com a paleta Verta, nos dois temas. O fx (Fynix) e o vt sumiram: viraram a base e o ln nas ondas
+// 2 e 3. Serve para aprovar o visual antes de qualquer tela mudar. As cores de cada estilo são lidas do CSS real (getComputedStyle no
 // escopo), então a página acompanha o que estiver no src/index.css. Ver docs/design-system.md.
 import { useEffect, useRef, useState } from 'react'
 import { useTheme } from '../hooks/useTheme'
@@ -14,10 +13,8 @@ const RL = ['--rl-bg', '--rl-surface', '--rl-card', '--rl-border', '--rl-text', 
 const LN = ['--ln-bg', '--ln-panel', '--ln-card', '--ln-line', '--ln-t1', '--ln-t2', '--ln-t4', '--ln-brand', '--ln-green', '--ln-yellow', '--ln-red']
 
 const ESTILOS = [
-  { id: 'rl', nome: 'Base rl', onde: 'maior parte do app (184 arquivos)', classe: '', vars: RL, fonte: 'Inter' },
-  { id: 'fx', nome: 'Fynix fx', onde: '/clientes, /cliente/*, login, portal, públicas', classe: 'fx', vars: RL, fonte: 'Urbanist' },
-  { id: 'ln', nome: 'Linear ln', onde: 'Atividades', classe: 'ln', vars: LN, fonte: 'Sora + Manrope 13px' },
-  { id: 'vt', nome: 'Verta vt', onde: 'VertaTask', classe: 'ln vt', vars: LN, fonte: 'Sora + Manrope' },
+  { id: 'rl', nome: 'Base rl', onde: 'todo o app', classe: '', vars: RL, fonte: 'Sora + Manrope' },
+  { id: 'ln', nome: 'Densa ln', onde: 'Atividades, VertaTask', classe: 'ln', vars: LN, fonte: 'mesma fonte, 13px' },
 ]
 // Bento da Inicial: hex direto no JSX (src/pages/Inicial.jsx), sem tema. Claro = escuro.
 // null = papel que o bento resolve com paleta crua do Tailwind (white/xx, gray-…), sem hex.
@@ -95,7 +92,7 @@ function ColunaFixa({ nome, onde, cores }) {
 
 // Os controles como cada estilo desenha hoje, com as classes reais.
 function Controles({ estilo }) {
-  if (estilo.id === 'ln' || estilo.id === 'vt') {
+  if (estilo.id === 'ln') {
     return (
       <div className={`${estilo.classe} rounded-xl p-4 space-y-3 bg-ln-bg`}>
         <p className="text-sm font-semibold text-ln-t1">{estilo.nome}</p>
@@ -114,7 +111,7 @@ function Controles({ estilo }) {
   return (
     <div className={`${estilo.classe} rounded-xl p-4 space-y-3 bg-rl-bg`}>
       <p className="text-sm font-semibold text-rl-text">{estilo.nome}</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button className="btn-primary">Primário</button>
         <button className="btn-secondary">Secundário</button>
         <button className="btn-ghost">Fantasma</button>
@@ -157,7 +154,7 @@ export default function DevDesign() {
       </header>
 
       <Secao titulo="Paletas, papel a papel" texto="Mesma linha = mesmo papel. O bento da Inicial ainda usa hex próprio e ignora o tema.">
-        <div className="grid gap-3 grid-cols-[110px_repeat(6,minmax(150px,1fr))] overflow-x-auto">
+        <div className="grid gap-3 grid-cols-[110px_repeat(4,minmax(150px,1fr))] overflow-x-auto">
           <div className="pt-[85px]">
             {PAPEIS.map((p) => <div key={p} className="h-7 flex items-center text-[12px] font-medium">{p}</div>)}
           </div>
@@ -174,19 +171,19 @@ export default function DevDesign() {
         </div>
       </Secao>
 
-      <Secao titulo="Controles de cada estilo" texto="Os mesmos controles com as classes de cada estilo. As cores já batem; raio, altura e fonte ainda não (onda 3).">
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <Secao titulo="Controles de cada estilo" texto="Os mesmos controles com as classes de cada estilo. Cor, fonte e raio dos controles são iguais; muda a densidade (altura e tamanho do texto).">
+        <div className="grid gap-4 md:grid-cols-2">
           {ESTILOS.map((e) => <Controles key={e.id} estilo={e} />)}
         </div>
       </Secao>
 
-      <Secao titulo="Fontes carregadas" texto="O index.html carrega as quatro. A proposta fica com Sora nos títulos e Manrope no corpo.">
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          {['Inter', 'Urbanist', 'Sora', 'Manrope'].map((f) => (
-            <div key={f} className="glass-card p-4" style={{ fontFamily: `'${f}', sans-serif` }}>
-              <p className="text-[11px] opacity-60">{f}{['Sora', 'Manrope'].includes(f) ? ' · fica' : ' · sai'}</p>
-              <p className="text-2xl font-semibold">Resultados do mês</p>
-              <p className="text-sm">Investimento R$ 12.480 · 342 conversões · CPL R$ 36,49</p>
+      <Secao titulo="Fontes" texto="Sora em h1–h3 e nos números grandes (text-xl ou maior, em negrito); Manrope em todo o resto.">
+        <div className="grid gap-3 md:grid-cols-2">
+          {['font-display', 'font-sans'].map((f) => (
+            <div key={f} className={`glass-card p-4 ${f}`}>
+              <p className="text-[11px] opacity-60">{f}</p>
+              <p className="text-lg font-semibold">Resultados do mês</p>
+              <p className="text-sm tabular-nums">Investimento R$ 12.480 · 342 conversões · CPL R$ 36,49</p>
             </div>
           ))}
         </div>
@@ -209,7 +206,7 @@ export default function DevDesign() {
         </div>
       </Secao>
 
-      <Secao titulo="Raios" texto="Hoje: 9px (ln), 12px (xl), 16px (fx) e 28px soltos. Proposta: 8 controle, 12 cartão, 16 cartão de destaque, cheio para pílula.">
+      <Secao titulo="Raios" texto="8 controle, 12 cartão denso e bloco interno, 16 cartão e painel, cheio para pílula. Os apagados ainda aparecem soltos no JSX (onda 4).">
         <div className="flex flex-wrap gap-4">
           {[6, 8, 9, 12, 16, 28].map((r) => (
             <div key={r} className={`w-24 h-16 bg-rl-card border border-rl-border flex items-center justify-center text-[12px] ${[8, 12, 16].includes(r) ? 'ring-2 ring-rl-purple' : 'opacity-60'}`} style={{ borderRadius: r }}>

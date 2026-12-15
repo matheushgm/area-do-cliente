@@ -173,10 +173,6 @@ function UserMenu({ anchorRef, open, onClose, user, logout, loadingProjects, nav
     setPos({
       left,
       bottom: Math.max(8, window.innerHeight - r.top + 6),
-      // O portal pendura no document.body, fora da árvore da página — e `fx`
-      // (tema Fynix) redefine os tokens rl-* por subárvore. Sem copiar a
-      // classe, o menu sai escuro numa página clara.
-      fx: !!anchorRef.current.closest('.fx'),
     })
   }, [open, anchorRef])
 
@@ -206,7 +202,7 @@ function UserMenu({ anchorRef, open, onClose, user, logout, loadingProjects, nav
       role="menu"
       aria-label={t('sidebar.menuUsuario')}
       style={{ position: 'fixed', left: pos.left, bottom: pos.bottom, width: MENU_WIDTH, zIndex: 90 }}
-      className={`${pos.fx ? 'fx ' : ''}rounded-xl border border-rl-border bg-rl-surface shadow-glow overflow-hidden py-1`}
+      className="rounded-xl border border-rl-border bg-rl-surface shadow-glow overflow-hidden py-1"
     >
       {/* Identificação — não é ação, só contexto de quem está logado */}
       <div className="px-3 py-2 border-b border-rl-border/60">

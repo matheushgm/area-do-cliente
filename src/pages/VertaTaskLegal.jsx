@@ -15,7 +15,7 @@ export default function VertaTaskLegal({ doc }) {
   const data = new Date(`${EMPRESA.atualizado}T12:00:00`).toLocaleDateString(locale, { day: '2-digit', month: 'long', year: 'numeric' })
 
   return (
-    <div className="fx min-h-screen bg-rl-bg text-rl-text">
+    <div className="min-h-screen bg-rl-bg text-rl-text">
       <header className="border-b border-rl-border">
         <div className="max-w-3xl mx-auto px-5 py-4 flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="flex items-center gap-2.5 mr-auto">

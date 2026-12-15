@@ -1,7 +1,7 @@
 # Design system da Área do Cliente
 
-Estado em 14/12/2026: **ondas 0, 1 e 2 feitas** (paleta Verta aplicada; `ln` e `vt` ligados a ela).
-Este documento registra os estilos que conviviam, o alvo e a ordem da unificação. O catálogo visual fica em `/dev/design` (só em DEV:
+Estado em 15/12/2026: **ondas 0 a 3 feitas** (paleta Verta, `ln`/`vt` ligados a ela, `fx` virou o
+padrão do app e há uma fonte só). Este documento registra os estilos que conviviam, o alvo e a ordem da unificação. O catálogo visual fica em `/dev/design` (só em DEV:
 `npm run dev` e abrir a rota); ele lê as cores do CSS real, então mostra o efeito de cada mudança.
 
 ## Por que há tantos estilos
@@ -11,7 +11,10 @@ Fynix" na página do cliente, "bento cool-dashboard" na Inicial, a paleta da Ver
 o CLAUDE.md registrou cada uma como regra daquela tela. Ninguém dizia qual era o padrão do produto,
 então cada sessão nova escolhia um.
 
-## Os estilos de hoje
+## Os estilos que havia (retrato de 14/12/2026, antes da onda 1)
+
+Hoje restam a base `rl`, a variante densa `ln` (Atividades, VertaTask), o bento e as telas sem tema;
+o viewer do Dashboard segue os mesmos valores numa cópia.
 
 | Estilo | Escopo | Tokens | Fonte | Onde |
 |---|---|---|---|---|
@@ -101,15 +104,20 @@ não são texto. `--ln-t3` e `--ln-t4` são ambos `--rl-muted`.
 
 ### Fontes
 
-Sora nos títulos (`h1`–`h3`, números de destaque), Manrope no corpo. Saem Inter e Urbanist.
+Aplicadas em 15/12/2026: **Sora** em `h1`–`h3` e em texto `text-xl` ou maior com peso semibold ou
+mais (regra no `@layer base` do `src/index.css`, sem classe no JSX; `font-display` força), **Manrope**
+em todo o resto (`font-sans`). Inter e Urbanist saíram do `index.html` e do viewer. Continuam com
+fonte própria, de propósito: os modelos de criativo e wireframes baixáveis (iframe ou arquivo à
+parte) e os PDFs.
 
 ### Escalas
 
 - **Texto:** 11, 12, 13, 14, 16, 20 e 24 px. `text-[11px]` (783 usos) vira `text-2xs`, criado no
   `tailwind.config.js`; `text-[10px]` e `text-[9px]` sobem para 11. `text-[13px]` vira `text-13`.
-- **Raio:** 8 (controle: botão, campo, pílula quadrada), 12 (cartão), 16 (cartão de destaque e
-  painel), `full` (pílula, avatar). O `rounded-[9px]` do `ln-card` vira 12.
-- **Sombra:** uma de cartão (`shadow-card`, a do `--fx-shadow`) e uma de painel flutuante.
+- **Raio:** 8 (controle: botão, campo, pílula quadrada), 12 (cartão denso `ln-card` e bloco dentro de
+  cartão), 16 (cartão `glass-card` e painel), `full` (pílula, avatar). Já valem nas classes base.
+- **Sombra:** uma de cartão (`shadow-card` = `--rl-shadow-card`, aplicada) e uma de painel flutuante
+  (hoje `shadow-glow`, 62 usos, a decidir na onda 4).
 
 ### Componentes (`src/components/UI/`)
 
@@ -131,9 +139,10 @@ Cada onda é um PR, conferido no claro e no escuro, com o `--resumo` antes e dep
    azul antigo `#164496` (etapa própria).
 2. ✅ **`ln` aponta para `rl`** e o visual do `vt` virou o padrão de todo `.ln` (a classe `vt`
    ficou no JSX, sem efeito). Atividades e VertaTask ganharam o escuro único.
-3. **`fx` vira o padrão:** as regras de `.fx .glass-card`, `.fx .btn-primary`… (raio, sombra) passam
-   para as classes base, a fonte muda no `body` (Sora + Manrope no lugar de Inter e Urbanist, também
-   no viewer) e o `usaFx` sai do `AppLayout`.
+3. ✅ **`fx` virou o padrão** (15/12/2026): raio, sombra e hover do `.fx` estão nas classes base, os
+   `--fx-*` (fundo suave, hero, pílulas de variação) no `:root` / `.dark`, Sora + Manrope no app e no
+   viewer. Saíram o `usaFx` do `AppLayout` e a classe `fx` do JSX (sobram os utilitários `fx-hero` e
+   `fx-soft`). `glass-card` agora aceita borda e fundo por utilitário, que o `.fx` anulava.
 4. **Escalas:** `text-2xs`/`text-13` no Tailwind e troca mecânica dos `text-[Npx]` e `rounded-[Npx]`.
 5. **Componentes de `UI/`** e troca das cópias locais, arquivo a arquivo.
 6. **Ilhas:** os arquivos do topo do inventário (`FunilCanvas`, `Inicial`, `NPSClientForm`,

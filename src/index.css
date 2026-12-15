@@ -7,7 +7,7 @@
      Consumidos pelos tokens rl-* do Tailwind via rgb(var(--x) / alpha).
      Paleta Verta (docs/design-system.md, aplicada em 14/12/2026). Todo texto
      passa no AA (4.5:1) sobre card e surface. Os tokens ln-* do Atividades e
-     do VertaTask apontam para estes, e o `.fx` não redefine mais as cores.
+     do VertaTask apontam para estes.
      Mexeu aqui? Replique no :root do dashboard.css e no body.th-fynix do
      theme-fynix.css (viewer do Dashboard de Tráfego). */
   :root {
@@ -37,13 +37,20 @@
     --rl-canvas:       244 246 251;
     --rl-canvas-dot:   206 211 228;
 
+    --rl-shadow-card: 0 1px 2px rgba(2,0,39,.04), 0 10px 28px rgba(2,0,39,.05);
+
+    /* fundo suave com ícone/texto azul, cartão hero e pílulas de variação */
+    --fx-soft-bg: rgb(var(--rl-purple) / .08);  --fx-soft-fg: rgb(var(--rl-fill-hover));
+    --fx-hero-bg: rgb(var(--rl-fill));
+    --fx-pos-bg:  rgb(var(--rl-green) / .10);   --fx-pos-fg:  rgb(var(--rl-green));
+    --fx-neg-bg:  rgb(var(--rl-red) / .10);     --fx-neg-fg:  rgb(var(--rl-red));
+
     color-scheme: light;
   }
 
   /* ── Design tokens — tema ESCURO ─────────────────────────────────
-     Escuro ÚNICO do produto: vale para o app, para as telas `fx` e para o
-     Dashboard de Tráfego (public/dash-teste/). Antes havia dois — cinza neutro
-     aqui e azulado no `fx` —, e a diferença aparecia ao navegar entre telas.
+     Escuro ÚNICO do produto: vale para o app e para o Dashboard de Tráfego
+     (public/dash-teste/).
      Os neutros têm leve tom azulado de propósito: é o navy do Fynix levado
      para o escuro; cinza puro faz a marca sumir.
      Mexeu aqui? Replique em `.dark` do dashboard.css e em
@@ -73,6 +80,12 @@
     --rl-canvas:       16  21  28;
     --rl-canvas-dot:   42  51  64;
 
+    --rl-shadow-card: 0 1px 2px rgba(0,0,0,.5), 0 10px 28px rgba(0,0,0,.45);
+
+    --fx-soft-bg: rgb(var(--rl-purple) / .16);  --fx-soft-fg: rgb(var(--rl-purple));
+    --fx-pos-bg:  rgb(var(--rl-green) / .16);
+    --fx-neg-bg:  rgb(var(--rl-red) / .16);
+
     color-scheme: dark;
   }
 
@@ -88,10 +101,19 @@
   body {
     background-color: rgb(var(--rl-bg));
     color: rgb(var(--rl-text));
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: theme('fontFamily.sans');
     -webkit-font-smoothing: antialiased;
     transition: background-color 0.3s ease, color 0.3s ease;
   }
+
+  /* Sora nos títulos e nos números grandes em negrito; o resto é Manrope. */
+  h1, h2, h3,
+  :where(.text-xl, .text-2xl, .text-3xl, .text-4xl):where(.font-semibold, .font-bold, .font-extrabold, .font-black) {
+    font-family: theme('fontFamily.display');
+    letter-spacing: -0.02em;
+  }
+  table { font-variant-numeric: tabular-nums; }
+  ::selection { background: var(--fx-soft-bg); color: var(--fx-soft-fg); }
 
   ::-webkit-scrollbar {
     width: 6px;
@@ -119,30 +141,30 @@
 
 @layer components {
   .glass-card {
-    @apply bg-rl-card border border-rl-border rounded-xl shadow-card;
+    @apply bg-rl-card border border-rl-border rounded-2xl shadow-card;
   }
 
   .input-field {
-    @apply w-full bg-rl-surface border border-rl-border rounded-xl px-4 py-3 text-rl-text
+    @apply w-full bg-rl-card border border-rl-border rounded-lg px-4 py-3 text-rl-text
            placeholder-rl-muted transition-all duration-200 outline-none text-sm
            focus:border-rl-purple
            focus-visible:ring-2 focus-visible:ring-rl-purple focus-visible:ring-offset-1;
   }
 
   .btn-primary {
-    @apply bg-gradient-rl text-white font-semibold px-6 py-3 rounded-xl transition-all duration-200
-           hover:opacity-90 hover:scale-[1.02] active:scale-[0.98] cursor-pointer
+    @apply bg-rl-fill text-white font-semibold px-6 py-3 rounded-lg transition-all duration-200
+           hover:bg-rl-fill-hover active:scale-[0.98] cursor-pointer
            focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rl-purple;
   }
 
   .btn-secondary {
-    @apply bg-rl-surface border border-rl-border text-rl-subtle font-medium px-6 py-3 rounded-xl
-           transition-all duration-200 hover:border-rl-purple/40 hover:text-rl-text cursor-pointer
+    @apply bg-rl-card border border-rl-border text-rl-text font-semibold px-6 py-3 rounded-lg
+           transition-all duration-200 hover:bg-rl-surface hover:border-rl-muted/40 cursor-pointer
            focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rl-purple;
   }
 
   .btn-ghost {
-    @apply text-rl-subtle font-medium px-4 py-2 rounded-xl transition-all duration-150
+    @apply text-rl-subtle font-medium px-4 py-2 rounded-lg transition-all duration-150
            hover:bg-rl-surface hover:text-rl-text cursor-pointer
            focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rl-purple;
   }
@@ -163,7 +185,7 @@
   }
 
   .tag-chip.selected {
-    @apply bg-rl-purple text-white border-rl-purple;
+    @apply bg-rl-fill text-white border-rl-fill;
   }
 }
 
@@ -254,7 +276,6 @@
   --vt-tab-fg:  var(--rl-fill-hover);
   --vt-tab-a:   0.08;
   font-size: 13px;
-  font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: rgb(var(--ln-t2));
 }
 .dark .ln {
@@ -280,10 +301,10 @@
 @keyframes lnShimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
 
 /* ─── Visual Verta do `.ln` (era só do VertaTask, escopo `.vt`; desde 14/12/2026 vale para
-   todo `.ln`, Atividades incluído): Sora nos títulos, cartões de borda 1px e raio 12,
+   todo `.ln`, Atividades incluído): cartões de borda 1px e raio 12,
    pílulas e controles de raio 8. A classe `vt` ainda está no JSX do VertaTask, sem efeito. */
-.ln h1, .ln h2, .ln h3, .ln .vt-display, .ln .text-xl.font-semibold, .ln .text-base.font-semibold {
-  font-family: 'Sora', 'Manrope', system-ui, sans-serif;
+.ln .vt-display, .ln .text-base.font-semibold {
+  font-family: theme('fontFamily.display');
   letter-spacing: -0.02em;
 }
 .ln .ln-card { border-color: rgb(var(--ln-line)); border-radius: 12px; box-shadow: none; }
@@ -346,7 +367,7 @@
 /* ── Editor de Markdown (src/components/Editor) ─────────────────────────────
    .md-prose  → leitura (MarkdownView, react-markdown + remark-gfm)
    .md-editor → edição (Lexical); as classes .md-* vêm de Editor/theme.js
-   Só tokens rl-*: funciona no claro, no escuro e dentro do .fx sem cor cravada. */
+   Só tokens rl-*: funciona no claro e no escuro, sem cor cravada. */
 .md-prose, .md-editor-content {
   font-size: 0.875rem; line-height: 1.6; color: inherit; overflow-wrap: anywhere;
 }
@@ -463,55 +484,9 @@
 .md-toolbar button.ia:hover { background: rgb(var(--rl-purple) / 0.12); }
 .md-toolbar .sep { width: 1px; height: 18px; background: rgb(var(--rl-border)); margin: 0 3px; }
 
-/* ── Tema "Fynix" na página do cliente (/project/:id) ──────────────────────
-   Mesma linguagem do Dashboard de Tráfego (public/dash-teste/vendor/theme-fynix.css):
-   fundo cinza-claro, cards brancos raio 16, azul da marca como destaque, navy
-   nos títulos, Urbanist. Escopado em `.fx`: redefine os tokens rl-* do Tailwind
-   (sempre claro, como o dashboard) e ajusta as classes base de card/botão. */
-/* `.fx` aplica tipografia e cor base nos DOIS temas. */
-.fx {
-  font-family: 'Urbanist', 'Inter', system-ui, -apple-system, sans-serif;
-  color: rgb(var(--rl-text));
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Claro do `fx`. Desde 14/12/2026 as cores são as do :root (paleta Verta): o `fx`
-   não redefine mais os --rl-*, só os extras abaixo. Escopado em `html:not(.dark)`
-   de propósito: se voltar para um `.fx` solto, vence o `.dark` e as telas `fx`
-   ficam claras no tema escuro. */
-html:not(.dark) .fx {
-  --fx-shadow: 0 1px 2px rgba(2,0,39,.04), 0 10px 28px rgba(2,0,39,.05);
-  --fx-primary-hover: rgb(var(--rl-fill-hover));
-  --fx-border-strong: #D0D5E2;
-  --fx-soft-bg:  rgb(var(--rl-purple) / .08);
-  --fx-soft-fg:  rgb(var(--rl-fill-hover));
-  --fx-hero-bg:  rgb(var(--rl-fill));
-  --fx-pos-bg: rgb(var(--rl-green) / .10);  --fx-pos-fg: rgb(var(--rl-green));
-  --fx-neg-bg: rgb(var(--rl-red) / .10);    --fx-neg-fg: rgb(var(--rl-red));
-  color-scheme: light;
-}
-
-/* No escuro o `fx` herda a paleta do `.dark`; aqui fica só o que é do Fynix. */
-.dark .fx {
-  --fx-shadow: 0 1px 2px rgba(0,0,0,.5), 0 10px 28px rgba(0,0,0,.45);
-  --fx-primary-hover: rgb(var(--rl-fill-hover));
-  --fx-border-strong: #3A4556;
-  --fx-soft-bg: rgb(var(--rl-purple) / .16);
-  --fx-soft-fg: rgb(var(--rl-purple));
-  --fx-hero-bg: rgb(var(--rl-fill));
-  --fx-pos-bg: rgb(var(--rl-green) / .16);  --fx-pos-fg: rgb(var(--rl-green));
-  --fx-neg-bg: rgb(var(--rl-red) / .16);    --fx-neg-fg: rgb(var(--rl-red));
-}
-
-.fx .glass-card { border-radius: 16px; box-shadow: var(--fx-shadow); background: rgb(var(--rl-card)); border-color: rgb(var(--rl-border)); }
-.fx .btn-primary { background: rgb(var(--rl-fill)); border-radius: 10px; box-shadow: 0 1px 2px rgba(2,0,39,.06); transform: none; }
-.fx .btn-primary:hover { background: var(--fx-primary-hover); opacity: 1; transform: none; }
-.fx .btn-secondary { background: rgb(var(--rl-card)); border-radius: 10px; color: rgb(var(--rl-text)); font-weight: 600; box-shadow: 0 1px 2px rgba(2,0,39,.04); }
-.fx .btn-secondary:hover { background: rgb(var(--rl-surface)); border-color: var(--fx-border-strong, #D9DDE0); }
-.fx .input-field { border-radius: 10px; background: rgb(var(--rl-card)); }
-.fx h1, .fx h2, .fx h3 { color: rgb(var(--rl-text)); letter-spacing: -.01em; }
-.fx .tabular-nums, .fx table { font-variant-numeric: tabular-nums; }
-.fx ::selection { background: var(--fx-soft-bg); color: var(--fx-soft-fg); }
+/* ── Destaques da página do cliente ────────────────────────────────────────
+   O tema `.fx` (Fynix) virou o padrão do app na onda 3 (14/12/2026): raio, sombra e
+   fonte estão nas classes base e os --fx-* em :root / .dark. Sobram os dois utilitários. */
 /* Hero azul do cartão do cliente (o "Total Balance" da referência) */
 .fx-hero { position: relative; overflow: hidden; background: var(--fx-hero-bg); color: #fff; isolation: isolate; }
 .fx-hero::before, .fx-hero::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; z-index: -1; }

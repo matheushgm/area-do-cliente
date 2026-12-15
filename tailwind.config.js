@@ -15,6 +15,7 @@ export default {
           'border':   'rgb(var(--rl-border) / <alpha-value>)',   // borda sutil
           'purple':   'rgb(var(--rl-purple) / <alpha-value>)',   // azul da marca
           'fill':     'rgb(var(--rl-fill) / <alpha-value>)',     // azul de botão preenchido (texto branco por cima)
+          'fill-hover': 'rgb(var(--rl-fill-hover) / <alpha-value>)',
           'navy':     'rgb(var(--rl-navy) / <alpha-value>)',     // navy Verta, fundo de destaque
           'blue':     'rgb(var(--rl-blue) / <alpha-value>)',     // azul secundário
           'cyan':     'rgb(var(--rl-cyan) / <alpha-value>)',     // ciano informativo
@@ -72,11 +73,12 @@ export default {
         float:     { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-6px)' } },
       },
       boxShadow: {
-        'card':   '0 1px 3px rgba(15,23,42,0.06), 0 6px 20px rgba(15,23,42,0.05), 0 0 0 1px rgba(42,37,240,0.05)',
+        'card':   'var(--rl-shadow-card)',
         'glow':   '0 0 24px rgba(42,37,240,0.20)',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Manrope', 'system-ui', 'sans-serif'],
+        display: ['Sora', 'Manrope', 'system-ui', 'sans-serif'], // títulos e números grandes
       },
     },
   },

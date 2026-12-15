@@ -1085,11 +1085,11 @@ na chave `rl_theme`. O toggle fica no menu do avatar da `AppSidebar`.
 
 | Onde | Claro | Escuro |
 |---|---|---|
-| App em geral, telas `fx` e `.ln` (Atividades, VertaTask) | `:root` (`src/index.css`) | `.dark` |
+| App em geral, `.ln` (Atividades, VertaTask) incluído | `:root` (`src/index.css`) | `.dark` |
 | Dashboard de Tráfego (`public/dash-teste/`) | `:root` do `dashboard.css` + `body.th-fynix` do `theme-fynix.css` | `.dark` e `html.dark body.th-fynix` |
 
-O `.fx` não redefine mais os `--rl-*` (só os extras `--fx-*`: sombra, hero, pílulas) e o `.ln`
-aponta para eles. O viewer do Dashboard é HTML estático e tem **cópia** dos valores: `:root`/`.dark`
+O tema `.fx` deixou de existir em 15/12/2026: virou o padrão (ver "Estilo"). O `.ln` aponta para os
+`--rl-*`. O viewer do Dashboard é HTML estático e tem **cópia** dos valores: `:root`/`.dark`
 do `dashboard.css` e os `--fx-*` do `theme-fynix.css`. Mudou um token no app, mude nos dois.
 Botão preenchido com texto branco usa `rl-fill` (`bg-rl-fill`, `--fx-fill`), não `rl-purple`: no
 escuro o `rl-purple` (#6C82FF) é claro demais para texto branco (3.4:1).
@@ -1097,10 +1097,6 @@ escuro o `rl-purple` (#6C82FF) é claro demais para texto branco (3.4:1).
 No escuro é **um escuro só** (neutros com tom azulado, derivados do navy do Fynix), declarado
 em três lugares que precisam andar juntos: `.dark` do `src/index.css`, `.dark` do
 `dashboard.css` e `html.dark body.th-fynix` do `theme-fynix.css`.
-
-⚠️ Os extras claros do `fx` são escopados em `html:not(.dark)` **de propósito**. Token de cor
-num `.fx` solto vence o `.dark` (é mais específico no elemento) e as telas `fx` ficam claras no
-tema escuro.
 
 **Dashboard de Tráfego:** era hex cravado (356 literais) e preso no claro. Agora é todo
 `rgb(var(--token))`, e `viewer.html` tem um script que lê `localStorage.rl_theme` (mesma
@@ -1168,8 +1164,10 @@ textos em português restam por arquivo; ao traduzir um arquivo, marque no check
 Tailwind CSS com design system próprio (`rl-*`). Classes utilitárias como `glass-card`, `btn-primary`, `bg-gradient-dark`, `shadow-glow` são definidas em `src/index.css`.
 
 **Unificação em andamento (14/12/2026):** conviviam sete estilos (base `rl`, Fynix `fx`, Linear `ln`, Verta `vt`,
-bento da Inicial, viewer do Dashboard e telas sem tema). Ondas 1 e 2 feitas: uma paleta só (Verta) para `rl`, `fx`,
-`ln` e o viewer; o visual do `vt` virou o padrão do `.ln`. Fonte, raio e as ilhas com hex ainda divergem. Alvo, paleta proposta, escalas e ordem das ondas em
+bento da Inicial, viewer do Dashboard e telas sem tema). Ondas 1 a 3 feitas (15/12/2026): uma paleta só (Verta) e uma
+fonte só (Sora em `h1`–`h3` e em `text-xl`+ em negrito, pela regra base; Manrope no resto) no app e no viewer, raio 8 nos
+controles e 16 no `glass-card`. O `fx` virou o padrão e saiu do código; o `ln` é a variante densa. Faltam as escalas de
+texto, os componentes de `UI/` e as ilhas com hex. Alvo, escalas e ordem das ondas em
 `docs/design-system.md`; catálogo lado a lado em `/dev/design` (só em DEV). **Tela nova não inventa estilo:** cor só
 por token `rl-*` (nada de hex nem `gray-500` no JSX), controles pelas classes base ou `src/components/UI/`, modal pelo
 `<Modal>`. As descrições de "visual do Linear", "tema Fynix" e "bento" nas seções abaixo descrevem o que existe, não
@@ -2459,15 +2457,9 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
   (`src/dev/mockResultados.js`): alterna Tráfego/Funil, B2B/B2C e claro/escuro. O tráfego vem de
   `public/dash-teste/mock/*.csv`, gerados por `scripts/gerar_mock_dash.mjs` no `predev` (gitignored; datas até
   ontem); o viewer lê esses arquivos com `?mock=1` (ignora a sessão). Edições e vínculos ficam em memória.
-- **Tema visual**: a página inteira usa a classe `fx` (`src/index.css`), que replica o tema
-  Fynix do dashboard (tokens `rl-*` redefinidos, Urbanist, cards raio 16, hero azul
-  `.fx-hero`, círculo azul-suave `.fx-soft`). Além de `/cliente/:id`, `/` e `/dev/hub`,
-  também está no login, no portal e nas páginas públicas.
-  O `fx` tem **duas variantes**: `.fx` (claro) e `.dark .fx` (escuro, neutros com tom
-  azulado e azul de ação clareado para contraste). Era só-claro até então, o que fazia o
-  botão de tema não surtir efeito nessas telas. Valores que antes estavam cravados nas
-  regras (`#fff`, `#123C86`, `#E5EDFB`, as pílulas de variação do `ResumoHub`) viraram
-  variáveis `--fx-*`, então **uma cor nova se declara nos dois blocos, não na regra**.
+- **Tema visual**: o do app. Dois utilitários nasceram aqui: `.fx-hero` (faixa azul do cartão do cliente) e
+  `.fx-soft` (fundo azul suave com ícone). As variáveis `--fx-*` deles ficam no `:root` e no `.dark`: cor nova se
+  declara nos dois, não na regra.
 - **Preview sem login**: `/dev/hub` (só em DEV) renderiza `ClientProfile` com projeto
   fictício, `AppContext` falso e fixture `src/dev/fixtures/hub_meta.json` (gitignored;
   gerar com `json_agg(data)` de `dash_insights` de uma conta). `useProjetoHub` e o dash

@@ -18,7 +18,8 @@
 
    2026-12-14: as cores passaram para a paleta Verta do app (docs/design-system.md):
    azul #2A25F0, fundo #F8F9FC, texto #0B0B14 / #3D4254 / #646A7C, verde #1B7A50,
-   vermelho #B83F36, âmbar #8A6310; no escuro azul #6C82FF e botão #4362FE. Os
+   vermelho #B83F36, âmbar #8A6310; no escuro azul #6C82FF e botão #4362FE. Fonte
+   Manrope com Sora nos títulos e raio 8 nos controles, também como no app. Os
    valores da lista abaixo são os de antes, guardados como histórico.
 
    Tokens DA MARCA Revenue Lab (design-system.html):
@@ -72,9 +73,10 @@ body.th-fynix {
   --fx-shadow-rgb: 2 0 39;
   --fx-radius: 16px;
   --fx-radius-sm: 12px;
-  --fx-radius-btn: 10px;
+  --fx-radius-btn: 8px;
   --fx-shadow: 0 1px 2px rgb(var(--fx-shadow-rgb) / .04), 0 10px 28px rgb(var(--fx-shadow-rgb) / .05);
-  --fx-font: 'Urbanist', 'Inter', system-ui, -apple-system, sans-serif;
+  --fx-font: 'Manrope', system-ui, -apple-system, sans-serif;
+  --fx-font-display: 'Sora', 'Manrope', system-ui, sans-serif;   /* títulos e números grandes */
   background: var(--fx-bg);
 }
 /* ── Variante escura ───────────────────────────────────────────────────────
@@ -131,6 +133,9 @@ body.th-fynix .api-dot { background: var(--fx-fill-hover); box-shadow: 0 0 0 3px
 /* ── Base ─────────────────────────────────────────────────────────────────── */
 .dt-root.th-fynix { font-family: var(--fx-font); color: var(--fx-text); font-size: 13.5px;
   -webkit-font-smoothing: antialiased; }
+.dt-root.th-fynix h1, .dt-root.th-fynix h2, .dt-root.th-fynix h3, .dt-root.th-fynix h4,
+.dt-root.th-fynix .cp-client-name, .dt-root.th-fynix .hero-value, .dt-root.th-fynix .kc-value, .dt-root.th-fynix .mg-tile-value,
+.dt-root.th-fynix .otm-title { font-family: var(--fx-font-display); }
 .dt-root.th-fynix b, .dt-root.th-fynix strong { color: var(--fx-green); }
 .dt-root.th-fynix .ico, body.th-fynix .ico { width: 15px; height: 15px; vertical-align: -3px; display: inline-block;
   stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
@@ -231,7 +236,7 @@ body.th-fynix .api-dot { background: var(--fx-fill-hover); box-shadow: 0 0 0 3px
 .dt-root.th-fynix .cp-period-custom input:focus { border-color: var(--fx-green); }
 .dt-root.th-fynix .cp-period-info { color: var(--fx-muted); font-size: 12px; }
 .dt-root.th-fynix .cp-camp-filter-panel { border-radius: 14px; border-color: var(--fx-border); box-shadow: 0 16px 40px rgb(var(--fx-shadow-rgb) / .14); }
-.dt-root.th-fynix .cp-camp-search { border-radius: 10px; background: var(--fx-surface-2); border-color: var(--fx-border); font-family: var(--fx-font); }
+.dt-root.th-fynix .cp-camp-search { border-radius: var(--fx-radius-btn); background: var(--fx-surface-2); border-color: var(--fx-border); font-family: var(--fx-font); }
 .dt-root.th-fynix .cp-camp-search:focus { border-color: var(--fx-green); }
 .dt-root.th-fynix .cp-camp-list { border-radius: 10px; border-color: var(--fx-border-2); }
 .dt-root.th-fynix .cp-camp-list-item { border-color: var(--fx-border-2); color: var(--fx-text); }

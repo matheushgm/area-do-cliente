@@ -11,32 +11,32 @@
      conforme a rota, então nada de arquivo relativo. Dados de /api/anuncio-publico. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Sora:wght@500..800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #F2F3F4; --surface: #FFFFFF; --surface-2: #F7F8F9; --border: #E7E9EB;
-    --ink: #020027; --text: #1F2542; --muted: #6F6F6F; --faint: #A8ACB8;
-    --accent: #154490; --accent-2: #2F6BD4; --accent-soft: #E5EDFB; --on-accent: #FFFFFF;
-    --bad: #D64545;
+    --bg: #F8F9FC; --surface: #FFFFFF; --surface-2: #F2F4FA; --border: #E4E7F0;
+    --ink: #0B0B14; --text: #3D4254; --muted: #646A7C; --faint: #A8ACB8;
+    --accent: #2A25F0; --accent-2: #2A25F0; --accent-soft: #ECECFE; --on-accent: #FFFFFF;
+    --bad: #B83F36;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0B0F1E; --surface: #131A2E; --surface-2: #182038; --border: #243050;
-      --ink: #EEF2FF; --text: #CDD5EA; --muted: #8C97B3; --faint: #5E6984;
-      --accent: #2F6BD4; --accent-2: #6E9BF0; --accent-soft: #1A2748; --on-accent: #FFFFFF;
-      --bad: #F07A7A;
+      --bg: #0D1117; --surface: #1A212C; --surface-2: #141A23; --border: #2A3340;
+      --ink: #E6EAF2; --text: #AEB8CC; --muted: #848EA1; --faint: #6C7689;
+      --accent: #4362FE; --accent-2: #6C82FF; --accent-soft: #222B52; --on-accent: #FFFFFF;
+      --bad: #F2585F;
     }
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
-  body { background: var(--bg); color: var(--text); font: 500 15px/1.45 Urbanist, ui-sans-serif, system-ui, sans-serif;
+  body { background: var(--bg); color: var(--text); font: 500 15px/1.45 Manrope, ui-sans-serif, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased; }
   .wrap { max-width: 480px; margin: 0 auto; padding: 28px 16px 40px; }
   .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-2); margin: 0 0 4px; }
-  h1 { margin: 0 0 18px; font-size: 22px; line-height: 1.25; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
+  h1 { margin: 0 0 18px; font-family: Sora, Manrope, system-ui, sans-serif; font-size: 22px; line-height: 1.25; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
   .tab { padding: 7px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
-    color: var(--text); font: 700 12px/1 Urbanist, ui-sans-serif, system-ui; cursor: pointer; }
+    color: var(--text); font: 700 12px/1 Manrope, ui-sans-serif, system-ui; cursor: pointer; }
   .tab:hover { border-color: var(--accent-2); }
   .tab.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }

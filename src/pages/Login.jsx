@@ -68,7 +68,7 @@ export default function Login() {
   }
 
   return (
-    <div className="fx min-h-screen bg-gradient-dark flex items-center justify-center px-4 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-dark flex items-center justify-center px-4 relative overflow-hidden">
       {/* Background orbs */}
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-rl-purple/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-rl-blue/10 rounded-full blur-3xl pointer-events-none" />
@@ -82,7 +82,12 @@ export default function Login() {
           <img
             src="/verta/logo-vertical.png"
             alt={t('login.logoAlt')}
-            className="h-28 w-auto mx-auto mb-4 animate-float object-contain"
+            className="h-28 w-auto mx-auto mb-4 animate-float object-contain dark:hidden"
+          />
+          <img
+            src="/verta/logo-branca.png"
+            alt={t('login.logoAlt')}
+            className="h-10 w-auto mx-auto mb-6 animate-float object-contain hidden dark:block"
           />
           <p className="text-rl-muted text-sm mt-1">{t('login.subtitulo')}</p>
         </div>
