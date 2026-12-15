@@ -576,7 +576,7 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   `smartNotes` + Docs API com token e escopo próprios, `ESCOPO_ANOTACOES` = `documents.readonly`, porque o `drive.meet.readonly` dá 403 nesses
   documentos; sem acesso = `sem_transcricao` com `erro` `anotacoes_sem_acesso`), guarda os links (vídeo em `recording_url`, documentos em
   `ia.documentos`, só para o time) e o texto das anotações (`meeting_transcricoes.anotacoes`, migration 178; botão "Usar na íntegra" no editor),
-  esperando até 2 h se a gravação ou as anotações ainda estão sendo geradas, acha o cliente (domínio aprendido em
+  esperando até 2 h se a gravação ou as anotações ainda estão sendo geradas (`completarLinks` preenche os links das atas das últimas 48 h que não têm), acha o cliente (domínio aprendido em
   `meet_dominios`, senão o nome do cliente no título do evento) e cria a ata em rascunho, avisando o Account Manager do
   squad (sem AM, o organizador) por mensagem direta com o link `/cliente/:id/atas?ata=`. Sem cliente e com convidado de
   fora = `sem_cliente`, listado no módulo de atas ("É deste cliente" gera a ata e aprende o domínio); só quem organizou a reunião, ou admin, vê, liga e descarta. A Meet API apaga a

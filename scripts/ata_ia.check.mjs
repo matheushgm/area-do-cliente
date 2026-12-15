@@ -90,3 +90,18 @@ assert.equal((await gravacoesDaReuniao('t', { name: 'gerando' })).estado, 'aguar
 assert.equal((await gravacoesDaReuniao('t', { name: 'nada' })).estado, 'nenhuma')
 docs = 403
 await assert.rejects(textoDasAnotacoes('a@b', ['d1']), (e) => e.status === 403)
+
+// Ata antiga sem links: ganha os documentos e o vídeo; vídeo posto à mão não é trocado; a que já tem não é tocada.
+const { completarLinks } = await import('../api/_meet_varrer.js')
+const google = globalThis.fetch
+const gravados = []
+const reuniao = (id, ia, recording_url = null) => ({ conferencia: 'pronta', inicio: '2026-12-14T13:00:00Z', organizador_email: 'a@b', ata: { id, recording_url, ia } })
+globalThis.fetch = async (url, o = {}) => {
+  const u = String(url)
+  if (u.includes('/meet_reunioes')) return Response.json([reuniao('1', { modelo: 'm' }), reuniao('2', null, 'https://meu'), reuniao('3', { documentos: [] })])
+  if (u.includes('/meeting_minutes')) { gravados.push([u.match(/id=eq\.(\d)/)[1], JSON.parse(o.body)]); return new Response(null, { status: 204 }) }
+  return google(url, o)
+}
+assert.equal(await completarLinks('2026-12-13T00:00:00Z'), 2)
+const documentos = [{ tipo: 'anotacoes', url: 'https://docs.google.com/document/d/d1/view' }]
+assert.deepEqual(gravados, [['1', { ia: { modelo: 'm', documentos }, recording_url: 'https://v' }], ['2', { ia: { documentos } }]])

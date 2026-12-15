@@ -20,6 +20,35 @@ const JANELA_H = 26
 const SEM_ACESSO = 'anotacoes_sem_acesso'
 const enc = encodeURIComponent
 
+/** { gravacao, documentos: [{ tipo, url }] } a partir da transcrição, das anotações e das gravações. */
+const linksDaReuniao = (t, a, g) => ({
+  gravacao: g.urls[0] || null,
+  documentos: [
+    ...a.documentos.map((d) => ({ tipo: 'anotacoes', url: d.url })),
+    ...(t.documentos || []).map((url) => ({ tipo: 'transcricao', url })),
+    ...g.urls.slice(1).map((url) => ({ tipo: 'gravacao', url })),
+  ],
+})
+
+/** Atas do Meet das últimas 48 h ainda sem `ia.documentos`: grava os links, uma vez só, sem mexer no resto. */
+export async function completarLinks(desde) {
+  const { data } = await sb(`/meet_reunioes?status=eq.ata&fim=gte.${enc(desde)}&select=conferencia,inicio,organizador_email,ata:meeting_minutes(id,recording_url,ia)`)
+  let completadas = 0
+  for (const r of (data || []).filter((x) => x.ata && !x.ata.ia?.documentos)) {
+    try {
+      const token = await tokenDe(r.organizador_email)
+      const rec = { name: r.conferencia, startTime: r.inicio }
+      const links = linksDaReuniao(await transcricaoDaReuniao(token, rec), await anotacoesDaReuniao(token, rec), await gravacoesDaReuniao(token, rec))
+      const { ok } = await sb(`/meeting_minutes?id=eq.${enc(r.ata.id)}&ia->documentos=is.null`, {
+        method: 'PATCH', prefer: 'return=minimal',
+        body: JSON.stringify({ ia: { ...r.ata.ia, documentos: links.documentos }, ...(!r.ata.recording_url && links.gravacao ? { recording_url: links.gravacao } : {}) }),
+      })
+      if (ok) completadas++
+    } catch (e) { console.warn('[meet] links:', r.conferencia, e.message) }
+  }
+  return completadas
+}
+
 export async function varrerMeet() {
   const resumo = { pessoas: 0, novas: 0, atas: 0, sem_cliente: 0, internas: 0, sem_transcricao: 0, anotacoes: 0, anotacoes_sem_acesso: 0, aguardando: 0, erros: [] }
   const agora = Date.now()
@@ -55,8 +84,11 @@ export async function varrerMeet() {
     }
   }
 
+  const prazo = new Date(agora - 48 * 3600e3).toISOString()
+  resumo.links_completados = await completarLinks(prazo)
+
   // 2) as que esperam transcrição (ou falharam ao gerar, até 3 vezes)
-  const { data: fila } = await sb(`/meet_reunioes?or=(status.eq.aguardando,and(status.eq.erro,tentativas.lt.3))&fim=gte.${enc(new Date(agora - 48 * 3600e3).toISOString())}&order=fim.asc&limit=50&select=*`)
+  const { data: fila } = await sb(`/meet_reunioes?or=(status.eq.aguardando,and(status.eq.erro,tentativas.lt.3))&fim=gte.${enc(prazo)}&order=fim.asc&limit=50&select=*`)
   if (!fila?.length) return resumo
   const { data: dom } = await sb('/meet_dominios?select=dominio,project_id')
   const mapa = Object.fromEntries((dom || []).map((d) => [d.dominio, d.project_id]))
@@ -104,14 +136,7 @@ export async function varrerMeet() {
       const pronto = {
         transcricao: temTranscricao ? t.texto : `${AVISO_ANOTACOES}\n\n${anotacoes}`,
         anotacoes,
-        links: {
-          gravacao: g.urls[0] || null,
-          documentos: [
-            ...a.documentos.map((d) => ({ tipo: 'anotacoes', url: d.url })),
-            ...(t.documentos || []).map((url) => ({ tipo: 'transcricao', url })),
-            ...g.urls.slice(1).map((url) => ({ tipo: 'gravacao', url })),
-          ],
-        },
+        links: linksDaReuniao(t, a, g),
       }
       if (!projectId) { await marcar(r, { status: 'sem_cliente', ...pronto }); resumo.sem_cliente++; continue }
       const nomes = t.nomes || [...new Set(Object.values(await participantesDaReuniao(token, rec)))]
