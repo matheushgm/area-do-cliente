@@ -118,11 +118,14 @@ export function MudancasIA({ mudancas }) {
 export function DocumentosAta({ documentos }) {
   const { t } = useI18n()
   if (!documentos?.length) return null
+  // O Google costuma pôr anotações e transcrição no mesmo documento: um link só, com os dois nomes.
+  const porUrl = {}
+  for (const d of documentos) (porUrl[d.url] ||= []).push(d)
   return (
     <div className="flex items-center gap-4 flex-wrap">
-      {documentos.map((d) => (
-        <a key={d.url} href={d.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-rl-cyan hover:underline">
-          {d.tipo === 'gravacao' ? <Video className="w-4 h-4" /> : <FileText className="w-4 h-4" />} {t(`atas.ia.documentos.${d.tipo}`)}
+      {Object.entries(porUrl).map(([url, docs]) => (
+        <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-rl-cyan hover:underline">
+          {docs[0].tipo === 'gravacao' ? <Video className="w-4 h-4" /> : <FileText className="w-4 h-4" />} {docs.map((d) => t(`atas.ia.documentos.${d.tipo}`)).join(' + ')}
           <ExternalLink className="w-3 h-3" />
         </a>
       ))}
