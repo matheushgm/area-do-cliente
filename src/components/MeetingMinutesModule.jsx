@@ -817,7 +817,7 @@ function MinuteView({ minute, currentUser, members, projectId, onEdit, onClose, 
           <Sparkles className="w-4 h-4 text-rl-purple mt-0.5 shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-rl-text">{t('atas.ia.rascunhoTitulo')}</p>
-            <p className="text-xs text-rl-muted mt-0.5">{t('atas.ia.rascunhoTexto')}</p>
+            <p className="text-xs text-rl-muted mt-0.5">{t(minute.ia?.fonte === 'anotacoes' ? 'atas.ia.rascunhoTextoAnotacoes' : 'atas.ia.rascunhoTexto')}</p>
           </div>
           <button onClick={onEdit} className="btn-primary inline-flex items-center gap-1.5 text-xs px-3 py-1.5 shrink-0">
             <Edit2 className="w-3.5 h-3.5" /> {t('atas.ia.revisar')}

@@ -79,6 +79,7 @@ export default {
     selo: 'Rascunho da IA',
     rascunhoTitulo: 'Rascunho gerado pela IA',
     rascunhoTexto: 'Saiu da transcrição do Meet. Confira, corrija e salve: só depois disso dá para criar as tarefas e enviar ao cliente.',
+    rascunhoTextoAnotacoes: 'Saiu das anotações do Gemini, porque a reunião não teve transcrição: pode faltar detalhe. Confira, corrija e salve: só depois disso dá para criar as tarefas e enviar ao cliente.',
     revisar: 'Revisar',
     revisarAntes: 'Revise e salve a ata antes',
   },

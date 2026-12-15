@@ -20,6 +20,10 @@ export const ESCOPOS_MEET = [
   'https://www.googleapis.com/auth/meetings.space.readonly',
   'https://www.googleapis.com/auth/calendar.events.readonly',
 ]
+// Anotações do Gemini ("Fazer anotações para mim"): a Meet API diz qual é o documento, o texto sai do Drive.
+// Escopo à parte, com token próprio: sem ele na delegação, a busca pelas transcrições segue funcionando.
+export const ESCOPO_ANOTACOES = 'https://www.googleapis.com/auth/drive.meet.readonly'
+export const AVISO_ANOTACOES = '[Anotações do Gemini: a reunião não teve transcrição]'
 const MEET = 'https://meet.googleapis.com/v2'
 const AGENDA = 'https://www.googleapis.com/calendar/v3'
 export const APP_URL = (process.env.APP_URL || 'https://app.revenuelab.com.br').replace(/\/$/, '')
@@ -111,19 +115,49 @@ export async function detalhesDaReuniao(token, rec) {
   }
 }
 
+/** { recurso do participante: nome } */
+export async function participantesDaReuniao(token, rec) {
+  const participantes = await todasAsPaginas(token, `${MEET}/${rec.name}/participants`, 'participants')
+  return Object.fromEntries(participantes.map((p) => [p.name,
+    p.signedinUser?.displayName || p.anonymousUser?.displayName || p.phoneUser?.displayName || '?']))
+}
+
 /** { estado: 'pronta' | 'aguardando' | 'nenhuma', texto, nomes } da transcrição da reunião. */
 export async function transcricaoDaReuniao(token, rec) {
   const transcricoes = await todasAsPaginas(token, `${MEET}/${rec.name}/transcripts`, 'transcripts')
   if (!transcricoes.length) return { estado: 'nenhuma' }
   // cada vez que alguém liga a transcrição sai um arquivo; só fica pronta quando todos estão
   if (transcricoes.some((t) => t.state !== 'FILE_GENERATED')) return { estado: 'aguardando' }
-  const participantes = await todasAsPaginas(token, `${MEET}/${rec.name}/participants`, 'participants')
-  const nomes = Object.fromEntries(participantes.map((p) => [p.name,
-    p.signedinUser?.displayName || p.anonymousUser?.displayName || p.phoneUser?.displayName || '?']))
+  const nomes = await participantesDaReuniao(token, rec)
   const entradas = []
   for (const t of transcricoes) entradas.push(...await todasAsPaginas(token, `${MEET}/${t.name}/entries`, 'transcriptEntries'))
   entradas.sort((a, b) => String(a.startTime).localeCompare(String(b.startTime)))
-  return { estado: 'pronta', texto: textoDaTranscricao(entradas, nomes, rec.startTime), nomes: [...new Set(Object.values(nomes))] }
+  const texto = textoDaTranscricao(entradas, nomes, rec.startTime)
+  // ligada e sem fala nenhuma: vale como se não houvesse
+  return texto ? { estado: 'pronta', texto, nomes: [...new Set(Object.values(nomes))] } : { estado: 'nenhuma' }
+}
+
+/** { estado: 'pronta' | 'aguardando' | 'nenhuma', documentos: [id] } das anotações do Gemini. */
+export async function anotacoesDaReuniao(token, rec) {
+  const notas = await todasAsPaginas(token, `${MEET}/${rec.name}/smartNotes`, 'smartNotes')
+  if (!notas.length) return { estado: 'nenhuma', documentos: [] }
+  if (notas.some((n) => n.state !== 'FILE_GENERATED')) return { estado: 'aguardando', documentos: [] }
+  const documentos = notas.map((n) => n.docsDestination?.document).filter(Boolean)
+  return { estado: documentos.length ? 'pronta' : 'nenhuma', documentos }
+}
+
+/** Texto dos documentos das anotações, lido como quem organizou a reunião. Erro sai com `status`. */
+export async function textoDasAnotacoes(email, documentos) {
+  const token = await tokenChat(credencialChat(), [ESCOPO_ANOTACOES], email)
+  const partes = []
+  for (const id of documentos) {
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}/export?mimeType=text%2Fplain`, { headers: { Authorization: `Bearer ${token}` } })
+    const corpo = await r.text()
+    if (!r.ok) { const e = new Error(`Drive ${r.status}: ${corpo.slice(0, 300)}`); e.status = r.status; throw e }
+    partes.push(corpo.replace(/^\uFEFF/, '').trim())
+  }
+  const texto = partes.filter(Boolean).join('\n\n')
+  return texto ? `${AVISO_ANOTACOES}\n\n${texto}` : ''
 }
 
 // ─── Ata ──────────────────────────────────────────────────────────────────────
@@ -162,7 +196,7 @@ export async function criarAtaDaReuniao(reuniao, projectId, { avisar = true, nom
       next_actions: r.ata.passos,
       status: 'rascunho',
       origem: 'meet',
-      ia: { modelo: r.modelo, gerada_em: new Date().toISOString(), mudancas: r.ata.mudancas, reuniao_id: reuniao.id },
+      ia: { modelo: r.modelo, gerada_em: new Date().toISOString(), mudancas: r.ata.mudancas, reuniao_id: reuniao.id, fonte: reuniao.transcricao.startsWith(AVISO_ANOTACOES) ? 'anotacoes' : 'transcricao' },
       created_by: reuniao.organizador_id || null,
     }),
   })

@@ -565,7 +565,8 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
 - **Busca do Meet** (`api/_meet.js`, `api/_meet_varrer.js`, a cada 10 min pelo pg_cron da 177, que chama `GET /api/ata-ia`;
   o plano Hobby só aceita **12 funções Node** por deploy e já são 12: função nova é edge ou entra numa existente): a conta de serviço do
   `GCHAT_SA_KEY` age como cada pessoa com `google_chat_id` (delegação para o domínio, escopos `ESCOPOS_MEET`, só leitura),
-  lista as reuniões que ela organizou, espera a transcrição ficar `FILE_GENERATED`, acha o cliente (domínio aprendido em
+  lista as reuniões que ela organizou, espera a transcrição ficar `FILE_GENERATED` (sem transcrição, usa as anotações do Gemini,
+  `smartNotes` + export do Drive com token e escopo próprios, `ESCOPO_ANOTACOES`; sem acesso = `sem_transcricao` com `erro` `anotacoes_sem_acesso`), acha o cliente (domínio aprendido em
   `meet_dominios`, senão o nome do cliente no título do evento) e cria a ata em rascunho, avisando o Account Manager do
   squad (sem AM, o organizador) por mensagem direta com o link `/cliente/:id/atas?ata=`. Sem cliente e com convidado de
   fora = `sem_cliente`, listado no módulo de atas ("É deste cliente" gera a ata e aprende o domínio); só quem organizou a reunião, ou admin, vê, liga e descarta. A Meet API apaga a

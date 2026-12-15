@@ -78,6 +78,7 @@ export default {
     selo: 'AI draft',
     rascunhoTitulo: 'Draft written by AI',
     rascunhoTexto: 'It comes from the Meet transcript. Check it, fix it and save: only then can you create the tasks and send it to the client.',
+    rascunhoTextoAnotacoes: 'It comes from the Gemini notes, because the meeting had no transcript: details may be missing. Check it, fix it and save: only then can you create the tasks and send it to the client.',
     revisar: 'Review',
     revisarAntes: 'Review and save the minutes first',
   },
