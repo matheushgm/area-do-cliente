@@ -1,7 +1,7 @@
 // Google Ads da página do cliente (GoogleAdsModule, GoogleAds/AdsHistory e GoogleAds/ResultCard)
 export default {
-  titulo: 'Google Ads — Estrutura de Campanhas',
-  subtitulo: 'Adicione os grupos de palavras-chave com volume e concorrência para gerar a estrutura completa de campanhas com RSAs e gatilhos emocionais.',
+  titulo: 'Google Ads: Estrutura de Campanhas',
+  subtitulo: 'Adicione os grupos de palavras-chave com volume, CPC e concorrência para gerar a estrutura completa de campanhas com RSAs e gatilhos emocionais.',
   exportarPdf: 'Exportar PDF',
   exportarSemPalavras: 'Adicione palavras-chave para exportar',
   exportarTitulo: 'Exportar PDF da estrutura',
@@ -10,7 +10,7 @@ export default {
   metodologia2: 'aparece no título do anúncio',
   metodologia3: ' e espelha a ',
   metodologia4: 'headline da landing page',
-  metodologia5: ' — garantindo máxima relevância e Quality Score.',
+  metodologia5: ', garantindo máxima relevância e Quality Score.',
   gruposTitulo: 'Grupos de Palavras-chave',
   nPalavras: { one: '{count} palavra', other: '{count} palavras' },
   nGrupos: { one: '{count} grupo', other: '{count} grupos' },
@@ -39,6 +39,12 @@ export default {
   adicionarPalavra: 'Adicionar palavra-chave',
   palavraPlaceholder: 'Ex: gestor de tráfego',
   buscasPlaceholder: 'Buscas',
+  colCpc: 'CPC',
+  cpcPlaceholder: '0,00',
+  cpcMedio: 'CPC médio {valor}',
+  cpcMedioGeral: 'CPC médio {valor}',
+  cpcMedioDicaPonderada: { one: 'Média de {count} palavra com CPC, ponderada pelas buscas/mês', other: 'Média de {count} palavras com CPC, ponderada pelas buscas/mês' },
+  cpcMedioDicaSimples: { one: 'Média de {count} palavra com CPC (sem buscas/mês, média simples)', other: 'Média de {count} palavras com CPC (sem buscas/mês, média simples)' },
   concorrenciaOpcao: 'Concorrência: {nivel}',
   // Valor gravado em keywordGroups[].keywords[].concorrencia continua em pt (Baixo/Médio/Alto).
   concorrencia: {
@@ -50,9 +56,9 @@ export default {
   // O rótulo e a descrição em pt também entram no prompt da IA (lidos daqui direto).
   tipos: {
     marca: { label: 'Marca / Brand', desc: 'Protege sua marca e captura buscas diretas pelo nome' },
-    generico: { label: 'Genérico', desc: 'Termos genéricos do serviço — maior volume de buscas' },
-    concorrentes: { label: 'Concorrentes', desc: 'Nomes de concorrentes — captura quem busca alternativas' },
-    problema: { label: 'Problema / Dor', desc: 'Termos de dor — topo de funil, intenção de resolver' },
+    generico: { label: 'Genérico', desc: 'Termos genéricos do serviço, maior volume de buscas' },
+    concorrentes: { label: 'Concorrentes', desc: 'Nomes de concorrentes, captura quem busca alternativas' },
+    problema: { label: 'Problema / Dor', desc: 'Termos de dor, topo de funil, intenção de resolver' },
   },
 
   historico: {

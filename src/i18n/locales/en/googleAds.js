@@ -1,6 +1,6 @@
 export default {
   titulo: 'Google Ads — Campaign Structure',
-  subtitulo: 'Add keyword groups with search volume and competition to generate the full campaign structure with RSAs and emotional triggers.',
+  subtitulo: 'Add keyword groups with search volume, CPC and competition to generate the full campaign structure with RSAs and emotional triggers.',
   exportarPdf: 'Export PDF',
   exportarSemPalavras: 'Add keywords to export',
   exportarTitulo: 'Export the structure as PDF',
@@ -38,6 +38,12 @@ export default {
   adicionarPalavra: 'Add keyword',
   palavraPlaceholder: 'E.g.: paid traffic manager',
   buscasPlaceholder: 'Searches',
+  colCpc: 'CPC',
+  cpcPlaceholder: '0.00',
+  cpcMedio: 'Avg. CPC {valor}',
+  cpcMedioGeral: 'Avg. CPC {valor}',
+  cpcMedioDicaPonderada: { one: 'Average of {count} keyword with CPC, weighted by monthly searches', other: 'Average of {count} keywords with CPC, weighted by monthly searches' },
+  cpcMedioDicaSimples: { one: 'Average of {count} keyword with CPC (no monthly searches, simple average)', other: 'Average of {count} keywords with CPC (no monthly searches, simple average)' },
   concorrenciaOpcao: 'Competition: {nivel}',
   concorrencia: {
     baixo: 'Low',
