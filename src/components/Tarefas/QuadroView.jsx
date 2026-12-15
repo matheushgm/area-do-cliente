@@ -2,11 +2,14 @@
 // cards ln-card e arrastar entre colunas para mudar status ou prioridade. Agrupado por
 // status, só aceita soltar em status que existem na lista da tarefa (ctx.statusesDe:
 // Minhas/Todas juntam listas com status diferentes).
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { Plus, CornerDownRight, ListChecks, MessageSquare, Paperclip } from 'lucide-react'
 import { ordenarItens, progressoChecklists, PRIORIDADES, TIPOS_TAREFA, rotuloTipoTarefa } from '../../lib/tarefas'
 import { useI18n } from '../../i18n'
 import { Avatares, DataCampo, limitesVencimento, propsRecorrencia, PrioridadeCampo, AdicionarInline, Chip, StatusIcon, FOCO } from './Campos'
+import { MaisLinhas } from './ListaView'
+
+const CARTOES_POR_VEZ = 50 // por coluna; o resto entra conforme a rolagem, como na Lista
 
 function Card({ item, filhos, ctx, arrastavel, onArrastar }) {
   const { t: tr } = useI18n()
@@ -61,6 +64,8 @@ function Card({ item, filhos, ctx, arrastavel, onArrastar }) {
 function Coluna({ grupo, ctx, filhosDe, arrastando, onArrastar }) {
   const { t: tr } = useI18n()
   const [over, setOver] = useState(false)
+  const [limite, setLimite] = useState(CARTOES_POR_VEZ)
+  const mais = useCallback(() => setLimite((n) => n + CARTOES_POR_VEZ), [])
   const { onCriar, listaPadraoId, agrupar, statuses, onMudarStatus, itensMap, onAtualizar } = ctx
   const itens = ordenarItens(grupo.itens)
   const podeSoltar = agrupar === 'status' || agrupar === 'prioridade'
@@ -103,7 +108,8 @@ function Coluna({ grupo, ctx, filhosDe, arrastando, onArrastar }) {
         )}
       </div>
       <div className="flex-1 min-h-[48px] overflow-y-auto px-2 pb-2 flex flex-col gap-2">
-        {itens.map((it) => <Card key={it.id} item={it} filhos={filhosDe.get(it.id) || []} ctx={ctx} arrastavel={podeSoltar} onArrastar={onArrastar} />)}
+        {itens.slice(0, limite).map((it) => <Card key={it.id} item={it} filhos={filhosDe.get(it.id) || []} ctx={ctx} arrastavel={podeSoltar} onArrastar={onArrastar} />)}
+        {itens.length > limite && <MaisLinhas restantes={itens.length - limite} onMais={mais} ctx={ctx} />}
         {listaPadraoId && (
           <AdicionarInline placeholder={tr('tarefas.lista.adicionarTarefa')} onCriar={(t) => onCriar({ lista_id: listaPadraoId, titulo: t, status: agrupar === 'status' ? grupo.key : undefined })} />
         )}

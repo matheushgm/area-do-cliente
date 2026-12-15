@@ -155,6 +155,29 @@ export function passaFiltros(it, f, ctx) {
   return f.op === 'ou' ? resultados.some(Boolean) : resultados.every(Boolean)
 }
 
+/**
+ * Período [de, ate) em que a conclusão precisa cair para a tarefa passar nos filtros, ou null se
+ * eles não exigem data de conclusão. "Está definida" e "antes/depois de" deixam a ponta aberta
+ * (±Infinity). "Todas as tarefas" lê só esse período do banco (carregarConcluidas).
+ */
+export function periodoConclusao(f) {
+  const daRegra = (r) => {
+    if (r.campo !== 'concluida' || r.operador === 'vazio') return null
+    if (r.operador === 'e') return intervalo(r.valor)
+    if (r.operador === 'definido') return [-Infinity, Infinity]
+    const [y, m, d] = String(r.valor).split('-').map(Number)
+    const ref = new Date(y, m - 1, d).getTime()
+    return r.operador === 'antes' ? [-Infinity, ref] : [ref, Infinity]
+  }
+  const juntar = (op, ps) => {
+    if (op === 'ou') return ps.length && ps.every(Boolean) ? [Math.min(...ps.map((p) => p[0])), Math.max(...ps.map((p) => p[1]))] : null
+    const com = ps.filter(Boolean)
+    return com.length ? [Math.max(...com.map((p) => p[0])), Math.min(...com.map((p) => p[1]))] : null
+  }
+  const grupos = (f?.grupos || []).map((g) => ({ op: g.op, regras: g.regras.filter(regraCompleta) })).filter((g) => g.regras.length)
+  return juntar(f?.op, grupos.map((g) => juntar(g.op, g.regras.map(daRegra))))
+}
+
 // Quase todo cliente tem uma lista "Geral": cada lista leva o nome da pasta (cliente) ao
 // lado e a busca acha pela lista, pela pasta ou pelo nome do projeto ligado a ela.
 function opcoesDeLista(listas, pastas, projetos) {

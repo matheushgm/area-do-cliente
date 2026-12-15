@@ -1,13 +1,14 @@
 // Camada de dados do módulo Tarefas: pastas → listas → tarefas → comentários,
 // direto no Supabase (RLS: todo o time). Atualizações otimistas + realtime
 // para que duas pessoas na mesma lista vejam as mudanças uma da outra.
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
+import { useState, useEffect, useCallback, useRef, useMemo, startTransition } from 'react'
 import { apiFetch } from '../lib/api'
 import { supabase } from '../lib/supabase'
 import { STATUSES_PADRAO, statusDaLista, statusInicial, statusAoMover, datasCoerentes, tarefaEntraNaCarga } from '../lib/tarefas'
 import { t as tr } from '../i18n'
 
 const PAGINA = 1000
+const TODAS_CONCLUIDAS = `${-Infinity}|${Infinity}` // chave de carregarConcluidas sem período
 // Recuperação depois de uma queda do realtime: folga para relógio do navegador adiantado e
 // para escrita em andamento; intervalo mínimo entre conferências ao voltar para a aba; e a
 // partir de que intervalo vale conferir também pastas e listas.
@@ -169,7 +170,7 @@ export function useTarefas(user) {
     }
   }, [user?.id, mesclar])
 
-  /** VertaTask, "Todas as tarefas": tudo que está aberto (as concluídas ficam nas pastas). */
+  /** VertaTask, "Todas as tarefas": tudo que está aberto (as concluídas vêm à parte, carregarConcluidas). */
   const abertasCarregadas = useRef(false)
   const carregarAbertas = useCallback(async ({ force = false } = {}) => {
     if (!supabase || (abertasCarregadas.current && !force)) return
@@ -185,6 +186,30 @@ export function useTarefas(user) {
       setErro(e.message)
     } finally {
       setCarregando(false)
+    }
+  }, [mesclar])
+
+  /** VertaTask, "Todas as tarefas": concluídas com conclusão em [de, ate) (ms; ±Infinity = sem limite). */
+  const concluidasCarregadas = useRef(new Set())
+  const carregarConcluidas = useCallback(async ([de, ate], { force = false } = {}) => {
+    const chave = `${de}|${ate}`
+    const lida = concluidasCarregadas.current.has(chave) || concluidasCarregadas.current.has(TODAS_CONCLUIDAS)
+    if (!supabase || de >= ate || (lida && !force)) return {}
+    try {
+      const rows = await selectParalelo((comContagem) => {
+        let q = supabase.from('tarefas_itens')
+          .select('*', comContagem ? { count: 'exact' } : undefined).eq('status_tipo', 'closed').eq('arquivada', false)
+        if (Number.isFinite(de)) q = q.gte('data_conclusao', new Date(de).toISOString())
+        if (Number.isFinite(ate)) q = q.lt('data_conclusao', new Date(ate).toISOString())
+        // só por id (índice): por data, cada página ordenaria ~14 mil linhas em disco
+        return q.order('id')
+      })
+      concluidasCarregadas.current.add(chave)
+      startTransition(() => mesclar(rows)) // milhares de linhas: a barra segue respondendo enquanto entram
+      return {}
+    } catch (e) {
+      console.error('Erro ao carregar tarefas concluídas:', e)
+      return { error: e.message || String(e) }
     }
   }, [mesclar])
 
@@ -588,6 +613,7 @@ export function useTarefas(user) {
             listas: carregadas.current,
             ciclos: camposCarregados.current.ciclo_id,
             abertas: abertasCarregadas.current,
+            concluidas: concluidasCarregadas.current.has(TODAS_CONCLUIDAS),
             minhasDe: minhasCarregadas.current ? usuarioId.current : null,
           })
           if (!entra) continue
@@ -679,7 +705,7 @@ export function useTarefas(user) {
   return {
     pastas, listas, pastasMap, listasMap, loadingEstrutura, carregando, erro,
     itens, comentarios,
-    carregarEstrutura, carregarListas, carregarMinhas, carregarAbertas, carregarPorCampo, carregarPorIds, carregarTarefa, aplicarLocal,
+    carregarEstrutura, carregarListas, carregarMinhas, carregarAbertas, carregarConcluidas, carregarPorCampo, carregarPorIds, carregarTarefa, aplicarLocal,
     criarTarefa, atualizarTarefa, mudarStatus, excluirTarefa, arquivarTarefa, desarquivarTarefa, carregarArquivadas, moverTarefa,
     ocultarLocal, reexibirLocal, soltarOcultas,
     criarPasta, atualizarPasta, atualizarLista, listaPessoal, garantirListaPessoal,

@@ -13,7 +13,7 @@
 // Intake, Templates…), `antesDaView` (acima da view: Cycles), `largura` (largura do quadro
 // medida por quem usa; sem ela a área mede a si mesma), `atalhoCriar` (tecla C),
 // `onIrParaLista(listaId, tarefaId)` (depois de aplicar um template) e `onAbrirTemplate(id)`.
-import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react'
+import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, useDeferredValue, startTransition, lazy, Suspense } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import {
   ChevronRight, X, Loader2, Maximize2, Minimize2, CalendarDays, CircleDot, Users, Flag, Hourglass,
@@ -24,7 +24,7 @@ import { AbasViews, FerramentasView } from './BarraViews'
 import { PainelConfigView, PainelNovaView } from './PainelView'
 import PainelFiltros from './PainelFiltros'
 import { escopoDaSelecao, chaveEscopo, viewsDoEscopo, igualConfig, passaResponsaveis, nomeResponsavelFiltro, patchColunas, normalizarLarguraNome } from '../../lib/viewsTarefas'
-import { passaFiltros, contarRegras } from '../../lib/filtrosTarefas'
+import { passaFiltros, contarRegras, periodoConclusao } from '../../lib/filtrosTarefas'
 import { statusDaLista, statusDasListas, agruparItens, filtrarItens, STATUSES_PADRAO, novoId, rotuloStatus, paraInputDate } from '../../lib/tarefas'
 import { fmtCurto } from './Calendario'
 import { useI18n } from '../../i18n'
@@ -120,6 +120,10 @@ export function estaDigitando() {
 const GanttView = lazy(() => import('./GanttView'))
 
 const SEM_FILHOS = new Map() // subtarefas "Separar": cada uma vira linha própria, sem aninhar
+const SEM_PERIODO = [-Infinity, Infinity]
+// shortcut: a biblioteca do Gantt trava ~18 s com 14 mil barras; sem filtro de data de conclusão, "Todas" desenha lá
+// só as concluídas destes dias. Tirar quando o Gantt aguentar o volume.
+const DIAS_CONCLUIDAS_GANTT = 30
 
 // ── Desfazer (Desfazer.jsx) ──
 const CHAVES_DATA = ['data_inicio', 'data_vencimento']
@@ -206,8 +210,17 @@ export default function AreaTarefas({
     return todasV.find((v) => v.chave === viewParam) || todasV.find((v) => v.chave === lerPref(`viewAtiva.${chaveEsc}`, null)) || viewsPadrao[0]
   }, [viewsPadrao, viewsSalvas, viewParam, chaveEsc])
   const chaveRascunho = `${chaveEsc}|${viewAtiva.chave}`
-  const config = rascunhoView?.chave === chaveRascunho ? rascunhoView.config : viewAtiva.config
-  const alterada = persistente && !igualConfig(viewAtiva.config, config)
+  const configAtual = rascunhoView?.chave === chaveRascunho ? rascunhoView.config : viewAtiva.config
+  const alterada = persistente && !igualConfig(viewAtiva.config, configAtual)
+  // A barra e os painéis usam `configAtual`/`busca` (respondem no clique); filtros, grupos e a view
+  // usam `tela`, que o React atualiza logo depois, sem travar o clique nem a digitação. Enquanto
+  // isso `atualizando` esmaece a view. Trocar de pasta não adia: a view antiga não serve para ela.
+  const chaveSel = `${sel.tipo}:${sel.id || ''}`
+  const telaAtual = useMemo(() => ({ chaveSel, chave: chaveRascunho, config: configAtual, busca }), [chaveSel, chaveRascunho, configAtual, busca])
+  const telaAdiada = useDeferredValue(telaAtual)
+  const tela = telaAdiada.chaveSel === chaveSel ? telaAdiada : telaAtual
+  const atualizando = tela !== telaAtual
+  const config = tela.config
   // compartilhada (pública) = qualquer pessoa edita nome e configuração; quem vê e excluir ficam com o dono
   const souDonoView = viewAtiva.donoId === user?.id
   const podeEditarView = persistente && (viewAtiva.padrao || souDonoView || viewAtiva.acesso === 'publica')
@@ -217,10 +230,11 @@ export default function AreaTarefas({
   // escopo, concluídas incluídas. É da tela, não da view, e volta ao normal ao trocar de escopo.
   const podeVerArquivadas = sel.tipo === 'lista' || sel.tipo === 'pasta' || sel.tipo === 'minhas'
   const [verArquivadasEm, setVerArquivadasEm] = useState(null)
-  const chaveSel = `${sel.tipo}:${sel.id || ''}`
   const verArquivadas = podeVerArquivadas && verArquivadasEm === chaveSel
   const [lendoArquivadas, setLendoArquivadas] = useState(false)
-  const mostrarConcluidas = config.concluidas || verArquivadas
+  // filtrar por data de conclusão já pede as concluídas, mesmo com o botão da barra desligado
+  const periodoFiltro = useMemo(() => periodoConclusao(config.filtros), [config.filtros])
+  const mostrarConcluidas = config.concluidas || verArquivadas || !!periodoFiltro
   // em "Minhas tarefas" o responsável é sempre a pessoa logada: o filtro da barra fica travado
   const respBloqueado = sel.tipo === 'minhas'
   const respFiltro = useMemo(() => (respBloqueado ? [] : config.responsaveis), [respBloqueado, config.responsaveis])
@@ -233,18 +247,18 @@ export default function AreaTarefas({
     : vt.atualizarView(viewAtiva.row.id, patch)), [viewAtiva, escopoViews, vt])
   const salvarVisualizacao = useCallback(async () => {
     if (!podeEditarView || !alterada) return
-    const r = await gravarView({ config })
+    const r = await gravarView({ config: configAtual })
     if (r.error) showToast(r.error, 'error'); else { setRascunhoView(null); showToast(tr('tarefas.area.viewSalva', { nome: viewAtiva.rotulo ?? viewAtiva.nome })) }
-  }, [podeEditarView, alterada, gravarView, config, viewAtiva.rotulo, viewAtiva.nome, showToast, tr])
+  }, [podeEditarView, alterada, gravarView, configAtual, viewAtiva.rotulo, viewAtiva.nome, showToast, tr])
   const reverterView = useCallback(() => { setRascunhoView(null); showToast(tr('tarefas.area.alteracoesRevertidas')) }, [showToast, tr])
   // sidebar de configurações: grava na hora (levando junto o que estava pendente na barra)
   const editarViewNaSidebar = useCallback(async (patch) => {
-    const novo = { ...config, ...patch }
+    const novo = { ...configAtual, ...patch }
     setRascunhoView({ chave: chaveRascunho, config: novo })
     if (!podeEditarView) return
     const r = await gravarView({ config: novo })
     if (r.error) showToast(r.error, 'error')
-  }, [config, chaveRascunho, podeEditarView, gravarView, showToast])
+  }, [configAtual, chaveRascunho, podeEditarView, gravarView, showToast])
   const metaView = useCallback(async (patch) => {
     const r = await gravarView(patch)
     if (r.error) showToast(r.error, 'error')
@@ -258,14 +272,14 @@ export default function AreaTarefas({
     p.set('view', v.chave)
     setParams(p)
   }, [chaveEsc, params, setParams])
-  const criarVisualizacao = useCallback(async ({ nome, publica, cfg = config }) => {
+  const criarVisualizacao = useCallback(async ({ nome, publica, cfg = configAtual }) => {
     const r = await vt.criarView({ nome, config: cfg, acesso: publica ? 'publica' : 'privada', escopo: escopoViews })
     if (r.error) { showToast(r.error, 'error'); return r }
     abrirView({ chave: r.data.id })
     setPainelView('config')
     showToast(tr('tarefas.area.viewCriada', { nome }))
     return r
-  }, [vt, config, escopoViews, abrirView, showToast, tr])
+  }, [vt, configAtual, escopoViews, abrirView, showToast, tr])
   const excluirVisualizacao = useCallback(async () => {
     if (viewAtiva.padrao) return
     const r = await vt.excluirView(viewAtiva.row.id)
@@ -348,12 +362,32 @@ export default function AreaTarefas({
     return () => { vivo = false }
   }, [verArquivadas, sel.tipo, listasEscopo, user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // "Todas" só carrega as abertas; as concluídas (~14 mil) vêm à parte quando a tela as mostra:
+  // só o período do filtro de data de conclusão ou, sem ele, todas.
+  const concluidasEmTodas = sel.tipo === 'todas' && mostrarConcluidas
+  const [concluidasDe, concluidasAte] = periodoFiltro || SEM_PERIODO
+  const [lendoConcluidas, setLendoConcluidas] = useState(false)
+  useEffect(() => {
+    if (!concluidasEmTodas) return
+    let vivo = true
+    setLendoConcluidas(true)
+    t.carregarConcluidas([concluidasDe, concluidasAte], { force: recarregarTick > 0 }).then((r) => {
+      if (!vivo) return
+      startTransition(() => setLendoConcluidas(false)) // some junto com a entrada das tarefas (useTarefas)
+      if (r.error) showToast(r.error, 'error')
+    })
+    return () => { vivo = false }
+  }, [concluidasEmTodas, concluidasDe, concluidasAte, recarregarTick]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const recarregar = useCallback(() => {
     if (listasEscopo.length) t.carregarListas(listasEscopo.map((l) => l.id), { force: true })
-    else if (sel.tipo === 'todas') t.carregarAbertas({ force: true })
+    else if (sel.tipo === 'todas') {
+      t.carregarAbertas({ force: true })
+      if (concluidasEmTodas) t.carregarConcluidas([concluidasDe, concluidasAte], { force: true })
+    }
     else if (sel.tipo === 'minhas') t.carregarMinhas({ force: true })
     else if (sel.tipo === 'ciclo' && sel.id) t.carregarPorCampo('ciclo_id', sel.id, { force: true })
-  }, [t, listasEscopo, sel.tipo, sel.id])
+  }, [t, listasEscopo, sel.tipo, sel.id, concluidasEmTodas, concluidasDe, concluidasAte])
 
   const statuses = useMemo(() => {
     if (sel.tipo === 'lista') return listasEscopo[0] ? statusDaLista(listasEscopo[0]) : STATUSES_PADRAO
@@ -386,9 +420,11 @@ export default function AreaTarefas({
   }, [todos])
 
   const topo = useMemo(() => {
-    const ids = new Set(itensEscopo.map((i) => i.id))
+    // em "Todas", com as concluídas escondidas, a subtarefa aberta de uma mãe concluída continua no topo
+    const soAbertas = sel.tipo === 'todas' && !mostrarConcluidas
+    const ids = new Set(itensEscopo.filter((i) => !soAbertas || i.status_tipo !== 'closed').map((i) => i.id))
     return itensEscopo.filter((it) => !it.parent_id || !ids.has(it.parent_id))
-  }, [itensEscopo])
+  }, [itensEscopo, sel.tipo, mostrarConcluidas])
 
   // Recolhidas/Expandidas: filtra e agrupa só as tarefas de cima (as subtarefas vêm junto do
   // pai). Separar: cada tarefa e subtarefa é avaliada e agrupada pelos próprios campos.
@@ -404,24 +440,30 @@ export default function AreaTarefas({
   const filtrados = useMemo(() => {
     const resp = respFiltro
     const ctxFiltro = { squadDe: (it) => squadDaLista.get(it.lista_id) }
-    return filtrarItens(baseFiltro, { busca, mostrarConcluidas })
+    return filtrarItens(baseFiltro, { busca: tela.busca, mostrarConcluidas })
       .filter((it) => passaResponsaveis(it, resp))
       .filter((it) => passaFiltros(it, config.filtros, ctxFiltro))
-  }, [baseFiltro, busca, mostrarConcluidas, respFiltro, config.filtros, squadDaLista])
+  }, [baseFiltro, tela.busca, mostrarConcluidas, respFiltro, config.filtros, squadDaLista])
+  const ganttRecente = view === 'gantt' && concluidasEmTodas && !periodoFiltro
+  const itensGantt = useMemo(() => {
+    if (!ganttRecente) return filtrados
+    const desde = new Date().setHours(0, 0, 0, 0) - DIAS_CONCLUIDAS_GANTT * 86400000
+    return filtrados.filter((it) => it.status_tipo !== 'closed' || new Date(it.data_conclusao) >= desde)
+  }, [ganttRecente, filtrados])
   // Indicadores do topo: os mesmos filtros da tela, sempre com as concluídas (IndicadoresTarefas.jsx)
   const filtrarParaIndicadores = useCallback((linhas) => {
     const ctxFiltro = { squadDe: (it) => squadDaLista.get(it.lista_id) }
-    return filtrarItens(linhas, { busca, mostrarConcluidas: true })
+    return filtrarItens(linhas, { busca: tela.busca, mostrarConcluidas: true })
       .filter((it) => separar || !it.parent_id)
       .filter((it) => passaResponsaveis(it, respFiltro))
       .filter((it) => passaFiltros(it, config.filtros, ctxFiltro))
-  }, [busca, separar, respFiltro, config.filtros, squadDaLista])
+  }, [tela.busca, separar, respFiltro, config.filtros, squadDaLista])
   const itensIndicadores = useMemo(() => {
     const ctxFiltro = { squadDe: (it) => squadDaLista.get(it.lista_id) }
-    return filtrarItens(baseFiltro, { busca, mostrarConcluidas: true })
+    return filtrarItens(baseFiltro, { busca: tela.busca, mostrarConcluidas: true })
       .filter((it) => passaResponsaveis(it, respFiltro))
       .filter((it) => passaFiltros(it, config.filtros, ctxFiltro))
-  }, [baseFiltro, busca, respFiltro, config.filtros, squadDaLista])
+  }, [baseFiltro, tela.busca, respFiltro, config.filtros, squadDaLista])
   const idsEscopo = useMemo(() => new Set(itensEscopo.map((i) => i.id)), [itensEscopo])
   // Em "Minhas" a lista só tem as subtarefas da pessoa; o painel recebe filhosDe, com todas
   // (sem isso, abrir uma tarefa traria para a lista as subtarefas dos outros).
@@ -929,6 +971,24 @@ export default function AreaTarefas({
   // o que a moldura (cabeçalho, seções) pode usar
   const api = { listaPadraoId, totalAbertas, aguardandoClickup, novaTarefa, recarregar, abrirTarefa, usarModelo, todos, mostrarViews }
 
+  // Enquanto atualiza, devolve o mesmo elemento de antes: o React pula a view inteira nessa passada.
+  const conteudoAnterior = useRef(null)
+  const conteudoView = atualizando ? conteudoAnterior.current : view === 'calendario' ? (
+      <CalendarioView itens={filtrados} ctx={ctx} />
+    ) : view === 'gantt' ? (
+      <Suspense fallback={<div className="flex items-center justify-center py-20 text-ln-t4 text-[13px] gap-2"><Loader2 className="w-4 h-4 animate-spin" /> {tr('tarefas.area.carregando')}</div>}>
+        <GanttView
+          itens={itensGantt} ctx={ctx} filhosDe={filhosVisao} mostrarConcluidas={mostrarConcluidas} altura={comTopo ? 560 : '100%'}
+          userId={user?.id || null} agendarPush={t.agendarPush} avisar={showToast}
+        />
+      </Suspense>
+    ) : view === 'quadro' ? (
+      <div className={comTopo ? 'h-[560px]' : 'h-full'}><QuadroView grupos={grupos} filhosDe={filhosVisao} ctx={ctx} /></div>
+    ) : (
+      <ListaView key={`${tela.chave}:${config.subtarefas}`} grupos={grupos} filhosDe={filhosVisao} ctx={{ ...ctx, selecao }} mostrarConcluidas={mostrarConcluidas} />
+    )
+  useLayoutEffect(() => { conteudoAnterior.current = conteudoView })
+
   return (
     <div ref={areaRef} className="relative flex-1 min-w-0 h-full min-h-0 flex">
       {dialogoConfirmar}
@@ -946,14 +1006,14 @@ export default function AreaTarefas({
         {/* Visualizações: abas (padrão + salvas do escopo) e ferramentas */}
         {mostrarViews && (<>
           <AbasViews
-            padrao={viewsPadrao} salvas={viewsSalvas} ativaChave={viewAtiva.chave} tipoAtivo={config.tipo} alterada={alterada}
+            padrao={viewsPadrao} salvas={viewsSalvas} ativaChave={viewAtiva.chave} tipoAtivo={configAtual.tipo} alterada={alterada}
             onAbrir={abrirView} onNova={persistente ? () => abrirPainelView('nova') : null}
           />
           <FerramentasView
-            config={config} onEditar={editarView} alterada={alterada} podeEditar={podeEditarView} persistente={persistente}
+            config={configAtual} onEditar={editarView} alterada={alterada} podeEditar={podeEditarView} persistente={persistente}
             onSalvar={salvarVisualizacao} onSalvarNova={() => abrirPainelView('nova')} onReverter={reverterView}
             busca={busca} onBusca={setBusca} membros={teamMembers || []} respBloqueado={respBloqueado}
-            nFiltros={contarRegras(config.filtros)} filtrosAlterados={persistente && JSON.stringify(config.filtros) !== JSON.stringify(viewAtiva.config.filtros)}
+            nFiltros={contarRegras(configAtual.filtros)} filtrosAlterados={persistente && JSON.stringify(configAtual.filtros) !== JSON.stringify(viewAtiva.config.filtros)}
             painel={painelView} onPainel={abrirPainelView}
             modelos={vt.modelos} onUsarModelo={usarModelo} onGerenciarModelos={() => abrirTemplate(null)} onNovaTarefa={novaTarefa}
             arquivadas={podeVerArquivadas ? verArquivadas : null} onArquivadas={() => setVerArquivadasEm(verArquivadas ? null : chaveSel)}
@@ -967,6 +1027,12 @@ export default function AreaTarefas({
               <button type="button" onClick={() => setVerArquivadasEm(null)} className={`ml-auto shrink-0 text-ln-accent hover:underline rounded ${FOCO}`}>{tr('tarefas.arquivadas.voltar')}</button>
             </div>
           )}
+          {concluidasEmTodas && (lendoConcluidas || ganttRecente) && (
+            <div className="h-9 shrink-0 flex items-center gap-2 px-4 border-b border-ln-ink/5 text-xs text-ln-t3" role="status">
+              {lendoConcluidas && <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />}
+              <span className="truncate">{lendoConcluidas ? tr('tarefas.area.lendoConcluidas') : tr('tarefas.area.ganttRecentes', { dias: DIAS_CONCLUIDAS_GANTT })}</span>
+            </div>
+          )}
           {!verArquivadas && sel.tipo !== 'ciclo' && !t.loadingEstrutura && (
             <IndicadoresTarefas
               itens={itensIndicadores} sel={sel} userId={user?.id || null} membros={teamMembers || []}
@@ -976,26 +1042,14 @@ export default function AreaTarefas({
         </>)}
 
         {/* Conteúdo rolável */}
-        <div className={`flex-1 min-h-0 bg-ln-bg ${((view === 'quadro' || view === 'gantt') && !comTopo && mostrarViews) || semRolagem ? 'overflow-hidden' : 'overflow-auto'}`}>
+        {atualizando && mostrarViews && <div className="relative h-0 z-10" aria-hidden="true"><div className="ln-progresso" /></div>}
+        <div aria-busy={atualizando} className={`flex-1 min-h-0 bg-ln-bg transition-opacity ${atualizando && mostrarViews ? 'opacity-50 duration-150 delay-150' : 'duration-0'} ${((view === 'quadro' || view === 'gantt') && !comTopo && mostrarViews) || semRolagem ? 'overflow-hidden' : 'overflow-auto'}`}>
           {t.loadingEstrutura || vt.loading ? (
             <div className="flex items-center justify-center py-20 text-ln-t4 text-[13px] gap-2"><Loader2 className="w-4 h-4 animate-spin" /> {tr('tarefas.area.carregando')}</div>
           ) : secao ? secao(api) : (
             <>
               {antesDaView}
-              {view === 'calendario' ? (
-                <CalendarioView itens={filtrados} ctx={ctx} />
-              ) : view === 'gantt' ? (
-                <Suspense fallback={<div className="flex items-center justify-center py-20 text-ln-t4 text-[13px] gap-2"><Loader2 className="w-4 h-4 animate-spin" /> {tr('tarefas.area.carregando')}</div>}>
-                  <GanttView
-                    itens={filtrados} ctx={ctx} filhosDe={filhosVisao} mostrarConcluidas={mostrarConcluidas} altura={comTopo ? 560 : '100%'}
-                    userId={user?.id || null} agendarPush={t.agendarPush} avisar={showToast}
-                  />
-                </Suspense>
-              ) : view === 'quadro' ? (
-                <div className={comTopo ? 'h-[560px]' : 'h-full'}><QuadroView grupos={grupos} filhosDe={filhosVisao} ctx={ctx} /></div>
-              ) : (
-                <ListaView key={`${chaveRascunho}:${config.subtarefas}`} grupos={grupos} filhosDe={filhosVisao} ctx={{ ...ctx, selecao }} mostrarConcluidas={mostrarConcluidas} />
-              )}
+              {conteudoView}
             </>
           )}
         </div>
@@ -1061,22 +1115,22 @@ export default function AreaTarefas({
             >
               {painelView === 'filtros' ? (
                 <PainelFiltros
-                  filtros={config.filtros} onChange={(filtros) => editarView({ filtros })}
+                  filtros={configAtual.filtros} onChange={(filtros) => editarView({ filtros })}
                   ctx={{ statuses, membros: teamMembers || [], etiquetas: vt.etiquetas, ciclos: vt.ciclos, listas: listasEscopo.length ? listasEscopo : t.listas, pastas: t.pastas, projetos: projects || [], squads: squads || [], escopo: escopoViews?.escopo }}
                   barra={[
                     respFiltro.length && tr('tarefas.area.barraResponsaveis', { nomes: respFiltro.map((id) => nomeResponsavelFiltro(id, teamMembers || [])).join(', ') }),
-                    !config.concluidas && tr('tarefas.area.barraSemConcluidas'),
+                    !mostrarConcluidas && tr('tarefas.area.barraSemConcluidas'),
                     busca.trim() && tr('tarefas.area.barraNomeContem', { busca: busca.trim() }),
                   ].filter(Boolean)}
                   total={baseFiltro.length} mostrando={filtrados.length} persistente={persistente}
-                  alterados={JSON.stringify(config.filtros) !== JSON.stringify(viewAtiva.config.filtros)} podeEditar={podeEditarView}
+                  alterados={JSON.stringify(configAtual.filtros) !== JSON.stringify(viewAtiva.config.filtros)} podeEditar={podeEditarView}
                   onSalvar={salvarVisualizacao} onReverter={() => editarView({ filtros: viewAtiva.config.filtros })} onFechar={() => setPainelView(null)}
                 />
               ) : painelView === 'nova' ? (
-                <PainelNovaView config={config} origem={viewAtiva.rotulo ?? viewAtiva.nome} membros={teamMembers || []} onCriar={criarVisualizacao} onFechar={() => setPainelView(null)} />
+                <PainelNovaView config={configAtual} origem={viewAtiva.rotulo ?? viewAtiva.nome} membros={teamMembers || []} onCriar={criarVisualizacao} onFechar={() => setPainelView(null)} />
               ) : (
                 <PainelConfigView
-                  key={chaveRascunho} v={viewAtiva} config={config} podeEditar={podeEditarView} souDono={souDonoView} membros={teamMembers || []} respBloqueado={respBloqueado}
+                  key={chaveRascunho} v={viewAtiva} config={configAtual} podeEditar={podeEditarView} souDono={souDonoView} membros={teamMembers || []} respBloqueado={respBloqueado}
                   onEditar={editarViewNaSidebar} onMeta={metaView} onAbrirFiltros={() => setPainelView('filtros')}
                   onDuplicar={() => criarVisualizacao({ nome: tr('tarefas.pagina.copia', { nome: viewAtiva.rotulo ?? viewAtiva.nome }), publica: true })}
                   onExcluir={excluirVisualizacao} onFechar={() => setPainelView(null)}

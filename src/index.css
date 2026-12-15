@@ -278,6 +278,13 @@
 .ln-hatch { background-image: repeating-linear-gradient(135deg, rgb(var(--ln-red) / 0.9) 0 3px, rgb(var(--ln-red) / 0.35) 3px 6px); }
 .ln-shimmer { background: linear-gradient(90deg, rgb(var(--ln-ink) / 0.04) 25%, rgb(var(--ln-ink) / 0.1) 50%, rgb(var(--ln-ink) / 0.04) 75%); background-size: 200% 100%; animation: lnShimmer 1.4s linear infinite; }
 @keyframes lnShimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+/* Linha de "atualizando": só aparece depois de 150 ms (mudança rápida não pisca). Anima transform e
+   opacity, que seguem rodando mesmo com o navegador ocupado recalculando a lista. */
+.ln-progresso { position: absolute; inset: 0 0 auto 0; height: 2px; overflow: hidden; opacity: 0; animation: lnProgressoEntra 0.12s linear 0.15s forwards; }
+.ln-progresso::after { content: ''; position: absolute; inset: 0; width: 35%; border-radius: 2px; background: rgb(var(--ln-accent)); animation: lnProgresso 1.1s ease-in-out infinite; will-change: transform; }
+@keyframes lnProgressoEntra { to { opacity: 1 } }
+@keyframes lnProgresso { from { transform: translateX(-100%) } to { transform: translateX(290%) } }
+@media (prefers-reduced-motion: reduce) { .ln-progresso::after { width: 100%; animation: none } }
 
 /* ─── VertaTask: tema Verta sobre os tokens ln-* (escopo .vt, junto de .ln) ──
    Mesmas classes e componentes do módulo Tarefas, com a paleta e a tipografia do

@@ -398,6 +398,8 @@ export default {
     configuracoesVisualizacao: 'Configurações da visualização',
     barraResponsaveis: 'Responsáveis: {nomes}',
     barraSemConcluidas: 'Sem concluídas',
+    lendoConcluidas: 'Lendo as tarefas concluídas…',
+    ganttRecentes: 'O Gantt mostra as concluídas dos últimos {dias} dias. Para outro período, filtre por Data de conclusão.',
     barraNomeContem: 'Nome contém “{busca}”',
     novaTarefa: 'Nova tarefa',
     descartarNova: 'Descartar a tarefa nova',

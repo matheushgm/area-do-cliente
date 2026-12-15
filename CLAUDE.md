@@ -1395,6 +1395,14 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
   árvore Clientes (pasta → listas, com bolinha colorida e abertas carregadas). O cabeçalho é só o
   título da seção (Sora 20px) com o breadcrumb da pasta/lista; as seções não ficam mais em abas no
   topo. "Todas as tarefas" = `?todas=1` (`carregarAbertas`: tudo que não está concluído).
+  As concluídas dali vêm à parte (`carregarConcluidas`, 2026-12-15): o período do filtro "Data de conclusão"
+  (`periodoConclusao` em `filtrosTarefas.js`) ou, sem período, todas (~14 mil, em segundo plano; ~5 s). Só o Gantt
+  desenha as dos últimos 30 dias nesse caso, com aviso: a biblioteca trava ~18 s com 14 mil barras. Filtrar por data de
+  conclusão mostra as concluídas em qualquer escopo, mesmo com o botão da barra desligado.
+- **Retorno visual da área de tarefas (2026-12-15):** no `AreaTarefas`, a barra e os painéis usam `configAtual`/`busca` (na
+  hora) e os filtros, grupos e a view usam `tela` (`useDeferredValue`); enquanto a nova não fica pronta (`atualizando`) a
+  view antiga continua na tela, esmaecida, com a linha `.ln-progresso` no topo, as duas só depois de 150 ms. Trocar de
+  pasta não adia. **Código novo: o que a pessoa edita lê `configAtual`; o que desenha tarefas lê `config`.**
   Abaixo da busca de Clientes há o filtro por squad (2026-12-04; pasta → `projects_v2.squad`, mais "Sem squad"),
   lembrado em `localStorage['tarefas.squadFiltro']`; só filtra a seção Clientes, os outros spaces ficam como estão.
 - **Visualizações (views) dentro da pasta (2026-10-26, migration 112; o arquivo nasceu como 110 e foi renumerado ao juntar com a 110 do outbox):** abas no modelo do ClickUp, sem

@@ -481,7 +481,7 @@ const rolavel = (el) => { const o = getComputedStyle(el).overflowY; return (o ==
  * Fim do que o grupo desenhou: quando chega a ~600 px da área visível, pede mais linhas
  * (onMais). O botão fica de reserva (sem IntersectionObserver, ou para quem usa teclado).
  */
-function MaisLinhas({ restantes, onMais, ctx }) {
+export function MaisLinhas({ restantes, onMais, ctx }) {
   const { t } = useI18n()
   const ref = useRef(null)
   useEffect(() => {

@@ -396,6 +396,8 @@ export default {
     configuracoesVisualizacao: 'View settings',
     barraResponsaveis: 'Assignees: {nomes}',
     barraSemConcluidas: 'Hide completed',
+    lendoConcluidas: 'Loading completed tasks…',
+    ganttRecentes: 'The Gantt shows tasks completed in the last {dias} days. For another period, filter by Date completed.',
     barraNomeContem: 'Name contains “{busca}”',
     novaTarefa: 'New task',
     descartarNova: 'Discard the new task',
