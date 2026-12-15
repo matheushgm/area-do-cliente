@@ -97,6 +97,8 @@ export default {
   tarefas: {
     aprovar: 'Aprovar',
     aprovarTodas: { one: 'Aprovar {count} tarefa', other: 'Aprovar todas ({count})' },
+    aprovarSelecionadas: { one: 'Aprovar selecionada ({count})', other: 'Aprovar selecionadas ({count})' },
+    selecionar: 'Selecionar para aprovar',
     ajuda: 'Aprovar cria a tarefa no VertaTask, na lista Geral do cliente. Passo do cliente vai para o usuário Cliente. Depois de aprovada, a tarefa é editada no VertaTask.',
     criadas: { one: '{count} tarefa criada no VertaTask.', other: '{count} tarefas criadas no VertaTask.' },
     algumasFalharam: { one: '{count} tarefa não foi criada. Tente de novo.', other: '{count} tarefas não foram criadas. Tente de novo.' },
@@ -146,7 +148,6 @@ export default {
   quem: 'Quem',
   quemDoCliente: 'Quem do cliente (opcional)',
   ateQuando: 'Até quando',
-  feito: 'Feito',
   removerAcao: 'Remover ação',
   excluirAta: 'Excluir ata',
   compartilharTitulo: 'Cria e copia o link da ata para o cliente ler',

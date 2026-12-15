@@ -572,7 +572,8 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   `api/meeting-minute.js` só responde GET. `internal_signatures`, `client_signature` e `client_acknowledgements` ficaram no banco, sem uso.
 - **Rascunho:** `status = 'rascunho'` só vem da busca do Meet; "Salvar ata" vira `revisada` (aprovar tarefa não muda o status). Rascunho não
   compartilha e não aparece no portal nem no link público (`api/portal.js` e `api/meeting-minute.js` filtram `status=eq.revisada`).
-- **Aprovar tarefas** (`criarTarefasDaAta` em `src/lib/atasTarefas.js`; "Aprovar" no passo ou "Aprovar todas", também no rascunho): grava o que está
+- **Aprovar tarefas** (`criarTarefasDaAta` em `src/lib/atasTarefas.js`; "Aprovar" no passo, "Aprovar selecionadas" pelos
+  checkboxes ou "Aprovar todas", que pula os `done` das atas antigas; também no rascunho): grava o que está
   na tela e cria um passo = uma tarefa na lista Geral do cliente, com o token de quem
   clicou (vai ao ClickUp pela outbox); passo do cliente vai para o usuário Cliente. Passo com `tarefa_id` fica só
   para leitura, com o link (dali em diante edita-se a tarefa), e mostra "Concluída" pela tarefa.

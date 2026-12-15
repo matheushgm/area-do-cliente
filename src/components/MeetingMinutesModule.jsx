@@ -205,7 +205,11 @@ function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClo
   const rascunho = initial?.status === 'rascunho'
   const ocupado = saving || !!aprovando
   const idsTarefas = actions.map((a) => a.tarefa_id).filter(Boolean).join(',')
-  const aprovaveis = passosSemTarefa({ next_actions: actions })
+  const [selecionados, setSelecionados] = useState([]) // ids dos passos marcados; só da tela, não é gravado
+  const semTarefa = passosSemTarefa({ next_actions: actions })
+  const marcados = semTarefa.filter((a) => selecionados.includes(a.id))
+  // Sem seleção, todos menos os `done`: marca "Feito" das atas antigas, que a tela não edita mais.
+  const aprovaveis = marcados.length ? marcados : semTarefa.filter((a) => !a.done)
 
   const retratoTela = JSON.stringify([title, meetingDate, recordingUrl, participantIds, template, actions])
   const [gravado, setGravado] = useState(retratoTela) // o que está no banco, para avisar ao sair sem salvar
@@ -507,7 +511,7 @@ function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClo
           {aprovaveis.length > 0 && (
             <button type="button" onClick={() => aprovar(aprovaveis.map((a) => a.id))} disabled={ocupado} title={t('atas.tarefas.ajuda')} className="btn-primary btn-sm">
               {aprovando?.length > 1 ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-              {t('atas.tarefas.aprovarTodas', { count: aprovaveis.length })}
+              {t(marcados.length ? 'atas.tarefas.aprovarSelecionadas' : 'atas.tarefas.aprovarTodas', { count: aprovaveis.length })}
             </button>
           )}
         </div>
@@ -521,10 +525,12 @@ function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClo
               <li key={action.id} className="flex items-start gap-2 p-2 bg-rl-surface/40 border border-rl-border rounded-lg">
                 <input
                   type="checkbox"
-                  checked={!!action.done}
-                  onChange={(e) => updateAction(action.id, { done: e.target.checked })}
-                  className="mt-2 w-4 h-4 accent-rl-green shrink-0"
-                  aria-label={t('atas.feito')}
+                  checked={selecionados.includes(action.id)}
+                  onChange={(e) => setSelecionados((prev) => (e.target.checked ? [...prev, action.id] : prev.filter((id) => id !== action.id)))}
+                  disabled={!action.title.trim()}
+                  className="mt-2 w-4 h-4 accent-rl-purple shrink-0"
+                  title={t('atas.tarefas.selecionar')}
+                  aria-label={t('atas.tarefas.selecionar')}
                 />
                 <div className="flex-1 min-w-0 space-y-1.5">
                   <input

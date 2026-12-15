@@ -96,6 +96,8 @@ export default {
   tarefas: {
     aprovar: 'Approve',
     aprovarTodas: { one: 'Approve {count} task', other: 'Approve all ({count})' },
+    aprovarSelecionadas: { one: 'Approve selected ({count})', other: 'Approve selected ({count})' },
+    selecionar: 'Select to approve',
     ajuda: "Approving creates the task in VertaTask, in the client's General list. A client step goes to the Client user. Once approved, the task is edited in VertaTask.",
     criadas: { one: '{count} task created in VertaTask.', other: '{count} tasks created in VertaTask.' },
     algumasFalharam: { one: "{count} task wasn't created. Try again.", other: "{count} tasks weren't created. Try again." },
@@ -145,7 +147,6 @@ export default {
   quem: 'Who',
   quemDoCliente: 'Who on the client side (optional)',
   ateQuando: 'By when',
-  feito: 'Done',
   removerAcao: 'Remove action',
   excluirAta: 'Delete minutes',
   compartilharTitulo: 'Creates and copies the link for the client to read the minutes',
