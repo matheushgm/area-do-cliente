@@ -173,7 +173,7 @@ export default {
     vazio: 'No meeting notes published.',
     ata: 'Meeting notes',
     participantes: { one: '{count} attendee', other: '{count} attendees' },
-    proximasAcoes: 'Next actions',
+    proximasAcoes: 'Next steps',
     observacoes: 'Notes',
     gravacao: 'Meeting recording',
   },

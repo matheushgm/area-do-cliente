@@ -549,6 +549,29 @@ objetos vive em `src/lib/copyLevas.js` (única fonte da verdade). Fluxo:
 Não confundir com `/aprovacao/:token` (`api/anuncios-aprovacao.js`): lá o cliente aprova a
 **peça pronta** e landing pages, usando o `client_share_token` do projeto.
 
+### Ata de reunião pela IA e busca do Meet (2026-12-14, migrations 176 e 177)
+
+Ata simplificada: Resumo, Decisões, Atenção e Próximos passos (`next_actions`: `lado` agencia | cliente, `responsaveis`
+ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos números (`template.retrato`,
+`src/lib/retratoAta.js`). Seções antigas só aparecem nas atas que as preencheram.
+- **IA:** `api/_ata_ia.js` (prompt, schema, `paraAta`; `claude-sonnet-5-5` por `claudeJson`, ~6 s) e `api/ata-ia.js`
+  (`gerar`, `pendentes`, `vincular`, `ignorar`). No editor, "Preencher com IA" recebe a transcrição colada ou em arquivo,
+  preenche só o vazio e soma os passos; ao salvar grava a transcrição em `meeting_transcricoes` (nunca em
+  `meeting_minutes`: o portal lê `select=*`). `ia.mudancas` = o que conferir no cadastro (a IA não grava nada).
+- **Rascunho:** `status = 'rascunho'` só vem da busca do Meet; salvar no editor vira `revisada`. Rascunho não compartilha,
+  não cria tarefas e não aparece no portal nem no link público (`api/portal.js` e `api/meeting-minute.js` filtram `status=eq.revisada`).
+- **Criar tarefas** (`src/lib/atasTarefas.js`): um passo = uma tarefa na lista Geral do cliente, com o token de quem
+  clicou (vai ao ClickUp pela outbox); passo do cliente vai para o usuário Cliente. A ata mostra "Concluída" pela tarefa.
+- **Busca do Meet** (`api/_meet.js`, `api/_meet_varrer.js`, a cada 10 min pelo pg_cron da 177, que chama `GET /api/ata-ia`;
+  o plano Hobby só aceita **12 funções Node** por deploy e já são 12: função nova é edge ou entra numa existente): a conta de serviço do
+  `GCHAT_SA_KEY` age como cada pessoa com `google_chat_id` (delegação para o domínio, escopos `ESCOPOS_MEET`, só leitura),
+  lista as reuniões que ela organizou, espera a transcrição ficar `FILE_GENERATED`, acha o cliente (domínio aprendido em
+  `meet_dominios`, senão o nome do cliente no título do evento) e cria a ata em rascunho, avisando o Account Manager do
+  squad (sem AM, o organizador) por mensagem direta com o link `/cliente/:id/atas?ata=`. Sem cliente e com convidado de
+  fora = `sem_cliente`, listado no módulo de atas ("É deste cliente" gera a ata e aprende o domínio); só quem organizou a reunião, ou admin, vê, liga e descarta. A Meet API apaga a
+  transcrição 30 dias depois da reunião. `meet_reunioes`/`meet_dominios` só com a chave de serviço.
+- Self-check: `node scripts/ata_ia.check.mjs`.
+
 ### Roteiros de vídeo do Criativos com IA (habilidade, 2026-11-03)
 
 O formato Vídeo do `CriativosModule` não tem mais funil, nível de consciência, ângulos nem quantidade: a

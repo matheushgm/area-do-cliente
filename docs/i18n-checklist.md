@@ -386,6 +386,9 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/components/Jornada/jornadaPhases.js`
 - [x] `src/components/NPSModule.jsx`
 - [x] `src/components/MeetingMinutesModule.jsx`
+- [x] `src/components/Atas/AtaIA.jsx` (namespace `atas`)
+- [x] `src/lib/atasTarefas.js` (namespace `atas`)
+- [x] `src/lib/retratoAta.js` (sem texto)
 
 ### 3.5 Cliente › Resultados
 

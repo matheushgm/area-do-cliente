@@ -26,7 +26,7 @@ export default async function handler(req) {
       'id,project_id,title,meeting_date,recording_url,attendees,template,next_actions,notes,client_acknowledgements,client_signature,created_at,updated_at'
     )
     const { data: rows, status } = await sb(
-      `/meeting_minutes?share_token=eq.${encodeURIComponent(token)}&select=${select}`
+      `/meeting_minutes?share_token=eq.${encodeURIComponent(token)}&status=eq.revisada&select=${select}`
     )
     if (status !== 200 || !Array.isArray(rows) || !rows.length) {
       return json({ error: msg(req, { pt: 'Link inválido ou expirado.', en: 'This link is invalid or has expired.' }) }, 404)
@@ -57,7 +57,7 @@ export default async function handler(req) {
 
     // Localiza a ata
     const { data: rows, status: getStatus } = await sb(
-      `/meeting_minutes?share_token=eq.${encodeURIComponent(token)}&select=id,client_acknowledgements,client_signature`
+      `/meeting_minutes?share_token=eq.${encodeURIComponent(token)}&status=eq.revisada&select=id,client_acknowledgements,client_signature`
     )
     if (getStatus !== 200 || !Array.isArray(rows) || !rows.length) {
       return json({ error: msg(req, { pt: 'Token inválido.', en: 'Invalid token.' }) }, 404)

@@ -12,7 +12,7 @@ export default {
   gravacao: 'Gravação',
   comoFunciona: 'Como funciona:',
   comoFuncionaTexto: 'revise cada bloco e marque como ciente. Quando estiver tudo confirmado, preencha seu nome no rodapé pra assinar a ata. Após assinada, ela fica congelada.',
-  proximasAcoes: 'Próximas ações',
+  proximasAcoes: 'Próximos passos',
   itens: { one: '{count} item', other: '{count} itens' },
   responsavel: 'Responsável:',
   prazo: 'Prazo: {data}',

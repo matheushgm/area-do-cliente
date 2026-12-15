@@ -178,7 +178,7 @@ export default {
     vazio: 'Nenhuma ata publicada.',
     ata: 'Ata de reunião',
     participantes: { one: '{count} participante', other: '{count} participantes' },
-    proximasAcoes: 'Próximas ações',
+    proximasAcoes: 'Próximos passos',
     observacoes: 'Observações',
     gravacao: 'Gravação da reunião',
   },

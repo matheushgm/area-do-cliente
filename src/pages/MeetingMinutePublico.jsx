@@ -5,16 +5,18 @@ import {
   CheckCircle2, Lock, PenLine, ChevronRight,
 } from 'lucide-react'
 import { useI18n, idiomaAtual, localeAtual, t as tFora } from '../i18n'
-import { corToken } from '../lib/utils'
+import { fmtCurrency, fmtNum, corToken } from '../lib/utils'
 
-// Mesmas seções do template original — replicamos aqui (sem importar) pra que
-// a página pública não dependa do bundle do app interno. Os títulos vêm do
-// dicionário do módulo interno (`atas.secoes.<id>.titulo`), traduzidos no render.
+// Mesmas seções do módulo interno (MeetingMinutesModule), na mesma ordem — replicamos
+// aqui (sem importar) pra que a página pública não dependa do bundle do app interno.
+// As 3 primeiras são as da ata atual; as outras só aparecem em atas antigas que as
+// preencheram. Os títulos vêm do dicionário `atas.secoes.<id>.titulo`.
 const TEMPLATE_SECTIONS = [
   { id: 'resumo' },
+  { id: 'decisoes' },
+  { id: 'pontos_atencao' },
   { id: 'resultados' },
   { id: 'metricas' },
-  { id: 'pontos_atencao' },
   { id: 'discussoes' },
   { id: 'compromissos_cliente' },
   { id: 'compromissos_agencia' },
@@ -248,6 +250,9 @@ export default function MeetingMinutePublico() {
           )
         })}
 
+        {/* Números do período (retrato gravado ao salvar a ata; não entra nas ciências) */}
+        {template.retrato && <RetratoPublico retrato={template.retrato} />}
+
         {/* Próximas ações */}
         {actions.length > 0 && (
           <div className="glass-card p-5 space-y-3">
@@ -281,8 +286,9 @@ export default function MeetingMinutePublico() {
                       </span>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm text-rl-text">{a.title || a.text || a.description || '—'}</p>
-                        {(a.owner || a.due_date || a.dueDate) && (
+                        {(a.lado || a.owner || a.due_date || a.dueDate) && (
                           <p className="text-2xs text-rl-muted mt-1">
+                            {a.lado && <span className="font-semibold">{t(`atas.lados.${a.lado}`)}{(a.owner || a.due_date || a.dueDate) && ' · '}</span>}
                             {a.owner && <span>{t('ataPublica.responsavel')} <strong>{a.owner}</strong></span>}
                             {a.owner && (a.due_date || a.dueDate) && <span> · </span>}
                             {(a.due_date || a.dueDate) && <span>{t('ataPublica.prazo', { data: fmtDateBR(a.due_date || a.dueDate) })}</span>}
@@ -411,6 +417,35 @@ export default function MeetingMinutePublico() {
         <div className="pt-2 pb-8 text-center">
           <p className="text-xs text-rl-muted/70">Revenue Lab © {new Date().getFullYear()}</p>
         </div>
+      </div>
+    </div>
+  )
+}
+
+// ─── Números do período ────────────────────────────────────────────────────
+function RetratoPublico({ retrato }) {
+  const { t } = useI18n()
+  const acima = retrato.cpl != null && retrato.cplMeta != null && retrato.cpl > retrato.cplMeta
+  const itens = [
+    [t('atas.retrato.investimento'), fmtCurrency(retrato.investimento)],
+    [t('atas.retrato.conversoes'), fmtNum(retrato.conversoes)],
+    [t('atas.retrato.custo'), retrato.cpl != null ? fmtCurrency(retrato.cpl, 2) : '—',
+      retrato.cplMeta != null ? t('atas.retrato.meta', { valor: fmtCurrency(retrato.cplMeta, 2) }) : null],
+  ]
+  return (
+    <div className="glass-card p-5 space-y-3">
+      <div className="flex items-center gap-2 flex-wrap">
+        <h3 className="text-sm font-black text-rl-text">{t('atas.retrato.titulo')}</h3>
+        <span className="text-2xs text-rl-muted">{t('atas.retrato.periodo', { de: fmtDateBR(retrato.de), ate: fmtDateBR(retrato.ate) })}</span>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {itens.map(([rotulo, valor, sub], i) => (
+          <div key={rotulo} className="rounded-xl border border-rl-border bg-rl-surface/40 p-3">
+            <p className="text-2xs font-bold uppercase tracking-wider text-rl-muted">{rotulo}</p>
+            <p className={`text-lg font-black leading-tight mt-1 ${i === 2 && acima ? 'text-rl-red' : 'text-rl-text'}`}>{valor}</p>
+            {sub && <p className="text-2xs text-rl-muted mt-0.5">{sub}</p>}
+          </div>
+        ))}
       </div>
     </div>
   )
