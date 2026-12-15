@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { lerRetrato, periodoDoRetrato } from '../lib/retratoAta'
 import { criarTarefasDaAta, passosSemTarefa } from '../lib/atasTarefas'
-import { PreencherComIA, MudancasIA, TranscricaoAta, ReunioesSemCliente } from './Atas/AtaIA'
+import { PreencherComIA, MudancasIA, TranscricaoAta, ReunioesSemCliente, DocumentosAta, AnotacoesNaIntegra } from './Atas/AtaIA'
 import { ResponsavelCampo, DataCampo } from './Tarefas/Campos'
 import PessoaAvatar from './UI/PessoaAvatar'
 import { paraInputDate } from '../lib/tarefas'
@@ -229,7 +229,7 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
       ...Object.fromEntries(Object.entries(ata.template).filter(([k, v]) => v && !(prev[k] || '').trim())),
     }))
     setActions((prev) => [...prev, ...ata.passos])
-    setIa({ modelo, gerada_em: new Date().toISOString(), mudancas: ata.mudancas })
+    setIa((prev) => ({ ...(prev?.documentos ? { documentos: prev.documentos } : {}), modelo, gerada_em: new Date().toISOString(), mudancas: ata.mudancas }))
     setTranscricao(texto)
     showToast(t('atas.ia.preenchida'))
   }
@@ -379,6 +379,8 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
         </div>
       </div>
 
+      <DocumentosAta documentos={ia?.documentos} />
+      <AnotacoesNaIntegra minuteId={initial?.id} template={template} onTemplate={setTemplate} />
       <PreencherComIA projectId={projectId} data={meetingDate} onGerado={aplicarIA} />
       <MudancasIA mudancas={ia?.mudancas} />
 
@@ -403,7 +405,7 @@ function MinuteEditor({ initial, projectId, currentUserId, members, onSaved, onC
             <textarea
               value={template[sec.id] || ''}
               onChange={(e) => setField(sec.id, e.target.value)}
-              rows={sec.rows}
+              rows={Math.max(sec.rows, Math.min(24, (template[sec.id] || '').split('\n').length))}
               placeholder={sec.placeholder}
               className="input-field w-full resize-y"
             />
@@ -865,6 +867,7 @@ function MinuteView({ minute, currentUser, members, projectId, onEdit, onClose, 
             <ExternalLink className="w-3 h-3" />
           </a>
         )}
+        <DocumentosAta documentos={minute.ia?.documentos} />
       </div>
 
       {sectionsWithContent.length > 0 && (
