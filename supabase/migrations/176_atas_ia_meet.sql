@@ -9,7 +9,7 @@
 -- A transcrição fica em tabela à parte, nunca em meeting_minutes: o portal (api/portal.js) e a lista
 -- do módulo leem meeting_minutes com select=*, e o cliente não vê a transcrição.
 --
--- meet_reunioes e meet_dominios são da busca automática (api/meet-varrer.js) e só a chave de serviço
+-- meet_reunioes e meet_dominios são da busca automática (api/_meet_varrer.js) e só a chave de serviço
 -- lê e grava (RLS ligada sem policies): guardam transcrição de reunião ainda sem cliente.
 
 alter table public.meeting_minutes

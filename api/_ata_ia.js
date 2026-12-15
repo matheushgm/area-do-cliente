@@ -1,6 +1,6 @@
 // Ata de reunião gerada pela IA a partir da transcrição: prompt, formato da resposta e a conversão
 // para o formato da ata (meeting_minutes.template + next_actions). Usado pelo editor da ata
-// (api/ata-ia.js, transcrição colada ou em arquivo) e pela busca automática do Meet (api/meet-varrer.js).
+// (api/ata-ia.js, transcrição colada ou em arquivo) e pela busca automática do Meet (api/_meet_varrer.js).
 // Self-check das partes puras: node scripts/ata_ia.check.mjs
 import { claudeJson } from './_claude_json.js'
 

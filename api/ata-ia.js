@@ -1,5 +1,5 @@
 // POST /api/ata-ia (JWT do time). Ata de reunião pela IA (api/_ata_ia.js) e as reuniões do Meet que a
-// busca automática não soube de qual cliente eram (api/_meet.js, api/meet-varrer.js).
+// busca automática não soube de qual cliente eram (api/_meet.js, api/_meet_varrer.js).
 //
 //   { action: 'gerar', projectId, transcricao, data? }  → { ata: { titulo, template, passos, mudancas }, modelo }
 //        só devolve; quem grava é o editor da ata, junto com a transcrição (meeting_transcricoes)
@@ -7,10 +7,13 @@
 //   { action: 'vincular', projectId, reuniaoId }         → { ata }  (cria a ata em rascunho e aprende os domínios)
 //   { action: 'ignorar', reuniaoId }                     → { ok }   (some da lista: vira `interna`)
 //
+// GET /api/ata-ia (Authorization: Bearer <CRON_SECRET>): a busca do Meet, chamada pelo pg_cron (migration 177).
+//
 // Node com 300 s: a IA leva de 20 s a 1 min numa reunião de uma hora.
 import { json, msg, idiomaDe, getUser, sb } from './_http.js'
 import { podeGerirProjeto } from './_portal_auth.js'
 import { gerarAta, TRANSCRICAO_MIN } from './_ata_ia.js'
+import { varrerMeet } from './_meet_varrer.js'
 import { criarAtaDaReuniao, perfisAtivos, dominiosExternos, DOMINIOS_GENERICOS } from './_meet.js'
 
 export const config = { maxDuration: 300 }
@@ -18,6 +21,20 @@ export const config = { maxDuration: 300 }
 const uuid = (v) => /^[0-9a-f-]{36}$/i.test(String(v || ''))
 const enc = encodeURIComponent
 const erro = (mensagem, status) => json({ error: mensagem }, status)
+
+export async function GET(req) {
+  const segredo = String(process.env.CRON_SECRET || '').trim().replace(/\\n$/, '')
+  const token = String(req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim()
+  if (!segredo || token !== segredo) return erro('Não autorizado.', 401)
+  try {
+    const resumo = await varrerMeet()
+    console.log('[meet-varrer]', JSON.stringify(resumo))
+    return json({ ok: true, ...resumo })
+  } catch (e) {
+    console.error('[meet-varrer]', e)
+    return erro(e.message, 500)
+  }
+}
 
 export async function POST(req) {
   const auth = await getUser(req)

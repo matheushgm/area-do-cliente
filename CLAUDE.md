@@ -559,10 +559,11 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   preenche só o vazio e soma os passos; ao salvar grava a transcrição em `meeting_transcricoes` (nunca em
   `meeting_minutes`: o portal lê `select=*`). `ia.mudancas` = o que conferir no cadastro (a IA não grava nada).
 - **Rascunho:** `status = 'rascunho'` só vem da busca do Meet; salvar no editor vira `revisada`. Rascunho não compartilha,
-  não cria tarefas e não aparece no portal (`api/portal.js` filtra `status=eq.revisada`).
+  não cria tarefas e não aparece no portal nem no link público (`api/portal.js` e `api/meeting-minute.js` filtram `status=eq.revisada`).
 - **Criar tarefas** (`src/lib/atasTarefas.js`): um passo = uma tarefa na lista Geral do cliente, com o token de quem
   clicou (vai ao ClickUp pela outbox); passo do cliente vai para o usuário Cliente. A ata mostra "Concluída" pela tarefa.
-- **Busca do Meet** (`api/_meet.js`, `api/meet-varrer.js`, a cada 10 min pelo pg_cron da 177): a conta de serviço do
+- **Busca do Meet** (`api/_meet.js`, `api/_meet_varrer.js`, a cada 10 min pelo pg_cron da 177, que chama `GET /api/ata-ia`;
+  o plano Hobby só aceita **12 funções Node** por deploy e já são 12: função nova é edge ou entra numa existente): a conta de serviço do
   `GCHAT_SA_KEY` age como cada pessoa com `google_chat_id` (delegação para o domínio, escopos `ESCOPOS_MEET`, só leitura),
   lista as reuniões que ela organizou, espera a transcrição ficar `FILE_GENERATED`, acha o cliente (domínio aprendido em
   `meet_dominios`, senão o nome do cliente no título do evento) e cria a ata em rascunho, avisando o Account Manager do

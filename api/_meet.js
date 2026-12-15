@@ -1,4 +1,4 @@
-// Busca automática das reuniões do Meet (api/meet-varrer.js) e a ata em rascunho que sai delas.
+// Busca automática das reuniões do Meet (api/_meet_varrer.js) e a ata em rascunho que sai delas.
 //
 // Google: a conta de serviço do GCHAT_SA_KEY age como cada pessoa do time (delegação para o domínio,
 // aprovada no Admin Console só com ESCOPOS_MEET, que são de leitura). O Meet só lista as reuniões em
@@ -14,6 +14,7 @@ import { sb } from './_http.js'
 import { tokenChat, credencialChat, dmDe, enviarMensagem } from './_gchat.js'
 import { pastaPeloNome } from './_gworkspace_acao.js'
 import { gerarAta } from './_ata_ia.js'
+import { esc } from './_gworkspace_card.js'
 
 export const ESCOPOS_MEET = [
   'https://www.googleapis.com/auth/meetings.space.readonly',
@@ -200,14 +201,15 @@ const TEXTOS = {
   },
 }
 
+// O textParagraph do Chat aceita HTML: o que a IA escreveu (a partir da fala dos convidados) vai escapado.
 export function cardDaAta({ ata, projeto, mudancas, idioma = 'pt' }) {
   const tx = TEXTOS[idioma] || TEXTOS.pt
   const link = `${APP_URL}/cliente/${projeto.id}/atas?ata=${ata.id}`
   const passos = (ata.next_actions || []).map((p) => `• ${p.title}${p.owner ? ` (${p.owner})` : ''}${p.due_date ? `, ${p.due_date.split('-').reverse().join('/')}` : ''}`)
   const secoes = [
-    { widgets: [{ textParagraph: { text: ata.template?.resumo || '' } }] },
-    passos.length ? { header: tx.passos(passos.length), widgets: [{ textParagraph: { text: passos.slice(0, 10).join('\n') } }] } : null,
-    mudancas.length ? { header: tx.mudancas, widgets: [{ textParagraph: { text: mudancas.map((m) => `• ${m}`).join('\n') } }] } : null,
+    { widgets: [{ textParagraph: { text: esc(ata.template?.resumo) } }] },
+    passos.length ? { header: tx.passos(passos.length), widgets: [{ textParagraph: { text: esc(passos.slice(0, 10).join('\n')) } }] } : null,
+    mudancas.length ? { header: tx.mudancas, widgets: [{ textParagraph: { text: esc(mudancas.map((m) => `• ${m}`).join('\n')) } }] } : null,
     { widgets: [
       { textParagraph: { text: `<i>${tx.aviso}</i>` } },
       { buttonList: { buttons: [{ text: tx.revisar, onClick: { openLink: { url: link } } }] } },

@@ -241,7 +241,8 @@ const LOADERS = {
     }))
   },
   atas: async (id) => {
-    const { data } = await sb(`/meeting_minutes?project_id=eq.${enc(id)}&status=eq.revisada&select=*&order=created_at.desc`)
+    // só as colunas que o cliente vê: `ia` traz as mudanças de cadastro que a IA notou, que são do time
+    const { data } = await sb(`/meeting_minutes?project_id=eq.${enc(id)}&status=eq.revisada&select=id,title,meeting_date,recording_url,attendees,template,next_actions,notes,created_at&order=created_at.desc`)
     return Array.isArray(data) ? data : []
   },
   anexos: async (id) => {

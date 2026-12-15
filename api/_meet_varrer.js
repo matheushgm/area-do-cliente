@@ -1,26 +1,23 @@
-// GET/POST /api/meet-varrer  (Authorization: Bearer <CRON_SECRET>)
-//
-// Roda a cada 10 min pelo pg_cron do Supabase (migration 177). Para cada pessoa do time com conta no
+// Busca das reuniões do Meet. Roda a cada 10 min: pg_cron do Supabase (migration 177) → GET /api/ata-ia.
+// Fica dentro da ata-ia porque o plano Hobby da Vercel só aceita 12 funções Node por deploy.
+// Para cada pessoa do time com conta no
 // Workspace (profiles.google_chat_id), lista as reuniões do Meet que ela organizou e terminaram nas
 // últimas 26 h, registra as novas em meet_reunioes e trata as que esperam transcrição:
 //   transcrição pronta + cliente achado → ata em rascunho + mensagem ao Account Manager (api/_meet.js)
 //   pronta sem cliente → `sem_cliente` (convidado de fora) ou `interna` (só gente da casa)
 //   sem transcrição 1 h depois do fim, ou não ficou pronta em 24 h → `sem_transcricao`
 // No máximo MAX_ATAS atas por rodada (cada uma leva de 20 s a 1 min na IA); o resto fica para a próxima.
-import { json, sb } from './_http.js'
+import { sb } from './_http.js'
 import {
   tokenDe, reunioesEncerradas, detalhesDaReuniao, transcricaoDaReuniao, criarAtaDaReuniao,
   perfisAtivos, dominiosExternos, clienteDaReuniao,
 } from './_meet.js'
 
-export const config = { maxDuration: 300 }
-
 const MAX_ATAS = 3
 const JANELA_H = 26
 const enc = encodeURIComponent
-const env = (n) => String(process.env[n] || '').trim().replace(/\\n$/, '')
 
-async function rodar() {
+export async function varrerMeet() {
   const resumo = { pessoas: 0, novas: 0, atas: 0, sem_cliente: 0, internas: 0, sem_transcricao: 0, aguardando: 0, erros: [] }
   const agora = Date.now()
   const desde = new Date(agora - JANELA_H * 3600e3).toISOString()
@@ -88,20 +85,3 @@ async function rodar() {
   }
   return resumo
 }
-
-async function handler(req) {
-  const segredo = env('CRON_SECRET')
-  const token = String(req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim()
-  if (!segredo || token !== segredo) return json({ error: 'Não autorizado.' }, 401)
-  try {
-    const resumo = await rodar()
-    console.log('[meet-varrer]', JSON.stringify(resumo))
-    return json({ ok: true, ...resumo })
-  } catch (e) {
-    console.error('[meet-varrer]', e)
-    return json({ ok: false, error: e.message }, 500)
-  }
-}
-
-export const GET = handler
-export const POST = handler

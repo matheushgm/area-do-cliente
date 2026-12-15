@@ -2,7 +2,7 @@
 // Rodar: node scripts/ata_ia.check.mjs   (sem saída = tudo certo)
 import assert from 'node:assert/strict'
 import { paraAta, pessoaPeloNome, montarPrompt } from '../api/_ata_ia.js'
-import { clienteDaReuniao, dominiosExternos, textoDaTranscricao } from '../api/_meet.js'
+import { cardDaAta, clienteDaReuniao, dominiosExternos, textoDaTranscricao } from '../api/_meet.js'
 
 const membros = [
   { id: 'a', name: 'Matheus Martins' }, { id: 'b', name: 'Matheus de Assis' }, { id: 'c', name: 'Bárbara Luiza' },
@@ -48,3 +48,10 @@ assert.equal(
   ], { 'p/1': 'Ana', 'p/2': 'Bruno' }, '2026-12-14T13:00:00Z'),
   '[00:05] Ana: Oi\n[01:10] Bruno: Olá',
 )
+
+// Texto da IA não vira HTML no card do Chat.
+const card = JSON.stringify(cardDaAta({
+  ata: { id: '1', title: 't', template: { resumo: '<a href="http://x">r</a>' }, next_actions: [{ title: '<b>p</b>' }] },
+  projeto: { id: '2', company_name: 'c' }, mudancas: ['<i>m</i>'],
+}))
+assert.ok(!/<a |<b>|<i>m/.test(card))
