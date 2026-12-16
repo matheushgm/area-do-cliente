@@ -177,15 +177,23 @@ assert.ok(!semAnotacoes(novo) && !semAnotacoes(classico))
   const ev = (id, attachments, self = true) => ({ id, summary: 'Reunião Acme & Verta', organizer: { self }, start: { dateTime: '2026-05-01T13:00:00Z' }, end: { dateTime: '2026-05-01T14:00:00Z' }, attendees: [{ email: 'ana@acme.com' }, { email: 'victor.zampieri@x' }], attachments })
   const escritas = []
   let fila = []
+  let doMeet = []
+  const lotes = []
   globalThis.fetch = async (url, o = {}) => {
     const u = decodeURIComponent(String(url))
     if (u.includes('oauth2')) return Response.json({ access_token: 't', expires_in: 3600 })
     if (u.includes('/calendars/')) return Response.json({ items: [ev('1', [doc('Reunião - Anotações do Gemini')]), ev('2', [doc('Pauta')]), ev('3', [doc('Notes by Gemini')], false)] })
     if (u.includes('docs.googleapis')) return Response.json({ body: { content: novo.split('\n').map((l) => par(l)) } })
+    if (u.includes('/v2/conferenceRecords?')) return Response.json({ conferenceRecords: doMeet })
     if (u.includes('googleapis.com') || u.includes('anthropic')) { assert.ok(!u.includes('anthropic') && !u.includes('chat.'), u); return Response.json({}) }
     if (o.method) { escritas.push([o.method, u.split('/rest/v1')[1], JSON.parse(o.body)]); return Response.json(u.includes('/meeting_minutes') ? [{ id: 'ata' }] : [{}]) }
     if (u.includes('/profiles')) return Response.json([{ ...time[0], google_chat_id: '1' }])
-    if (u.includes('/projects_v2')) return Response.json([{ id: 'acme', company_name: 'Acme' }])
+    if (u.includes('/projects_v2')) return Response.json(u.includes('id=in.') ? [{ id: u.match(/id=in\.\((\w+)/)[1], company_name: 'X' }] : [{ id: 'acme', company_name: 'Acme' }])
+    if (u.includes('conferencia=in.')) {
+      const nomes = u.match(/conferenceRecords\/\d+/g)
+      lotes.push(nomes.length)
+      return Response.json(nomes.map((conferencia) => ({ conferencia })))
+    }
     return Response.json(u.includes('/meet_reunioes') ? fila : [])
   }
   assert.equal((await listarHistorico(365)).novas, 1)
@@ -197,6 +205,18 @@ assert.ok(!semAnotacoes(novo) && !semAnotacoes(classico))
   assert.deepEqual([r.atas, r.erros], [1, []])
   const ata = escritas.find(([, c]) => c.startsWith('/meeting_minutes'))[2]
   assert.deepEqual([ata.project_id, ata.ia.fonte, ata.next_actions.length, ata.participant_ids, ata.attendees], ['acme', 'anotacoes', 2, ['v'], ['ana@acme.com', 'Victor Zampieri']])
+
+  // Cliente já conferido na linha vence o título.
+  fila = [{ ...registradas[0], id: 'r1', project_id: 'outro' }]
+  escritas.length = 0
+  await gerarHistorico()
+  assert.equal(escritas.find(([, c]) => c.startsWith('/meeting_minutes'))[2].project_id, 'outro')
+
+  // Muitas reuniões no mês: confere as já vistas em lotes (a URL tem tamanho máximo) e não registra de novo.
+  doMeet = Array.from({ length: 120 }, (_, i) => ({ name: `conferenceRecords/${i}`, startTime: '2026-05-01T13:00:00Z', endTime: '2026-05-01T14:00:00Z' }))
+  escritas.length = 0
+  assert.deepEqual((await listarHistorico(30)).erros, [])
+  assert.deepEqual([lotes, escritas], [[50, 50, 20], []])
 }
 
 // Transferir no banco (simulado): transcrição e reunião vão junto; o domínio só muda se era mesmo deste cliente.

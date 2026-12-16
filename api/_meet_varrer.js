@@ -67,11 +67,18 @@ async function porPessoa(pessoas, resumo, fn) {
   }
 }
 
+const LOTE = 50
+
 /** Registra as reuniões do Meet (conferenceRecords) que ainda não estão em meet_reunioes. */
 async function registrarDoMeet(p, token, recs, resumo) {
   if (!recs.length) return
-  const { data: vistas } = await sb(`/meet_reunioes?conferencia=in.(${recs.map((r) => `"${r.name}"`).join(',')})&select=conferencia`)
-  const jaVistas = new Set((vistas || []).map((v) => v.conferencia))
+  // em lotes: quem tem muitas reuniões no mês passava do tamanho máximo da URL
+  const jaVistas = new Set()
+  for (let i = 0; i < recs.length; i += LOTE) {
+    const { data, ok } = await sb(`/meet_reunioes?conferencia=in.(${recs.slice(i, i + LOTE).map((r) => `"${r.name}"`).join(',')})&select=conferencia`)
+    if (!ok) throw new Error('ler meet_reunioes')
+    for (const v of data) jaVistas.add(v.conferencia)
+  }
   for (const rec of recs.filter((r) => r.endTime && !jaVistas.has(r.name))) {
     const d = await detalhesDaReuniao(token, rec)
     await registrar(p, [{ conferencia: rec.name, codigo: d.codigo, titulo: d.titulo, inicio: rec.startTime, fim: rec.endTime, convidados: d.convidados }], resumo)
@@ -140,7 +147,8 @@ async function tratarFila(fila, { casa, mapa, projetos }, resumo, { avisar, maxI
       if (!pronta) { await marcar(r, { status: 'sem_transcricao' }); resumo.sem_transcricao++; continue }
 
       const dominios = dominiosExternos(r.convidados || [], casa)
-      const clientes = clientesDaReuniao({ dominios, titulo: r.titulo }, mapa, projetos)
+      // cliente já posto na linha (histórico conferido antes de gerar) vale mais que o título e o domínio
+      const clientes = r.project_id ? [r.project_id] : clientesDaReuniao({ dominios, titulo: r.titulo }, mapa, projetos)
       if (!clientes.length && !dominios.length) { await marcar(r, { status: 'interna', links: null }); resumo.internas++; continue }
 
       let anotacoes = null
