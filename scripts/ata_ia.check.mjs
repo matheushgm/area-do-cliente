@@ -136,13 +136,16 @@ const card = JSON.stringify(cardDaAta({
 }))
 assert.ok(!/<a |<b>|<i>m/.test(card))
 
-// Grupo do cliente no Chat: o salvo vale sobre o nome; com gente de fora ou em dobro, nenhum.
+// Grupo do cliente no Chat: o nome vale sobre o salvo; com gente de fora ou em dobro, nenhum.
 const cands = [{ id: 'p1', company_name: 'Connu' }, { id: 'p2', company_name: 'Complexo Agro Jurídico' }]
 const esp = (name, displayName, extra) => ({ name, displayName, ...extra })
 assert.equal(grupoDoCliente('p1', [esp('s1', 'Verta x Connu'), esp('s2', 'Time')], {}, cands), 's1')
 assert.equal(grupoDoCliente('p2', [esp('s3', 'Agro')], { s3: 'p2' }, cands), 's3')
 assert.equal(grupoDoCliente('p2', [esp('s3', 'Complexo Agro')], {}, cands), 's3')
-assert.equal(grupoDoCliente('p1', [esp('s1', 'Connu')], { s1: 'p2' }, cands), null)
+assert.equal(grupoDoCliente('p1', [esp('s1', 'Connu')], { s1: 'p2' }, cands), 's1')
+assert.equal(grupoDoCliente('p2', [esp('s1', 'Connu')], { s1: 'p2' }, cands), null)
+assert.equal(grupoDoCliente('p1', [esp('s1', 'Connu'), esp('s2', 'Time')], { s2: 'p1' }, cands), 's1')
+assert.equal(grupoDoCliente('p1', [esp('s2', 'Time'), esp('s4', 'Geral')], { s2: 'p1', s4: 'p1' }, cands), null)
 assert.equal(grupoDoCliente('p1', [esp('s1', 'Connu', { externalUserAllowed: true })], {}, cands), null)
 assert.equal(grupoDoCliente('p1', [esp('s1', 'Connu'), esp('s2', 'Connu Tráfego')], {}, cands), null)
 

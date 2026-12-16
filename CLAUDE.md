@@ -622,8 +622,8 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   `ia.documentos`, só para o time) e o texto das anotações (`meeting_transcricoes.anotacoes`, migration 178),
   esperando até 2 h se a gravação ou as anotações ainda estão sendo geradas (`completarLinks` preenche os links das atas das últimas 48 h que não têm), acha o cliente (título do
   evento, senão o domínio aprendido em `meet_dominios`; ver acima) e cria a ata, avisando no **grupo do
-  cliente no Google Chat** (16/12/2026, pedido do Matheus; `grupoDoCliente` em `api/_meet.js`: espaço de `gworkspace_espacos`, senão o nome do
-  grupo pela regra do título, entre os grupos em que o app está; ata de vários projetos avisa o grupo de cada um) com o link
+  cliente no Google Chat** (16/12/2026, pedido do Matheus; `grupoDoCliente` em `api/_meet.js`: o nome do grupo pela regra do título,
+  entre os grupos em que o app está, e só sem nenhum o espaço de `gworkspace_espacos`, se o nome dele não for de outro cliente; ata de vários projetos avisa o grupo de cada um) com o link
   `/cliente/:id/atas?ata=`. Grupo que aceita gente de fora não recebe (o card traz o "Conferir no cadastro"); sem grupo interno único, ou se o envio
   falhar, vai por mensagem direta ao Account Manager do squad (sem AM, o organizador). O título vale
   também pelo nome curto ("Empório Kids", "TudoMed"; palavras genéricas em `ANTES`/`DEPOIS` de `api/_meet.js`, 16/12/2026), menos nome de

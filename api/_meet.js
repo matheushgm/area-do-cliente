@@ -388,16 +388,17 @@ export function cardDaAta({ ata, projeto, mudancas, idioma = 'pt' }) {
 }
 
 /**
- * Grupo do cliente no Chat (`spaces/…`) ou null. `salvos` = { espaco: projectId } do formulário "Criar tarefa", que
- * vale sobre o nome; pelo nome, a mesma regra do título da reunião. Grupo que aceita gente de fora não serve (o card
- * traz o que conferir no cadastro, que é interno); dois grupos pelo nome = null.
+ * Grupo do cliente no Chat (`spaces/…`) ou null. Vale o nome do grupo, pela mesma regra do título da reunião; sem nenhum,
+ * `salvos` = { espaco: projectId } do formulário "Criar tarefa", menos grupo com nome de outro cliente (uma tarefa criada no
+ * grupo errado não pode desviar as atas). Grupo que aceita gente de fora não serve (o card traz o que conferir no
+ * cadastro, que é interno); dois grupos = null.
  */
 export function grupoDoCliente(projectId, espacos, salvos, projetos, time = []) {
   const internos = espacos.filter((e) => e.externalUserAllowed !== true)
-  const salvo = internos.find((e) => salvos[e.name] === projectId)
-  if (salvo) return salvo.name
-  const peloNome = internos.filter((e) => !salvos[e.name] && projetosNoTitulo(e.displayName, projetos, time).includes(projectId))
-  return peloNome.length === 1 ? peloNome[0].name : null
+    .map((e) => ({ nome: e.name, citados: projetosNoTitulo(e.displayName, projetos, time) }))
+  const peloNome = internos.filter((e) => e.citados.includes(projectId))
+  const achados = peloNome.length ? peloNome : internos.filter((e) => !e.citados.length && salvos[e.nome] === projectId)
+  return achados.length === 1 ? achados[0].nome : null
 }
 
 /** Card da ata no grupo de cada projeto dela; sem grupo nenhum (ou se o envio falhar), mensagem direta a quem revisa. */
