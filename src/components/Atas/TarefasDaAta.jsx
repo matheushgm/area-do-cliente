@@ -8,7 +8,6 @@ import { camposFaltando, editarPasso, tarefaDoPasso } from '../../lib/atasTarefa
 import { perfilDoUsuarioCliente } from '../../lib/templates'
 import { fmtDate } from '../../lib/utils'
 import { useTarefas } from '../../hooks/useTarefas'
-import { useVertaTask } from '../../hooks/useVertaTask'
 import { useI18n } from '../../i18n'
 import Modal from '../UI/Modal'
 import Pill from '../UI/Pill'
@@ -24,7 +23,6 @@ const SEM_FILHOS = new Map()
 export default function TarefasDaAta({ passos, onPassos, projectId, user, membros, ocupado, aprovando, onAprovar }) {
   const { t } = useI18n()
   const vt = useTarefas(user)
-  const extras = useVertaTask(user)
   const [abertoId, setAbertoId] = useState(null)
   const [selecionadas, setSelecionadas] = useState(() => new Set())
   const [barradas, setBarradas] = useState([]) // ids que a última tentativa de aprovar parou
@@ -192,7 +190,6 @@ export default function TarefasDaAta({ passos, onPassos, projectId, user, membro
             <div className="flex-1 min-h-0">
               <NovaTarefaPanel
                 key={aberta.id} grupos={grupos} listasMap={vt.listasMap} inicial={aberta} membros={membros} membrosMap={membrosMap}
-                ciclos={extras.ciclos} etiquetas={extras.etiquetas} onCriarEtiqueta={extras.criarEtiqueta}
                 faltando={camposFaltando(aberta)} rotuloCriar={t('atas.tarefas.aprovarTarefa')}
                 onMudar={(patch) => editar(aberta.id, patch)} onCriar={() => aprovar([aberta])} onCancelar={fechar}
                 topo={<LadoDoPasso passo={porId.get(aberta.id)} onMudar={(patch) => mudarPasso(aberta.id, patch)} />}

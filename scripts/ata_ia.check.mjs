@@ -47,7 +47,7 @@ assert.deepEqual(passos[2].responsaveis, []) // quem o squad aponta não está m
 const antes = {
   id: 'ata1', project_id: 'velho', template: { resumo: 'r', retrato: { investimento: 1 } },
   next_actions: [
-    { id: 1, lado: 'agencia', responsaveis: ['a'], owner: 'Matheus Martins', tarefa: { departamento: ['Tecnologia'], descricao: 'd', lista_id: 'l', status: 's', relacoes: [1], ciclo_id: 'c' } },
+    { id: 1, lado: 'agencia', responsaveis: ['a'], owner: 'Matheus Martins', tarefa: { departamento: ['Tecnologia'], descricao: 'd', lista_id: 'l', status: 's', relacoes: [1] } },
     { id: 2, lado: 'agencia', responsaveis: ['c'], owner: 'Bárbara Luiza', tarefa: { departamento: ['Tecnologia'] } },
     { id: 3, lado: 'agencia', tarefa_id: 't', responsaveis: ['a'], tarefa: { departamento: ['Tecnologia'], lista_id: 'l' } },
     { id: 4, lado: 'cliente', responsaveis: [], owner: 'Joana', tarefa: { departamento: ['Cliente'] } },

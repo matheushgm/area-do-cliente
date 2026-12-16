@@ -76,6 +76,8 @@ export async function POST(req) {
     const ata = atas?.[0]
     // Basta acesso à ata: o cliente certo pode ser de outro squad. Ata que não existe e ata alheia respondem igual.
     if (!ata || !(await podeGerirProjeto(auth.user, ata.project_id))) return semAcesso()
+    const { data: destino } = await sb(`/projects_v2?id=eq.${enc(projectId)}&churn_date=is.null&select=id&limit=1`)
+    if (!destino?.length) return erro(msg(req, { pt: 'Esse cliente não está mais ativo.', en: 'That client is no longer active.' }), 400)
     const jaMudou = () => erro(msg(req, { pt: 'Essa ata já mudou de cliente. Recarregue a página.', en: 'These minutes were already moved to another client. Reload the page.' }), 409)
     if (ata.project_id === projectId) return jaMudou()
     try {

@@ -3,15 +3,14 @@
 // Usado pelo "+ Tarefa" e pelo atalho C da AreaTarefas (em Minhas/Todas a lista é escolhida aqui).
 // Subtarefas, relações e checklists também ficam no rascunho e são criados junto (AreaTarefas).
 // Com `onMudar` o rascunho é de quem chama (próximos passos da ata, TarefasDaAta): cada mudança sai na hora,
-// `inicial` traz o valor atual, e aparecem também cycle, etiquetas e dificuldade.
+// `inicial` traz o valor atual, e aparece também a dificuldade.
 import { useMemo, useRef, useState, useEffect } from 'react'
 import { Loader2, ChevronDown, X } from 'lucide-react'
 import MarkdownEditor from '../Editor/MarkdownEditor'
 import { StatusCampo, ResponsavelCampo, PrioridadeCampo, DataCampo, limitesInicio, limitesVencimento, EstimativaCampo, TipoTarefaCampo, Popover, ListasBusca, DificuldadeCampo, FOCO } from './Campos'
 import { Propriedade, DepartamentoCampo, Checklists } from './TarefaPanel'
 import { Secao, ListaSubtarefas, ListaRelacoes } from './SecoesTarefa'
-import { TIPOS_RELACAO, ROTULO_DIRETO, EtiquetasCampo } from './TarefaExtras'
-import RelacaoCampo from './RelacaoCampo'
+import { TIPOS_RELACAO, ROTULO_DIRETO } from './TarefaExtras'
 import { useBuscaRelacao } from '../../hooks/useBuscaRelacao'
 import { useCapacidadeResponsaveis } from '../../hooks/useCapacidadeResponsaveis'
 import { fmtCurto, fmtHoras, COR_PONTO } from './Calendario'
@@ -69,7 +68,7 @@ function SugestaoVencimento({ capacidade, valor, min, onUsar }) {
  */
 export default function NovaTarefaPanel({
   grupos, listasMap, inicial, membros, membrosMap, onCriar, onCancelar,
-  onMudar = null, topo = null, faltando = [], ciclos = [], etiquetas = [], onCriarEtiqueta, rotuloCriar = null,
+  onMudar = null, topo = null, faltando = [], rotuloCriar = null,
 }) {
   const { t } = useI18n()
   const [proprio, setProprio] = useState(() => ({
@@ -153,14 +152,6 @@ export default function NovaTarefaPanel({
               <SugestaoVencimento capacidade={capacidade} valor={f.data_vencimento} min={f.data_inicio} onUsar={(d) => mudar({ data_vencimento: deInputDate(d) })} />
               {obrigatorio('data_vencimento')}
             </Propriedade>
-            {onMudar && (<>
-              <Propriedade label={t('tarefaPainel.prop.cycle')}>
-                <RelacaoCampo valor={f.ciclo_id} vazio={t('tarefaPainel.nenhumCycle')} opcoes={ciclos.map((c) => ({ id: c.id, rotulo: c.nome }))} onChange={(v) => mudar({ ciclo_id: v })} />
-              </Propriedade>
-              <Propriedade label={t('tarefaPainel.prop.etiquetas')}>
-                <EtiquetasCampo valor={f.etiquetas} etiquetas={etiquetas} onChange={(v) => mudar({ etiquetas: v })} onCriar={onCriarEtiqueta} />
-              </Propriedade>
-            </>)}
             <Propriedade label={t('tarefaPainel.prop.estimativa')}><EstimativaCampo valor={f.estimativa_min} onChange={(v) => mudar({ estimativa_min: v })} /></Propriedade>
             <Propriedade label={t('tarefaPainel.prop.tipo')}><TipoTarefaCampo valor={f.tipo_tarefa} onChange={(v) => mudar({ tipo_tarefa: v })} /></Propriedade>
             {onMudar && <Propriedade label={t('tarefaPainel.prop.dificuldade')}><DificuldadeCampo valor={f.dificuldade} onChange={(v) => mudar({ dificuldade: v })} /></Propriedade>}

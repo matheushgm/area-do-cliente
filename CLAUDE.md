@@ -570,7 +570,7 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   pela `/api`); nome citado e não reconhecido fica vazio. Vencimento não dito nunca é chutado.
 - **Transferir para outro cliente (2026-12-16, pedido do Matheus):** link ao lado do nome do cliente na ata (`TransferirAta.jsx`) → ação `transferir`
   de `api/ata-ia.js` (`api/_ata_transferir.js`; basta acesso à ata: o destino pode ser de outro squad, e por isso a lista vem da ação `clientes`; sem acesso a ele a pessoa é avisada de que deixa de ver a ata). Vão junto a transcrição e a linha de `meet_reunioes`; o
-  retrato é refeito, o `share_token` é zerado (o link podia estar com o cliente errado), os rascunhos perdem lista, status, cycle e relações, e o
+  retrato é refeito, o `share_token` é zerado (o link podia estar com o cliente errado), os rascunhos perdem lista, status e relações, e o
   responsável que era só o do squad antigo vira o do novo. Tarefa já criada continua no cliente antigo. O domínio aprendido passa para o cliente
   novo, ou é esquecido se outra ata do antigo também o usa. Salvar numa aba antiga não traz a ata de volta (`gravar` confere o `project_id`).
 - **Tela (2026-12-15, pedido do Matheus):** a lista é uma tabela (`src/components/Atas/AtasTabela.jsx`: data, reunião, participantes,
@@ -585,7 +585,7 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   (montados fora da barra: o `backdrop-blur` dela prenderia a janela). Os textos leem como página e viram campo ao passar o mouse
   (`TEXTO_LIVRE`, altura por `field-sizing`).
 - **Próximo passo = rascunho de tarefa** (`src/components/Atas/TarefasDaAta.jsx`, 2026-12-15, pedido do Matheus): a mesma `ListaView`
-  do VertaTask e, ao clicar, o mesmo painel lateral da tarefa nova (`NovaTarefaPanel` com `onMudar`: mostra também cycle, etiquetas e
+  do VertaTask e, ao clicar, o mesmo painel lateral da tarefa nova (`NovaTarefaPanel` com `onMudar`: mostra também a
   dificuldade). O passo guarda `title`/`owner`/`due_date`/`lado`/`responsaveis`, que o cliente lê, e **todo o resto em `tarefa`**, que é
   interno: `passosPublicos` (`api/_ata_publica.js`) tira essa chave do link público e do portal. Ida e volta em `tarefaDoPasso` e
   `editarPasso` (`src/lib/atasTarefas.js`); campo novo da tarefa entra em `tarefa`, nunca solto no passo. Anexos, comentários e timer só

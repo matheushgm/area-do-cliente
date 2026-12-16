@@ -8,7 +8,7 @@ import { pessoaDoDepartamento } from '../src/lib/tiposTarefa.js'
 const enc = encodeURIComponent
 
 /**
- * O que muda na linha da ata. Passo que já virou tarefa fica como está. Nos outros saem lista, status, cycle e
+ * O que muda na linha da ata. Passo que já virou tarefa fica como está. Nos outros saem lista, status e
  * relações (são do cliente antigo), e quem estava ali só por ser do departamento no squad antigo dá lugar ao do novo.
  */
 export function ataParaOutroCliente(ata, { projectId, retrato, squadAntes, squadDepois, membros = [] }) {
@@ -19,7 +19,7 @@ export function ataParaOutroCliente(ata, { projectId, retrato, squadAntes, squad
     share_token: null, // o link pode estar com o cliente errado
     next_actions: (ata.next_actions || []).map((p) => {
       if (p.tarefa_id) return p
-      const { lista_id: _l, status: _s, ciclo_id: _c, relacoes: _r, ...tarefa } = p.tarefa || {}
+      const { lista_id: _l, status: _s, relacoes: _r, ...tarefa } = p.tarefa || {}
       const novo = { ...p, ...(p.tarefa && { tarefa }) }
       const departamento = tarefa.departamento?.[0]
       const antes = departamento && pessoaDoDepartamento(squadAntes, departamento)

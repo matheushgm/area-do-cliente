@@ -10,7 +10,7 @@ import { t } from '../i18n'
 
 const VAZIO = {
   descricao: '', status: null, prioridade: null, data_inicio: null, estimativa_min: null, tipo_tarefa: null, dificuldade: null,
-  departamento: [], etiquetas: [], ciclo_id: null, recorrencia: null, subtarefas: [], relacoes: [], checklists: [],
+  departamento: [], recorrencia: null, subtarefas: [], relacoes: [], checklists: [],
 }
 
 /** Passo → tarefa no formato do VertaTask. Passo do cliente sem responsável vai para o usuário Cliente. */
