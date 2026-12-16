@@ -565,6 +565,14 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   (`gerar`, `pendentes`, `vincular`, `ignorar`). No editor, "Preencher com IA" recebe a transcrição colada ou em arquivo,
   preenche só o vazio e soma os passos; ao salvar grava a transcrição em `meeting_transcricoes` (nunca em
   `meeting_minutes`: o portal lê `select=*`). `ia.mudancas` = o que conferir no cadastro (a IA não grava nada).
+  Desde 16/12/2026 cada passo traz também descrição, tipo, departamento, prioridade (só se dita) e subtarefas (só se listadas), em `tarefa`. Sem
+  ninguém citado, o responsável é quem o squad pôs no departamento (`pessoaDoDepartamento` em `src/lib/tiposTarefa.js`, sem imports, usado também
+  pela `/api`); nome citado e não reconhecido fica vazio. Vencimento não dito nunca é chutado.
+- **Transferir para outro cliente (2026-12-16, pedido do Matheus):** link ao lado do nome do cliente na ata (`TransferirAta.jsx`) → ação `transferir`
+  de `api/ata-ia.js` (`api/_ata_transferir.js`; exige acesso aos dois clientes). Vão junto a transcrição e a linha de `meet_reunioes`; o
+  retrato é refeito, o `share_token` é zerado (o link podia estar com o cliente errado), os rascunhos perdem lista, status, cycle e relações, e o
+  responsável que era só o do squad antigo vira o do novo. Tarefa já criada continua no cliente antigo. O domínio aprendido passa para o cliente
+  novo, ou é esquecido se outra ata do antigo também o usa. Salvar numa aba antiga não traz a ata de volta (`gravar` confere o `project_id`).
 - **Tela (2026-12-15, pedido do Matheus):** a lista é uma tabela (`src/components/Atas/AtasTabela.jsx`: data, reunião, participantes,
   links, tarefas aprovadas), da mais recente para a mais antiga; clicar abre a ata, que já é editável (`MinuteEditor`, não há mais tela só de
   leitura). Os campos travam enquanto grava e sair com mudança não salva pergunta antes.

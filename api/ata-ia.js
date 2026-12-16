@@ -6,6 +6,7 @@
 //   { action: 'pendentes' }                              → { reunioes: [...] } (as que a pessoa organizou; admin vê todas)
 //   { action: 'vincular', projectId, reuniaoId }         → { ata }  (cria a ata e aprende os domínios)
 //   { action: 'ignorar', reuniaoId }                     → { ok }   (some da lista: vira `interna`)
+//   { action: 'transferir', projectId, minuteId, retrato? } → { ata } (projectId = cliente novo; api/_ata_transferir.js)
 //
 // GET /api/ata-ia (Authorization: Bearer <CRON_SECRET>): a busca do Meet, chamada pelo pg_cron (migration 177).
 //
@@ -14,7 +15,8 @@ import { json, msg, idiomaDe, getUser, sb } from './_http.js'
 import { podeGerirProjeto } from './_portal_auth.js'
 import { gerarAta, TRANSCRICAO_MIN } from './_ata_ia.js'
 import { varrerMeet } from './_meet_varrer.js'
-import { criarAtaDaReuniao, perfisAtivos, dominiosExternos, DOMINIOS_GENERICOS } from './_meet.js'
+import { transferirAta } from './_ata_transferir.js'
+import { criarAtaDaReuniao, perfisAtivos, squadPorId, dominiosExternos, DOMINIOS_GENERICOS } from './_meet.js'
 
 export const config = { maxDuration: 300 }
 
@@ -52,11 +54,29 @@ export async function POST(req) {
     if (!(await podeGerirProjeto(auth.user, projectId))) return semAcesso()
     const transcricao = String(body.transcricao || '').trim()
     if (transcricao.length < TRANSCRICAO_MIN) return erro(msg(req, { pt: 'Transcrição curta demais.', en: 'The transcript is too short.' }), 400)
-    const { data: proj } = await sb(`/projects_v2?id=eq.${enc(projectId)}&select=company_name&limit=1`)
+    const { data: proj } = await sb(`/projects_v2?id=eq.${enc(projectId)}&select=company_name,squad&limit=1`)
     const data = /^\d{4}-\d{2}-\d{2}$/.test(body.data || '') ? body.data : null
-    const r = await gerarAta({ transcricao, cliente: proj?.[0]?.company_name, data, membros: await perfisAtivos(), idioma: idiomaDe(req) })
+    const r = await gerarAta({ transcricao, cliente: proj?.[0]?.company_name, data, membros: await perfisAtivos(), squad: await squadPorId(proj?.[0]?.squad), idioma: idiomaDe(req) })
     if (!r.ok) return json({ error: r.codigo, codigo: r.codigo }, 502)
     return json({ ata: r.ata, modelo: r.modelo })
+  }
+
+  if (action === 'transferir') {
+    const { minuteId, retrato } = body
+    if (!uuid(minuteId) || !uuid(projectId)) return erro('minuteId, projectId', 400)
+    const { data: atas } = await sb(`/meeting_minutes?id=eq.${enc(minuteId)}&select=id,project_id,template,next_actions&limit=1`)
+    const ata = atas?.[0]
+    // ata que não existe e ata de cliente alheio respondem igual
+    if (!ata || !(await podeGerirProjeto(auth.user, ata.project_id)) || !(await podeGerirProjeto(auth.user, projectId))) return semAcesso()
+    const jaMudou = () => erro(msg(req, { pt: 'Essa ata já mudou de cliente. Recarregue a página.', en: 'These minutes were already moved to another client. Reload the page.' }), 409)
+    if (ata.project_id === projectId) return jaMudou()
+    try {
+      const nova = await transferirAta(ata, projectId, retrato && typeof retrato === 'object' ? retrato : null)
+      return nova ? json({ ata: nova }) : jaMudou()
+    } catch (e) {
+      console.error('[ata-ia] transferir', e)
+      return erro(msg(req, { pt: 'Não deu para transferir a ata. Tente de novo.', en: "Couldn't move the minutes. Try again." }), 502)
+    }
   }
 
   if (action === 'pendentes') {

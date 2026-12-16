@@ -185,6 +185,13 @@ export async function textoDasAnotacoes(email, ids) {
 
 const enc = encodeURIComponent
 
+/** Squad do cliente ({ members, department_assignments }) ou null. */
+export async function squadPorId(id) {
+  if (!id) return null
+  const { data } = await sb(`/squads?id=eq.${enc(id)}&select=id,members,department_assignments&limit=1`)
+  return data?.[0] || null
+}
+
 export async function perfisAtivos() {
   const { data } = await sb('/profiles?disabled=eq.false&select=id,name,email,google_chat_id,idioma')
   return Array.isArray(data) ? data : []
@@ -200,8 +207,9 @@ export async function criarAtaDaReuniao(reuniao, projectId, { avisar = true, nom
   const projeto = proj?.[0]
   if (!projeto) throw new Error('projeto não encontrado')
   const membros = await perfisAtivos()
+  const squad = await squadPorId(projeto.squad)
   const data = diaSP(reuniao.inicio)
-  const r = await gerarAta({ transcricao: reuniao.transcricao, cliente: projeto.company_name, data, membros })
+  const r = await gerarAta({ transcricao: reuniao.transcricao, cliente: projeto.company_name, data, membros, squad })
   if (!r.ok) throw new Error(`IA: ${r.codigo}`)
 
   const presentes = membros.filter((m) => nomes.includes(m.name))
@@ -228,17 +236,13 @@ export async function criarAtaDaReuniao(reuniao, projectId, { avisar = true, nom
     method: 'PATCH', prefer: 'return=minimal',
     body: JSON.stringify({ status: 'ata', project_id: projectId, minute_id: ata.id, transcricao: null, anotacoes: null, links: null, erro: null, updated_at: new Date().toISOString() }),
   })
-  if (avisar) await avisarAccountManager({ ata, projeto, reuniao, membros, mudancas: r.ata.mudancas }).catch((e) => console.warn('[meet] aviso:', e.message))
+  if (avisar) await avisarAccountManager({ ata, projeto, squad, reuniao, membros, mudancas: r.ata.mudancas }).catch((e) => console.warn('[meet] aviso:', e.message))
   return ata
 }
 
 /** Account Manager do squad do cliente; sem AM, quem organizou a reunião. */
-async function quemRevisa(projeto, reuniao, membros) {
-  let ids = []
-  if (projeto.squad) {
-    const { data } = await sb(`/squads?id=eq.${enc(projeto.squad)}&select=members&limit=1`)
-    ids = (data?.[0]?.members || []).filter((m) => m?.role === 'Account Manager').map((m) => m.profile_id)
-  }
+function quemRevisa(squad, reuniao, membros) {
+  const ids = (squad?.members || []).filter((m) => m?.role === 'Account Manager').map((m) => m.profile_id)
   const ams = membros.filter((m) => ids.includes(m.id) && m.google_chat_id)
   if (ams.length) return ams
   const org = membros.find((m) => m.id === reuniao.organizador_id && m.google_chat_id)
@@ -275,8 +279,8 @@ export function cardDaAta({ ata, projeto, mudancas, idioma = 'pt' }) {
   }
 }
 
-async function avisarAccountManager({ ata, projeto, reuniao, membros, mudancas }) {
-  const pessoas = await quemRevisa(projeto, reuniao, membros)
+async function avisarAccountManager({ ata, projeto, squad, reuniao, membros, mudancas }) {
+  const pessoas = quemRevisa(squad, reuniao, membros)
   if (!pessoas.length) return
   const token = await tokenChat()
   for (const p of pessoas) {

@@ -2,6 +2,7 @@
 // Rodar: node scripts/ata_ia.check.mjs   (sem saída = tudo certo)
 import assert from 'node:assert/strict'
 import { paraAta, pessoaPeloNome, montarPrompt } from '../api/_ata_ia.js'
+import { ataParaOutroCliente, transferirAta } from '../api/_ata_transferir.js'
 import { anotacoesDaReuniao, transcricaoDaReuniao, textoDasAnotacoes, gravacoesDaReuniao, cardDaAta, clienteDaReuniao, dominiosExternos, textoDaTranscricao } from '../api/_meet.js'
 
 const membros = [
@@ -26,9 +27,39 @@ const ata = paraAta({
 assert.equal(ata.titulo, 'Alinhamento')
 assert.deepEqual(ata.template, { resumo: 'Foi bem.', decisoes: '• Verba sobe', pontos_atencao: '' })
 assert.deepEqual(ata.passos, [
-  { id: 'id1', lado: 'agencia', title: 'Subir criativos', responsaveis: ['c'], owner: 'Bárbara Luiza', due_date: '2026-12-18', done: false },
-  { id: 'id2', lado: 'cliente', title: 'Enviar fotos', responsaveis: [], owner: 'Joana', due_date: '', done: false },
+  { id: 'id1', lado: 'agencia', title: 'Subir criativos', responsaveis: ['c'], owner: 'Bárbara Luiza', due_date: '2026-12-18', done: false, tarefa: {} },
+  { id: 'id2', lado: 'cliente', title: 'Enviar fotos', responsaveis: [], owner: 'Joana', due_date: '', done: false, tarefa: { departamento: ['Cliente'] } },
 ])
+
+// Campos do VertaTask e a pessoa do departamento: só quando ninguém foi citado.
+const squad = { department_assignments: { 'Automação / Integração': 'a', 'Web Designer': 'saiu' } }
+const passos = paraAta({ passos: [
+  { titulo: 'Corrigir o pixel', lado: 'agencia', responsavel: '', prazo: '', descricao: ' Não marca compra. ', tipo: 'Traqueamento', departamento: '', prioridade: 'high', subtarefas: ['Testar', ' '] },
+  { titulo: 'Ligar o CRM', lado: 'agencia', responsavel: 'Matheus', prazo: '', descricao: '', tipo: 'Integração', departamento: 'Tecnologia', prioridade: '', subtarefas: [] },
+  { titulo: 'LP nova', lado: 'agencia', responsavel: '', prazo: '', descricao: '', tipo: 'Criação de Landing Page', departamento: '', prioridade: '', subtarefas: [] },
+] }, membros, () => 'x', squad).passos
+assert.deepEqual(passos[0].tarefa, { descricao: 'Não marca compra.', tipo_tarefa: 'Traqueamento', departamento: ['Tecnologia'], prioridade: 'high', subtarefas: [{ id: 'x', titulo: 'Testar' }] })
+assert.deepEqual([passos[0].responsaveis, passos[0].owner], [['a'], 'Matheus Martins'])
+assert.deepEqual(passos[1].responsaveis, []) // nome citado e ambíguo: não chuta
+assert.deepEqual(passos[2].responsaveis, []) // quem o squad aponta não está mais ativo
+
+// Transferir: o que é do cliente antigo sai; quem foi posto pelo squad troca; o resto fica.
+const antes = {
+  id: 'ata1', project_id: 'velho', template: { resumo: 'r', retrato: { investimento: 1 } },
+  next_actions: [
+    { id: 1, lado: 'agencia', responsaveis: ['a'], owner: 'Matheus Martins', tarefa: { departamento: ['Tecnologia'], descricao: 'd', lista_id: 'l', status: 's', relacoes: [1], ciclo_id: 'c' } },
+    { id: 2, lado: 'agencia', responsaveis: ['c'], owner: 'Bárbara Luiza', tarefa: { departamento: ['Tecnologia'] } },
+    { id: 3, lado: 'agencia', tarefa_id: 't', responsaveis: ['a'], tarefa: { departamento: ['Tecnologia'], lista_id: 'l' } },
+    { id: 4, lado: 'cliente', responsaveis: [], owner: 'Joana', tarefa: { departamento: ['Cliente'] } },
+    { id: 5, title: 'ata antiga, sem tarefa' },
+  ],
+}
+const squadDepois = { department_assignments: { 'Automação / Integração': 'b' } }
+const muda = ataParaOutroCliente(antes, { projectId: 'novo', retrato: null, squadAntes: squad, squadDepois, membros })
+assert.deepEqual([muda.project_id, muda.share_token, muda.template], ['novo', null, { resumo: 'r' }])
+assert.deepEqual(muda.next_actions[0], { id: 1, lado: 'agencia', responsaveis: ['b'], owner: 'Matheus de Assis', tarefa: { departamento: ['Tecnologia'], descricao: 'd' } })
+assert.deepEqual(muda.next_actions.slice(1), antes.next_actions.slice(1))
+assert.deepEqual(ataParaOutroCliente(antes, { projectId: 'novo', retrato: { investimento: 2 } }).template.retrato, { investimento: 2 })
 assert.deepEqual(ata.mudancas, ['Orçamento para R$ 8 mil'])
 assert.match(montarPrompt({ transcricao: 'x', data: '2026-12-14' }).user, /2026-12-14 \(segunda-feira\)/)
 
@@ -105,3 +136,32 @@ globalThis.fetch = async (url, o = {}) => {
 assert.equal(await completarLinks('2026-12-13T00:00:00Z'), 2)
 const documentos = [{ tipo: 'anotacoes', url: 'https://docs.google.com/document/d/d1/view' }]
 assert.deepEqual(gravados, [['1', { ia: { modelo: 'm', documentos }, recording_url: 'https://v' }], ['2', { ia: { documentos } }]])
+
+// Transferir no banco (simulado): transcrição e reunião vão junto; o domínio só muda se era mesmo deste cliente.
+const chamadas = []
+let outrasAtas = []
+let jaTransferida = false
+globalThis.fetch = async (url, { method = 'GET', body } = {}) => {
+  const [, caminho] = decodeURIComponent(String(url)).split('/rest/v1')
+  if (method !== 'GET') chamadas.push([method, caminho, body && JSON.parse(body)])
+  if (caminho.startsWith('/projects_v2')) return Response.json([{ id: 'velho', squad: null }, { id: 'novo', squad: null }])
+  if (caminho.startsWith('/profiles')) return Response.json([{ id: 'a', name: 'A', email: 'a@verta.com.br' }])
+  if (caminho.startsWith('/meeting_minutes')) return Response.json(jaTransferida ? [] : [{ id: 'ata1', project_id: 'novo' }])
+  if (caminho.startsWith('/meet_dominios') && method === 'GET') return Response.json([{ dominio: 'errado.com', project_id: 'velho' }, { dominio: 'outro.com', project_id: 'terceiro' }])
+  if (caminho.startsWith('/meet_reunioes') && method === 'GET') return Response.json(outrasAtas)
+  if (caminho.startsWith('/meet_reunioes')) return Response.json([{ convidados: ['x@errado.com', 'y@outro.com', 'a@verta.com.br', 'z@gmail.com'] }])
+  return Response.json([])
+}
+const dominiosMexidos = () => chamadas.filter(([, c]) => c.startsWith('/meet_dominios')).map(([m, c, b]) => [m, b || c])
+assert.equal((await transferirAta(antes, 'novo', null)).project_id, 'novo')
+assert.ok(chamadas[0][1].includes('project_id=eq.velho'))
+assert.deepEqual(chamadas.find(([, c]) => c.startsWith('/meeting_transcricoes'))[2], { project_id: 'novo' })
+assert.deepEqual(dominiosMexidos(), [['POST', { dominio: 'errado.com', project_id: 'novo' }]])
+chamadas.length = 0
+outrasAtas = [{ convidados: ['w@errado.com'] }] // o cliente antigo também usa o domínio: ele deixa de decidir
+await transferirAta(antes, 'novo', null)
+assert.deepEqual(dominiosMexidos(), [['DELETE', '/meet_dominios?dominio=eq.errado.com']])
+chamadas.length = 0
+jaTransferida = true // outra pessoa transferiu antes: só a tentativa na ata, nada mais
+assert.equal(await transferirAta(antes, 'novo', null), null)
+assert.equal(chamadas.length, 1)
