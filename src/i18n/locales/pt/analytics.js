@@ -4,9 +4,7 @@ export default {
   erroCarregar: 'Não consegui carregar: {erro}',
   semDados: 'Sem dados no período.',
   semPrioridade: 'Sem prioridade',
-  semCiclos: 'Nenhum cycle criado ainda.',
   serieAria: 'Tarefas criadas e concluídas por dia',
-  ciclosValor: '{feitas} de {total} · {pct}%',
   legenda: {
     abertas: 'Abertas',
     concluidasPeriodo: 'Concluídas no período',
@@ -30,6 +28,5 @@ export default {
     porPrioridade: 'Abertas por prioridade',
     porPessoa: 'Por pessoa',
     porCliente: 'Por cliente',
-    ciclos: 'Cycles: o que entrou e o que fechou',
   },
 }

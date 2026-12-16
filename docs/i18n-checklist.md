@@ -25,8 +25,8 @@ Começou em 09/11/2026. Última atualização: 13/11/2026 (ondas 0 a 4 completas
 |---|---|---:|---|---:|
 | 0 | Base, shell e UI compartilhada | 19 | ✅ 09/11/2026 | 0 |
 | 1 | Telas internas fora do cliente e do VertaTask | 44 | ✅ 09/11/2026 (Precificação interna em 13/11) | 0 |
-| 2 | VertaTask (tarefas, sprints, atividades; o Chat sai) | 83 | ✅ 09/11/2026 | 0 |
-| 3 | Página do cliente e módulos | 133 | ✅ 11/11/2026 (PDFs de `exportPDF.js` na onda 6) | 0 |
+| 2 | VertaTask (tarefas, atividades; o Chat saiu) | 70 | ✅ 09/11/2026 | 0 |
+| 3 | Página do cliente e módulos | 132 | ✅ 11/11/2026 (PDFs de `exportPDF.js` na onda 6) | 0 |
 | 4 | Páginas públicas (portal, formulários, aprovações) | 33 | ✅ 13/11/2026 | 0 |
 | 5 | Dashboard de Tráfego | 6 | ✅ 26/11/2026 | 0 |
 | 6 | PDFs, mensagens das funções `/api/*`, helpers | 75 | ✅ 26/11/2026 | 0 |
@@ -168,7 +168,7 @@ páginas públicas não têm login e seguem a regra da 4.0.
 > Valores que vêm do ClickUp (status, tipo de tarefa, dificuldade, departamento, nomes de pasta, lista e view) são
 > dados: o valor não muda e a tela traduz os conhecidos por `rotuloStatus`, `rotuloPrioridade`, `rotuloTipoTarefa`,
 > `rotuloDificuldade` e `rotuloDepartamento` de `src/lib/tarefas.js`. Em português eles mostram o valor como veio.
-> O que vai para o ClickUp pela outbox (título padrão "Nova tarefa", nome "Sprint N"…) continua em português.
+> O que vai para o ClickUp pela outbox (título padrão "Nova tarefa"…) continua em português.
 > View padrão sem nome digitado mostra o rótulo traduzido; o `nome` gravado continua em pt.
 
 ### 2.1 VertaTask: moldura e tarefas
@@ -195,7 +195,6 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/components/Tarefas/TarefaPanel.jsx`
 - [x] `src/components/Tarefas/TarefaExtras.jsx`
 - [x] `src/components/Tarefas/SecoesTarefa.jsx`
-- [x] `src/components/Tarefas/RelacaoCampo.jsx`
 - [x] `src/components/Tarefas/NovaTarefaPanel.jsx`
 - [x] `src/components/Tarefas/EntregaPainel.jsx`
 - [x] `src/components/Tarefas/ModelosMenu.jsx`
@@ -210,14 +209,12 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/hooks/useBuscaRelacao.js`
 - [x] `src/hooks/useBloqueios.js`
 
-### 2.2 VertaTask: Intake, Cycles, Templates, Pages, Analytics, Sincronização
+### 2.2 VertaTask: Intake, Templates, Analytics, Sincronização
 
 - [x] `src/components/Tarefas/IntakeView.jsx`
-- [x] `src/components/Tarefas/CiclosView.jsx`
 - [x] `src/components/Tarefas/TemplateEditor.jsx`
 - [x] `src/components/Tarefas/TemplatesView.jsx`
 - [x] `src/components/Tarefas/AplicarTemplateView.jsx`
-- [x] `src/components/Tarefas/PaginasView.jsx`
 - [x] `src/components/Tarefas/AnalyticsView.jsx`
 - [x] `src/components/Tarefas/SincronizacaoView.jsx`
 - [x] `src/lib/vertatask.js`
@@ -225,22 +222,9 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/lib/rascunhoTemplate.js`
 - [x] `src/lib/sincronizacao.js`
 - [x] `src/hooks/useVertaTask.js`
-- [x] `src/hooks/usePaginas.js`
 - [x] `src/hooks/useSincronizacao.js`
 
-### 2.3 VertaTask: Sprints
-
-- [x] `src/components/Tarefas/SprintAcompanhar.jsx`
-- [x] `src/components/Tarefas/SprintBacklog.jsx`
-- [x] `src/components/Tarefas/SprintComum.jsx`
-- [x] `src/components/Tarefas/SprintFechar.jsx`
-- [x] `src/components/Tarefas/SprintMetas.jsx`
-- [x] `src/components/Tarefas/SprintPlanejar.jsx`
-- [x] `src/components/Tarefas/SprintsView.jsx`
-- [x] `src/lib/sprints.js`
-- [x] `src/hooks/useSprints.js`
-
-### 2.4 VertaTask: Atividades (capacidade do time)
+### 2.3 VertaTask: Atividades (capacidade do time)
 
 - [x] `src/components/Atividades/AtividadePanel.jsx`
 - [x] `src/components/Atividades/AtividadesModulo.jsx`
@@ -358,7 +342,6 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/components/EstrategiaV2Module.jsx`
 - [x] `src/components/FerramentasModule.jsx`
 - [x] `src/components/PromessaModule.jsx`
-- [x] `src/components/PlanejamentoAnualModule.jsx`
 - [x] `src/components/PlanejamentoMarketingModule.jsx`
 - [x] `src/components/Precificacao/PrecificacaoCard.jsx`
 - [x] `src/components/Precificacao/PrecificacaoItemModal.jsx`

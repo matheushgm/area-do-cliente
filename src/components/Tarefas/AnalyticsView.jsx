@@ -113,23 +113,6 @@ export default function AnalyticsView() {
             <Section denso title={t('analytics.cartoes.porPessoa')}><BarrasDuplas linhas={(d.por_responsavel || []).map((r) => ({ rotulo: r.nome, a: r.abertas, b: r.concluidas }))} /></Section>
             <Section denso title={t('analytics.cartoes.porCliente')}><BarrasDuplas linhas={(d.por_cliente || []).map((r) => ({ rotulo: r.nome, a: r.abertas, b: r.concluidas }))} /></Section>
           </div>
-          <Section denso title={t('analytics.cartoes.ciclos')}>
-            {(d.ciclos || []).length === 0 ? <p className="text-xs text-ln-t4">{t('analytics.semCiclos')}</p> : (
-              <div className="flex flex-col gap-2.5">
-                {d.ciclos.map((c) => {
-                  const pct = c.total ? Math.round((c.concluidas / c.total) * 100) : 0
-                  return (
-                    <div key={c.nome + c.inicio} className="flex items-center gap-3 text-13">
-                      <span className="w-[130px] shrink-0 truncate text-ln-t2">{c.nome}</span>
-                      <span className="w-[96px] shrink-0 text-xs text-ln-t4 tabular">{t('ciclos.periodo', { inicio: fmtDiaMes(c.inicio), fim: fmtDiaMes(c.fim) })}</span>
-                      <div className="flex-1 h-2.5 rounded-full bg-ln-ink/[0.06] overflow-hidden"><i className="block h-full rounded-full bg-ln-accent" style={{ width: `${pct}%` }} /></div>
-                      <span className="w-[110px] text-right tabular text-ln-t3 text-xs">{t('analytics.ciclosValor', { feitas: c.concluidas, total: c.total, pct })}</span>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </Section>
         </>
       )}
     </div>

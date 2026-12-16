@@ -1,7 +1,7 @@
 // Coluna esquerda do módulo Tarefas: árvore Pastas (clientes) → Listas, no
 // visual do Linear (mesma coluna de navegação densa do app).
 import { useState, useMemo, useRef, Fragment } from 'react'
-import { ChevronRight, List, Plus, Search, User, MoreHorizontal, Pencil, Archive, X, Inbox, Repeat, LayoutTemplate, ListChecks, CalendarCheck, FileText, BarChart3, ArrowLeftRight, Zap, Lock, Timer } from 'lucide-react'
+import { ChevronRight, List, Plus, Search, User, MoreHorizontal, Pencil, Archive, X, Inbox, LayoutTemplate, ListChecks, CalendarCheck, BarChart3, ArrowLeftRight, Lock, Timer } from 'lucide-react'
 import { Popover, FOCO } from './Campos'
 import { useI18n } from '../../i18n'
 
@@ -192,10 +192,7 @@ export default function TarefasSidebar({
         )}
         <NavItem icon={ListChecks} ativo={nav.aba === 'tarefas' && sel.tipo === 'todas'} onClick={() => { onSel({ tipo: 'todas' }); onFechar?.() }}>{t('tarefas.sidebar.todas')}</NavItem>
         {!nav.restrito && (<>
-        <NavItem icon={Zap} ativo={nav.aba === 'sprints'} onClick={() => { nav.onAba('sprints'); onFechar?.() }}>{t('tarefas.sidebar.sprints')}</NavItem>
-        <NavItem icon={Repeat} ativo={nav.aba === 'ciclos'} onClick={() => { nav.onAba('ciclos'); onFechar?.() }}>{t('tarefas.sidebar.cycles')}</NavItem>
         <NavItem icon={LayoutTemplate} ativo={nav.aba === 'templates'} onClick={() => { nav.onAba('templates'); onFechar?.() }}>{t('tarefas.sidebar.templates')}</NavItem>
-        <NavItem icon={FileText} ativo={nav.aba === 'paginas'} onClick={() => { nav.onAba('paginas'); onFechar?.() }}>{t('tarefas.sidebar.pages')}</NavItem>
         <NavItem icon={BarChart3} ativo={nav.aba === 'analytics'} onClick={() => { nav.onAba('analytics'); onFechar?.() }}>{t('tarefas.sidebar.analytics')}</NavItem>
         <NavItem icon={Timer} ativo={nav.aba === 'horas'} onClick={() => { nav.onAba('horas'); onFechar?.() }}>{t('horas.dash.menu')}</NavItem>
         <NavItem icon={ArrowLeftRight} ativo={nav.aba === 'sincronizacao'} onClick={() => { nav.onAba('sincronizacao'); onFechar?.() }} badge={nav.syncErros}>{t('tarefas.sidebar.sincronizacao')}</NavItem>

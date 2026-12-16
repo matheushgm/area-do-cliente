@@ -9,10 +9,6 @@ export default {
       titulo: 'Criação de Promessa',
       descricao: 'Estrutura uma promessa de valor matadora — específica, mensurável e crível — pro posicionamento do cliente.',
     },
-    planejamento: {
-      titulo: 'Planejamento Anual',
-      descricao: 'Defina a meta anual, distribua mês a mês e acompanhe o realizado vs planejado durante o ano.',
-    },
     planejamento_marketing: {
       titulo: 'Planejamento de Marketing',
       descricao: 'A partir da meta anual, calcula o crescimento necessário mês a mês e o funil reverso (leads → MQLs → SQLs → vendas) para bater a meta.',

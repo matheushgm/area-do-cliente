@@ -44,7 +44,7 @@ function BotaoColunas({ valor, onChange }) {
   )
 }
 
-/** itens: subtarefas da mesma mãe; ctx: { statuses, membros, membrosMap, ciclos, etiquetasMap, onAtualizar, onMudarStatus, renderCelula }. */
+/** itens: subtarefas da mesma mãe; ctx: { statuses, membros, membrosMap, onAtualizar, onMudarStatus, renderCelula }. */
 export default function SubtarefasTabela({ itens, ctx, onAbrir, onAdicionar }) {
   const { t } = useI18n()
   const [colunas, setColunas] = useState(() => normalizarColunas(ler('colunas'), COLUNAS_SUBTAREFAS, OCULTAS_SUBTAREFAS))

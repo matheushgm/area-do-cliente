@@ -61,7 +61,6 @@ export const AGRUPAMENTOS = [
   { value: 'responsavel', label: 'Responsável' },
   { value: 'prioridade',  label: 'Prioridade' },
   { value: 'lista',       label: 'Lista' },
-  { value: 'ciclo',       label: 'Cycle' },
   { value: 'nenhum',      label: 'Nenhum' },
 ]
 
@@ -421,7 +420,7 @@ export function bucketVencimento(item) {
  * Agrupa as tarefas de topo (sem parent) em seções. Devolve
  * [{ key, label, cor, itens }] já na ordem de exibição.
  */
-export function agruparItens(itens, modo, { statuses = [], membrosMap = new Map(), listasMap = new Map(), ciclosMap = new Map() } = {}) {
+export function agruparItens(itens, modo, { statuses = [], membrosMap = new Map(), listasMap = new Map() } = {}) {
   const grupos = new Map()
   const push = (key, label, cor, item) => {
     if (!grupos.has(key)) grupos.set(key, { key, label, cor, itens: [] })
@@ -457,12 +456,6 @@ export function agruparItens(itens, modo, { statuses = [], membrosMap = new Map(
         push(it.lista_id, l?.nome || t('tarefasCampos.grupo.lista'), '#7b68ee', it)
         break
       }
-      case 'ciclo': {
-        const c = ciclosMap.get(it.ciclo_id)
-        if (c) push(c.id, c.nome, '#2A25F0', it)
-        else push('nenhum', t('tarefasCampos.grupo.semCycle'), COR_NEUTRA, it)
-        break
-      }
       default:
         push('todas', t('tarefasCampos.grupo.tarefas'), COR_NEUTRA, it)
     }
@@ -472,7 +465,7 @@ export function agruparItens(itens, modo, { statuses = [], membrosMap = new Map(
     if (modo === 'status') { const i = statuses.findIndex((s) => s.key === key); return i < 0 ? 999 : i }
     if (modo === 'vencimento') return BUCKETS_VENC.findIndex((b) => b.key === key)
     if (modo === 'prioridade') { const i = PRIORIDADES.findIndex((p) => p.key === key); return i < 0 ? 999 : i }
-    if (modo === 'responsavel' || modo === 'ciclo') return key === 'nenhum' ? 999 : 0
+    if (modo === 'responsavel') return key === 'nenhum' ? 999 : 0
     return 0
   }
   return [...grupos.values()].sort((a, b) => ordem(a.key) - ordem(b.key) || a.label.localeCompare(b.label))
@@ -482,7 +475,7 @@ export function agruparItens(itens, modo, { statuses = [], membrosMap = new Map(
 /**
  * Ordena por uma coluna da Lista (cabeçalho clicável), ordenar = { campo, dir: 1|-1 }.
  * Vazios ficam sempre no fim, nos dois sentidos; empate cai na ordem manual (posição).
- * ctx: statusesDe/statuses, membrosMap, ciclos, etiquetasMap, listasMap, pastasMap, projetosMap.
+ * ctx: statusesDe/statuses, membrosMap, listasMap, pastasMap, projetosMap.
  * ordemBase: a ordem de desempate (as subtarefas do painel usam ordenarSubtarefas).
  */
 export function ordenarPorCampo(itens, ordenar, ctx = {}, ordemBase = ordenarItens) {
@@ -502,11 +495,9 @@ export function ordenarPorCampo(itens, ordenar, ctx = {}, ordemBase = ordenarIte
       // início da barra do Gantt: sem início, o vencimento (a barra é só aquele dia)
       case 'inicio': { const d = it.data_inicio || it.data_vencimento; return d ? new Date(d).getTime() : null }
       case 'prio': return it.prioridade ? ordemPrio[it.prioridade] ?? null : null
-      case 'sprint': return (ctx.ciclos || []).find((c) => c.id === it.ciclo_id)?.nome?.toLocaleLowerCase('pt-BR') || null
       case 'estim': return it.estimativa_min ?? null
       case 'dificuldade': { const i = DIFICULDADES.findIndex((d) => d.key === it.dificuldade); return i < 0 ? null : i }
       case 'departamento': return (it.departamento || []).map(rotuloDepartamento).sort((a, b) => a.localeCompare(b))[0]?.toLocaleLowerCase('pt-BR') || null
-      case 'etiquetas': return (it.etiquetas || []).map((id) => ctx.etiquetasMap?.get(id)?.nome).filter(Boolean).sort((a, b) => a.localeCompare(b))[0]?.toLocaleLowerCase('pt-BR') || null
       case 'cliente': {
         const lista = ctx.listasMap?.get(it.lista_id)
         const pasta = lista ? ctx.pastasMap?.get(lista.pasta_id) : null
@@ -615,14 +606,13 @@ export function progressoChecklists(checklists) {
 
 /**
  * Uma tarefa que chegou pelo realtime pertence ao que esta tela já carregou? Vale para as cargas
- * por lista, por ciclo, de "Todas" (abertas) e de "Minhas" (responsável): cada carga nova precisa
+ * por lista, de "Todas" (abertas) e de "Minhas" (responsável): cada carga nova precisa
  * de uma condição aqui, senão as tarefas novas dela só aparecem ao recarregar a página.
  */
-export function tarefaEntraNaCarga(row, { itens, listas, ciclos, abertas, concluidas, minhasDe }) {
+export function tarefaEntraNaCarga(row, { itens, listas, abertas, concluidas, minhasDe }) {
   return listas.has(row.lista_id)
     || !!itens[row.id]
     || (!!row.parent_id && !!itens[row.parent_id])
-    || (!!row.ciclo_id && ciclos.has(row.ciclo_id))
     || (abertas && row.status_tipo !== 'closed')
     || (!!concluidas && row.status_tipo === 'closed')
     || (!!minhasDe && (row.responsaveis || []).includes(minhasDe))

@@ -104,7 +104,7 @@ export default function DevCascata() {
   const ctx = {
     statuses: STATUSES_PADRAO, membros: MEMBROS, membrosMap, itensMap: itens, listaPadraoId: LISTA.id, agrupar: 'status',
     contagemComentarios: {}, selecionadaId: abertaId, onAbrir: setAbertaId, onAtualizar: atualizar, onMudarStatus: mudarStatus,
-    onCriar: async () => ({}), listas: [LISTA], pastas: [], projetos: [], ciclos: [], expandirTudo: true,
+    onCriar: async () => ({}), listas: [LISTA], pastas: [], projetos: [], expandirTudo: true,
     nomePai: (it) => (it.parent_id ? itens[it.parent_id]?.titulo : null),
   }
   const meiaNoite = inicioDoDia(new Date())

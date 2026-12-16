@@ -18,15 +18,12 @@ import {
   StatusCampo, StatusIcon, ResponsavelCampo, DataCampo, limitesInicio, limitesVencimento, propsRecorrencia, PrioridadeCampo, TipoTarefaCampo, DificuldadeCampo, EstimativaCampo, AdicionarInline,
   Avatar, Avatares, Popover, ListasBusca, FOCO,
 } from './Campos'
-import RelacaoCampo from './RelacaoCampo'
 import { TimerTarefa } from './TimerTarefa'
 import { Secao } from './SecoesTarefa'
 import SubtarefasTabela from './SubtarefasTabela'
-import { EtiquetasCampo, RelacoesSecao, HistoricoSecao } from './TarefaExtras'
-import { faseDoCiclo, fmtDiaMes } from '../../lib/vertatask'
+import { RelacoesSecao, HistoricoSecao } from './TarefaExtras'
 import { extrairMencoes } from '../../lib/pessoas'
 import { destacarMencoes } from '../../lib/mencoes'
-import { corToken } from '../../lib/utils'
 
 const BUCKET = 'task-attachments'
 
@@ -496,7 +493,7 @@ function ListaDaTarefa({ item, grupos, onMover }) {
 }
 
 export default function TarefaPanel({
-  item, subtarefas, ancestrais = [], irmas = null, statuses, membros, membrosMap, comentarios, user, ciclos = [], etiquetas = [], ciclosMap = new Map(), etiquetasMap = new Map(), onCriarEtiqueta,
+  item, subtarefas, ancestrais = [], irmas = null, statuses, membros, membrosMap, comentarios, user,
   onAtualizar, onMudarStatus, onCriarSub, onAbrir, onComentar, onExcluirComentario, onCarregarComentarios, onErro, onRelacoesMudaram,
   entrega = null, // bloco "Entrega" (EntregaPainel), montado por quem tem os dados da família
   gruposListas = null, onMoverLista = null, // propriedade Lista (mover a tarefa de lista)
@@ -516,11 +513,10 @@ export default function TarefaPanel({
   const feitas = subs.filter((s) => s.status_tipo === 'closed').length
 
   const ctxSubs = {
-    statuses, membros, membrosMap, ciclos, etiquetasMap, onAtualizar, onMudarStatus,
+    statuses, membros, membrosMap, onAtualizar, onMudarStatus,
     renderCelula: (k, s) => {
       if (k === 'departamento') return <DepartamentoCampo compacto valor={s.departamento || []} onChange={(v) => onAtualizar(s.id, { departamento: v })} />
       if (k === 'dificuldade') return <DificuldadeCampo valor={s.dificuldade} placeholder="–" onChange={(v) => onAtualizar(s.id, { dificuldade: v })} />
-      if (k === 'etiquetas') return <EtiquetasCampo compacto valor={s.etiquetas || []} etiquetas={etiquetas} onChange={(v) => onAtualizar(s.id, { etiquetas: v })} onCriar={onCriarEtiqueta} />
       return undefined
     },
   }
@@ -560,16 +556,6 @@ export default function TarefaPanel({
           <Propriedade label={t('tarefaPainel.prop.prioridade')}><PrioridadeCampo valor={item.prioridade} onChange={(v) => onAtualizar(item.id, { prioridade: v })} /></Propriedade>
           <Propriedade label={t('tarefaPainel.prop.inicio')}><DataCampo valor={item.data_inicio} placeholder={t('tarefaPainel.definir')} {...limitesInicio(item)} onChange={(v) => onAtualizar(item.id, { data_inicio: v })} /></Propriedade>
           <Propriedade label={t('tarefaPainel.prop.vencimento')}><DataCampo valor={item.data_vencimento} item={item} carga membrosMap={membrosMap} placeholder={t('tarefaPainel.definir')} {...limitesVencimento(item)} {...propsRecorrencia(item, onAtualizar, statuses)} onChange={(v) => onAtualizar(item.id, { data_vencimento: v })} /></Propriedade>
-          <Propriedade label={t('tarefaPainel.prop.cycle')}>
-            <RelacaoCampo
-              valor={item.ciclo_id} cor={corToken('purple')} vazio={t('tarefaPainel.nenhumCycle')}
-              opcoes={ciclos.map((c) => ({ id: c.id, rotulo: c.nome, sub: t('tarefaPainel.periodoCycle', { inicio: fmtDiaMes(c.inicio), fim: fmtDiaMes(c.fim), fase: t(`tarefaPainel.faseCycle.${faseDoCiclo(c)}`) }) }))}
-              onChange={(v) => onAtualizar(item.id, { ciclo_id: v })}
-            />
-          </Propriedade>
-          <Propriedade label={t('tarefaPainel.prop.etiquetas')}>
-            <EtiquetasCampo valor={item.etiquetas || []} etiquetas={etiquetas} onChange={(v) => onAtualizar(item.id, { etiquetas: v })} onCriar={onCriarEtiqueta} />
-          </Propriedade>
           <Propriedade label={t('tarefaPainel.prop.estimativa')}><EstimativaCampo valor={item.estimativa_min} onChange={(v) => onAtualizar(item.id, { estimativa_min: v })} /></Propriedade>
           {!user?.restrito && <Propriedade topo label={t('horas.timer.prop')}><TimerTarefa item={item} user={user} membrosMap={membrosMap} onAviso={onAviso || onErro} /></Propriedade>}
           <Propriedade label={t('tarefaPainel.prop.tipo')}><TipoTarefaCampo valor={item.tipo_tarefa} onChange={(v) => onAtualizar(item.id, { tipo_tarefa: v })} /></Propriedade>
@@ -616,7 +602,7 @@ export default function TarefaPanel({
       </Secao>
 
       <Secao titulo={t('tarefaPainel.secao.historico')}>
-        <HistoricoSecao tarefaId={item.id} versao={item.updated_at} membrosMap={membrosMap} ciclosMap={ciclosMap} etiquetasMap={etiquetasMap} />
+        <HistoricoSecao tarefaId={item.id} versao={item.updated_at} membrosMap={membrosMap} />
       </Secao>
 
       <Secao titulo={t('tarefaPainel.secao.atividade')}>

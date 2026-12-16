@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import {
-  Presentation, FileSignature, Clock, Target, TrendingUp, ChevronLeft, Calculator, Sparkles,
+  Presentation, FileSignature, Clock, Target, ChevronLeft, Calculator, Sparkles,
   ShieldQuestion, LineChart,
 } from 'lucide-react'
 import PromessaModule from './PromessaModule'
-import PlanejamentoAnualModule from './PlanejamentoAnualModule'
 import PlanejamentoMarketingModule from './PlanejamentoMarketingModule'
 import PrecificacaoModule from './Precificacao/PrecificacaoModule'
 import MecanismoUnicoModule from './MecanismoUnico/MecanismoUnicoModule'
@@ -23,12 +22,6 @@ const TOOLS = [
     Icon: Target,
     color: 'rl-purple',
     Component: PromessaModule,
-  },
-  {
-    id: 'planejamento',
-    Icon: TrendingUp,
-    color: 'rl-green',
-    Component: PlanejamentoAnualModule,
   },
   {
     id: 'planejamento_marketing',

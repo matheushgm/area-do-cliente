@@ -10,8 +10,6 @@ export default {
     tipo: 'Task type',
     dificuldade: 'Difficulty',
     departamento: 'Department',
-    etiquetas: 'Labels',
-    ciclo: 'Cycle (Sprint)',
     lista: 'List',
     squad: 'Squad',
     estimativa: 'Estimate (hours)',

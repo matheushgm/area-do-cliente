@@ -4,7 +4,7 @@
 //
 // Item do template:
 //   { id, titulo, descricao, prioridade, estimativa_min, tipo_tarefa, dificuldade,
-//     departamento[], etiquetas[], checklists[],
+//     departamento[], checklists[],
 //     responsavel: { modo: 'departamento' | 'pessoa' | 'nenhum', pessoa_id },
 //     inicio_dia, vencimento_dia,  // dias úteis depois da data de início; null = sem data
 //     depende_de[],                // ids de outros itens: viram "bloqueia" ao aplicar
@@ -25,7 +25,7 @@ export const rotuloModoResponsavel = (key) => t(`templates.modos.${key}`)
 export function novoItem(patch = {}) {
   return {
     id: novoId(), titulo: '', descricao: '', prioridade: null, estimativa_min: null,
-    tipo_tarefa: null, dificuldade: null, departamento: [], etiquetas: [], checklists: [],
+    tipo_tarefa: null, dificuldade: null, departamento: [], checklists: [],
     responsavel: { modo: 'departamento', pessoa_id: null },
     inicio_dia: null, vencimento_dia: null, depende_de: [], subtarefas: [],
     ...patch,
@@ -38,7 +38,6 @@ function normalizarItem(it, comSubs) {
   const base = novoItem()
   const r = { ...base, ...it, id: it?.id || base.id }
   r.departamento = Array.isArray(r.departamento) ? r.departamento : r.departamento ? [r.departamento] : []
-  r.etiquetas = Array.isArray(r.etiquetas) ? r.etiquetas : []
   r.checklists = Array.isArray(r.checklists) ? r.checklists : []
   r.depende_de = Array.isArray(r.depende_de) ? r.depende_de : []
   r.responsavel = { ...base.responsavel, ...(r.responsavel || {}) }
@@ -122,7 +121,7 @@ function deLinha(row, base, mapaIds) {
   return normalizarItem({
     id, titulo: row.titulo || '', descricao: row.descricao || '', prioridade: row.prioridade || null,
     estimativa_min: row.estimativa_min || null, tipo_tarefa: row.tipo_tarefa || null, dificuldade: row.dificuldade || null,
-    departamento: row.departamento || [], etiquetas: row.etiquetas || [],
+    departamento: row.departamento || [],
     checklists: (row.checklists || []).map((c) => ({ ...c, itens: (c.itens || []).map((i) => ({ ...i, feito: false })) })),
     responsavel: (row.departamento || []).length ? { modo: 'departamento', pessoa_id: null }
       : (row.responsaveis || []).length ? { modo: 'pessoa', pessoa_id: row.responsaveis[0] } : { modo: 'nenhum', pessoa_id: null },

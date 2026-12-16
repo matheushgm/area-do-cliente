@@ -1,74 +1,13 @@
-// Extras do painel da tarefa no VertaTask: etiquetas, relações entre tarefas,
+// Extras do painel da tarefa no VertaTask: relações entre tarefas,
 // histórico de atividade e seguir/deixar de seguir.
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
-import { Plus, X, Check, Bell, BellOff, Loader2, MoreHorizontal, LayoutTemplate, Trash2, History, Archive, ArchiveRestore, Link2, ExternalLink, Pencil, Copy, FolderInput, ChevronLeft } from 'lucide-react'
+import { Bell, BellOff, Loader2, MoreHorizontal, LayoutTemplate, Trash2, History, Archive, ArchiveRestore, Link2, ExternalLink, Pencil, Copy, FolderInput, ChevronLeft } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { fmtDataHora, fmtDataNumerica, rotuloStatus, rotuloPrioridade } from '../../lib/tarefas'
 import { useI18n } from '../../i18n'
 import { Popover, ItemMenu, ListasBusca, FOCO } from './Campos'
 import { ListaRelacoes } from './SecoesTarefa'
 import { useBuscaRelacao } from '../../hooks/useBuscaRelacao'
-
-const PALETA = ['#2A25F0', '#518CFF', '#1F8A5B', '#C99A2E', '#E2564B', '#8B5CF6', '#EC4899', '#5A6072']
-
-export function EtiquetaChip({ etiqueta, onRemover }) {
-  const { t } = useI18n()
-  if (!etiqueta) return null
-  return (
-    <span className="inline-flex items-center gap-1.5 h-6 px-2 rounded-full ring-1 ring-inset ring-ln-line text-xs text-ln-t3 max-w-full">
-      <i className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: etiqueta.cor }} />
-      <span className="truncate">{etiqueta.nome}</span>
-      {onRemover && <button type="button" onClick={onRemover} className="text-ln-t4 hover:text-ln-t1" aria-label={t('tarefaPainel.removerNome', { nome: etiqueta.nome })}><X className="w-3 h-3" /></button>}
-    </span>
-  )
-}
-
-/** `compacto`: uma linha só (a primeira etiqueta e "+N"), para célula de lista. */
-export function EtiquetasCampo({ valor = [], etiquetas, onChange, onCriar, compacto = false }) {
-  const { t } = useI18n()
-  const [open, setOpen] = useState(false)
-  const [nome, setNome] = useState('')
-  const [cor, setCor] = useState(PALETA[0])
-  const ref = useRef(null)
-  const sel = new Set(valor)
-  const map = new Map(etiquetas.map((e) => [e.id, e]))
-  const alternar = (id) => onChange(sel.has(id) ? valor.filter((x) => x !== id) : [...valor, id])
-  async function criar(e) {
-    e.preventDefault()
-    if (!nome.trim()) return
-    const r = await onCriar({ nome, cor })
-    if (r?.data) { setNome(''); onChange([...valor, r.data.id]) }
-  }
-  return (
-    <>
-      <button ref={ref} type="button" onClick={() => setOpen((v) => !v)} title={compacto ? valor.map((id) => map.get(id)?.nome).filter(Boolean).join(', ') || undefined : undefined} className={`flex gap-1 text-left rounded-md ${compacto ? 'items-center min-w-0 max-w-full' : 'flex-wrap'} ${FOCO}`}>
-        {compacto ? (valor.length ? (<><EtiquetaChip etiqueta={map.get(valor[0])} />{valor.length > 1 && <span className="text-xs text-ln-t4 tabular shrink-0">+{valor.length - 1}</span>}</>) : <span className="text-ln-t4 text-xs">–</span>)
-          : valor.length ? valor.map((id) => <EtiquetaChip key={id} etiqueta={map.get(id)} />) : <span className="text-ln-t4 text-xs">{t('tarefaPainel.nenhumaEtiqueta')}</span>}
-      </button>
-      <Popover anchorRef={ref} open={open} onClose={() => setOpen(false)} width={250}>
-        <div className="p-1 max-h-[260px] overflow-y-auto">
-          {etiquetas.map((e) => (
-            <button key={e.id} type="button" onClick={() => alternar(e.id)} className="w-full flex items-center gap-2 h-8 px-2.5 rounded-md text-13 text-ln-t2 hover:bg-ln-ink/5">
-              <i className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: e.cor }} />
-              <span className="truncate">{e.nome}</span>
-              {sel.has(e.id) && <Check className="w-3.5 h-3.5 ml-auto text-ln-accent" />}
-            </button>
-          ))}
-          {!etiquetas.length && <p className="px-2.5 py-2 text-xs text-ln-t4">{t('tarefaPainel.semEtiquetas')}</p>}
-        </div>
-        <form onSubmit={criar} className="border-t border-ln-ink/5 p-2 flex flex-col gap-2">
-          <input className="ln-input !h-8" placeholder={t('tarefaPainel.novaEtiqueta')} value={nome} onChange={(e) => setNome(e.target.value)} />
-          <div className="flex items-center gap-1.5">
-            {PALETA.map((c) => (
-              <button key={c} type="button" onClick={() => setCor(c)} aria-label={t('tarefaPainel.cor', { cor: c })} className={`w-5 h-5 rounded-full ${cor === c ? 'ring-2 ring-offset-1 ring-ln-t2' : ''}`} style={{ backgroundColor: c }} />
-            ))}
-            <button type="submit" disabled={!nome.trim()} className="ln-primary !h-7 ml-auto disabled:opacity-50"><Plus className="w-3 h-3" /> {t('tarefaPainel.criar')}</button>
-          </div>
-        </form>
-      </Popover>
-    </>
-  )
-}
 
 // ── Relações ────────────────────────────────────────────────────────────────
 
@@ -135,7 +74,7 @@ export function RelacoesSecao({ tarefaId, user, onAbrir, onErro, onMudou, membro
 
 // ── Histórico ───────────────────────────────────────────────────────────────
 
-export function HistoricoSecao({ tarefaId, versao, membrosMap, ciclosMap, etiquetasMap }) {
+export function HistoricoSecao({ tarefaId, versao, membrosMap }) {
   const { t, locale } = useI18n()
   const [linhas, setLinhas] = useState(null)
   useEffect(() => {
@@ -145,10 +84,10 @@ export function HistoricoSecao({ tarefaId, versao, membrosMap, ciclosMap, etique
     return () => { vivo = false }
   }, [tarefaId, versao])
 
-  const nomes = useCallback((csv, mapa, campo) => {
+  const nomes = useCallback((csv) => {
     if (!csv) return t('tarefaPainel.hist.ninguem')
-    return csv.split(',').map((id) => (campo === 'm' ? mapa.get(id)?.name : mapa.get(id)?.nome) || '?').join(', ')
-  }, [t])
+    return csv.split(',').map((id) => membrosMap.get(id)?.name || '?').join(', ')
+  }, [membrosMap, t])
 
   const texto = useMemo(() => (a) => {
     const de = a.valor_antigo, para = a.valor_novo
@@ -160,12 +99,10 @@ export function HistoricoSecao({ tarefaId, versao, membrosMap, ciclosMap, etique
       case 'data_inicio': return para ? t('tarefaPainel.hist.inicio', { data: fmtDataNumerica(para) }) : t('tarefaPainel.hist.semInicio')
       case 'data_vencimento': return para ? t('tarefaPainel.hist.vencimento', { data: fmtDataNumerica(para) }) : t('tarefaPainel.hist.semVencimento')
       case 'estimativa_min': return para ? t('tarefaPainel.hist.estimou', { horas: (Math.round(Number(para) / 6) / 10).toLocaleString(locale) }) : t('tarefaPainel.hist.semEstimativa')
-      case 'ciclo': return para ? t('tarefaPainel.hist.cycle', { nome: ciclosMap.get(para)?.nome || '' }) : t('tarefaPainel.hist.semCycle')
-      case 'responsaveis': return t('tarefaPainel.hist.responsaveis', { nomes: nomes(para, membrosMap, 'm') })
-      case 'etiquetas': return para ? t('tarefaPainel.hist.etiquetas', { nomes: nomes(para, etiquetasMap) }) : t('tarefaPainel.hist.semEtiquetas')
+      case 'responsaveis': return t('tarefaPainel.hist.responsaveis', { nomes: nomes(para) })
       default: return t('tarefaPainel.hist.alterou', { campo: a.campo })
     }
-  }, [ciclosMap, membrosMap, etiquetasMap, nomes, t, locale])
+  }, [nomes, t, locale])
 
   if (linhas === null) return <div className="py-2 text-ln-t4"><Loader2 className="w-3.5 h-3.5 animate-spin" /></div>
   if (!linhas.length) return <p className="text-xs text-ln-t4">{t('tarefaPainel.hist.vazio')}</p>

@@ -38,7 +38,6 @@ const membrosMap = new Map(membros.map((m) => [m.id, m]))
 const statuses = statusDasListas(listasEscopo)
 const itensMap = Object.fromEntries(itens.map((i) => [i.id, i]))
 const projetos = fixture.projetos.map((p) => ({ id: p.id, company_name: p.company_name }))
-const ciclos = [{ id: 'c1', nome: 'Sprint 42' }]
 const gruposListas = fixture.pastas.map((p) => ({ pasta: p, listas: listas.filter((l) => l.pasta_id === p.id && !l.arquivada) })).filter((g) => g.listas.length)
 // tarefas bloqueadas (ícone na linha): as relações da fixture, se houver, mais duas fictícias
 // (a 1ª aberta bloqueia a 2ª; a 1ª e a 3ª bloqueiam a 4ª), no formato do useBloqueios
@@ -91,7 +90,7 @@ export default function DevLista() {
     statuses, membros, membrosMap, itensMap, listaPadraoId: listasEscopo[0]?.id, agrupar,
     contagemComentarios: {}, selecionadaId: abertaId, onAbrir: setAbertaId, onAtualizar: (id, patch) => console.log('atualizar', id, patch),
     onMudarStatus: (it, s) => console.log('status', it.id, s.key), onCriar: async (row) => { console.log('criar', row); return {} },
-    listas, pastas: fixture.pastas, projetos, ciclos, selecao, bloqueadasPor,
+    listas, pastas: fixture.pastas, projetos, selecao, bloqueadasPor,
     larguraNome, onLarguraNome: (w) => { console.log('larguraNome', w); setLarguraNome(w) },
     colunas, onColunas: (c) => { console.log('colunas', c); setColunas(c) },
     onMudarPai: (sub, paiId) => console.log('mudarPai', sub.id, paiId),

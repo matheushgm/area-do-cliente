@@ -45,7 +45,7 @@ const CHAVES_DETALHE = [
   "personas", "roiCalc", "roiResult", "roiCenarios", "ofertas", "ofertaData", "campaignPlan",
   "creatives", "googleAds", "landingPages", "resultados", "attachments", "bancoMidia",
   "brandFotos", "brandVideos", "brandKit", "observacoesMidia", "estrategia", "estrategiaV2",
-  "npsMarcos", "crmData", "planejamentoAnual", "planejamentoMarketing", "mecanismoUnico",
+  "npsMarcos", "crmData", "planejamentoMarketing", "mecanismoUnico",
   "lpCentral", "copyAprovacoes", "matrizObjecao", "propostaComercial", "produtos",
   "_completo",
 ];
@@ -334,9 +334,6 @@ function assembleProject(row, rel = {}) {
     // CRM
     crmData: row.crm_data ?? null,
 
-    // Planejamento Anual
-    planejamentoAnual: row.planejamento_anual ?? null,
-
     // Planejamento de Marketing
     planejamentoMarketing: row.planejamento_marketing ?? null,
 
@@ -532,7 +529,6 @@ const PROJECT_FIELD_MAP = {
   links:                "links",
   nps:                  "nps",
   crmData:              "crm_data",
-  planejamentoAnual:    "planejamento_anual",
   planejamentoMarketing:"planejamento_marketing",
   metaLabBudget:        "meta_lab_budget",
   metaLabAudienceType:  "meta_lab_audience_type",

@@ -46,7 +46,6 @@ export default function DevTemplates() {
   }
   const [aplicando, setAplicando] = useState(null)
   const aberto = modelos.find((m) => m.id === abertoId)
-  const etiquetas = [{ id: 'e1', nome: 'Urgente cliente', cor: '#E2564B' }]
 
   return (
     <div className="ln vt h-screen flex bg-ln-bg">
@@ -63,13 +62,13 @@ export default function DevTemplates() {
             />
           ) : rascunho ? (
             <TemplateEditor
-              key={rascunho.chave} template={{ id: 'novo', ...rascunho }} novo membros={membros} membrosMap={membrosMap} etiquetas={etiquetas} onCriarEtiqueta={async () => ({})}
+              key={rascunho.chave} template={{ id: 'novo', ...rascunho }} novo membros={membros} membrosMap={membrosMap}
               onSalvar={async (patch) => { const m = { ...patch, id: `t${Date.now()}`, updated_at: new Date().toISOString() }; setModelos((ms) => [...ms, m]); setRascunho(null); setAbertoId(m.id); return { data: m } }}
               onVoltar={() => setRascunho(null)} onAplicar={(tpl) => setAplicando(tpl)}
             />
           ) : aberto ? (
             <TemplateEditor
-              key={aberto.id} template={aberto} membros={membros} membrosMap={membrosMap} etiquetas={etiquetas} onCriarEtiqueta={async () => ({})}
+              key={aberto.id} template={aberto} membros={membros} membrosMap={membrosMap}
               onSalvar={async (patch) => { setModelos((ms) => ms.map((m) => (m.id === aberto.id ? { ...m, ...patch, updated_at: new Date().toISOString() } : m))); return {} }}
               onVoltar={() => setAbertoId(null)} onAplicar={(tpl) => setAplicando(tpl)}
               onDuplicar={(m) => { setAbertoId(null); setRascunho({ nome: `${m.nome} (cópia)`, descricao: m.descricao, itens: clonarItens(itensDoTemplate(m)), chave: Date.now() }) }}

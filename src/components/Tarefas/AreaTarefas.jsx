@@ -4,13 +4,13 @@
 //
 // É a MESMA tela em dois lugares, então qualquer mudança aqui aparece nos dois:
 //   - /tarefas (src/pages/Tarefas.jsx), que põe em volta a coluna de pastas, o cabeçalho
-//     e as seções próprias do VertaTask (Intake, Cycles, Templates, Pages, Analytics);
+//     e as seções próprias do VertaTask (Intake, Templates, Analytics…);
 //   - aba Tarefas do hub da página do cliente (TarefasDoCliente.jsx), travada na pasta dele.
 //
 // Quem usa passa os hooks de dados (t = useTarefas, vt = useVertaTask) e a seleção (sel). A
 // view ativa (?view=) e a tarefa aberta (?tarefa=) ficam na URL da página onde a área está.
 // Ganchos: `cabecalho(api)` (topo da coluna), `secao(api)` (conteúdo no lugar das views:
-// Intake, Templates…), `antesDaView` (acima da view: Cycles), `largura` (largura do quadro
+// Intake, Templates…), `largura` (largura do quadro
 // medida por quem usa; sem ela a área mede a si mesma), `atalhoCriar` (tecla C),
 // `onIrParaLista(listaId, tarefaId)` (depois de aplicar um template) e `onAbrirTemplate(id)`.
 import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, useDeferredValue, startTransition, lazy, Suspense } from 'react'
@@ -161,7 +161,7 @@ function listaPadraoDe(sel, listasEscopo, t) {
 
 export default function AreaTarefas({
   t, vt, sel, user, projects, teamMembers, squads, showToast,
-  largura: larguraExterna = null, recarregarTick = 0, cabecalho = null, secao = null, antesDaView = null,
+  largura: larguraExterna = null, recarregarTick = 0, cabecalho = null, secao = null,
   semRolagem = false, atalhoCriar = true, onIrParaLista, onAbrirTemplate,
 }) {
   const [params, setParams] = useSearchParams()
@@ -323,9 +323,8 @@ export default function AreaTarefas({
     const force = recarregarTick > 0
     if (sel.tipo === 'minhas') t.carregarMinhas({ force })
     else if (sel.tipo === 'todas') t.carregarAbertas({ force })
-    else if (sel.tipo === 'ciclo' && sel.id) t.carregarPorCampo('ciclo_id', sel.id, { force })
     else if (listasEscopo.length) t.carregarListas(listasEscopo.map((l) => l.id), { force })
-  }, [sel.tipo, sel.id, t.carregarPorCampo, t.carregarAbertas, listasEscopo, t.loadingEstrutura, t.carregarMinhas, t.carregarListas, recarregarTick]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sel.tipo, sel.id, t.carregarAbertas, listasEscopo, t.loadingEstrutura, t.carregarMinhas, t.carregarListas, recarregarTick]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Tarefa aberta (uma vez por tarefa): carregarTarefa traz a tarefa, as subtarefas, os pais até
   // a raiz e as irmãs. O escopo não basta: "Minhas" só carrega o que é da pessoa e "Todas" só as
@@ -386,8 +385,7 @@ export default function AreaTarefas({
       if (concluidasEmTodas) t.carregarConcluidas([concluidasDe, concluidasAte], { force: true })
     }
     else if (sel.tipo === 'minhas') t.carregarMinhas({ force: true })
-    else if (sel.tipo === 'ciclo' && sel.id) t.carregarPorCampo('ciclo_id', sel.id, { force: true })
-  }, [t, listasEscopo, sel.tipo, sel.id, concluidasEmTodas, concluidasDe, concluidasAte])
+  }, [t, listasEscopo, sel.tipo, concluidasEmTodas, concluidasDe, concluidasAte])
 
   const statuses = useMemo(() => {
     if (sel.tipo === 'lista') return listasEscopo[0] ? statusDaLista(listasEscopo[0]) : STATUSES_PADRAO
@@ -404,10 +402,9 @@ export default function AreaTarefas({
   const itensEscopo = useMemo(() => {
     if (sel.tipo === 'minhas') return todos.filter((it) => (it.responsaveis || []).includes(user?.id))
     if (sel.tipo === 'todas') return todos
-    if (sel.tipo === 'ciclo') return todos.filter((it) => it.ciclo_id === sel.id)
     const ids = new Set(listasEscopo.map((l) => l.id))
     return todos.filter((it) => ids.has(it.lista_id))
-  }, [todos, sel.tipo, sel.id, listasEscopo, user?.id])
+  }, [todos, sel.tipo, listasEscopo, user?.id])
 
   const filhosDe = useMemo(() => {
     const m = new Map()
@@ -492,7 +489,7 @@ export default function AreaTarefas({
   }, [separar, sel.tipo, filhosDe, itensEscopo])
 
   const grupos = useMemo(() => {
-    const g = agruparItens(filtrados, agrupar, { statuses, membrosMap, listasMap: t.listasMap, ciclosMap: vt.ciclosMap })
+    const g = agruparItens(filtrados, agrupar, { statuses, membrosMap, listasMap: t.listasMap })
     if (agrupar === 'status' && view === 'quadro') {
       const existentes = new Map(g.map((x) => [x.key, x]))
       return statuses
@@ -500,7 +497,7 @@ export default function AreaTarefas({
         .map((s) => existentes.get(s.key) || { key: s.key, label: rotuloStatus(s.label || s.key), cor: s.cor, itens: [] })
     }
     return g
-  }, [filtrados, agrupar, statuses, membrosMap, t.listasMap, vt.ciclosMap, view, mostrarConcluidas, lang]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [filtrados, agrupar, statuses, membrosMap, t.listasMap, view, mostrarConcluidas, lang]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const contagemComentarios = useMemo(() => {
     const m = {}
@@ -512,12 +509,10 @@ export default function AreaTarefas({
 
   // ── Ações ────────────────────────────────────────────────────────────────
   const onCriar = useCallback(async (payload) => {
-    // dentro de um cycle, a tarefa nova já nasce nele
-    const escopo = payload.parent_id ? {} : { ciclo_id: sel.tipo === 'ciclo' ? sel.id : undefined }
-    const r = await t.criarTarefa({ ...payload, ...escopo })
+    const r = await t.criarTarefa(payload)
     if (r.error) showToast(r.error, 'error')
     return r
-  }, [t, sel, showToast])
+  }, [t, showToast])
   // Desfazer de data: durante um onAtualizar que mexe em data, guarda como cada tarefa gravada
   // (a escolhida e as que a cascata levou) estava antes, para regravar tudo de volta.
   const registroDatas = useRef(null) // null | [{ id, patch }]
@@ -701,7 +696,7 @@ export default function AreaTarefas({
       const r = await t.criarTarefa({
         lista_id: listaId, parent_id, titulo: l.titulo, descricao, posicao: base + i,
         prioridade: it.prioridade, estimativa_min: it.estimativa_min, tipo_tarefa: it.tipo_tarefa, dificuldade: it.dificuldade,
-        departamento: it.departamento, etiquetas: it.etiquetas, responsaveis: l.responsaveis,
+        departamento: it.departamento, responsaveis: l.responsaveis,
         data_inicio: l.data_inicio, data_vencimento: l.data_vencimento,
         checklists: it.checklists.map((c) => ({ ...c, id: novoId(), itens: (c.itens || []).map((x) => ({ ...x, id: novoId(), feito: false })) })),
       })
@@ -757,15 +752,15 @@ export default function AreaTarefas({
   const responsaveisPadrao = useMemo(() => ((sel.tipo === 'minhas' || naListaPessoal) && euId ? [euId] : []), [sel.tipo, euId, naListaPessoal])
   const ctx = useMemo(() => ({
     statuses, membros: teamMembers || [], membrosMap, itensMap: t.itens, listaPadraoId, agrupar, contagemComentarios, selecionadaId: tarefaAbertaId,
-    onAbrir: abrirTarefa, onAtualizar, onMudarStatus, onCriar, etiquetasMap: vt.etiquetasMap, listasComClickup,
+    onAbrir: abrirTarefa, onAtualizar, onMudarStatus, onCriar, listasComClickup,
     responsaveisPadrao, bloqueadasPor, onMudarPai: mudarPai,
     // clique direito numa tarefa (Lista, Quadro, Calendário) e "Renomear" na linha
     onMenuTarefa: (item, x, y, origem) => setMenuTarefa({ item, x, y, origem }),
     renomeandoId, onFimRenomear: () => setRenomeandoId(null),
     // cada tarefa só oferece os status da própria lista (Minhas/Todas misturam listas)
     statusesDe: (it) => { const l = t.listasMap.get(it.lista_id); return l ? statusDaLista(l) : statuses },
-    // colunas Cliente e Sprints da Lista (estilo ClickUp)
-    listas: t.listas, pastas: t.pastas, projetos: projects || [], ciclos: vt.ciclos || [],
+    // coluna Cliente da Lista (estilo ClickUp)
+    listas: t.listas, pastas: t.pastas, projetos: projects || [],
     // subtarefas: Expandidas abre todas; Separar mostra "↳ pai" ao lado do título
     expandirTudo: modoSubtarefas === 'expandidas',
     // ordenação pelos cabeçalhos da Lista (rascunho da view, como a barra)
@@ -784,7 +779,7 @@ export default function AreaTarefas({
         <CornerDownRight className="w-3 h-3 shrink-0" /><span className="truncate max-w-[220px]">{t.itens[it.parent_id].titulo}</span>
       </span>
     ) : null) : undefined,
-  }), [vt.etiquetasMap, vt.ciclos, statuses, teamMembers, membrosMap, t.itens, t.listas, t.pastas, projects, listaPadraoId, agrupar, contagemComentarios, tarefaAbertaId, abrirTarefa, onAtualizar, onMudarStatus, onCriar, modoSubtarefas, separar, t.listasMap, config.ordenar, config.calendario, config.colunas, config.colunasGantt, larguraNome, editarView, listasComClickup, responsaveisPadrao, renomeandoId, bloqueadasPor, mudarPai, tr])
+  }), [statuses, teamMembers, membrosMap, t.itens, t.listas, t.pastas, projects, listaPadraoId, agrupar, contagemComentarios, tarefaAbertaId, abrirTarefa, onAtualizar, onMudarStatus, onCriar, modoSubtarefas, separar, t.listasMap, config.ordenar, config.calendario, config.colunas, config.colunasGantt, larguraNome, editarView, listasComClickup, responsaveisPadrao, renomeandoId, bloqueadasPor, mudarPai, tr])
 
   // ── Seleção da Lista e ações em massa (BarraSelecao) ─────────────────────
   // a seleção vale para o que está na tela: trocar de pasta, lista, seção ou visão limpa
@@ -829,8 +824,8 @@ export default function AreaTarefas({
   const copiaDe = (it, extra) => ({
     lista_id: it.lista_id, parent_id: it.parent_id, titulo: it.titulo, descricao: it.descricao, status: it.status, prioridade: it.prioridade,
     responsaveis: it.responsaveis, data_inicio: it.data_inicio, data_vencimento: it.data_vencimento, estimativa_min: it.estimativa_min,
-    tipo_tarefa: it.tipo_tarefa, dificuldade: it.dificuldade, departamento: it.departamento, tags: it.tags, etiquetas: it.etiquetas,
-    checklists: it.checklists, ciclo_id: it.ciclo_id, posicao: (Number(it.posicao) || 0) + 0.5, ...extra,
+    tipo_tarefa: it.tipo_tarefa, dificuldade: it.dificuldade, departamento: it.departamento, tags: it.tags,
+    checklists: it.checklists, posicao: (Number(it.posicao) || 0) + 0.5, ...extra,
   })
   // duplica as tarefas com as subtarefas; devolve { n, falhas }
   const duplicarTarefas = useCallback(async (tarefas) => {
@@ -978,7 +973,6 @@ export default function AreaTarefas({
   const irmasDaAberta = tarefaAberta?.parent_id ? (filhosDe.get(tarefaAberta.parent_id) || [tarefaAberta]).filter((s) => !s.arquivada) : null
   const statusesDaAberta = listaDaAberta ? statusDaLista(listaDaAberta) : statuses
   const painelComFundo = largura < FUNDO_ATE
-  const comTopo = !!antesDaView // cabeçalho acima da view: a página rola inteira
 
   // o que a moldura (cabeçalho, seções) pode usar
   const api = { listaPadraoId, totalAbertas, aguardandoClickup, novaTarefa, recarregar, abrirTarefa, usarModelo, todos, mostrarViews }
@@ -990,12 +984,12 @@ export default function AreaTarefas({
     ) : view === 'gantt' ? (
       <Suspense fallback={<div className="flex items-center justify-center py-20 text-ln-t4 text-13 gap-2"><Loader2 className="w-4 h-4 animate-spin" /> {tr('tarefas.area.carregando')}</div>}>
         <GanttView
-          itens={itensGantt} ctx={ctx} filhosDe={filhosVisao} mostrarConcluidas={mostrarConcluidas} altura={comTopo ? 560 : '100%'}
+          itens={itensGantt} ctx={ctx} filhosDe={filhosVisao} mostrarConcluidas={mostrarConcluidas} altura="100%"
           userId={user?.id || null} agendarPush={t.agendarPush} avisar={showToast}
         />
       </Suspense>
     ) : view === 'quadro' ? (
-      <div className={comTopo ? 'h-[560px]' : 'h-full'}><QuadroView grupos={grupos} filhosDe={filhosVisao} ctx={ctx} /></div>
+      <div className="h-full"><QuadroView grupos={grupos} filhosDe={filhosVisao} ctx={ctx} /></div>
     ) : (
       <ListaView key={`${tela.chave}:${modoSubtarefas}`} grupos={grupos} filhosDe={filhosVisao} ctx={{ ...ctx, selecao }} mostrarConcluidas={mostrarConcluidas} />
     )
@@ -1045,7 +1039,7 @@ export default function AreaTarefas({
               <span className="truncate">{lendoConcluidas ? tr('tarefas.area.lendoConcluidas') : tr('tarefas.area.ganttRecentes', { dias: DIAS_CONCLUIDAS_GANTT })}</span>
             </div>
           )}
-          {!verArquivadas && sel.tipo !== 'ciclo' && !t.loadingEstrutura && (
+          {!verArquivadas && !t.loadingEstrutura && (
             <IndicadoresTarefas
               itens={itensIndicadores} sel={sel} userId={user?.id || null} membros={teamMembers || []}
               respFiltro={respFiltro} idsEscopo={idsEscopo} filtrarLinhas={filtrarParaIndicadores}
@@ -1055,12 +1049,11 @@ export default function AreaTarefas({
 
         {/* Conteúdo rolável */}
         {atualizando && mostrarViews && <div className="relative h-0 z-10" aria-hidden="true"><div className="ln-progresso" /></div>}
-        <div aria-busy={atualizando} className={`flex-1 min-h-0 bg-ln-bg transition-opacity ${atualizando && mostrarViews ? 'opacity-50 duration-150 delay-150' : 'duration-0'} ${((view === 'quadro' || view === 'gantt') && !comTopo && mostrarViews) || semRolagem ? 'overflow-hidden' : 'overflow-auto'}`}>
+        <div aria-busy={atualizando} className={`flex-1 min-h-0 bg-ln-bg transition-opacity ${atualizando && mostrarViews ? 'opacity-50 duration-150 delay-150' : 'duration-0'} ${((view === 'quadro' || view === 'gantt') && mostrarViews) || semRolagem ? 'overflow-hidden' : 'overflow-auto'}`}>
           {t.loadingEstrutura || vt.loading ? (
             <div className="flex items-center justify-center py-20 text-ln-t4 text-13 gap-2"><Loader2 className="w-4 h-4 animate-spin" /> {tr('tarefas.area.carregando')}</div>
           ) : secao ? secao(api) : (
             <>
-              {antesDaView}
               {conteudoView}
             </>
           )}
@@ -1128,7 +1121,7 @@ export default function AreaTarefas({
               {painelView === 'filtros' ? (
                 <PainelFiltros
                   filtros={configAtual.filtros} onChange={(filtros) => editarView({ filtros })}
-                  ctx={{ statuses, membros: teamMembers || [], etiquetas: vt.etiquetas, ciclos: vt.ciclos, listas: listasEscopo.length ? listasEscopo : t.listas, pastas: t.pastas, projetos: projects || [], squads: squads || [], escopo: escopoViews?.escopo }}
+                  ctx={{ statuses, membros: teamMembers || [], listas: listasEscopo.length ? listasEscopo : t.listas, pastas: t.pastas, projetos: projects || [], squads: squads || [], escopo: escopoViews?.escopo }}
                   barra={[
                     respFiltro.length && tr('tarefas.area.barraResponsaveis', { nomes: respFiltro.map((id) => nomeResponsavelFiltro(id, teamMembers || [])).join(', ') }),
                     !mostrarConcluidas && tr('tarefas.area.barraSemConcluidas'),
@@ -1231,11 +1224,6 @@ export default function AreaTarefas({
                   membrosMap={membrosMap}
                   comentarios={t.comentarios[tarefaAberta.id]}
                   user={user}
-                  ciclos={vt.ciclos}
-                  etiquetas={vt.etiquetas}
-                  ciclosMap={vt.ciclosMap}
-                  etiquetasMap={vt.etiquetasMap}
-                  onCriarEtiqueta={vt.criarEtiqueta}
                   onAtualizar={onAtualizar}
                   onMudarStatus={onMudarStatus}
                   onCriarSub={(pai, tituloSub) => onCriar({ lista_id: pai.lista_id, parent_id: pai.id, titulo: tituloSub })}

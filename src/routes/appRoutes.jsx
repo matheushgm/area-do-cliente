@@ -54,7 +54,6 @@ const DevCascata = lazy(() => import('../pages/DevCascata'))
 const DevResultados = lazy(() => import('../pages/DevResultados'))
 const DevPlanejador = lazy(() => import('../pages/DevPlanejador'))
 const DevGantt = lazy(() => import('../pages/DevGantt'))
-const DevSprints = lazy(() => import('../pages/DevSprints'))
 const DevTestesAB = lazy(() => import('../pages/DevTestesAB'))
 const DevHoras = lazy(() => import('../pages/DevHoras'))
 const DevOrcamentoUnidades = lazy(() => import('../pages/DevOrcamentoUnidades'))
@@ -146,7 +145,6 @@ export const appRoutes = [
         <Route key="dev-gantt" path="/dev/gantt" element={<DevGantt />} />,
         <Route key="dev-testes-ab" path="/dev/testes-ab" element={<DevTestesAB />} />,
         <Route key="dev-testes-ab-detalhe" path="/dev/testes-ab/:id" element={<DevTestesAB />} />,
-        <Route key="dev-sprints" path="/dev/sprints" element={<DevSprints />} />,
         <Route key="dev-horas" path="/dev/horas" element={<DevHoras />} />,
         <Route key="dev-orcamento-unidades" path="/dev/orcamento-unidades" element={<DevOrcamentoUnidades />} />,
       ]

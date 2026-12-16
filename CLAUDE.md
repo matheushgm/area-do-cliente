@@ -672,7 +672,7 @@ de clientes (busca, várias escolhas, só clientes com pasta no VertaTask), grav
   `{ restrito: true }`: `tarefas-push`, `tarefas-sync` e `atividades` (só `action=config`; o calendário da
   tarefa fica sem as cores de capacidade).
 - **Tela:** `user.restrito` (AppContext). `RequireAuth` manda toda rota interna para `/tarefas`; a
-  `AppSidebar` mostra só o VertaTask; no VertaTask somem Intake, Sprints, Cycles, Templates, Pages,
+  `AppSidebar` mostra só o VertaTask; no VertaTask somem Intake, Templates,
   Analytics, Sincronização, Atividades, "+ pasta", Compartilhar e, no menu da tarefa, "Salvar como
   template" e "Histórico de sincronização" (`?aba=` é ignorado).
 - Testado em 25/11/2026 só no banco, simulando o JWT dentro de uma transação desfeita: com acesso à Revenue Lab
@@ -1221,7 +1221,7 @@ textos em português restam por arquivo; ao traduzir um arquivo, marque no check
   ocupado (B2B/B2C). **Rota pública nova vai dentro de `<PaginaPublica>`.** `fetch` direto às funções manda
   `'X-Idioma': idiomaAtual()`. Arquivo de `src/` importado por `api/` (`pedidoTipos.js`, `portalModules.js`,
   `triagemVaga.js`, `copyParaCliente.js`) não importa `src/i18n`: a página traduz por chave.
-- Fora do Vite (regras copiadas para rodar no Node: `cascata.js`, `sprints.js`, `tarefas.js`…) não há
+- Fora do Vite (regras copiadas para rodar no Node: `cascata.js`, `tarefas.js`…) não há
   `import.meta.glob`: os dicionários ficam vazios e `t()` devolve a própria chave, sem quebrar o teste.
 - VertaTask: valor que vem do ClickUp nunca se traduz; a tela usa `rotuloStatus`/`rotuloPrioridade`/
   `rotuloTipoTarefa`/`rotuloDificuldade`/`rotuloDepartamento` (`src/lib/tarefas.js`), que em pt devolvem o valor
@@ -1302,13 +1302,13 @@ todo `authenticated`; as quatro estão na publicação realtime).
   dela contariam duas vezes) e as horas dela (estimativa > tipo > dificuldade). Concluída ou sem responsável fica sem cor.
   Com o vencimento vazio ou já passado, o calendário pula para o mês da data sugerida.
 - **Área compartilhada (2026-10-26):** a página é só a moldura (coluna de pastas, cabeçalho, sincronização,
-  Intake, Cycles, Templates, Pages, Analytics, Atividades). A área de tarefas inteira (abas de views,
+  Intake, Templates, Analytics, Horas, Atividades). A área de tarefas inteira (abas de views,
   barra, Lista/Quadro/Calendário/Gantt, sidebars da view, seleção em massa, "Aplicar template", painel da
   tarefa, atalhos C/Esc/Ctrl+Enter) é `src/components/Tarefas/AreaTarefas.jsx`, usada também pelo módulo
   **aba Tarefas do hub da página do cliente** (`TarefasDoCliente.jsx` dentro do `HubCentro`, como a aba Resultados;
   travada na pasta ativa do cliente, com as listas dela em cima e `?lista=`/`?view=`/`?tarefa=` na URL do cliente). Mexer na área
-  muda os dois lugares. Ganchos: `cabecalho(api)`, `secao(api)` (conteúdo no lugar das views), `antesDaView`
-  (Cycles), `largura`, `atalhoCriar`, `onIrParaLista`, `onAbrirTemplate`; `api` = `{ listaPadraoId,
+  muda os dois lugares. Ganchos: `cabecalho(api)`, `secao(api)` (conteúdo no lugar das views),
+  `largura`, `atalhoCriar`, `onIrParaLista`, `onAbrirTemplate`; `api` = `{ listaPadraoId,
   totalAbertas, aguardandoClickup, novaTarefa, recarregar, abrirTarefa, usarModelo, todos, mostrarViews }`. Na pasta, a tarefa
   nova cai na lista "Geral" (ou na primeira, se não houver). No cliente não há sincronização automática.
 - **Dados** `src/hooks/useTarefas.js`: lê a estrutura inteira e as tarefas só da pasta/lista
@@ -1341,8 +1341,8 @@ todo `authenticated`; as quatro estão na publicação realtime).
   `trg_tarefas_itens_data_conclusao` da migration 136 garante isso em todo caminho e não deixa a sincronização apagá-la,
   já que o ClickUp devolve `date_done` vazio para tarefa que nasce fechada; aqui por `mudarStatus`/`criarTarefa` ou no ClickUp por
   `date_done`; também ordena e é campo dos filtros avançados) · Prioridade
-  (bandeira) · Sprints (= Cycle, `ciclo_id`) · Estimativa de tempo (ampulheta) · Cliente (pílula cinza discreta,
-  com o projeto da pasta). A coluna Pontos do Sprint foi retirada a pedido do Matheus. Os editores de
+  (bandeira) · Estimativa de tempo (ampulheta) · Cliente (pílula cinza discreta,
+  com o projeto da pasta). Os editores de
   `Campos.jsx` aceitam `render` para trocar só o gatilho visual. Com o painel aberto (`compacto`)
   ficam Status, Responsável, Vencimento, Prioridade e Estimativa. Para conferir sem login:
   `/dev/lista` (só em DEV, lê `src/dev/fixtures/tarefas.json` via `import.meta.glob`).
@@ -1437,32 +1437,29 @@ todo `authenticated`; as quatro estão na publicação realtime).
 #### VertaTask (evolução do `/tarefas`, migration 094)
 
 O módulo passou a se chamar **VertaTask** (rótulo na sidebar e no breadcrumb; a rota continua
-`/tarefas`, há links gravados em chat e notificações). Ganhou quatro seções no cabeçalho, via
-`?aba=` (sem `aba` = Tarefas): **Intake**, **Cycles** (`?aba=ciclos&ciclo=<id>`) e **Templates**
+`/tarefas`, há links gravados em chat e notificações). Ganhou seções próprias, via
+`?aba=` (sem `aba` = Tarefas; as válidas estão em `ABAS` de `Tarefas.jsx`, qualquer outra cai nas tarefas): **Intake** e **Templates**
 (`?aba=templates[&template=<id>]`), mais a view **Calendário** ao lado de Lista/Quadro. Inspirado no Plane.
 (Os **Modules** do Plane existiram de 16/10 a 22/10/2026 e foram removidos a pedido do Matheus: toda
 tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migration 108.)
 
+**Sprints, Cycles, Etiquetas e Pages saíram em 15/12/2026** (pedido do Matheus, sem uso: zero sprints, cycles e etiquetas, e só
+duas páginas "Sem título"), junto com o Planejamento Anual das Ferramentas do cliente, que nunca salvou (a coluna da migration
+028 não existe no banco). Só o código saiu. **No banco continuam, sem uso:** `tarefas_sprints`, `tarefas_sprint_pessoas`,
+`tarefas_sprint_metas`, `tarefas_sprint_itens` e as RPCs `tarefas_sprint_*` (128/129), `tarefas_ciclos`, `tarefas_etiquetas`,
+`tarefas_paginas`, `tarefas_paginas_versoes` e as colunas `ciclo_id` e `etiquetas` de `tarefas_itens`, citadas por
+`vertatask_analytics`, pela cópia da recorrência e pelo gatilho do histórico: mude essas funções antes de apagar. As `tags`
+do ClickUp são outra coisa e continuam.
+
 - **Tabelas** (migration 094, RLS liberada para todo `authenticated`, realtime ligado):
-  `tarefas_ciclos` (nome, inicio, fim),
   `tarefas_intake` (titulo, descricao, origem, `origem_ref` único para idempotência de quem alimentar
   a fila, `project_id`, prioridade, `status` pendente/aceito/recusado, `tarefa_id`, `motivo_recusa`,
-  `payload`). `tarefas_itens` ganhou `ciclo_id` (`on delete set null`). A sincronização
-  com o ClickUp não escreve nessa coluna.
-- **Dados:** `src/hooks/useVertaTask.js` (ciclos, intake, etiquetas, views e templates, com realtime) e,
-  em `useTarefas`, `carregarPorCampo('ciclo_id', valor)` (tarefas de um ciclo de qualquer lista, mais
-  as subtarefas). A seleção da página ganhou o tipo `ciclo`; o filtro por ciclo reaproveita a mesma
-  lista/quadro/calendário. Tarefa criada dentro de um ciclo já nasce nele (na última lista visitada,
-  `tarefas.sel` em localStorage).
-- **Regras puras** em `src/lib/vertatask.js`: fase do ciclo (atual/próximo/encerrado), sugestão do
-  "Novo cycle" (próxima segunda, 14 dias) e `calcularBurndown` (por **tarefas** ou por **horas
-  estimadas** = `estimativa_min`; o real usa `data_conclusao`; tarefa sem estimativa não entra na
-  conta de horas). Agrupar por Cycle foi acrescentado em `AGRUPAMENTOS` (agrupamento gravado que não
-  existe mais, como o antigo "Module", volta ao padrão por `agrupamentoValido` em `Tarefas.jsx`).
+  `payload`).
+- **Dados:** `src/hooks/useVertaTask.js` (intake, views e templates, com realtime). Regras puras em `src/lib/vertatask.js` (dias e
+  origens do Intake). Agrupamento gravado que não existe mais ("Module", "Cycle") volta ao padrão por `agrupamentoValido`.
 - **Componentes** (`src/components/Tarefas/`): `IntakeView` (aceitar cria a tarefa na lista "Geral"
   da pasta escolhida com o responsável escolhido; recusar guarda o motivo; recusados podem voltar
-  para a fila), `CiclosView` (abas dos ciclos, resumo, burndown em SVG), `CalendarioView` (tarefas
-  de topo no dia do vencimento), `RelacaoCampo` (Cycle no painel da tarefa).
+  para a fila), `CalendarioView` (tarefas de topo no dia do vencimento).
 - **Quem alimenta o Intake hoje:** só o botão "Novo pedido". Ligar a reprovação de anúncio
   (`api/anuncios-aprovacao.js`), a Central de Otimizações e o playbook é a próxima etapa (inserir em
   `tarefas_intake` com `origem` e `origem_ref`).
@@ -1472,7 +1469,7 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
   sem efeito. As cores são as do app (`--ln-*` = `--rl-*`). Lista agrupada em
   cartões sobre fundo `ln-bg`. Os componentes continuam usando só `ln-*`.
 - **Estrutura igual à do protótipo:** a coluna esquerda (`TarefasSidebar`) tem a marca, a navegação
-  (Intake com contador, Minhas tarefas, Todas as tarefas, Cycles, Templates) e a
+  (Intake com contador, Minhas tarefas, Todas as tarefas, Templates…) e a
   árvore Clientes (pasta → listas, com bolinha colorida e abertas carregadas). O cabeçalho é só o
   título da seção (Sora 20px) com o breadcrumb da pasta/lista; as seções não ficam mais em abas no
   topo. "Todas as tarefas" = `?todas=1` (`carregarAbertas`: tudo que não está concluído).
@@ -1490,7 +1487,7 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
   a antiga seção "Views salvas" da coluna esquerda. Desenho aprovado no protótipo `/dev/prototipo-views`
   (branch `prototipo-views-na-pasta`, já apagado).
   - **Escopo** (`escopoDaSelecao` em `src/lib/viewsTarefas.js`): pasta do cliente (vale para a pasta e as
-    listas dela), "Minhas" ou "Todas". Cycles e lista solta não têm escopo: só as 4 padrão, sem salvar.
+    listas dela), "Minhas" ou "Todas". Lista solta não tem escopo: só as 4 padrão, sem salvar.
   - **Abas** (`AbasViews` em `BarraViews.jsx`): as 4 padrão (Lista, Quadro, Calendário, Gantt; a Planilha saiu em 2026-10-26 por repetir a Lista, e a linha `padrao_tipo = 'planilha'` que o check da 110 ainda aceita não é mais criada)
     e depois as salvas do escopo, mais "+ Visualização". As padrão também são linhas de `tarefas_views` (a 113 trava nelas dono, escopo, pasta e padrao_tipo; só nome e config mudam)
     (`padrao_tipo`), criadas na 1ª vez que alguém salva uma (`salvarViewPadrao`): qualquer pessoa edita,
@@ -1499,7 +1496,7 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
     A aba ativa vai na URL (`?view=lista` nas padrão, `?view=<uuid>` nas salvas) e fica lembrada por
     escopo em `localStorage` (`tarefas.viewAtiva.<escopo>`).
   - **config** (jsonb): `{ tipo, agrupar, subtarefas, responsaveis[], concluidas, filtros }`;
-    `normalizarConfig` também lê o formato antigo (view/filtroResp/mostrarConcluidas/etiqueta).
+    `normalizarConfig` também lê o formato antigo (view/filtroResp/mostrarConcluidas).
   - **Rascunho:** a tela mostra o rascunho da view ativa (`rascunhoView` em `Tarefas.jsx`). Mexer pela
     barra (`FerramentasView`) só muda a tela e acende o botão dividido "Salvar visualização ▾" (salvar,
     Ctrl+Enter fora de campos; salvar como nova; reverter). A sidebar de configurações
@@ -1519,7 +1516,7 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
     `{ op, grupos: [{ op, regras: [{ campo, operador, valor }] }] }`. Condição conforme o tipo do campo
     (opção, lista, data com períodos/antes/depois/atrasada, número, texto); E/OU dentro do grupo e entre
     grupos (1º "Onde", 2º seletor, 3º+ o mesmo E/OU em texto); regra incompleta não filtra. Somam (E) com
-    os da barra e são rascunho da view, como a barra. A etiqueta saiu da barra e virou campo daqui. No campo Lista cada
+    os da barra e são rascunho da view, como a barra. No campo Lista cada
     opção mostra a pasta (cliente) ao lado e a busca acha pela lista, pela pasta ou pelo projeto, sem acento (`opcoesDeLista`). Em Todas e Minhas há também o campo
     **Squad** (squad do cliente: lista → pasta → `projects_v2.squad`, via `ctx.squadDe` em `passaFiltros`; campos por escopo em
     `camposDoEscopo`).
@@ -1545,7 +1542,7 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
     coluna, a primeira seta congela a ordem da tela como manual, tira a ordenação e então move.
   - **Tabela de subtarefas no painel da tarefa (15/12/2026, pedido do Matheus, `SubtarefasTabela.jsx`):** cada subtarefa é
     uma linha com colunas editáveis (as células da Lista). Catálogo em `COLUNAS_SUBTAREFAS` (`viewsTarefas.js`): Prioridade,
-    Vencimento e Responsável vêm por padrão, as demais (tipo, dificuldade, departamento, etiquetas, status…) entram pelo "+" do
+    Vencimento e Responsável vêm por padrão, as demais (tipo, dificuldade, departamento, status…) entram pelo "+" do
     cabeçalho, com o mesmo `EditorColunas` da Lista. Clicar no título da coluna classifica (sobe → desce → ordem manual).
     Colunas e classificação são de quem usa (`localStorage['tarefas.subtarefas.colunas' | '.ordenar']`), iguais em todas as
     tarefas; a ordem manual (arrastar pela alça, ou ↑ ↓ com ela em foco) grava `posicao` e vale para o time e para a Lista.
@@ -1601,8 +1598,6 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
     Recolhidas); em Separar, Quadro/Calendário/Gantt mostram o pai (`ctx.nomePai`).
 - **Paridade com o Plane (migration 095, 2026-10-16).** Reimplementado do zero a partir do que o
   repositório do Plane faz (o código dele é AGPL-3.0, nada foi copiado):
-  - **Etiquetas** (`tarefas_etiquetas` + `tarefas_itens.etiquetas uuid[]`; o `tags` do ClickUp segue à parte), filtro na barra,
-    chips no quadro.
   - **Relações** (`tarefas_relacoes`: bloqueia, duplica, relacionada; o inverso é calculado na tela).
     Sincronizadas com o ClickUp desde a migration 126 (dependência / link; ver "Relações ⇄ ClickUp").
     O formulário (`ListaRelacoes`) oferece também "Bloqueada por" (`linhaRelacao` grava "alvo bloqueia esta") e
@@ -1625,14 +1620,9 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
     atribuição escrevem em `notifications` (`tarefa_comentario`, `tarefa_atribuida`, link `/tarefas?tarefa=`).
   - **Views compartilhadas** (`tarefas_views`, `acesso` publica/privada). Desde a migration 112 são as
     abas da pasta; ver "Visualizações (views) dentro da pasta" acima.
-  - **Pages** (`?aba=paginas&pagina=<id>`, `tarefas_paginas`, `usePaginas`, `PaginasView`): markdown com
-    barra de formatação, subpáginas, cliente, privada/do time, bloqueio (só o dono edita),
-    arquivo, salvamento automático e **versões** (`tarefas_paginas_versoes`, guarda o texto anterior se
-    a última versão tem +5 min).
   - **Analytics** (`?aba=analytics`): RPC `vertatask_analytics(p_dias)` devolve tudo em um JSON (abertas,
-    atrasadas, criadas/concluídas por dia, tempo médio, por status/prioridade/pessoa/cliente, cycles).
+    atrasadas, criadas/concluídas por dia, tempo médio, por status/prioridade/pessoa/cliente).
   - **Gantt** como visão ao lado de Lista/Quadro/Calendário (a Planilha também veio daqui e saiu em 2026-10-26).
-  - **Cycles:** editar (nome, datas, objetivo, responsável) e "Mover pendentes" para outro cycle.
   - **Intake:** adiar (volta à fila na data), marcar duplicada, contato de quem pediu, link público
     `/pedido/:token` (`api/intake-publico.js`, edge, `client_share_token`, 8 pedidos/hora por cliente) e entrada
     automática por `api/_intake.js` (`registrarIntake`, idempotente por `origem_ref`) quando o cliente
@@ -1652,13 +1642,13 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
     `localStorage` (`pedido.rascunho.<token>`) e nome/contato lembrados (`pedido.contato`). POST sem `tipo`
     (formato antigo) continua aceito.
   - **Não portado de propósito:** pontos de estimativa (usamos `estimativa_min`), rascunhos, sticky notes,
-    favoritos, webhooks/API pública, importadores e editor rich text (Pages usa markdown).
+    favoritos, webhooks/API pública, importadores.
 - **Templates (construtor, 2026-10-22, migrations 107/108):** receita reutilizável de uma entrega
   (ex.: "Criação de Landing Page") aplicada na lista de um cliente. Substituiu os Modules e o antigo
   "Modelo de tarefa" (que guardava uma tarefa só, com subtarefas só de título).
   - **Dados:** `tarefas_modelos` (`nome`, `descricao`, `itens` jsonb, `dono_id`, `updated_at`; RLS do time,
     realtime). `itens` é uma árvore tarefa → subtarefas; cada item tem os atributos da tarefa
-    (descrição, prioridade, tipo, dificuldade, departamento[], estimativa, etiquetas, checklists), o
+    (descrição, prioridade, tipo, dificuldade, departamento[], estimativa, checklists), o
     **prazo relativo** (`inicio_dia`/`vencimento_dia` em **dias úteis** depois da data de início; D+0 =
     o próprio dia), a **regra de responsável** (`responsavel.modo`: `departamento` = pessoa que o squad
     do cliente designou ao departamento em `squads.department_assignments`, com o alias
@@ -1720,7 +1710,7 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
     checklists no painel lateral, e o X tira a linha (e as subtarefas dela). Os ajustes ficam num mapa por
     item por cima do cálculo do template, então trocar data ou cliente recalcula o resto sem perder o que foi
     mexido; "desfazer N ajustes" e "trazer de volta N removidas" voltam ao calculado. `aplicarTemplate` em
-    `Tarefas.jsx` cria pais antes dos filhos via `criarTarefa` (que aceita `etiquetas` e `checklists`), grava
+    `Tarefas.jsx` cria pais antes dos filhos via `criarTarefa` (que aceita `checklists`), grava
     as dependências como `bloqueia` em `tarefas_relacoes` e abre a lista (e a tarefa, se o template tem uma
     raiz só). Tudo segue para o ClickUp pela outbox.
   - Entradas: item "Templates" na coluna do VertaTask, botão "Templates" no cabeçalho de Tarefas
@@ -1835,7 +1825,7 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
     massa diz quantas). A comparação usa o instante que o push manda (sem hora = 04:00 de São
     Paulo, `dataClickUp`); mudou um, mude o outro.
 - **Indicadores no topo da área de tarefas (2026-12-07, pedido do Matheus):** entre a barra da view e o conteúdo (Lista,
-  Quadro, Calendário e Gantt; fora de Cycles e do modo Arquivadas) há três cartões, `src/components/Tarefas/IndicadoresTarefas.jsx`
+  Quadro, Calendário e Gantt; fora do modo Arquivadas) há três cartões, `src/components/Tarefas/IndicadoresTarefas.jsx`
   com as regras puras em `src/lib/indicadoresTarefas.js` e textos em `tarefasIndicadores`. Seguem os filtros da tela (escopo, busca,
   responsáveis e filtros avançados), sempre com as concluídas (`itensIndicadores`/`filtrarParaIndicadores` no `AreaTarefas`).
   **Tarefas finalizadas hoje** = `data_conclusao` hoje (dia de São Paulo), de qualquer vencimento, contra o que falta do dia (abertas
@@ -1881,7 +1871,7 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
   foto) e subtarefas. **Clicar numa tarefa ou subtarefa** abre um painel (à direita; tela cheia no celular) com status,
   responsáveis, datas, descrição (markdown), checklists, anexos (pré-visualização pelo `AnexoPreview`) e subtarefas; esses
   dados vêm só ao abrir (`?token&tarefa=<id>`, que recusa tarefa fora das listas do link; anexo do Storage sai com URL
-  assinada de 1 h, o do ClickUp com o link de lá). Comentários e campos internos (tipo, dificuldade, estimativa, etiquetas)
+  assinada de 1 h, o do ClickUp com o link de lá). Comentários e campos internos (tipo, dificuldade, estimativa)
   não saem. Tabela `tarefas_links_publicos` (token uuid,
   `lista_id` ou `pasta_id`, `ativo`, `acessos`/`ultimo_acesso_at` pela RPC `tarefas_link_publico_acesso`; RLS do time): um
   link ativo por lista/pasta (índices únicos parciais); desativar corta na hora e criar de novo gera outro token.
@@ -1907,7 +1897,7 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
   carga, recuperação e realtime) e desfazer só as traz de volta, sem nada ir ao banco nem ao ClickUp. Um aviso novo, fechar o
   aviso no ✕, sair do VertaTask ou fechar a aba gravam na hora o que estava pendente (fechar a aba é melhor esforço: se o
   navegador cortar a chamada, a tarefa só não é apagada). Concluir/datas desfeitos passam duas vezes pela outbox (vai e volta
-  no ClickUp). Sprints e templates não têm o aviso.
+  no ClickUp). Templates não têm o aviso.
 - **Tarefas recorrentes (2026-12-04, pedido do Matheus, migration 152):** no modelo do ClickUp. A regra fica no calendário
   do vencimento (botão **Repetir** no rodapé, em Lista, Quadro, painel da tarefa e tarefa nova), que troca o calendário pelo
   editor no mesmo popover (`src/components/Tarefas/Recorrencia.jsx`): vencimento, agenda (Diária, Semanal no dia do
@@ -1915,7 +1905,7 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
   a cada N dias/semanas com dias da semana/meses/anos), **Recorrer** ao concluir ou no cronograma, Criar nova tarefa (padrão;
   desmarcado reabre a mesma com as datas novas), pular fins de semana, repetir sempre / N vezes / até uma data, status da
   próxima e o que levar (descrição, responsáveis, checklists com ou sem os itens marcados, subtarefas com as datas andando
-  junto, etiquetas e tags, campos, seguidores, relações; comentários, histórico, tempo e anexos ficam na concluída: os anexos
+  junto, tags, campos, seguidores, relações; comentários, histórico, tempo e anexos ficam na concluída: os anexos
   saíram na migration 155, porque os do ClickUp sumiam da nova na 1ª leitura e os locais apontavam para arquivo apagado), com a
   prévia das próximas 3 datas. A tarefa viva mostra o ↻ ao lado da data (`IconeRecorrencia`).
   - **Quem recorre é o banco:** `tarefas_itens.recorrencia` (jsonb, formato no cabeçalho da 152) e o trigger
@@ -2061,50 +2051,6 @@ tarefa de um cliente fica na pasta/lista dele. Ver "Templates" abaixo e a migrat
     envios e avisa que o rastro da volta não está ligado. Preview sem login: `/dev/sincronizacao` (só em DEV, dados em
     memória no formato dos incidentes; o hook lê `window.__DEV_SYNC`).
 - **Ainda não feito:** ligar a Central de Otimizações e o playbook ao Intake, e a decisão sobre desligar o ClickUp.
-
-#### Sprints (`/tarefas?aba=sprints`, 2026-11-06, migrations 128 e 129)
-
-O formato do Sprints do ClickUp (planejar → confirmar o compromisso → acompanhar → tratar o transbordo), organizado do jeito
-que o Matheus pediu: **cada squad tem a sua sprint na semana, com as pessoas escolhidas para ela; a sprint começa pelas metas;
-cada meta é explodida em atividades e o % sai delas**. Na pasta Sprint do ClickUp as listas semanais existem mas têm 0 tarefas
-(conferido com `include_timl` em 06/11/2026), então a numeração continua de lá (Sprint 30 → 31) e nada é sincronizado de volta.
-
-- **Tabelas:** `tarefas_sprints` (uma por squad e semana: `squad_id`, número único por squad), `tarefas_sprint_pessoas` (quem
-  compõe o squad naquela sprint: risco, dias e horas por dia, confirmação, retro e o retrato do resultado; a coluna `objetivo`
-  da 128 não é mais usada), `tarefas_sprint_metas` (título, como saber que bateu, dono, cliente, decisão, retrato do %,
-  `continua_de`) e `tarefas_sprint_itens` (a tarefa que a pessoa assumiu, com `meta_id`; é tabela à parte porque a mesma tarefa
-  passa por várias sprints). RLS do time e realtime. **Nada disso entra na outbox**: quem está em qual sprint fica só aqui.
-  Status, responsável, estimativa e a tarefa criada dentro da meta são `tarefas_itens` e seguem para o ClickUp como sempre.
-- **Regras puras** em `src/lib/sprints.js`, dados em `src/hooks/useSprints.js` (o parâmetro `banco` é o único ponto que fala
-  com o Supabase; o harness usa um em memória). As transações são RPCs: `tarefas_sprint_confirmar`, `_reabrir`, `_concluir`
-  (a conta é `planoDeFechamento`, na tela; a RPC só aplica).
-- **Telas** (`SprintsView` + `SprintMetas`, `SprintBacklog`, `SprintPlanejar`, `SprintAcompanhar`, `SprintFechar`,
-  `SprintComum`), com URL `?aba=sprints&squad=<id>&sprint=<id>&pessoa=<id|time>&modo=planejar|acompanhar|fechar`. Sem `pessoa` =
-  metas, que é a tela principal; `time` = uma linha por pessoa. O modo padrão segue a fase (`faseDaSprint`: futura → planejar,
-  ativa → acompanhar, passou da data sem concluir → fechar).
-- **% da meta** (`progressoDaMeta`): atividades concluídas sobre o total, **por atividade e não por hora** (só ~23% das abertas
-  têm estimativa). Removida e `antecipada` ficam de fora; a mesma tarefa com duas pessoas conta uma vez. Meta sem atividade é 0%.
-  Depois de concluída vale o retrato gravado (`resultado_*`), que não muda se a tarefa for reaberta.
-- **Escolher atividade** (`SprintBacklog`): por padrão só tarefas de quem está no squad e de clientes deste squad ou sem squad
-  (lista → pasta → `projects_v2.squad`, `ctx.squadDe`); a aba "Todas" abre o resto. Fica com o responsável que já está no squad;
-  sem ninguém do squad, vai para a pessoa escolhida no topo, que passa a ser responsável. "Criar atividade" cria a tarefa na
-  lista escolhida (a "Geral" do cliente da meta vem marcada), vencendo no último dia útil da sprint.
-- **Pessoa nos dois squads** (André e Bárbara em 06/11/2026): a capacidade é uma só. `resumoDaPessoa` recebe `outrosMin` (o que
-  ela assumiu nas sprints de outros squads que cruzam a semana) e a barra soma; mudar dias ou horas grava nas duas linhas
-  (`acoes.capacidade`). Tarefa e média de entrega continuam separadas por squad.
-- **Horas:** `minutosDaTarefa` segue o motor do Atividades (estimativa > tipo > dificuldade > padrão, config de
-  `action=config`), mudou um, mude o outro; o `~` marca as inferidas. Capacidade = dias × horas por dia; a marca da barra é a
-  folga de 15% (`FOLGA_RECOMENDADA`).
-- **Confirmar** (por pessoa ou o squad inteiro) grava `min_compromisso` por item e trava o combinado. Depois disso, entrar vira
-  `fora_do_plano`, sair vira `removida_em` (fica no relatório) e reestimar não muda o combinado. Só reabre antes do início.
-- **Concluir** é por squad: grava `resultado` em cada item, o retrato das metas e das pessoas (daí saem a média de entrega e o
-  "do combinado, saiu"), cria a próxima sprint do squad se não existir e leva as abertas com `origem = 'transbordo'`, salvo as
-  marcadas para o backlog. Meta que não bateu continua na próxima (`continua_de`, com as atividades que transbordaram), salvo
-  "Encerra aqui". Tarefa concluída antes do início da sprint é `antecipada` e não conta.
-- **Sugestão de data** (`sugerirSprint`): segunda seguinte, com a duração da sprint mais recente (o Matheus criou a 31 de segunda a
-  sexta, o ClickUp usa até domingo); o número é o do outro squad na mesma semana, senão o maior + 1.
-- `Cycles` continua no menu, sem nenhuma linha em `tarefas_ciclos`, e a coluna "Sprints" da Lista ainda é o `ciclo_id`.
-- Sem login: `/dev/sprints` (só em DEV, em memória, com os dois squads; `?hoje=AAAA-MM-DD` simula o dia e `window.__hoje` muda sem recarregar).
 
 #### Lista pessoal e timer das tarefas (2026-11-26, migration 145, pedido do Matheus)
 

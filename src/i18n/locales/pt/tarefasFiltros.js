@@ -11,8 +11,6 @@ export default {
     tipo: 'Tipo de tarefa',
     dificuldade: 'Dificuldade',
     departamento: 'Departamento',
-    etiquetas: 'Etiquetas',
-    ciclo: 'Cycle (Sprint)',
     lista: 'Lista',
     squad: 'Squad',
     estimativa: 'Estimativa (horas)',

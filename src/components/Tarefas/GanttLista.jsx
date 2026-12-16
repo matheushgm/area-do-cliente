@@ -13,7 +13,7 @@ import { diasUteisEntre } from '../../lib/templates'
 import { diasDaTarefa } from '../../lib/gantt'
 import { useI18n } from '../../i18n'
 
-export const LARGURA_COLUNA = { status: 120, resp: 96, inicio: 96, venc: 96, duracao: 84, prio: 100, estim: 96, tipo: 140, sprint: 120, cliente: 140, criada: 96, concluida: 96 }
+export const LARGURA_COLUNA = { status: 120, resp: 96, inicio: 96, venc: 96, duracao: 84, prio: 100, estim: 96, tipo: 140, cliente: 140, criada: 96, concluida: 96 }
 const NOME = { padrao: 300, min: 180, max: 600 }
 const CHAVE_NOME = 'tarefas.gantt.larguraNome'
 const lerNome = () => { try { const v = Number(localStorage.getItem(CHAVE_NOME)); return v >= NOME.min && v <= NOME.max ? v : NOME.padrao } catch { return NOME.padrao } }

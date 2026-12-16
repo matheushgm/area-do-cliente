@@ -21,8 +21,6 @@ export const CAMPOS_FILTRO = [
   { key: 'tipo', label: 'Tipo de tarefa', tipo: 'opcao', vazio: true },
   { key: 'dificuldade', label: 'Dificuldade', tipo: 'opcao', vazio: true },
   { key: 'departamento', label: 'Departamento', tipo: 'multi' },
-  { key: 'etiquetas', label: 'Etiquetas', tipo: 'multi' },
-  { key: 'ciclo', label: 'Cycle (Sprint)', tipo: 'opcao', vazio: true },
   { key: 'lista', label: 'Lista', tipo: 'opcao' },
   // squad do cliente da tarefa (lista → pasta → projeto → squad); dentro de uma pasta é um só
   { key: 'squad', label: 'Squad', tipo: 'opcao', vazio: true, escopos: ['minhas', 'todas'] },
@@ -46,7 +44,7 @@ export const campoFiltro = (k) => CAMPOS_FILTRO.find((c) => c.key === k) || null
 // Os `label` acima ficam em português (são a referência); a tela mostra estes, traduzidos.
 export const rotuloCampoFiltro = (k) => (campoFiltro(k) ? t(`tarefasFiltros.campo.${k}`) : k)
 export const rotuloPeriodo = (k) => (PERIODOS.some(([p]) => p === k) ? t(`tarefasFiltros.periodo.${k}`) : k)
-/** Campos oferecidos no escopo da view ('pasta' | 'minhas' | 'todas'; sem escopo = Cycles, lista solta). */
+/** Campos oferecidos no escopo da view ('pasta' | 'minhas' | 'todas'; sem escopo = lista solta). */
 export const camposDoEscopo = (escopo) => CAMPOS_FILTRO.filter((c) => !c.escopos || c.escopos.includes(escopo))
 export const operadoresDe = (c) => (c ? OPERADORES[c.tipo]
   .filter(([k]) => (k !== 'atrasada' || c.atrasada) && (!['definido', 'vazio'].includes(k) || c.tipo !== 'opcao' || c.vazio))
@@ -94,8 +92,6 @@ function valorDe(it, campo, ctx) {
     case 'tipo': return (it.tipo_tarefa || '').trim() || null
     case 'dificuldade': return (it.dificuldade || '').trim() || null
     case 'departamento': return it.departamento || []
-    case 'etiquetas': return it.etiquetas || []
-    case 'ciclo': return it.ciclo_id || null
     case 'lista': return it.lista_id
     case 'squad': return ctx?.squadDe?.(it) || null
     case 'estimativa': return it.estimativa_min ? it.estimativa_min / 60 : null
@@ -193,9 +189,9 @@ function opcoesDeLista(listas, pastas, projetos) {
     .sort((a, b) => (a.detalhe || '\uffff').localeCompare(b.detalhe || '\uffff', 'pt-BR') || a.label.localeCompare(b.label, 'pt-BR'))
 }
 
-/** Opções de valor do campo (com cor quando houver). ctx = { statuses, membros, etiquetas, ciclos, listas, pastas, projetos, squads }.
+/** Opções de valor do campo (com cor quando houver). ctx = { statuses, membros, listas, pastas, projetos, squads }.
  *  `detalhe` aparece apagado ao lado do rótulo e `busca` é o texto pesquisado (padrão: o rótulo). */
-export function opcoesDoCampo(campo, { statuses = [], membros = [], etiquetas = [], ciclos = [], listas = [], pastas = [], projetos = [], squads = [] } = {}) {
+export function opcoesDoCampo(campo, { statuses = [], membros = [], listas = [], pastas = [], projetos = [], squads = [] } = {}) {
   switch (campo) {
     case 'status': return statuses.map((s) => ({ value: s.key, label: rotuloStatus(s.label || s.key), cor: s.cor, busca: `${rotuloStatus(s.label || s.key)} ${s.label || s.key}` }))
     case 'prioridade': return PRIORIDADES.map((p) => ({ value: p.key, label: rotuloPrioridade(p.key), cor: p.cor, bandeira: true }))
@@ -203,8 +199,6 @@ export function opcoesDoCampo(campo, { statuses = [], membros = [], etiquetas = 
     case 'tipo': return TIPOS_TAREFA.map((x) => ({ value: x.key.trim(), label: rotuloTipoTarefa(x.key), cor: x.cor, busca: `${rotuloTipoTarefa(x.key)} ${x.key.trim()}` }))
     case 'dificuldade': return DIFICULDADES.map((d) => ({ value: d.key, label: rotuloDificuldade(d.key), cor: d.cor }))
     case 'departamento': return DEPARTAMENTOS.map((d) => ({ value: d, label: rotuloDepartamento(d), busca: `${rotuloDepartamento(d)} ${d}` }))
-    case 'etiquetas': return etiquetas.map((e) => ({ value: e.id, label: e.nome, cor: e.cor }))
-    case 'ciclo': return ciclos.map((c) => ({ value: c.id, label: c.nome }))
     case 'lista': return opcoesDeLista(listas, pastas, projetos)
     case 'squad': return squads.map((s) => ({ value: s.id, label: [s.emoji, s.name].filter(Boolean).join(' ') }))
     default: return []
