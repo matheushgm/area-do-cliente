@@ -4,7 +4,8 @@
 // Workspace (profiles.google_chat_id), lista as reuniões do Meet que ela organizou e terminaram nas
 // últimas 26 h, registra as novas em meet_reunioes e trata as que esperam transcrição:
 //   transcrição pronta + cliente achado → ata + mensagem ao Account Manager (api/_meet.js)
-//   pronta sem cliente → `sem_cliente` (convidado de fora) ou `interna` (só gente da casa)
+//   pronta sem cliente → `sem_cliente` (alguém de fora convidado ou presente) ou `interna` (só gente da casa)
+//   título cita o cliente, mas só o time participou → `sem_cliente`: alguém decide se é ata dele
 //   com anotações do Gemini: a ata é elas na íntegra (api/_ata_anotacoes.js), mesmo havendo transcrição
 //   sem nenhuma das duas 1 h depois do fim, ou não ficou pronta em 24 h → `sem_transcricao`
 //   com anotações que o Google não deixou ler → `sem_transcricao` com `erro` começando por SEM_ACESSO
@@ -13,7 +14,7 @@
 import { sb } from './_http.js'
 import {
   tokenDe, reunioesEncerradas, reunioesDaAgenda, detalhesDaReuniao, transcricaoDaReuniao, criarAtaDaReuniao,
-  perfisAtivos, dominiosExternos, clientesDaReuniao, mapaDeDominios, participantesDaReuniao, anotacoesDaReuniao, textoDasAnotacoes, gravacoesDaReuniao, AVISO_ANOTACOES,
+  perfisAtivos, dominiosExternos, genteDeFora, clientesDaReuniao, mapaDeDominios, participantesDaReuniao, anotacoesDaReuniao, textoDasAnotacoes, gravacoesDaReuniao, AVISO_ANOTACOES,
 } from './_meet.js'
 
 const MAX_ATAS = 3
@@ -102,6 +103,7 @@ async function contexto(pessoas) {
     casa: [...new Set(pessoas.map((p) => p.email.split('@')[1].toLowerCase()))],
     mapa: mapaDeDominios(dom),
     projetos: projetos || [],
+    membros: await perfisAtivos(),
   }
 }
 
@@ -131,7 +133,7 @@ async function materialDaReuniao(r) {
  * Gera a ata (ou marca o motivo de não gerar) de cada reunião da fila. `avisar`: mensagem ao Account Manager.
  * Para quando chega a `maxIA` atas escritas pela IA ou ao instante `ate`; o resto fica para a próxima chamada.
  */
-async function tratarFila(fila, { casa, mapa, projetos }, resumo, { avisar, maxIA = Infinity, ate = Infinity }) {
+async function tratarFila(fila, { casa, mapa, projetos, membros }, resumo, { avisar, maxIA = Infinity, ate = Infinity }) {
   const marcar = (r, patch) => sb(`/meet_reunioes?id=eq.${enc(r.id)}`, { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ ...patch, updated_at: new Date().toISOString() }) })
   let comIA = 0
   for (const r of fila) {
@@ -148,8 +150,12 @@ async function tratarFila(fila, { casa, mapa, projetos }, resumo, { avisar, maxI
 
       const dominios = dominiosExternos(r.convidados || [], casa)
       // cliente já posto na linha (histórico conferido antes de gerar) vale mais que o título e o domínio
-      const clientes = r.project_id ? [r.project_id] : clientesDaReuniao({ dominios, titulo: r.titulo }, mapa, projetos)
-      if (!clientes.length && !dominios.length) { await marcar(r, { status: 'interna', links: null }); resumo.internas++; continue }
+      let clientes = r.project_id ? [r.project_id] : clientesDaReuniao({ dominios, titulo: r.titulo }, mapa, projetos, membros.map((m) => m.name))
+      const nomes = t.nomes || [...new Set(await buscarNomes())]
+      const fora = genteDeFora({ convidados: r.convidados || [], nomes, casa, membros })
+      const soDoTime = clientes.length > 0 && !r.project_id && !fora.convidado && !fora.entrou
+      if (soDoTime) clientes = []
+      if (!clientes.length && !soDoTime && !dominios.length && !fora.entrou) { await marcar(r, { status: 'interna', links: null }); resumo.internas++; continue }
 
       let anotacoes = null
       if (a.estado === 'pronta') {
@@ -175,7 +181,6 @@ async function tratarFila(fila, { casa, mapa, projetos }, resumo, { avisar, maxI
       if (!clientes.length) { await marcar(r, { status: 'sem_cliente', ...pronto }); resumo.sem_cliente++; continue }
       if (!anotacoes && comIA >= maxIA) { resumo.aguardando++; continue }
       if (!anotacoes) comIA++
-      const nomes = t.nomes || [...new Set(await buscarNomes())]
       await criarAtaDaReuniao({ ...r, ...pronto }, clientes, { nomes, avisar })
       resumo.atas++
     } catch (e) {

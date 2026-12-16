@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { paraAta, pessoaPeloNome, montarPrompt } from '../api/_ata_ia.js'
 import { ataParaOutroCliente, transferirAta, ligarProjetos } from '../api/_ata_transferir.js'
-import { anotacoesDaReuniao, transcricaoDaReuniao, textoDasAnotacoes, gravacoesDaReuniao, cardDaAta, clientesDaReuniao, dominiosExternos, textoDaTranscricao } from '../api/_meet.js'
+import { anotacoesDaReuniao, transcricaoDaReuniao, textoDasAnotacoes, gravacoesDaReuniao, cardDaAta, clientesDaReuniao, dominiosExternos, genteDeFora, textoDaTranscricao } from '../api/_meet.js'
 
 const membros = [
   { id: 'a', name: 'Matheus Martins' }, { id: 'b', name: 'Matheus de Assis' }, { id: 'c', name: 'Bárbara Luiza' },
@@ -89,6 +89,36 @@ for (const [titulo, dominios, esperado] of [
   ['FUP MKT: Nomus <> Verta', [], []],
   ['Verta', [], ['casa']],
 ]) assert.deepEqual(clientesDaReuniao({ dominios, titulo }, bv, projetos), esperado, titulo)
+
+// Nome curto: os clientes e os títulos como o time escreve. Na dúvida, [] (alguém escolhe na tela).
+const cadastro = [
+  'Doutor Natã (NJR SAUDE)', 'Empório Kids e Teen', 'Medicalsys Healthtech', 'Única Distribuidora / Casa do Sindico', 'Agência Fábulla',
+  'TUDO MED TECNOLOGIA SAUDE E BEM ESTAR LTDA', 'Tudo Móvel', 'BUZZLEAD TECNOLOGIA E MARKETING LTDA', 'ELEVE TECNOLOGIA LTDA', 'Bio Cosméticos',
+  'Clínica Vital', 'Multichat360', 'WJK Travel ', 'Agil Ops', 'Complexo Agro Jurídico', 'Vitae Medical Concierge', 'Cical Honda', 'Nectar Crm',
+  'Nomus ERP', 'Dr. Jorge Pinho', 'Dr. Eduardo Moura', 'Gym Clean', 'BOA VIDA INCORPORADORA LTDA', 'Casa da Vista (Boa Vida Stays)', 'Nacional Kart', 'Verta',
+].map((n) => ({ id: n, company_name: n }))
+for (const [titulo, nome] of [
+  ['Estratégia: Dr. Natã Júnior <> Verta', 'Doutor Natã (NJR SAUDE)'], ['FUP MKT: Empório Kids <> Verta', 'Empório Kids e Teen'],
+  ['RTE - Medicalsys <> Verta', 'Medicalsys Healthtech'], ['FUP Vendas: Grupo Única & Verta', 'Única Distribuidora / Casa do Sindico'],
+  ['Reunião Rev & Fábulla', 'Agência Fábulla'], ['Reunião Tudomed & Verta', 'TUDO MED TECNOLOGIA SAUDE E BEM ESTAR LTDA'],
+  ['Reunião comercial TUDO MED <> Verta', 'TUDO MED TECNOLOGIA SAUDE E BEM ESTAR LTDA'], ['Treinamento Comercial TudoMóvel', 'Tudo Móvel'],
+  ['Reunião Buzzlead & Verta', 'BUZZLEAD TECNOLOGIA E MARKETING LTDA'], ['Reunião: Thiago (Eleve) e Eduardo (Verta)', 'ELEVE TECNOLOGIA LTDA'],
+  ['Reunião Rev & Bio Cosméticos', 'Bio Cosméticos'], ['Reunião Rev & Vital', 'Clínica Vital'], ['Reunião Multichat & Rev', 'Multichat360'],
+  ['Reunião comercial - Multichat360 & Verta', 'Multichat360'], ['Reunião semanal - WJK & Verta', 'WJK Travel '], ['KickOff: AgilOps e Verta', 'Agil Ops'],
+  ['Kick-off l Complexo Agro e Verta', 'Complexo Agro Jurídico'], ['Meeting <> Vitae Medical <> Verta', 'Vitae Medical Concierge'],
+  ['FUP: Cical <> Rev', 'Cical Honda'], ['Nectar <> Verta', 'Nectar Crm'], ['FUP MKT: Nomus <> Verta', 'Nomus ERP'],
+  ['FUP MKT: Dr. Eduardo Moura <> Verta', 'Dr. Eduardo Moura'], ['HandOff: GymClean e Verta', 'Gym Clean'],
+  // do time, do grupo de quatro projetos, ex-clientes e agenda pessoal
+  ['1o1: Eduardo Moura e Mário'], ['Reunião Rev & Boa Vida'], ['FUP MKT: Nacional + Universo <> Verta'], ['FUP MKT - Niko Niko & Verta'],
+  ['Reunião Damas & Verta - Clinica Vivantis'], ['Reunião Estratégica: Dra. Ana Paula e Verta'], ['Daily - Squad: Zero Churn'], ['Consulta Dr. Bruno Naves'],
+  ['Analises dos Clientes de Assessoria'], ['Estudo'], ['VERTA: TUTORIA COMERCIAL - SEMANAL'],
+]) assert.deepEqual(clientesDaReuniao({ dominios: [], titulo }, {}, cadastro, ['Eduardo Moura']), nome ? [nome] : [], titulo)
+
+// De fora: pelo convite (agenda do Google não conta) ou por quem entrou (o time e o robô de notas não contam).
+const deFora = (convidados, nomes) => Object.values(genteDeFora({ convidados, nomes, casa: ['rev.com'], membros }))
+assert.deepEqual(deFora([], ['Matheus Martins', 'Natã Júnior']), [false, true])
+assert.deepEqual(deFora(['a@rev.com', 'x@group.calendar.google.com'], ['Matheus Martins', 'Fireflies.ai Notetaker Mario']), [false, false])
+assert.deepEqual(deFora(['ana@gmail.com'], ['ana@gmail.com']), [true, false])
 
 // Transcrição: falante e horário relativo ao início.
 assert.equal(
@@ -211,6 +241,13 @@ assert.ok(!semAnotacoes(novo) && !semAnotacoes(classico))
   escritas.length = 0
   await gerarHistorico()
   assert.equal(escritas.find(([, c]) => c.startsWith('/meeting_minutes'))[2].project_id, 'outro')
+
+  // Título cita o cliente, mas só gente da casa: não vira ata sozinha (apareceria no portal dele).
+  fila = [{ ...registradas[0], id: 'r1', convidados: ['victor.zampieri@x'] }]
+  escritas.length = 0
+  assert.deepEqual((({ atas, sem_cliente, internas }) => [atas, sem_cliente, internas])(await gerarHistorico()), [0, 1, 0])
+  assert.ok(!escritas.some(([, c]) => c.startsWith('/meeting_minutes')))
+  assert.equal(escritas.at(-1)[2].status, 'sem_cliente')
 
   // Muitas reuniões no mês: confere as já vistas em lotes (a URL tem tamanho máximo) e não registra de novo.
   doMeet = Array.from({ length: 120 }, (_, i) => ({ name: `conferenceRecords/${i}`, startTime: '2026-05-01T13:00:00Z', endTime: '2026-05-01T14:00:00Z' }))

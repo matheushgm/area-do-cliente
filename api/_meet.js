@@ -7,8 +7,9 @@
 //
 // Cliente da reunião: os projetos citados no título do evento (mais de um = uma ata ligada a todos), senão
 // o domínio do e-mail dos convidados (aprendido em meet_dominios quando alguém do time escolhe na tela).
-// Domínio de vários projetos (o stakeholder tem mais de um) ou nada: com convidado de fora vira
-// `sem_cliente` (alguém escolhe na tela de atas); só gente da casa, `interna`.
+// Domínio de vários projetos (o stakeholder tem mais de um) ou nada: se alguém de fora foi convidado ou entrou,
+// vira `sem_cliente` (alguém escolhe na tela de atas); só gente da casa, `interna`. Título que cita o cliente numa
+// conversa só do time também é `sem_cliente`: a ata apareceria no portal dele sem ninguém decidir.
 //
 // Partes puras no topo (testadas em scripts/ata_ia.check.mjs); o resto fala com o Google e o banco.
 import { sb } from './_http.js'
@@ -45,16 +46,51 @@ export function dominiosExternos(emails, dominiosCasa) {
   return [...new Set(emails.map(dominioDe).filter((d) => d && !casa.has(d) && !DOMINIOS_GENERICOS.has(d)))]
 }
 
-// "Casa da Vista (Boa Vida Stays)" e "Boa Vida Incorporadora LTDA" também valem sem o parêntese e sem o LTDA.
-const nomesDoProjeto = (nome) => [nome, String(nome || '').replace(/\(.*?\)/g, ' ').replace(/\bltda\b\.?/gi, ' ')]
+const ROBO = /notetaker|fireflies/i
 
-/** Ids dos projetos citados no título, na ordem em que aparecem. Nome dentro de outro maior não conta duas vezes. */
-export function projetosNoTitulo(titulo, projetos) {
+/** Quem é de fora: `convidado` pelo e-mail (gmail conta, sala e agenda do Google não); `entrou` pelo nome na chamada. */
+export function genteDeFora({ convidados, nomes, casa, membros }) {
+  const daCasa = new Set(casa)
+  return {
+    convidado: convidados.map(dominioDe).some((d) => d && !daCasa.has(d) && !d.endsWith('calendar.google.com')),
+    entrou: nomes.some((n) => !n.includes('@') && !ROBO.test(n) && !pessoaDoTime(n, membros)),
+  }
+}
+
+// O título traz o nome curto: "Empório Kids" para "Empório Kids e Teen", "TudoMed" para "TUDO MED TECNOLOGIA SAUDE...".
+// "Incorporadora" fica de fora de propósito: "Boa Vida" sozinho é o grupo de quatro projetos, e alguém escolhe.
+// shortcut: lista de palavras genéricas, quando um cliente novo não for reconhecido some a palavra aqui
+const ANTES = new Set(['dr', 'dra', 'doutor', 'doutora', 'clinica', 'agencia', 'grupo'])
+const DEPOIS = new Set([
+  'e', 'de', 'tecnologia', 'marketing', 'saude', 'bem', 'estar', 'crm', 'erp', 'healthtech', 'travel', 'honda',
+  'juridico', 'distribuidora', 'medical', 'concierge', 'teen',
+])
+
+/** Formas pelas quais o projeto pode aparecer no título, já normalizadas: inteiro, sem parêntese e LTDA, curto e colado. */
+function nomesDoProjeto(nome) {
+  const limpo = String(nome || '').replace(/\(.*?\)/g, ' ').replace(/\bltda\b\.?/gi, ' ')
+  const inteiros = [nome, limpo, ...limpo.split('/')].map(chaveNome)
+  const curtos = inteiros.map((k) => {
+    const p = k.split(' ')
+    while (p.length > 1 && DEPOIS.has(p.at(-1))) p.pop()
+    while (p.length > 1 && ANTES.has(p[0])) p.shift()
+    return p.join(' ').replace(/([a-z]{4,}) ?\d+$/, '$1')
+  })
+  const todos = [...inteiros, ...curtos]
+  return new Set([...todos, ...todos.map((k) => k.replaceAll(' ', ''))])
+}
+
+/**
+ * Ids dos projetos citados no título, na ordem em que aparecem. Nome dentro de outro maior não conta duas vezes.
+ * `time`: nomes do time, que não valem como nome curto (Eduardo Moura é do time e também é o Dr. Eduardo Moura).
+ */
+export function projetosNoTitulo(titulo, projetos, time = []) {
+  const doTime = new Set(time.map(chaveNome))
   const alvo = chaveNome(titulo)
   const donos = new Map() // nome → ids que têm esse nome
   for (const p of projetos) {
-    for (const k of new Set(nomesDoProjeto(p.company_name).map(chaveNome))) {
-      if (k.length >= MIN_CONTIDO && (k === alvo || !DA_CASA.has(k))) donos.set(k, [...(donos.get(k) || []), p.id])
+    for (const k of nomesDoProjeto(p.company_name)) {
+      if (!doTime.has(k) && k.length >= MIN_CONTIDO && (k === alvo || !DA_CASA.has(k))) donos.set(k, [...(donos.get(k) || []), p.id])
     }
   }
   let resto = ` ${alvo} `
@@ -72,8 +108,8 @@ export function projetosNoTitulo(titulo, projetos) {
  * Projetos da reunião, o principal primeiro; [] = alguém escolhe na tela. O título decide; sem nenhum citado, vale o
  * domínio dos convidados, se ele for de um projeto só. mapa = { dominio: [projectId] }; projetos = [{ id, company_name }].
  */
-export function clientesDaReuniao({ dominios, titulo }, mapa, projetos) {
-  const citados = projetosNoTitulo(titulo, projetos)
+export function clientesDaReuniao({ dominios, titulo }, mapa, projetos, time) {
+  const citados = projetosNoTitulo(titulo, projetos, time)
   if (citados.length) return citados
   const doGrupo = [...new Set(dominios.flatMap((d) => mapa[d] || []))]
   return doGrupo.length === 1 ? doGrupo : []
