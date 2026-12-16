@@ -582,7 +582,7 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
 - **De qual cliente é a reunião** (`clientesDaReuniao` em `api/_meet.js`): os projetos citados no título, na ordem (dois = ata dos dois; o nome vale
   sem o parêntese e sem LTDA); sem nenhum, o domínio do convidado, se for de um projeto só. `meet_dominios` aceita vários projetos por domínio:
   o grupo do stakeholder, que sem título claro vira `sem_cliente` e a pessoa marca os projetos na tela. Quem ensina é a escolha na tela
-  (`ajustarDominios`): domínio só de clientes de fora da mudança não é mexido.
+  (`ajustarDominios`): domínio só de clientes de fora da mudança, ou de algum que a pessoa não gere, não é mexido.
 - **Tela (2026-12-15, pedido do Matheus):** a lista é uma tabela (`src/components/Atas/AtasTabela.jsx`: data, reunião, participantes,
   links, tarefas aprovadas), da mais recente para a mais antiga; clicar abre a ata, que já é editável (`MinuteEditor`, não há mais tela só de
   leitura). Os campos travam enquanto grava e sair com mudança não salva pergunta antes.

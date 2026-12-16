@@ -215,8 +215,9 @@ globalThis.fetch = async (url, { method = 'GET', body } = {}) => {
   if (caminho.startsWith('/meet_reunioes')) return Response.json([{ convidados: ['x@errado.com', 'y@outro.com', 'a@verta.com.br', 'z@gmail.com'] }])
   return Response.json([])
 }
+const sim = async () => true
 const dominiosMexidos = () => chamadas.filter(([, c]) => c.startsWith('/meet_dominios')).map(([m, c, b]) => [m, b || c])
-assert.equal((await transferirAta(antes, 'novo', null)).project_id, 'novo')
+assert.equal((await transferirAta(antes, 'novo', null, sim)).project_id, 'novo')
 assert.ok(chamadas[0][1].includes('project_id=eq.velho'))
 assert.deepEqual(chamadas.find(([, c]) => c.startsWith('/meeting_transcricoes'))[2], { project_id: 'novo' })
 const ensina = (...pares) => ['POST', pares.map(([dominio, project_id]) => ({ dominio, project_id }))]
@@ -224,29 +225,35 @@ const esquece = (id) => ['DELETE', `/meet_dominios?project_id=eq.${id}&dominio=e
 assert.deepEqual(dominiosMexidos(), [ensina(['errado.com', 'novo']), esquece('velho')])
 chamadas.length = 0
 outrasAtas = [{ reunioes: [{ convidados: ['w@errado.com'] }] }] // o cliente antigo também usa o domínio: fica com os dois
-await transferirAta(antes, 'novo', null)
+await transferirAta(antes, 'novo', null, sim)
 assert.deepEqual(dominiosMexidos(), [ensina(['errado.com', 'novo'])])
 outrasAtas = []
 chamadas.length = 0
 aprendidos = [['errado.com', 'velho'], ['errado.com', 'novo'], ['errado.com', 'irmao']] // grupo do stakeholder: segue inteiro
-await transferirAta(antes, 'novo', null)
+await transferirAta(antes, 'novo', null, sim)
 assert.deepEqual(dominiosMexidos(), [ensina(['outro.com', 'novo'])])
 
 // Ata de mais de um projeto: marcar ensina o domínio para todos; desmarcar tira o que saiu.
 aprendidos = [['errado.com', 'velho'], ['outro.com', 'terceiro']]
 chamadas.length = 0
-await ligarProjetos({ id: 'ata1', project_id: 'velho', outros_projetos: [] }, ['novo'])
+await ligarProjetos({ id: 'ata1', project_id: 'velho', outros_projetos: [] }, ['novo'], sim)
 assert.deepEqual(chamadas[0].slice(0, 2), ['PATCH', '/meeting_minutes?id=eq.ata1&project_id=eq.velho'])
 assert.deepEqual(chamadas[0][2].outros_projetos, ['novo'])
 assert.deepEqual(dominiosMexidos(), [ensina(['errado.com', 'novo'])])
 aprendidos.push(['errado.com', 'novo'])
 chamadas.length = 0
-await ligarProjetos({ id: 'ata1', project_id: 'velho', outros_projetos: ['novo'] }, [])
+await ligarProjetos({ id: 'ata1', project_id: 'velho', outros_projetos: ['novo'] }, [], sim)
 assert.deepEqual(dominiosMexidos(), [esquece('novo')])
+// Domínio de um cliente que a pessoa não gere não é mexido, nem ligando nem desligando.
+for (const outros of [[], ['novo', 'irmao']]) {
+  chamadas.length = 0
+  await ligarProjetos({ id: 'ata1', project_id: 'velho', outros_projetos: ['novo'] }, outros, async (id) => id !== 'novo')
+  assert.deepEqual(dominiosMexidos(), [])
+}
 // Transferir para um dos outros projetos: ele vira o principal e a lista escolhida em cada tarefa fica.
 const varios = ataParaOutroCliente({ ...antes, outros_projetos: ['novo', 'irmao'] }, { projectId: 'novo', retrato: null })
 assert.deepEqual([varios.project_id, varios.outros_projetos, varios.next_actions[0].tarefa.lista_id, varios.next_actions[0].tarefa.relacoes], ['novo', ['irmao'], 'l', undefined])
 chamadas.length = 0
 jaTransferida = true // outra pessoa transferiu antes: só a tentativa na ata, nada mais
-assert.equal(await transferirAta(antes, 'novo', null), null)
+assert.equal(await transferirAta(antes, 'novo', null, sim), null)
 assert.equal(chamadas.length, 1)

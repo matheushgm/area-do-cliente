@@ -75,6 +75,7 @@ export async function POST(req) {
   // Reunião sem cliente tem a transcrição de uma conversa de que nem todo o time participou: só quem
   // organizou (ou admin) vê na lista, liga a um cliente ou descarta.
   const admin = auth.user?.app_metadata?.role === 'admin'
+  const gere = (id) => podeGerirProjeto(auth.user, id)
 
   if (action === 'gerar') {
     if (!uuid(projectId)) return erro('projectId', 400)
@@ -106,7 +107,7 @@ export async function POST(req) {
     // projeto que já estava na ata e saiu da base continua podendo ficar
     if (!(await todosAtivos(outros.filter((id) => !ata.outros_projetos.includes(id))))) return inativo()
     try {
-      const nova = await ligarProjetos(ata, outros)
+      const nova = await ligarProjetos(ata, outros, gere)
       return nova ? json({ ata: nova }) : erro(msg(req, { pt: 'Essa ata mudou de cliente. Recarregue a página.', en: 'These minutes were moved to another client. Reload the page.' }), 409)
     } catch (e) {
       console.error('[ata-ia] projetos', e)
@@ -125,7 +126,7 @@ export async function POST(req) {
     const jaMudou = () => erro(msg(req, { pt: 'Essa ata já mudou de cliente. Recarregue a página.', en: 'These minutes were already moved to another client. Reload the page.' }), 409)
     if (ata.project_id === projectId) return jaMudou()
     try {
-      const nova = await transferirAta(ata, projectId, retrato && typeof retrato === 'object' ? retrato : null)
+      const nova = await transferirAta(ata, projectId, retrato && typeof retrato === 'object' ? retrato : null, gere)
       return nova ? json({ ata: nova }) : jaMudou()
     } catch (e) {
       console.error('[ata-ia] transferir', e)
@@ -166,7 +167,7 @@ export async function POST(req) {
     if (!(await todosAtivos(outros))) return inativo()
     const clientes = [projectId, ...outros]
     try {
-      await ajustarDominios(reuniao.convidados, { entram: clientes })
+      await ajustarDominios(reuniao.convidados, { entram: clientes, gere })
       const ata = await criarAtaDaReuniao(reuniao, clientes, { avisar: false })
       return json({ ata })
     } catch (e) {

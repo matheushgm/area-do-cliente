@@ -39,7 +39,7 @@ export function ataParaOutroCliente(ata, { projectId, retrato, squadAntes, squad
 }
 
 /** Transfere e devolve a ata, ou null se ela mudou de cliente no meio do caminho. */
-export async function transferirAta(ata, projectId, retrato) {
+export async function transferirAta(ata, projectId, retrato, gere) {
   const de = ata.project_id
   const { data: projetos } = await sb(`/projects_v2?id=in.(${enc(de)},${enc(projectId)})&select=id,squad`)
   const squadDe = (id) => squadPorId(projetos?.find((p) => p.id === id)?.squad)
@@ -56,12 +56,12 @@ export async function transferirAta(ata, projectId, retrato) {
   const t = await sb(`/meeting_transcricoes?minute_id=eq.${enc(ata.id)}`, { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ project_id: projectId }) })
   if (!t.ok) console.error('[ata-ia] a transcrição não acompanhou a ata', ata.id)
   const { data: reunioes } = await sb(`/meet_reunioes?minute_id=eq.${enc(ata.id)}`, { method: 'PATCH', body: JSON.stringify({ project_id: projectId, updated_at: agora }) })
-  if (reunioes?.[0]) await ajustarDominios(reunioes[0].convidados, { entram: [projectId], saem: [de], ataId: ata.id }).catch((e) => console.error('[ata-ia] domínios', e))
+  if (reunioes?.[0]) await ajustarDominios(reunioes[0].convidados, { entram: [projectId], saem: [de], ataId: ata.id, gere }).catch((e) => console.error('[ata-ia] domínios', e))
   return data[0]
 }
 
 /** Liga a ata a outros projetos além do principal. `ata` = { id, project_id, outros_projetos }. Devolve a ata. */
-export async function ligarProjetos(ata, outros) {
+export async function ligarProjetos(ata, outros, gere) {
   const { data, ok } = await sb(`/meeting_minutes?id=eq.${enc(ata.id)}&project_id=eq.${enc(ata.project_id)}`, {
     method: 'PATCH', body: JSON.stringify({ outros_projetos: outros, updated_at: new Date().toISOString() }),
   })
@@ -71,7 +71,7 @@ export async function ligarProjetos(ata, outros) {
   const { data: reunioes } = await sb(`/meet_reunioes?minute_id=eq.${enc(ata.id)}&select=convidados`)
   if (reunioes?.[0]) {
     // o principal entra junto: ata achada pelo título ainda não tinha ensinado o domínio dela
-    await ajustarDominios(reunioes[0].convidados, { entram: [ata.project_id, ...outros], saem: antes.filter((id) => !outros.includes(id)), ataId: ata.id })
+    await ajustarDominios(reunioes[0].convidados, { entram: [ata.project_id, ...outros], saem: antes.filter((id) => !outros.includes(id)), ataId: ata.id, gere })
       .catch((e) => console.error('[ata-ia] domínios', e))
   }
   return data[0]
@@ -82,16 +82,23 @@ export async function ligarProjetos(ata, outros) {
  * sozinho; com vários, vale o título ou alguém escolhe. Domínio que já é só de clientes de fora desta mudança não
  * é mexido. `saem` perde o domínio, a não ser que outra ata dele o tenha ou que o domínio seja de um grupo (também
  * de projeto de fora da mudança): ali ele continua sendo opção.
+ * `gere(id)` = quem pediu gere o projeto? Domínio que já é de um projeto que a pessoa não gere não é mexido: senão
+ * ligar e desligar um cliente alheio faria as reuniões dele caírem no projeto dela.
  */
-export async function ajustarDominios(convidados, { entram, saem = [], ataId = null }) {
+export async function ajustarDominios(convidados, { entram, saem = [], ataId = null, gere }) {
   const casa = [...new Set((await perfisAtivos()).map((m) => m.email?.split('@')[1]).filter(Boolean))]
-  const dominios = dominiosExternos(convidados || [], casa)
-  if (!dominios.length) return
+  const externos = dominiosExternos(convidados || [], casa)
+  if (!externos.length) return
   const { data, ok } = await sb('/meet_dominios?select=dominio,project_id')
   if (!ok) throw new Error('ler meet_dominios')
   const mapa = mapaDeDominios(data)
   const donos = (d) => mapa[d] || []
   const daMudanca = new Set([...entram, ...saem])
+  const dominios = []
+  for (const d of externos) {
+    const pode = await Promise.all(donos(d).map(gere))
+    if (pode.every(Boolean)) dominios.push(d)
+  }
 
   const novos = dominios.filter((d) => !donos(d).length || donos(d).some((id) => daMudanca.has(id)))
     .flatMap((dominio) => entram.filter((id) => !donos(dominio).includes(id)).map((project_id) => ({ dominio, project_id })))
