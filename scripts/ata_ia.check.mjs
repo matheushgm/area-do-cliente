@@ -2,8 +2,8 @@
 // Rodar: node scripts/ata_ia.check.mjs   (sem saída = tudo certo)
 import assert from 'node:assert/strict'
 import { paraAta, pessoaPeloNome, montarPrompt } from '../api/_ata_ia.js'
-import { ataParaOutroCliente, transferirAta } from '../api/_ata_transferir.js'
-import { anotacoesDaReuniao, transcricaoDaReuniao, textoDasAnotacoes, gravacoesDaReuniao, cardDaAta, clienteDaReuniao, dominiosExternos, textoDaTranscricao } from '../api/_meet.js'
+import { ataParaOutroCliente, transferirAta, ligarProjetos } from '../api/_ata_transferir.js'
+import { anotacoesDaReuniao, transcricaoDaReuniao, textoDasAnotacoes, gravacoesDaReuniao, cardDaAta, clientesDaReuniao, dominiosExternos, textoDaTranscricao } from '../api/_meet.js'
 
 const membros = [
   { id: 'a', name: 'Matheus Martins' }, { id: 'b', name: 'Matheus de Assis' }, { id: 'c', name: 'Bárbara Luiza' },
@@ -65,16 +65,30 @@ assert.match(montarPrompt({ transcricao: 'x', data: '2026-12-14' }).user, /2026-
 
 // Domínios externos: tira o da casa e os genéricos.
 assert.deepEqual(dominiosExternos(['a@revenuelab.com.br', 'b@Cliente.com.br', 'c@gmail.com', 'd@cliente.com.br'], ['revenuelab.com.br']), ['cliente.com.br'])
-// Cliente: domínio aprendido vence o título; título com o nome do cliente; nada.
-const projetos = [{ id: 'p1', company_name: 'Boa Noite Colchões' }, { id: 'p2', company_name: 'Nectar' }]
-assert.equal(clienteDaReuniao({ dominios: ['cliente.com.br'], titulo: 'Nectar x Verta' }, { 'cliente.com.br': 'p1' }, projetos), 'p1')
-assert.equal(clienteDaReuniao({ dominios: [], titulo: 'Alinhamento - Boa Noite Colchoes' }, {}, projetos), 'p1')
-assert.equal(clienteDaReuniao({ dominios: ['x.com'], titulo: 'Daily' }, {}, projetos), null)
-// A agência é um projeto, mas o nome dela no título não faz a reunião ser dela (só o título igual ao nome).
-const comCasa = [...projetos, { id: 'casa', company_name: 'Verta' }]
-assert.equal(clienteDaReuniao({ dominios: ['nomus.com.br'], titulo: 'FUP MKT: Nomus <> Verta' }, {}, comCasa), null)
-assert.equal(clienteDaReuniao({ dominios: [], titulo: 'Nectar <> Verta' }, {}, comCasa), 'p2')
-assert.equal(clienteDaReuniao({ dominios: [], titulo: 'Verta' }, {}, comCasa), 'casa')
+// Cliente: o título decide, depois o domínio (se for de um projeto só); mais de um citado = ata dos dois, na ordem do título.
+const projetos = [
+  ['p1', 'Boa Noite Colchões'], ['p2', 'Nectar'], ['dux', 'Dux'], ['med', 'MedCare'], ['vista', 'Casa da Vista (Boa Vida Stays)'],
+  ['inc', 'BOA VIDA INCORPORADORA LTDA'], ['morena', 'Casa Morena (BV Stays)'], ['g1', 'Igual'], ['g2', 'Igual'], ['duxpro', 'Dux Pro'], ['casa', 'Verta'],
+].map(([id, company_name]) => ({ id, company_name }))
+const bv = { 'bv.com.br': ['vista', 'inc', 'morena'], 'nomus.com.br': ['p1'] }
+for (const [titulo, dominios, esperado] of [
+  ['Alinhamento - Boa Noite Colchoes', [], ['p1']],
+  ['FUP semanal', ['nomus.com.br'], ['p1']],
+  ['Nectar x Verta', ['nomus.com.br'], ['p2']],
+  ['Reunião de alinhamento - Dux e Medcare', ['x.com'], ['dux', 'med']],
+  ['MedCare + Dux', [], ['med', 'dux']],
+  ['Dux Pro <> Verta', [], ['duxpro']],
+  ['Dux Pro e Dux', [], ['duxpro', 'dux']],
+  ['Reunião Rev & Boa Vida', ['bv.com.br'], []],
+  ['Reunião Casa da Vista', ['bv.com.br'], ['vista']],
+  ['Boa Vida Incorporadora & Casa Morena', ['bv.com.br'], ['inc', 'morena']],
+  ['Igual', [], []],
+  ['Daily', ['x.com'], []],
+  [null, ['nomus.com.br'], ['p1']],
+  // a agência é um projeto, mas o nome dela no título não faz a reunião ser dela (só o título igual ao nome)
+  ['FUP MKT: Nomus <> Verta', [], []],
+  ['Verta', [], ['casa']],
+]) assert.deepEqual(clientesDaReuniao({ dominios, titulo }, bv, projetos), esperado, titulo)
 
 // Transcrição: falante e horário relativo ao início.
 assert.equal(
@@ -188,15 +202,16 @@ assert.ok(!semAnotacoes(novo) && !semAnotacoes(classico))
 // Transferir no banco (simulado): transcrição e reunião vão junto; o domínio só muda se era mesmo deste cliente.
 const chamadas = []
 let outrasAtas = []
+let aprendidos = [['errado.com', 'velho'], ['outro.com', 'terceiro']]
 let jaTransferida = false
 globalThis.fetch = async (url, { method = 'GET', body } = {}) => {
   const [, caminho] = decodeURIComponent(String(url)).split('/rest/v1')
   if (method !== 'GET') chamadas.push([method, caminho, body && JSON.parse(body)])
   if (caminho.startsWith('/projects_v2')) return Response.json([{ id: 'velho', squad: null }, { id: 'novo', squad: null }])
   if (caminho.startsWith('/profiles')) return Response.json([{ id: 'a', name: 'A', email: 'a@verta.com.br' }])
+  if (caminho.startsWith('/meeting_minutes') && method === 'GET') return Response.json(outrasAtas)
   if (caminho.startsWith('/meeting_minutes')) return Response.json(jaTransferida ? [] : [{ id: 'ata1', project_id: 'novo' }])
-  if (caminho.startsWith('/meet_dominios') && method === 'GET') return Response.json([{ dominio: 'errado.com', project_id: 'velho' }, { dominio: 'outro.com', project_id: 'terceiro' }])
-  if (caminho.startsWith('/meet_reunioes') && method === 'GET') return Response.json(outrasAtas)
+  if (caminho.startsWith('/meet_dominios') && method === 'GET') return Response.json(aprendidos.map(([dominio, project_id]) => ({ dominio, project_id })))
   if (caminho.startsWith('/meet_reunioes')) return Response.json([{ convidados: ['x@errado.com', 'y@outro.com', 'a@verta.com.br', 'z@gmail.com'] }])
   return Response.json([])
 }
@@ -204,11 +219,33 @@ const dominiosMexidos = () => chamadas.filter(([, c]) => c.startsWith('/meet_dom
 assert.equal((await transferirAta(antes, 'novo', null)).project_id, 'novo')
 assert.ok(chamadas[0][1].includes('project_id=eq.velho'))
 assert.deepEqual(chamadas.find(([, c]) => c.startsWith('/meeting_transcricoes'))[2], { project_id: 'novo' })
-assert.deepEqual(dominiosMexidos(), [['POST', { dominio: 'errado.com', project_id: 'novo' }]])
+const ensina = (...pares) => ['POST', pares.map(([dominio, project_id]) => ({ dominio, project_id }))]
+const esquece = (id) => ['DELETE', `/meet_dominios?project_id=eq.${id}&dominio=eq.errado.com`]
+assert.deepEqual(dominiosMexidos(), [ensina(['errado.com', 'novo']), esquece('velho')])
 chamadas.length = 0
-outrasAtas = [{ convidados: ['w@errado.com'] }] // o cliente antigo também usa o domínio: ele deixa de decidir
+outrasAtas = [{ reunioes: [{ convidados: ['w@errado.com'] }] }] // o cliente antigo também usa o domínio: fica com os dois
 await transferirAta(antes, 'novo', null)
-assert.deepEqual(dominiosMexidos(), [['DELETE', '/meet_dominios?dominio=eq.errado.com']])
+assert.deepEqual(dominiosMexidos(), [ensina(['errado.com', 'novo'])])
+outrasAtas = []
+chamadas.length = 0
+aprendidos = [['errado.com', 'velho'], ['errado.com', 'novo'], ['errado.com', 'irmao']] // grupo do stakeholder: segue inteiro
+await transferirAta(antes, 'novo', null)
+assert.deepEqual(dominiosMexidos(), [ensina(['outro.com', 'novo'])])
+
+// Ata de mais de um projeto: marcar ensina o domínio para todos; desmarcar tira o que saiu.
+aprendidos = [['errado.com', 'velho'], ['outro.com', 'terceiro']]
+chamadas.length = 0
+await ligarProjetos({ id: 'ata1', project_id: 'velho', outros_projetos: [] }, ['novo'])
+assert.deepEqual(chamadas[0].slice(0, 2), ['PATCH', '/meeting_minutes?id=eq.ata1&project_id=eq.velho'])
+assert.deepEqual(chamadas[0][2].outros_projetos, ['novo'])
+assert.deepEqual(dominiosMexidos(), [ensina(['errado.com', 'novo'])])
+aprendidos.push(['errado.com', 'novo'])
+chamadas.length = 0
+await ligarProjetos({ id: 'ata1', project_id: 'velho', outros_projetos: ['novo'] }, [])
+assert.deepEqual(dominiosMexidos(), [esquece('novo')])
+// Transferir para um dos outros projetos: ele vira o principal e a lista escolhida em cada tarefa fica.
+const varios = ataParaOutroCliente({ ...antes, outros_projetos: ['novo', 'irmao'] }, { projectId: 'novo', retrato: null })
+assert.deepEqual([varios.project_id, varios.outros_projetos, varios.next_actions[0].tarefa.lista_id, varios.next_actions[0].tarefa.relacoes], ['novo', ['irmao'], 'l', undefined])
 chamadas.length = 0
 jaTransferida = true // outra pessoa transferiu antes: só a tentativa na ata, nada mais
 assert.equal(await transferirAta(antes, 'novo', null), null)

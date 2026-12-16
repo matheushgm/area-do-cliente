@@ -5,14 +5,15 @@
 // que a pessoa é a organizadora, então a busca passa por cada uma. A transcrição sai pela Meet API por
 // falante; ela some da API 30 dias depois da reunião.
 //
-// Cliente da reunião: domínio do e-mail dos convidados (aprendido em meet_dominios quando alguém do
-// time escolhe o cliente na tela), senão o nome do cliente no título do evento. Sem nenhum dos dois:
-// com convidado de fora vira `sem_cliente` (alguém escolhe na tela de atas); só gente da casa, `interna`.
+// Cliente da reunião: os projetos citados no título do evento (mais de um = uma ata ligada a todos), senão
+// o domínio do e-mail dos convidados (aprendido em meet_dominios quando alguém do time escolhe na tela).
+// Domínio de vários projetos (o stakeholder tem mais de um) ou nada: com convidado de fora vira
+// `sem_cliente` (alguém escolhe na tela de atas); só gente da casa, `interna`.
 //
 // Partes puras no topo (testadas em scripts/ata_ia.check.mjs); o resto fala com o Google e o banco.
 import { sb } from './_http.js'
 import { tokenChat, credencialChat, dmDe, enviarMensagem } from './_gchat.js'
-import { pastaPeloNome } from './_gworkspace_acao.js'
+import { chaveNome, DA_CASA, MIN_CONTIDO } from './_gworkspace_acao.js'
 import { gerarAta } from './_ata_ia.js'
 import { ataDasAnotacoes, pessoaDoTime, semAnotacoes, SEPARADOR } from './_ata_anotacoes.js'
 import { esc } from './_gworkspace_card.js'
@@ -44,11 +45,45 @@ export function dominiosExternos(emails, dominiosCasa) {
   return [...new Set(emails.map(dominioDe).filter((d) => d && !casa.has(d) && !DOMINIOS_GENERICOS.has(d)))]
 }
 
-/** projectId da reunião ou null. mapa = { dominio: projectId }; projetos = [{ id, company_name }]. */
-export function clienteDaReuniao({ dominios, titulo }, mapa, projetos) {
-  const pelosDominios = new Set(dominios.map((d) => mapa[d]).filter(Boolean))
-  if (pelosDominios.size === 1) return [...pelosDominios][0]
-  return pastaPeloNome(titulo || '', projetos.map((p) => ({ pastaId: p.id, nomes: [p.company_name].filter(Boolean) })))
+// "Casa da Vista (Boa Vida Stays)" e "Boa Vida Incorporadora LTDA" também valem sem o parêntese e sem o LTDA.
+const nomesDoProjeto = (nome) => [nome, String(nome || '').replace(/\(.*?\)/g, ' ').replace(/\bltda\b\.?/gi, ' ')]
+
+/** Ids dos projetos citados no título, na ordem em que aparecem. Nome dentro de outro maior não conta duas vezes. */
+export function projetosNoTitulo(titulo, projetos) {
+  const alvo = chaveNome(titulo)
+  const donos = new Map() // nome → ids que têm esse nome
+  for (const p of projetos) {
+    for (const k of new Set(nomesDoProjeto(p.company_name).map(chaveNome))) {
+      if (k.length >= MIN_CONTIDO && (k === alvo || !DA_CASA.has(k))) donos.set(k, [...(donos.get(k) || []), p.id])
+    }
+  }
+  let resto = ` ${alvo} `
+  const achados = []
+  for (const k of [...donos.keys()].sort((a, b) => b.length - a.length)) {
+    const onde = resto.indexOf(` ${k} `)
+    if (onde < 0) continue
+    resto = resto.replaceAll(` ${k} `, ` ${'#'.repeat(k.length)} `) // mesmo tamanho: as posições seguem valendo
+    if (donos.get(k).length === 1) achados.push([onde, donos.get(k)[0]]) // dois projetos com o mesmo nome: não chuta
+  }
+  return [...new Set(achados.sort((a, b) => a[0] - b[0]).map(([, id]) => id))]
+}
+
+/**
+ * Projetos da reunião, o principal primeiro; [] = alguém escolhe na tela. O título decide; sem nenhum citado, vale o
+ * domínio dos convidados, se ele for de um projeto só. mapa = { dominio: [projectId] }; projetos = [{ id, company_name }].
+ */
+export function clientesDaReuniao({ dominios, titulo }, mapa, projetos) {
+  const citados = projetosNoTitulo(titulo, projetos)
+  if (citados.length) return citados
+  const doGrupo = [...new Set(dominios.flatMap((d) => mapa[d] || []))]
+  return doGrupo.length === 1 ? doGrupo : []
+}
+
+/** Linhas de meet_dominios → { dominio: [projectId] }. */
+export function mapaDeDominios(linhas) {
+  const mapa = {}
+  for (const d of linhas || []) (mapa[d.dominio] ||= []).push(d.project_id)
+  return mapa
 }
 
 const mmss = (ms) => {
@@ -229,14 +264,16 @@ export async function perfisAtivos() {
 }
 
 /**
- * Gera a ata da reunião `reuniao` (linha de meet_reunioes, com `transcricao`) para o
- * cliente `projectId`, grava a transcrição e marca a reunião como `ata`. Devolve a ata criada.
+ * Gera a ata da reunião `reuniao` (linha de meet_reunioes, com `transcricao`) para os
+ * projetos `ids` (o 1º é o principal), grava a transcrição e marca a reunião como `ata`. Devolve a ata criada.
  * `avisar`: manda a mensagem ao Account Manager (a busca automática avisa; quem escolhe na tela, não).
  */
-export async function criarAtaDaReuniao(reuniao, projectId, { avisar = true, nomes = [] } = {}) {
-  const { data: proj } = await sb(`/projects_v2?id=eq.${enc(projectId)}&select=id,company_name,squad&limit=1`)
-  const projeto = proj?.[0]
-  if (!projeto) throw new Error('projeto não encontrado')
+export async function criarAtaDaReuniao(reuniao, ids, { avisar = true, nomes = [] } = {}) {
+  const [projectId, ...outros] = ids
+  const { data: achados } = await sb(`/projects_v2?id=in.(${ids.map(enc).join(',')})&select=id,company_name,squad`)
+  const daAta = ids.map((id) => achados?.find((p) => p.id === id))
+  if (!daAta.length || daAta.includes(undefined)) throw new Error('projeto não encontrado')
+  const projeto = { ...daAta[0], company_name: daAta.map((p) => p.company_name).join(' + ') }
   const membros = await perfisAtivos()
   const squad = await squadPorId(projeto.squad)
   const data = diaSP(reuniao.inicio)
@@ -251,6 +288,7 @@ export async function criarAtaDaReuniao(reuniao, projectId, { avisar = true, nom
     method: 'POST',
     body: JSON.stringify({
       project_id: projectId,
+      outros_projetos: outros,
       title: r.ata.titulo || reuniao.titulo || 'Reunião',
       meeting_date: data,
       attendees: nomes.map((n) => (n.includes('@') && pessoaDoTime(n, membros)?.name) || n),

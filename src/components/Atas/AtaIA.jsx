@@ -154,12 +154,17 @@ export function TranscricaoAta({ minuteId, onFechar }) {
 
 // ─── Reuniões do Meet sem cliente ─────────────────────────────────────────────
 // A busca automática não soube de qual cliente eram; quem está na página de um cliente diz que é dele.
+// Convidado de um stakeholder com vários projetos traz `grupo`: a pessoa marca um ou mais (o 1º marcado é o principal).
 export function ReunioesSemCliente({ projectId, onCriada }) {
   const { t } = useI18n()
   const [reunioes, setReunioes] = useState([])
   const [aberto, setAberto] = useState(false)
   const [ocupada, setOcupada] = useState(null)
   const [erro, setErro] = useState(null)
+  const [marcados, setMarcados] = useState({}) // reunião → ids do grupo, na ordem em que foram marcados
+
+  const doGrupo = (r) => marcados[r.id] ?? r.grupo.filter((p) => p.id === projectId).map((p) => p.id)
+  const alternar = (r, id) => setMarcados((m) => ({ ...m, [r.id]: doGrupo(r).includes(id) ? doGrupo(r).filter((x) => x !== id) : [...doGrupo(r), id] }))
 
   useEffect(() => {
     let vivo = true
@@ -172,7 +177,8 @@ export function ReunioesSemCliente({ projectId, onCriada }) {
   async function agir(r, action) {
     setOcupada(r.id); setErro(null)
     try {
-      const res = await apiFetch('/api/ata-ia', { body: { action, reuniaoId: r.id, projectId } })
+      const [principal, ...outros] = r.grupo.length ? doGrupo(r) : [projectId]
+      const res = await apiFetch('/api/ata-ia', { body: { action, reuniaoId: r.id, projectId: principal, outros } })
       setReunioes((lista) => lista.filter((x) => x.id !== r.id))
       if (res.ata) onCriada(res.ata)
     } catch (e) {
@@ -196,18 +202,33 @@ export function ReunioesSemCliente({ projectId, onCriada }) {
           <ul className="space-y-2">
             {reunioes.map((r) => (
               <li key={r.id} className="flex items-center gap-3 p-2 rounded-lg border border-rl-border bg-rl-surface/40 flex-wrap">
-                <div className="flex-1 min-w-0">
+                <div className="grow basis-64 min-w-0">
                   <p className="text-sm text-rl-text truncate">{r.titulo || t('atas.meet.semTitulo')}</p>
                   <p className="text-2xs text-rl-muted">
                     {[fmtDate(r.inicio), r.organizador, r.dominios.join(', ')].filter(Boolean).join(' · ')}
                   </p>
+                  {r.grupo.length > 0 && (
+                    <div className="mt-2 space-y-1.5" role="group" aria-label={t('atas.projetos.titulo')}>
+                      <p className="text-2xs text-rl-subtle">{t('atas.meet.grupo')}</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {r.grupo.map((p) => {
+                          const marcado = doGrupo(r).includes(p.id)
+                          return (
+                            <button key={p.id} type="button" aria-pressed={marcado} disabled={!!ocupada} onClick={() => alternar(r, p.id)} className={`inline-flex items-center gap-1 px-2 py-1 rounded-full border text-xs disabled:opacity-50 ${marcado ? 'border-rl-purple bg-rl-purple/10 font-semibold text-rl-purple' : 'border-rl-border text-rl-subtle hover:text-rl-text'}`}>
+                              {marcado && <Check className="w-3 h-3" />} {p.nome}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <button type="button" disabled={!!ocupada} onClick={() => agir(r, 'ignorar')} className="text-xs text-rl-muted hover:text-rl-text px-2 py-1 disabled:opacity-40">
                   {t('atas.meet.ignorar')}
                 </button>
-                <button type="button" disabled={!!ocupada} onClick={() => agir(r, 'vincular')} className="btn-primary inline-flex items-center gap-1.5 text-xs px-3 py-1.5 disabled:opacity-50">
+                <button type="button" disabled={!!ocupada || (r.grupo.length > 0 && !doGrupo(r).length)} onClick={() => agir(r, 'vincular')} className="btn-primary btn-sm">
                   {ocupada === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                  {ocupada === r.id ? t('atas.ia.gerando') : t('atas.meet.ehDeste')}
+                  {ocupada === r.id ? t('atas.ia.gerando') : t(r.grupo.length ? 'atas.meet.gerarAta' : 'atas.meet.ehDeste')}
                 </button>
               </li>
             ))}

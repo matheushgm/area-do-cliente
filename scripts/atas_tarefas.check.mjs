@@ -29,6 +29,13 @@ try {
   assert.equal(doCliente.owner, 'Joana', 'o contato do cliente não vira o nome do responsável')
   assert.equal(editarPasso({ ...cheio, tarefa: { status: 'revisão' } }, { lista_id: 'x' }, membros).tarefa.status, null, 'trocar de lista volta o status')
 
+  // Ata de vários projetos: a lista diz para qual vai a tarefa; a de um projeto tirado da ata volta para a padrão.
+  const listas = new Map([['geral', 'p1'], ['geral2', 'p2']])
+  const noOutro = editarPasso(cheio, { lista_id: 'geral2' }, membros)
+  assert.equal(tarefaDoPasso(noOutro, { ...padrao, listas }).lista_id, 'geral2')
+  const orfa = tarefaDoPasso({ ...cheio, tarefa: { lista_id: 'sumiu', status: 'revisão' } }, { ...padrao, listas })
+  assert.deepEqual([orfa.lista_id, orfa.status], ['geral', null])
+
   const publico = JSON.parse(JSON.stringify(passosPublicos([cheio, 'texto antigo'])))
   assert.ok(!('tarefa' in publico[0]) && publico[0].title && publico[1] === 'texto antigo')
   assert.deepEqual(passosPublicos(null), [])

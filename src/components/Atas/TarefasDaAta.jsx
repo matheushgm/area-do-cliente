@@ -2,25 +2,28 @@
 // lateral de lá (ListaView e NovaTarefaPanel). Nada vai ao VertaTask até aprovar; sem responsável ou data a
 // aprovação para e o aviso diz o que falta. Depois de aprovada, a tarefa é editada no VertaTask.
 import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, CalendarClock, Check, CheckCircle2, CheckSquare, ExternalLink, Loader2, Plus, Trash2, UserCircle2, X } from 'lucide-react'
+import { AlertTriangle, CalendarClock, Check, CheckCircle2, CheckSquare, ChevronDown, ExternalLink, Loader2, Plus, Trash2, UserCircle2, X } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { camposFaltando, editarPasso, tarefaDoPasso } from '../../lib/atasTarefas'
 import { perfilDoUsuarioCliente } from '../../lib/templates'
-import { fmtDate } from '../../lib/utils'
+import { corToken, fmtDate } from '../../lib/utils'
 import { useTarefas } from '../../hooks/useTarefas'
 import { useI18n } from '../../i18n'
 import Modal from '../UI/Modal'
 import Pill from '../UI/Pill'
 import ListaView from '../Tarefas/ListaView'
 import NovaTarefaPanel from '../Tarefas/NovaTarefaPanel'
-import { DataCampo, FOCO, ResponsavelCampo, limitesVencimento } from '../Tarefas/Campos'
+import { DataCampo, FOCO, OpcaoCampo, ResponsavelCampo, limitesVencimento } from '../Tarefas/Campos'
 import { Propriedade } from '../Tarefas/TarefaPanel'
 
 const LADOS = ['agencia', 'cliente']
 const SEM_FILHOS = new Map()
 
-/** onAprovar(ids, { criarTarefa, listaId, clienteId }) grava a ata e cria as tarefas; aprovando = ids em criação. */
-export default function TarefasDaAta({ passos, onPassos, projectId, user, membros, ocupado, aprovando, onAprovar }) {
+/**
+ * projetos = [{ id, companyName }], o principal primeiro; com mais de um, cada tarefa mostra para qual projeto vai.
+ * onAprovar(ids, { criarTarefa, listaId, listas, clienteId }) grava a ata e cria as tarefas; aprovando = ids em criação.
+ */
+export default function TarefasDaAta({ passos, onPassos, projetos, user, membros, ocupado, aprovando, onAprovar }) {
   const { t } = useI18n()
   const vt = useTarefas(user)
   const [abertoId, setAbertoId] = useState(null)
@@ -30,11 +33,19 @@ export default function TarefasDaAta({ passos, onPassos, projectId, user, membro
 
   const membrosMap = useMemo(() => new Map(membros.map((m) => [m.id, m])), [membros])
   const clienteId = useMemo(() => perfilDoUsuarioCliente(membros), [membros])
-  const grupos = useMemo(() => vt.pastas.filter((p) => p.project_id === projectId)
+  const idsProjetos = projetos.map((p) => p.id).join(',')
+  const grupos = useMemo(() => idsProjetos.split(',').flatMap((id) => vt.pastas.filter((p) => p.project_id === id))
     .map((pasta) => ({ pasta, listas: vt.listas.filter((l) => l.pasta_id === pasta.id && !l.dono_id) }))
-    .filter((g) => g.listas.length), [vt.pastas, vt.listas, projectId])
-  const listas = grupos.flatMap((g) => g.listas)
-  const listaId = (listas.find((l) => /^geral$/i.test(String(l.nome || '').trim())) || listas[0])?.id || null
+    .filter((g) => g.listas.length), [vt.pastas, vt.listas, idsProjetos])
+  const listas = new Map(grupos.flatMap((g) => g.listas.map((l) => [l.id, g.pasta.project_id]))) // lista → projeto
+  // lista padrão do projeto: a Geral, ou a primeira
+  const listaDe = (projetoId) => {
+    const dele = grupos.filter((g) => g.pasta.project_id === projetoId).flatMap((g) => g.listas)
+    return (dele.find((l) => /^geral$/i.test(String(l.nome || '').trim())) || dele[0])?.id || null
+  }
+  const listaId = listaDe(projetos[0].id)
+  const nomeDe = (id) => projetos.find((p) => p.id === id)?.companyName || ''
+  const semLista = vt.loadingEstrutura ? [] : projetos.filter((p) => !listaDe(p.id))
 
   const idsCriadas = passos.map((p) => p.tarefa_id).filter(Boolean).join(',')
   useEffect(() => {
@@ -48,7 +59,7 @@ export default function TarefasDaAta({ passos, onPassos, projectId, user, membro
   const porId = new Map(passos.map((p) => [p.id, p]))
   // `done`: marca "Feito" das atas antigas, que a tela não edita mais; fica riscado e fora do "Aprovar todas"
   const rascunhos = passos.filter((p) => !p.tarefa_id).map((p, i) => ({
-    ...tarefaDoPasso(p, { listaId, clienteId }), id: p.id, posicao: i, responsaveis_extra: [], status_tipo: p.done ? 'closed' : 'open',
+    ...tarefaDoPasso(p, { listaId, listas, clienteId }), id: p.id, posicao: i, responsaveis_extra: [], status_tipo: p.done ? 'closed' : 'open',
   }))
   const aprovadas = passos.filter((p) => p.tarefa_id)
   const marcadas = rascunhos.filter((r) => selecionadas.has(r.id))
@@ -79,7 +90,7 @@ export default function TarefasDaAta({ passos, onPassos, projectId, user, membro
     const semCampos = linhas.filter((r) => camposFaltando(r).length)
     setBarradas(semCampos.map((r) => r.id))
     if (semCampos.length) return { error: t('atas.tarefas.falta', { campos: faltas(semCampos[0]) }) }
-    await onAprovar(linhas.map((r) => r.id), { criarTarefa: vt.criarTarefa, listaId, clienteId })
+    await onAprovar(linhas.map((r) => r.id), { criarTarefa: vt.criarTarefa, listaId, listas, clienteId })
     return {}
   }
 
@@ -107,6 +118,16 @@ export default function TarefasDaAta({ passos, onPassos, projectId, user, membro
         const lado = porId.get(r.id)?.lado === 'cliente' ? 'cliente' : 'agencia'
         return <Pill cor={lado === 'cliente' ? 'gold' : 'purple'}>{t(`atas.lados.${lado}`)}</Pill>
       }
+      if (k === 'projeto') {
+        const atual = listas.get(r.lista_id)
+        return (
+          <OpcaoCampo
+            valor={atual} opcoes={projetos.filter((p) => listaDe(p.id)).map((p) => ({ key: p.id, cor: corToken('purple') }))} rotulo={nomeDe} limpavel={false}
+            onChange={(id) => id !== atual && editar(r.id, { lista_id: listaDe(id) })}
+            render={<span className="ln-pill max-w-full min-w-0" title={nomeDe(atual)}><span className="truncate">{nomeDe(atual) || t('atas.tarefas.definir')}</span><ChevronDown className="w-3 h-3 shrink-0" /></span>}
+          />
+        )
+      }
       if (k === 'aprovar') {
         return (
           <button type="button" onClick={() => aprovar([r])} disabled={travado} className="ln-pill disabled:opacity-50">
@@ -124,6 +145,7 @@ export default function TarefasDaAta({ passos, onPassos, projectId, user, membro
   }
   const colunas = [
     { k: 'lado', label: t('atas.deQuem'), w: 84 },
+    ...(projetos.length > 1 ? [{ k: 'projeto', label: t('atas.projetos.campo'), w: 148 }] : []),
     { k: 'resp', label: t('tarefaPainel.prop.responsaveis'), w: 112 },
     { k: 'venc', label: t('tarefaPainel.prop.vencimento'), w: 108 },
     { k: 'prio', label: t('tarefaPainel.prop.prioridade'), w: 104 },
@@ -159,6 +181,10 @@ export default function TarefasDaAta({ passos, onPassos, projectId, user, membro
             ))}
           </ul>
         </div>
+      )}
+
+      {projetos.length > 1 && semLista.length > 0 && (
+        <p className="text-xs text-rl-red">{t('atas.projetos.semLista', { clientes: semLista.map((p) => p.companyName).join(', ') })}</p>
       )}
 
       {rascunhos.length > 0 && (

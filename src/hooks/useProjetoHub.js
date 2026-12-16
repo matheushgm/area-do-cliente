@@ -46,7 +46,7 @@ export function useProjetoHub(projectId) {
         .eq('arquivada', false)
         .order('created_at', { ascending: false }).limit(150),
       supabase.from('meeting_minutes').select('id,title,meeting_date,next_actions,notes,created_at')
-        .eq('project_id', projectId).order('meeting_date', { ascending: false }).limit(30),
+        .or(`project_id.eq.${projectId},outros_projetos.cs.{${projectId}}`).order('meeting_date', { ascending: false }).limit(30),
     ])
     const falha = [o, s, p, t, a].find((r) => r.error)
     if (falha) setErro(falha.error.message)

@@ -10,6 +10,7 @@ import { PreencherComIA, MudancasIA, TranscricaoAta, ReunioesSemCliente, Documen
 import TarefasDaAta from './Atas/TarefasDaAta'
 import AtasTabela from './Atas/AtasTabela'
 import TransferirAta from './Atas/TransferirAta'
+import ProjetosDaAta from './Atas/ProjetosDaAta'
 import { useConfirmar } from './Tarefas/Confirmacao'
 import { useApp } from '../context/AppContext'
 import Modal from './UI/Modal'
@@ -21,7 +22,7 @@ import {
   X, Loader2, ExternalLink, Save, ArrowLeft,
   Megaphone, ShoppingCart, Target, Lightbulb, AlertTriangle,
   TrendingUp, CheckSquare, Link2, Check,
-  ChevronDown, Flag, BarChart3, Sparkles, Building2, ArrowRightLeft,
+  ChevronDown, Flag, BarChart3, Sparkles, Building2, ArrowRightLeft, FolderPlus,
 } from 'lucide-react'
 
 // Iniciais de um nome pra fallback de avatar (ex.: "João Silva" → "JS")
@@ -210,9 +211,11 @@ function SecaoTexto({ sec, valor, onChange }) {
 
 // ─── Ata aberta ──────────────────────────────────────────────────────────────
 // Leitura e edição são a mesma tela. Aprovar tarefa também grava o que está na tela.
-function MinuteEditor({ initial, project, temAcesso, onTransferida, currentUser, members, onSaved, onClose, onShare, copiado, showToast }) {
+// projetos = [{ id, companyName }] da ata, o principal primeiro (o aberto na tela pode ser qualquer um deles).
+function MinuteEditor({ initial, project, projetos, temAcesso, onTransferida, onProjetos, currentUser, members, onSaved, onClose, onShare, copiado, showToast }) {
   const { t } = useI18n()
   const projectId = project.id
+  const [principal, ...outros] = projetos
   const [title,        setTitle]        = useState(initial?.title || '')
   const [meetingDate,  setMeetingDate]  = useState(initial?.meeting_date || todayISO())
   const [recordingUrl, setRecordingUrl] = useState(initial?.recording_url || '')
@@ -222,7 +225,7 @@ function MinuteEditor({ initial, project, temAcesso, onTransferida, currentUser,
   const [template,     setTemplate]     = useState(initial?.template || {})
   const [actions,      setActions]      = useState(Array.isArray(initial?.next_actions) ? initial.next_actions : [])
   const [saving,       setSaving]       = useState(false)
-  const [janela,       setJanela]       = useState(null) // 'ia' | 'transcricao' | 'transferir'
+  const [janela,       setJanela]       = useState(null) // 'ia' | 'transcricao' | 'transferir' | 'projetos'
   const [aprovando,    setAprovando]    = useState(null) // ids dos passos que estão virando tarefa
   const [confirmar, dialogo] = useConfirmar()
   const ocupado = saving || !!aprovando
@@ -270,7 +273,7 @@ function MinuteEditor({ initial, project, temAcesso, onTransferida, currentUser,
     let tpl = template
     if (!template.retrato || template.retrato.ate !== periodoDoRetrato(meetingDate).ate) {
       try {
-        const retrato = await lerRetrato(supabase, projectId, meetingDate)
+        const retrato = await lerRetrato(supabase, principal.id, meetingDate)
         tpl = { ...template, retrato }
       } catch (e) {
         console.warn('[atas] retrato dos números:', e.message)
@@ -281,7 +284,7 @@ function MinuteEditor({ initial, project, temAcesso, onTransferida, currentUser,
     if (initial?.id) {
       const { data, error } = await supabase.from('meeting_minutes').select('next_actions, project_id').eq('id', initial.id).single()
       if (error) { showToast(error.message, 'error'); return null }
-      if (data.project_id !== projectId) { showToast(t('atas.transferir.jaMudou'), 'error'); return null }
+      if (data.project_id !== principal.id) { showToast(t('atas.transferir.jaMudou'), 'error'); return null }
       const criadas = new Map((data.next_actions || []).filter((a) => a.tarefa_id).map((a) => [a.id, a.tarefa_id]))
       passos = actions.map((a) => (a.tarefa_id || !criadas.has(a.id) ? a : { ...a, tarefa_id: criadas.get(a.id) }))
     }
@@ -302,7 +305,7 @@ function MinuteEditor({ initial, project, temAcesso, onTransferida, currentUser,
     if (error) { showToast(error.message, 'error'); return null }
     if (transcricao) {
       const { error: e } = await supabase.from('meeting_transcricoes').upsert(
-        { minute_id: data.id, project_id: projectId, texto: transcricao, fonte: 'manual' },
+        { minute_id: data.id, project_id: principal.id, texto: transcricao, fonte: 'manual' },
         { onConflict: 'minute_id' },
       )
       if (e) console.warn('[atas] transcrição:', e.message)
@@ -334,7 +337,7 @@ function MinuteEditor({ initial, project, temAcesso, onTransferida, currentUser,
     try {
       salva = await gravar()
       if (!salva) return
-      const r = await criarTarefasDaAta({ supabase, minute: salva, projectId, user: currentUser, ids, ...vertaTask })
+      const r = await criarTarefasDaAta({ supabase, minute: salva, projectId: principal.id, user: currentUser, ids, ...vertaTask })
       salva = r.minute
       if (r.falhas) showToast(t('atas.tarefas.algumasFalharam', { count: r.falhas }), 'error')
       else if (r.incompletas) showToast(t('atas.tarefas.incompletas', { count: r.incompletas }), 'error')
@@ -347,8 +350,8 @@ function MinuteEditor({ initial, project, temAcesso, onTransferida, currentUser,
     }
   }
 
-  // Grava o que está na tela, troca a ata de cliente e abre ela lá. Devolve a mensagem de erro, se falhar.
-  async function transferir(destino) {
+  // Muda de quais projetos é a ata, com o que está na tela já gravado. Devolve a mensagem de erro, se falhar.
+  async function comTudoGravado(acao) {
     setSaving(true)
     try {
       if (retratoTela !== gravado) {
@@ -356,9 +359,7 @@ function MinuteEditor({ initial, project, temAcesso, onTransferida, currentUser,
         if (!salva) return t('atas.transferir.naoSalvou')
         mostrar(salva)
       }
-      const retrato = await lerRetrato(supabase, destino.id, meetingDate).catch((e) => { console.warn('[atas] retrato dos números:', e.message); return null })
-      await apiFetch('/api/ata-ia', { body: { action: 'transferir', minuteId: initial.id, projectId: destino.id, retrato } })
-      onTransferida(initial.id, destino)
+      await acao()
       return null
     } catch (e) {
       return e.message
@@ -366,6 +367,19 @@ function MinuteEditor({ initial, project, temAcesso, onTransferida, currentUser,
       setSaving(false)
     }
   }
+
+  // Troca a ata de cliente e abre ela lá.
+  const transferir = (destino) => comTudoGravado(async () => {
+    const retrato = await lerRetrato(supabase, destino.id, meetingDate).catch((e) => { console.warn('[atas] retrato dos números:', e.message); return null })
+    await apiFetch('/api/ata-ia', { body: { action: 'transferir', minuteId: initial.id, projectId: destino.id, retrato } })
+    onTransferida(initial.id, destino)
+  })
+
+  const ligarProjetos = (ids) => comTudoGravado(async () => {
+    const { ata } = await apiFetch('/api/ata-ia', { body: { action: 'projetos', minuteId: initial.id, outros: ids } })
+    setJanela(null)
+    onProjetos(ata)
+  })
 
   async function sair() {
     if (retratoTela !== gravado && !(await confirmar({ titulo: t('atas.sairTitulo'), texto: t('atas.sairTexto'), acao: t('atas.sairAcao'), perigo: true }))) return
@@ -415,7 +429,10 @@ function MinuteEditor({ initial, project, temAcesso, onTransferida, currentUser,
           {initial?.id && (
             <div className="flex items-center gap-2 flex-wrap text-xs text-rl-muted">
               <Building2 className="w-3.5 h-3.5 shrink-0" />
-              <span className="min-w-0 truncate font-semibold text-rl-subtle">{project.companyName}</span>
+              <span className="min-w-0 truncate font-semibold text-rl-subtle">{projetos.map((p) => p.companyName).join(' + ')}</span>
+              <button type="button" onClick={() => setJanela('projetos')} title={t('atas.projetos.dica')} className="inline-flex items-center gap-1 text-rl-purple hover:underline">
+                <FolderPlus className="w-3 h-3" /> {t(outros.length ? 'atas.projetos.editar' : 'atas.projetos.botao')}
+              </button>
               <button type="button" onClick={() => setJanela('transferir')} title={t('atas.transferir.dica')} className="inline-flex items-center gap-1 text-rl-purple hover:underline">
                 <ArrowRightLeft className="w-3 h-3" /> {t('atas.transferir.titulo')}
               </button>
@@ -460,7 +477,7 @@ function MinuteEditor({ initial, project, temAcesso, onTransferida, currentUser,
         <RetratoAta retrato={template.retrato} />
 
         <TarefasDaAta
-          passos={actions} onPassos={setActions} projectId={projectId} user={currentUser} membros={members}
+          passos={actions} onPassos={setActions} projetos={projetos} user={currentUser} membros={members}
           ocupado={ocupado} aprovando={aprovando} onAprovar={aprovar}
         />
       </fieldset>
@@ -468,9 +485,10 @@ function MinuteEditor({ initial, project, temAcesso, onTransferida, currentUser,
       {/* fora do cabeçalho: o desfoque dele prenderia a janela lá dentro */}
       <PreencherComIA aberto={janela === 'ia'} onFechar={() => setJanela(null)} projectId={projectId} data={meetingDate} onGerado={aplicarIA} />
       {janela === 'transcricao' && <TranscricaoAta minuteId={initial.id} onFechar={() => setJanela(null)} />}
+      {janela === 'projetos' && <ProjetosDaAta principal={principal} outros={outros} onSalvar={ligarProjetos} onFechar={() => setJanela(null)} />}
       {janela === 'transferir' && (
         <TransferirAta
-          projeto={project} temAcesso={temAcesso} tarefasCriadas={actions.filter((a) => a.tarefa_id).length}
+          projeto={principal} temAcesso={temAcesso} tarefasCriadas={actions.filter((a) => a.tarefa_id).length}
           onTransferir={transferir} onFechar={() => setJanela(null)}
         />
       )}
@@ -498,7 +516,7 @@ export default function MeetingMinutesModule({ project }) {
     supabase
       .from('meeting_minutes')
       .select('*')
-      .eq('project_id', project.id)
+      .or(`project_id.eq.${project.id},outros_projetos.cs.{${project.id}}`)
       .order('meeting_date', { ascending: false })
       .then(({ data, error }) => {
         if (cancelled) return
@@ -520,12 +538,32 @@ export default function MeetingMinutesModule({ project }) {
 
   const temAcesso = (id) => (projects || []).some((p) => p.id === id)
 
+  // Projetos da ata, o principal primeiro; ata nova é deste cliente.
+  const projetosDe = (ata) => [ata?.project_id || project.id, ...(ata?.outros_projetos || [])]
+    .map((id) => ({ id, companyName: (id === project.id ? project : (projects || []).find((p) => p.id === id))?.companyName || t('atas.projetos.outroSquad') }))
+  const outrosDe = (ata) => projetosDe(ata).filter((p) => p.id !== project.id).map((p) => p.companyName).join(', ')
+  const ehDaqui = (ata) => projetosDe(ata).some((p) => p.id === project.id)
+
+  function abrirNoCliente(id, clienteId) {
+    if (temAcesso(clienteId)) navigate(`${rotaCliente(clienteId, 'atas')}?ata=${id}`)
+  }
+
+  // Este cliente pode ter sido tirado da ata: ela sai da lista daqui.
+  function handleProjetos(ata) {
+    if (ehDaqui(ata)) handleSaved(ata)
+    else {
+      setMinutes((prev) => prev.filter((m) => m.id !== ata.id))
+      setView({ mode: 'list' })
+    }
+    showToast(t('atas.projetos.salvos'))
+  }
+
   // Fecha antes de navegar: a ata reabre do zero, já com os dados do cliente novo.
   function handleTransferida(id, destino) {
     setMinutes((prev) => prev.filter((m) => m.id !== id))
     setView({ mode: 'list' })
     showToast(t('atas.transferir.feita', { cliente: destino.companyName }))
-    if (temAcesso(destino.id)) navigate(`${rotaCliente(destino.id, 'atas')}?ata=${id}`)
+    abrirNoCliente(id, destino.id)
   }
 
   async function handleDelete(minute) {
@@ -574,6 +612,8 @@ export default function MeetingMinutesModule({ project }) {
           key={view.minute?.id || 'nova'}
           initial={view.minute}
           project={project}
+          projetos={projetosDe(view.minute)}
+          onProjetos={handleProjetos}
           temAcesso={temAcesso}
           onTransferida={handleTransferida}
           currentUser={user}
@@ -607,7 +647,7 @@ export default function MeetingMinutesModule({ project }) {
         </button>
       </div>
 
-      <ReunioesSemCliente projectId={project.id} onCriada={(ata) => { handleSaved(ata) }} />
+      <ReunioesSemCliente projectId={project.id} onCriada={(ata) => (ehDaqui(ata) ? handleSaved(ata) : abrirNoCliente(ata.id, ata.project_id))} />
 
       {loading ? (
         <div className="glass-card flex items-center justify-center py-12 text-rl-muted">
@@ -625,7 +665,7 @@ export default function MeetingMinutesModule({ project }) {
           </button>
         </div>
       ) : (
-        <AtasTabela atas={minutes} onAbrir={(m) => setView({ mode: 'ata', minute: m })} onExcluir={setConfirmDel} />
+        <AtasTabela atas={minutes} outrosDe={outrosDe} onAbrir={(m) => setView({ mode: 'ata', minute: m })} onExcluir={setConfirmDel} />
       )}
 
       {confirmDel && (
@@ -636,6 +676,7 @@ export default function MeetingMinutesModule({ project }) {
           </div>
           <p className="text-sm text-rl-muted mb-4">
             {t('atas.confirmarAntes')}<span className="text-rl-text font-semibold">&quot;{confirmDel.title}&quot;</span>{t('atas.confirmarDepois')}
+            {outrosDe(confirmDel) && <> {t('atas.projetos.excluir', { clientes: outrosDe(confirmDel) })}</>}
           </p>
           <div className="flex justify-end gap-2">
             <button onClick={() => setConfirmDel(null)} className="px-3 py-1.5 text-sm text-rl-muted hover:text-rl-text">{t('comum.cancelar')}</button>

@@ -13,13 +13,20 @@ const VAZIO = {
   departamento: [], recorrencia: null, subtarefas: [], relacoes: [], checklists: [],
 }
 
-/** Passo → tarefa no formato do VertaTask. Passo do cliente sem responsável vai para o usuário Cliente. */
-export function tarefaDoPasso(passo, { listaId = null, clienteId = null } = {}) {
+/**
+ * Passo → tarefa no formato do VertaTask. Passo do cliente sem responsável vai para o usuário Cliente.
+ * `listas` = Map lista → projeto, com as listas dos projetos da ata: a lista escolhida é o que diz para qual projeto a
+ * tarefa vai, e a que não é de nenhum deles (projeto tirado da ata) volta para a padrão, `listaId`.
+ */
+export function tarefaDoPasso(passo, { listaId = null, clienteId = null, listas = null } = {}) {
   const proprios = passo.responsaveis || []
+  const escolhida = passo.tarefa?.lista_id
+  const valida = escolhida && (!listas || listas.has(escolhida))
   return {
     ...VAZIO,
     ...passo.tarefa,
-    lista_id: passo.tarefa?.lista_id || listaId,
+    lista_id: valida ? escolhida : listaId,
+    ...(escolhida && !valida && { status: null }),
     titulo: passo.title || '',
     responsaveis: !proprios.length && passo.lado === 'cliente' && clienteId ? [clienteId] : proprios,
     data_vencimento: passo.due_date ? deInputDate(passo.due_date) : null,
@@ -54,17 +61,18 @@ export const camposFaltando = (tarefa) => [
  * `criarTarefa` é a do useTarefas. Devolve { minute, criadas, falhas, incompletas } (incompleta = a tarefa
  * nasceu, mas alguma subtarefa ou relação não).
  */
-export async function criarTarefasDaAta({ supabase, minute, projectId, user, ids, criarTarefa, listaId, clienteId }) {
+export async function criarTarefasDaAta({ supabase, minute, projectId, user, ids, criarTarefa, listaId, listas, clienteId }) {
   const pendentes = (minute.next_actions || []).filter((a) => !a.tarefa_id && ids.includes(a.id))
   if (!pendentes.length) return { minute, criadas: 0, falhas: 0, incompletas: 0 }
-  if (!listaId) throw new Error(t('atas.tarefas.semLista'))
+  const padrao = { listaId, listas, clienteId }
+  if (pendentes.some((a) => !tarefaDoPasso(a, padrao).lista_id)) throw new Error(t('atas.tarefas.semLista'))
 
-  const link = `${window.location.origin}/cliente/${projectId}/atas?ata=${minute.id}`
   const origem = t('atas.tarefas.descricao', { ata: minute.title, data: fmtDate(minute.meeting_date) })
 
   let incompletas = 0
   const feitas = await Promise.all(pendentes.map(async (a, i) => {
-    const { subtarefas, relacoes, ...tarefa } = tarefaDoPasso(a, { listaId, clienteId })
+    const { subtarefas, relacoes, ...tarefa } = tarefaDoPasso(a, padrao)
+    const link = `${window.location.origin}/cliente/${listas.get(tarefa.lista_id) || projectId}/atas?ata=${minute.id}`
     const descricao = [
       tarefa.descricao?.trim(),
       origem,

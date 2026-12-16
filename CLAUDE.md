@@ -556,7 +556,7 @@ objetos vive em `src/lib/copyLevas.js` (única fonte da verdade). Fluxo:
 Não confundir com `/aprovacao/:token` (`api/anuncios-aprovacao.js`): lá o cliente aprova a
 **peça pronta** e landing pages, usando o `client_share_token` do projeto.
 
-### Ata de reunião pela IA e busca do Meet (2026-12-14, migrations 176 e 177)
+### Ata de reunião pela IA e busca do Meet (2026-12-14, migrations 176 a 179)
 
 Ata simplificada: Resumo, Decisões, Atenção e Próximos passos (`next_actions`: `lado` agencia | cliente, `responsaveis`
 ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos números (`template.retrato`,
@@ -572,7 +572,17 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   de `api/ata-ia.js` (`api/_ata_transferir.js`; basta acesso à ata: o destino pode ser de outro squad, e por isso a lista vem da ação `clientes`; sem acesso a ele a pessoa é avisada de que deixa de ver a ata). Vão junto a transcrição e a linha de `meet_reunioes`; o
   retrato é refeito, o `share_token` é zerado (o link podia estar com o cliente errado), os rascunhos perdem lista, status e relações, e o
   responsável que era só o do squad antigo vira o do novo. Tarefa já criada continua no cliente antigo. O domínio aprendido passa para o cliente
-  novo, ou é esquecido se outra ata do antigo também o usa. Salvar numa aba antiga não traz a ata de volta (`gravar` confere o `project_id`).
+  novo (`ajustarDominios`). Salvar numa aba antiga não traz a ata de volta (`gravar` confere o `project_id`).
+- **Ata de mais de um projeto (2026-12-16, migration 179, pedido do Matheus):** stakeholder com vários projetos numa reunião só. É **uma** ata:
+  `project_id` é o principal (retrato dos números, portal) e `outros_projetos uuid[]` os demais; aparece em Reuniões de todos, só para o time
+  (RLS `ata_do_meu_squad`: basta ser do squad de um deles, e a transcrição segue a ata). Consulta de atas por cliente usa
+  `or=(project_id.eq.X,outros_projetos.cs.{X})`; **no portal, só `project_id`**. "Também é de outro projeto" na ata (`ProjetosDaAta.jsx`) → ação
+  `projetos`. Com mais de um projeto, cada próximo passo ganha a coluna Projeto, que só troca a lista (`tarefa.lista_id`): é a lista que diz
+  para qual projeto a tarefa vai, e a de um projeto tirado da ata volta para a Geral do principal (`tarefaDoPasso` com `listas`).
+- **De qual cliente é a reunião** (`clientesDaReuniao` em `api/_meet.js`): os projetos citados no título, na ordem (dois = ata dos dois; o nome vale
+  sem o parêntese e sem LTDA); sem nenhum, o domínio do convidado, se for de um projeto só. `meet_dominios` aceita vários projetos por domínio:
+  o grupo do stakeholder, que sem título claro vira `sem_cliente` e a pessoa marca os projetos na tela. Quem ensina é a escolha na tela
+  (`ajustarDominios`): domínio só de clientes de fora da mudança não é mexido.
 - **Tela (2026-12-15, pedido do Matheus):** a lista é uma tabela (`src/components/Atas/AtasTabela.jsx`: data, reunião, participantes,
   links, tarefas aprovadas), da mais recente para a mais antiga; clicar abre a ata, que já é editável (`MinuteEditor`, não há mais tela só de
   leitura). Os campos travam enquanto grava e sair com mudança não salva pergunta antes.
@@ -610,8 +620,8 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   `smartNotes` + Docs API com token e escopo próprios, `ESCOPO_ANOTACOES` = `documents.readonly`, porque o `drive.meet.readonly` dá 403 nesses
   documentos; sem acesso = `sem_transcricao` com `erro` `anotacoes_sem_acesso`), guarda os links (vídeo em `recording_url`, documentos em
   `ia.documentos`, só para o time) e o texto das anotações (`meeting_transcricoes.anotacoes`, migration 178),
-  esperando até 2 h se a gravação ou as anotações ainda estão sendo geradas (`completarLinks` preenche os links das atas das últimas 48 h que não têm), acha o cliente (domínio aprendido em
-  `meet_dominios`, senão o nome do cliente no título do evento) e cria a ata, avisando o Account Manager do
+  esperando até 2 h se a gravação ou as anotações ainda estão sendo geradas (`completarLinks` preenche os links das atas das últimas 48 h que não têm), acha o cliente (título do
+  evento, senão o domínio aprendido em `meet_dominios`; ver acima) e cria a ata, avisando o Account Manager do
   squad (sem AM, o organizador) por mensagem direta com o link `/cliente/:id/atas?ata=`. Sem cliente e com convidado de
   fora = `sem_cliente`, listado no módulo de atas ("É deste cliente" gera a ata e aprende o domínio); só quem organizou a reunião, ou admin, vê, liga e descarta. A Meet API apaga a
   transcrição 30 dias depois da reunião. `meet_reunioes`/`meet_dominios` só com a chave de serviço.

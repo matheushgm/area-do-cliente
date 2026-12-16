@@ -3,11 +3,13 @@
 //
 //   { action: 'gerar', projectId, transcricao, data? }  → { ata: { titulo, template, passos, mudancas }, modelo }
 //        só devolve; quem grava é o editor da ata, junto com a transcrição (meeting_transcricoes)
-//   { action: 'pendentes' }                              → { reunioes: [...] } (as que a pessoa organizou; admin vê todas)
-//   { action: 'vincular', projectId, reuniaoId }         → { ata }  (cria a ata e aprende os domínios)
+//   { action: 'pendentes' }                              → { reunioes: [...] } (as que a pessoa organizou; admin vê todas;
+//        `grupo` = [{ id, nome }] quando o domínio do convidado é de mais de um projeto)
+//   { action: 'vincular', projectId, outros?, reuniaoId } → { ata }  (cria a ata e aprende os domínios; outros = mais projetos)
 //   { action: 'ignorar', reuniaoId }                     → { ok }   (some da lista: vira `interna`)
 //   { action: 'clientes' }                               → { clientes: [{ id, companyName }] } (os ativos, para escolher o destino)
 //   { action: 'transferir', projectId, minuteId, retrato? } → { ata } (projectId = cliente novo; api/_ata_transferir.js)
+//   { action: 'projetos', minuteId, outros }             → { ata } (os outros projetos da ata, além do principal)
 //
 // GET /api/ata-ia (Authorization: Bearer <CRON_SECRET>): a busca do Meet, chamada pelo pg_cron (migration 177).
 //   ?historico=listar[&dias=365] registra as reuniões antigas; ?historico=gerar faz as atas delas, sem avisar ninguém.
@@ -17,14 +19,32 @@ import { json, msg, idiomaDe, getUser, sb } from './_http.js'
 import { podeGerirProjeto } from './_portal_auth.js'
 import { gerarAta, TRANSCRICAO_MIN } from './_ata_ia.js'
 import { varrerMeet, listarHistorico, gerarHistorico } from './_meet_varrer.js'
-import { transferirAta } from './_ata_transferir.js'
-import { criarAtaDaReuniao, perfisAtivos, squadPorId, dominiosExternos, DOMINIOS_GENERICOS } from './_meet.js'
+import { transferirAta, ligarProjetos, ajustarDominios } from './_ata_transferir.js'
+import { criarAtaDaReuniao, perfisAtivos, squadPorId, dominiosExternos, mapaDeDominios } from './_meet.js'
 
 export const config = { maxDuration: 300 }
 
 const uuid = (v) => /^[0-9a-f-]{36}$/i.test(String(v || ''))
 const enc = encodeURIComponent
 const erro = (mensagem, status) => json({ error: mensagem }, status)
+
+// Lista de ids de projeto do corpo, sem repetir e sem o principal; null se vier algo errado.
+const MAX_OUTROS = 10
+function idsDe(v, principal) {
+  if (!Array.isArray(v) || v.length > MAX_OUTROS || !v.every(uuid)) return null
+  return [...new Set(v.map((id) => id.toLowerCase()))].filter((id) => id !== principal)
+}
+const todosAtivos = async (ids) => {
+  if (!ids.length) return true
+  const { data } = await sb(`/projects_v2?id=in.(${ids.map(enc).join(',')})&churn_date=is.null&select=id`)
+  return data?.length === ids.length
+}
+
+// Quem gere qualquer um dos projetos da ata (a mesma regra da RLS, migration 179).
+async function acessoAta(user, ata) {
+  for (const id of [ata.project_id, ...(ata.outros_projetos || [])]) if (await podeGerirProjeto(user, id)) return true
+  return false
+}
 
 export async function GET(req) {
   const segredo = String(process.env.CRON_SECRET || '').trim().replace(/\\n$/, '')
@@ -50,6 +70,7 @@ export async function POST(req) {
   let body
   try { body = await req.json() } catch { return erro(msg(req, { pt: 'JSON inválido.', en: 'Invalid JSON.' }), 400) }
   const { action, projectId, reuniaoId } = body || {}
+  const inativo = () => erro(msg(req, { pt: 'Esse cliente não está mais ativo.', en: 'That client is no longer active.' }), 400)
   const semAcesso = () => erro(msg(req, { pt: 'Sem acesso a este cliente.', en: "You don't have access to this client." }), 403)
   // Reunião sem cliente tem a transcrição de uma conversa de que nem todo o time participou: só quem
   // organizou (ou admin) vê na lista, liga a um cliente ou descarta.
@@ -74,15 +95,33 @@ export async function POST(req) {
     return json({ clientes: data.filter((p) => p.companyName) })
   }
 
+  // Como na transferência: basta acesso à ata, porque o outro projeto do stakeholder pode ser de outro squad.
+  if (action === 'projetos') {
+    if (!uuid(body.minuteId)) return erro('minuteId', 400)
+    const { data: atas } = await sb(`/meeting_minutes?id=eq.${enc(body.minuteId)}&select=id,project_id,outros_projetos&limit=1`)
+    const ata = atas?.[0]
+    if (!ata || !(await acessoAta(auth.user, ata))) return semAcesso()
+    const outros = idsDe(body.outros, ata.project_id)
+    if (!outros) return erro('outros', 400)
+    // projeto que já estava na ata e saiu da base continua podendo ficar
+    if (!(await todosAtivos(outros.filter((id) => !ata.outros_projetos.includes(id))))) return inativo()
+    try {
+      const nova = await ligarProjetos(ata, outros)
+      return nova ? json({ ata: nova }) : erro(msg(req, { pt: 'Essa ata mudou de cliente. Recarregue a página.', en: 'These minutes were moved to another client. Reload the page.' }), 409)
+    } catch (e) {
+      console.error('[ata-ia] projetos', e)
+      return erro(msg(req, { pt: 'Não deu para gravar os projetos da ata. Tente de novo.', en: "Couldn't save the projects of these minutes. Try again." }), 502)
+    }
+  }
+
   if (action === 'transferir') {
     const { minuteId, retrato } = body
     if (!uuid(minuteId) || !uuid(projectId)) return erro('minuteId, projectId', 400)
-    const { data: atas } = await sb(`/meeting_minutes?id=eq.${enc(minuteId)}&select=id,project_id,template,next_actions&limit=1`)
+    const { data: atas } = await sb(`/meeting_minutes?id=eq.${enc(minuteId)}&select=id,project_id,outros_projetos,template,next_actions&limit=1`)
     const ata = atas?.[0]
     // Basta acesso à ata: o cliente certo pode ser de outro squad. Ata que não existe e ata alheia respondem igual.
-    if (!ata || !(await podeGerirProjeto(auth.user, ata.project_id))) return semAcesso()
-    const { data: destino } = await sb(`/projects_v2?id=eq.${enc(projectId)}&churn_date=is.null&select=id&limit=1`)
-    if (!destino?.length) return erro(msg(req, { pt: 'Esse cliente não está mais ativo.', en: 'That client is no longer active.' }), 400)
+    if (!ata || !(await acessoAta(auth.user, ata))) return semAcesso()
+    if (!(await todosAtivos([projectId]))) return inativo()
     const jaMudou = () => erro(msg(req, { pt: 'Essa ata já mudou de cliente. Recarregue a página.', en: 'These minutes were already moved to another client. Reload the page.' }), 409)
     if (ata.project_id === projectId) return jaMudou()
     try {
@@ -99,10 +138,14 @@ export async function POST(req) {
     const dono = admin ? '' : `&organizador_id=eq.${enc(auth.user.id)}`
     const { data } = await sb(`/meet_reunioes?status=eq.sem_cliente${dono}&fim=gte.${enc(desde)}&order=inicio.desc&limit=50&select=id,titulo,inicio,organizador_id,convidados`)
     const perfis = new Map((await perfisAtivos()).map((p) => [p.id, p.name]))
-    const reunioes = (data || []).map((r) => ({
-      id: r.id, titulo: r.titulo, inicio: r.inicio, organizador: perfis.get(r.organizador_id) || null,
-      dominios: dominiosExternos(r.convidados || [], []),
-    }))
+    const { data: dom } = await sb('/meet_dominios?select=dominio,project_id,projeto:projects_v2!inner(company_name)&projeto.churn_date=is.null')
+    const mapa = mapaDeDominios(dom)
+    const nomes = new Map((dom || []).map((d) => [d.project_id, d.projeto.company_name]))
+    const reunioes = (data || []).map((r) => {
+      const dominios = dominiosExternos(r.convidados || [], [])
+      const grupo = [...new Set(dominios.flatMap((d) => mapa[d] || []))].map((id) => ({ id, nome: nomes.get(id) }))
+      return { id: r.id, titulo: r.titulo, inicio: r.inicio, organizador: perfis.get(r.organizador_id) || null, dominios, grupo: grupo.length > 1 ? grupo : [] }
+    })
     return json({ reunioes })
   }
 
@@ -118,18 +161,13 @@ export async function POST(req) {
     }
     if (!uuid(projectId)) return erro('projectId', 400)
     if (!(await podeGerirProjeto(auth.user, projectId))) return semAcesso()
-    // da próxima vez, convidado desse domínio já leva a reunião para este cliente; domínio que já é
-    // de outro cliente não é trocado (ignore-duplicates)
-    const casa = [auth.user.email?.split('@')[1]].filter(Boolean)
-    const dominios = dominiosExternos(reuniao.convidados || [], casa).filter((d) => !DOMINIOS_GENERICOS.has(d))
-    if (dominios.length) {
-      await sb('/meet_dominios?on_conflict=dominio', {
-        method: 'POST', prefer: 'return=minimal,resolution=ignore-duplicates',
-        body: JSON.stringify(dominios.map((dominio) => ({ dominio, project_id: projectId }))),
-      })
-    }
+    const outros = idsDe(body.outros ?? [], projectId)
+    if (!outros) return erro('outros', 400)
+    if (!(await todosAtivos(outros))) return inativo()
+    const clientes = [projectId, ...outros]
     try {
-      const ata = await criarAtaDaReuniao(reuniao, projectId, { avisar: false })
+      await ajustarDominios(reuniao.convidados, { entram: clientes })
+      const ata = await criarAtaDaReuniao(reuniao, clientes, { avisar: false })
       return json({ ata })
     } catch (e) {
       console.error('[ata-ia] vincular', e)

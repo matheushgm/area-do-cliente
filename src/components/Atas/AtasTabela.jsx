@@ -5,7 +5,8 @@ import { useI18n } from '../../i18n'
 
 const nomes = (attendees) => (Array.isArray(attendees) ? attendees : []).map((a) => (typeof a === 'string' ? a : a?.name)).filter(Boolean).join(', ')
 
-export default function AtasTabela({ atas, onAbrir, onExcluir }) {
+/** outrosDe(ata) = nomes dos outros projetos da ata, além deste. */
+export default function AtasTabela({ atas, outrosDe, onAbrir, onExcluir }) {
   const { t } = useI18n()
   const linhas = [...atas].sort((a, b) => (b.meeting_date || '').localeCompare(a.meeting_date || '') || (b.created_at || '').localeCompare(a.created_at || ''))
   return (
@@ -26,12 +27,14 @@ export default function AtasTabela({ atas, onAbrir, onExcluir }) {
             const passos = Array.isArray(m.next_actions) ? m.next_actions : []
             const aprovadas = passos.filter((a) => a.tarefa_id).length
             const participantes = nomes(m.attendees)
+            const outros = outrosDe(m)
             const documento = m.ia?.documentos?.find((d) => d.tipo !== 'gravacao')
             return (
               <tr key={m.id} onClick={() => onAbrir(m)} className="border-b border-rl-border/50 last:border-0 cursor-pointer hover:bg-rl-surface/60 transition-colors">
                 <td className="px-4 py-3 whitespace-nowrap tabular-nums text-rl-subtle">{fmtDate(m.meeting_date)}</td>
                 <td className="px-2 py-3">
                   <button type="button" className="font-semibold text-rl-text text-left hover:text-rl-purple">{m.title || t('atas.semTitulo')}</button>
+                  {outros && <p className="text-2xs text-rl-muted">{t('atas.projetos.junto', { clientes: outros })}</p>}
                 </td>
                 <td className="px-2 py-3 text-rl-subtle max-w-[220px] truncate" title={participantes}>{participantes || '—'}</td>
                 <td className="px-2 py-3" onClick={(e) => e.stopPropagation()}>

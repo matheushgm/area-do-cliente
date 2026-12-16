@@ -373,6 +373,8 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/components/Atas/AtaIA.jsx` (namespace `atas`)
 - [x] `src/components/Atas/TarefasDaAta.jsx` (namespace `atas`)
 - [x] `src/components/Atas/TransferirAta.jsx` (namespace `atas`)
+- [x] `src/components/Atas/ProjetosDaAta.jsx` (namespace `atas`)
+- [x] `src/components/Atas/EscolherClientes.jsx` (namespace `atas`)
 - [x] `src/lib/atasTarefas.js` (namespace `atas`)
 - [x] `src/lib/retratoAta.js` (sem texto)
 

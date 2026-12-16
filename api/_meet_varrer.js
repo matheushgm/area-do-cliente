@@ -13,7 +13,7 @@
 import { sb } from './_http.js'
 import {
   tokenDe, reunioesEncerradas, reunioesDaAgenda, detalhesDaReuniao, transcricaoDaReuniao, criarAtaDaReuniao,
-  perfisAtivos, dominiosExternos, clienteDaReuniao, participantesDaReuniao, anotacoesDaReuniao, textoDasAnotacoes, gravacoesDaReuniao, AVISO_ANOTACOES,
+  perfisAtivos, dominiosExternos, clientesDaReuniao, mapaDeDominios, participantesDaReuniao, anotacoesDaReuniao, textoDasAnotacoes, gravacoesDaReuniao, AVISO_ANOTACOES,
 } from './_meet.js'
 
 const MAX_ATAS = 3
@@ -93,7 +93,7 @@ async function contexto(pessoas) {
   const { data: projetos } = await sb('/projects_v2?select=id,company_name&churn_date=is.null')
   return {
     casa: [...new Set(pessoas.map((p) => p.email.split('@')[1].toLowerCase()))],
-    mapa: Object.fromEntries((dom || []).map((d) => [d.dominio, d.project_id])),
+    mapa: mapaDeDominios(dom),
     projetos: projetos || [],
   }
 }
@@ -140,8 +140,8 @@ async function tratarFila(fila, { casa, mapa, projetos }, resumo, { avisar, maxI
       if (!pronta) { await marcar(r, { status: 'sem_transcricao' }); resumo.sem_transcricao++; continue }
 
       const dominios = dominiosExternos(r.convidados || [], casa)
-      const projectId = clienteDaReuniao({ dominios, titulo: r.titulo }, mapa, projetos)
-      if (!projectId && !dominios.length) { await marcar(r, { status: 'interna', links: null }); resumo.internas++; continue }
+      const clientes = clientesDaReuniao({ dominios, titulo: r.titulo }, mapa, projetos)
+      if (!clientes.length && !dominios.length) { await marcar(r, { status: 'interna', links: null }); resumo.internas++; continue }
 
       let anotacoes = null
       if (a.estado === 'pronta') {
@@ -164,11 +164,11 @@ async function tratarFila(fila, { casa, mapa, projetos }, resumo, { avisar, maxI
         anotacoes,
         links: linksDaReuniao(t, a, g),
       }
-      if (!projectId) { await marcar(r, { status: 'sem_cliente', ...pronto }); resumo.sem_cliente++; continue }
+      if (!clientes.length) { await marcar(r, { status: 'sem_cliente', ...pronto }); resumo.sem_cliente++; continue }
       if (!anotacoes && comIA >= maxIA) { resumo.aguardando++; continue }
       if (!anotacoes) comIA++
       const nomes = t.nomes || [...new Set(await buscarNomes())]
-      await criarAtaDaReuniao({ ...r, ...pronto }, projectId, { nomes, avisar })
+      await criarAtaDaReuniao({ ...r, ...pronto }, clientes, { nomes, avisar })
       resumo.atas++
     } catch (e) {
       await marcar(r, { status: 'erro', erro: String(e.message).slice(0, 500), tentativas: (r.tentativas || 0) + 1 })

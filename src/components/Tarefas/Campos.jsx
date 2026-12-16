@@ -438,7 +438,7 @@ export function Chip({ texto, cor, className = '' }) {
 }
 
 /** `rotulo(key)` traduz a opção para a tela; o valor gravado (`key`, do ClickUp) não muda. */
-export function OpcaoCampo({ valor, opcoes, onChange, placeholder, render = null, className = '', rotulo = (k) => k }) {
+export function OpcaoCampo({ valor, opcoes, onChange, placeholder, render = null, className = '', rotulo = (k) => k, limpavel = true }) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
@@ -461,10 +461,12 @@ export function OpcaoCampo({ valor, opcoes, onChange, placeholder, render = null
               <i className="w-2 h-2 rounded-full shrink-0 bg-ln-t4" />{rotulo(valor)}
             </ItemMenu>
           )}
-          <div className="border-t border-ln-ink/5 my-1" />
-          <ItemMenu ativo={!valor} onClick={() => { setOpen(false); onChange(null) }}>
-            <X className="w-3.5 h-3.5 text-ln-t4" /> {t('comum.limpar')}
-          </ItemMenu>
+          {limpavel && <>
+            <div className="border-t border-ln-ink/5 my-1" />
+            <ItemMenu ativo={!valor} onClick={() => { setOpen(false); onChange(null) }}>
+              <X className="w-3.5 h-3.5 text-ln-t4" /> {t('comum.limpar')}
+            </ItemMenu>
+          </>}
         </div>
       </Popover>
     </>
