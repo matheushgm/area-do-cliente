@@ -595,13 +595,21 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   Salvar a ata com passo incompleto continua liberado. `criarTarefasDaAta` grava o que está na tela e cria a tarefa (com subtarefas e relações)
   pelo `criarTarefa` do `useTarefas`, na lista escolhida (padrão: Geral), com a descrição terminando no link da ata. Passo do cliente
   já vem com o usuário Cliente de responsável. Passo com `tarefa_id` fica só para leitura, com o link para o VertaTask.
+- **Anotações do Gemini na íntegra, sem IA** (16/12/2026, pedido do Matheus): havendo anotações, a ata é elas, mesmo com transcrição
+  (`api/_ata_anotacoes.js`, puro): texto em Resumo, seção Decisões no campo dela e cada "Próximas etapas" vira um próximo passo com o texto e
+  o responsável do documento, sem vencimento (o Gemini não dá data). Nome que não é do time = passo do cliente; o time é reconhecido pelo nome
+  do perfil ou do e-mail. A IA só escreve a ata de reunião que tem apenas transcrição. `ia.fonte` = `anotacoes` | `transcricao`.
+- **Histórico** (`GET /api/ata-ia?historico=listar&dias=365`, depois `?historico=gerar` até `aguardando` zerar, uma chamada por vez, com o
+  `CRON_SECRET`): reuniões encerradas há mais de 48 h, que a busca de 10 min não olha. Até 30 dias pela Meet API; antes disso, pelos documentos
+  anexados ao evento da Agenda de quem organizou (`conferencia` = `agenda/<id do evento>`). Não manda mensagem no Google Chat. Entre listar e
+  gerar, confira os clientes em `meet_reunioes` e ensine os domínios em `meet_dominios`.
 - **Busca do Meet** (`api/_meet.js`, `api/_meet_varrer.js`, a cada 10 min pelo pg_cron da 177, que chama `GET /api/ata-ia`;
   o plano Hobby só aceita **12 funções Node** por deploy e hoje são 9; as edge não contam): a conta de serviço do
   `GCHAT_SA_KEY` age como cada pessoa com `google_chat_id` (delegação para o domínio, escopos `ESCOPOS_MEET`, só leitura),
   lista as reuniões que ela organizou, espera a transcrição ficar `FILE_GENERATED` (sem transcrição, usa as anotações do Gemini,
   `smartNotes` + Docs API com token e escopo próprios, `ESCOPO_ANOTACOES` = `documents.readonly`, porque o `drive.meet.readonly` dá 403 nesses
   documentos; sem acesso = `sem_transcricao` com `erro` `anotacoes_sem_acesso`), guarda os links (vídeo em `recording_url`, documentos em
-  `ia.documentos`, só para o time) e o texto das anotações (`meeting_transcricoes.anotacoes`, migration 178; botão "Usar na íntegra" no editor),
+  `ia.documentos`, só para o time) e o texto das anotações (`meeting_transcricoes.anotacoes`, migration 178),
   esperando até 2 h se a gravação ou as anotações ainda estão sendo geradas (`completarLinks` preenche os links das atas das últimas 48 h que não têm), acha o cliente (domínio aprendido em
   `meet_dominios`, senão o nome do cliente no título do evento) e cria a ata, avisando o Account Manager do
   squad (sem AM, o organizador) por mensagem direta com o link `/cliente/:id/atas?ata=`. Sem cliente e com convidado de

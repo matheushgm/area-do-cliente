@@ -1,7 +1,7 @@
 // Peças da ata gerada pela IA, usadas pelo MeetingMinutesModule: preencher pela transcrição,
 // mudanças para conferir no cadastro, transcrição guardada e reuniões do Meet sem cliente.
 import { useEffect, useRef, useState } from 'react'
-import { Sparkles, Loader2, Upload, AlertTriangle, ChevronDown, FileText, Video, Check, X, ExternalLink, Undo2 } from 'lucide-react'
+import { Sparkles, Loader2, Upload, AlertTriangle, ChevronDown, FileText, Video, Check, X, ExternalLink } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { apiFetch } from '../../lib/api'
 import { ACEITOS, extrairTexto } from '../../lib/extrairTexto'
@@ -127,44 +127,6 @@ export function DocumentosAta({ documentos }) {
           <ExternalLink className="w-3 h-3" />
         </a>
       ))}
-    </div>
-  )
-}
-
-// ─── Usar as anotações do Gemini na íntegra ───────────────────────────────────
-// Troca o resumo, as decisões e a atenção pelo texto inteiro das anotações; dá para voltar antes de salvar.
-export function AnotacoesNaIntegra({ minuteId, template, onTemplate }) {
-  const { t } = useI18n()
-  const [anotacoes, setAnotacoes] = useState(null)
-  const [anterior, setAnterior] = useState(null)
-
-  useEffect(() => {
-    if (!minuteId) return
-    let vivo = true
-    supabase.from('meeting_transcricoes').select('anotacoes').eq('minute_id', minuteId).maybeSingle()
-      .then(({ data }) => { if (vivo) setAnotacoes(data?.anotacoes || null) })
-    return () => { vivo = false }
-  }, [minuteId])
-
-  function alternar() {
-    if (anterior) { onTemplate({ ...template, ...anterior }); setAnterior(null); return }
-    const { resumo = '', decisoes = '', pontos_atencao = '' } = template
-    setAnterior({ resumo, decisoes, pontos_atencao })
-    onTemplate({ ...template, resumo: anotacoes, decisoes: '', pontos_atencao: '' })
-  }
-
-  if (!anotacoes) return null
-  return (
-    <div className="glass-card p-4 flex items-center gap-3 flex-wrap">
-      <FileText className="w-4 h-4 text-rl-purple shrink-0" />
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-bold text-rl-text">{t('atas.ia.integra.titulo')}</p>
-        <p className="text-2xs text-rl-muted">{t(anterior ? 'atas.ia.integra.emUso' : 'atas.ia.integra.ajuda')}</p>
-      </div>
-      <button type="button" onClick={alternar} className="btn-secondary inline-flex items-center gap-1.5 text-xs px-3 py-1.5">
-        {anterior ? <Undo2 className="w-3.5 h-3.5" /> : <Check className="w-3.5 h-3.5" />}
-        {t(anterior ? 'atas.ia.integra.voltar' : 'atas.ia.integra.usar')}
-      </button>
     </div>
   )
 }

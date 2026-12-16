@@ -71,13 +71,6 @@ export default {
       transcricao: 'Transcript in Google Docs',
       gravacao: 'Another part of the recording',
     },
-    integra: {
-      titulo: 'Full Gemini notes',
-      ajuda: 'Replaces the summary, decisions and points of attention with the full text of the notes. The next steps stay.',
-      emUso: 'The minutes now have the full text of the notes. The client sees it once you share the minutes: review it first.',
-      usar: 'Use full notes',
-      voltar: 'Back to the previous text',
-    },
   },
   tabela: {
     data: 'Date',

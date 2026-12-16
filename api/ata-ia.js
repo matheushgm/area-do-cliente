@@ -10,12 +10,13 @@
 //   { action: 'transferir', projectId, minuteId, retrato? } → { ata } (projectId = cliente novo; api/_ata_transferir.js)
 //
 // GET /api/ata-ia (Authorization: Bearer <CRON_SECRET>): a busca do Meet, chamada pelo pg_cron (migration 177).
+//   ?historico=listar[&dias=365] registra as reuniões antigas; ?historico=gerar faz as atas delas, sem avisar ninguém.
 //
 // Node com 300 s: a IA leva de 20 s a 1 min numa reunião de uma hora.
 import { json, msg, idiomaDe, getUser, sb } from './_http.js'
 import { podeGerirProjeto } from './_portal_auth.js'
 import { gerarAta, TRANSCRICAO_MIN } from './_ata_ia.js'
-import { varrerMeet } from './_meet_varrer.js'
+import { varrerMeet, listarHistorico, gerarHistorico } from './_meet_varrer.js'
 import { transferirAta } from './_ata_transferir.js'
 import { criarAtaDaReuniao, perfisAtivos, squadPorId, dominiosExternos, DOMINIOS_GENERICOS } from './_meet.js'
 
@@ -30,7 +31,11 @@ export async function GET(req) {
   const token = String(req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim()
   if (!segredo || token !== segredo) return erro('Não autorizado.', 401)
   try {
-    const resumo = await varrerMeet()
+    const q = new URL(req.url, 'http://x').searchParams
+    const historico = q.get('historico')
+    const resumo = historico === 'listar' ? await listarHistorico(Math.min(Number(q.get('dias')) || 30, 400))
+      : historico === 'gerar' ? await gerarHistorico()
+        : await varrerMeet()
     console.log('[meet-varrer]', JSON.stringify(resumo))
     return json({ ok: true, ...resumo })
   } catch (e) {

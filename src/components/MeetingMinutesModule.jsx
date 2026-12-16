@@ -6,7 +6,7 @@ import { lerRetrato, periodoDoRetrato } from '../lib/retratoAta'
 import { criarTarefasDaAta } from '../lib/atasTarefas'
 import { apiFetch } from '../lib/api'
 import { cliente as rotaCliente } from '../routes/paths'
-import { PreencherComIA, MudancasIA, TranscricaoAta, ReunioesSemCliente, DocumentosAta, AnotacoesNaIntegra } from './Atas/AtaIA'
+import { PreencherComIA, MudancasIA, TranscricaoAta, ReunioesSemCliente, DocumentosAta } from './Atas/AtaIA'
 import TarefasDaAta from './Atas/TarefasDaAta'
 import AtasTabela from './Atas/AtasTabela'
 import TransferirAta from './Atas/TransferirAta'
@@ -457,7 +457,6 @@ function MinuteEditor({ initial, project, temAcesso, onTransferida, currentUser,
           {secoes.map((sec) => <SecaoTexto key={sec.id} sec={sec} valor={template[sec.id]} onChange={(v) => setField(sec.id, v)} />)}
         </div>
         <MudancasIA mudancas={ia?.mudancas} />
-        <AnotacoesNaIntegra minuteId={initial?.id} template={template} onTemplate={setTemplate} />
         <RetratoAta retrato={template.retrato} />
 
         <TarefasDaAta

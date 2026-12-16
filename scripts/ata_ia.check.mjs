@@ -137,6 +137,54 @@ assert.equal(await completarLinks('2026-12-13T00:00:00Z'), 2)
 const documentos = [{ tipo: 'anotacoes', url: 'https://docs.google.com/document/d/d1/view' }]
 assert.deepEqual(gravados, [['1', { ia: { modelo: 'm', documentos }, recording_url: 'https://v' }], ['2', { ia: { documentos } }]])
 
+// Anotações na íntegra: formato novo, clássico, dois documentos, nada gerado, e quem é de qual lado.
+const { ataDasAnotacoes, semAnotacoes, SEPARADOR } = await import('../api/_ata_anotacoes.js')
+const time = [{ id: 'v', name: 'Victor Zampieri', email: 'victor.zampieri@x' }, { id: 'a', name: 'André Tenório', email: 'andre.fontes@x' }, { id: 'c', name: 'Cliente', email: 'usuario@x' }]
+const novo = `avalie a nova guia "Notas rápidas".\n\nReunião\n\ndez. 15, 2026\nAndré Fontes ana@cliente.com\n\nTítulo geral\n\nMétricas\n• Subiu: 10%.\n\nPróximas etapas\n• [Ana Souza] Gravar vídeo: da campanha amanhã.\n• [Victor Zampieri] Pausar campanha\n\nQuer ver mais? Ver tudo\nDica: x`
+const n1 = ataDasAnotacoes(novo, time, () => 'i')
+assert.equal(n1.template.resumo, 'Título geral\n\nMétricas\n• Subiu: 10%.')
+assert.deepEqual(n1.passos.map((p) => [p.lado, p.title, p.owner, p.responsaveis, p.tarefa.descricao]), [
+  ['cliente', 'Gravar vídeo', 'Ana Souza', [], 'Gravar vídeo: da campanha amanhã.'],
+  ['agencia', 'Pausar campanha', 'Victor Zampieri', ['v'], undefined],
+])
+const classico = `📝 Observações\ndez. 9, 2026\nReunião\nconvidado André Fontes\nAnexos Reunião\n\nResumo\nFoco em leads.\n\nDecisões\nAlinhada\n• Pausar Lowfi\n\nPróximas etapas\n• [André Fontes, Victor Zampieri] Subir público: até sexta.\n• [The group] Revisar\n• [Victor Menezes] Mandar lista\n• [Cliente] Aprovar\n\nDetalhes\nStatus: ok.\n\nRevise as anotações do Gemini para checar.\nComo está a qualidade`
+const c1 = ataDasAnotacoes(classico, time)
+assert.equal(c1.template.resumo, 'Foco em leads.\n\nDetalhes\nStatus: ok.')
+assert.equal(c1.template.decisoes, 'Alinhada\n• Pausar Lowfi')
+assert.deepEqual(c1.passos.map((p) => [p.lado, p.owner, p.responsaveis]), [['agencia', 'André Tenório, Victor Zampieri', ['a', 'v']], ['agencia', '', []], ['cliente', 'Victor Menezes', []], ['cliente', 'Cliente', []]])
+assert.equal(ataDasAnotacoes(novo + SEPARADOR + classico, time).passos.length, 6)
+assert.ok(semAnotacoes('Observações\nnov. 13, 2026\nFUP\n\nResumo\nO resumo desta reunião não foi gerado porque não havia conversas.\n\nDetalhes\nOs detalhes desta reunião não foram gerados.'))
+assert.ok(!semAnotacoes(novo) && !semAnotacoes(classico))
+
+// Histórico: a Agenda só entra com documento do Meet e de quem organizou; gerar não usa IA nem avisa ninguém.
+{
+  const { listarHistorico, gerarHistorico } = await import('../api/_meet_varrer.js')
+  const doc = (title) => ({ mimeType: 'application/vnd.google-apps.document', fileId: 'd1', fileUrl: 'u', title })
+  const ev = (id, attachments, self = true) => ({ id, summary: 'Reunião Acme & Verta', organizer: { self }, start: { dateTime: '2026-05-01T13:00:00Z' }, end: { dateTime: '2026-05-01T14:00:00Z' }, attendees: [{ email: 'ana@acme.com' }, { email: 'victor.zampieri@x' }], attachments })
+  const escritas = []
+  let fila = []
+  globalThis.fetch = async (url, o = {}) => {
+    const u = decodeURIComponent(String(url))
+    if (u.includes('oauth2')) return Response.json({ access_token: 't', expires_in: 3600 })
+    if (u.includes('/calendars/')) return Response.json({ items: [ev('1', [doc('Reunião - Anotações do Gemini')]), ev('2', [doc('Pauta')]), ev('3', [doc('Notes by Gemini')], false)] })
+    if (u.includes('docs.googleapis')) return Response.json({ body: { content: novo.split('\n').map((l) => par(l)) } })
+    if (u.includes('googleapis.com') || u.includes('anthropic')) { assert.ok(!u.includes('anthropic') && !u.includes('chat.'), u); return Response.json({}) }
+    if (o.method) { escritas.push([o.method, u.split('/rest/v1')[1], JSON.parse(o.body)]); return Response.json(u.includes('/meeting_minutes') ? [{ id: 'ata' }] : [{}]) }
+    if (u.includes('/profiles')) return Response.json([{ ...time[0], google_chat_id: '1' }])
+    if (u.includes('/projects_v2')) return Response.json([{ id: 'acme', company_name: 'Acme' }])
+    return Response.json(u.includes('/meet_reunioes') ? fila : [])
+  }
+  assert.equal((await listarHistorico(365)).novas, 1)
+  const registradas = escritas.find(([, c]) => c.startsWith('/meet_reunioes'))[2]
+  assert.deepEqual(registradas.map((r) => r.conferencia), ['agenda/1'])
+  fila = [{ ...registradas[0], id: 'r1' }]
+  escritas.length = 0
+  const r = await gerarHistorico()
+  assert.deepEqual([r.atas, r.erros], [1, []])
+  const ata = escritas.find(([, c]) => c.startsWith('/meeting_minutes'))[2]
+  assert.deepEqual([ata.project_id, ata.ia.fonte, ata.next_actions.length, ata.participant_ids, ata.attendees], ['acme', 'anotacoes', 2, ['v'], ['ana@acme.com', 'Victor Zampieri']])
+}
+
 // Transferir no banco (simulado): transcrição e reunião vão junto; o domínio só muda se era mesmo deste cliente.
 const chamadas = []
 let outrasAtas = []

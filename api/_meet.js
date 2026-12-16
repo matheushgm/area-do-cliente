@@ -14,6 +14,7 @@ import { sb } from './_http.js'
 import { tokenChat, credencialChat, dmDe, enviarMensagem } from './_gchat.js'
 import { pastaPeloNome } from './_gworkspace_acao.js'
 import { gerarAta } from './_ata_ia.js'
+import { ataDasAnotacoes, pessoaDoTime, semAnotacoes, SEPARADOR } from './_ata_anotacoes.js'
 import { esc } from './_gworkspace_card.js'
 
 export const ESCOPOS_MEET = [
@@ -131,6 +132,34 @@ export async function detalhesDaReuniao(token, rec) {
   }
 }
 
+// Anexos que o Meet põe no evento da Agenda. O título vem no idioma de quem organizou.
+const ANEXO = [[/anotações do gemini|notes by gemini/i, 'anotacoes'], [/transcrição|transcript/i, 'transcricao']]
+const DOCUMENTO = 'application/vnd.google-apps.document'
+
+/**
+ * Reuniões antigas, que a Meet API já esqueceu (ela guarda 30 dias): os eventos que a pessoa organizou entre `de` e
+ * `ate` (ISO) com anotações ou transcrição anexadas. Devolve linhas para meet_reunioes; os documentos vão em `links`.
+ */
+export async function reunioesDaAgenda(token, de, ate) {
+  const q = `timeMin=${encodeURIComponent(de)}&timeMax=${encodeURIComponent(ate)}&singleEvents=true&maxResults=250`
+  const eventos = []
+  let pagina = ''
+  do {
+    const j = await google(token, `${AGENDA}/calendars/primary/events?${q}${pagina ? `&pageToken=${encodeURIComponent(pagina)}` : ''}`)
+    eventos.push(...(j.items || []))
+    pagina = j.nextPageToken || ''
+  } while (pagina)
+  return eventos.filter((e) => e.organizer?.self && e.start?.dateTime && e.end?.dateTime && new Date(e.end.dateTime) < new Date(ate)).map((e) => ({
+    conferencia: `agenda/${e.id}`, codigo: e.conferenceData?.conferenceId || null, titulo: e.summary || null,
+    inicio: e.start.dateTime, fim: e.end.dateTime, convidados: (e.attendees || []).map((a) => a.email).filter(Boolean),
+    links: {
+      gravacao: null,
+      documentos: (e.attachments || []).filter((x) => x.mimeType === DOCUMENTO && x.fileId)
+        .map((x) => ({ tipo: ANEXO.find(([re]) => re.test(x.title || ''))?.[1], id: x.fileId, url: x.fileUrl })).filter((x) => x.tipo),
+    },
+  })).filter((r) => r.links.documentos.length)
+}
+
 /** { recurso do participante: nome } */
 export async function participantesDaReuniao(token, rec) {
   const participantes = await todasAsPaginas(token, `${MEET}/${rec.name}/participants`, 'participants')
@@ -176,9 +205,11 @@ export async function anotacoesDaReuniao(token, rec) {
 /** Texto dos documentos das anotações, lido como quem organizou a reunião. Erro sai com `status`. */
 export async function textoDasAnotacoes(email, ids) {
   const token = await tokenChat(credencialChat(), [ESCOPO_ANOTACOES], email)
-  const partes = []
-  for (const id of ids) partes.push(textoDoDocumento(await google(token, `https://docs.googleapis.com/v1/documents/${encodeURIComponent(id)}`)))
-  return partes.filter(Boolean).join('\n\n')
+  const docs = []
+  for (const id of ids) docs.push(await google(token, `https://docs.googleapis.com/v1/documents/${encodeURIComponent(id)}`))
+  // reunião em dois idiomas sai em dois documentos com o mesmo conteúdo: fica o português
+  const pt = docs.filter((d) => /\((português|portuguese)\)\s*$/i.test(d.title || ''))
+  return (pt.length ? pt : docs).map(textoDoDocumento).filter((x) => x && !semAnotacoes(x)).join(SEPARADOR)
 }
 
 // ─── Ata ──────────────────────────────────────────────────────────────────────
@@ -209,23 +240,26 @@ export async function criarAtaDaReuniao(reuniao, projectId, { avisar = true, nom
   const membros = await perfisAtivos()
   const squad = await squadPorId(projeto.squad)
   const data = diaSP(reuniao.inicio)
-  const r = await gerarAta({ transcricao: reuniao.transcricao, cliente: projeto.company_name, data, membros, squad })
+  // com anotações do Gemini a ata é elas na íntegra, texto e atividades; a IA só entra quando há apenas transcrição
+  const r = reuniao.anotacoes
+    ? { ok: true, modelo: 'gemini', ata: ataDasAnotacoes(reuniao.anotacoes, membros) }
+    : await gerarAta({ transcricao: reuniao.transcricao, cliente: projeto.company_name, data, membros, squad })
   if (!r.ok) throw new Error(`IA: ${r.codigo}`)
 
-  const presentes = membros.filter((m) => nomes.includes(m.name))
+  const presentes = [...new Set(nomes.map((n) => pessoaDoTime(n, membros)).filter(Boolean))]
   const { data: criadas, ok } = await sb('/meeting_minutes', {
     method: 'POST',
     body: JSON.stringify({
       project_id: projectId,
       title: r.ata.titulo || reuniao.titulo || 'Reunião',
       meeting_date: data,
-      attendees: nomes.length ? nomes : presentes.map((m) => m.name),
+      attendees: nomes.map((n) => (n.includes('@') && pessoaDoTime(n, membros)?.name) || n),
       participant_ids: presentes.map((m) => m.id),
       template: r.ata.template,
       next_actions: r.ata.passos,
       origem: 'meet',
       recording_url: reuniao.links?.gravacao || null,
-      ia: { documentos: reuniao.links?.documentos || [], modelo: r.modelo, gerada_em: new Date().toISOString(), mudancas: r.ata.mudancas, reuniao_id: reuniao.id, fonte: reuniao.transcricao.startsWith(AVISO_ANOTACOES) ? 'anotacoes' : 'transcricao' },
+      ia: { documentos: reuniao.links?.documentos || [], modelo: r.modelo, gerada_em: new Date().toISOString(), mudancas: r.ata.mudancas, reuniao_id: reuniao.id, fonte: reuniao.anotacoes ? 'anotacoes' : 'transcricao' },
       created_by: reuniao.organizador_id || null,
     }),
   })

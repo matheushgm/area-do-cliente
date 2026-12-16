@@ -72,13 +72,6 @@ export default {
       transcricao: 'Transcrição no Google Docs',
       gravacao: 'Outra parte da gravação',
     },
-    integra: {
-      titulo: 'Anotações do Gemini na íntegra',
-      ajuda: 'Troca o resumo, as decisões e os pontos de atenção pelo texto completo das anotações. Os próximos passos ficam.',
-      emUso: 'A ata está com o texto completo das anotações. Ele vai para o cliente quando você compartilhar a ata: revise antes.',
-      usar: 'Usar na íntegra',
-      voltar: 'Voltar ao texto anterior',
-    },
   },
   tabela: {
     data: 'Data',
