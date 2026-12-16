@@ -134,6 +134,10 @@ inteira), depois tendência, criativos e LP, alterações e pace. Tela em `src/p
 `src/hooks/useInicial.js` (lê direto do Supabase com o token do usuário), regras puras em `src/lib/inicial.js`.
 Toda janela termina **ontem** (o dia de hoje é parcial e faria quase toda conta parecer sem conversão).
 
+- **Campanha de vaga não conta como resultado** (16/12/2026): `ehVaga` em `src/lib/inicial.js` ("vaga" no nome, a regra
+  da lista de clientes, ou nome que começa com `RH_`) tira recrutamento de fundo, CPL, landing page e tendência. O pace
+  continua somando o gasto dessas campanhas. O Dashboard de Tráfego ainda conta candidato como conversão, então os dois
+  podem divergir. Teste: `node scripts/inicial.check.mjs`.
 - **Tendência dos últimos 3 dias** (tabela no topo, filtro Todas / Queda / Alta): por canal + conta, todas as
   campanhas, a mesma "Tend. 3d" do Dashboard (`buildStats`): 3 últimos dias fechados contra os 3 anteriores; Queda =
   caindo dia após dia ou -25% ou mais, Alta = +20% ou mais. Colunas: conversões 3d (com as 3 barrinhas), CPL 3d em

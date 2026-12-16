@@ -38,19 +38,19 @@ export default {
     tend: {
       titulo: 'Tendência dos últimos 3 dias',
       mostra: 'Como cada conta de anúncio foi nos últimos 3 dias completos, comparada aos 3 dias anteriores, e quantas conversões (contatos, leads, vendas) o mês deve fechar se continuar assim.',
-      calculo: 'Somamos conversões e gasto dos 3 dias e dividimos um pelo outro para ter o CPL (quanto custou cada conversão). A tendência é a mesma do Dashboard: Queda quando as conversões caem dia após dia ou recuam 25% ou mais; Alta quando sobem mais de 20%. A previsão soma o que já entrou no mês com a média desses 3 dias vezes os dias que faltam. As barrinhas são os 3 dias, do mais antigo ao de ontem.',
+      calculo: 'Somamos conversões e gasto dos 3 dias e dividimos um pelo outro para ter o CPL (quanto custou cada conversão). Campanhas de vaga de emprego não contam (candidato não é lead), por isso o número pode ser menor que o do Dashboard. Queda quando as conversões caem dia após dia ou recuam 25% ou mais; Alta quando sobem mais de 20%. A previsão soma o que já entrou no mês com a média desses 3 dias vezes os dias que faltam. As barrinhas são os 3 dias, do mais antigo ao de ontem.',
       fazer: 'Comece pelas contas em queda com o CPL em vermelho (acima da meta). Clique na linha para abrir a conta no Dashboard.',
     },
     fundo: {
       titulo: 'Fundo sem conversão',
       mostra: 'Contas em que as campanhas de fundo de funil (as que pedem o contato: formulário, WhatsApp, compra) ficaram sem nenhuma conversão: as que gastaram e não converteram e as que pararam de gastar (marcadas com PAROU, no topo da lista).',
-      calculo: 'Olhamos só as campanhas com FUNDO no nome. Entra a conta com zero conversões nos dias escolhidos (3, 2 ou só ontem) que gastou nesses dias ou que tinha o fundo gastando nos últimos {dias} dias e zerou (menos de R$ 1 nos dias escolhidos conta como parada). O dia de hoje não conta porque ainda não acabou. Outras campanhas da conta podem ter convertido: por isso o Dashboard às vezes mostra conversão.',
+      calculo: 'Olhamos só as campanhas com FUNDO no nome. Entra a conta com zero conversões nos dias escolhidos (3, 2 ou só ontem) que gastou nesses dias ou que tinha o fundo gastando nos últimos {dias} dias e zerou (menos de R$ 1 nos dias escolhidos conta como parada). O dia de hoje não conta porque ainda não acabou. Outras campanhas da conta podem ter convertido: por isso o Dashboard às vezes mostra conversão, inclusive de campanha de vaga de emprego, em que a conversão é um candidato.',
       fazer: 'Conta PAROU: ver no gerenciador se a campanha foi pausada, se acabou o saldo, se o cartão foi recusado ou se o anúncio foi reprovado. Conta gastando: conferir anúncio, página, formulário e o rastreamento (pixel), nessa ordem. Clique na linha para abrir no Dashboard.',
     },
     acimaCpl: {
       titulo: 'Acima do CPL alvo',
       mostra: 'Clientes pagando mais por cada contato do que a meta combinada.',
-      calculo: 'CPL é o custo por conversão: gasto dividido pelo número de conversões. Comparamos com o CPL alvo da Calculadora de ROI do cliente. Campanhas de topo (alcance e vídeo) ficam de fora, porque não existem para gerar contato. A porcentagem é quanto está acima da meta.',
+      calculo: 'CPL é o custo por conversão: gasto dividido pelo número de conversões. Comparamos com o CPL alvo da Calculadora de ROI do cliente. Campanhas de topo (alcance e vídeo) e de vaga de emprego ficam de fora, porque não existem para gerar contato de cliente. A porcentagem é quanto está acima da meta.',
       fazer: 'Abrir o cliente e achar os anúncios e conjuntos que puxam o custo para cima. Com meta muito baixa para a realidade da conta, vale rever a meta.',
     },
     escala: {
@@ -62,7 +62,7 @@ export default {
     lp: {
       titulo: 'Testar landing page',
       mostra: 'Contas em que muita gente chega na página e pouca gente vira contato. O anúncio traz a visita, a página não converte.',
-      calculo: 'Taxa de conversão = conversões ÷ visitas. No Meta as visitas são as visualizações da página de destino; no Google, os cliques. Entra quem fica abaixo de {p}% com pelo menos {min} visitas no período. Campanhas de topo e de WhatsApp ficam de fora.',
+      calculo: 'Taxa de conversão = conversões ÷ visitas. No Meta as visitas são as visualizações da página de destino; no Google, os cliques. Entra quem fica abaixo de {p}% com pelo menos {min} visitas no período. Campanhas de topo, de WhatsApp e de vaga de emprego ficam de fora.',
       fazer: 'Testar uma versão nova da página (título, oferta, formulário mais curto) e conferir se o formulário e o pixel registram as conversões.',
     },
     alteracoes: {
@@ -103,7 +103,7 @@ export default {
     rotuloAcima: 'Acima do CPL alvo',
     rotuloEscala: 'Podem escalar',
     clientes: { one: 'cliente', other: 'clientes' },
-    descAcima: 'CPL de {de} a {ate} acima da meta da Calculadora de ROI. Campanhas de topo ficam de fora.',
+    descAcima: 'CPL de {de} a {ate} acima da meta da Calculadora de ROI. Campanhas de topo e de vaga ficam de fora.',
     descEscala: 'CPL abaixo da meta, com {min}+ conversões no período: dá para subir verba.',
     vazioAcima: 'Nenhum cliente acima do CPL alvo nesse período.',
     vazioEscala: 'Nenhum cliente abaixo do alvo com volume para escalar.',

@@ -38,19 +38,19 @@ export default {
     tend: {
       titulo: 'Last 3 days trend',
       mostra: 'How each ad account did over the last 3 full days, compared with the 3 days before, and how many conversions (contacts, leads, sales) the month should close with at this pace.',
-      calculo: 'We add up conversions and spend for the 3 days and divide one by the other to get the CPL (cost per conversion). The trend is the same as the Dashboard: Down when conversions drop day after day or fall 25% or more; Up when they rise more than 20%. The forecast adds what already came in this month to the 3-day daily average times the days left. The small bars are the 3 days, oldest to yesterday.',
+      calculo: 'We add up conversions and spend for the 3 days and divide one by the other to get the CPL (cost per conversion). Job opening campaigns do not count (a candidate is not a lead), so the number can be lower than the Dashboard. Down when conversions drop day after day or fall 25% or more; Up when they rise more than 20%. The forecast adds what already came in this month to the 3-day daily average times the days left. The small bars are the 3 days, oldest to yesterday.',
       fazer: 'Start with accounts going down with the CPL in red (above target). Click the row to open the account in the Dashboard.',
     },
     fundo: {
       titulo: 'Bottom funnel, no conversions',
       mostra: 'Accounts where bottom-funnel campaigns (the ones that ask for contact: form, WhatsApp, purchase) got no conversion: the ones that spent without converting and the ones that stopped spending (marked STOPPED, at the top of the list).',
-      calculo: 'We only look at campaigns with FUNDO in the name. An account shows up when it had zero conversions in the chosen days (3, 2 or just yesterday) and either spent in those days or had its bottom funnel spending in the last {dias} days and dropped to zero (under R$ 1 in the chosen days counts as stopped). Today is left out because it is not over yet. Other campaigns in the account may have converted, which is why the Dashboard sometimes shows conversions.',
+      calculo: 'We only look at campaigns with FUNDO in the name. An account shows up when it had zero conversions in the chosen days (3, 2 or just yesterday) and either spent in those days or had its bottom funnel spending in the last {dias} days and dropped to zero (under R$ 1 in the chosen days counts as stopped). Today is left out because it is not over yet. Other campaigns in the account may have converted, which is why the Dashboard sometimes shows conversions, including from job opening campaigns, where a conversion is a candidate.',
       fazer: 'STOPPED account: check in Ads Manager whether the campaign was paused, the balance ran out, the card was declined or the ad was rejected. Spending account: check the ad, page, form and tracking (pixel), in that order. Click the row to open it in the Dashboard.',
     },
     acimaCpl: {
       titulo: 'Above target CPL',
       mostra: 'Clients paying more per contact than the agreed target.',
-      calculo: 'CPL is cost per conversion: spend divided by the number of conversions. We compare it with the target CPL in the client ROI Calculator. Top-of-funnel campaigns (reach and video) are left out because they are not meant to generate contacts. The percentage is how far above target it is.',
+      calculo: 'CPL is cost per conversion: spend divided by the number of conversions. We compare it with the target CPL in the client ROI Calculator. Top-of-funnel campaigns (reach and video) and job opening campaigns are left out because they are not meant to generate customer contacts. The percentage is how far above target it is.',
       fazer: 'Open the client and find the ads and ad sets pushing cost up. If the target is unrealistic for the account, review the target.',
     },
     escala: {
@@ -62,7 +62,7 @@ export default {
     lp: {
       titulo: 'Test the landing page',
       mostra: 'Accounts where many people reach the page and few become contacts. The ad brings the visit; the page does not convert.',
-      calculo: 'Conversion rate = conversions ÷ visits. On Meta, visits are landing page views; on Google, clicks. An account shows up below {p}% with at least {min} visits in the period. Top-of-funnel and WhatsApp campaigns are left out.',
+      calculo: 'Conversion rate = conversions ÷ visits. On Meta, visits are landing page views; on Google, clicks. An account shows up below {p}% with at least {min} visits in the period. Top-of-funnel, WhatsApp and job opening campaigns are left out.',
       fazer: 'Test a new version of the page (headline, offer, shorter form) and check that the form and pixel record conversions.',
     },
     alteracoes: {
@@ -103,7 +103,7 @@ export default {
     rotuloAcima: 'Above target CPL',
     rotuloEscala: 'Ready to scale',
     clientes: { one: 'client', other: 'clients' },
-    descAcima: 'CPL from {de} to {ate} above the ROI Calculator target. Top-of-funnel campaigns are left out.',
+    descAcima: 'CPL from {de} to {ate} above the ROI Calculator target. Top-of-funnel and job opening campaigns are left out.',
     descEscala: 'CPL below target with {min}+ conversions in the period: budget can go up.',
     vazioAcima: 'No client above target CPL in this period.',
     vazioEscala: 'No client below target with enough volume to scale.',

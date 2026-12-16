@@ -4,7 +4,7 @@
 // gasto e conversões; conversão Meta = WhatsApp + leads + vendas, a mesma do
 // Dashboard de Tráfego) mais os cadastros do projeto. Nenhuma função aqui lê o
 // banco: o hook `useInicial` carrega e passa os dados, o que deixa as contas
-// testáveis no Node (`scripts/testar_inicial.mjs`).
+// testáveis no Node (`node scripts/inicial.check.mjs`).
 //
 // Dias: todas as janelas terminam ONTEM (dia fechado). O coletor regrava os
 // últimos dias de hora em hora, então o "hoje" é parcial e faria quase toda conta
@@ -35,6 +35,14 @@ const dataValida = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.
 // Campanha de fundo pelo nome ("FUNDO", "BOFU"), como pediu o Matheus: só elas
 // contam para o alerta de conta sem conversão.
 export const ehFundo = (campanha) => /(^|[^A-Z])(FUNDO|BOFU|BOF)([^A-Z]|$)/.test(norm(campanha))
+
+// Campanha de vaga de emprego (recrutamento): "vaga" em qualquer parte do nome, a
+// mesma regra da lista de clientes (Dashboard.jsx), ou nome que começa com RH_.
+// Candidato não é lead do cliente: fica fora de fundo, CPL, landing page e tendência.
+// Só o pace conta essas campanhas, porque a verba delas sai do mesmo orçamento.
+// Sem isso a MedCare aparecia com CPL de R$ 26 (13 candidatos em 19 conversões)
+// quando o lead custava R$ 75 (16/12/2026).
+export const ehVaga = (campanha) => { const c = norm(campanha); return c.includes('VAGA') || /^\s*RH[_-]/.test(c) }
 
 // ─── Contas e projetos ──────────────────────────────────────────────────────
 // contas: linhas de dashboard_accounts_public. Devolve o mapa nome da conta → vínculo.
@@ -78,7 +86,7 @@ export function fundoSemConversao(linhas, { dias, hoje, contas }) {
   const desdeParada = somaDias(hoje, -DIAS_PARADA)
   const porConta = new Map()
   for (const r of linhas) {
-    if (!ehFundo(r.campaign) || r.day > ate) continue
+    if (!ehFundo(r.campaign) || ehVaga(r.campaign) || r.day > ate) continue
     const chave = r.channel + '|' + r.account
     const conv = n(r.conv)
     const gasto = n(r.spend)
@@ -138,7 +146,7 @@ export function cplPorProjeto(linhas, { de, ate, contas, metas }) {
   const acc = new Map()
   for (const r of linhas) {
     if (r.day < de || r.day > ate) continue
-    if (classifyFunnel(r.campaign) === 'topo') continue
+    if (classifyFunnel(r.campaign) === 'topo' || ehVaga(r.campaign)) continue
     const pid = contas.get(r.account?.trim())?.projectId
     if (!pid) continue
     const a = acc.get(pid) || { projectId: pid, gasto: 0, conv: 0, canais: new Set() }
@@ -311,7 +319,7 @@ export function landingPagesAbaixo(linhas, { de, ate, contas }) {
   const acc = new Map()
   for (const r of linhas) {
     if (r.day < de || r.day > ate) continue
-    if (classifyFunnel(r.campaign) === 'topo') continue
+    if (classifyFunnel(r.campaign) === 'topo' || ehVaga(r.campaign)) continue
     const visitas = r.channel === 'meta' ? n(r.lpv) : n(r.clicks)
     if (visitas <= 0) continue
     const chave = r.channel + '|' + r.account
@@ -343,7 +351,7 @@ export function landingPagesAbaixo(linhas, { de, ate, contas }) {
 
 // ─── Tendência dos últimos 3 dias ───────────────────────────────────────────
 // A mesma "Tend. 3d" do Dashboard de Tráfego (buildStats em dashboardData.js), por
-// canal + conta e com todas as campanhas: conversões dos 3 últimos dias fechados
+// canal + conta e com todas as campanhas menos as de vaga (o Dashboard conta as de vaga): conversões dos 3 últimos dias fechados
 // (t1) contra os 3 anteriores (t0). Queda = caindo dia após dia ou -25% ou mais;
 // Alta = mais de +20%. Mudou lá, mude aqui.
 // Previsão do mês = conversões do mês até ontem + média diária dos 3 dias × dias que faltam.
@@ -355,6 +363,7 @@ export function tendencia3d(linhas, { hoje, contas, metas }) {
   const restantes = diasEntre(hoje, fimDoMes(hoje)) + 1 // hoje incluído
   const acc = new Map()
   for (const r of linhas) {
+    if (ehVaga(r.campaign)) continue
     if (r.day < t0[0] || r.day > ontem) {
       if (!(r.day >= iniMes && r.day <= ontem)) continue
     }
