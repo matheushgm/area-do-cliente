@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { paraAta, pessoaPeloNome, montarPrompt } from '../api/_ata_ia.js'
 import { ataParaOutroCliente, transferirAta, ligarProjetos } from '../api/_ata_transferir.js'
-import { anotacoesDaReuniao, transcricaoDaReuniao, textoDasAnotacoes, gravacoesDaReuniao, cardDaAta, clientesDaReuniao, dominiosExternos, genteDeFora, textoDaTranscricao } from '../api/_meet.js'
+import { anotacoesDaReuniao, transcricaoDaReuniao, textoDasAnotacoes, gravacoesDaReuniao, cardDaAta, grupoDoCliente, clientesDaReuniao, dominiosExternos, genteDeFora, textoDaTranscricao } from '../api/_meet.js'
 
 const membros = [
   { id: 'a', name: 'Matheus Martins' }, { id: 'b', name: 'Matheus de Assis' }, { id: 'c', name: 'Bárbara Luiza' },
@@ -135,6 +135,16 @@ const card = JSON.stringify(cardDaAta({
   projeto: { id: '2', company_name: 'c' }, mudancas: ['<i>m</i>'],
 }))
 assert.ok(!/<a |<b>|<i>m/.test(card))
+
+// Grupo do cliente no Chat: o salvo vale sobre o nome; com gente de fora ou em dobro, nenhum.
+const cands = [{ id: 'p1', company_name: 'Connu' }, { id: 'p2', company_name: 'Complexo Agro Jurídico' }]
+const esp = (name, displayName, extra) => ({ name, displayName, ...extra })
+assert.equal(grupoDoCliente('p1', [esp('s1', 'Verta x Connu'), esp('s2', 'Time')], {}, cands), 's1')
+assert.equal(grupoDoCliente('p2', [esp('s3', 'Agro')], { s3: 'p2' }, cands), 's3')
+assert.equal(grupoDoCliente('p2', [esp('s3', 'Complexo Agro')], {}, cands), 's3')
+assert.equal(grupoDoCliente('p1', [esp('s1', 'Connu')], { s1: 'p2' }, cands), null)
+assert.equal(grupoDoCliente('p1', [esp('s1', 'Connu', { externalUserAllowed: true })], {}, cands), null)
+assert.equal(grupoDoCliente('p1', [esp('s1', 'Connu'), esp('s2', 'Connu Tráfego')], {}, cands), null)
 
 // Anotações do Gemini, com o Google simulado.
 const { generateKeyPairSync } = await import('node:crypto')

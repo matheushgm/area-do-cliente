@@ -3,7 +3,7 @@
 // Para cada pessoa do time com conta no
 // Workspace (profiles.google_chat_id), lista as reuniões do Meet que ela organizou e terminaram nas
 // últimas 26 h, registra as novas em meet_reunioes e trata as que esperam transcrição:
-//   transcrição pronta + cliente achado → ata + mensagem ao Account Manager (api/_meet.js)
+//   transcrição pronta + cliente achado → ata + aviso no grupo do cliente no Chat (api/_meet.js)
 //   pronta sem cliente → `sem_cliente` (alguém de fora convidado ou presente) ou `interna` (só gente da casa)
 //   título cita o cliente, mas só o time participou → `sem_cliente`: alguém decide se é ata dele
 //   com anotações do Gemini: a ata é elas na íntegra (api/_ata_anotacoes.js), mesmo havendo transcrição
@@ -130,7 +130,7 @@ async function materialDaReuniao(r) {
 }
 
 /**
- * Gera a ata (ou marca o motivo de não gerar) de cada reunião da fila. `avisar`: mensagem ao Account Manager.
+ * Gera a ata (ou marca o motivo de não gerar) de cada reunião da fila. `avisar`: aviso no grupo do cliente no Chat.
  * Para quando chega a `maxIA` atas escritas pela IA ou ao instante `ate`; o resto fica para a próxima chamada.
  */
 async function tratarFila(fila, { casa, mapa, projetos, membros }, resumo, { avisar, maxIA = Infinity, ate = Infinity }) {

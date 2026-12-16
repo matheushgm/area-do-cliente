@@ -75,6 +75,18 @@ export async function dmDe(token, id) {
   }
 }
 
+/** Espaços com nome (grupos) em que o app está, sem as mensagens diretas. */
+export async function espacosDoApp(token) {
+  const todos = []
+  let pagina = ''
+  do {
+    const r = await chamar(token, `spaces?pageSize=1000&filter=${encodeURIComponent('spaceType = "SPACE"')}${pagina && `&pageToken=${encodeURIComponent(pagina)}`}`)
+    todos.push(...(r.spaces || []))
+    pagina = r.nextPageToken || ''
+  } while (pagina)
+  return todos
+}
+
 /** Manda `mensagem` (texto e/ou cardsV2) no espaço; `fio` agrupa as mensagens do mesmo assunto. */
 export function enviarMensagem(token, espaco, mensagem, fio = null) {
   const q = fio ? `?messageReplyOption=REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD&threadKey=${encodeURIComponent(fio)}` : ''

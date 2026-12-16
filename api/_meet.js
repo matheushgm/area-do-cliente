@@ -13,7 +13,7 @@
 //
 // Partes puras no topo (testadas em scripts/ata_ia.check.mjs); o resto fala com o Google e o banco.
 import { sb } from './_http.js'
-import { tokenChat, credencialChat, dmDe, enviarMensagem } from './_gchat.js'
+import { tokenChat, credencialChat, dmDe, enviarMensagem, espacosDoApp } from './_gchat.js'
 import { chaveNome, DA_CASA, MIN_CONTIDO } from './_gworkspace_acao.js'
 import { gerarAta } from './_ata_ia.js'
 import { ataDasAnotacoes, pessoaDoTime, semAnotacoes, SEPARADOR } from './_ata_anotacoes.js'
@@ -302,7 +302,7 @@ export async function perfisAtivos() {
 /**
  * Gera a ata da reunião `reuniao` (linha de meet_reunioes, com `transcricao`) para os
  * projetos `ids` (o 1º é o principal), grava a transcrição e marca a reunião como `ata`. Devolve a ata criada.
- * `avisar`: manda a mensagem ao Account Manager (a busca automática avisa; quem escolhe na tela, não).
+ * `avisar`: avisa no grupo do cliente no Chat (a busca automática avisa; quem escolhe na tela, não).
  */
 export async function criarAtaDaReuniao(reuniao, ids, { avisar = true, nomes = [] } = {}) {
   const [projectId, ...outros] = ids
@@ -344,11 +344,11 @@ export async function criarAtaDaReuniao(reuniao, ids, { avisar = true, nomes = [
     method: 'PATCH', prefer: 'return=minimal',
     body: JSON.stringify({ status: 'ata', project_id: projectId, minute_id: ata.id, transcricao: null, anotacoes: null, links: null, erro: null, updated_at: new Date().toISOString() }),
   })
-  if (avisar) await avisarAccountManager({ ata, projeto, squad, reuniao, membros, mudancas: r.ata.mudancas }).catch((e) => console.warn('[meet] aviso:', e.message))
+  if (avisar) await avisarAta({ ata, projeto, daAta, squad, reuniao, membros, mudancas: r.ata.mudancas }).catch((e) => console.warn('[meet] aviso:', e.message))
   return ata
 }
 
-/** Account Manager do squad do cliente; sem AM, quem organizou a reunião. */
+/** Quem recebe quando o cliente não tem grupo: Account Manager do squad; sem AM, quem organizou a reunião. */
 function quemRevisa(squad, reuniao, membros) {
   const ids = (squad?.members || []).filter((m) => m?.role === 'Account Manager').map((m) => m.profile_id)
   const ams = membros.filter((m) => ids.includes(m.id) && m.google_chat_id)
@@ -387,12 +387,41 @@ export function cardDaAta({ ata, projeto, mudancas, idioma = 'pt' }) {
   }
 }
 
-async function avisarAccountManager({ ata, projeto, squad, reuniao, membros, mudancas }) {
-  const pessoas = quemRevisa(squad, reuniao, membros)
-  if (!pessoas.length) return
+/**
+ * Grupo do cliente no Chat (`spaces/…`) ou null. `salvos` = { espaco: projectId } do formulário "Criar tarefa", que
+ * vale sobre o nome; pelo nome, a mesma regra do título da reunião. Grupo que aceita gente de fora não serve (o card
+ * traz o que conferir no cadastro, que é interno); dois grupos pelo nome = null.
+ */
+export function grupoDoCliente(projectId, espacos, salvos, projetos, time = []) {
+  const internos = espacos.filter((e) => e.externalUserAllowed !== true)
+  const salvo = internos.find((e) => salvos[e.name] === projectId)
+  if (salvo) return salvo.name
+  const peloNome = internos.filter((e) => !salvos[e.name] && projetosNoTitulo(e.displayName, projetos, time).includes(projectId))
+  return peloNome.length === 1 ? peloNome[0].name : null
+}
+
+/** Card da ata no grupo de cada projeto dela; sem grupo nenhum (ou se o envio falhar), mensagem direta a quem revisa. */
+async function avisarAta({ ata, projeto, daAta, squad, reuniao, membros, mudancas }) {
   const token = await tokenChat()
-  for (const p of pessoas) {
+  const fio = `ata-${ata.id}`
+  try {
+    const [espacos, { data: projetos }, { data: linhas }] = await Promise.all([
+      espacosDoApp(token),
+      sb('/projects_v2?select=id,company_name&churn_date=is.null'),
+      sb('/gworkspace_espacos?select=espaco,pasta:tarefas_pastas(project_id)'),
+    ])
+    const salvos = Object.fromEntries((linhas || []).map((l) => [l.espaco, l.pasta?.project_id]))
+    const grupos = new Map() // grupo → projeto do link, um card por grupo
+    for (const p of daAta) {
+      const grupo = grupoDoCliente(p.id, espacos, salvos, projetos || [], membros.map((m) => m.name))
+      if (!grupo) console.warn('[meet] sem grupo interno único no Chat:', p.id)
+      else if (!grupos.has(grupo)) grupos.set(grupo, p.id)
+    }
+    for (const [grupo, id] of grupos) await enviarMensagem(token, grupo, cardDaAta({ ata, projeto: { ...projeto, id }, mudancas }), fio)
+    if (grupos.size) return
+  } catch (e) { console.warn('[meet] aviso no grupo:', projeto.id, e.message) }
+  for (const p of quemRevisa(squad, reuniao, membros)) {
     const dm = await dmDe(token, p.google_chat_id)
-    if (dm) await enviarMensagem(token, dm, cardDaAta({ ata, projeto, mudancas, idioma: p.idioma === 'en' ? 'en' : 'pt' }), `ata-${ata.id}`)
+    if (dm) await enviarMensagem(token, dm, cardDaAta({ ata, projeto, mudancas, idioma: p.idioma === 'en' ? 'en' : 'pt' }), fio)
   }
 }

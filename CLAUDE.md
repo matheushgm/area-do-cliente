@@ -621,8 +621,11 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   documentos; sem acesso = `sem_transcricao` com `erro` `anotacoes_sem_acesso`), guarda os links (vídeo em `recording_url`, documentos em
   `ia.documentos`, só para o time) e o texto das anotações (`meeting_transcricoes.anotacoes`, migration 178),
   esperando até 2 h se a gravação ou as anotações ainda estão sendo geradas (`completarLinks` preenche os links das atas das últimas 48 h que não têm), acha o cliente (título do
-  evento, senão o domínio aprendido em `meet_dominios`; ver acima) e cria a ata, avisando o Account Manager do
-  squad (sem AM, o organizador) por mensagem direta com o link `/cliente/:id/atas?ata=`. O título vale
+  evento, senão o domínio aprendido em `meet_dominios`; ver acima) e cria a ata, avisando no **grupo do
+  cliente no Google Chat** (16/12/2026, pedido do Matheus; `grupoDoCliente` em `api/_meet.js`: espaço de `gworkspace_espacos`, senão o nome do
+  grupo pela regra do título, entre os grupos em que o app está; ata de vários projetos avisa o grupo de cada um) com o link
+  `/cliente/:id/atas?ata=`. Grupo que aceita gente de fora não recebe (o card traz o "Conferir no cadastro"); sem grupo interno único, ou se o envio
+  falhar, vai por mensagem direta ao Account Manager do squad (sem AM, o organizador). O título vale
   também pelo nome curto ("Empório Kids", "TudoMed"; palavras genéricas em `ANTES`/`DEPOIS` de `api/_meet.js`, 16/12/2026), menos nome de
   gente do time. Sem cliente e com alguém de fora (convidado, ou que entrou na chamada: `genteDeFora`), ou título que cita o cliente numa conversa
   só do time (a ata iria para o portal dele) = `sem_cliente`, listado no módulo de atas ("É deste cliente" gera a ata e aprende o domínio); só quem organizou a reunião, ou admin, vê, liga e descarta. A Meet API apaga a
