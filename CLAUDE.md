@@ -556,7 +556,7 @@ objetos vive em `src/lib/copyLevas.js` (única fonte da verdade). Fluxo:
 Não confundir com `/aprovacao/:token` (`api/anuncios-aprovacao.js`): lá o cliente aprova a
 **peça pronta** e landing pages, usando o `client_share_token` do projeto.
 
-### Ata de reunião pela IA e busca do Meet (2026-12-14, migrations 176 e 177)
+### Ata de reunião pela IA e busca do Meet (2026-12-14, migrations 176 a 179)
 
 Ata simplificada: Resumo, Decisões, Atenção e Próximos passos (`next_actions`: `lado` agencia | cliente, `responsaveis`
 ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos números (`template.retrato`,
@@ -565,23 +565,67 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   (`gerar`, `pendentes`, `vincular`, `ignorar`). No editor, "Preencher com IA" recebe a transcrição colada ou em arquivo,
   preenche só o vazio e soma os passos; ao salvar grava a transcrição em `meeting_transcricoes` (nunca em
   `meeting_minutes`: o portal lê `select=*`). `ia.mudancas` = o que conferir no cadastro (a IA não grava nada).
-- **Rascunho:** `status = 'rascunho'` só vem da busca do Meet; salvar no editor vira `revisada`. Rascunho não compartilha,
-  não cria tarefas e não aparece no portal nem no link público (`api/portal.js` e `api/meeting-minute.js` filtram `status=eq.revisada`).
-- **Criar tarefas** (`src/lib/atasTarefas.js`): um passo = uma tarefa na lista Geral do cliente, com o token de quem
-  clicou (vai ao ClickUp pela outbox); passo do cliente vai para o usuário Cliente. A ata mostra "Concluída" pela tarefa.
+  Desde 16/12/2026 cada passo traz também descrição, tipo, departamento, prioridade (só se dita) e subtarefas (só se listadas), em `tarefa`. Sem
+  ninguém citado, o responsável é quem o squad pôs no departamento (`pessoaDoDepartamento` em `src/lib/tiposTarefa.js`, sem imports, usado também
+  pela `/api`); nome citado e não reconhecido fica vazio. Vencimento não dito nunca é chutado.
+- **Transferir para outro cliente (2026-12-16, pedido do Matheus):** link ao lado do nome do cliente na ata (`TransferirAta.jsx`) → ação `transferir`
+  de `api/ata-ia.js` (`api/_ata_transferir.js`; basta acesso à ata: o destino pode ser de outro squad, e por isso a lista vem da ação `clientes`; sem acesso a ele a pessoa é avisada de que deixa de ver a ata). Vão junto a transcrição e a linha de `meet_reunioes`; o
+  retrato é refeito, o `share_token` é zerado (o link podia estar com o cliente errado), os rascunhos perdem lista, status e relações, e o
+  responsável que era só o do squad antigo vira o do novo. Tarefa já criada continua no cliente antigo. O domínio aprendido passa para o cliente
+  novo (`ajustarDominios`). Salvar numa aba antiga não traz a ata de volta (`gravar` confere o `project_id`).
+- **Ata de mais de um projeto (2026-12-16, migration 179, pedido do Matheus):** stakeholder com vários projetos numa reunião só. É **uma** ata:
+  `project_id` é o principal (retrato dos números, portal) e `outros_projetos uuid[]` os demais; aparece em Reuniões de todos, só para o time
+  (RLS `ata_do_meu_squad`: basta ser do squad de um deles, e a transcrição segue a ata). Consulta de atas por cliente usa
+  `or=(project_id.eq.X,outros_projetos.cs.{X})`; **no portal, só `project_id`**. "Também é de outro projeto" na ata (`ProjetosDaAta.jsx`) → ação
+  `projetos`. Com mais de um projeto, cada próximo passo ganha a coluna Projeto, que só troca a lista (`tarefa.lista_id`): é a lista que diz
+  para qual projeto a tarefa vai, e a de um projeto tirado da ata volta para a Geral do principal (`tarefaDoPasso` com `listas`).
+- **De qual cliente é a reunião** (`clientesDaReuniao` em `api/_meet.js`): os projetos citados no título, na ordem (dois = ata dos dois; o nome vale
+  sem o parêntese e sem LTDA); sem nenhum, o domínio do convidado, se for de um projeto só. `meet_dominios` aceita vários projetos por domínio:
+  o grupo do stakeholder, que sem título claro vira `sem_cliente` e a pessoa marca os projetos na tela. Quem ensina é a escolha na tela
+  (`ajustarDominios`): domínio só de clientes de fora da mudança, ou de algum que a pessoa não gere, não é mexido.
+- **Tela (2026-12-15, pedido do Matheus):** a lista é uma tabela (`src/components/Atas/AtasTabela.jsx`: data, reunião, participantes,
+  links, tarefas aprovadas), da mais recente para a mais antiga; clicar abre a ata, que já é editável (`MinuteEditor`, não há mais tela só de
+  leitura). Os campos travam enquanto grava e sair com mudança não salva pergunta antes.
+- **Sem assinaturas (2026-12-15):** saíram as três assinaturas, as ciências do cliente e a trava de edição; `/ata/:token` é só leitura e
+  `api/meeting-minute.js` só responde GET. `internal_signatures`, `client_signature` e `client_acknowledgements` ficaram no banco, sem uso.
+- **Sem status (2026-12-16, pedido do Matheus):** a ata da IA nasce igual às outras: aparece na hora no portal de quem tem o módulo `atas` e pode
+  ser compartilhada. O link público continua só existindo depois do "Compartilhar". A coluna `status` ficou no banco, sem uso.
+- **Layout da ata (2026-12-15, pedido do Matheus):** uma coluna só: título, data, pessoas e links; Resumo, Decisões e Atenção; "Conferir no
+  cadastro"; anotações do Gemini; números; Próximos passos. "Preencher com IA" e "Transcrição" são botões da barra do topo e abrem em `Modal`
+  (montados fora da barra: o `backdrop-blur` dela prenderia a janela). Os textos leem como página e viram campo ao passar o mouse
+  (`TEXTO_LIVRE`, altura por `field-sizing`).
+- **Próximo passo = rascunho de tarefa** (`src/components/Atas/TarefasDaAta.jsx`, 2026-12-15, pedido do Matheus): a mesma `ListaView`
+  do VertaTask e, ao clicar, o mesmo painel lateral da tarefa nova (`NovaTarefaPanel` com `onMudar`: mostra também a
+  dificuldade). O passo guarda `title`/`owner`/`due_date`/`lado`/`responsaveis`, que o cliente lê, e **todo o resto em `tarefa`**, que é
+  interno: `passosPublicos` (`api/_ata_publica.js`) tira essa chave do link público e do portal. Ida e volta em `tarefaDoPasso` e
+  `editarPasso` (`src/lib/atasTarefas.js`); campo novo da tarefa entra em `tarefa`, nunca solto no passo. Anexos, comentários e timer só
+  existem depois de criada, como na tarefa nova do VertaTask.
+- **Aprovar** (linha, painel, "Aprovar selecionadas" ou "Aprovar todas", que pula os `done` das atas antigas): sem
+  nome, responsável ou vencimento (`camposFaltando`) nada é criado, nem as completas do grupo, e um aviso lista o que falta em cada uma.
+  Salvar a ata com passo incompleto continua liberado. `criarTarefasDaAta` grava o que está na tela e cria a tarefa (com subtarefas e relações)
+  pelo `criarTarefa` do `useTarefas`, na lista escolhida (padrão: Geral), com a descrição terminando no link da ata. Passo do cliente
+  já vem com o usuário Cliente de responsável. Passo com `tarefa_id` fica só para leitura, com o link para o VertaTask.
+- **Anotações do Gemini na íntegra, sem IA** (16/12/2026, pedido do Matheus): havendo anotações, a ata é elas, mesmo com transcrição
+  (`api/_ata_anotacoes.js`, puro): texto em Resumo, seção Decisões no campo dela e cada "Próximas etapas" vira um próximo passo com o texto e
+  o responsável do documento, sem vencimento (o Gemini não dá data). Nome que não é do time = passo do cliente; o time é reconhecido pelo nome
+  do perfil ou do e-mail. A IA só escreve a ata de reunião que tem apenas transcrição. `ia.fonte` = `anotacoes` | `transcricao`.
+- **Histórico** (`GET /api/ata-ia?historico=listar&dias=365`, depois `?historico=gerar` até `aguardando` zerar, uma chamada por vez, com o
+  `CRON_SECRET`): reuniões encerradas há mais de 48 h, que a busca de 10 min não olha. Até 30 dias pela Meet API; antes disso, pelos documentos
+  anexados ao evento da Agenda de quem organizou (`conferencia` = `agenda/<id do evento>`). Não manda mensagem no Google Chat. Entre listar e
+  gerar, confira os clientes em `meet_reunioes` e ensine os domínios em `meet_dominios`.
 - **Busca do Meet** (`api/_meet.js`, `api/_meet_varrer.js`, a cada 10 min pelo pg_cron da 177, que chama `GET /api/ata-ia`;
   o plano Hobby só aceita **12 funções Node** por deploy e hoje são 9; as edge não contam): a conta de serviço do
   `GCHAT_SA_KEY` age como cada pessoa com `google_chat_id` (delegação para o domínio, escopos `ESCOPOS_MEET`, só leitura),
   lista as reuniões que ela organizou, espera a transcrição ficar `FILE_GENERATED` (sem transcrição, usa as anotações do Gemini,
   `smartNotes` + Docs API com token e escopo próprios, `ESCOPO_ANOTACOES` = `documents.readonly`, porque o `drive.meet.readonly` dá 403 nesses
   documentos; sem acesso = `sem_transcricao` com `erro` `anotacoes_sem_acesso`), guarda os links (vídeo em `recording_url`, documentos em
-  `ia.documentos`, só para o time) e o texto das anotações (`meeting_transcricoes.anotacoes`, migration 178; botão "Usar na íntegra" no editor),
-  esperando até 2 h se a gravação ou as anotações ainda estão sendo geradas (`completarLinks` preenche os links das atas das últimas 48 h que não têm), acha o cliente (domínio aprendido em
-  `meet_dominios`, senão o nome do cliente no título do evento) e cria a ata em rascunho, avisando o Account Manager do
+  `ia.documentos`, só para o time) e o texto das anotações (`meeting_transcricoes.anotacoes`, migration 178),
+  esperando até 2 h se a gravação ou as anotações ainda estão sendo geradas (`completarLinks` preenche os links das atas das últimas 48 h que não têm), acha o cliente (título do
+  evento, senão o domínio aprendido em `meet_dominios`; ver acima) e cria a ata, avisando o Account Manager do
   squad (sem AM, o organizador) por mensagem direta com o link `/cliente/:id/atas?ata=`. Sem cliente e com convidado de
   fora = `sem_cliente`, listado no módulo de atas ("É deste cliente" gera a ata e aprende o domínio); só quem organizou a reunião, ou admin, vê, liga e descarta. A Meet API apaga a
   transcrição 30 dias depois da reunião. `meet_reunioes`/`meet_dominios` só com a chave de serviço.
-- Self-check: `node scripts/ata_ia.check.mjs`.
+- Self-check: `node scripts/ata_ia.check.mjs` e `node scripts/atas_tarefas.check.mjs`.
 
 ### Roteiros de vídeo do Criativos com IA (habilidade, 2026-11-03)
 

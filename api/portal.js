@@ -22,6 +22,7 @@
 // serviço) lê e escreve. Ver migration 090.
 import { getUser, hmacHex, json, jsonErr, msg, sb, serviceKey, lerPaginado } from './_http.js'
 import { tokenDashPortal } from './_dash_token.js'
+import { passosPublicos } from './_ata_publica.js'
 import { sanitizePermissions } from '../src/lib/portalModules.js'
 import { sanitizePlan } from './campanhas-public.js'
 import { SESSION_TTL_MS, safeEq, hashVersion, isExpired, signSession, readPortalSession, podeGerirProjeto as canManage } from './_portal_auth.js'
@@ -242,8 +243,8 @@ const LOADERS = {
   },
   atas: async (id) => {
     // só as colunas que o cliente vê: `ia` traz as mudanças de cadastro que a IA notou, que são do time
-    const { data } = await sb(`/meeting_minutes?project_id=eq.${enc(id)}&status=eq.revisada&select=id,title,meeting_date,recording_url,attendees,template,next_actions,notes,created_at&order=created_at.desc`)
-    return Array.isArray(data) ? data : []
+    const { data } = await sb(`/meeting_minutes?project_id=eq.${enc(id)}&select=id,title,meeting_date,recording_url,attendees,template,next_actions,notes,created_at&order=created_at.desc`)
+    return (Array.isArray(data) ? data : []).map((a) => ({ ...a, next_actions: passosPublicos(a.next_actions) }))
   },
   anexos: async (id) => {
     const { data } = await sb(`/attachments?project_id=eq.${enc(id)}&select=*&order=uploaded_at.desc`)

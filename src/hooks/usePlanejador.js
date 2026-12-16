@@ -1,6 +1,7 @@
 // Fluxo do planejador de atividades (formulário → cálculo da data → comparação
 // com o time → aprovação → criação no ClickUp). Extraído da página para o
 // layout poder mudar sem mexer em regra nenhuma.
+import { TIPO_PARA_DEPARTAMENTO } from '../lib/tiposTarefa'
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { sugerirAtividade, listarListasClickUp, criarAtividade } from '../lib/atividades'
 import { hojeISO } from '../lib/atividadesCarga'
@@ -8,29 +9,7 @@ import { DEPARTAMENTO_ALIAS_SQUAD } from '../lib/constants'
 import { t } from '../i18n'
 
 // Tipo de tarefa (campo do ClickUp) → departamento que normalmente executa
-export const TIPO_PARA_DEPARTAMENTO = {
-  'Criação de Arte Estática':     'Designer',
-  'Criação de Landing Page':      'Web Designer',
-  'Relatório':                    'Gestor de tráfego',
-  'Edição de vídeo':              'Designer',
-  'Integração':                   'Tecnologia',
-  'Copy de anúncio':              'Copywriter',
-  'Copy de Landing Page':         'Copywriter',
-  'Estratégia':                   'Estrategista',
-  'Traqueamento':                 'Tecnologia',
-  'Reunião':                      'Account Manager',
-  'Preenchimento de resultado':   'Gestor de tráfego',
-  'Otimização':                   'Gestor de tráfego',
-  'Subir Criativo':               'Gestor de tráfego',
-  'Criar Campanha':               'Gestor de tráfego',
-  'Gravação de vídeo':            'Designer',
-  'Fotografia':                   'Designer',
-  'Edição de fotografia':         'Designer',
-  'Mídia Offline':                'Designer',
-  'Motion design':                'Designer',
-  'Projeto de identidade visual': 'Designer',
-  'Branding (estratégia)':        'Estrategista',
-}
+export { TIPO_PARA_DEPARTAMENTO }
 export const TIPOS_TAREFA = Object.keys(TIPO_PARA_DEPARTAMENTO)
 export const DEPARTAMENTOS = [
   'Gestor de tráfego', 'Estrategista', 'Comercial', 'Copywriter',

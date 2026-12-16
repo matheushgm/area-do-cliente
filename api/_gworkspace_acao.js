@@ -116,9 +116,9 @@ export function chaveNome(s) {
 }
 
 // Nomes curtos e genéricos não valem para comparar por "contém" (ex.: "dux" sim, "a" não).
-const MIN_CONTIDO = 3
+export const MIN_CONTIDO = 3
 // A agência também é um cliente cadastrado, mas "Nomus <> Verta" é do Nomus: dentro de um nome maior, ela não conta.
-const DA_CASA = new Set(['verta', 'revenue lab', 'revenuelab'])
+export const DA_CASA = new Set(['verta', 'revenue lab', 'revenuelab'])
 
 // candidatos: [{ pastaId, nomes: [string] }]. Devolve o pastaId ou null.
 // 1) nome do espaço igual a um nome; 2) um nome inteiro aparece como palavra(s) dentro do nome do

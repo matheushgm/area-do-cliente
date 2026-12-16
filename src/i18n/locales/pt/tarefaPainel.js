@@ -158,5 +158,6 @@ export default {
     tirarSubtarefa: 'Tirar a subtarefa {titulo}',
     relacaoNaLista: 'Essa relação já está na lista',
     criarTarefa: 'Criar tarefa',
+    obrigatorio: 'obrigatório para aprovar',
   },
 }

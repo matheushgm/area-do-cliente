@@ -1,19 +1,21 @@
-// Busca automática das reuniões do Meet (api/_meet_varrer.js) e a ata em rascunho que sai delas.
+// Busca automática das reuniões do Meet (api/_meet_varrer.js) e a ata que sai delas.
 //
 // Google: a conta de serviço do GCHAT_SA_KEY age como cada pessoa do time (delegação para o domínio,
 // aprovada no Admin Console só com ESCOPOS_MEET, que são de leitura). O Meet só lista as reuniões em
 // que a pessoa é a organizadora, então a busca passa por cada uma. A transcrição sai pela Meet API por
 // falante; ela some da API 30 dias depois da reunião.
 //
-// Cliente da reunião: domínio do e-mail dos convidados (aprendido em meet_dominios quando alguém do
-// time escolhe o cliente na tela), senão o nome do cliente no título do evento. Sem nenhum dos dois:
-// com convidado de fora vira `sem_cliente` (alguém escolhe na tela de atas); só gente da casa, `interna`.
+// Cliente da reunião: os projetos citados no título do evento (mais de um = uma ata ligada a todos), senão
+// o domínio do e-mail dos convidados (aprendido em meet_dominios quando alguém do time escolhe na tela).
+// Domínio de vários projetos (o stakeholder tem mais de um) ou nada: com convidado de fora vira
+// `sem_cliente` (alguém escolhe na tela de atas); só gente da casa, `interna`.
 //
 // Partes puras no topo (testadas em scripts/ata_ia.check.mjs); o resto fala com o Google e o banco.
 import { sb } from './_http.js'
 import { tokenChat, credencialChat, dmDe, enviarMensagem } from './_gchat.js'
-import { pastaPeloNome } from './_gworkspace_acao.js'
+import { chaveNome, DA_CASA, MIN_CONTIDO } from './_gworkspace_acao.js'
 import { gerarAta } from './_ata_ia.js'
+import { ataDasAnotacoes, pessoaDoTime, semAnotacoes, SEPARADOR } from './_ata_anotacoes.js'
 import { esc } from './_gworkspace_card.js'
 
 export const ESCOPOS_MEET = [
@@ -43,11 +45,45 @@ export function dominiosExternos(emails, dominiosCasa) {
   return [...new Set(emails.map(dominioDe).filter((d) => d && !casa.has(d) && !DOMINIOS_GENERICOS.has(d)))]
 }
 
-/** projectId da reunião ou null. mapa = { dominio: projectId }; projetos = [{ id, company_name }]. */
-export function clienteDaReuniao({ dominios, titulo }, mapa, projetos) {
-  const pelosDominios = new Set(dominios.map((d) => mapa[d]).filter(Boolean))
-  if (pelosDominios.size === 1) return [...pelosDominios][0]
-  return pastaPeloNome(titulo || '', projetos.map((p) => ({ pastaId: p.id, nomes: [p.company_name].filter(Boolean) })))
+// "Casa da Vista (Boa Vida Stays)" e "Boa Vida Incorporadora LTDA" também valem sem o parêntese e sem o LTDA.
+const nomesDoProjeto = (nome) => [nome, String(nome || '').replace(/\(.*?\)/g, ' ').replace(/\bltda\b\.?/gi, ' ')]
+
+/** Ids dos projetos citados no título, na ordem em que aparecem. Nome dentro de outro maior não conta duas vezes. */
+export function projetosNoTitulo(titulo, projetos) {
+  const alvo = chaveNome(titulo)
+  const donos = new Map() // nome → ids que têm esse nome
+  for (const p of projetos) {
+    for (const k of new Set(nomesDoProjeto(p.company_name).map(chaveNome))) {
+      if (k.length >= MIN_CONTIDO && (k === alvo || !DA_CASA.has(k))) donos.set(k, [...(donos.get(k) || []), p.id])
+    }
+  }
+  let resto = ` ${alvo} `
+  const achados = []
+  for (const k of [...donos.keys()].sort((a, b) => b.length - a.length)) {
+    const onde = resto.indexOf(` ${k} `)
+    if (onde < 0) continue
+    resto = resto.replaceAll(` ${k} `, ` ${'#'.repeat(k.length)} `) // mesmo tamanho: as posições seguem valendo
+    if (donos.get(k).length === 1) achados.push([onde, donos.get(k)[0]]) // dois projetos com o mesmo nome: não chuta
+  }
+  return [...new Set(achados.sort((a, b) => a[0] - b[0]).map(([, id]) => id))]
+}
+
+/**
+ * Projetos da reunião, o principal primeiro; [] = alguém escolhe na tela. O título decide; sem nenhum citado, vale o
+ * domínio dos convidados, se ele for de um projeto só. mapa = { dominio: [projectId] }; projetos = [{ id, company_name }].
+ */
+export function clientesDaReuniao({ dominios, titulo }, mapa, projetos) {
+  const citados = projetosNoTitulo(titulo, projetos)
+  if (citados.length) return citados
+  const doGrupo = [...new Set(dominios.flatMap((d) => mapa[d] || []))]
+  return doGrupo.length === 1 ? doGrupo : []
+}
+
+/** Linhas de meet_dominios → { dominio: [projectId] }. */
+export function mapaDeDominios(linhas) {
+  const mapa = {}
+  for (const d of linhas || []) (mapa[d.dominio] ||= []).push(d.project_id)
+  return mapa
 }
 
 const mmss = (ms) => {
@@ -131,6 +167,34 @@ export async function detalhesDaReuniao(token, rec) {
   }
 }
 
+// Anexos que o Meet põe no evento da Agenda. O título vem no idioma de quem organizou.
+const ANEXO = [[/anotações do gemini|notes by gemini/i, 'anotacoes'], [/transcrição|transcript/i, 'transcricao']]
+const DOCUMENTO = 'application/vnd.google-apps.document'
+
+/**
+ * Reuniões antigas, que a Meet API já esqueceu (ela guarda 30 dias): os eventos que a pessoa organizou entre `de` e
+ * `ate` (ISO) com anotações ou transcrição anexadas. Devolve linhas para meet_reunioes; os documentos vão em `links`.
+ */
+export async function reunioesDaAgenda(token, de, ate) {
+  const q = `timeMin=${encodeURIComponent(de)}&timeMax=${encodeURIComponent(ate)}&singleEvents=true&maxResults=250`
+  const eventos = []
+  let pagina = ''
+  do {
+    const j = await google(token, `${AGENDA}/calendars/primary/events?${q}${pagina ? `&pageToken=${encodeURIComponent(pagina)}` : ''}`)
+    eventos.push(...(j.items || []))
+    pagina = j.nextPageToken || ''
+  } while (pagina)
+  return eventos.filter((e) => e.organizer?.self && e.start?.dateTime && e.end?.dateTime && new Date(e.end.dateTime) < new Date(ate)).map((e) => ({
+    conferencia: `agenda/${e.id}`, codigo: e.conferenceData?.conferenceId || null, titulo: e.summary || null,
+    inicio: e.start.dateTime, fim: e.end.dateTime, convidados: (e.attendees || []).map((a) => a.email).filter(Boolean),
+    links: {
+      gravacao: null,
+      documentos: (e.attachments || []).filter((x) => x.mimeType === DOCUMENTO && x.fileId)
+        .map((x) => ({ tipo: ANEXO.find(([re]) => re.test(x.title || ''))?.[1], id: x.fileId, url: x.fileUrl })).filter((x) => x.tipo),
+    },
+  })).filter((r) => r.links.documentos.length)
+}
+
 /** { recurso do participante: nome } */
 export async function participantesDaReuniao(token, rec) {
   const participantes = await todasAsPaginas(token, `${MEET}/${rec.name}/participants`, 'participants')
@@ -176,14 +240,23 @@ export async function anotacoesDaReuniao(token, rec) {
 /** Texto dos documentos das anotações, lido como quem organizou a reunião. Erro sai com `status`. */
 export async function textoDasAnotacoes(email, ids) {
   const token = await tokenChat(credencialChat(), [ESCOPO_ANOTACOES], email)
-  const partes = []
-  for (const id of ids) partes.push(textoDoDocumento(await google(token, `https://docs.googleapis.com/v1/documents/${encodeURIComponent(id)}`)))
-  return partes.filter(Boolean).join('\n\n')
+  const docs = []
+  for (const id of ids) docs.push(await google(token, `https://docs.googleapis.com/v1/documents/${encodeURIComponent(id)}`))
+  // reunião em dois idiomas sai em dois documentos com o mesmo conteúdo: fica o português
+  const pt = docs.filter((d) => /\((português|portuguese)\)\s*$/i.test(d.title || ''))
+  return (pt.length ? pt : docs).map(textoDoDocumento).filter((x) => x && !semAnotacoes(x)).join(SEPARADOR)
 }
 
 // ─── Ata ──────────────────────────────────────────────────────────────────────
 
 const enc = encodeURIComponent
+
+/** Squad do cliente ({ members, department_assignments }) ou null. */
+export async function squadPorId(id) {
+  if (!id) return null
+  const { data } = await sb(`/squads?id=eq.${enc(id)}&select=id,members,department_assignments&limit=1`)
+  return data?.[0] || null
+}
 
 export async function perfisAtivos() {
   const { data } = await sb('/profiles?disabled=eq.false&select=id,name,email,google_chat_id,idioma')
@@ -191,34 +264,40 @@ export async function perfisAtivos() {
 }
 
 /**
- * Gera a ata em rascunho da reunião `reuniao` (linha de meet_reunioes, com `transcricao`) para o
- * cliente `projectId`, grava a transcrição e marca a reunião como `ata`. Devolve a ata criada.
+ * Gera a ata da reunião `reuniao` (linha de meet_reunioes, com `transcricao`) para os
+ * projetos `ids` (o 1º é o principal), grava a transcrição e marca a reunião como `ata`. Devolve a ata criada.
  * `avisar`: manda a mensagem ao Account Manager (a busca automática avisa; quem escolhe na tela, não).
  */
-export async function criarAtaDaReuniao(reuniao, projectId, { avisar = true, nomes = [] } = {}) {
-  const { data: proj } = await sb(`/projects_v2?id=eq.${enc(projectId)}&select=id,company_name,squad&limit=1`)
-  const projeto = proj?.[0]
-  if (!projeto) throw new Error('projeto não encontrado')
+export async function criarAtaDaReuniao(reuniao, ids, { avisar = true, nomes = [] } = {}) {
+  const [projectId, ...outros] = ids
+  const { data: achados } = await sb(`/projects_v2?id=in.(${ids.map(enc).join(',')})&select=id,company_name,squad`)
+  const daAta = ids.map((id) => achados?.find((p) => p.id === id))
+  if (!daAta.length || daAta.includes(undefined)) throw new Error('projeto não encontrado')
+  const projeto = { ...daAta[0], company_name: daAta.map((p) => p.company_name).join(' + ') }
   const membros = await perfisAtivos()
+  const squad = await squadPorId(projeto.squad)
   const data = diaSP(reuniao.inicio)
-  const r = await gerarAta({ transcricao: reuniao.transcricao, cliente: projeto.company_name, data, membros })
+  // com anotações do Gemini a ata é elas na íntegra, texto e atividades; a IA só entra quando há apenas transcrição
+  const r = reuniao.anotacoes
+    ? { ok: true, modelo: 'gemini', ata: ataDasAnotacoes(reuniao.anotacoes, membros) }
+    : await gerarAta({ transcricao: reuniao.transcricao, cliente: projeto.company_name, data, membros, squad })
   if (!r.ok) throw new Error(`IA: ${r.codigo}`)
 
-  const presentes = membros.filter((m) => nomes.includes(m.name))
+  const presentes = [...new Set(nomes.map((n) => pessoaDoTime(n, membros)).filter(Boolean))]
   const { data: criadas, ok } = await sb('/meeting_minutes', {
     method: 'POST',
     body: JSON.stringify({
       project_id: projectId,
+      outros_projetos: outros,
       title: r.ata.titulo || reuniao.titulo || 'Reunião',
       meeting_date: data,
-      attendees: nomes.length ? nomes : presentes.map((m) => m.name),
+      attendees: nomes.map((n) => (n.includes('@') && pessoaDoTime(n, membros)?.name) || n),
       participant_ids: presentes.map((m) => m.id),
       template: r.ata.template,
       next_actions: r.ata.passos,
-      status: 'rascunho',
       origem: 'meet',
       recording_url: reuniao.links?.gravacao || null,
-      ia: { documentos: reuniao.links?.documentos || [], modelo: r.modelo, gerada_em: new Date().toISOString(), mudancas: r.ata.mudancas, reuniao_id: reuniao.id, fonte: reuniao.transcricao.startsWith(AVISO_ANOTACOES) ? 'anotacoes' : 'transcricao' },
+      ia: { documentos: reuniao.links?.documentos || [], modelo: r.modelo, gerada_em: new Date().toISOString(), mudancas: r.ata.mudancas, reuniao_id: reuniao.id, fonte: reuniao.anotacoes ? 'anotacoes' : 'transcricao' },
       created_by: reuniao.organizador_id || null,
     }),
   })
@@ -229,17 +308,13 @@ export async function criarAtaDaReuniao(reuniao, projectId, { avisar = true, nom
     method: 'PATCH', prefer: 'return=minimal',
     body: JSON.stringify({ status: 'ata', project_id: projectId, minute_id: ata.id, transcricao: null, anotacoes: null, links: null, erro: null, updated_at: new Date().toISOString() }),
   })
-  if (avisar) await avisarAccountManager({ ata, projeto, reuniao, membros, mudancas: r.ata.mudancas }).catch((e) => console.warn('[meet] aviso:', e.message))
+  if (avisar) await avisarAccountManager({ ata, projeto, squad, reuniao, membros, mudancas: r.ata.mudancas }).catch((e) => console.warn('[meet] aviso:', e.message))
   return ata
 }
 
 /** Account Manager do squad do cliente; sem AM, quem organizou a reunião. */
-async function quemRevisa(projeto, reuniao, membros) {
-  let ids = []
-  if (projeto.squad) {
-    const { data } = await sb(`/squads?id=eq.${enc(projeto.squad)}&select=members&limit=1`)
-    ids = (data?.[0]?.members || []).filter((m) => m?.role === 'Account Manager').map((m) => m.profile_id)
-  }
+function quemRevisa(squad, reuniao, membros) {
+  const ids = (squad?.members || []).filter((m) => m?.role === 'Account Manager').map((m) => m.profile_id)
   const ams = membros.filter((m) => ids.includes(m.id) && m.google_chat_id)
   if (ams.length) return ams
   const org = membros.find((m) => m.id === reuniao.organizador_id && m.google_chat_id)
@@ -249,11 +324,11 @@ async function quemRevisa(projeto, reuniao, membros) {
 const TEXTOS = {
   pt: {
     cabecalho: 'Ata pronta para revisar', passos: (n) => `${n} próximo${n === 1 ? '' : 's'} passo${n === 1 ? '' : 's'}`,
-    mudancas: 'Conferir no cadastro', revisar: 'Revisar a ata', aviso: 'Gerada pela IA a partir da transcrição do Meet. Revise antes de criar as tarefas e enviar ao cliente.',
+    mudancas: 'Conferir no cadastro', revisar: 'Revisar a ata', aviso: 'Gerada pela IA a partir da reunião no Meet. Confira os textos e aprove as tarefas. Se o cliente tem as atas liberadas no portal, ele já consegue ver.',
   },
   en: {
     cabecalho: 'Meeting minutes ready to review', passos: (n) => `${n} next step${n === 1 ? '' : 's'}`,
-    mudancas: 'Check in the client record', revisar: 'Review the minutes', aviso: 'Written by AI from the Meet transcript. Review it before creating the tasks and sending it to the client.',
+    mudancas: 'Check in the client record', revisar: 'Review the minutes', aviso: 'Written by AI from the Meet meeting. Check the text and approve the tasks. If the client has minutes enabled in the portal, they can already see it.',
   },
 }
 
@@ -276,8 +351,8 @@ export function cardDaAta({ ata, projeto, mudancas, idioma = 'pt' }) {
   }
 }
 
-async function avisarAccountManager({ ata, projeto, reuniao, membros, mudancas }) {
-  const pessoas = await quemRevisa(projeto, reuniao, membros)
+async function avisarAccountManager({ ata, projeto, squad, reuniao, membros, mudancas }) {
+  const pessoas = quemRevisa(squad, reuniao, membros)
   if (!pessoas.length) return
   const token = await tokenChat()
   for (const p of pessoas) {

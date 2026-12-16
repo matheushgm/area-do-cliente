@@ -21,6 +21,7 @@
 // "selecionar todas" no cabeçalho; quem usa mostra a BarraSelecao).
 // Colunas: `ctx.colunas` (config.colunas da view: ordem e ocultas) e `ctx.onColunas(c)`
 // (o "+" no fim do cabeçalho abre o editor). Com `colunas` (templates) nada disso vale.
+// `ctx.nomeMin` (px) = largura mínima do Nome quando a lista cabe num espaço menor (próximos passos da ata).
 // Largura do Nome: `ctx.larguraNome` (px, null = o que sobrar; preferência local, não da view) e `ctx.onLarguraNome(w)`, que
 // liga a alça na borda direita do cabeçalho do Nome (arrastar; ← → com foco; duplo clique volta ao automático).
 // Desempenho (2026-10-27, "Todas" com ~900 linhas de topo): cada grupo desenha 50 linhas e
@@ -71,7 +72,7 @@ const rotuloDaColuna = (c, t) => {
   return POR_CHAVE.cheia.get(c.k) === c || POR_CHAVE.compacta.get(c.k) === c ? rotuloColuna(c.k) : c.label
 }
 const NOME_MIN = 420 // largura mínima do Nome no automático (sem largura arrastada)
-const grid = (cols, larguraNome) => `${larguraNome ? `${larguraNome}px` : `minmax(${NOME_MIN}px, 1fr)`} ${cols.map((c) => `${c.w}px`).join(' ')} 40px`
+const grid = (cols, larguraNome, nomeMin = NOME_MIN) => `${larguraNome ? `${larguraNome}px` : `minmax(${nomeMin}px, 1fr)`} ${cols.map((c) => `${c.w}px`).join(' ')} 40px`
 
 // Célula editável: a célula inteira é o alvo do clique (com hover), não só o valor. Assim
 // dá para editar mesmo quando o campo está vazio. Colunas padrão editáveis por chave; coluna
@@ -387,7 +388,7 @@ const Linha = memo(function Linha({ item, sub = false, nFilhos = 0, expandido, o
       aria-current={selecionada ? 'true' : undefined}
       {...arrasteDaLinha(item, ctx)}
       className={`group/linha grid items-center h-[34px] border-b border-ln-line/70 cursor-pointer ${FOCO} ${destaque || 'hover:bg-ln-level2/60'} data-[arrastando=1]:opacity-40 data-[alvo=1]:!bg-ln-accent/[0.08] data-[alvo=1]:shadow-[inset_0_0_0_2px_rgb(var(--ln-accent))]`}
-      style={{ gridTemplateColumns: grid(cols, ctx.larguraNome) }}
+      style={{ gridTemplateColumns: grid(cols, ctx.larguraNome, ctx.nomeMin) }}
     >
       {/* Nome: congelada à esquerda ao rolar (como no ClickUp). O fundo precisa ser
           opaco, então a cor de hover/seleção entra por um overlay atrás do conteúdo. */}
@@ -630,7 +631,7 @@ function Grupo({ grupo, ctx, filhosDe, mostrarConcluidas, cols, versao }) {
       {(aberto || ctx.simples) && (
         <div className="min-w-0">
           {/* Cabeçalho das colunas, repetido em cada grupo como no ClickUp */}
-          <div className="group/linha grid items-center h-7 border-b border-ln-line/70 text-2xs text-ln-t4" style={{ gridTemplateColumns: grid(cols, ctx.larguraNome) }}>
+          <div className="group/linha grid items-center h-7 border-b border-ln-line/70 text-2xs text-ln-t4" style={{ gridTemplateColumns: grid(cols, ctx.larguraNome, ctx.nomeMin) }}>
             <span className="sticky left-0 z-[1] bg-ln-panel h-full flex items-center gap-1 pl-2">
               {ctx.selecao && (
                 <span className="inline-flex items-center justify-center w-5 shrink-0">
@@ -688,7 +689,7 @@ export default function ListaView({ grupos, filhosDe, ctx, mostrarConcluidas, co
   // largura do Nome enquanto a alça é arrastada (vale para todos os grupos); ao soltar vira ctx.larguraNome
   const [larguraViva, setLarguraViva] = useState(null)
   const larguraNome = colunas ? null : (larguraViva ?? ctx.larguraNome ?? null)
-  const larguraMin = (larguraNome ?? NOME_MIN) + cols.reduce((a, c) => a + c.w, 0) + 40
+  const larguraMin = (larguraNome ?? ctx.nomeMin ?? NOME_MIN) + cols.reduce((a, c) => a + c.w, 0) + 40
   // Seleção por linha: clique alterna; Shift+clique leva todas as linhas entre a última clicada
   // (âncora) e esta, na ordem da tela (entre grupos e com subtarefas abertas), ao estado que
   // esta vai ter. Só conta o que está desenhado.
