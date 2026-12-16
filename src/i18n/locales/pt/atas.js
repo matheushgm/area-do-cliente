@@ -67,10 +67,6 @@ export default {
     transcricao: 'Transcrição da reunião',
     transcricaoBotao: 'Transcrição',
     semTranscricao: 'A transcrição desta ata não foi guardada.',
-    selo: 'Rascunho da IA',
-    rascunhoTitulo: 'Rascunho gerado pela IA',
-    rascunhoTexto: 'Saiu da transcrição do Meet. Confira e corrija os textos, e aprove as tarefas. O cliente só vê a ata depois que você salvar.',
-    rascunhoTextoAnotacoes: 'Saiu das anotações do Gemini, porque a reunião não teve transcrição: pode faltar detalhe. Confira e corrija os textos, e aprove as tarefas. O cliente só vê a ata depois que você salvar.',
     documentos: {
       anotacoes: 'Anotações do Gemini',
       transcricao: 'Transcrição no Google Docs',
@@ -83,7 +79,6 @@ export default {
       usar: 'Usar na íntegra',
       voltar: 'Voltar ao texto anterior',
     },
-    revisarAntes: 'Revise e salve a ata antes',
   },
   tabela: {
     data: 'Data',

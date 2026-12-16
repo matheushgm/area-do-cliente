@@ -570,8 +570,8 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   leitura). Os campos travam enquanto grava e sair com mudança não salva pergunta antes.
 - **Sem assinaturas (2026-12-15):** saíram as três assinaturas, as ciências do cliente e a trava de edição; `/ata/:token` é só leitura e
   `api/meeting-minute.js` só responde GET. `internal_signatures`, `client_signature` e `client_acknowledgements` ficaram no banco, sem uso.
-- **Rascunho:** `status = 'rascunho'` só vem da busca do Meet; "Salvar ata" vira `revisada` (aprovar tarefa não muda o status). Rascunho não
-  compartilha e não aparece no portal nem no link público (`api/portal.js` e `api/meeting-minute.js` filtram `status=eq.revisada`).
+- **Sem status (2026-12-16, pedido do Matheus):** a ata da IA nasce igual às outras: aparece na hora no portal de quem tem o módulo `atas` e pode
+  ser compartilhada. O link público continua só existindo depois do "Compartilhar". A coluna `status` ficou no banco, sem uso.
 - **Layout da ata (2026-12-15, pedido do Matheus):** uma coluna só: título, data, pessoas e links; Resumo, Decisões e Atenção; "Conferir no
   cadastro"; anotações do Gemini; números; Próximos passos. "Preencher com IA" e "Transcrição" são botões da barra do topo e abrem em `Modal`
   (montados fora da barra: o `backdrop-blur` dela prenderia a janela). Os textos leem como página e viram campo ao passar o mouse
@@ -582,7 +582,7 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   interno: `passosPublicos` (`api/_ata_publica.js`) tira essa chave do link público e do portal. Ida e volta em `tarefaDoPasso` e
   `editarPasso` (`src/lib/atasTarefas.js`); campo novo da tarefa entra em `tarefa`, nunca solto no passo. Anexos, comentários e timer só
   existem depois de criada, como na tarefa nova do VertaTask.
-- **Aprovar** (linha, painel, "Aprovar selecionadas" ou "Aprovar todas", que pula os `done` das atas antigas; também no rascunho): sem
+- **Aprovar** (linha, painel, "Aprovar selecionadas" ou "Aprovar todas", que pula os `done` das atas antigas): sem
   nome, responsável ou vencimento (`camposFaltando`) nada é criado, nem as completas do grupo, e um aviso lista o que falta em cada uma.
   Salvar a ata com passo incompleto continua liberado. `criarTarefasDaAta` grava o que está na tela e cria a tarefa (com subtarefas e relações)
   pelo `criarTarefa` do `useTarefas`, na lista escolhida (padrão: Geral), com a descrição terminando no link da ata. Passo do cliente
@@ -595,7 +595,7 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   documentos; sem acesso = `sem_transcricao` com `erro` `anotacoes_sem_acesso`), guarda os links (vídeo em `recording_url`, documentos em
   `ia.documentos`, só para o time) e o texto das anotações (`meeting_transcricoes.anotacoes`, migration 178; botão "Usar na íntegra" no editor),
   esperando até 2 h se a gravação ou as anotações ainda estão sendo geradas (`completarLinks` preenche os links das atas das últimas 48 h que não têm), acha o cliente (domínio aprendido em
-  `meet_dominios`, senão o nome do cliente no título do evento) e cria a ata em rascunho, avisando o Account Manager do
+  `meet_dominios`, senão o nome do cliente no título do evento) e cria a ata, avisando o Account Manager do
   squad (sem AM, o organizador) por mensagem direta com o link `/cliente/:id/atas?ata=`. Sem cliente e com convidado de
   fora = `sem_cliente`, listado no módulo de atas ("É deste cliente" gera a ata e aprende o domínio); só quem organizou a reunião, ou admin, vê, liga e descarta. A Meet API apaga a
   transcrição 30 dias depois da reunião. `meet_reunioes`/`meet_dominios` só com a chave de serviço.

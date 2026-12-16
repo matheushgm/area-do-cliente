@@ -4,7 +4,7 @@
 //   { action: 'gerar', projectId, transcricao, data? }  → { ata: { titulo, template, passos, mudancas }, modelo }
 //        só devolve; quem grava é o editor da ata, junto com a transcrição (meeting_transcricoes)
 //   { action: 'pendentes' }                              → { reunioes: [...] } (as que a pessoa organizou; admin vê todas)
-//   { action: 'vincular', projectId, reuniaoId }         → { ata }  (cria a ata em rascunho e aprende os domínios)
+//   { action: 'vincular', projectId, reuniaoId }         → { ata }  (cria a ata e aprende os domínios)
 //   { action: 'ignorar', reuniaoId }                     → { ok }   (some da lista: vira `interna`)
 //
 // GET /api/ata-ia (Authorization: Bearer <CRON_SECRET>): a busca do Meet, chamada pelo pg_cron (migration 177).

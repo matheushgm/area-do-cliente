@@ -3,7 +3,7 @@
 // Para cada pessoa do time com conta no
 // Workspace (profiles.google_chat_id), lista as reuniões do Meet que ela organizou e terminaram nas
 // últimas 26 h, registra as novas em meet_reunioes e trata as que esperam transcrição:
-//   transcrição pronta + cliente achado → ata em rascunho + mensagem ao Account Manager (api/_meet.js)
+//   transcrição pronta + cliente achado → ata + mensagem ao Account Manager (api/_meet.js)
 //   pronta sem cliente → `sem_cliente` (convidado de fora) ou `interna` (só gente da casa)
 //   sem transcrição: usa as anotações do Gemini, se houver (lidas só depois de saber que não é reunião interna)
 //   sem nenhuma das duas 1 h depois do fim, ou não ficou pronta em 24 h → `sem_transcricao`

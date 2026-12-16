@@ -1,6 +1,5 @@
 // Lista das atas do cliente em tabela, da mais recente para a mais antiga. Clicar na linha abre a ata.
-import { FileText, Sparkles, Trash2, Video } from 'lucide-react'
-import Pill from '../UI/Pill'
+import { FileText, Trash2, Video } from 'lucide-react'
 import { fmtDate } from '../../lib/utils'
 import { useI18n } from '../../i18n'
 
@@ -32,10 +31,7 @@ export default function AtasTabela({ atas, onAbrir, onExcluir }) {
               <tr key={m.id} onClick={() => onAbrir(m)} className="border-b border-rl-border/50 last:border-0 cursor-pointer hover:bg-rl-surface/60 transition-colors">
                 <td className="px-4 py-3 whitespace-nowrap tabular-nums text-rl-subtle">{fmtDate(m.meeting_date)}</td>
                 <td className="px-2 py-3">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <button type="button" className="font-semibold text-rl-text text-left hover:text-rl-purple">{m.title || t('atas.semTitulo')}</button>
-                    {m.status === 'rascunho' && <Pill cor="purple"><Sparkles className="w-3 h-3" /> {t('atas.ia.selo')}</Pill>}
-                  </div>
+                  <button type="button" className="font-semibold text-rl-text text-left hover:text-rl-purple">{m.title || t('atas.semTitulo')}</button>
                 </td>
                 <td className="px-2 py-3 text-rl-subtle max-w-[220px] truncate" title={participantes}>{participantes || '—'}</td>
                 <td className="px-2 py-3" onClick={(e) => e.stopPropagation()}>

@@ -1,4 +1,4 @@
-// Busca automática das reuniões do Meet (api/_meet_varrer.js) e a ata em rascunho que sai delas.
+// Busca automática das reuniões do Meet (api/_meet_varrer.js) e a ata que sai delas.
 //
 // Google: a conta de serviço do GCHAT_SA_KEY age como cada pessoa do time (delegação para o domínio,
 // aprovada no Admin Console só com ESCOPOS_MEET, que são de leitura). O Meet só lista as reuniões em
@@ -191,7 +191,7 @@ export async function perfisAtivos() {
 }
 
 /**
- * Gera a ata em rascunho da reunião `reuniao` (linha de meet_reunioes, com `transcricao`) para o
+ * Gera a ata da reunião `reuniao` (linha de meet_reunioes, com `transcricao`) para o
  * cliente `projectId`, grava a transcrição e marca a reunião como `ata`. Devolve a ata criada.
  * `avisar`: manda a mensagem ao Account Manager (a busca automática avisa; quem escolhe na tela, não).
  */
@@ -215,7 +215,6 @@ export async function criarAtaDaReuniao(reuniao, projectId, { avisar = true, nom
       participant_ids: presentes.map((m) => m.id),
       template: r.ata.template,
       next_actions: r.ata.passos,
-      status: 'rascunho',
       origem: 'meet',
       recording_url: reuniao.links?.gravacao || null,
       ia: { documentos: reuniao.links?.documentos || [], modelo: r.modelo, gerada_em: new Date().toISOString(), mudancas: r.ata.mudancas, reuniao_id: reuniao.id, fonte: reuniao.transcricao.startsWith(AVISO_ANOTACOES) ? 'anotacoes' : 'transcricao' },
@@ -249,11 +248,11 @@ async function quemRevisa(projeto, reuniao, membros) {
 const TEXTOS = {
   pt: {
     cabecalho: 'Ata pronta para revisar', passos: (n) => `${n} próximo${n === 1 ? '' : 's'} passo${n === 1 ? '' : 's'}`,
-    mudancas: 'Conferir no cadastro', revisar: 'Revisar a ata', aviso: 'Gerada pela IA a partir da reunião no Meet. Revise os textos e aprove as tarefas; o cliente só vê depois que você salvar.',
+    mudancas: 'Conferir no cadastro', revisar: 'Revisar a ata', aviso: 'Gerada pela IA a partir da reunião no Meet. Confira os textos e aprove as tarefas. Se o cliente tem as atas liberadas no portal, ele já consegue ver.',
   },
   en: {
     cabecalho: 'Meeting minutes ready to review', passos: (n) => `${n} next step${n === 1 ? '' : 's'}`,
-    mudancas: 'Check in the client record', revisar: 'Review the minutes', aviso: 'Written by AI from the Meet meeting. Review the text and approve the tasks; the client only sees it after you save.',
+    mudancas: 'Check in the client record', revisar: 'Review the minutes', aviso: 'Written by AI from the Meet meeting. Check the text and approve the tasks. If the client has minutes enabled in the portal, they can already see it.',
   },
 }
 

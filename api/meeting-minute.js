@@ -26,7 +26,7 @@ export default async function handler(req) {
       'id,project_id,title,meeting_date,recording_url,attendees,template,next_actions,notes,created_at,updated_at'
     )
     const { data: rows, status } = await sb(
-      `/meeting_minutes?share_token=eq.${encodeURIComponent(token)}&status=eq.revisada&select=${select}`
+      `/meeting_minutes?share_token=eq.${encodeURIComponent(token)}&select=${select}`
     )
     if (status !== 200 || !Array.isArray(rows) || !rows.length) {
       return json({ error: msg(req, { pt: 'Link inválido ou expirado.', en: 'This link is invalid or has expired.' }) }, 404)

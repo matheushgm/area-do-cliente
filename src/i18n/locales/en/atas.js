@@ -66,10 +66,6 @@ export default {
     transcricao: 'Meeting transcript',
     transcricaoBotao: 'Transcript',
     semTranscricao: "This meeting's transcript was not saved.",
-    selo: 'AI draft',
-    rascunhoTitulo: 'Draft written by AI',
-    rascunhoTexto: 'It comes from the Meet transcript. Check and fix the text, and approve the tasks. The client only sees the minutes after you save.',
-    rascunhoTextoAnotacoes: 'It comes from the Gemini notes, because the meeting had no transcript: details may be missing. Check and fix the text, and approve the tasks. The client only sees the minutes after you save.',
     documentos: {
       anotacoes: 'Gemini notes',
       transcricao: 'Transcript in Google Docs',
@@ -82,7 +78,6 @@ export default {
       usar: 'Use full notes',
       voltar: 'Back to the previous text',
     },
-    revisarAntes: 'Review and save the minutes first',
   },
   tabela: {
     data: 'Date',

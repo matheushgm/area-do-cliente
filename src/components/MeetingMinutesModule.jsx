@@ -205,8 +205,7 @@ function SecaoTexto({ sec, valor, onChange }) {
 }
 
 // ─── Ata aberta ──────────────────────────────────────────────────────────────
-// Leitura e edição são a mesma tela. "Salvar ata" é a revisão humana (o rascunho da IA vira ata revisada,
-// que o cliente pode ver); aprovar tarefa grava o que está na tela sem mudar isso.
+// Leitura e edição são a mesma tela. Aprovar tarefa também grava o que está na tela.
 function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClose, onShare, copiado, showToast }) {
   const { t } = useI18n()
   const [title,        setTitle]        = useState(initial?.title || '')
@@ -221,7 +220,6 @@ function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClo
   const [janela,       setJanela]       = useState(null) // 'ia' | 'transcricao'
   const [aprovando,    setAprovando]    = useState(null) // ids dos passos que estão virando tarefa
   const [confirmar, dialogo] = useConfirmar()
-  const rascunho = initial?.status === 'rascunho'
   const ocupado = saving || !!aprovando
   const retratoTela = JSON.stringify([title, meetingDate, recordingUrl, participantIds, template, actions])
   const [gravado, setGravado] = useState(retratoTela) // o que está no banco, para avisar ao sair sem salvar
@@ -253,7 +251,7 @@ function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClo
   const secoes = TEMPLATE_SECTIONS.filter((s) => !s.antiga || (initial?.template?.[s.id] || '').trim())
 
   // Grava o que está na tela e devolve a linha do banco (null se falhou).
-  async function gravar(status) {
+  async function gravar() {
     if (!title.trim() || !meetingDate) {
       showToast(t('atas.preenchaTituloData'), 'error')
       return null
@@ -290,7 +288,6 @@ function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClo
       participant_ids: participantIds,
       template:        tpl,
       next_actions:    passos,
-      status,
       origem:          transcricao && initial?.origem !== 'meet' ? 'transcricao' : (initial?.origem || 'manual'),
       ia,
       updated_at:      new Date().toISOString(),
@@ -318,7 +315,7 @@ function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClo
 
   async function salvar() {
     setSaving(true)
-    const salva = await gravar('revisada')
+    const salva = await gravar()
     setSaving(false)
     if (!salva) return
     mostrar(salva)
@@ -330,7 +327,7 @@ function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClo
     setAprovando(ids)
     let salva = null
     try {
-      salva = await gravar(initial?.status || 'revisada')
+      salva = await gravar()
       if (!salva) return
       const r = await criarTarefasDaAta({ supabase, minute: salva, projectId, user: currentUser, ids, ...vertaTask })
       salva = r.minute
@@ -371,9 +368,9 @@ function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClo
               type="button"
               aria-label={t('atas.compartilhar')}
               onClick={() => onShare(initial)}
-              disabled={rascunho || ocupado}
+              disabled={ocupado}
               className="btn-secondary btn-sm"
-              title={rascunho ? t('atas.ia.revisarAntes') : t('atas.compartilharTitulo')}
+              title={t('atas.compartilharTitulo')}
             >
               {copiado ? <Check className="w-4 h-4 text-rl-green" /> : <Link2 className="w-4 h-4" />}
               <span className="hidden md:inline">{copiado ? t('atas.linkCopiadoBotao') : t('atas.compartilhar')}</span>
@@ -385,16 +382,6 @@ function MinuteEditor({ initial, projectId, currentUser, members, onSaved, onClo
           </button>
         </div>
       </div>
-
-      {rascunho && (
-        <div className="rounded-xl bg-rl-purple/5 border border-rl-purple/30 p-4 flex items-start gap-3">
-          <Sparkles className="w-4 h-4 text-rl-purple mt-0.5 shrink-0" />
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold text-rl-text">{t('atas.ia.rascunhoTitulo')}</p>
-            <p className="text-xs text-rl-muted mt-0.5">{t(initial.ia?.fonte === 'anotacoes' ? 'atas.ia.rascunhoTextoAnotacoes' : 'atas.ia.rascunhoTexto')}</p>
-          </div>
-        </div>
-      )}
 
       {/* Travado enquanto grava: a tela recebe a linha do banco no fim e apagaria o que fosse digitado. */}
       <fieldset disabled={ocupado} className="space-y-5 min-w-0">

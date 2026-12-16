@@ -243,7 +243,7 @@ const LOADERS = {
   },
   atas: async (id) => {
     // só as colunas que o cliente vê: `ia` traz as mudanças de cadastro que a IA notou, que são do time
-    const { data } = await sb(`/meeting_minutes?project_id=eq.${enc(id)}&status=eq.revisada&select=id,title,meeting_date,recording_url,attendees,template,next_actions,notes,created_at&order=created_at.desc`)
+    const { data } = await sb(`/meeting_minutes?project_id=eq.${enc(id)}&select=id,title,meeting_date,recording_url,attendees,template,next_actions,notes,created_at&order=created_at.desc`)
     return (Array.isArray(data) ? data : []).map((a) => ({ ...a, next_actions: passosPublicos(a.next_actions) }))
   },
   anexos: async (id) => {
