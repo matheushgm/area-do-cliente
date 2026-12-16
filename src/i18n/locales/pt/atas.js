@@ -121,6 +121,7 @@ export default {
     leva: 'Vão junto a transcrição e os próximos passos. Os números do período passam a ser os do novo cliente.',
     acesso: 'O link já compartilhado para de funcionar. Se o novo cliente tem as atas liberadas no portal, ele passa a ver esta.',
     tarefas: { one: '{count} tarefa já criada continua em {cliente}: mova pelo VertaTask.', other: '{count} tarefas já criadas continuam em {cliente}: mova pelo VertaTask.' },
+    semAcesso: 'Você não tem acesso a {cliente}: depois de transferir, não vai mais ver esta ata nem conseguir desfazer.',
     acao: 'Transferir',
     para: 'Transferir para {cliente}',
     feita: 'Ata transferida para {cliente}.',

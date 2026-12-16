@@ -1,22 +1,32 @@
-// Ata no cliente errado → outro cliente. Só lista os clientes que a pessoa já enxerga.
-import { useMemo, useState } from 'react'
+// Ata no cliente errado → outro cliente, de qualquer squad (a lista vem da API).
+import { useEffect, useState } from 'react'
 import { ArrowRightLeft, Check, Loader2, Search, X } from 'lucide-react'
+import { apiFetch } from '../../lib/api'
 import { semAcento } from '../../lib/buscaRelacao'
 import { useI18n } from '../../i18n'
 import Modal from '../UI/Modal'
 
-/** onTransferir(projeto) devolve a mensagem de erro, ou nada se deu certo. tarefasCriadas = quantas já estão no VertaTask. */
-export default function TransferirAta({ projeto, projetos, tarefasCriadas, onTransferir, onFechar }) {
+/**
+ * onTransferir(cliente) devolve a mensagem de erro, ou nada se deu certo. tarefasCriadas = quantas já estão no
+ * VertaTask. temAcesso(id) = a pessoa continua vendo a ata naquele cliente.
+ */
+export default function TransferirAta({ projeto, temAcesso, tarefasCriadas, onTransferir, onFechar }) {
   const { t } = useI18n()
   const [busca, setBusca] = useState('')
   const [destino, setDestino] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState(null)
 
-  const opcoes = useMemo(() => projetos
-    .filter((p) => p.id !== projeto.id && !p.churnDate && p.companyName)
-    .sort((a, b) => a.companyName.localeCompare(b.companyName)), [projetos, projeto.id])
-  const achadas = opcoes.filter((p) => semAcento(p.companyName).includes(semAcento(busca.trim())))
+  const [clientes, setClientes] = useState(null)
+
+  useEffect(() => {
+    let vivo = true
+    apiFetch('/api/ata-ia', { body: { action: 'clientes' } })
+      .then((r) => { if (vivo) setClientes(r.clientes) })
+      .catch((e) => { if (vivo) { setClientes([]); setErro(e.message) } })
+    return () => { vivo = false }
+  }, [])
+  const achadas = (clientes || []).filter((p) => p.id !== projeto.id && semAcento(p.companyName).includes(semAcento(busca.trim())))
 
   async function transferir() {
     setEnviando(true); setErro(null)
@@ -46,11 +56,13 @@ export default function TransferirAta({ projeto, projetos, tarefasCriadas, onTra
             {destino?.id === p.id && <Check className="w-4 h-4 text-rl-purple shrink-0" />}
           </button>
         ))}
-        {!achadas.length && <p className="px-3 py-4 text-sm text-rl-muted text-center">{t('atas.transferir.nenhum')}</p>}
+        {!clientes && <p className="px-3 py-4 text-center"><Loader2 className="w-4 h-4 animate-spin inline text-rl-muted" /></p>}
+        {clientes && !achadas.length && <p className="px-3 py-4 text-sm text-rl-muted text-center">{t('atas.transferir.nenhum')}</p>}
       </div>
       <ul className="text-xs text-rl-muted space-y-1 list-disc pl-4">
         <li>{t('atas.transferir.leva')}</li>
         <li>{t('atas.transferir.acesso')}</li>
+        {destino && !temAcesso(destino.id) && <li className="text-rl-text font-semibold">{t('atas.transferir.semAcesso', { cliente: destino.companyName })}</li>}
         {tarefasCriadas > 0 && <li className="text-rl-text font-semibold">{t('atas.transferir.tarefas', { count: tarefasCriadas, cliente: projeto.companyName })}</li>}
       </ul>
       {erro && <p role="alert" className="text-sm text-rl-red">{erro}</p>}

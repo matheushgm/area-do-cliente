@@ -569,7 +569,7 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   ninguém citado, o responsável é quem o squad pôs no departamento (`pessoaDoDepartamento` em `src/lib/tiposTarefa.js`, sem imports, usado também
   pela `/api`); nome citado e não reconhecido fica vazio. Vencimento não dito nunca é chutado.
 - **Transferir para outro cliente (2026-12-16, pedido do Matheus):** link ao lado do nome do cliente na ata (`TransferirAta.jsx`) → ação `transferir`
-  de `api/ata-ia.js` (`api/_ata_transferir.js`; exige acesso aos dois clientes). Vão junto a transcrição e a linha de `meet_reunioes`; o
+  de `api/ata-ia.js` (`api/_ata_transferir.js`; basta acesso à ata: o destino pode ser de outro squad, e por isso a lista vem da ação `clientes`; sem acesso a ele a pessoa é avisada de que deixa de ver a ata). Vão junto a transcrição e a linha de `meet_reunioes`; o
   retrato é refeito, o `share_token` é zerado (o link podia estar com o cliente errado), os rascunhos perdem lista, status, cycle e relações, e o
   responsável que era só o do squad antigo vira o do novo. Tarefa já criada continua no cliente antigo. O domínio aprendido passa para o cliente
   novo, ou é esquecido se outra ata do antigo também o usa. Salvar numa aba antiga não traz a ata de volta (`gravar` confere o `project_id`).

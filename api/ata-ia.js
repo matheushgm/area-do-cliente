@@ -6,6 +6,7 @@
 //   { action: 'pendentes' }                              → { reunioes: [...] } (as que a pessoa organizou; admin vê todas)
 //   { action: 'vincular', projectId, reuniaoId }         → { ata }  (cria a ata e aprende os domínios)
 //   { action: 'ignorar', reuniaoId }                     → { ok }   (some da lista: vira `interna`)
+//   { action: 'clientes' }                               → { clientes: [{ id, companyName }] } (os ativos, para escolher o destino)
 //   { action: 'transferir', projectId, minuteId, retrato? } → { ata } (projectId = cliente novo; api/_ata_transferir.js)
 //
 // GET /api/ata-ia (Authorization: Bearer <CRON_SECRET>): a busca do Meet, chamada pelo pg_cron (migration 177).
@@ -61,13 +62,20 @@ export async function POST(req) {
     return json({ ata: r.ata, modelo: r.modelo })
   }
 
+  // Todos os clientes, não só os do squad: a RLS de projects_v2 esconderia os outros.
+  if (action === 'clientes') {
+    const { data, ok } = await sb('/projects_v2?churn_date=is.null&select=id,companyName:company_name&order=company_name')
+    if (!ok) return erro(msg(req, { pt: 'Não deu para carregar os clientes.', en: "Couldn't load the clients." }), 502)
+    return json({ clientes: data.filter((p) => p.companyName) })
+  }
+
   if (action === 'transferir') {
     const { minuteId, retrato } = body
     if (!uuid(minuteId) || !uuid(projectId)) return erro('minuteId, projectId', 400)
     const { data: atas } = await sb(`/meeting_minutes?id=eq.${enc(minuteId)}&select=id,project_id,template,next_actions&limit=1`)
     const ata = atas?.[0]
-    // ata que não existe e ata de cliente alheio respondem igual
-    if (!ata || !(await podeGerirProjeto(auth.user, ata.project_id)) || !(await podeGerirProjeto(auth.user, projectId))) return semAcesso()
+    // Basta acesso à ata: o cliente certo pode ser de outro squad. Ata que não existe e ata alheia respondem igual.
+    if (!ata || !(await podeGerirProjeto(auth.user, ata.project_id))) return semAcesso()
     const jaMudou = () => erro(msg(req, { pt: 'Essa ata já mudou de cliente. Recarregue a página.', en: 'These minutes were already moved to another client. Reload the page.' }), 409)
     if (ata.project_id === projectId) return jaMudou()
     try {

@@ -120,6 +120,7 @@ export default {
     leva: "The transcript and next steps go along. The numbers for the period become the new client's.",
     acesso: 'The link you already shared stops working. If the new client has minutes enabled in the portal, they can see these.',
     tarefas: { one: '{count} task already created stays in {cliente}: move it in VertaTask.', other: '{count} tasks already created stay in {cliente}: move them in VertaTask.' },
+    semAcesso: "You don't have access to {cliente}: after moving, you won't see these minutes or be able to undo it.",
     acao: 'Move',
     para: 'Move to {cliente}',
     feita: 'Minutes moved to {cliente}.',

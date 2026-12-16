@@ -114,16 +114,13 @@ const dash = {
 
 if (typeof window !== 'undefined') window.__DEV_HUB = { hub, dash }
 
-// Para as telas que escolhem outro cliente (transferir ata)
-const outrosClientes = [{ id: 'c2', companyName: 'Clínica Sorriso' }, { id: 'c3', companyName: 'Padaria São José' }]
-
 export default function DevHub() {
   // O que a tela grava fica em memória (some no reload), pra testar fluxos como a
   // leva de aprovação da Central sem banco.
   const [proj, setProj] = useState(project)
   const [secao, setSecao] = useState(() => new URLSearchParams(window.location.search).get('secao') || 'hub')
   const value = useMemo(() => ({
-    user, projects: [proj, ...outrosClientes], squads, teamMembers,
+    user, projects: [proj], squads, teamMembers,
     loadingProjects: false, loadingAuth: false, isSupabaseReady: true,
     updateProject: (id, patch) => {
       console.log('[dev] updateProject', id, patch)

@@ -210,7 +210,7 @@ function SecaoTexto({ sec, valor, onChange }) {
 
 // ─── Ata aberta ──────────────────────────────────────────────────────────────
 // Leitura e edição são a mesma tela. Aprovar tarefa também grava o que está na tela.
-function MinuteEditor({ initial, project, projetos, onTransferida, currentUser, members, onSaved, onClose, onShare, copiado, showToast }) {
+function MinuteEditor({ initial, project, temAcesso, onTransferida, currentUser, members, onSaved, onClose, onShare, copiado, showToast }) {
   const { t } = useI18n()
   const projectId = project.id
   const [title,        setTitle]        = useState(initial?.title || '')
@@ -471,7 +471,7 @@ function MinuteEditor({ initial, project, projetos, onTransferida, currentUser, 
       {janela === 'transcricao' && <TranscricaoAta minuteId={initial.id} onFechar={() => setJanela(null)} />}
       {janela === 'transferir' && (
         <TransferirAta
-          projeto={project} projetos={projetos} tarefasCriadas={actions.filter((a) => a.tarefa_id).length}
+          projeto={project} temAcesso={temAcesso} tarefasCriadas={actions.filter((a) => a.tarefa_id).length}
           onTransferir={transferir} onFechar={() => setJanela(null)}
         />
       )}
@@ -519,12 +519,14 @@ export default function MeetingMinutesModule({ project }) {
     setView({ mode: 'ata', minute: saved })
   }
 
+  const temAcesso = (id) => (projects || []).some((p) => p.id === id)
+
   // Fecha antes de navegar: a ata reabre do zero, já com os dados do cliente novo.
   function handleTransferida(id, destino) {
     setMinutes((prev) => prev.filter((m) => m.id !== id))
     setView({ mode: 'list' })
     showToast(t('atas.transferir.feita', { cliente: destino.companyName }))
-    navigate(`${rotaCliente(destino.id, 'atas')}?ata=${id}`)
+    if (temAcesso(destino.id)) navigate(`${rotaCliente(destino.id, 'atas')}?ata=${id}`)
   }
 
   async function handleDelete(minute) {
@@ -573,7 +575,7 @@ export default function MeetingMinutesModule({ project }) {
           key={view.minute?.id || 'nova'}
           initial={view.minute}
           project={project}
-          projetos={projects || []}
+          temAcesso={temAcesso}
           onTransferida={handleTransferida}
           currentUser={user}
           members={teamMembers || []}
