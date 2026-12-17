@@ -1,19 +1,18 @@
 import { useEffect, useState } from 'react'
 import { Megaphone, X, ArrowRight } from 'lucide-react'
 import { useI18n } from '../../i18n'
+import { etapaDoAnuncio } from '../../lib/etapasCentral'
 
 // Banner flutuante (bottom-right) que alerta sobre anúncios na Central
-// que ainda estão com status "Para Subir". Fica visível até que todos os
-// pendentes sejam movidos pra "Em Andamento" ou "Finalizado".
+// na etapa "Subir" (peça aprovada pelo cliente, ainda não no ar). Fica visível
+// até que todos sejam marcados como no ar ou encerrados.
 //
 // Persistência da dispensa: sessionStorage por projeto. Se um anúncio novo
 // for adicionado depois (count sobe), o banner reaparece automaticamente
 // mesmo que tinha sido dispensado antes.
 export default function PendingAdsBanner({ project, onNavigate }) {
   const { t } = useI18n()
-  const pendingAds = (project?.debriefing?.ads || []).filter(
-    (a) => (a.status || 'para_subir') === 'para_subir'
-  )
+  const pendingAds = (project?.debriefing?.ads || []).filter((a) => etapaDoAnuncio(a) === 'subir')
   const count = pendingAds.length
   const storageKey = `pending_ads_dismissed_${project?.id}`
 

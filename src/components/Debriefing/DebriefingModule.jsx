@@ -1,155 +1,122 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Megaphone, Plus, Pencil, Trash2, ExternalLink, Video, Image as ImageIcon, Layers,
-  Filter, X, Clock, Play, CheckCircle2, Paperclip, FlaskConical, Link2, Send, Palette,
-  FileText, ChevronDown, Folder, FolderOpen, ShieldCheck,
+  Megaphone, Plus, Trash2, ExternalLink, Video, Image as ImageIcon, Layers,
+  X, Paperclip, FlaskConical, Link2, ChevronDown, FolderOpen, ShieldCheck, MoreHorizontal, Search,
 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { useToast } from '../../hooks/useToast'
 import { deleteFile } from '../../lib/supabase'
 import Toast from '../UI/Toast'
-import DebriefingAdModal, { TIPOS_ANUNCIO, flattenCampaigns } from './DebriefingAdModal'
+import DebriefingAdModal, { TIPOS_ANUNCIO } from './DebriefingAdModal'
 import CreativeTestModal from './CreativeTestModal'
 import GrupoAnunciosModal from './GrupoAnunciosModal'
 import AnexoPreview from '../UI/AnexoPreview'
-import { arquivosDoAd, resumoArquivos, FORMATOS } from './arquivosCriativo'
-import { FUNNELS } from '../Kickoff/KickoffFunnelRecommendations'
+import { arquivosDoAd } from './arquivosCriativo'
+import { FUNNELS, FUNNELS_BY_ID } from '../Kickoff/KickoffFunnelRecommendations'
 import {
-  STATUS_OPTIONS, STATUS_BY_ID, RESULTADO_BY_ID, APROVACAO_BY_ID,
-  ETAPAS, etapaDoAd, dataDoAd, agruparPorMes, agruparPorSemana, semanaDoMes, agruparPorPasta,
-  pastasDoProjeto, normalizarPasta,
-  fmtDateBR, fmtDateTimeBR, todayISO, tom,
+  dataDoAd, agruparPorMes, semanaDoMes, pastasDoProjeto, normalizarPasta, todayISO,
 } from './debriefingData'
 import { linkDaLeva, linkDaRevisao, podeIrPraRevisao } from '../../lib/copyLevas'
+import {
+  FASES_CENTRAL, ETAPAS_CENTRAL, etapaDoAnuncio, desdeQuando, ganchoDoRoteiro, funilDoRoteiro,
+} from '../../lib/etapasCentral'
 import CentralAprovacaoModal from './CentralAprovacaoModal'
 import { useI18n } from '../../i18n'
-import Tabs from '../UI/Tabs'
 import EmptyState from '../UI/EmptyState'
-import { corToken } from '../../lib/utils'
 
 const ATTACHMENT_BUCKET = 'attachments'
 
 const EMPTY = { ads: [] }
 const TIPO_ICON = { video: Video, imagem: ImageIcon, carrossel: Layers }
-const STATUS_ICON = {
-  rascunho: FileText,
-  aprovado_edicao: Palette,
-  para_subir: Clock,
-  em_andamento: Play,
-  finalizado: CheckCircle2,
+const LINHAS_POR_SEMANA = 8
+const TIME_DA_ETAPA = Object.fromEntries(ETAPAS_CENTRAL.map((e) => [e.id, e.time]))
+const AJUSTAR = new Set(['roteiro_ajustar', 'peca_ajustar'])
+
+// Dias inteiros entre uma data (ISO ou yyyy-mm-dd) e hoje, no fuso local.
+function diasDesde(iso) {
+  if (!iso) return null
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}T00:00:00`) : new Date(iso)
+  if (Number.isNaN(d.getTime())) return null
+  const hoje = new Date(`${todayISO()}T00:00:00`)
+  d.setHours(0, 0, 0, 0)
+  return Math.max(0, Math.round((hoje - d) / 86400000))
 }
 
 export default function DebriefingModule({ project }) {
   const { updateProject } = useApp()
   const { toast, showToast } = useToast()
   const { t, lang } = useI18n()
-
   const persisted = project.debriefing || EMPTY
+
   const [editingAd, setEditingAd] = useState(null) // ad obj | {} | null
   const [showTest, setShowTest] = useState(false)  // modal "Subir teste no Meta"
   const [showGrupo, setShowGrupo] = useState(false) // modal "Grupo de anúncios"
   // Modal "Aprovação de copy" (revisão do time e depois o cliente): ids que já vêm marcados.
   const [aprovacaoCopy, setAprovacaoCopy] = useState(null)
-  const [menuNovo, setMenuNovo] = useState(false)   // dropdown do "Novo anúncio"
+  const [menuNovo, setMenuNovo] = useState(false)
+  const [menuMais, setMenuMais] = useState(false)
   const [verArquivos, setVerArquivos] = useState(null) // { anexos, indice } na pré-visualização
-  const [filterTipo,    setFilterTipo]    = useState('')
-  const [filterFunil,   setFilterFunil]   = useState('')
-  const [filterStatus,  setFilterStatus]  = useState('')
-  // Aba atual: design pronto | ads para aprovação
-  const [etapa, setEtapa] = useState('design')
-  const [linkCopiado, setLinkCopiado] = useState(false)
+
+  const [busca, setBusca] = useState('')
+  const [filterMes, setFilterMes] = useState('')
+  const [filterTipo, setFilterTipo] = useState('')
+  const [filterFunil, setFilterFunil] = useState('')
+  const [filterPasta, setFilterPasta] = useState('')
+  const [etapaEscolhida, setEtapaEscolhida] = useState(null) // null = a primeira em que é a vez do time
+  const [semanasAbertas, setSemanasAbertas] = useState(() => new Set()) // mostram todas as linhas
 
   const ads = useMemo(() => persisted.ads || [], [persisted.ads])
-  const campaigns = useMemo(() => flattenCampaigns(project.campaignPlan), [project.campaignPlan])
+  const pastas = useMemo(() => pastasDoProjeto(ads), [ads])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const meses = useMemo(() => agruparPorMes(ads).filter((g) => g.chave), [ads, lang])
 
-  // Quantos anúncios em cada aba (contagem sempre do total, ignora os filtros).
-  const contagemPorEtapa = useMemo(() => {
-    const acc = { design: 0, aprovacao: 0 }
-    for (const ad of ads) acc[etapaDoAd(ad)] += 1
-    return acc
-  }, [ads])
-
-  // Ordena por data de criação (do mais recente pro mais antigo),
-  // aplica a aba e depois os filtros
-  const visibleAds = useMemo(() => {
+  // Filtros (tudo menos a etapa), do mais recente pro mais antigo.
+  const filtrados = useMemo(() => {
+    const q = busca.trim().toLowerCase()
     return ads
       .slice()
       .sort((a, b) => (dataDoAd(b) || '').localeCompare(dataDoAd(a) || ''))
       .filter((ad) => {
-        if (etapaDoAd(ad) !== etapa) return false
+        if (filterMes && !(dataDoAd(ad) || '').startsWith(filterMes)) return false
         if (filterTipo && ad.tipo !== filterTipo) return false
         if (filterFunil && ad.funilId !== filterFunil) return false
-        if (filterStatus && (ad.status || 'para_subir') !== filterStatus) return false
+        if (filterPasta && normalizarPasta(ad.pasta) !== filterPasta) return false
+        if (q && !`${ad.nome || ''}\n${ad.copy || ''}`.toLowerCase().includes(q)) return false
         return true
       })
-  }, [ads, etapa, filterTipo, filterFunil, filterStatus])
+  }, [ads, busca, filterMes, filterTipo, filterFunil, filterPasta])
 
-  // Blocos por mês de criação, do mais recente pro mais antigo ("Sem data" no fim)
-  // `lang` refaz o rótulo do mês ("Outubro 2026" / "October 2026") ao trocar o idioma.
+  const etapaDe = useMemo(() => new Map(ads.map((ad) => [ad.id, etapaDoAnuncio(ad)])), [ads])
+  const contagem = useMemo(() => {
+    const acc = Object.fromEntries(ETAPAS_CENTRAL.map((e) => [e.id, 0]))
+    for (const ad of filtrados) acc[etapaDe.get(ad.id)] += 1
+    return acc
+  }, [filtrados, etapaDe])
+
+  const etapa = etapaEscolhida
+    || ETAPAS_CENTRAL.find((e) => e.time && contagem[e.id] > 0)?.id
+    || ETAPAS_CENTRAL.find((e) => contagem[e.id] > 0)?.id
+    || 'roteiro_revisar'
+  const visibleAds = useMemo(() => filtrados.filter((ad) => etapaDe.get(ad.id) === etapa), [filtrados, etapaDe, etapa])
+
+  // Blocos por semana (a leva do agente sai aos domingos), mais recente primeiro, "Sem data" no fim.
+  const semanas = useMemo(() => {
+    const porSemana = new Map()
+    for (const ad of visibleAds) {
+      const s = semanaDoMes(dataDoAd(ad))
+      const chave = s?.chave || 'sem-data'
+      if (!porSemana.has(chave)) porSemana.set(chave, { chave, rotulo: s ? s.periodo : t('central.semData'), ads: [] })
+      porSemana.get(chave).ads.push(ad)
+    }
+    return [...porSemana.values()].sort((a, b) => (a.chave === 'sem-data') - (b.chave === 'sem-data') || b.chave.localeCompare(a.chave))
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const grupos = useMemo(() => agruparPorMes(visibleAds), [visibleAds, lang])
-  // Meses recolhidos (chave yyyy-mm ou 'sem-data'); todos nascem abertos.
-  const [recolhidos, setRecolhidos] = useState(() => new Set())
-  const chaveDoMes = (grupo) => grupo.chave || 'sem-data'
-  const mesAtual = todayISO().slice(0, 7)
-  function alternarMes(chave) {
-    setRecolhidos((prev) => {
-      const next = new Set(prev)
-      if (next.has(chave)) next.delete(chave)
-      else next.add(chave)
-      return next
-    })
-  }
+  }, [visibleAds, lang])
 
-  // Semanas dentro do mês (chave yyyy-mm|sN); todas nascem abertas.
-  const [semanasRecolhidas, setSemanasRecolhidas] = useState(() => new Set())
-  const semanaAtual = semanaDoMes(todayISO())?.chave
-  function alternarSemana(chave) {
-    setSemanasRecolhidas((prev) => {
-      const next = new Set(prev)
-      if (next.has(chave)) next.delete(chave)
-      else next.add(chave)
-      return next
-    })
-  }
-
-  // Pastas dentro da semana (ad.pasta). Nascem recolhidas; as que a pessoa abre
-  // ficam lembradas neste navegador, por projeto. A chave é semana|pasta
-  // ('sem-data|pasta' para quem não tem data).
-  const chavePastasLS = `central.pastasAbertas.${project.id}`
-  const [pastasAbertas, setPastasAbertas] = useState(() => {
-    try { return new Set(JSON.parse(localStorage.getItem(chavePastasLS) || '[]')) } catch { return new Set() }
-  })
-  function mudarPastasAbertas(fn) {
-    setPastasAbertas((prev) => {
-      const next = fn(new Set(prev))
-      try { localStorage.setItem(chavePastasLS, JSON.stringify([...next])) } catch { /* sem storage: só não lembra */ }
-      return next
-    })
-  }
-  function alternarPasta(chave) {
-    mudarPastasAbertas((abertas) => {
-      if (abertas.has(chave)) abertas.delete(chave)
-      else abertas.add(chave)
-      return abertas
-    })
-  }
-  // Abre a pasta pra onde os anúncios foram (salvar, mover, grupo novo).
-  function abrirPastasDe(lista) {
-    const chaves = lista
-      .filter((ad) => normalizarPasta(ad.pasta))
-      .map((ad) => `${semanaDoMes(dataDoAd(ad))?.chave || 'sem-data'}|${normalizarPasta(ad.pasta)}`)
-    if (chaves.length) mudarPastasAbertas((abertas) => { chaves.forEach((c) => abertas.add(c)); return abertas })
-  }
-  const pastas = useMemo(() => pastasDoProjeto(ads), [ads])
-  const [renomeando, setRenomeando] = useState(null) // { chave, valor }
-  const cancelouRenomeio = useRef(false)
-
-  // Seleção pelas caixas da tabela, pra mover vários de uma vez. Só conta o
-  // que está visível na aba e nos filtros atuais.
+  // Seleção pelas caixas, pra mover vários de uma vez. Só conta o que está visível.
   const [selecionados, setSelecionados] = useState(() => new Set())
   const [pastaDestino, setPastaDestino] = useState('')
   const selecionadosVisiveis = visibleAds.filter((ad) => selecionados.has(ad.id))
+
   function selecionar(ids, marcar) {
     setSelecionados((prev) => {
       const next = new Set(prev)
@@ -158,12 +125,10 @@ export default function DebriefingModule({ project }) {
     })
   }
 
-  const isAprovacao = etapa === 'aprovacao'
-
-  function copiarLink(url) {
+  function copiarLink(url, aviso) {
     navigator.clipboard?.writeText(url)
-      .then(() => { setLinkCopiado(true); setTimeout(() => setLinkCopiado(false), 2000) })
-      .catch(() => {})
+      .then(() => showToast(aviso))
+      .catch(() => showToast(t('central.link', { url })))
   }
 
   function persist(next) {
@@ -173,12 +138,9 @@ export default function DebriefingModule({ project }) {
   function handleSaveAd(ad) {
     const list = persisted.ads || []
     const exists = list.some((x) => x.id === ad.id)
-    const next = exists
-      ? list.map((x) => (x.id === ad.id ? ad : x))
-      : [...list, ad]
+    const next = exists ? list.map((x) => (x.id === ad.id ? ad : x)) : [...list, ad]
     persist({ ...persisted, ads: next })
     setEditingAd(null)
-    abrirPastasDe([ad])
     showToast(exists ? t('central.anuncioAtualizado') : t('central.anuncioCadastrado'))
   }
 
@@ -186,8 +148,7 @@ export default function DebriefingModule({ project }) {
   function handleSaveGrupo(novos, grupo) {
     persist({ ...persisted, ads: [...(persisted.ads || []), ...novos] })
     setShowGrupo(false)
-    setEtapa('design')
-    abrirPastasDe(novos)
+    setEtapaEscolhida(null)
     showToast(t('central.grupoCriado', { count: novos.length, nome: grupo.nome }))
   }
 
@@ -198,24 +159,20 @@ export default function DebriefingModule({ project }) {
     for (const arq of arquivosDoAd(target)) {
       deleteFile(ATTACHMENT_BUCKET, arq.path).catch(() => {})
     }
-    const next = (persisted.ads || []).filter((x) => x.id !== id)
-    persist({ ...persisted, ads: next })
+    persist({ ...persisted, ads: (persisted.ads || []).filter((x) => x.id !== id) })
     showToast(t('central.anuncioRemovido'))
   }
 
-  // Atualiza um campo único de um anúncio (edição inline na tabela).
-  // Quando muda status, aplica a mesma lógica de auto-data do modal.
+  // Atualiza um anúncio; mudar o status grava as datas de início e fim, como o modal.
   function updateAd(id, patch) {
-    const list = persisted.ads || []
-    const next = list.map((x) => {
+    const next = (persisted.ads || []).map((x) => {
       if (x.id !== id) return x
       const merged = { ...x, ...patch, updatedAt: new Date().toISOString() }
-      // Auto-data ao mudar status
       if ('status' in patch) {
         const today = todayISO()
         if (patch.status === 'em_andamento' && !merged.startedAt) merged.startedAt = today
         if (patch.status === 'finalizado') {
-          if (!merged.startedAt)  merged.startedAt  = today
+          if (!merged.startedAt) merged.startedAt = today
           if (!merged.finishedAt) merged.finishedAt = today
         }
       }
@@ -224,556 +181,160 @@ export default function DebriefingModule({ project }) {
     persist({ ...persisted, ads: next })
   }
 
-  // Muda vários anúncios de uma vez (mover pra pasta, renomear pasta).
-  function updateAds(ids, patch) {
-    const alvo = new Set(ids)
-    const now = new Date().toISOString()
-    const next = (persisted.ads || []).map((x) => (alvo.has(x.id) ? { ...x, ...patch, updatedAt: now } : x))
-    persist({ ...persisted, ads: next })
-    return next.filter((x) => alvo.has(x.id))
-  }
-
   function moverParaPasta(nome) {
     const pasta = normalizarPasta(nome) || null
-    const ids = selecionadosVisiveis.map((ad) => ad.id)
-    if (!ids.length) return
-    abrirPastasDe(updateAds(ids, { pasta }))
+    const ids = new Set(selecionadosVisiveis.map((ad) => ad.id))
+    if (!ids.size) return
+    const now = new Date().toISOString()
+    persist({ ...persisted, ads: (persisted.ads || []).map((x) => (ids.has(x.id) ? { ...x, pasta, updatedAt: now } : x)) })
     setSelecionados(new Set())
     setPastaDestino('')
-    const n = ids.length
-    showToast(pasta
-      ? t('central.movidos', { count: n, pasta })
-      : t('central.sairamDaPasta', { count: n }))
+    showToast(pasta ? t('central.movidos', { count: ids.size, pasta }) : t('central.sairamDaPasta', { count: ids.size }))
   }
 
-  // Renomear vale pro projeto todo: a pasta é o mesmo nome em qualquer mês.
-  function renomearPasta(antiga, nova) {
-    setRenomeando(null)
-    const nome = normalizarPasta(nova)
-    if (!antiga || !nome || nome === antiga) return
-    const ids = (persisted.ads || []).filter((ad) => normalizarPasta(ad.pasta) === antiga).map((ad) => ad.id)
-    updateAds(ids, { pasta: nome })
-    mudarPastasAbertas((abertas) => new Set([...abertas].map((c) => (c.endsWith(`|${antiga}`) ? c.slice(0, -antiga.length) + nome : c))))
-    showToast(t('central.pastaRenomeada', { nome }))
-  }
-
-  // ── Link público de aprovação (mesmo client_share_token de /campanhas etc.) ─
-  function getOrCreateShareToken() {
-    if (project.clientShareToken) return project.clientShareToken
-    const token = crypto.randomUUID()
-    updateProject(project.id, { clientShareToken: token })
-    return token
-  }
-
+  // ── Link público de aprovação das peças (mesmo client_share_token de /campanhas etc.) ─
   function handleShareAprovacao() {
-    const token = getOrCreateShareToken()
-    if (!token) return
-    const url = `${window.location.origin}/aprovacao/${token}`
-    navigator.clipboard.writeText(url)
-      .then(() => showToast(t('central.linkAprovacaoCopiado')))
-      .catch(() => showToast(t('central.link', { url })))
+    let token = project.clientShareToken
+    if (!token) {
+      token = crypto.randomUUID()
+      updateProject(project.id, { clientShareToken: token })
+    }
+    copiarLink(`${window.location.origin}/aprovacao/${token}`, t('central.linkAprovacaoCopiado'))
   }
 
-  // Fila do designer: copy aprovada pelo cliente, peça ainda não produzida.
-  const paraEditar = useMemo(
-    () => ads.filter((ad) => ad.status === 'aprovado_edicao'),
-    [ads]
-  )
+  // O próximo passo de cada etapa: o botão da linha.
+  function acaoDe(ad, etapaAd) {
+    const token = ad.copyAprovacao?.token
+    const abrir = { rotulo: t('central.fluxo.acao.abrir'), fazer: () => setEditingAd(ad) }
+    switch (etapaAd) {
+      case 'roteiro_revisar':
+        return podeIrPraRevisao(ad) ? { rotulo: t('central.fluxo.acao.enviarRevisao'), fazer: () => setAprovacaoCopy({ ids: [ad.id] }) } : abrir
+      case 'roteiro_revisao':
+        return token ? { rotulo: t('central.fluxo.acao.linkRevisao'), fazer: () => copiarLink(linkDaRevisao(token), t('central.linkRevisaoCopiado')) } : abrir
+      case 'roteiro_cliente':
+        return token ? { rotulo: t('central.fluxo.acao.linkCliente'), fazer: () => copiarLink(linkDaLeva(token), t('central.linkClienteCopiado')) } : abrir
+      case 'roteiro_ajustar':
+        return podeIrPraRevisao(ad) ? { rotulo: t('central.fluxo.acao.enviarDeNovo'), fazer: () => setAprovacaoCopy({ ids: [ad.id] }) } : abrir
+      case 'peca_produzir':
+        return { rotulo: t('central.fluxo.acao.anexarPeca'), fazer: () => setEditingAd(ad) }
+      case 'peca_pronta':
+        return { rotulo: t('central.fluxo.acao.enviarCliente'), fazer: () => {
+          updateAd(ad.id, { aprovacao: { status: 'pendente', enviadoEm: new Date().toISOString() } })
+          showToast(t('central.enviadoAprovacao'))
+        } }
+      case 'peca_cliente':
+        return { rotulo: t('central.fluxo.acao.linkCliente'), fazer: handleShareAprovacao }
+      case 'peca_ajustar':
+        return { rotulo: t('central.fluxo.acao.ajustar'), fazer: () => setEditingAd(ad) }
+      case 'subir':
+        return { rotulo: t('central.fluxo.acao.marcarNoAr'), fazer: () => updateAd(ad.id, { status: 'em_andamento' }) }
+      case 'no_ar':
+        return { rotulo: t('central.fluxo.acao.encerrar'), fazer: () => updateAd(ad.id, { status: 'finalizado' }) }
+      default:
+        return abrir
+    }
+  }
 
-  const hasFilters = filterTipo || filterFunil || filterStatus
+  const vezDoTime = ETAPAS_CENTRAL.filter((e) => e.time && contagem[e.id] > 0)
+  const hasFilters = busca || filterMes || filterTipo || filterFunil || filterPasta
+  const isRoteiro = etapa.startsWith('roteiro_')
 
-  // Uma linha da tabela (o mesmo anúncio aparece solto ou dentro da pasta).
-  function renderLinha(ad) {
+  function linha(ad) {
+    const etapaAd = etapaDe.get(ad.id)
     const TipoIcon = TIPO_ICON[ad.tipo] || Layers
-    const status = STATUS_BY_ID[ad.status || 'para_subir']
-    const StatusIcon = STATUS_ICON[ad.status || 'para_subir'] || Clock
-    const resultado = ad.resultado ? RESULTADO_BY_ID[ad.resultado] : null
-    const dtStr = fmtDateBR(dataDoAd(ad))
     const arquivos = arquivosDoAd(ad)
-
+    const acao = acaoDe(ad, etapaAd)
+    const etapaFunil = funilDoRoteiro(ad.copy)
+    const funil = etapaFunil ? t(`central.fluxo.funil.${etapaFunil}`) : FUNNELS_BY_ID[ad.funilId]?.label
+    const motivo = AJUSTAR.has(etapaAd) ? (etapaAd === 'peca_ajustar' ? ad.aprovacao?.motivo : ad.copyAprovacao?.motivo) : null
+    const gancho = ganchoDoRoteiro(ad.copy)
+    const dias = diasDesde(desdeQuando(ad, etapaAd))
+    const marcado = selecionados.has(ad.id)
     return (
-      <tr
+      <div
         key={ad.id}
         onClick={() => setEditingAd(ad)}
-        className={`border-b border-rl-border/40 hover:bg-rl-surface/40 cursor-pointer transition-colors ${selecionados.has(ad.id) ? 'bg-rl-purple/5' : ''}`}
+        className={`group grid grid-cols-[16px_36px_minmax(0,1fr)] md:grid-cols-[16px_36px_minmax(0,1fr)_110px_90px_auto] gap-x-4 gap-y-2 items-center px-5 py-3 border-t border-rl-border/60 cursor-pointer transition-colors ${marcado ? 'bg-rl-purple/5' : 'hover:bg-rl-surface/50'}`}
       >
-        <td className="pl-3 py-2.5 w-8" onClick={(e) => e.stopPropagation()}>
-          <Caixa marcada={selecionados.has(ad.id)} onChange={() => selecionar([ad.id], !selecionados.has(ad.id))} label={t('central.selecionar', { nome: ad.nome || t('central.anuncio') })} />
-        </td>
-        <Td className="whitespace-nowrap text-rl-subtle">{dtStr}</Td>
-        {/* Nome comprido (títulos de roteiro) quebrava a linha
-            inteira: limita a largura e corta em 2 linhas. */}
-        <Td className="font-mono text-xs font-semibold text-rl-text min-w-[220px] max-w-[300px]">
-          <span className="flex items-start gap-1.5">
-            <span className="line-clamp-2 break-words" title={ad.nome || ''}>
-              {ad.nome || '—'}
-            </span>
-            {(ad.version || 1) > 1 && (
-              <span
-                className="font-sans shrink-0 text-2xs font-bold px-1.5 py-0.5 rounded-full bg-rl-purple/10 text-rl-purple border border-rl-purple/30"
-                title={t('central.versoesAnteriores', { count: ad.versionHistory?.length || 0 })}
-              >
-                v{ad.version}
-              </span>
-            )}
-            {ad.copy && (
-              <span
-                className="font-sans shrink-0 text-2xs font-bold px-1.5 py-0.5 rounded-full bg-rl-blue/10 text-rl-blue border border-rl-blue/30"
-                title={t('central.copyTagDica')}
-              >
-                {t('central.copyTag')}
-              </span>
-            )}
-            {ad.grupo?.nome && ad.grupo.nome !== ad.pasta && (
-              <span
-                className="font-sans shrink-0 max-w-[110px] truncate text-2xs font-bold px-1.5 py-0.5 rounded-full bg-rl-surface text-rl-subtle border border-rl-border"
-                title={t('central.subidoNoGrupo', { nome: ad.grupo.nome })}
-              >
-                {ad.grupo.nome}
-              </span>
-            )}
-          </span>
-        </Td>
-        <Td>
-          <InlineSelect
-            value={ad.tipo || ''}
-            onChange={(v) => updateAd(ad.id, { tipo: v })}
-            options={TIPOS_ANUNCIO.map((tp) => ({ value: tp.id, label: tp.label }))}
-            {...tom('purple')}
-            LeftIcon={TipoIcon}
-          />
-        </Td>
-        <Td>
-          <AprovacaoCell
-            ad={ad}
-            mostrarCopy={isAprovacao}
-            onEnviar={() => {
-              // Só copy (sem peça): passa pela revisão do time antes do cliente.
-              if (isAprovacao) { setAprovacaoCopy({ ids: [ad.id] }); return }
-              updateAd(ad.id, { aprovacao: { status: 'pendente', enviadoEm: new Date().toISOString() } })
-              showToast(t('central.enviadoAprovacao'))
-            }}
-          />
-        </Td>
-        <Td>
-          <div className="flex flex-col items-start gap-1">
-            <InlineSelect
-              value={ad.status || 'para_subir'}
-              onChange={(v) => updateAd(ad.id, { status: v })}
-              options={STATUS_OPTIONS.map((s) => ({ value: s.id, label: s.label }))}
-              color={status.color}
-              bgColor={status.bgColor}
-              borderColor={status.borderColor}
-              LeftIcon={StatusIcon}
-            />
-            {resultado && (
-              <span
-                className="inline-flex items-center gap-1 text-2xs font-bold px-1.5 py-0.5 rounded-full border whitespace-nowrap"
-                style={{
-                  color: resultado.color,
-                  background: resultado.bgColor,
-                  borderColor: resultado.borderColor,
-                }}
-                title={ad.justificativa || ''}
-              >
-                <span>{resultado.emoji}</span> {resultado.label}
-              </span>
-            )}
-            {ad.status === 'em_andamento' && ad.startedAt && (
-              <span className="text-2xs text-rl-muted whitespace-nowrap">
-                {t('central.desde', { data: fmtDateBR(ad.startedAt) })}
-              </span>
-            )}
-            {ad.status === 'finalizado' && ad.finishedAt && (
-              <span className="text-2xs text-rl-muted whitespace-nowrap">
-                {t('central.fim', { data: fmtDateBR(ad.finishedAt) })}
-              </span>
-            )}
-          </div>
-        </Td>
-        <Td className="text-xs">
-          <InlineSelect
-            value={ad.campanhaId || ''}
-            onChange={(v) => updateAd(ad.id, { campanhaId: v })}
-            options={[
-              { value: '', label: t('central.semCampanha') },
-              ...campaigns.map((c) => ({
-                value: c.id,
-                label: `[${c.stageLabel}] ${c.name}${c.channel ? ' · ' + c.channel : ''}`,
-              })),
-            ]}
-            textPlaceholder={t('central.semCampanha')}
-          />
-        </Td>
-        <Td>
-          <InlineSelect
-            value={ad.funilId || ''}
-            onChange={(v) => updateAd(ad.id, { funilId: v })}
-            options={[
-              { value: '', label: t('central.semFunil') },
-              ...FUNNELS.map((f) => ({ value: f.id, label: `${f.icon} ${f.label}` })),
-            ]}
-            {...tom('blue')}
-            textPlaceholder={t('central.semFunil')}
-          />
-        </Td>
-        <Td>
-          <div className="flex items-center gap-2 flex-wrap">
-            {/* Na aba de aprovação, o link útil é o da etapa em que a copy
-                está: a revisão do time ou a leva que o cliente recebeu. */}
-            {isAprovacao && ad.copyAprovacao?.status === 'revisao' && ad.copyAprovacao?.token && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation()
-                  copiarLink(linkDaRevisao(ad.copyAprovacao.token))
-                  showToast(t('central.linkRevisaoCopiado'))
-                }}
-                className="inline-flex items-center gap-1 text-xs text-rl-purple font-semibold hover:underline"
-                title={t('central.copiarLinkRevisao', { nome: ad.copyAprovacao.levaNome || '' })}
-              >
-                <Link2 className="w-3 h-3" /> {t('central.linkInterno')}
-              </button>
-            )}
-            {isAprovacao && ad.copyAprovacao?.status === 'pendente' && ad.copyAprovacao?.token && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation()
-                  copiarLink(linkDaLeva(ad.copyAprovacao.token))
-                  showToast(t('central.linkClienteCopiado'))
-                }}
-                className="inline-flex items-center gap-1 text-xs text-rl-purple font-semibold hover:underline"
-                title={t('central.copiarLinkLeva', { nome: ad.copyAprovacao.levaNome || '' })}
-              >
-                <Link2 className="w-3 h-3" /> {t('central.linkDaLeva')}
-              </button>
-            )}
-            {ad.url ? (
-              <a
-                href={ad.url}
-                target="_blank"
-                rel="noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-1 text-xs text-rl-purple font-semibold hover:underline"
-              >
-                <ExternalLink className="w-3 h-3" /> {t('central.linkCurto')}
-              </a>
-            ) : (
-              !arquivos.length && <span className="text-rl-muted italic text-xs">—</span>
-            )}
-            {/* Arquivos do criativo (feed, story, cards): abre a
-                pré-visualização e navega entre eles. */}
-            {arquivos.length > 0 && (
-              <button
-                onClick={(e) => { e.stopPropagation(); setVerArquivos({ anexos: arquivos, indice: 0 }) }}
-                className="inline-flex items-center gap-1 text-xs text-rl-blue font-semibold hover:underline whitespace-nowrap"
-                title={arquivos.map((a) => `${FORMATOS[a.formato]?.label || t('central.arquivo')}: ${a.name}`).join('\n')}
-              >
-                <Paperclip className="w-3 h-3" /> {resumoArquivos(arquivos)}
-              </button>
-            )}
-          </div>
-        </Td>
-        <Td className="max-w-[200px]">
-          {ad.observacao ? (
-            <span className="text-2xs text-rl-subtle line-clamp-2" title={ad.observacao}>
-              {ad.observacao}
-            </span>
-          ) : (
-            <span className="text-rl-muted italic text-xs">—</span>
+        <Caixa marcada={marcado} onChange={() => selecionar([ad.id], !marcado)} label={t('central.selecionar', { nome: ad.nome || t('central.anuncio') })} />
+        <span className="w-9 h-9 rounded-lg bg-rl-surface flex items-center justify-center text-rl-muted" title={TIPOS_ANUNCIO.find((x) => x.id === ad.tipo)?.label}>
+          <TipoIcon className="w-4 h-4" />
+        </span>
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 min-w-0">
+            <span className="font-mono text-13 font-semibold text-rl-text truncate" title={ad.nome || ''}>{ad.nome || '—'}</span>
+            {normalizarPasta(ad.pasta) && <span className="shrink-0 text-2xs text-rl-muted border border-rl-border rounded-full px-2">{normalizarPasta(ad.pasta)}</span>}
+          </p>
+          {motivo
+            ? <p className="text-xs text-rl-gold truncate" title={motivo}>{t('central.motivo', { texto: motivo })}</p>
+            : gancho && <p className="text-13 text-rl-subtle truncate" title={gancho}>“{gancho}”</p>}
+        </div>
+        <span className="hidden md:block">
+          {funil && <span className="inline-block text-2xs font-semibold px-2 py-0.5 rounded-full bg-rl-blue/10 text-rl-blue whitespace-nowrap">{funil}</span>}
+        </span>
+        <span className="hidden md:block text-xs text-rl-muted whitespace-nowrap">{dias != null && t('central.fluxo.ha', { count: dias })}</span>
+        <div className="col-span-3 md:col-span-1 flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+          {arquivos.length > 0 && (
+            <button type="button" onClick={() => setVerArquivos({ anexos: arquivos, indice: 0 })} className="btn-ghost btn-sm" aria-label={t('central.fluxo.verPeca')} title={t('central.fluxo.verPeca')}>
+              <Paperclip className="w-3.5 h-3.5" />
+            </button>
           )}
-        </Td>
-        <Td>
-          <div className="flex items-center gap-1 justify-end">
-            <button
-              onClick={(e) => { e.stopPropagation(); setEditingAd(ad) }}
-              className="p-1.5 rounded-lg text-rl-muted hover:text-rl-purple hover:bg-rl-purple/10 transition-all"
-              title={t('comum.editar')}
-            >
-              <Pencil className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); handleDelete(ad.id) }}
-              className="p-1.5 rounded-lg text-rl-muted hover:text-rl-red hover:bg-rl-red/10 transition-all"
-              title={t('comum.excluir')}
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </Td>
-      </tr>
+          {ad.url && (
+            <a href={ad.url} target="_blank" rel="noreferrer" className="btn-ghost btn-sm" aria-label={t('central.linkCurto')} title={ad.url}>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          )}
+          <button type="button" onClick={acao.fazer} className={TIME_DA_ETAPA[etapaAd] ? 'btn-secondary btn-sm' : 'btn-ghost btn-sm'}>{acao.rotulo}</button>
+          <button type="button" onClick={() => handleDelete(ad.id)} className="btn-ghost btn-sm opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-rl-red" aria-label={t('comum.excluir')} title={t('comum.excluir')}>
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
     )
-  }
-
-  // ▾ Semana 1  01/11 a 07/11  10 criativos, com as pastas da semana embaixo.
-  function renderSemana(sg) {
-    const aberta = !semanasRecolhidas.has(sg.chave)
-    const ids = sg.ads.map((a) => a.id)
-    const nSel = ids.filter((id) => selecionados.has(id)).length
-    // Copies da semana que ainda não foram pra revisão (aba de aprovação).
-    const livres = isAprovacao ? sg.ads.filter(podeIrPraRevisao) : []
-    return (
-      <Fragment key={sg.chave}>
-        <tr className="border-b border-rl-border/40">
-          <td className="pl-3 py-2 w-8">
-            <Caixa
-              marcada={nSel > 0 && nSel === ids.length}
-              parcial={nSel > 0 && nSel < ids.length}
-              onChange={() => selecionar(ids, nSel < ids.length)}
-              label={t('central.selecionarSemana', { semana: sg.rotulo })}
-            />
-          </td>
-          <td colSpan={10} className="py-1.5 pr-3">
-            <span className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => alternarSemana(sg.chave)}
-                aria-expanded={aberta}
-                aria-label={aberta ? t('central.recolherSemana', { semana: sg.rotulo }) : t('central.expandirSemana', { semana: sg.rotulo })}
-                className="flex items-center gap-2 rounded-md px-1 py-0.5 hover:bg-rl-surface transition-all"
-              >
-                <ChevronDown className={`w-3.5 h-3.5 text-rl-muted transition-transform duration-150 ${aberta ? '' : '-rotate-90'}`} />
-                <span className={`text-xs font-semibold ${sg.chave === semanaAtual ? 'text-rl-purple' : 'text-rl-text'}`}>
-                  {sg.rotulo}
-                </span>
-                <span className="text-xs text-rl-subtle tabular-nums">{sg.periodo}</span>
-              </button>
-              <span className="text-xs text-rl-muted tabular-nums">
-                {t('central.nCriativos', { count: sg.ads.length })}
-              </span>
-              {livres.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setAprovacaoCopy({ ids: livres.map((a) => a.id) })}
-                  className="inline-flex items-center gap-1 text-2xs font-semibold px-2.5 py-1 rounded-lg border border-rl-purple/30 text-rl-purple hover:bg-rl-purple/10 transition-all"
-                  title={t('central.enviarLevaDica')}
-                >
-                  <ShieldCheck className="w-3 h-3" /> {t('central.enviarNAprovacao', { count: livres.length })}
-                </button>
-              )}
-            </span>
-          </td>
-        </tr>
-        {aberta && renderPastas(sg.ads, sg.chave, true)}
-      </Fragment>
-    )
-  }
-
-  // Pastas de um trecho (a semana, ou "Sem data"). Sem pasta nenhuma, as
-  // linhas ficam soltas. `escopo` entra na chave da pasta aberta.
-  function renderPastas(lista, escopo, dentroDaSemana = false) {
-    return agruparPorPasta(lista).map((pg, j, todas) => {
-      if (todas.length === 1 && !pg.pasta) return pg.ads.map(renderLinha)
-      const chaveP = `${escopo}|${pg.pasta || ''}`
-      const aberta = pastasAbertas.has(chaveP)
-      const idsP = pg.ads.map((a) => a.id)
-      const nSel = idsP.filter((id) => selecionados.has(id)).length
-      return (
-        <Fragment key={chaveP}>
-          <tr className="border-b border-rl-border/40 bg-rl-surface/30">
-            <td className="pl-3 py-2 w-8">
-              <Caixa
-                marcada={nSel > 0 && nSel === idsP.length}
-                parcial={nSel > 0 && nSel < idsP.length}
-                onChange={() => selecionar(idsP, nSel < idsP.length)}
-                label={t('central.selecionarPasta', { nome: pg.rotulo })}
-              />
-            </td>
-            <td colSpan={10} className={`py-1.5 pr-3 ${dentroDaSemana ? 'pl-5' : ''}`}>
-              <span className="group/pasta flex items-center gap-2">
-                {renomeando?.chave === chaveP ? (
-                  <span className="flex items-center gap-2">
-                    <FolderOpen className="w-4 h-4 text-rl-purple shrink-0" />
-                    <input
-                      autoFocus
-                      value={renomeando.valor}
-                      onChange={(e) => setRenomeando({ ...renomeando, valor: e.target.value })}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') e.currentTarget.blur()
-                        if (e.key === 'Escape') { e.stopPropagation(); cancelouRenomeio.current = true; setRenomeando(null) }
-                      }}
-                      onBlur={() => {
-                        if (cancelouRenomeio.current) { cancelouRenomeio.current = false; return }
-                        renomearPasta(pg.pasta, renomeando.valor)
-                      }}
-                      className="input-field text-xs py-1 px-2 w-64"
-                      maxLength={60}
-                    />
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => alternarPasta(chaveP)}
-                    aria-expanded={aberta}
-                    className="flex items-center gap-2 rounded-md px-1 py-0.5 hover:bg-rl-surface transition-all"
-                  >
-                    <ChevronDown className={`w-3.5 h-3.5 text-rl-muted transition-transform duration-150 ${aberta ? '' : '-rotate-90'}`} />
-                    {aberta
-                      ? <FolderOpen className="w-4 h-4 text-rl-purple shrink-0" />
-                      : <Folder className="w-4 h-4 text-rl-purple shrink-0" />}
-                    <span className={`text-13 font-semibold ${pg.pasta ? 'text-rl-text' : 'text-rl-muted italic'}`}>{pg.rotulo}</span>
-                  </button>
-                )}
-                <span className="text-xs text-rl-muted tabular-nums">
-                  {t('central.nCriativos', { count: pg.ads.length })}
-                </span>
-                {pg.pasta && renomeando?.chave !== chaveP && (
-                  <button
-                    type="button"
-                    onClick={() => { cancelouRenomeio.current = false; setRenomeando({ chave: chaveP, valor: pg.pasta }) }}
-                    className="p-1 rounded text-rl-muted opacity-0 group-hover/pasta:opacity-100 hover:text-rl-purple transition-all"
-                    title={t('central.renomearPasta')}
-                  >
-                    <Pencil className="w-3 h-3" />
-                  </button>
-                )}
-              </span>
-            </td>
-          </tr>
-          {aberta && pg.ads.map(renderLinha)}
-        </Fragment>
-      )
-    })
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-start gap-3">
-        <div className="w-11 h-11 rounded-xl bg-rl-purple/10 flex items-center justify-center shrink-0">
-          <Megaphone className="w-5 h-5 text-rl-purple" />
-        </div>
-        <div className="flex-1">
-          <h2 className="text-xl font-black text-rl-text leading-tight">{t('central.titulo')}</h2>
-          <p className="text-sm text-rl-subtle mt-0.5 max-w-2xl">
-            {t('central.subtitulo')}
+    <div className="space-y-5">
+      {/* Cabeçalho */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="text-2xl font-bold text-rl-text">{t('central.titulo')}</h2>
+          <p className="text-sm text-rl-subtle mt-1">
+            {t('central.fluxo.subtitulo')}
+            {vezDoTime.length > 0 && (
+              <> <strong className="text-rl-purple">{t('central.fluxo.suaVez')}</strong>{' '}
+                {vezDoTime.map((e) => `${t(`central.fluxo.etapa.${e.id}`)} ${contagem[e.id]}`).join(' · ')}</>
+            )}
           </p>
         </div>
-      </div>
-
-      {/* Abas: as duas visualizações da central */}
-      <Tabs
-        valor={etapa} onChange={setEtapa}
-        opcoes={ETAPAS.map((e) => ({ id: e.id, label: e.label, title: e.desc, n: contagemPorEtapa[e.id] }))}
-      />
-      <p className="-mt-3 text-xs text-rl-muted">
-        {ETAPAS.find((e) => e.id === etapa)?.desc}
-      </p>
-
-      {/* Fila do designer: copies que o cliente aprovou e ainda não viraram peça */}
-      {paraEditar.length > 0 && (
-        <button
-          onClick={() => {
-            const ativo = etapa === 'aprovacao' && filterStatus === 'aprovado_edicao'
-            setEtapa('aprovacao')
-            setFilterStatus(ativo ? '' : 'aprovado_edicao')
-          }}
-          className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all ${
-            filterStatus === 'aprovado_edicao'
-              ? 'border-rl-purple/50 bg-rl-purple/10'
-              : 'border-rl-purple/30 bg-rl-purple/5 hover:bg-rl-purple/10'
-          }`}
-        >
-          <Palette className="w-4 h-4 text-rl-purple shrink-0" />
-          <span className="text-sm text-rl-text">
-            <strong className="font-bold">{paraEditar.length}</strong>{' '}
-            {t('central.filaDesigner', { count: paraEditar.length })}
-          </span>
-          <span className="ml-auto text-2xs font-semibold text-rl-purple shrink-0">
-            {filterStatus === 'aprovado_edicao' ? t('central.mostrarTodos') : t('central.verFila')}
-          </span>
-        </button>
-      )}
-
-      {/* Toolbar: filtros + novo */}
-      <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5 text-xs text-rl-muted">
-            <Filter className="w-3.5 h-3.5" /> {t('central.filtros')}
-          </div>
-          <select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            className="input-field text-xs py-1.5 pl-3 pr-8 w-auto"
-          >
-            <option value="">{t('central.todosStatus')}</option>
-            {STATUS_OPTIONS.map((s) => (
-              <option key={s.id} value={s.id}>{s.label}</option>
-            ))}
-          </select>
-          <select
-            value={filterTipo}
-            onChange={(e) => setFilterTipo(e.target.value)}
-            className="input-field text-xs py-1.5 pl-3 pr-8 w-auto"
-          >
-            <option value="">{t('central.todosTipos')}</option>
-            {TIPOS_ANUNCIO.map((tp) => (
-              <option key={tp.id} value={tp.id}>{tp.label}</option>
-            ))}
-          </select>
-          <select
-            value={filterFunil}
-            onChange={(e) => setFilterFunil(e.target.value)}
-            className="input-field text-xs py-1.5 pl-3 pr-8 w-auto"
-          >
-            <option value="">{t('central.todosFunis')}</option>
-            {FUNNELS.map((f) => (
-              <option key={f.id} value={f.id}>{f.label}</option>
-            ))}
-          </select>
-          {hasFilters && (
-            <button
-              onClick={() => { setFilterTipo(''); setFilterFunil(''); setFilterStatus('') }}
-              className="text-2xs text-rl-muted hover:text-rl-red transition-colors flex items-center gap-1"
-            >
-              <X className="w-3 h-3" /> {t('comum.limpar')}
-            </button>
-          )}
-          <span className="text-xs text-rl-muted ml-1">
-            {t('central.nAnuncios', { count: visibleAds.length })}
-          </span>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* Na aba de aprovação o que existe é copy: o link passa pela revisão
-              do time. Peça pronta continua no link de sempre do cliente. */}
-          <button
-            onClick={isAprovacao ? () => setAprovacaoCopy({ ids: selecionadosVisiveis.map((ad) => ad.id) }) : handleShareAprovacao}
-            className="btn-secondary"
-            title={isAprovacao
-              ? t('central.linkAprovacaoDicaCopy')
-              : t('central.linkAprovacaoDica')}
-          >
-            <Link2 className="w-4 h-4" /> {t('central.linkAprovacao')}
-          </button>
-          <button
-            onClick={() => setShowTest(true)}
-            className="btn-soft"
-          >
-            <FlaskConical className="w-4 h-4" /> {t('central.subirTeste')}
+          <button type="button" onClick={handleShareAprovacao} className="btn-secondary" title={t('central.linkAprovacaoDica')}>
+            <Link2 className="w-4 h-4" /> {t('central.fluxo.linkDoCliente')}
           </button>
           <div className="relative">
-            <button
-              onClick={() => setMenuNovo((v) => !v)}
-              className="btn-primary"
-            >
+            <button type="button" onClick={() => setMenuMais((v) => !v)} className="btn-secondary" aria-label={t('central.fluxo.maisAcoes')} aria-expanded={menuMais}>
+              <MoreHorizontal className="w-4 h-4" />
+            </button>
+            {menuMais && (
+              <>
+                <div className="fixed inset-0 z-10" onClick={() => setMenuMais(false)} />
+                <div className="absolute right-0 z-20 mt-1 w-72 rounded-xl border border-rl-border bg-rl-surface shadow-xl p-1">
+                  <MenuItem Icon={FlaskConical} titulo={t('central.subirTeste')} texto={t('central.fluxo.subirTesteTexto')} onClick={() => { setMenuMais(false); setShowTest(true) }} />
+                </div>
+              </>
+            )}
+          </div>
+          <div className="relative">
+            <button type="button" onClick={() => setMenuNovo((v) => !v)} className="btn-primary" aria-expanded={menuNovo}>
               <Plus className="w-4 h-4" /> {t('central.novoAnuncio')}
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${menuNovo ? 'rotate-180' : ''}`} />
             </button>
             {menuNovo && (
               <>
                 <div className="fixed inset-0 z-10" onClick={() => setMenuNovo(false)} />
-                <div className="absolute right-0 z-20 mt-1 w-72 rounded-xl border border-rl-border bg-rl-surface shadow-2xl p-1">
-                  <MenuItem
-                    Icon={Plus}
-                    titulo={t('central.anuncioUnico')}
-                    texto={t('central.anuncioUnicoTexto')}
-                    onClick={() => { setMenuNovo(false); setEditingAd({}) }}
-                  />
-                  <MenuItem
-                    Icon={Layers}
-                    titulo={t('central.grupoAnuncios')}
-                    texto={t('central.grupoAnunciosTexto')}
-                    onClick={() => { setMenuNovo(false); setShowGrupo(true) }}
-                  />
+                <div className="absolute right-0 z-20 mt-1 w-72 rounded-xl border border-rl-border bg-rl-surface shadow-xl p-1">
+                  <MenuItem Icon={Plus} titulo={t('central.anuncioUnico')} texto={t('central.anuncioUnicoTexto')} onClick={() => { setMenuNovo(false); setEditingAd({}) }} />
+                  <MenuItem Icon={Layers} titulo={t('central.grupoAnuncios')} texto={t('central.grupoAnunciosTexto')} onClick={() => { setMenuNovo(false); setShowGrupo(true) }} />
                 </div>
               </>
             )}
@@ -781,135 +342,162 @@ export default function DebriefingModule({ project }) {
         </div>
       </div>
 
-      {/* Selecionados: mover pra uma pasta */}
-      {selecionadosVisiveis.length > 0 && (
-        <div className="flex items-center gap-2 flex-wrap px-4 py-2.5 rounded-xl border border-rl-purple/30 bg-rl-purple/5">
-          <span className="text-sm font-semibold text-rl-text">
-            {t('central.nSelecionados', { count: selecionadosVisiveis.length })}
-          </span>
-          <span className="text-xs text-rl-muted ml-2">{t('central.moverParaPasta')}</span>
-          <input
-            list="central-pastas"
-            value={pastaDestino}
-            onChange={(e) => setPastaDestino(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && normalizarPasta(pastaDestino)) moverParaPasta(pastaDestino) }}
-            placeholder={t('central.pastaPlaceholder')}
-            className="input-field text-xs py-1.5 px-3 w-64"
-            maxLength={60}
-          />
-          <datalist id="central-pastas">
-            {pastas.map((p) => <option key={p} value={p} />)}
-          </datalist>
-          <button
-            onClick={() => moverParaPasta(pastaDestino)}
-            disabled={!normalizarPasta(pastaDestino)}
-            className="btn-primary btn-sm"
-          >
-            <FolderOpen className="w-3.5 h-3.5" /> {t('central.mover')}
-          </button>
-          {selecionadosVisiveis.some((ad) => normalizarPasta(ad.pasta)) && (
-            <button
-              onClick={() => moverParaPasta('')}
-              className="btn-secondary btn-sm"
-            >
-              {t('central.tirarDaPasta')}
-            </button>
-          )}
-          {isAprovacao && selecionadosVisiveis.some(podeIrPraRevisao) && (
-            <button
-              onClick={() => setAprovacaoCopy({ ids: selecionadosVisiveis.filter(podeIrPraRevisao).map((ad) => ad.id) })}
-              className="btn-soft btn-sm"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              {t('central.enviarNAprovacao', { count: selecionadosVisiveis.filter(podeIrPraRevisao).length })}
-            </button>
-          )}
-          <button
-            onClick={() => setSelecionados(new Set())}
-            className="ml-auto text-xs text-rl-muted hover:text-rl-text flex items-center gap-1 transition-colors"
-          >
-            <X className="w-3 h-3" /> {t('central.limparSelecao')}
-          </button>
-        </div>
-      )}
-
-      {/* Tabela */}
       {ads.length === 0 ? (
         <Vazio onCreate={() => setEditingAd({})} />
-      ) : visibleAds.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-rl-border bg-rl-surface/30 py-10 text-center">
-          <p className="text-sm text-rl-muted">
-            {hasFilters
-              ? t('central.nenhumComFiltros')
-              : isAprovacao
-                ? t('central.vazioAprovacao')
-                : t('central.vazioDesign')}
-          </p>
-        </div>
       ) : (
-        <div className="glass-card overflow-hidden">
-          <div className="overflow-x-auto">
-            {/* Uma tabela só (as colunas ficam alinhadas entre os meses), com
-                cada mês separado como os grupos da lista de tarefas. */}
-            <table className="w-full text-sm">
-              {grupos.map((grupo, i) => (
-                <tbody key={chaveDoMes(grupo)}>
-                  {/* ▾ Outubro 2026  14 criativos (os visíveis nesta aba, com os filtros) */}
-                  <tr>
-                    <td colSpan={11} className={`px-2 pb-1 ${i === 0 ? 'pt-2' : 'pt-8'}`}>
-                      <span className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => alternarMes(chaveDoMes(grupo))}
-                          aria-expanded={!recolhidos.has(chaveDoMes(grupo))}
-                          aria-label={recolhidos.has(chaveDoMes(grupo)) ? t('central.expandirMes') : t('central.recolherMes')}
-                          className="w-5 h-5 rounded flex items-center justify-center text-rl-muted hover:text-rl-text hover:bg-rl-surface transition-all"
-                        >
-                          <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-150 ${recolhidos.has(chaveDoMes(grupo)) ? '-rotate-90' : ''}`} />
-                        </button>
-                        <span className={`text-13 font-semibold ${grupo.chave === mesAtual ? 'text-rl-purple' : 'text-rl-text'}`}>
-                          {grupo.rotulo}
-                        </span>
-                        <span className="text-xs text-rl-muted tabular-nums">
-                          {t('central.nCriativos', { count: grupo.ads.length })}
-                        </span>
-                      </span>
-                    </td>
-                  </tr>
-                  {/* Cabeçalho das colunas, repetido em cada mês */}
-                  {!recolhidos.has(chaveDoMes(grupo)) && (
-                    <tr className="border-b border-rl-border">
-                      <th className="pl-3 w-8">
-                        <Caixa
-                          marcada={grupo.ads.length > 0 && grupo.ads.every((a) => selecionados.has(a.id))}
-                          parcial={grupo.ads.some((a) => selecionados.has(a.id))}
-                          onChange={() => selecionar(grupo.ads.map((a) => a.id), !grupo.ads.every((a) => selecionados.has(a.id)))}
-                          label={t('central.selecionar', { nome: grupo.rotulo })}
-                        />
-                      </th>
-                      <Th className="w-24">{t('central.colunas.data')}</Th>
-                      <Th className="min-w-[220px]">{t('central.colunas.nome')}</Th>
-                      <Th>{t('central.colunas.tipo')}</Th>
-                      <Th>{t('central.colunas.aprovacao')}</Th>
-                      <Th>{t('central.colunas.status')}</Th>
-                      <Th>{t('central.colunas.campanha')}</Th>
-                      <Th>{t('central.colunas.funil')}</Th>
-                      <Th>{isAprovacao ? t('central.colunas.linkCliente') : t('central.colunas.link')}</Th>
-                      <Th>{t('central.colunas.obs')}</Th>
-                      <Th className="w-20"></Th>
-                    </tr>
-                  )}
-                  {!recolhidos.has(chaveDoMes(grupo)) && (grupo.chave
-                    ? agruparPorSemana(grupo.ads).map(renderSemana)
-                    : renderPastas(grupo.ads, 'sem-data'))}
-                </tbody>
-              ))}
-            </table>
+        <>
+          {/* Etapas: a etapa sai do próprio anúncio; clicar filtra a lista */}
+          <section className="glass-card p-3 flex flex-wrap gap-x-3 gap-y-4">
+            {FASES_CENTRAL.map((fase, i) => (
+              <div key={fase.id} className={`flex-1 min-w-[280px] ${i > 0 ? 'lg:border-l lg:border-rl-border lg:pl-3' : ''}`}>
+                <p className="text-2xs font-bold uppercase tracking-wide text-rl-muted px-2.5 mb-1.5">{t(`central.fluxo.fase.${fase.id}`)}</p>
+                <div className="flex gap-1">
+                  {fase.etapas.map((e) => {
+                    const n = contagem[e.id]
+                    const ativa = e.id === etapa
+                    const ajustar = AJUSTAR.has(e.id) && n > 0
+                    const corN = n === 0 ? 'text-rl-muted' : ajustar ? 'text-rl-gold' : e.time ? 'text-rl-purple' : 'text-rl-text'
+                    return (
+                      <button
+                        key={e.id}
+                        type="button"
+                        onClick={() => { setEtapaEscolhida(e.id); setSelecionados(new Set()) }}
+                        aria-pressed={ativa}
+                        className={`flex-1 min-w-0 rounded-lg px-2.5 py-2 text-left transition-colors ${
+                          ativa ? 'bg-rl-purple/10 ring-2 ring-inset ring-rl-purple' : ajustar ? 'bg-rl-gold/10 hover:bg-rl-gold/15' : 'hover:bg-rl-surface'
+                        }`}
+                      >
+                        <span className={`block text-xl font-bold tabular-nums leading-tight ${ativa ? 'text-rl-purple' : corN}`}>{n}</span>
+                        <span className={`block text-xs leading-tight ${ativa ? 'text-rl-purple font-semibold' : 'text-rl-subtle'}`}>{t(`central.fluxo.etapa.${e.id}`)}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+            <p className="basis-full text-xs text-rl-muted px-2.5">{t('central.fluxo.legenda')}</p>
+          </section>
+
+          {/* Filtros */}
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap">
+              <label className="relative">
+                <Search className="w-3.5 h-3.5 text-rl-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder={t('central.fluxo.buscar')} aria-label={t('central.fluxo.buscar')} className="input-field text-xs py-1.5 pl-8 pr-3 w-56" />
+              </label>
+              <select value={filterMes} onChange={(e) => setFilterMes(e.target.value)} className="input-field text-xs py-1.5 pl-3 pr-8 w-auto" aria-label={t('central.fluxo.periodo')}>
+                <option value="">{t('central.fluxo.todosMeses')}</option>
+                {meses.map((m) => <option key={m.chave} value={m.chave}>{m.rotulo}</option>)}
+              </select>
+              <select value={filterTipo} onChange={(e) => setFilterTipo(e.target.value)} className="input-field text-xs py-1.5 pl-3 pr-8 w-auto" aria-label={t('central.colunas.tipo')}>
+                <option value="">{t('central.todosTipos')}</option>
+                {TIPOS_ANUNCIO.map((tp) => <option key={tp.id} value={tp.id}>{tp.label}</option>)}
+              </select>
+              <select value={filterFunil} onChange={(e) => setFilterFunil(e.target.value)} className="input-field text-xs py-1.5 pl-3 pr-8 w-auto" aria-label={t('central.colunas.funil')}>
+                <option value="">{t('central.todosFunis')}</option>
+                {FUNNELS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+              </select>
+              {pastas.length > 0 && (
+                <select value={filterPasta} onChange={(e) => setFilterPasta(e.target.value)} className="input-field text-xs py-1.5 pl-3 pr-8 w-auto" aria-label={t('central.fluxo.pasta')}>
+                  <option value="">{t('central.fluxo.todasPastas')}</option>
+                  {pastas.map((p) => <option key={p} value={p}>{p}</option>)}
+                </select>
+              )}
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={() => { setBusca(''); setFilterMes(''); setFilterTipo(''); setFilterFunil(''); setFilterPasta('') }}
+                  className="text-2xs text-rl-muted hover:text-rl-red transition-colors flex items-center gap-1"
+                >
+                  <X className="w-3 h-3" /> {t('comum.limpar')}
+                </button>
+              )}
+            </div>
+            <span className="text-xs text-rl-muted">
+              {t('central.fluxo.nNaEtapa', { count: visibleAds.length, etapa: t(`central.fluxo.etapa.${etapa}`).toLowerCase() })}
+            </span>
           </div>
-        </div>
+
+          {/* Selecionados: mover pra uma pasta, mandar pra revisão */}
+          {selecionadosVisiveis.length > 0 && (
+            <div className="flex items-center gap-2 flex-wrap px-4 py-2.5 rounded-xl border border-rl-purple/30 bg-rl-purple/5">
+              <span className="text-sm font-semibold text-rl-text">{t('central.nSelecionados', { count: selecionadosVisiveis.length })}</span>
+              <span className="text-xs text-rl-muted ml-2">{t('central.moverParaPasta')}</span>
+              <input
+                list="central-pastas"
+                value={pastaDestino}
+                onChange={(e) => setPastaDestino(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter' && normalizarPasta(pastaDestino)) moverParaPasta(pastaDestino) }}
+                placeholder={t('central.pastaPlaceholder')}
+                className="input-field text-xs py-1.5 px-3 w-64"
+                maxLength={60}
+              />
+              <datalist id="central-pastas">
+                {pastas.map((p) => <option key={p} value={p} />)}
+              </datalist>
+              <button type="button" onClick={() => moverParaPasta(pastaDestino)} disabled={!normalizarPasta(pastaDestino)} className="btn-primary btn-sm">
+                <FolderOpen className="w-3.5 h-3.5" /> {t('central.mover')}
+              </button>
+              {selecionadosVisiveis.some((ad) => normalizarPasta(ad.pasta)) && (
+                <button type="button" onClick={() => moverParaPasta('')} className="btn-secondary btn-sm">{t('central.tirarDaPasta')}</button>
+              )}
+              {isRoteiro && selecionadosVisiveis.some(podeIrPraRevisao) && (
+                <button type="button" onClick={() => setAprovacaoCopy({ ids: selecionadosVisiveis.filter(podeIrPraRevisao).map((ad) => ad.id) })} className="btn-soft btn-sm">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  {t('central.fluxo.enviarNRevisao', { count: selecionadosVisiveis.filter(podeIrPraRevisao).length })}
+                </button>
+              )}
+              <button type="button" onClick={() => setSelecionados(new Set())} className="ml-auto text-xs text-rl-muted hover:text-rl-text flex items-center gap-1 transition-colors">
+                <X className="w-3 h-3" /> {t('central.limparSelecao')}
+              </button>
+            </div>
+          )}
+
+          {/* Lista por semana */}
+          {visibleAds.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-rl-border bg-rl-surface/30 py-10 text-center">
+              <p className="text-sm text-rl-muted">{hasFilters ? t('central.nenhumComFiltros') : t('central.fluxo.etapaVazia')}</p>
+            </div>
+          ) : semanas.map((sem) => {
+            const ids = sem.ads.map((a) => a.id)
+            const nSel = ids.filter((id) => selecionados.has(id)).length
+            const livres = etapa === 'roteiro_revisar' ? sem.ads.filter(podeIrPraRevisao) : []
+            const todas = semanasAbertas.has(sem.chave)
+            const mostrar = todas ? sem.ads : sem.ads.slice(0, LINHAS_POR_SEMANA)
+            return (
+              <section key={sem.chave} className="glass-card overflow-hidden">
+                <div className="flex items-center gap-3 px-5 py-3 flex-wrap">
+                  <Caixa
+                    marcada={nSel > 0 && nSel === ids.length}
+                    parcial={nSel > 0 && nSel < ids.length}
+                    onChange={() => selecionar(ids, nSel < ids.length)}
+                    label={t('central.selecionarSemana', { semana: sem.rotulo })}
+                  />
+                  <h3 className="text-base font-semibold text-rl-text tabular-nums">{sem.rotulo}</h3>
+                  <span className="text-xs text-rl-muted">{t('central.nAnuncios', { count: sem.ads.length })}</span>
+                  {livres.length > 0 && (
+                    <button type="button" onClick={() => setAprovacaoCopy({ ids: livres.map((a) => a.id) })} className="btn-soft btn-sm ml-auto" title={t('central.enviarLevaDica')}>
+                      <ShieldCheck className="w-3.5 h-3.5" /> {t('central.fluxo.enviarNRevisao', { count: livres.length })}
+                    </button>
+                  )}
+                </div>
+                {mostrar.map(linha)}
+                {sem.ads.length > mostrar.length && (
+                  <button
+                    type="button"
+                    onClick={() => setSemanasAbertas((prev) => new Set(prev).add(sem.chave))}
+                    className="w-full text-left px-5 py-3 border-t border-rl-border/60 text-13 font-semibold text-rl-purple hover:bg-rl-surface/50"
+                  >
+                    {t('central.fluxo.mostrarOutros', { count: sem.ads.length - mostrar.length })}
+                  </button>
+                )}
+              </section>
+            )
+          })}
+        </>
       )}
 
-      {/* Modal */}
+      {/* Modais */}
       {editingAd !== null && (
         <DebriefingAdModal
           initial={editingAd.id ? editingAd : null}
@@ -921,7 +509,6 @@ export default function DebriefingModule({ project }) {
           onClose={() => setEditingAd(null)}
         />
       )}
-
       {aprovacaoCopy && (
         <CentralAprovacaoModal
           project={project}
@@ -930,15 +517,7 @@ export default function DebriefingModule({ project }) {
           onToast={showToast}
         />
       )}
-
-      {showTest && (
-        <CreativeTestModal
-          project={project}
-          onClose={() => setShowTest(false)}
-          onToast={showToast}
-        />
-      )}
-
+      {showTest && <CreativeTestModal project={project} onClose={() => setShowTest(false)} onToast={showToast} />}
       {showGrupo && (
         <GrupoAnunciosModal
           projectId={project.id}
@@ -949,16 +528,9 @@ export default function DebriefingModule({ project }) {
           onClose={() => setShowGrupo(false)}
         />
       )}
-
       {verArquivos && (
-        <AnexoPreview
-          anexos={verArquivos.anexos}
-          indice={verArquivos.indice}
-          bucket={ATTACHMENT_BUCKET}
-          onFechar={() => setVerArquivos(null)}
-        />
+        <AnexoPreview anexos={verArquivos.anexos} indice={verArquivos.indice} bucket={ATTACHMENT_BUCKET} onFechar={() => setVerArquivos(null)} />
       )}
-
       <Toast toast={toast} />
     </div>
   )
@@ -996,188 +568,6 @@ function MenuItem({ Icon, titulo, texto, onClick }) {
         <span className="text-2xs text-rl-muted">{texto}</span>
       </span>
     </button>
-  )
-}
-
-// ─── Pequenos subcomponentes ──────────────────────────────────────────────────
-
-// Célula de aprovação do cliente: badge do status ou botão "Enviar" quando o
-// anúncio ainda não foi mandado pro link público de aprovação. Na aba de
-// aprovação também mostra quando quem está com o cliente é a COPY, não a peça.
-const COPY_BADGE = {
-  // Revisão interna (levas da Central): o time aprova antes do cliente ver.
-  // Rótulo em central.copyBadge.<chave> (a chave é o copyAprovacao.status gravado).
-  revisao:   { cls: 'border-rl-purple/30 bg-rl-purple/10 text-rl-purple' },
-  reprovado_interno: { cls: 'border-rl-red/30 bg-rl-red/10 text-rl-red' },
-  pendente:  { cls: 'border-rl-gold/30 bg-rl-gold/10 text-rl-gold' },
-  aprovado:  { cls: 'border-rl-green/30 bg-rl-green/10 text-rl-green' },
-  // O cliente ajustou o texto antes de aprovar: a copy do anúncio já é a dele.
-  aprovado_editado: { cls: 'border-rl-green/30 bg-rl-green/10 text-rl-green' },
-  reprovado: { cls: 'border-rl-red/30 bg-rl-red/10 text-rl-red' },
-}
-
-function AprovacaoCell({ ad, onEnviar, mostrarCopy = false }) {
-  const { t } = useI18n()
-  const info = ad.aprovacao ? APROVACAO_BY_ID[ad.aprovacao.status] : null
-
-  // Na aba de aprovação o que importa é a resposta do cliente sobre a COPY —
-  // a peça ainda nem existe. Quando ela existir, o anúncio muda de aba.
-  const st = ad.copyAprovacao?.status
-  const copyKey = st === 'aprovado' && ad.copyAprovacao?.editado ? 'aprovado_editado' : st
-  const copyBadge = mostrarCopy ? COPY_BADGE[copyKey] : null
-  if (copyBadge) {
-    const esperando = st === 'pendente' || st === 'revisao'
-    const marcoCopy = esperando ? ad.copyAprovacao.enviadoEm : ad.copyAprovacao.decididoEm
-    const revisor = ad.copyAprovacao.revisao?.por?.nome
-    const tooltip = st === 'reprovado' || st === 'reprovado_interno'
-      ? [
-          st === 'reprovado_interno' && revisor ? t('central.reprovadaPor', { nome: revisor }) : null,
-          t('central.motivo', { texto: ad.copyAprovacao.motivo || '—' }),
-          t('central.comoDeveria', { texto: ad.copyAprovacao.sugestao || '—' }),
-        ].filter(Boolean).join('\n')
-      : copyKey === 'aprovado_editado'
-        ? t('central.clienteAjustou')
-        : st === 'pendente' && revisor
-          ? t('central.liberadaPor', { nome: revisor })
-          : undefined
-    return (
-      <div className="flex flex-col items-start gap-0.5">
-        <span
-          className={`inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border whitespace-nowrap ${copyBadge.cls}`}
-          title={tooltip}
-        >
-          {st === 'revisao' ? <ShieldCheck className="w-3 h-3" /> : <FileText className="w-3 h-3" />} {t(`central.copyBadge.${copyKey}`)}
-        </span>
-        {marcoCopy && (
-          <span className="text-2xs text-rl-muted whitespace-nowrap">
-            {esperando ? t('central.desdePrefixo') : ''}{fmtDateTimeBR(marcoCopy)}
-          </span>
-        )}
-        {/* Reprovada (pelo time ou pelo cliente): dá pra mandar de novo depois de corrigir. */}
-        {(st === 'reprovado' || st === 'reprovado_interno') && ad.copy && (
-          <button
-            onClick={(e) => { e.stopPropagation(); onEnviar() }}
-            className="text-2xs font-semibold text-rl-purple hover:underline"
-          >
-            {t('central.enviarDeNovo')}
-          </button>
-        )}
-      </div>
-    )
-  }
-
-  // Aba de aprovação sem texto: não há o que aprovar ainda.
-  if (mostrarCopy && !info && !String(ad.copy || '').trim()) {
-    return <span className="text-2xs text-rl-muted italic" title={t('central.semCopyDica')}>{t('central.semCopy')}</span>
-  }
-
-  if (!info) {
-    return (
-      <button
-        onClick={(e) => { e.stopPropagation(); onEnviar() }}
-        className="inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/40 transition-all whitespace-nowrap"
-        title={mostrarCopy
-          ? t('central.enviarDicaCopy')
-          : t('central.enviarDica')}
-      >
-        <Send className="w-3 h-3" /> {t('comum.enviar')}
-      </button>
-    )
-  }
-
-  const tooltip = ad.aprovacao.status === 'reprovado'
-    ? `${t('central.motivo', { texto: ad.aprovacao.motivo || '—' })}\n${t('central.comoDeveria', { texto: ad.aprovacao.sugestao || '—' })}`
-    : undefined
-
-  // Data/hora relevante pro status: pendente → quando enviamos; decidido → quando o cliente decidiu.
-  const marco = ad.aprovacao.status === 'pendente' ? ad.aprovacao.enviadoEm : ad.aprovacao.decididoEm
-
-  return (
-    <div className="flex flex-col items-start gap-0.5">
-      <span
-        className="inline-flex items-center gap-1 text-2xs font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
-        style={{ color: info.color, background: info.bgColor, borderColor: info.borderColor }}
-        title={tooltip}
-      >
-        {info.label}
-      </span>
-      {marco && (
-        <span className="text-2xs text-rl-muted whitespace-nowrap">
-          {fmtDateTimeBR(marco)}
-        </span>
-      )}
-    </div>
-  )
-}
-
-function Th({ children, className = '' }) {
-  return (
-    <th className={`text-left text-2xs font-medium text-rl-muted px-3 h-8 whitespace-nowrap ${className}`}>
-      {children}
-    </th>
-  )
-}
-function Td({ children, className = '', onClick }) {
-  return (
-    <td className={`px-3 py-2.5 align-middle ${className}`} onClick={onClick}>
-      {children}
-    </td>
-  )
-}
-
-// InlineSelect: dropdown estilizado como chip pra edição inline na tabela.
-// Stop-propagation no click pra não disparar o onClick da linha (que abre o modal).
-function InlineSelect({
-  value, onChange, options = [],
-  color = corToken('text'), bgColor = corToken('surface'), borderColor = corToken('border'),
-  LeftIcon = null,
-  textPlaceholder = null,
-}) {
-  const isEmpty = !value
-  const displayColor = isEmpty && textPlaceholder ? corToken('muted') : color
-  const displayBg    = isEmpty && textPlaceholder ? 'transparent' : bgColor
-  const displayBorder= isEmpty && textPlaceholder ? corToken('border') : borderColor
-
-  return (
-    <div
-      className="relative inline-block"
-      onClick={(e) => e.stopPropagation()}
-    >
-      {LeftIcon && !isEmpty && (
-        <LeftIcon
-          className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 pointer-events-none"
-          style={{ color: displayColor }}
-        />
-      )}
-      <select
-        value={value || ''}
-        onChange={(e) => onChange(e.target.value)}
-        className={`appearance-none cursor-pointer text-2xs font-bold rounded-full border focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-rl-card focus:ring-rl-purple/30 transition-all ${
-          LeftIcon && !isEmpty ? 'pl-7' : 'pl-2.5'
-        } pr-6 py-0.5`}
-        style={{
-          color: displayColor,
-          background: displayBg,
-          borderColor: displayBorder,
-          fontStyle: isEmpty && textPlaceholder ? 'italic' : 'normal',
-        }}
-      >
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>{opt.label}</option>
-        ))}
-      </select>
-      <svg
-        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 pointer-events-none"
-        viewBox="0 0 12 12"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        style={{ color: displayColor }}
-        aria-hidden
-      >
-        <path d="M3 5l3 3 3-3" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </div>
   )
 }
 

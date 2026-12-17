@@ -2141,9 +2141,9 @@ export default function ClientProfile({ project: projectProp, section, onSection
 
       <Toast toast={toast} />
 
-      {/* Banner flutuante: lembra do AM mover anúncios "Para Subir" pra
-          "Em Andamento" ou "Finalizado". Reaparece quando há novos pendentes. */}
-      <PendingAdsBanner project={project} onNavigate={setActiveSection} />
+      {/* Banner flutuante: anúncios na etapa "Subir" da Central. Some na própria
+          Central, que já mostra a etapa. Reaparece quando há novos pendentes. */}
+      {activeSection !== 'debriefing' && <PendingAdsBanner project={project} onNavigate={setActiveSection} />}
 
       {churnModalOpen && (
         <Modal onClose={() => setChurnModalOpen(false)} maxWidth="md" className="border-rl-red/30">

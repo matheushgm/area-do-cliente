@@ -57,20 +57,6 @@ export const DEFAULT_STATUS = 'para_subir'
 // Status de quem nasce de uma copy enviada pra aprovação em Criativos com IA.
 export const DRAFT_STATUS = 'rascunho'
 
-// ─── Etapas da central (as duas abas) ────────────────────────────────────────
-// A etapa é DERIVADA do anúncio, não um campo — assim nada fica fora de lugar
-// quando o designer anexa a peça. Tem mídia (link ou anexo) = design pronto;
-// sem mídia, é copy que foi pro cliente e ainda espera virar peça.
-export const ETAPAS = [
-  { id: 'design',    get label() { return t('central.etapas.design.label') },    get desc() { return t('central.etapas.design.desc') } },
-  { id: 'aprovacao', get label() { return t('central.etapas.aprovacao.label') }, get desc() { return t('central.etapas.aprovacao.desc') } },
-]
-
-export function etapaDoAd(ad) {
-  if ((ad?.url || '').trim() || ad?.attachmentPath) return 'design'
-  return 'aprovacao'
-}
-
 // ─── Mês de criação (blocos por mês dentro de cada aba) ─────────────────────
 // "Outubro 2026" / "October 2026", no idioma atual.
 function nomeDoMes(ano, mes) {
@@ -129,19 +115,6 @@ export function semanaDoMes(iso) {
     n,
     periodo: inicio === fim ? diaMes(ano, mes, inicio) : t('central.periodo', { de: diaMes(ano, mes, inicio), ate: diaMes(ano, mes, fim) }),
   }
-}
-
-// Agrupa os anúncios de UM mês por semana, da mais recente pra mais antiga.
-// Dentro da semana, mantém a ordem recebida.
-export function agruparPorSemana(ads) {
-  const porSemana = new Map()
-  for (const ad of ads || []) {
-    const s = semanaDoMes(dataDoAd(ad))
-    if (!s) continue
-    if (!porSemana.has(s.chave)) porSemana.set(s.chave, { ...s, rotulo: t('central.semanaN', { n: s.n }), ads: [] })
-    porSemana.get(s.chave).ads.push(ad)
-  }
-  return [...porSemana.values()].sort((a, b) => b.n - a.n)
 }
 
 // ─── Pastas (organização dentro do mês) ──────────────────────────────────────
