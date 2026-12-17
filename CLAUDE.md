@@ -440,6 +440,16 @@ Path convention: `{projectId}/{filename}`. Storage policies espelham as RLS das 
 - **Módulos:** pelo menu da página (`MenuCliente`, ver "Página do cliente" abaixo)
 - **Toast:** notificação bottom-right com `CheckCircle2` verde e auto-dismiss em 2.8s presente em todos os handlers de save
 
+**Dados do cliente (`dados`, redesign de 17/12/2026, pedido do Matheus):** `src/components/DadosCliente/`. Ordem: Escopo
+contratado (`EscopoContratado`: uma linha por serviço, agrupada em Mídia paga / Produção / Estratégia e outros; mídia mostra as
+contas vinculadas do canal e fica âmbar sem conta; produção mostra a quantidade com o período e fica âmbar sem quantidade),
+Contrato (com Raio-X e SLA), Empresa e contatos, Contexto comercial; Observações (salvam sozinhas); na lateral, "Cadastro N de M" com o que falta
+e o link do Formulário do cliente (`/client/:token`, questionário de produto e persona). Cada bloco se edita no
+lugar (`EditarDados` com `bloco`, que grava só os campos do bloco). **Período do entregável** = `services_data[id].periodo`
+(`mes` | `contrato`; sem a chave, landing page é por contrato e o resto por mês, `periodoDe`). Desmarcar um serviço no escopo
+apaga as quantidades dele. Regras puras em `src/lib/escopoContratado.js` (self-check `node scripts/escopo_contratado.check.mjs`).
+Nesta seção o painel "Informações do projeto" da coluna esquerda some (repetia a página).
+
 ### Lab. Meta Ads (`MetaLabModule`)
 
 - Protocolo de testes em 3 fases sequenciais para campanhas Meta/Facebook, controlado por orçamento diário fixo (R$35/dia padrão):

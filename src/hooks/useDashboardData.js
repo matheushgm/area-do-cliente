@@ -22,7 +22,7 @@ import { t } from '../i18n'
 // ─────────────────────────────────────────────────────────────────────────────
 
 // [{ account, channel }] → { conta: ['meta', 'google'] }, com o nome aparado.
-function canaisPorConta(rows) {
+export function canaisPorConta(rows) {
   const ch = {}
   for (const r of rows || []) {
     const n = r.account?.trim(); if (!n || !r.channel) continue
@@ -34,7 +34,7 @@ function canaisPorConta(rows) {
 // Em que canais cada conta tem dado: uma consulta de 1 linha por conta e canal no
 // rollup (chave primária channel, account, …). Devolve no formato de uma resposta
 // do supabase-js ({ data }) para entrar no mesmo Promise.all.
-async function canaisDasContas(contas) {
+export async function canaisDasContas(contas) {
   const pares = (contas || []).flatMap(conta => ['meta', 'google'].map(channel => ({ conta, channel })))
   const res = await Promise.all(pares.map(({ conta, channel }) =>
     supabase.from('dash_daily').select('account,channel').eq('channel', channel).eq('account', conta.trim()).limit(1)))

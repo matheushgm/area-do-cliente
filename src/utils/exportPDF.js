@@ -1,10 +1,7 @@
 import { fmtCurrency, projectCurrency, fmtNum, escapeHtml } from '../lib/utils'
 import { t, localeAtual, idiomaAtual } from '../i18n'
 import { printDocument, docHeader, markdownToHtml, PAGE_CSS } from '../lib/printDoc'
-import {
-  rotuloNegocio, rotuloMaturidade, rotuloSegmento, rotuloModeloContrato, rotuloPagamento,
-  rotuloServico, rotuloFunil,
-} from '../lib/constants'
+import { rotuloNegocio, rotuloFunil } from '../lib/constants'
 import { PROPOSTA_SECTIONS } from '../lib/propostaComercial'
 import { impostoMetaDe, midiaMeta } from '../components/CampaignPlanner/campaignHelpers'
 import { webinarNoIdioma } from '../components/Webinar/webinarData'
@@ -168,97 +165,6 @@ export function exportPropostaComercialPDF(project, data = {}) {
     || `<section><p class="prose">${L('proposta.vazio')}</p></section>`
   const subtitle = project.companyName || project.nome || t('pdf.proposta.subtitulo')
   printHTML(t('pdf.proposta.titulo'), subtitle, body)
-}
-
-// ─── Onboarding PDF ───────────────────────────────────────────────────────────
-
-export function exportOnboardingPDF(project) {
-  const competitors = (project.competitors || []).filter(Boolean)
-  const otherPeople = (project.otherPeople || []).filter((p) => p?.name)
-
-  const serviceDetailEntries = Object.entries(project.servicesData || {}).reduce((acc, [id, data]) => {
-    if (!data || Object.keys(data).length === 0) return acc
-    const SERVICE_DETAIL_KEYS = ['imagemQty', 'videoQty', 'estaticosQty', 'qty', 'nivel']
-    const parts = Object.entries(data).filter(([, v]) => v).map(([key, val]) => `${SERVICE_DETAIL_KEYS.includes(key) ? t(`pdf.onboarding.detalhe.${key}`) : key}: ${val}`).join(' · ')
-    if (parts) acc.push({ id, detail: parts })
-    return acc
-  }, [])
-
-  const simNao = (v) => L(v ? 'comum.sim' : 'comum.nao')
-
-  const body = `
-    <section>
-      <div class="section-title">${L('onboarding.empresa')}</div>
-      <div class="grid grid-3">
-        ${project.businessType    ? `<div class="field"><div class="field-label">${L('onboarding.tipoNegocio')}</div><div class="field-value">${esc(rotuloNegocio(project.businessType))}</div></div>` : ''}
-        ${project.segmento        ? `<div class="field"><div class="field-label">${L('onboarding.segmento')}</div><div class="field-value">${esc(rotuloSegmento(project.segmento))}</div></div>` : ''}
-        ${project.cnpj            ? `<div class="field"><div class="field-label">${L('onboarding.cnpj')}</div><div class="field-value">${esc(project.cnpj)}</div></div>` : ''}
-        ${project.responsibleName ? `<div class="field"><div class="field-label">${L('onboarding.responsavel')}</div><div class="field-value">${esc(project.responsibleName)}</div></div>` : ''}
-        ${project.responsibleRole ? `<div class="field"><div class="field-label">${L('onboarding.cargo')}</div><div class="field-value">${esc(project.responsibleRole)}</div></div>` : ''}
-        ${project.contractDate    ? `<div class="field"><div class="field-label">${L('onboarding.dataContrato')}</div><div class="field-value">${new Date(project.contractDate + 'T00:00:00').toLocaleDateString(localeAtual())}</div></div>` : ''}
-      </div>
-    </section>
-
-    ${(project.contractModel || project.contractValue) ? `
-    <section>
-      <div class="section-title">${L('onboarding.contrato')}</div>
-      <div class="grid grid-3">
-        ${project.contractModel ? `<div class="field"><div class="field-label">${L('onboarding.modelo')}</div><div class="field-value">${esc(rotuloModeloContrato(project.contractModel))}</div></div>` : ''}
-        ${project.contractModel === 'aceleracao' && project.contractPaymentType ? `<div class="field"><div class="field-label">${L('onboarding.tipoPagamento')}</div><div class="field-value">${esc(rotuloPagamento(project.contractPaymentType))}</div></div>` : ''}
-        ${project.contractModel === 'aceleracao' ? `<div class="field"><div class="field-label">${L('onboarding.duracao')}</div><div class="field-value">${L('onboarding.nMeses', { count: Number(project.contractDurationMonths) || 3, n: Number(project.contractDurationMonths) || 3 })}</div></div>` : ''}
-        ${project.contractValue ? `<div class="field"><div class="field-label">${project.contractModel === 'aceleracao' ? L('onboarding.valorContrato') : L('onboarding.valorMensal')}</div><div class="field-value purple">${fmtBRL(project.contractValue)}</div></div>` : ''}
-      </div>
-    </section>` : ''}
-
-    ${project.services?.length ? `
-    <section>
-      <div class="section-title">${L('onboarding.servicos')}</div>
-      <div>${project.services.map((s) => `<span class="chip">${esc(rotuloServico(s))}</span>`).join('')}</div>
-      ${serviceDetailEntries.length ? `<div style="margin-top:8px">${serviceDetailEntries.map(({ detail }) => `<p style="font-size:11px;color:#64748b;margin-top:4px">↳ ${esc(detail)}</p>`).join('')}</div>` : ''}
-    </section>` : ''}
-
-    <section>
-      <div class="section-title">${L('onboarding.equipe')}</div>
-      <div class="grid grid-3">
-        ${project.hasSalesTeam != null ? `<div class="field"><div class="field-label">${L('onboarding.timeVendas')}</div><div class="field-value">${simNao(project.hasSalesTeam)}</div></div>` : ''}
-        ${project.digitalMaturity ? `<div class="field"><div class="field-label">${L('onboarding.maturidade')}</div><div class="field-value">${esc(rotuloMaturidade(project.digitalMaturity))}</div></div>` : ''}
-        ${project.upsellPotential != null ? `<div class="field"><div class="field-label">${L('onboarding.upsell')}</div><div class="field-value">${simNao(project.upsellPotential)}</div></div>` : ''}
-      </div>
-      ${project.upsellNotes ? `<div class="field" style="margin-top:8px"><div class="field-label">${L('onboarding.obsUpsell')}</div><div class="field-value" style="font-weight:400">${esc(project.upsellNotes)}</div></div>` : ''}
-    </section>
-
-    ${otherPeople.length ? `
-    <section>
-      <div class="section-title">${L('onboarding.outrasPessoas')}</div>
-      <div class="grid grid-3">
-        ${otherPeople.map((p) => `<div class="field"><div class="field-label">${esc(p.name)}</div>${p.role ? `<div class="field-value" style="font-size:11px;color:#9ca3af">${esc(p.role)}</div>` : ''}</div>`).join('')}
-      </div>
-    </section>` : ''}
-
-    ${competitors.length ? `
-    <section>
-      <div class="section-title">${L('onboarding.concorrentes')}</div>
-      <div>${competitors.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>
-    </section>` : ''}
-
-    ${project.productDescription ? `
-    <section>
-      <div class="section-title">${L('onboarding.produto')}</div>
-      <div class="field"><div class="field-value" style="font-weight:400;line-height:1.6">${esc(project.productDescription)}</div></div>
-    </section>` : ''}
-    ${project.targetAudience ? `
-    <section>
-      <div class="section-title">${L('onboarding.publico')}</div>
-      <div class="field"><div class="field-value" style="font-weight:400;line-height:1.6">${esc(project.targetAudience)}</div></div>
-    </section>` : ''}
-    ${project.observacoes ? `
-    <section>
-      <div class="section-title">${L('onboarding.observacoes')}</div>
-      <div class="field"><div class="field-value" style="font-weight:400;line-height:1.6;white-space:pre-wrap">${esc(project.observacoes)}</div></div>
-    </section>` : ''}
-  `
-
-  printHTML(t('pdf.onboarding.titulo'), project.companyName, body)
 }
 
 // ─── ROI Calculator PDF ───────────────────────────────────────────────────────
