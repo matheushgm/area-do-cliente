@@ -128,6 +128,16 @@ export default {
   semResultado: 'No results for "{busca}"',
   semResultadoDica: 'Try another name or owner.',
 
+  programasFim: {
+    terminamNoMes: { one: '{count} program ends in {mes}', other: '{count} programs end in {mes}' },
+    nenhumNoMes: 'No program ends in {mes}',
+    vencidos: { one: '{count} is past its end date', other: '{count} are past their end date' },
+    vencidosTitulo: 'Past the end date and still active',
+    dica: 'A program does not run past the contracted date: renew or close it before it ends.',
+    termina: 'ends {data}',
+    terminou: 'ended {data}',
+    semData: { one: '{count} program without an end date', other: '{count} programs without an end date' },
+  },
   otimizacoes: {
     calculando: "Calculating today's optimizations…",
     resumo: '{otimizacoes} awaiting a decision across {clientes}',

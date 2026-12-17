@@ -129,6 +129,16 @@ export default {
   semResultado: 'Nenhum resultado para "{busca}"',
   semResultadoDica: 'Tente outro nome ou responsável.',
 
+  programasFim: {
+    terminamNoMes: { one: '{count} programa termina em {mes}', other: '{count} programas terminam em {mes}' },
+    nenhumNoMes: 'Nenhum programa termina em {mes}',
+    vencidos: { one: '{count} já passou da data fim', other: '{count} já passaram da data fim' },
+    vencidosTitulo: 'Passaram da data fim e seguem ativos',
+    dica: 'Programa não passa da data contratada: renove ou finalize antes do fim.',
+    termina: 'termina {data}',
+    terminou: 'terminou {data}',
+    semData: { one: '{count} programa sem data fim', other: '{count} programas sem data fim' },
+  },
   otimizacoes: {
     calculando: 'Calculando as otimizações do dia…',
     resumo: '{otimizacoes} aguardando decisão em {clientes}',
