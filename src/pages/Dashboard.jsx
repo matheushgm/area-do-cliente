@@ -947,7 +947,7 @@ const _now      = new Date()
 
           {/* Otimizações do playbook pendentes (todos os clientes) */}
           <div className="animate-slide-up" style={{ animationDelay: '0.13s' }}>
-            <OtimizacoesBanner dash={dash} onAbrir={() => navigate('/otimizacoes')} />
+            <OtimizacoesBanner dash={dash} onAbrir={() => navigate('/otimizacoes?aba=fazer')} />
           </div>
 
           {/* Projects */}

@@ -1,10 +1,9 @@
 // Dados do hub do projeto (coluna central da página do cliente): otimizações e
 // anotações registradas pelo time, tarefas planejadas pelo Planejador, tarefas
-// do ClickUp (réplica local), atas de reunião e o estado das sugestões do
-// playbook. Tudo vira uma timeline única ordenada por data.
+// do ClickUp (réplica local) e atas de reunião (as sugestões do playbook são do
+// useSugestoesGlobais). Tudo vira uma timeline única ordenada por data.
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { supabase } from '../lib/supabase'
-import { linhaDecisao } from './useSugestoesGlobais'
 import { useApp } from '../context/AppContext'
 import { useI18n } from '../i18n'
 
@@ -16,7 +15,6 @@ export function useProjetoHub(projectId) {
   const { user } = useApp()
   const { t: tr } = useI18n()
   const [otimizacoes, setOtimizacoes] = useState([])
-  const [sugestoesStatus, setSugestoesStatus] = useState([])
   const [planejadas, setPlanejadas] = useState([])
   const [tarefas, setTarefas] = useState([])
   const [atas, setAtas] = useState([])
@@ -29,15 +27,14 @@ export function useProjetoHub(projectId) {
     setErro(null)
     const fx = devFixture()
     if (fx) {
-      setOtimizacoes(fx.otimizacoes || []); setSugestoesStatus(fx.sugestoesStatus || [])
+      setOtimizacoes(fx.otimizacoes || []);
       setPlanejadas(fx.planejadas || []); setTarefas(fx.tarefas || []); setAtas(fx.atas || [])
       setLoading(false)
       return
     }
-    const [o, s, p, t, a] = await Promise.all([
+    const [o, p, t, a] = await Promise.all([
       supabase.from('projeto_otimizacoes').select('*').eq('project_id', projectId)
         .order('data', { ascending: false }).order('created_at', { ascending: false }).limit(200),
-      supabase.from('projeto_sugestoes').select('*').eq('project_id', projectId),
       supabase.from('atividades_planejadas').select('*').eq('project_id', projectId)
         .order('created_at', { ascending: false }).limit(60),
       supabase.from('tarefas_itens')
@@ -48,10 +45,9 @@ export function useProjetoHub(projectId) {
       supabase.from('meeting_minutes').select('id,title,meeting_date,next_actions,notes,created_at')
         .or(`project_id.eq.${projectId},outros_projetos.cs.{${projectId}}`).order('meeting_date', { ascending: false }).limit(30),
     ])
-    const falha = [o, s, p, t, a].find((r) => r.error)
+    const falha = [o, p, t, a].find((r) => r.error)
     if (falha) setErro(falha.error.message)
     setOtimizacoes(o.data || [])
-    setSugestoesStatus(s.data || [])
     setPlanejadas(p.data || [])
     setTarefas(t.data || [])
     setAtas(a.data || [])
@@ -88,28 +84,6 @@ export function useProjetoHub(projectId) {
     if (error) throw new Error(error.message)
     setOtimizacoes((prev) => prev.filter((r) => r.id !== id))
   }, [])
-
-  // ── Sugestões do playbook: aceitar / descartar ────────────────────────────
-  const marcarSugestao = useCallback(async (sug, status, extra = {}) => {
-    // Mesmas colunas da central /otimizacoes (canal, conta, caminho, ação),
-    // pra automação de execução enxergar as decisões vindas daqui também.
-    // Aceitar aqui vira tarefa no ClickUp pra uma pessoa executar; por isso NÃO
-    // entra na fila da automação (execucao_status fica nulo). A fila é alimentada
-    // só pela central /otimizacoes.
-    const row = linhaDecisao(sug, status, { projectId, user, extra: { execucao_status: null, ...extra } })
-    const { data, error } = devFixture()
-      ? { data: { id: 'dev-' + Date.now(), created_at: new Date().toISOString(), ...row }, error: null }
-      : await supabase.from('projeto_sugestoes').upsert(row, { onConflict: 'project_id,chave' }).select().single()
-    if (error) throw new Error(error.message)
-    setSugestoesStatus((prev) => [...prev.filter((r) => r.chave !== sug.chave), data])
-    return data
-  }, [projectId, user])
-
-  const reabrirSugestao = useCallback(async (chave) => {
-    const { error } = await supabase.from('projeto_sugestoes').delete().eq('project_id', projectId).eq('chave', chave)
-    if (error) throw new Error(error.message)
-    setSugestoesStatus((prev) => prev.filter((r) => r.chave !== chave))
-  }, [projectId])
 
   const registrarPlanejada = useCallback((registro) => {
     if (registro) setPlanejadas((prev) => [registro, ...prev])
@@ -152,8 +126,8 @@ export function useProjetoHub(projectId) {
 
   return {
     loading, erro, recarregar: carregar,
-    otimizacoes, planejadas, tarefas, atas, sugestoesStatus, timeline,
+    otimizacoes, planejadas, tarefas, atas, timeline,
     adicionarRegistro, atualizarRegistro, removerRegistro,
-    marcarSugestao, reabrirSugestao, registrarPlanejada,
+    registrarPlanejada,
   }
 }

@@ -9,6 +9,7 @@ import { useI18n } from '../i18n'
 import { useInicial } from '../hooks/useInicial'
 import { useDashboardData } from '../hooks/useDashboardData'
 import { useSugestoesGlobais } from '../hooks/useSugestoesGlobais'
+import { separarItens } from '../lib/otimizacoesTela'
 import { cliente as pathCliente } from '../routes/paths'
 import VisoesInicial from '../components/Inicial/VisoesInicial'
 import { BOTAO_NAVY, CARTAO, COR, FRACO, FUNDO, LINHA, Esqueleto, InfoRegra, Segmento } from '../components/Inicial/bento'
@@ -192,7 +193,8 @@ export default function Inicial() {
     />
   )
   const comum = { t, nomeProjeto, abrirCliente, navigate }
-  const nCriticas = !dados ? 0 : Array.isArray(dados.criticas) ? dados.criticas.filter(visivel).length : dados.criticas || 0
+  // Mesma conta da aba Aprovar da Central (sem as vencidas); chega com o bloco de criativos, que lê o motor.
+  const [nCriticas, setNCriticas] = useState(0)
   const ontem = dados ? somaDias(dados.hoje, -1) : null
   const deFundo = dados ? somaDias(dados.hoje, -diasFundo) : null
 
@@ -428,7 +430,7 @@ export default function Inicial() {
               <div className="grid gap-4 lg:grid-cols-2">
                 {dados.criativosDev
                   ? <BlocoCriativos sugestoes={dados.criativosDev} loading={false} churn={churnSet} visivel={visivel} {...comum} />
-                  : <CriativosAoVivo churn={churnSet} visivel={visivel} {...comum} />}
+                  : <CriativosAoVivo onCriticas={setNCriticas} churn={churnSet} visivel={visivel} {...comum} />}
                 <Bloco
                   tom="neutro"
                   Icon={MousePointerClick}
@@ -485,7 +487,7 @@ export default function Inicial() {
                     {nCriticas > 0 && (
                       <button
                         type="button"
-                        onClick={() => navigate('/otimizacoes')}
+                        onClick={() => navigate('/otimizacoes?aba=aprovar')}
                         className="inline-flex items-center gap-1 rounded-full border border-rl-gold/30 bg-rl-gold/10 px-2.5 py-1 text-2xs font-medium text-rl-gold hover:bg-rl-gold/20 transition"
                       >
                         <AlertTriangle className="w-3 h-3" />
@@ -662,9 +664,14 @@ function LinhaPace({ p, tom, nome, onClick, t, brl, acima = false }) {
 // Lê as sugestões pendentes do playbook pelo mesmo hook da Central de Otimizações
 // (20 dias de dados por anúncio, no cache local compartilhado com o /otimizacoes).
 // Fica num componente à parte para os outros blocos não esperarem essa leitura.
-function CriativosAoVivo(props) {
+function CriativosAoVivo({ onCriticas, ...props }) {
   const dash = useDashboardData({ source: 'api', dias: 20, status: true })
   const sg = useSugestoesGlobais(dash)
+  const { visivel } = props
+  const n = useMemo(() => (sg.loading ? 0 : separarItens({
+    pendentes: sg.pendentes, criticas: sg.criticas, historico: [], vigentes: sg.vigentes, analisados: sg.projetosComDados,
+  }).aprovar.filter((i) => visivel(i.projectId)).length), [sg.loading, sg.pendentes, sg.criticas, sg.vigentes, sg.projetosComDados, visivel])
+  useEffect(() => { onCriticas(n) }, [n, onCriticas])
   return <BlocoCriativos sugestoes={sg.pendentes} loading={sg.loading} erro={sg.erro} {...props} />
 }
 
@@ -700,7 +707,7 @@ function BlocoCriativos({ sugestoes, loading, erro, churn, visivel, t, nomeProje
       unidade={t('inicial.cpl.clientes', { count: lista.length })}
       descricao={t('inicial.criativos.descricao')}
       controle={(
-        <button type="button" onClick={() => navigate('/otimizacoes')}
+        <button type="button" onClick={() => navigate('/otimizacoes?aba=fazer')}
           className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-2xs font-medium hover:bg-white/20 transition">
           {t('inicial.alteracoes.abrirCentral')}<ArrowUpRight className="w-3 h-3" />
         </button>

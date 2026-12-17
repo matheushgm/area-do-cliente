@@ -39,7 +39,6 @@ export default {
     iframeTitulo: 'Traffic Dashboard · {conta}',
   },
   toast: {
-    descartada: 'Suggestion dismissed for 14 days',
     atualizado: 'Entry updated',
     anotacaoSalva: 'Note saved',
     otimizacaoRegistrada: 'Optimization logged',

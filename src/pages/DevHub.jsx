@@ -110,7 +110,7 @@ const dash = {
   raw: { meta: hubMeta, google: [] },
   accounts: { 'Boa Noite Colchões e Estofados': { projectId: PROJECT_ID, cplTarget: { value: 40, acName: 'Boa Noite Colchões e Estofados' } } },
   accountChannels: { 'Boa Noite Colchões e Estofados': ['meta'] },
-  loading: false, error: null, reload: () => {},
+  metaStatus: new Map(), loading: false, error: null, reload: () => {},
 }
 
 // Pasta do VertaTask do cliente (Cliente › Links › Softwares conectados), mesma pasta do ClickUp do projeto.

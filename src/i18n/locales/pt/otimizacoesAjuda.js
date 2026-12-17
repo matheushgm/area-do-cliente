@@ -1,0 +1,73 @@
+// "Como usar" e tour da tela de otimizações (src/components/Otimizacoes/Ajuda.jsx). Fica fora do
+// namespace `otimizacoes` porque aquele é copiado inteiro para o viewer do Dashboard de Tráfego.
+export default {
+  botao: 'Como usar',
+  titulo: 'Como usar as Otimizações',
+  intro: 'Esta tela mostra o que vale a pena mudar nos anúncios, com o motivo. Você decide, e o agente de tráfego ou alguém do time executa.',
+  fazerTour: 'Fazer o tour pela tela',
+  abas: {
+    titulo: 'O que tem em cada aba',
+    aprovar: 'Mudanças maiores, como aumentar a verba ou desligar um conjunto. O agente só faz depois do seu sim.',
+    fazer: 'Trabalho que precisa de uma pessoa, como criar um anúncio novo. Vira tarefa no ClickUp ou é dispensado.',
+    agente: 'O que o agente faz sozinho: o que falhou, o que ele vai executar e o que fez nos últimos 7 dias. O número vermelho conta só as falhas.',
+    historico: 'Todas as decisões, com data e motivo. Daqui você também reabre uma que ainda não foi executada.',
+  },
+  rotina: {
+    titulo: 'Passo a passo do dia',
+    p1: 'Comece por Aprovar. Abra cada item, compare o número principal com a meta e leia o porquê.',
+    p2: 'Escolha Aprovar ou Reprovar. Ao reprovar, escreva o motivo: ele fica no histórico e o agente lê.',
+    p3: 'Passe para Fazer e crie a tarefa do que for seguir. Dispense o resto com o motivo.',
+    p4: 'Termine em Agente e veja se algo falhou.',
+  },
+  depois: {
+    titulo: 'O que acontece depois que eu decido?',
+    p1: 'O que você aprova entra na fila do agente, que roda de hora em hora. Antes de mexer na conta, ele confere se a sugestão ainda vale com os números do momento.',
+    p2: 'As mudanças menores, como pausar um anúncio caro, ele faz na rodada diária sem esperar ninguém. Se não quiser alguma, abra a aba Agente e escolha "Não executar".',
+    p3: 'Comentários também são lidos na rodada seguinte. Use para dar contexto ou pedir algo diferente.',
+  },
+  origem: {
+    titulo: 'De onde vêm as sugestões?',
+    p1: 'Os dados do Meta e do Google entram de hora em hora. A tela compara os últimos 7 dias completos com os 7 anteriores. O dia de hoje fica de fora porque ainda não terminou.',
+    p2: 'Cada sugestão vem de uma regra do playbook. O custo é comparado com a meta da Calculadora de ROI. Se a meta está vazia ou distante da realidade, vale a média da própria conta.',
+    p3: 'Campanhas de topo de funil não são julgadas pelo custo por lead.',
+  },
+  antigos: {
+    titulo: 'O que são os pedidos antigos?',
+    p1: 'São pedidos que ficaram esperando até os números mudarem, e a regra não sugere mais aquilo. Eles saem da lista e aparecem no rodapé.',
+    p2: '"Ver" mostra cada um. "Arquivar" guarda no Histórico e não muda nada na conta de anúncios. Se o problema voltar, a sugestão reaparece.',
+    p3: 'Na aba Agente, olhe antes de arquivar: se o erro diz que o gerenciador não respondeu a tempo, confira nele se a mudança entrou.',
+  },
+  lugares: {
+    titulo: 'Onde mais isso aparece?',
+    p1: 'Na página do cliente, em Resultados › Sugestões, e no fim da aba Campanhas do Dashboard de Tráfego. É a mesma lista: o que você decide em um lugar vale nos outros.',
+  },
+  teclado: {
+    titulo: 'Atalhos do teclado',
+    jk: 'próximo e anterior da lista',
+    a: 'botão principal (aprovar, criar tarefa)',
+    r: 'recusar ou reabrir',
+  },
+  tour: {
+    rotulo: 'Tour das Otimizações',
+    passo: '{n} de {total}',
+    pular: 'Pular',
+    anterior: 'Voltar',
+    proximo: 'Próximo',
+    concluir: 'Concluir',
+    abas: {
+      titulo: 'As sugestões ficam em 4 abas',
+      texto: 'Cada aba mostra quem precisa agir:',
+      aprovar: 'o agente quer fazer uma mudança e precisa da sua autorização.',
+      fazer: 'precisa de uma pessoa do time. Você cria a tarefa no ClickUp.',
+      agente: 'o que ele faz sozinho e o que deu errado.',
+      historico: 'tudo o que já foi decidido.',
+      fim: 'Comece por Aprovar.',
+    },
+    lista: { titulo: 'Escolha um item', texto: 'Cada linha traz a mudança sugerida, onde ela é e o número que pesou. Ícone vermelho é urgente.' },
+    metrica: { titulo: 'Compare com a referência', texto: 'Este é o número que gerou a sugestão. O traço na barra marca a meta ou a média da conta. Vermelho é pior que a referência, verde é melhor.' },
+    decisao: { titulo: 'Decida aqui', texto: 'Os botões mudam conforme a aba, e o texto junto deles diz o que acontece depois. Para recusar, a tela pede o motivo.' },
+    comentarios: { titulo: 'Converse com o time e o agente', texto: 'Escreva aqui quando faltar contexto. O agente lê na próxima rodada e responde no mesmo lugar.' },
+    vencidas: { titulo: 'Pedidos antigos', texto: 'Os números mudaram e a regra não sugere mais isto. Arquivar só limpa a lista, não mexe na conta de anúncios.' },
+    ajuda: { titulo: 'Ficou com dúvida?', texto: 'Em "Como usar" está a explicação completa, e dá para refazer este tour.' },
+  },
+}

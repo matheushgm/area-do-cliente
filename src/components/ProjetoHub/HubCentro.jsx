@@ -1,6 +1,6 @@
 // Coluna central da página do cliente: timeline de atividades do projeto
 // (otimizações, anotações, tarefas planejadas, tarefas do ClickUp, reuniões)
-// e a aba de sugestões do playbook, que viram tarefa no ClickUp ao aceitar. A aba Tarefas é a
+// e a aba de sugestões do playbook, que é a tela da Central de Otimizações travada no cliente. A aba Tarefas é a
 // área de tarefas do VertaTask (TarefasDoCliente → AreaTarefas), a mesma tela do /tarefas.
 // A aba aberta vem de fora (ClientProfile): quem escolhe é o menu da página (MenuCliente).
 import { useMemo, useState, useEffect, lazy, Suspense } from 'react'
@@ -9,15 +9,15 @@ import {
   ExternalLink, Loader2, CheckCircle2, Clock, Pencil, Maximize2, Minimize2,
 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
-import { gerarSugestoesProjeto } from '../../lib/playbookSugestoes'
-import { hojeISO, fmtLonga } from '../../lib/atividadesCarga'
-import { addDays } from '../../lib/dashboardData'
+import { janelaAnalise } from '../../lib/playbookSugestoes'
+import { patchTarefa } from '../../hooks/useSugestoesGlobais'
+import { fmtLonga } from '../../lib/atividadesCarga'
 import MarkdownView from '../Editor/MarkdownView'
-import SugestoesPlaybook from './SugestoesPlaybook'
 import ResumoHub from './ResumoHub'
 import RegistroModal from './RegistroModal'
 // sob demanda: o VertaTask só é baixado quando a aba Tarefas abre
 const TarefasDoCliente = lazy(() => import('../Tarefas/TarefasDoCliente'))
+const Central = lazy(() => import('../Otimizacoes/Central'))
 import NovaTarefaClickUpModal from './NovaTarefaClickUpModal'
 import { useI18n, localeAtual } from '../../i18n'
 import { rotuloStatus } from '../../lib/tarefas'
@@ -53,29 +53,6 @@ const TAB_KINDS = {
   otimizacoes: ['otimizacao'],
   anotacoes: ['anotacao'],
 }
-
-// Sugestões do playbook pendentes e já decididas. Fica no ClientProfile (o menu mostra o
-// número de pendentes mesmo com um módulo aberto) e desce pro HubCentro.
-export function useSugestoesHub(dash, hub) {
-  // `lang`: o texto das sugestões sai no idioma atual, então a troca de idioma regera.
-  const { lang } = useI18n()
-  const todas = useMemo(() => gerarSugestoesProjeto({
-    meta: dash.raw?.meta || [], google: dash.raw?.google || [], accounts: dash.accounts || {}, metaStatus: dash.metaStatus,
-  }), [dash.raw, dash.accounts, dash.metaStatus, lang]) // eslint-disable-line react-hooks/exhaustive-deps
-  const hoje = hojeISO()
-  const statusPorChave = useMemo(() => new Map(hub.sugestoesStatus.map((s) => [s.chave, s])), [hub.sugestoesStatus])
-  const pendentes = useMemo(() => todas.filter((s) => {
-    const st = statusPorChave.get(s.chave)
-    if (!st) return true
-    if (st.status === 'aceita') return false
-    return st.valida_ate && st.valida_ate < hoje
-  }), [todas, statusPorChave, hoje])
-  const decididas = useMemo(() => hub.sugestoesStatus
-    .filter((s) => s.status === 'aceita' || !s.valida_ate || s.valida_ate >= hoje)
-    .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')), [hub.sugestoesStatus, hoje])
-  return { pendentes, decididas }
-}
-
 
 function Item({ item, expandido = false, nomes, onEditar, onNavigate }) {
   const { t, locale } = useI18n()
@@ -209,10 +186,10 @@ export function ResultadosEmbed({ contas, ativa, onTrocar, loading, apresentacao
   )
 }
 
-export default function HubCentro({ project, hub, dash, config, showToast, onNavigate, acaoRapida = null, tab = 'resumo', onAbrirTab, sugestoes }) {
+export default function HubCentro({ project, hub, dash, config, showToast, onNavigate, acaoRapida = null, tab = 'resumo', onAbrirTab, sugestoes, nSugestoes = 0 }) {
   const { t, lang } = useI18n()
   const { teamMembers } = useApp()
-  const [modal, setModal] = useState(null) // { tipo:'registro', registro?, tipoInicial } | { tipo:'tarefa', sugestao? }
+  const [modal, setModal] = useState(null) // { tipo:'registro', registro?, tipoInicial } | { tipo:'tarefa', item?, pronto? }
 
   const nomes = useMemo(() => new Map((teamMembers || []).map((m) => [m.id, m.name])), [teamMembers])
 
@@ -224,8 +201,9 @@ export default function HubCentro({ project, hub, dash, config, showToast, onNav
   }, [acaoRapida])
 
   // ── Sugestões do playbook ──────────────────────────────────────────────────
-  const hoje = hojeISO()
-  const { pendentes: sugestoesPendentes, decididas } = sugestoes
+  const janela = useMemo(() => janelaAnalise(dash.raw?.meta || [], dash.raw?.google || []), [dash.raw])
+  // Aqui a tarefa passa pelo modal (responsável, prazo e texto conferidos); resolve quando a decisão é gravada ou ele fecha.
+  const criarTarefaDe = (item) => new Promise((pronto) => setModal({ tipo: 'tarefa', item, pronto }))
 
   const itens = useMemo(() => {
     const kinds = TAB_KINDS[tab]
@@ -239,40 +217,30 @@ export default function HubCentro({ project, hub, dash, config, showToast, onNav
   }, [itens, t, lang]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Ações ─────────────────────────────────────────────────────────────────
-  async function descartar(s) {
-    try {
-      await hub.marcarSugestao(s, 'descartada', { valida_ate: addDays(hoje, 14) })
-      showToast(t('hub.toast.descartada'))
-    } catch (e) { showToast(e.message, 'error') }
-  }
-  async function tarefaCriada(r, sugestao) {
+  async function tarefaCriada(r, { item, pronto }) {
     hub.registrarPlanejada(r?.registro)
-    if (sugestao) {
-      try {
-        await hub.marcarSugestao(sugestao, 'aceita', { clickup_task_id: r?.taskId || null, clickup_task_url: r?.url || null, atividade_id: r?.registro?.id || null })
-      } catch (e) { showToast(e.message, 'error') }
-    }
+    if (!item) return
+    try {
+      const patch = patchTarefa(item.d || {}, r)
+      if (item.d) await sugestoes.atualizarDecisao(item.d, patch)
+      else await sugestoes.decidir(item.s, 'aceita', { extra: patch })
+      pronto(true)
+    } catch (e) { showToast(e.message, 'error') }
   }
 
   return (
     <div className="space-y-4">
       {tab === 'resumo' ? (
-        <ResumoHub project={project} onNavigate={onNavigate} dash={dash} timeline={hub.timeline} sugestoesPendentes={sugestoesPendentes.length} onAbrirSugestoes={() => onAbrirTab('sugestoes')}
+        <ResumoHub project={project} onNavigate={onNavigate} dash={dash} timeline={hub.timeline} sugestoesPendentes={nSugestoes} onAbrirSugestoes={() => onAbrirTab('sugestoes')}
           onAbrirTab={(id) => (id === 'resultados' ? onNavigate('trafego') : onAbrirTab(id))} />
       ) : tab === 'tarefas' ? (
         <Suspense fallback={<div className="flex items-center justify-center gap-2 py-20 text-sm text-rl-muted"><Loader2 className="w-4 h-4 animate-spin" /> {t('hub.carregandoTarefas')}</div>}>
           <TarefasDoCliente project={project} />
         </Suspense>
       ) : tab === 'sugestoes' ? (
-        <SugestoesPlaybook
-          dash={dash}
-          sugestoes={sugestoesPendentes}
-          decididas={decididas}
-          onAceitar={(s) => setModal({ tipo: 'tarefa', sugestao: s })}
-          onDescartar={descartar}
-          onReabrir={(chave) => hub.reabrirSugestao(chave).catch((e) => showToast(e.message, 'error'))}
-          onRecarregar={dash.reload}
-        />
+        <Suspense fallback={<div className="flex items-center justify-center gap-2 py-20 text-sm text-rl-muted"><Loader2 className="w-4 h-4 animate-spin" /> {t('comum.carregando')}</div>}>
+          <Central projeto={project} sg={sugestoes} janela={janela} onCriarTarefa={criarTarefaDe} onRecarregar={() => { dash.reload(); sugestoes.recarregarDecisoes() }} />
+        </Suspense>
       ) : hub.loading && hub.timeline.length === 0 ? (
         <div className="flex items-center gap-2 text-sm text-rl-muted py-10 justify-center"><Loader2 className="w-4 h-4 animate-spin" /> {t('hub.carregandoAtividades')}</div>
       ) : itens.length === 0 ? (
@@ -314,11 +282,11 @@ export default function HubCentro({ project, hub, dash, config, showToast, onNav
       {modal?.tipo === 'tarefa' && (
         <NovaTarefaClickUpModal
           project={project}
-          sugestao={modal.sugestao || null}
+          sugestao={modal.item?.s || null}
           config={config}
           showToast={showToast}
-          onCriada={(r) => tarefaCriada(r, modal.sugestao)}
-          onClose={() => setModal(null)}
+          onCriada={(r) => tarefaCriada(r, modal)}
+          onClose={() => { modal.pronto?.(false); setModal(null) }}
         />
       )}
     </div>

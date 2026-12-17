@@ -829,7 +829,7 @@ import {
 } from './vendor/dashboardData.js'
 // Motor de otimizações: o MESMO da Central de Otimizações (cópia gerada de
 // src/lib/playbookSugestoes.js por scripts/sync-playbook-vendor.mjs).
-import { gerarSugestoesConta, metasDaConta, janelaAnalise, pendente, hojeSP, rotuloPrioridade, tituloConta, tituloSemConta, tituloLocal, linkGerenciador, fmtCid } from './vendor/playbookSugestoes.js'
+import { gerarSugestoesConta, metasDaConta, janelaAnalise, pendente, hojeSP, tituloSemConta, linkGerenciador, fmtCid } from './vendor/playbookSugestoes.js'
 // Cache local (IndexedDB) com busca incremental, o mesmo do app (cópia gerada de
 // src/lib/dashCache.js). Mesma origem: o que a home já baixou serve aqui.
 import { lerDash } from './vendor/dashCache.js'
@@ -839,7 +839,12 @@ import v1 from './vendor/i18n/v1.js'
 import v2 from './vendor/i18n/v2.js'
 import v3 from './vendor/i18n/v3.js'
 import v4 from './vendor/i18n/v4.js'
+import otimizacoes from './vendor/i18n/otimizacoes.js'
+import sugestoes from './vendor/i18n/sugestoes.js'
+import { abaInicialDe, acoesDoItem, linkSeguro, metricaPrincipal, separarItens, sugestaoDaDecisao, tipoDoErro } from './vendor/otimizacoesTela.js'
+import { regraDaChave } from './vendor/otimizacoesAgente.js'
 registrar('v1', v1); registrar('v2', v2); registrar('v3', v3); registrar('v4', v4)
+registrar('otimizacoes', otimizacoes); registrar('sugestoes', sugestoes)
 // Toda chamada às funções /api/* leva o idioma (as mensagens de erro voltam traduzidas).
 // Num lugar só, em vez de em cada fetch do viewer.
 {
@@ -1476,7 +1481,7 @@ const state = { raw:{meta:[],google:[]}, rows:{}, accounts:{}, channel:'', days:
                 acctSort:{key:null,dir:'desc'},
                 // painel de Otimizações da página do cliente: UI (zera ao trocar de conta),
                 // decisões por projeto (projeto_sugestoes) e o último cálculo das sugestões
-                otm:{ k:'' }, otmDec:{}, _otmMemo:null, neg:null }
+                otm:{ k:'' }, otmDec:{}, otmCom:{}, _otmMemo:null, neg:null }
 const app = document.getElementById('app')
 const esc = s => (s==null?'':String(s)).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
 
@@ -5398,17 +5403,13 @@ function metricGroupsHTML(allRows, prevRows, isMeta, period, pace) {
 // anteriores, e não acompanha o período escolhido no filtro.
 const otmPid = client => state.accounts[client]?.projectId || null
 const otmBridge = () => { try { return (window.parent && window.parent.__rlOtimizacoes) || null } catch (e) { return null } }
-// Rótulo = chave em v3.otm.status / v3.otm.exec (traduzido no render)
-const OTM_STATUS = { aceita:['aceita','ok'], recusada:['recusada','bad'], descartada:['descartada','mute'], critica:['critica','bad'] }
-const OTM_EXEC = { pendente:'pendente', executada:'executada', erro:'erro', cancelada:'cancelada',
-  bloqueada:'bloqueada', manual:'manual' }
 const otmDataHora = iso => { if (!iso) return ''; const d = new Date(iso)
   return d.toLocaleDateString(localeAtual(),{day:'2-digit',month:'2-digit'}) + ' ' + d.toLocaleTimeString(localeAtual(),{hour:'2-digit',minute:'2-digit'}) }
 
 // Estado de UI do painel; zera ao trocar de conta/canal.
 function otmUI() {
   const k = state.openClient ? `${state.openClient.client}|${state.openClient.channel}` : ''
-  if (state.otm.k !== k) state.otm = { k, ad:null, tab:'pendentes', abertas:{}, recusando:null, busy:{}, aviso:null }
+  if (state.otm.k !== k) state.otm = { k, ad:null, aba:null, sel:{}, recusando:null, busy:{}, aviso:null, rascunho:{} }
   return state.otm
 }
 
@@ -5425,6 +5426,10 @@ async function otmCarregarDecisoes(client) {
       { headers: { apikey: SB_KEY, Authorization: `Bearer ${token}` } })
     if (!r.ok) throw new Error('HTTP ' + r.status)
     state.otmDec[pid] = { rows: await r.json(), ok: true }
+    // Comentários do time e do agente: sem eles o painel funciona igual.
+    const c = await fetch(`${SB_URL}/rest/v1/projeto_sugestoes_comentarios?project_id=eq.${encodeURIComponent(pid)}&select=*&order=created_at.asc&limit=1000`,
+      { headers: { apikey: SB_KEY, Authorization: `Bearer ${token}` } }).catch(() => null)
+    if (c?.ok) state.otmCom[pid] = await c.json()
   } catch (e) {
     state.otmDec[pid] = { rows: atual?.rows || [], ok: false, erro: e.message }
   }
@@ -5510,8 +5515,6 @@ function otmEscopo(ch) {
     : 'v3.otm.vazio.conta')
   return { match, rotulo, vazio, ad, ctx }
 }
-const otmCaminhoDe = d => d.payload?.caminho || { campanha: d.campanha, conjunto: d.conjunto, anuncio: d.anuncio, adId: d.ad_id }
-
 // Selo na tabela de anúncios: quantas otimizações pendentes cada anúncio (ad_id) tem.
 function otmAdPendentes(client, ch) {
   if (SHARED || ch !== 'meta' || !client) return {}
@@ -5520,59 +5523,134 @@ function otmAdPendentes(client, ch) {
   return out
 }
 
-function otmItemHTML(s, u, pode) {
-  const c = s.caminho || {}
-  const aberta = !!u.abertas[s.chave], busy = u.busy[s.chave]
-  const niveis = [[tt('v3.otm.nivel.campanha'), c.campanha], [tt('v3.otm.nivel.conjunto'), c.conjunto], [tt('v3.otm.nivel.anuncio'), c.anuncio]].filter(([, v]) => v)
-  const cam = niveis.map(([l, v]) => `<span class="otm-k">${l}:</span> ${esc(v)}`).join(' › ') + (c.adId ? ` <span class="otm-mono">(ID ${esc(c.adId)})</span>` : '')
-  const link = c.url ? `<a class="otm-link" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${tt(s.canal === 'google' ? 'v3.otm.abrirGoogle' : 'v3.otm.abrirGerenciador')} ${ic('external','↗')}</a>${c.cid ? ` <span class="otm-mono" title="${esc(tt('v3.otm.cidTip'))}">CID ${esc(c.cid)}</span>` : ''}` : ''
-  const chips = (s.evidencias || []).map(e => `<span class="otm-chip">${esc(e.label)}: <b>${esc(e.valor)}</b></span>`).join('')
-  const detalhes = aberta ? `<div class="otm-det">
-      <div class="otm-por"><b>${tt('v3.otm.porque')}</b> ${esc(s.contexto)}</div>
-      ${chips ? `<div class="otm-chips">${chips}</div>` : ''}
-      ${s.passos?.length ? `<ol class="otm-passos">${s.passos.map(p => `<li>${esc(p)}</li>`).join('')}</ol>` : ''}
-      ${s.regra ? `<div class="otm-regra">${tt('v3.otm.regra')} ${esc(s.regra)}</div>` : ''}
-    </div>` : ''
-  const recusando = u.recusando === s.chave
-  const acoes = !pode ? '' : recusando
-    ? `<div class="otm-recusa"><label>${tt('v3.otm.porqueRecusar')}</label>
-        <textarea data-otm-motivo rows="2" placeholder="${esc(tt('v3.otm.motivoPlaceholder'))}">${esc(u.motivo || '')}</textarea>
-        <div class="otm-acoes"><button class="otm-btn bad" data-otm-recusar-ok="${esc(s.chave)}"${busy ? ' disabled' : ''}>${tt(busy === 'recusada' ? 'v3.otm.salvando' : 'v3.otm.confirmarRecusa')}</button>
-        <button class="otm-btn ghost" data-otm-recusar-no>${tt('v3.otm.cancelar')}</button></div></div>`
-    : `<div class="otm-acoes"><button class="otm-btn ok" data-otm-aceitar="${esc(s.chave)}"${busy ? ' disabled' : ''} title="${esc(tt('v3.otm.aceitarTip'))}">${tt(busy === 'aceita' ? 'v3.otm.criandoAtividade' : 'v3.otm.aceitar')}</button>
-        <button class="otm-btn ghost" data-otm-recusar="${esc(s.chave)}"${busy ? ' disabled' : ''}>${tt('v3.otm.recusar')}</button></div>`
-  return `<div class="otm-item otm-p-${esc(s.prioridade)}">
-    <div class="otm-top"><span class="otm-pri">${esc(rotuloPrioridade(s.prioridade))}</span><span class="otm-tit">${otmTitulo(s)}</span></div>
-    ${(cam || link) ? `<div class="otm-cam">${cam}${cam && link ? ' · ' : ''}${link}</div>` : ''}
-    <button class="otm-more" data-otm-abrir="${esc(s.chave)}">${tt(aberta ? 'v3.otm.esconderDetalhes' : 'v3.otm.verDetalhes')}</button>
-    ${detalhes}${acoes}
-  </div>`
+// ── As mesmas abas da Central (/otimizacoes), só com a conta e o escopo abertos ──
+// Quem cai em cada aba, o número principal e as ações vêm de vendor/otimizacoesTela.js; os textos,
+// de vendor/i18n/otimizacoes.js. Os dois são cópias do app: mudou lá, muda aqui.
+const OTM_ABAS = ['aprovar', 'fazer', 'agente', 'historico']
+const OTM_CANAL = { meta: 'Meta Ads', google: 'Google Ads' }
+const OTM_HIST_MAX = 50
+// Com espaço, lista e detalhe lado a lado; sem, o detalhe abre embaixo da linha.
+const otmLargura = matchMedia('(min-width: 900px)')
+otmLargura.addEventListener('change', () => otmRender())
+
+function otmItens(client, ch, escopo) {
+  const pid = otmPid(client)
+  const rows = (state.otmDec[pid]?.rows || []).filter(d => (d.conta || d.payload?.conta) === client && (d.canal || ch) === ch)
+  // Sem o status do Meta (orçamento de agora) a regra de remanejar pode não disparar: nada é dado como vencido.
+  const completo = rawRows(ch, client).length && (ch !== 'meta' || state.statusSnap?.[client])
+  const sep = separarItens({
+    pendentes: otmPendentes(client, ch),
+    criticas: rows.filter(d => d.status === 'critica'), historico: rows.filter(d => d.status !== 'critica'),
+    vigentes: completo ? new Map(otmSugestoes(client, ch).map(s => [`${pid}|${s.chave}`, s])) : null, analisados: new Set([pid]),
+  })
+  const hist = rows.filter(d => d.status !== 'critica').map(d => { const s = sugestaoDaDecisao(d); const c = s.caminho || {}
+    return { id: `${pid}|${d.chave}`, grupo: 'historico', s, d, projectId: pid, canal: s.canal, regra: regraDaChave(d.chave), alvo: c.anuncio || c.conjunto || c.campanha || s.conta || '' } })
+  const noEscopo = l => l.filter(i => escopo.match(i.s.caminho))
+  return { ...Object.fromEntries(Object.entries(sep).map(([k, l]) => [k, noEscopo(l)])), hist: noEscopo(hist) }
+}
+function otmAba(u, v) {
+  if (u.aba) return u.aba
+  const aba = abaInicialDe(v)
+  return aba === 'aprovar' && !v.aprovar.length && v.agente.length ? 'agente' : aba
+}
+function otmGrupos(u, v, aba) {
+  const g = (id, itens) => itens.length ? [{ titulo: id && tt('otimizacoes.grupos.' + id), itens }] : []
+  const vencidas = aba === 'aprovar' ? v.aprovarVencidas : aba === 'agente' ? v.errosVencidos : []
+  const grupos = aba === 'aprovar' ? g(null, v.aprovar) : aba === 'fazer' ? g(null, v.fazer)
+    : aba === 'historico' ? g(null, v.hist.slice(0, OTM_HIST_MAX))
+    : [...g('erros', v.erros), ...g('proxima', v.agente.filter(i => i.grupo !== 'feito')), ...g('feito', v.agente.filter(i => i.grupo === 'feito'))]
+  return { vencidas, grupos: u.verVencidas ? [...grupos, ...g('vencidas', vencidas)] : grupos }
 }
 
-function otmTitulo(s) {
-  const loc = tituloLocal(s)
-  return `<span class="otm-l"><b>${tt('v3.otm.tituloConta')}</b> ${esc(tituloConta(s))}</span><span class="otm-l"><b>${tt('v3.otm.tituloAcao')}</b> ${esc(s.acao || tituloSemConta(s))}</span>${loc ? `<span class="otm-l"><b>${tt('v3.otm.tituloLocal')}</b> ${esc(loc)}</span>` : ''}`
+const otmTituloAcao = s => { const k = (regraDaChave(s.chave) || '').replace(':', '_')
+  return otimizacoes.pt.acoes[k] ? tt('otimizacoes.acoes.' + k) : tituloSemConta(s) || s.chave }
+const otmCor = bom => bom == null ? '' : bom ? ' ok' : ' bad'
+const otmResultado = d => d.status === 'aceita' && d.execucao_status
+  ? [tt('otimizacoes.execucaoCurta.' + d.execucao_status), { executada: true, erro: false }[d.execucao_status]]
+  : [tt('otimizacoes.status.' + d.status), d.status === 'recusada' ? false : null]
+const otmComentarios = item => (state.otmCom[item.projectId] || []).filter(c => c.chave === item.s.chave)
+
+function otmLinhaHTML(item, ativo) {
+  const { s, d } = item, m = metricaPrincipal(s), hist = item.grupo === 'historico'
+  const [valor, bom] = hist ? otmResultado(d) : [m?.texto || '', m?.bom]
+  const n = otmComentarios(item).length
+  const sub = hist ? `${otmDataHora(d.decidida_em || d.created_at)} · ${item.alvo}` : item.alvo
+  return `<button type="button" class="otm-row${ativo ? ' active' : ''}" data-otm-sel="${esc(item.id)}" aria-expanded="${ativo}">
+    <span class="otm-row-tit">${s.prioridade === 'urgente' && !hist ? `<i class="otm-urg" title="${esc(tt('otimizacoes.urgente'))}"></i>` : ''}${esc(otmTituloAcao(s))}</span>
+    <span class="otm-row-val${otmCor(bom)}"${m && !hist ? ` title="${esc(m.label)}"` : ''}>${esc(valor)}</span>
+    <span class="otm-row-sub" title="${esc(item.alvo)}">${esc(sub)}</span>
+    ${n ? `<span class="otm-row-com" title="${esc(tt('otimizacoes.comentarios.n', { count: n }))}">${ic('message','💬')} ${n}</span>` : ''}
+  </button>`
 }
 
-function otmDecididaHTML(d, u, pode) {
-  const [labK, cls] = OTM_STATUS[d.status] || [null, 'mute']
-  const lab = labK ? tt('v3.otm.status.' + labK) : d.status
-  const c = otmCaminhoDe(d)
-  const niveis = [[tt('v3.otm.nivel.campanha'), c.campanha], [tt('v3.otm.nivel.conjunto'), c.conjunto], [tt('v3.otm.nivel.anuncio'), c.anuncio]].filter(([, v]) => v)
-  const cam = niveis.map(([l, v]) => `<span class="otm-k">${l}:</span> ${esc(v)}`).join(' › ')
-  const exec = d.status === 'aceita' ? `<div class="otm-exec ${d.execucao_status === 'erro' ? 'bad' : ''}">${esc(d.execucao_status ? (OTM_EXEC[d.execucao_status] ? tt('v3.otm.exec.' + OTM_EXEC[d.execucao_status]) : d.execucao_status) : tt('v3.otm.exec.manual'))}${d.executada_em ? ' · ' + esc(otmDataHora(d.executada_em)) : ''}</div>` : ''
-  // Na fila do agente ou já executada sem tarefa: não falta nada, não oferece "Criar tarefa".
-  const tarefa = d.status !== 'aceita' || (!d.clickup_task_url && ['pendente', 'executada'].includes(d.execucao_status)) ? '' : d.clickup_task_url
-    ? `<a class="otm-link" href="${esc(d.clickup_task_url)}" target="_blank" rel="noopener noreferrer">${tt('v3.otm.abrirAtividade')} ${ic('external','↗')}</a>`
-    : `<div class="otm-exec bad">${tt('v3.otm.semTarefa')}${d.execucao_log?.erro_tarefa ? ': ' + esc(d.execucao_log.erro_tarefa) : ''}</div>${pode ? `<button class="otm-btn ghost" data-otm-tarefa="${esc(d.id)}"${u.busy[d.chave] ? ' disabled' : ''}>${tt(u.busy[d.chave] === 'tarefa' ? 'v3.otm.criando' : 'v3.otm.criarTarefa')}</button>` : ''}`
-  const reabrir = pode && d.execucao_status !== 'executada' ? `<button class="otm-more" data-otm-reabrir="${esc(d.id)}"${u.busy[d.chave] ? ' disabled' : ''} title="${esc(tt('v3.otm.reabrirTip'))}">${tt('v3.otm.reabrir')}</button>` : ''
-  return `<div class="otm-item otm-dec">
-    <div class="otm-top"><span class="otm-st ${cls}">${esc(lab)}</span><span class="otm-tit">${otmTitulo({ ...d, caminho: c, titulo: d.titulo || d.chave })}</span></div>
-    <div class="otm-quando">${esc(otmDataHora(d.decidida_em || d.created_at))}${d.decidida_por ? ' · ' + esc(d.decidida_por) : ''}</div>
-    ${cam ? `<div class="otm-cam">${cam}</div>` : ''}
-    ${d.motivo ? `<div class="otm-por"><b>${tt('v3.otm.motivo')}</b> ${esc(d.motivo)}</div>` : ''}
-    ${exec}${tarefa}${reabrir}
-  </div>`
+function otmMetricaHTML(m) {
+  const max = Math.max(m.valor, m.ref || 0) * 1.25, pos = n => `${Math.min(100, n / max * 100)}%`
+  const dif = m.ref ? Math.round(Math.abs(m.valor / m.ref - 1) * 100) : null
+  const ref = m.refTexto || (m.ref ? m.ref.toLocaleString(localeAtual()) + (m.texto.includes('%') ? '%' : '') : '')
+  return `<div class="otm-met${otmCor(m.bom)}"><div><span class="otm-lab">${esc(m.label)}</span><strong>${esc(m.texto)}</strong></div>
+    ${m.ref > 0 ? `<div class="otm-bar"><p><span>${dif === 0 ? tt('otimizacoes.metrica.igual') : tt(m.valor > m.ref ? 'otimizacoes.metrica.acima' : 'otimizacoes.metrica.abaixo', { pct: dif })}</span><span class="otm-ref">${esc(tt('otimizacoes.metrica.' + m.refTipo, { valor: ref }))}</span></p>
+      <div aria-hidden="true"><i style="width:${pos(m.valor)}"></i><b style="left:${pos(m.ref)}"></b></div></div>` : ''}</div>`
+}
+
+function otmOndeHTML(c) {
+  const niveis = [['campanha', c.campanha], ['conjunto', c.conjunto], ['anuncio', c.anuncio]].filter(([, v]) => v)
+  if (!niveis.length && !c.url) return ''
+  const nome = c.url?.includes('ads.google.com') ? 'Google Ads' : tt('sugestoes.gerenciador')
+  const nivel = tt('sugestoes.nivelLink.' + (c.adId ? 'anuncio' : c.adsetId ? 'conjunto' : c.campaignId ? 'campanha' : 'conta'))
+  const link = (url, txt, tip) => `<a class="otm-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer"${tip ? ` title="${esc(tip)}"` : ''}>${esc(txt)} ${ic('external','↗')}</a>`
+  return `<section><h4>${tt('sugestoes.ondeEsta')}</h4><dl class="otm-onde">
+    ${niveis.map(([n, v]) => `<dt>${tt('sugestoes.niveis.' + n)}</dt><dd>${esc(v)}${n === 'anuncio' && c.adId ? ` <small title="${esc(tt('sugestoes.idAnuncioTitle'))}">ID ${esc(c.adId)}</small>` : ''}</dd>`).join('')}
+    ${c.cid ? `<dt>CID</dt><dd>${esc(c.cid)} <small>${tt('sugestoes.coleNoSeletor')}</small></dd>` : ''}</dl>
+    <div class="otm-links">${linkSeguro(c.url) ? link(c.url, tt('sugestoes.abrirNo', { nome }), c.cid ? tt('sugestoes.abrirGoogleTitle', { cid: c.cid }) : tt('sugestoes.abrirTitle', { nome, nivel })) : ''}${linkSeguro(c.link) ? link(c.link, tt('sugestoes.abrirAnuncio')) : ''}</div></section>`
+}
+
+function otmDecisaoHTML(d) {
+  const quando = (iso, quem) => `${esc(otmDataHora(iso))}${quem ? ' · ' + esc(quem) : ''}`
+  return `<section class="otm-decisao"><h4>${tt('otimizacoes.decisao.titulo')}</h4>
+    <p>${tt('otimizacoes.status.' + d.status)} · ${quando(d.decidida_em || d.created_at, d.decidida_por)}</p>
+    ${d.motivo ? `<p>${tt('otimizacoes.historico.motivo')} ${esc(d.motivo)}</p>` : ''}
+    ${d.aprovada_por ? `<p>${esc(tt(d.status === 'recusada' ? 'otimizacoes.historico.reprovadaPor' : 'otimizacoes.historico.aprovadaPor', { nome: d.aprovada_por }))}${d.aprovada_em ? ' · ' + quando(d.aprovada_em) : ''}</p>` : ''}
+    ${d.execucao_status === 'executada' ? `<p class="ok">${tt('otimizacoes.execucao.executada')} · ${quando(d.executada_em)}</p>` : ''}
+    ${d.execucao_log?.erro_tarefa && !d.clickup_task_url ? `<p class="bad">${tt('otimizacoes.historico.semTarefa')}: ${esc(d.execucao_log.erro_tarefa)}</p>` : ''}
+    ${linkSeguro(d.clickup_task_url) ? `<a class="otm-link" href="${esc(d.clickup_task_url)}" target="_blank" rel="noopener noreferrer">${tt('otimizacoes.abrirAtividade')} ${ic('external','↗')}</a>` : ''}</section>`
+}
+
+function otmDetalheHTML(item, u, pode) {
+  const { s, d } = item, m = metricaPrincipal(s), titulo = otmTituloAcao(s), busy = !!u.busy[s.chave]
+  const fatos = (s.evidencias || []).filter(e => !m?.usados.includes(e.label))
+  const critica = d?.critica_motivo, erroCru = d?.execucao_log?.erro, tipoErro = tipoDoErro(erroCru)
+  const dias = d?.status === 'critica' ? Math.floor((Date.parse(hojeSP()) - Date.parse(new Date(d.decidida_em).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }))) / 864e5) : 0
+  const erro = !['erro', 'bloqueada'].includes(d?.execucao_status) ? '' : `<div class="otm-caixa bad"><b>${tt('otimizacoes.errosExecucao.titulo')}</b>
+    <p>${d.execucao_status === 'bloqueada' ? tt('otimizacoes.execucao.bloqueada') : tipoErro ? tt('otimizacoes.errosExecucao.' + tipoErro) : esc(erroCru || tt('otimizacoes.execucao.erro'))}</p>
+    ${tipoErro ? `<details><summary>${tt('otimizacoes.errosExecucao.original')}</summary><p>${esc(erroCru)}</p></details>` : ''}</div>`
+  const passos = s.passos?.length || s.regra || (critica && s.contexto) ? `<details><summary>${tt('otimizacoes.passosERegra')}</summary>
+    ${critica && s.contexto ? `<p>${esc(s.contexto)}</p>` : ''}${s.passos?.length ? `<ol>${s.passos.map(p => `<li>${esc(p)}</li>`).join('')}</ol>` : ''}
+    ${s.regra ? `<p class="otm-lab">${esc(tt('sugestoes.regra', { regra: s.regra }))}</p>` : ''}</details>` : ''
+  const coms = otmComentarios(item)
+  const comentarios = !coms.length && !pode ? '' : `<section class="otm-coms"><h4>${tt('otimizacoes.comentarios.titulo')}</h4>
+    ${coms.map(c => `<div><p class="otm-lab"><b>${esc(c.autor_nome || '-')}</b> · ${esc(otmDataHora(c.created_at))}${c.autor_tipo === 'pessoa' ? ' · ' + tt(c.tratado_em ? 'otimizacoes.comentarios.lido' : 'otimizacoes.comentarios.aguardando') : ''}</p><p class="otm-com-txt">${esc(c.texto)}</p></div>`).join('')}
+    ${pode ? `<div class="otm-caixa-com"><textarea rows="2" data-otm-rascunho="${esc(s.chave)}" aria-label="${esc(tt('otimizacoes.comentarios.titulo'))}" placeholder="${esc(tt('otimizacoes.comentarios.placeholder'))}">${esc(u.rascunho[s.chave] || '')}</textarea>
+      <button type="button" class="otm-btn ok" data-otm-comentar="${esc(s.chave)}"${busy ? ' disabled' : ''}>${tt('otimizacoes.comentarios.enviar')}</button></div>` : ''}</section>`
+
+  const a = pode && d?.execucao_status !== 'executada' ? acoesDoItem(item) : null
+  const botao = (lado, cls) => a[lado] ? `<button type="button" class="otm-btn ${cls}" data-otm-acao="${lado}"${busy ? ' disabled' : ''}>${busy && lado === 'sim' ? tt('v3.otm.salvando') : tt('otimizacoes.botoes.' + a[lado].chave)}</button>` : ''
+  const pe = !a ? '' : u.recusando === item.id
+    ? `<div class="otm-pe otm-recusa"><label>${tt('otimizacoes.motivo.pergunta')}<textarea data-otm-motivo rows="2" placeholder="${esc(tt('otimizacoes.motivo.placeholder'))}">${esc(u.motivo || '')}</textarea></label>
+        <div class="otm-acoes"><button type="button" class="otm-btn bad" data-otm-acao="nao" data-otm-confirma${busy ? ' disabled' : ''}>${tt('otimizacoes.botoes.' + a.nao.chave)}</button>
+        <button type="button" class="otm-btn ghost" data-otm-recusar-no>${tt('v3.otm.cancelar')}</button></div></div>`
+    : `<div class="otm-pe">${botao('sim', 'ok')}${botao('nao', 'ghost')}<span class="otm-lab">${tt('otimizacoes.dicas.' + a.dica)}</span></div>`
+
+  return `<div class="otm-det" data-otm-item="${esc(item.id)}"><div class="otm-det-scroll"><div class="otm-corpo">
+    <div class="otm-col">
+      <header><p class="otm-lab">${OTM_CANAL[s.canal] || esc(s.canal)}${s.prioridade === 'urgente' ? ` · <b class="bad">${tt('otimizacoes.urgente')}</b>` : ''}${dias > 0 ? ' · ' + tt('otimizacoes.esperando', { count: dias }) : ''}</p>
+        <h3>${esc(titulo)}</h3>${s.acao && s.acao !== titulo ? `<p>${esc(s.acao)}</p>` : ''}</header>
+      ${item.vencida ? `<p class="otm-caixa warn">${tt('otimizacoes.vencidas.aviso')}</p>` : ''}${erro}${m ? otmMetricaHTML(m) : ''}
+      ${critica || s.contexto ? `<section><h4>${critica ? tt('otimizacoes.recomendacao', { data: otmDataHora(d.decidida_em) }) : tt('otimizacoes.porque')}</h4><p>${esc(critica || s.contexto)}</p></section>` : ''}
+      ${fatos.length ? `<dl class="otm-fatos">${fatos.map(e => `<div><dt>${esc(e.label)}</dt><dd>${esc(e.valor)}</dd></div>`).join('')}</dl>` : ''}
+    </div>
+    <div class="otm-col otm-lado">${otmOndeHTML(s.caminho || {})}${d && d.status !== 'critica' ? otmDecisaoHTML(d) : ''}${passos}</div>
+    ${comentarios}
+  </div></div>${pe}</div>`
 }
 
 // Painel minimizado (lembrado no navegador): só o cabeçalho com as contagens.
@@ -5580,40 +5658,36 @@ const otmMin = () => { try { return localStorage.getItem('dt_otm_min') === '1' }
 const otmSetMin = v => { try { localStorage.setItem('dt_otm_min', v ? '1' : '0') } catch (e) {} }
 function otmInnerHTML(ch, client) {
   const u = otmUI(), escopo = otmEscopo(ch), pid = otmPid(client), dec = state.otmDec[pid]
-  const pode = !!(pid && otmBridge() && dec?.ok)
-  const pend = otmPendentes(client, ch).filter(s => escopo.match(s.caminho))
-  const decididas = (dec?.rows || []).filter(d => (d.conta || d.payload?.conta) === client && (d.canal || ch) === ch && escopo.match(otmCaminhoDe(d)))
+  const pode = !!(pid && otmBridge()?.comentar && dec?.ok)
+  const v = otmItens(client, ch, escopo), aba = otmAba(u, v)
   const rows = rawRows(ch, client)
   const j = janelaAnalise(ch === 'meta' ? rows : [], ch === 'meta' ? [] : rows)
-  const urg = pend.filter(s => s.prioridade === 'urgente').length, alta = pend.filter(s => s.prioridade === 'alta').length
-  const tab = u.tab === 'decididas' ? 'decididas' : 'pendentes'
-  const aviso = u.aviso ? `<div class="otm-aviso ${u.aviso.tipo}"><span>${esc(u.aviso.texto)}${u.aviso.url ? ` <a class="otm-link" href="${esc(u.aviso.url)}" target="_blank" rel="noopener noreferrer">${esc(u.aviso.rotulo || tt('v3.otm.abrir'))} ${ic('external','↗')}</a>` : ''}</span><button class="otm-x" data-otm-fecha-aviso aria-label="${esc(tt('v3.otm.fechar'))}">✕</button></div>` : ''
-  // O que falta para aceitar/recusar, em uma linha (só uma vez, no pé da lista).
+  const aviso = u.aviso ? `<div class="otm-aviso ${u.aviso.tipo}" role="status"><span>${esc(u.aviso.texto)}${linkSeguro(u.aviso.url) ? ` <a class="otm-link" href="${esc(u.aviso.url)}" target="_blank" rel="noopener noreferrer">${esc(u.aviso.rotulo || tt('v3.otm.abrir'))} ${ic('external','↗')}</a>` : ''}</span><button class="otm-x" data-otm-fecha-aviso aria-label="${esc(tt('v3.otm.fechar'))}">✕</button></div>` : ''
+  // O que falta para decidir, em uma linha (só uma vez, no pé do painel).
   const nota = !pid ? tt('v3.otm.nota.semProjeto')
     : !dec?.ok ? (dec?.erro === 'login' ? tt('v3.otm.nota.semLogin') : tt('v3.otm.nota.erroLeitura', { erro: esc(dec?.erro || tt('v3.otm.nota.erro')) }))
-    : !otmBridge() ? tt('v3.otm.nota.semPonte') : ''
-  let lista
-  if (tab === 'pendentes') {
-    lista = pend.length ? pend.map(s => otmItemHTML(s, u, pode)).join('') : `<div class="otm-vazio">${esc(escopo.vazio)}</div>`
-  } else {
-    const mostra = decididas.slice(0, 30)
-    lista = mostra.length ? mostra.map(d => otmDecididaHTML(d, u, pode)).join('') + (decididas.length > 30 ? `<div class="otm-vazio">${tt('v3.otm.mostrando30', { total: decididas.length })}</div>` : '')
-      : `<div class="otm-vazio">${tt('v3.otm.semDecisoes')}</div>`
-  }
-  const min = otmMin()
-  const toggle = `<button class="otm-x otm-toggle" data-otm-min title="${esc(tt(min ? 'v3.otm.expandirTip' : 'v3.otm.minimizarTip'))}" aria-expanded="${!min}" style="margin-left:auto">${tt(min ? 'v3.otm.expandir' : 'v3.otm.minimizar')}</button>`
-  const nUrg = urg ? `<span class="otm-n bad" title="${esc(tt('v3.otm.urgentesTip'))}">${tt('v3.otm.urg', { count: urg })}</span>` : ''
-  const nAlta = alta ? `<span class="otm-n warn" title="${esc(tt('v3.otm.altaTip'))}">${tt('v3.otm.alta', { count: alta })}</span>` : ''
-  if (min) return `<div class="otm-head"><span class="otm-icon">${ic('sparkles','💡')}</span><span class="otm-title">${tt('v3.otm.titulo')}</span>
-      <span class="otm-n">${tt('v3.otm.pendentesN', { count: pend.length })}</span>${nUrg}${nAlta}${toggle}</div>`
-  return `<div class="otm-head"><span class="otm-icon">${ic('sparkles','💡')}</span><span class="otm-title">${tt('v3.otm.titulo')}</span>
+    : !otmBridge()?.comentar ? tt('v3.otm.nota.semPonte') : ''
+  const contagem = { aprovar: v.aprovar.length, fazer: v.fazer.length, agente: v.erros.length }
+  const min = otmMin(), espera = contagem.aprovar + contagem.fazer + contagem.agente
+  const cabeca = `<span class="otm-icon">${ic('sparkles','💡')}</span><span class="otm-title">${tt('v3.otm.titulo')}</span>`
+  const toggle = `<button class="otm-x" data-otm-min title="${esc(tt(min ? 'v3.otm.expandirTip' : 'v3.otm.minimizarTip'))}" aria-expanded="${!min}">${tt(min ? 'v3.otm.expandir' : 'v3.otm.minimizar')}</button>`
+  if (min) return `<div class="otm-head">${cabeca}<span class="otm-lab">${tt('v3.otm.esperando', { count: espera })}</span><span class="otm-esp"></span>${toggle}</div>`
+
+  const { grupos, vencidas } = otmGrupos(u, v, aba), itens = grupos.flatMap(g => g.itens), larga = otmLargura.matches
+  const ativo = itens.find(i => i.id === u.sel[aba]) || (larga ? itens[0] : null)
+  const tudo = v.aprovar.length + v.fazer.length + v.agente.length + v.erros.length
+  const lista = itens.length ? grupos.map(g => `${g.titulo ? `<h4 class="otm-grupo"><span>${esc(g.titulo)}</span><span>${g.itens.length}</span></h4>` : ''}${g.itens.map(i => otmLinhaHTML(i, i === ativo) + (!larga && i === ativo ? otmDetalheHTML(i, u, pode) : '')).join('')}`).join('')
+    : `<div class="otm-vazio">${aba === 'historico' ? tt('v3.otm.semDecisoes') : tudo ? tt('otimizacoes.vazio.' + aba) : esc(escopo.vazio)}</div>`
+  const rodape = (aba === 'historico' && v.hist.length > OTM_HIST_MAX ? `<div class="otm-vazio">${tt('v3.otm.mostrandoN', { n: OTM_HIST_MAX, total: v.hist.length })}</div>` : '')
+    + (vencidas.length ? `<div class="otm-venc"><p>${tt('otimizacoes.vencidas.resumo', { count: vencidas.length })}</p><div>
+        ${pode ? `<button type="button" class="otm-btn ghost" data-otm-arquivar${u.busy._arquivar ? ' disabled' : ''}>${tt('otimizacoes.vencidas.arquivar', { count: vencidas.length })}</button>` : ''}
+        <button type="button" class="otm-btn ghost" data-otm-ver-venc>${tt(u.verVencidas ? 'otimizacoes.vencidas.esconder' : 'otimizacoes.vencidas.ver')}</button></div></div>` : '')
+  return `<div class="otm-head">${cabeca}
       <span class="otm-scope" title="${esc(escopo.rotulo)}">${esc(escopo.rotulo)}</span>${escopo.ad ? `<button class="otm-x" data-otm-limpa-ad title="${esc(tt('v3.otm.voltarEscopo'))}">✕</button>` : ''}
-      <span class="otm-meta">${j ? tt('v3.otm.janela', { inicio: fmtBR(j.inicio), fim: fmtBR(j.fim) }) : ''}</span>${toggle}</div>
-    <div class="otm-tabs">
-      <button class="otm-tab${tab === 'pendentes' ? ' active' : ''}" data-otm-tab="pendentes">${tt('v3.otm.abaPendentes')} <span class="otm-n">${pend.length}</span>${nUrg}${nAlta}</button>
-      <button class="otm-tab${tab === 'decididas' ? ' active' : ''}" data-otm-tab="decididas">${tt('v3.otm.abaDecididas')} <span class="otm-n">${decididas.length}</span></button>
-    </div>
-    ${aviso}${lista}${nota ? `<div class="otm-nota">${nota}</div>` : ''}`
+      <span class="otm-esp"></span><span class="otm-lab" title="${esc(tt('v3.otm.janelaTip'))}">${j ? tt('otimizacoes.janela', { inicio: fmtBR(j.inicio), fim: fmtBR(j.fim) }) : ''}</span><a class="otm-x" href="/otimizacoes?ajuda=1" target="_blank" rel="noopener">${tt('v3.otm.comoUsar')}</a>${toggle}</div>
+    <nav class="otm-tabs" aria-label="${esc(tt('v3.otm.titulo'))}">${OTM_ABAS.map(id => `<button type="button" class="otm-tab${aba === id ? ' active' : ''}" data-otm-tab="${id}"${aba === id ? ' aria-current="page"' : ''}>${tt('otimizacoes.abas.' + id)}${contagem[id] ? `<span class="otm-n ${id}">${id === 'agente' ? tt('otimizacoes.abas.comErro', { count: contagem[id] }) : contagem[id]}</span>` : ''}</button>`).join('')}</nav>
+    ${aviso}<div class="otm-split${larga && ativo ? '' : ' uma'}"><div class="otm-lista"><div class="otm-lista-scroll">${lista}</div>${rodape}</div>${larga && ativo ? otmDetalheHTML(ativo, u, pode) : ''}</div>
+    ${nota ? `<div class="otm-nota">${nota}</div>` : ''}`
 }
 const otmPanelHTML = (ch, client) => SHARED || SEM_OTM ? '' : `<div class="otm-card" id="otmPanel">${otmInnerHTML(ch, client)}</div>`
 
@@ -5623,8 +5697,14 @@ const otmPanelHTML = (ch, client) => SHARED || SEM_OTM ? '' : `<div class="otm-c
 function otmRender() {
   const el = document.getElementById('otmPanel')
   if (!el || !state.openClient) return
+  // O foco do teclado sobrevive ao redesenho: volta para o mesmo botão ou campo.
+  const foco = el.contains(document.activeElement) ? document.activeElement : null
+  const attr = foco && [...foco.attributes].find(a => a.name.startsWith('data-otm-'))
+  const cursor = foco?.tagName === 'TEXTAREA' ? foco.selectionStart : null
   el.innerHTML = otmInnerHTML(state.openClient.channel, state.openClient.client)
   otmWire()
+  const novo = attr && el.querySelector(`[${attr.name}="${CSS.escape(attr.value)}"]`)
+  if (novo) { novo.focus({ preventScroll: true }); if (cursor != null) novo.setSelectionRange(cursor, cursor) }
 }
 const otmErro = e => ({ tipo: 'erro', texto: (e && e.message ? e.message : tt('v3.otm.falha')) + (e && e.tarefa ? ' ' + tt('v3.otm.tarefaCriadaEm', { url: e.tarefa.url }) : '') })
 const otmDia = iso => iso ? new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString(localeAtual()) : ''
@@ -5632,7 +5712,7 @@ const otmDia = iso => iso ? new Date(String(iso).slice(0, 10) + 'T12:00:00').toL
 const otmAtividade = t => t.data ? tt('v3.otm.atividadeCriadaEntrega', { quem: t.responsavel, data: otmDia(t.data) }) : tt('v3.otm.atividadeCriada', { quem: t.responsavel })
 async function otmAgir(chave, kind, fn) {
   const u = otmUI(), client = state.openClient.client
-  u.busy[chave] = kind; otmRender()
+  u.busy[chave] = kind; u.aviso = null; otmRender()
   try { await fn(u, client) }
   catch (e) { u.aviso = otmErro(e) }
   finally { delete u.busy[chave] }
@@ -5641,57 +5721,73 @@ async function otmAgir(chave, kind, fn) {
 function otmWire() {
   const root = document.getElementById('otmPanel'); if (!root || !state.openClient) return
   const { client, channel: ch } = state.openClient, u = otmUI(), b = otmBridge()
-  const sug = chave => otmSugestoes(client, ch).find(s => s.chave === chave)
-  const dec = id => (state.otmDec[otmPid(client)]?.rows || []).find(d => String(d.id) === String(id))
-  root.querySelectorAll('[data-otm-min]').forEach(el => el.onclick = () => { otmSetMin(!otmMin()); otmRender() })
-  root.querySelectorAll('[data-otm-tab]').forEach(el => el.onclick = () => { u.tab = el.dataset.otmTab; otmRender() })
-  root.querySelectorAll('[data-otm-abrir]').forEach(el => el.onclick = () => { const k = el.dataset.otmAbrir; u.abertas[k] = !u.abertas[k]; otmRender() })
-  root.querySelectorAll('[data-otm-fecha-aviso]').forEach(el => el.onclick = () => { u.aviso = null; otmRender() })
-  root.querySelectorAll('[data-otm-limpa-ad]').forEach(el => el.onclick = () => { u.ad = null; renderClient() })
-  root.querySelectorAll('[data-otm-recusar]').forEach(el => el.onclick = () => { u.recusando = el.dataset.otmRecusar; u.motivo = ''; otmRender() })
-  root.querySelectorAll('[data-otm-recusar-no]').forEach(el => el.onclick = () => { u.recusando = null; u.motivo = ''; otmRender() })
-  root.querySelectorAll('[data-otm-motivo]').forEach(el => el.oninput = () => { u.motivo = el.value })
+  const escopo = otmEscopo(ch), v = otmItens(client, ch, escopo), aba = otmAba(u, v)
+  const { grupos, vencidas } = otmGrupos(u, v, aba), itens = grupos.flatMap(g => g.itens)
+  const cada = (sel, fn) => root.querySelectorAll(sel).forEach(fn)
+  // A lista e o detalhe rolam por dentro: a posição volta depois de cada redesenho.
+  cada('.otm-lista-scroll', el => { el.scrollTop = u.rolagem?.[aba] || 0; el.onscroll = () => { u.rolagem = { ...u.rolagem, [aba]: el.scrollTop } } })
+  cada('[data-otm-min]', el => el.onclick = () => { otmSetMin(!otmMin()); otmRender() })
+  cada('[data-otm-tab]', el => el.onclick = () => { u.aba = el.dataset.otmTab; u.recusando = null; otmRender() })
+  cada('[data-otm-sel]', el => el.onclick = () => {
+    const id = el.dataset.otmSel
+    u.sel[aba] = !otmLargura.matches && u.sel[aba] === id ? null : id
+    u.recusando = null; otmRender()
+  })
+  cada('[data-otm-fecha-aviso]', el => el.onclick = () => { u.aviso = null; otmRender() })
+  cada('[data-otm-limpa-ad]', el => el.onclick = () => { u.ad = null; u.aba = null; renderClient() })
+  cada('[data-otm-ver-venc]', el => el.onclick = () => { u.verVencidas = !u.verVencidas; otmRender() })
+  cada('[data-otm-recusar-no]', el => el.onclick = () => { u.recusando = null; u.motivo = ''; otmRender() })
+  cada('[data-otm-motivo]', el => el.oninput = () => { u.motivo = el.value })
+  cada('[data-otm-rascunho]', el => el.oninput = () => { u.rascunho[el.dataset.otmRascunho] = el.value })
   if (!b) return
-  root.querySelectorAll('[data-otm-aceitar]').forEach(el => el.onclick = () => {
-    const s = sug(el.dataset.otmAceitar); if (!s) return
-    otmAgir(s.chave, 'aceita', async () => {
-      const r = await b.aceitar(s)
+  const ok = (chave, extra) => ({ tipo: 'ok', texto: tt('otimizacoes.toast.' + chave), ...extra })
+  const comTarefa = t => ({ tipo: 'ok', texto: otmAtividade(t) + (t.aviso ? ' ' + t.aviso : ''), url: t.url, rotulo: tt('v3.otm.abrirAtividade') })
+  const ops = {
+    aprovar: async i => { otmSetDecisao(client, (await b.aprovar(i.d)).decisao); return ok('aprovada') },
+    reprovar: async (i, motivo) => { otmSetDecisao(client, (await b.reprovar(i.d, motivo)).decisao); return ok('reprovada') },
+    recusar: async (i, motivo) => { otmSetDecisao(client, (await b.recusar(i.s, motivo)).decisao); return ok('recusada') },
+    aceitar: async i => {
+      const r = await b.aceitar(i.s)
       otmSetDecisao(client, r.decisao)
-      u.aviso = r.agente
-        ? { tipo: 'ok', texto: tt('v3.otm.aceitaAgente') }
-        : r.tarefa
-        ? { tipo: 'ok', texto: tt('v3.otm.aceitaTarefa', { atividade: otmAtividade(r.tarefa) }) + (r.tarefa.aviso ? ' ' + r.tarefa.aviso : ''), url: r.tarefa.url, rotulo: tt('v3.otm.abrirAtividade') }
-        : { tipo: 'erro', texto: tt('v3.otm.aceitaSemTarefa', { erro: r.erroTarefa }) }
-    })
-  })
-  root.querySelectorAll('[data-otm-recusar-ok]').forEach(el => el.onclick = () => {
-    const s = sug(el.dataset.otmRecusarOk); if (!s) return
-    const motivo = (u.motivo || '').trim()
-    if (!motivo) { u.aviso = { tipo: 'erro', texto: tt('v3.otm.informeMotivo') }; otmRender(); return }
-    otmAgir(s.chave, 'recusada', async () => {
-      const r = await b.recusar(s, motivo)
-      otmSetDecisao(client, r.decisao)
-      u.recusando = null; u.motivo = ''
-      u.aviso = { tipo: 'ok', texto: tt('v3.otm.recusadaOk') }
-    })
-  })
-  root.querySelectorAll('[data-otm-tarefa]').forEach(el => el.onclick = () => {
-    const d = dec(el.dataset.otmTarefa); if (!d) return
-    otmAgir(d.chave, 'tarefa', async () => {
-      const r = await b.criarTarefa(d)
-      otmSetDecisao(client, r.decisao)
-      u.aviso = { tipo: 'ok', texto: otmAtividade(r.tarefa), url: r.tarefa.url, rotulo: tt('v3.otm.abrirAtividade') }
-    })
-  })
-  root.querySelectorAll('[data-otm-reabrir]').forEach(el => el.onclick = () => {
-    const d = dec(el.dataset.otmReabrir); if (!d) return
-    otmAgir(d.chave, 'reabrir', async () => {
-      await b.reabrir(d)
+      return r.agente ? ok('naFilaAgente') : r.tarefa ? comTarefa(r.tarefa) : { tipo: 'erro', texto: tt('otimizacoes.toast.aceitaSemTarefa', { erro: r.erroTarefa }) }
+    },
+    criarTarefa: async i => { const r = await b.criarTarefa(i.d); otmSetDecisao(client, r.decisao); return comTarefa(r.tarefa) },
+    reabrir: async i => {
+      await b.reabrir(i.d)
       const pid = otmPid(client), cur = state.otmDec[pid]
-      state.otmDec[pid] = { ...cur, rows: cur.rows.filter(x => x.id !== d.id) }
-      u.aviso = { tipo: 'ok', texto: tt('v3.otm.decisaoApagada') }
+      state.otmDec[pid] = { ...cur, rows: cur.rows.filter(x => x.id !== i.d.id) }
+      return ok('reaberta')
+    },
+  }
+  ops.novaTarefa = ops.aceitar
+  cada('[data-otm-acao]', el => el.onclick = () => {
+    const id = el.closest('[data-otm-item]').dataset.otmItem, n = itens.findIndex(i => i.id === id), item = itens[n]
+    const a = item && acoesDoItem(item)?.[el.dataset.otmAcao]; if (!a) return
+    const motivo = (u.motivo || '').trim()
+    if (a.pedeMotivo && !('otmConfirma' in el.dataset)) { u.recusando = id; u.motivo = ''; otmRender(); root.querySelector('[data-otm-motivo]')?.focus(); return }
+    if (a.pedeMotivo && !motivo) { root.querySelector('[data-otm-motivo]')?.focus(); return }
+    otmAgir(item.s.chave, 'acao', async () => {
+      u.aviso = await ops[a.op](item, motivo)
+      // Fica na mesma aba e abre o próximo da lista.
+      u.aba = aba; u.recusando = null; u.motivo = ''
+      u.sel[aba] = otmLargura.matches ? (itens[n + 1] || itens[n - 1])?.id : null
     })
   })
+  cada('[data-otm-comentar]', el => el.onclick = () => {
+    const chave = el.dataset.otmComentar, texto = (u.rascunho[chave] || '').trim(), pid = otmPid(client)
+    if (!texto) { root.querySelector('[data-otm-rascunho]')?.focus(); return }
+    otmAgir(chave, 'comentario', async () => {
+      const r = await b.comentar(pid, chave, texto)
+      state.otmCom[pid] = [...(state.otmCom[pid] || []), r.comentario]
+      delete u.rascunho[chave]
+    })
+  })
+  cada('[data-otm-arquivar]', el => el.onclick = () => otmAgir('_arquivar', 'arquivar', async () => {
+    const { decisoes } = await b.arquivar(vencidas.map(i => i.d.id), tt('otimizacoes.vencidas.motivo'))
+    decisoes.forEach(d => otmSetDecisao(client, d))
+    u.aba = aba; u.verVencidas = false
+    u.aviso = { tipo: 'ok', texto: tt('otimizacoes.vencidas.arquivadas', { count: decisoes.length }) }
+  }))
 }
 
 // ─── Charts (investimento + conversões: atual vs anterior) ────────────────────
@@ -6865,7 +6961,7 @@ function wireClient(client, ch, period, allRows, prevRows, acName) {
       ev.stopPropagation()
       const u = otmUI(), camp = state.drillCampaign, adset = state.drillAdset
       u.ad = { id: el.dataset.otmAd, nome: el.dataset.otmName, ctx: [camp, adset, (camp || adset) ? state.drillSub : state.sub].join('|') }
-      u.tab = 'pendentes'
+      u.aba = null; u.sel = {} // abre na aba em que este anúncio tem algo
       otmSetMin(false)
       otmRender()
       document.getElementById('otmPanel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })

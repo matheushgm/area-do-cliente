@@ -2,6 +2,7 @@
 // do clique fora e da rolagem da página atrás; quem usa só escreve o conteúdo.
 //   tipo: 'centro' (padrão) | 'lado' (painel à direita, tela cheia no celular)
 //       | 'gaveta' (menu à esquerda) | 'visor' (tela cheia escura: anexo, imagem, modelo de página)
+//       | 'tour' (camada transparente do <Tour>, que desenha o próprio escurecimento)
 //   acima: fica sobre as outras janelas, num portal, e segura o Esc antes dos atalhos da tela.
 //          Use em confirmação; o visor já é assim.
 // O que sobrar (role, aria-label…) vai para o painel. Janela sem título visível precisa de aria-label.
@@ -24,6 +25,7 @@ const TIPOS = {
   lado:   { fundo: 'justify-end bg-black/30', painel: 'w-full h-full bg-rl-card shadow-xl overflow-y-auto animate-slide-in' },
   gaveta: { fundo: 'bg-black/60', painel: 'flex flex-col w-72 max-w-[85vw] h-full bg-rl-card border-r border-rl-border overflow-y-auto animate-slide-up' },
   visor:  { fundo: 'bg-black/85', painel: 'w-full h-full flex flex-col' },
+  tour:   { fundo: '', painel: 'w-full h-full outline-none' },
 }
 
 // Janelas abertas, a última por cima: o Esc é só dela.

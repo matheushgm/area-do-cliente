@@ -153,6 +153,8 @@ async function baixar(cfg, fonte, canal, contas, { de = null, ate = null } = {})
     e.status = r.status
     throw e
   }
+  // `npm run dev` não serve /api e responde a página do app com 200: viraria "zero dados" no cache.
+  if (r.headers.get('content-type')?.includes('text/html')) throw new Error(`${canal}: /api/dash-${fonte} não respondeu (use vercel dev)`)
   return cfg.parseCSV(await r.text())
 }
 

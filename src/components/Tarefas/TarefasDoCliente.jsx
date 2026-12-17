@@ -3,37 +3,18 @@
 // (todas ou uma) e o atalho para abrir a pasta no VertaTask. Views, filtros, painel da
 // tarefa e templates são os do VertaTask: mudou lá, muda aqui. A lista escolhida vai na URL
 // (?lista=), junto com ?view= e ?tarefa= da área.
-import { useCallback, useMemo, useRef, useState, useLayoutEffect } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ExternalLink, Loader2, RefreshCw, FolderX, CloudUpload } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { useToast } from '../../hooks/useToast'
+import { useAlturaAteOFim } from '../../hooks/useAlturaAteOFim'
 import { useTarefas } from '../../hooks/useTarefas'
 import { useVertaTask } from '../../hooks/useVertaTask'
 import Toast from '../UI/Toast'
 import { FOCO } from './Campos'
 import AreaTarefas from './AreaTarefas'
 import { useI18n } from '../../i18n'
-
-const MARGEM_INFERIOR = 24 // a mesma do py-6 da página do cliente
-const ALTURA_MIN = 480
-
-/** Altura que leva o elemento do ponto onde ele começa na página até o fim da tela. */
-function useAlturaAteOFim(ref) {
-  const [altura, setAltura] = useState(null)
-  useLayoutEffect(() => {
-    const medir = () => {
-      const el = ref.current
-      if (!el) return
-      const topo = el.getBoundingClientRect().top + window.scrollY
-      setAltura(Math.max(ALTURA_MIN, Math.round(window.innerHeight - topo - MARGEM_INFERIOR)))
-    }
-    medir()
-    window.addEventListener('resize', medir)
-    return () => window.removeEventListener('resize', medir)
-  }, [ref])
-  return altura
-}
 
 export default function TarefasDoCliente({ project }) {
   const { t: tr } = useI18n()
