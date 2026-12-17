@@ -841,7 +841,7 @@ import v3 from './vendor/i18n/v3.js'
 import v4 from './vendor/i18n/v4.js'
 import otimizacoes from './vendor/i18n/otimizacoes.js'
 import sugestoes from './vendor/i18n/sugestoes.js'
-import { abaInicialDe, acoesDoItem, metricaPrincipal, separarItens, sugestaoDaDecisao, tipoDoErro } from './vendor/otimizacoesTela.js'
+import { abaInicialDe, acoesDoItem, linkSeguro, metricaPrincipal, separarItens, sugestaoDaDecisao, tipoDoErro } from './vendor/otimizacoesTela.js'
 import { regraDaChave } from './vendor/otimizacoesAgente.js'
 registrar('v1', v1); registrar('v2', v2); registrar('v3', v3); registrar('v4', v4)
 registrar('otimizacoes', otimizacoes); registrar('sugestoes', sugestoes)
@@ -5601,7 +5601,7 @@ function otmOndeHTML(c) {
   return `<section><h4>${tt('sugestoes.ondeEsta')}</h4><dl class="otm-onde">
     ${niveis.map(([n, v]) => `<dt>${tt('sugestoes.niveis.' + n)}</dt><dd>${esc(v)}${n === 'anuncio' && c.adId ? ` <small title="${esc(tt('sugestoes.idAnuncioTitle'))}">ID ${esc(c.adId)}</small>` : ''}</dd>`).join('')}
     ${c.cid ? `<dt>CID</dt><dd>${esc(c.cid)} <small>${tt('sugestoes.coleNoSeletor')}</small></dd>` : ''}</dl>
-    <div class="otm-links">${c.url ? link(c.url, tt('sugestoes.abrirNo', { nome }), c.cid ? tt('sugestoes.abrirGoogleTitle', { cid: c.cid }) : tt('sugestoes.abrirTitle', { nome, nivel })) : ''}${c.link ? link(c.link, tt('sugestoes.abrirAnuncio')) : ''}</div></section>`
+    <div class="otm-links">${linkSeguro(c.url) ? link(c.url, tt('sugestoes.abrirNo', { nome }), c.cid ? tt('sugestoes.abrirGoogleTitle', { cid: c.cid }) : tt('sugestoes.abrirTitle', { nome, nivel })) : ''}${linkSeguro(c.link) ? link(c.link, tt('sugestoes.abrirAnuncio')) : ''}</div></section>`
 }
 
 function otmDecisaoHTML(d) {
@@ -5612,7 +5612,7 @@ function otmDecisaoHTML(d) {
     ${d.aprovada_por ? `<p>${esc(tt(d.status === 'recusada' ? 'otimizacoes.historico.reprovadaPor' : 'otimizacoes.historico.aprovadaPor', { nome: d.aprovada_por }))}${d.aprovada_em ? ' · ' + quando(d.aprovada_em) : ''}</p>` : ''}
     ${d.execucao_status === 'executada' ? `<p class="ok">${tt('otimizacoes.execucao.executada')} · ${quando(d.executada_em)}</p>` : ''}
     ${d.execucao_log?.erro_tarefa && !d.clickup_task_url ? `<p class="bad">${tt('otimizacoes.historico.semTarefa')}: ${esc(d.execucao_log.erro_tarefa)}</p>` : ''}
-    ${d.clickup_task_url ? `<a class="otm-link" href="${esc(d.clickup_task_url)}" target="_blank" rel="noopener noreferrer">${tt('otimizacoes.abrirAtividade')} ${ic('external','↗')}</a>` : ''}</section>`
+    ${linkSeguro(d.clickup_task_url) ? `<a class="otm-link" href="${esc(d.clickup_task_url)}" target="_blank" rel="noopener noreferrer">${tt('otimizacoes.abrirAtividade')} ${ic('external','↗')}</a>` : ''}</section>`
 }
 
 function otmDetalheHTML(item, u, pode) {
@@ -5662,7 +5662,7 @@ function otmInnerHTML(ch, client) {
   const v = otmItens(client, ch, escopo), aba = otmAba(u, v)
   const rows = rawRows(ch, client)
   const j = janelaAnalise(ch === 'meta' ? rows : [], ch === 'meta' ? [] : rows)
-  const aviso = u.aviso ? `<div class="otm-aviso ${u.aviso.tipo}" role="status"><span>${esc(u.aviso.texto)}${u.aviso.url ? ` <a class="otm-link" href="${esc(u.aviso.url)}" target="_blank" rel="noopener noreferrer">${esc(u.aviso.rotulo || tt('v3.otm.abrir'))} ${ic('external','↗')}</a>` : ''}</span><button class="otm-x" data-otm-fecha-aviso aria-label="${esc(tt('v3.otm.fechar'))}">✕</button></div>` : ''
+  const aviso = u.aviso ? `<div class="otm-aviso ${u.aviso.tipo}" role="status"><span>${esc(u.aviso.texto)}${linkSeguro(u.aviso.url) ? ` <a class="otm-link" href="${esc(u.aviso.url)}" target="_blank" rel="noopener noreferrer">${esc(u.aviso.rotulo || tt('v3.otm.abrir'))} ${ic('external','↗')}</a>` : ''}</span><button class="otm-x" data-otm-fecha-aviso aria-label="${esc(tt('v3.otm.fechar'))}">✕</button></div>` : ''
   // O que falta para decidir, em uma linha (só uma vez, no pé do painel).
   const nota = !pid ? tt('v3.otm.nota.semProjeto')
     : !dec?.ok ? (dec?.erro === 'login' ? tt('v3.otm.nota.semLogin') : tt('v3.otm.nota.erroLeitura', { erro: esc(dec?.erro || tt('v3.otm.nota.erro')) }))

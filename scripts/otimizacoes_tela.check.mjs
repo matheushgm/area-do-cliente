@@ -1,6 +1,6 @@
 // Self-check da tela /otimizacoes: node scripts/otimizacoes_tela.check.mjs
 import assert from 'node:assert/strict'
-import { abaInicialDe, acoesDoItem, agruparPorCliente, lerNumero, metricaPrincipal, separarItens, tipoDoErro } from '../src/lib/otimizacoesTela.js'
+import { abaInicialDe, acoesDoItem, agruparPorCliente, lerNumero, linkSeguro, metricaPrincipal, separarItens, tipoDoErro } from '../src/lib/otimizacoesTela.js'
 
 for (const [t, n] of [['R$ 1.234,56', 1234.56], ['R$ 1,234.56', 1234.56], ['R$ 8,22', 8.22], ['8,2%', 8.2], ['30%', 30], ['8.295', 8295], ['sem conversão', null], ['', null]]) assert.equal(lerNumero(t), n, t)
 
@@ -52,4 +52,6 @@ assert.equal(abaInicialDe({ aprovar: [], fazer: [1], erros: [1] }), 'fazer')
 const feito = { project_id: 'p', chave: 'meta:ad_sem_conv:9', status: 'aceita', execucao_status: 'executada', executada_em: new Date().toISOString() }
 const [f] = separarItens({ historico: [feito], vigentes: new Map(), analisados: new Set(['p']) }).agente
 assert.deepEqual([f.grupo, !!f.vencida], ['feito', false])
+assert.equal(linkSeguro('https://app.clickup.com/t/1'), 'https://app.clickup.com/t/1')
+for (const u of ['javascript:alert(1)', ' javascript:alert(1)', 'JaVaScRiPt:alert(1)//https://x', 'data:text/html,x', '', null, undefined]) assert.equal(linkSeguro(u), null, String(u))
 console.log('otimizacoes_tela: ok')

@@ -188,3 +188,6 @@ export function tipoDoErro(erro) {
   if (/não consegui ler/i.test(e)) return 'leitura'
   return null
 }
+
+/** Só http(s) vira link: estas URLs vêm do banco, e um "javascript:" gravado ali rodaria no clique. */
+export const linkSeguro = (url) => (/^https?:\/\//i.test(url || '') ? url : null)

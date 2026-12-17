@@ -2,7 +2,7 @@
 // Serve para sugestão pendente, pedido crítico, item do agente e linha do histórico.
 import { useState } from 'react'
 import { CheckCircle2, ExternalLink, Loader2 } from 'lucide-react'
-import { metricaPrincipal, tipoDoErro } from '../../lib/otimizacoesTela'
+import { linkSeguro, metricaPrincipal, tipoDoErro } from '../../lib/otimizacoesTela'
 import { useI18n } from '../../i18n'
 import Comentarios from './Comentarios'
 import { CANAL_LABEL, fmtDataHora, diasAtras, tituloAcao } from './comum'
@@ -68,13 +68,13 @@ function Onde({ c }) {
         )}
       </dl>
       <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2.5">
-        {c.url && (
+        {linkSeguro(c.url) && (
           <a href={c.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-13 font-semibold text-rl-purple hover:underline"
             title={c.cid ? t('sugestoes.abrirGoogleTitle', { cid: c.cid }) : t('sugestoes.abrirTitle', { nome, nivel: t(`sugestoes.nivelLink.${nivel}`) })}>
             {t('sugestoes.abrirNo', { nome })} <ExternalLink className="w-3.5 h-3.5" />
           </a>
         )}
-        {c.link && (
+        {linkSeguro(c.link) && (
           <a href={c.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-13 font-semibold text-rl-purple hover:underline">
             {t('sugestoes.abrirAnuncio')} <ExternalLink className="w-3.5 h-3.5" />
           </a>
@@ -158,7 +158,7 @@ export function Corpo({ item, nome, comentarios, onComentar, onAbrirCliente }) {
             {d.aprovada_por && <p>{t(d.status === 'recusada' ? 'otimizacoes.historico.reprovadaPor' : 'otimizacoes.historico.aprovadaPor', { nome: d.aprovada_por })}{d.aprovada_em ? ` · ${fmtDataHora(d.aprovada_em, locale)}` : ''}</p>}
             {d.execucao_status === 'executada' && <p className="text-rl-green flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> {t('otimizacoes.execucao.executada')} · {fmtDataHora(d.executada_em, locale)}</p>}
             {d.execucao_log?.erro_tarefa && !d.clickup_task_url && <p className="text-rl-red [overflow-wrap:anywhere]">{t('otimizacoes.historico.semTarefa')}: {d.execucao_log.erro_tarefa}</p>}
-            {d.clickup_task_url && <a href={d.clickup_task_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-rl-purple hover:underline">{t('otimizacoes.abrirAtividade')} <ExternalLink className="w-3.5 h-3.5" /></a>}
+            {linkSeguro(d.clickup_task_url) && <a href={d.clickup_task_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-rl-purple hover:underline">{t('otimizacoes.abrirAtividade')} <ExternalLink className="w-3.5 h-3.5" /></a>}
           </section>
         )}
 
