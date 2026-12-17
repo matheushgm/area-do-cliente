@@ -1,10 +1,12 @@
 import { useState, useMemo, useLayoutEffect, Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import AppSidebar, { lerRecolhida, definirRecolhida } from '../components/AppSidebar'
+import AppSidebar, { lerRecolhida, definirRecolhida, chaveDaRota } from '../components/AppSidebar'
 import RouteFallback from '../components/UI/RouteFallback'
 import OtimizacoesBridge from '../components/OtimizacoesBridge'
 import Toast from '../components/UI/Toast'
 import { useApp } from '../context/AppContext'
+import { useI18n } from '../i18n'
+import { useTituloAba } from '../hooks/useTituloAba'
 
 // Shell das páginas internas: monta a AppSidebar UMA vez em vez das 12 cópias
 // que cada página mantinha.
@@ -16,6 +18,10 @@ export default function AppLayout() {
   const { pathname } = useLocation()
   // Falha ou conflito ao gravar um projeto (AppContext.updateProject), em qualquer tela.
   const { avisoGravacao } = useApp()
+  // título padrão da aba = rótulo do item do menu; a página que sabe mais (cliente, lista) passa por cima
+  const { t } = useI18n()
+  const chaveTitulo = chaveDaRota(pathname)
+  useTituloAba([chaveTitulo && t(chaveTitulo)], { nivel: 0 })
   const emCliente = pathname.startsWith('/cliente/')
   // VertaTask (lista/quadro/calendário) também pede a largura toda.
   const emTarefas = pathname === '/tarefas' || pathname.startsWith('/tarefas/')

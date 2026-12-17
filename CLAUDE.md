@@ -108,6 +108,8 @@ As páginas com sidebar são filhas de `<Route element={<AppLayout/>}>`; nenhuma
 página do cliente) e não tem barra superior desde 2026-10-26: o "Voltar" divide a linha com o "Modo Apresentação" e o "Compartilhar" (só ícone) no topo da coluna esquerda (no mobile, voltar e menu ficam na barra do `ClientProfile`). Só
 `/cliente/novo` fica de fora — é um fluxo focado.
 
+**Título da aba e favicon (2026-12-17, pedido do Matheus):** `useTituloAba(partes, { contador })` (`src/hooks/useTituloAba.js`, regras em `src/lib/tituloAba.js`, self-check `node scripts/titulo_aba.check.mjs`): partes juntadas por " · ", cada uma com até 18 caracteres, cliente por `nomeCurto` (sem LTDA, até 2 palavras), `(n) ` na frente só onde há ação (Otimizações pendentes, Intake), sem "Verta" no fim. O `AppLayout` põe o rótulo do item do menu (`chaveDaRota` da `AppSidebar`); a página que sabe mais passa por cima: Clientes · Churn, cliente · seção, VertaTask (tarefa aberta, pasta · lista, Minhas), Colaboradores e a conta aberta no Dashboard de Tráfego (o viewer avisa por `postMessage` `dash-conta` no `saveNav`). Sem nada, "Verta". Rótulos curtos no dicionário `tituloAba`. O VertaTask (`/tarefas` e `/vertatask/*`) troca o favicon para `public/vertatask-icone.svg` com `useFavicon`; o ícone do VertaTask é `public/vertatask-icone.svg` (marca) e `VertaTaskIcon` (traço, no menu).
+
 **Convenções do escuro no dashboard** (nasceram de uma auditoria de contraste):
 `--dt-on-fill` é o texto sobre controle preenchido — era `rgb(var(--rl-card))`, que no
 claro calha de ser branco mas no escuro vira a cor do card e some. `--dt-tint-08/10/12`

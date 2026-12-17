@@ -487,7 +487,7 @@ export function PedidoFormulario({ token, portal, embedded = false, onEnviado, o
             onVoltar && <button type="button" onClick={onVoltar} className="inline-flex items-center gap-1.5 text-sm font-semibold text-rl-muted hover:text-rl-text"><ArrowLeft className="w-4 h-4" /> {t('pedido.minhasSolicitacoes')}</button>
           ) : (
             <>
-              <img src="/vertatask-simbolo.png" alt="" className="w-7 h-7" />
+              <img src="/verta/simbolo.png" alt="" className="w-7 h-7" />
               <div className="min-w-0">
                 <p className="text-2xs font-bold uppercase tracking-[0.14em] text-rl-purple">{t('pedido.marca')}</p>
                 {info?.empresa && <p className="text-sm text-rl-muted truncate">{info.empresa}</p>}

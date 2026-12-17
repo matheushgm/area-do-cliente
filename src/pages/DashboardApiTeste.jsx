@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react'
 import { useLocation, useOutletContext } from 'react-router-dom'
 import { Menu } from 'lucide-react'
 import { useI18n } from '../i18n'
+import { useTituloAba } from '../hooks/useTituloAba'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Dashboard de Tráfego — alimentado pelas APIs de Meta + Google. A tela em si
@@ -17,6 +19,15 @@ export default function DashboardApiTeste() {
   // compartilhar de ProjectTrafficDashboard monta. Antes a query morria no
   // redirect /dashboard → /dashboard-teste e o link chegava sem contexto.
   const viewerSrc = `/dash-teste/viewer.html${search}`
+
+  // título da aba: a conta aberta no viewer, que avisa a cada tela (saveNav do viewer.html)
+  const [conta, setConta] = useState(null)
+  useEffect(() => {
+    const ouvir = (e) => { if (e.origin === window.location.origin && e.data?.tipo === 'dash-conta') setConta(e.data.conta ? e.data : null) }
+    window.addEventListener('message', ouvir)
+    return () => window.removeEventListener('message', ouvir)
+  }, [])
+  useTituloAba(conta ? [conta.conta, conta.canal === 'google' ? 'Google' : 'Meta'] : [t('dados.dashboard')])
 
   return (
     <>

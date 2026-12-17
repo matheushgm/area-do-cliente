@@ -1,0 +1,22 @@
+// Rótulos curtos do título da aba do navegador (src/lib/tituloAba.js): cada um cabe em ~15 caracteres.
+export default {
+  clientes: 'Clientes',
+  novos: 'Novos',
+  churn: 'Churn',
+  onboarding: 'Onboarding',
+  ativos: 'Ativos',
+  crescimento: 'Crescimento',
+  minhas: 'Minhas tarefas',
+  todas: 'Todas as tarefas',
+  pessoal: 'Lista pessoal',
+  intake: 'Intake',
+  templates: 'Templates',
+  analytics: 'Analytics',
+  horas: 'Horas',
+  sincronizacao: 'Sincronização',
+  atividades: 'Atividades',
+  otimizacoes: 'Otimizações',
+  colaboradores: 'Colaboradores',
+  trafego: 'Tráfego',
+  funil: 'Funil',
+}

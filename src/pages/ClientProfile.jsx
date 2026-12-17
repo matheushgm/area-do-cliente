@@ -60,6 +60,8 @@ import PendingAdsBanner from '../components/Debriefing/PendingAdsBanner'
 import JornadaModule from '../components/Jornada/JornadaModule'
 import CompartilhamentoModule from '../components/CompartilhamentoModule'
 import { exportOnboardingPDF, exportProdutoServicoPDF } from '../utils/exportPDF'
+import { useTituloAba } from '../hooks/useTituloAba'
+import { nomeCurto } from '../lib/tituloAba'
 
 // ─── Momento ──────────────────────────────────────────────────────────────────
 
@@ -1435,6 +1437,9 @@ export default function ClientProfile({ project: projectProp, section, onSection
   const menus = montarMenu(NAV_ITEMS)
   const chaveAtiva = activeSection === 'hub' ? `aba:${abaHub}` : activeSection
   const noMenu = localizarNoMenu(menus, chaveAtiva)
+  // título da aba: nome curto + seção (a visão geral é só o nome); as seções de nome longo têm rótulo curto
+  const SECAO_CURTA = { trafego: 'tituloAba.trafego', resultados: 'tituloAba.funil' }
+  useTituloAba([nomeCurto(project.companyName) || t('cliente.clienteFallback'), chaveAtiva !== 'aba:resumo' && (SECAO_CURTA[chaveAtiva] ? t(SECAO_CURTA[chaveAtiva]) : noMenu?.item.label)])
   const contagensMenu = {
     'aba:sugestoes': sugestoesHub.pendentes.length,
     'aba:anotacoes': hub.timeline.filter((i) => i.kind === 'anotacao').length,

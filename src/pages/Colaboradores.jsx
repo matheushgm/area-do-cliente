@@ -9,6 +9,7 @@ import { BOTAO_NAVY, Esqueleto, FUNDO } from '../components/Inicial/bento'
 import VisaoTime from '../components/Colaboradores/VisaoTime'
 import PerfilColaborador from '../components/Colaboradores/PerfilColaborador'
 import VisoesInicial from '../components/Inicial/VisoesInicial'
+import { useTituloAba } from '../hooks/useTituloAba'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Colaboradores: uma das visualizações da página Inicial (a outra é Resultados, em `/`; o
@@ -46,6 +47,7 @@ export default function Colaboradores() {
   // Ordem da daily: alfabética (não muda no meio da reunião), com o perfil "Cliente" por último.
   const ordem = useMemo(() => [...pessoas.filter((p) => !p.externo), ...pessoas.filter((p) => p.externo)], [pessoas])
   const pessoa = id ? ordem.find((p) => p.id === id) || null : null
+  useTituloAba([pessoa?.nome, t('tituloAba.colaboradores')])
 
   // ← → passam para a pessoa anterior / próxima; Esc volta para o time.
   useEffect(() => {

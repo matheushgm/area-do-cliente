@@ -6,11 +6,13 @@ import { Link } from 'react-router-dom'
 import MarkdownView from '../components/Editor/MarkdownView'
 import { useI18n } from '../i18n'
 import { EMPRESA } from '../lib/empresa'
+import { useFavicon, FAVICON_VERTATASK } from '../hooks/useFavicon'
 
 const DOCS = ['privacidade', 'termos', 'suporte']
 
 export default function VertaTaskLegal({ doc }) {
   const { t, locale } = useI18n()
+  useFavicon(FAVICON_VERTATASK)
   const atual = DOCS.includes(doc) ? doc : 'privacidade'
   const data = new Date(`${EMPRESA.atualizado}T12:00:00`).toLocaleDateString(locale, { day: '2-digit', month: 'long', year: 'numeric' })
 
@@ -19,7 +21,7 @@ export default function VertaTaskLegal({ doc }) {
       <header className="border-b border-rl-border">
         <div className="max-w-3xl mx-auto px-5 py-4 flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="flex items-center gap-2.5 mr-auto">
-            <img src="/vertatask-simbolo.png" alt="" className="w-7 h-7" />
+            <img src="/vertatask-icone.svg" alt="" className="w-7 h-7" />
             <span className="font-semibold">{t('vertataskLegal.marca')}</span>
           </div>
           <nav className="flex gap-1 text-sm">

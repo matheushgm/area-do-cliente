@@ -1975,6 +1975,8 @@ function squadsForChannels(channels, P) {
 const NAV_KEY = 'rl_dashteste_nav'
 function saveNav() {
   if (SHARED || EMBED) return
+  // título da aba no app (DashboardApiTeste.jsx): a conta aberta, ou nenhuma na lista
+  if (window.parent !== window) window.parent.postMessage({ tipo: 'dash-conta', conta: state.openClient?.client || null, canal: state.openClient?.channel || null }, location.origin)
   try {
     localStorage.setItem(NAV_KEY, JSON.stringify({
       channel: state.channel, days: state.days, from: state.from, to: state.to, search: state.search, squad: state.squad,

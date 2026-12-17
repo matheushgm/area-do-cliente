@@ -33,6 +33,9 @@ import { FOCO } from '../components/Tarefas/Campos'
 import { urlClickUpPasta, urlClickUpLista } from '../lib/tarefas'
 import AreaTarefas, { lerPref, gravarPref, useLarguraDoConteudo } from '../components/Tarefas/AreaTarefas'
 import { useI18n, t as tr } from '../i18n'
+import { useFavicon, FAVICON_VERTATASK } from '../hooks/useFavicon'
+import { useTituloAba } from '../hooks/useTituloAba'
+import { nomeCurto } from '../lib/tituloAba'
 
 // Sincronização incremental com o ClickUp (api/tarefas-sync.js): botão na barra e disparo
 // automático ao abrir a página. Com o webhook entregando, a rodada de 30 em 30 min quase não
@@ -138,6 +141,7 @@ export default function Tarefas() {
   const [params, setParams] = useSearchParams()
   const t = useTarefas(user)
   const vt = useVertaTask(user)
+  useFavicon(FAVICON_VERTATASK)
 
   const conteudoRef = useRef(null)
   const largura = useLarguraDoConteudo(conteudoRef)
@@ -289,6 +293,18 @@ export default function Tarefas() {
   const pastaSel = sel.tipo === 'pasta' ? t.pastasMap.get(sel.id) : sel.tipo === 'lista' ? t.pastasMap.get(t.listasMap.get(sel.id)?.pasta_id) : null
   const listaSel = sel.tipo === 'lista' ? t.listasMap.get(sel.id) : null
   const listaPessoalAberta = !!listaSel?.dono_id
+
+  // título da aba: tarefa aberta > seção > pasta · lista > Minhas/Todas; Intake com os pendentes na frente
+  const tarefaAberta = !aba ? t.itens[params.get('tarefa')] : null
+  const ABA_TITULO = { horas: 'horas', intake: 'intake', templates: 'templates', analytics: 'analytics', sincronizacao: 'sincronizacao', atividades: 'atividades' }
+  useTituloAba(
+    tarefaAberta ? [tarefaAberta.titulo]
+      : aba ? [tt(`tituloAba.${ABA_TITULO[aba]}`)]
+        : listaPessoalAberta ? [tt('tituloAba.pessoal')]
+          : pastaSel ? [nomeCurto(pastaSel.nome), listaSel?.nome]
+            : [tt(sel.tipo === 'todas' ? 'tituloAba.todas' : 'tituloAba.minhas')],
+    { contador: aba === 'intake' ? vt.intakePendentes.length : 0 },
+  )
 
   const cabecalho = (api) => (
     <header className="min-h-[56px] shrink-0 flex items-center justify-between gap-3 px-6 py-2 border-b border-ln-ink/[0.08]">

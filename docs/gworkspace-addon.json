@@ -5,7 +5,7 @@
   "addOns": {
     "common": {
       "name": "VertaTask",
-      "logoUrl": "https://app.revenuelab.com.br/vertatask-simbolo.png"
+      "logoUrl": "https://app.revenuelab.com.br/vertatask-app.png"
     },
     "docs": {
       "linkPreviewTriggers": [
@@ -16,7 +16,7 @@
           ],
           "labelText": "Tarefa do VertaTask",
           "localizedLabelText": { "en": "VertaTask task" },
-          "logoUrl": "https://app.revenuelab.com.br/vertatask-simbolo.png"
+          "logoUrl": "https://app.revenuelab.com.br/vertatask-app.png"
         }
       ]
     }

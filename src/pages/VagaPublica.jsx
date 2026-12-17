@@ -162,7 +162,7 @@ export default function VagaPublica() {
     <div className="min-h-screen bg-rl-bg text-rl-text" style={{ fontFamily: "'Manrope', system-ui, sans-serif", colorScheme: 'light' }}>
       <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:py-10">
         <header className="flex items-center gap-2.5 mb-6">
-          <img src="/vertatask-simbolo.png" alt="" className="w-7 h-7" />
+          <img src="/verta/simbolo.png" alt="" className="w-7 h-7" />
           <p className="text-2xs font-bold uppercase tracking-[0.14em] text-rl-purple">{t('vaga.marca')}</p>
           {triagem && !enviado && <p className="ml-auto text-xs font-semibold text-rl-muted tabular-nums">{t('vaga.progresso', { ok: respondidas[0], total: respondidas[1] })}</p>}
         </header>

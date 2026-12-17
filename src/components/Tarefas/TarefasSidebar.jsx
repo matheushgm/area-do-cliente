@@ -179,7 +179,7 @@ export default function TarefasSidebar({
   const conteudo = (
     <div className="flex flex-col h-full">
       <div className="flex items-center gap-2.5 px-[18px] pt-[18px] pb-3">
-        <img src="/vertatask-simbolo.png" alt="" className="w-[26px] h-[26px]" />
+        <img src="/vertatask-icone.svg" alt="" className="w-[26px] h-[26px]" />
         <span className="vt-display font-bold text-lg text-ln-t1 tracking-tight">Verta<span className="font-medium text-ln-accent">Task</span></span>
         <button type="button" onClick={onFechar} className="ln-iconbtn md:hidden ml-auto" aria-label={t('comum.fechar')}><X className="w-4 h-4" /></button>
       </div>

@@ -26,6 +26,7 @@ import OtimizacoesBanner from '../components/Dashboard/OtimizacoesBanner'
 import { useI18n } from '../i18n'
 import Kpi from '../components/UI/Kpi'
 import EmptyState from '../components/UI/EmptyState'
+import { useTituloAba } from '../hooks/useTituloAba'
 
 // Base comum dos chips da lista (squad, risco, momento): mesma altura, raio e corpo.
 const CHIP = 'inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full text-2xs font-semibold whitespace-nowrap max-w-full'
@@ -700,6 +701,9 @@ export default function Dashboard() {
     setSearchParams(q, { replace: true })
   }
   const filter = searchParams.get('lista') || 'all'  // 'all' | 'onboarding' | 'active' | accountId
+  const ROTULO_LISTA = { novos: 'novos', churn: 'churn', onboarding: 'onboarding', active: 'ativos' }
+  const rotuloLista = emCrescimento ? 'crescimento' : ROTULO_LISTA[filter]
+  useTituloAba([t('tituloAba.clientes'), rotuloLista && t(`tituloAba.${rotuloLista}`)])
   const [squadFilter, setSquadFilter] = useState('all') // 'all' | squadId
   const [riskFilter, setRiskFilter] = useState('all') // 'all' | 'em_risco' | 'neutro' | 'saudavel'
   const [momentoFilter, setMomentoFilter] = useState('all') // 'all' | momento value

@@ -5,13 +5,14 @@ import { useApp } from '../context/AppContext'
 import { useTheme } from '../hooks/useTheme'
 import { useI18n, IDIOMAS } from '../i18n'
 import Modal from './UI/Modal'
+import VertaTaskIcon from './UI/VertaTaskIcon'
 import { canViewSquadsReport } from '../lib/utils'
 import NotificacoesModal from './NotificacoesModal'
 import { baseProjectsOf, sidebarCounts } from '../lib/dashboardCounts'
 import { Sparkles,
   Layers, Home,
   LogOut, Cloud, Loader2,
-  X, UserCog, Bell, BookOpen, Library, ExternalLink, GitFork, CheckSquare, BarChart3, DollarSign,
+  X, UserCog, Bell, BookOpen, Library, ExternalLink, GitFork, BarChart3, DollarSign,
   Sun, Moon, Clapperboard, Timer, Layout, PanelLeftClose, PanelLeftOpen, Waypoints, Users2,
   ChevronUp, ChevronDown, Wrench, Percent, Globe, Languages, TrendingUp, Briefcase, FlaskConical,
 } from 'lucide-react'
@@ -77,7 +78,7 @@ const NAV_SECTIONS = [
     label: 'sidebar.secoes.operacao',
     items: [
       { id: 'otimizacoes', label: 'sidebar.itens.otimizacoes', Icon: Sparkles,      type: 'route', to: '/otimizacoes' },
-      { id: 'tarefas',     label: 'sidebar.itens.vertatask', Icon: CheckSquare,   type: 'route', to: '/tarefas' },
+      { id: 'tarefas',     label: 'sidebar.itens.vertatask', Icon: VertaTaskIcon, type: 'route', to: '/tarefas' },
       // Grupo com dropdown. Novas ferramentas entram em `children` e aparecem
       // no mesmo dropdown.
       { id: 'ferramentas', label: 'sidebar.itens.ferramentas', Icon: Wrench,        type: 'group', children: [
@@ -116,6 +117,21 @@ const NAV_SECTIONS = [
     ],
   },
 ]
+
+// Chave do rótulo do item do menu que corresponde à rota: título padrão da aba (AppLayout).
+// Vale a rota mais longa que casa; '/' só casa exatamente.
+export function chaveDaRota(pathname) {
+  const itens = [...NAV_ITEMS, ...NAV_SECTIONS.flatMap((s) => s.items.flatMap((i) => [i, ...(i.children || [])]))]
+  let achado = null
+  for (const it of itens) {
+    for (const to of [it.to, ...(it.tambem || [])]) {
+      if (!to) continue
+      const casa = to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`)
+      if (casa && (!achado || to.length > achado.to.length)) achado = { to, label: it.label }
+    }
+  }
+  return achado?.label || null
+}
 
 // Os rótulos acima são chaves do i18n; aqui viram texto no idioma atual.
 const traduzItem = (t) => (it) => ({

@@ -21,6 +21,7 @@ import { useI18n } from '../i18n'
 import { cliente } from '../routes/paths'
 import Toast from '../components/UI/Toast'
 import { useToast } from '../hooks/useToast'
+import { useTituloAba } from '../hooks/useTituloAba'
 
 const PRI_CLS = {
   urgente: 'bg-rl-red/10 text-rl-red border-rl-red/30',
@@ -552,6 +553,7 @@ export default function Otimizacoes() {
   // 20 dias: o motor usa 7 + 7 anteriores (igual à home, que já carrega isso)
   const dash = useDashboardData({ source: 'api', dias: 20, status: true })
   const sg = useSugestoesGlobais(dash)
+  useTituloAba([t('tituloAba.otimizacoes')], { contador: sg.pendentes.length })
   const [tab, setTab] = useState('pendentes')
   const [busca, setBusca] = useState('')
   const [prioridade, setPrioridade] = useState('todas')
