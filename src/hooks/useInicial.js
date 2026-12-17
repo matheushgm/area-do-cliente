@@ -48,7 +48,7 @@ export function useInicial() {
         return
       }
       const hoje = hojeSP()
-      const [contas, metas, planos, rois, sugestoes, criticas] = await Promise.all([
+      const [contas, metas, planos, rois, sugestoes] = await Promise.all([
         supabase.from('dashboard_accounts_public').select('account_name,project_id,hidden'),
         supabase.from('cpl_targets_public').select('project_id,cpl_target'),
         supabase.from('campaign_plans').select('project_id,answers,created_at').order('created_at', { ascending: false }),
@@ -59,7 +59,6 @@ export function useInicial() {
           .gte('executada_em', somaDias(hoje, -30))
           .order('executada_em', { ascending: false })
           .limit(400),
-        supabase.from('projeto_sugestoes').select('project_id').eq('status', 'critica'),
       ])
       for (const r of [contas, metas, planos, rois, sugestoes]) if (r.error) throw r.error
 
@@ -89,7 +88,6 @@ export function useInicial() {
           planoDe,
           roiDe: maisRecente(rois.data),
           sugestoes: sugestoes.data || [],
-          criticas: (criticas.data || []).map((r) => r.project_id),
         },
       })
     } catch (e) {

@@ -40,7 +40,6 @@ export default {
     iframeTitulo: 'Dashboard de Tráfego · {conta}',
   },
   toast: {
-    descartada: 'Sugestão descartada por 14 dias',
     atualizado: 'Registro atualizado',
     anotacaoSalva: 'Anotação salva',
     otimizacaoRegistrada: 'Otimização registrada',

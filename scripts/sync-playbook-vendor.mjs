@@ -1,4 +1,4 @@
-// Gera public/dash-teste/vendor/playbookSugestoes.js (e vendor/playbookTextos.js, vendor/dashCache.js) a partir do app
+// Gera public/dash-teste/vendor/playbookSugestoes.js (e vendor/playbookTextos.js, dashCache.js, otimizacoes*.js, i18n/otimizacoes.js, i18n/sugestoes.js) a partir do app
 // (src/lib/playbookSugestoes.js). O viewer do dashboard é HTML estático em
 // public/ e não passa pelo Vite, então não consegue importar de src/: ele usa
 // esta cópia. Roda sozinha no `npm run dev` e no `npm run build` (pre-hooks),
@@ -54,4 +54,27 @@ try { cacheAtual = readFileSync(cacheDestino, 'utf8') } catch { /* primeira gera
 if (cacheAtual !== cacheSaida) {
   writeFileSync(cacheDestino, cacheSaida)
   console.log('sync-playbook-vendor: vendor/dashCache.js atualizado')
+}
+
+// Regras da tela de otimizações (src/lib/otimizacoesTela.js e otimizacoesAgente.js): os imports já são
+// relativos e com extensão, então vão como estão. Os textos são os mesmos da Central: os dicionários
+// `otimizacoes` e `sugestoes` do app, no formato do viewer ({ pt, en }).
+function copiar(destinoRel, conteudo) {
+  const alvo = join(raiz, 'public/dash-teste/vendor', destinoRel)
+  let antes = null
+  try { antes = readFileSync(alvo, 'utf8') } catch { /* primeira geração */ }
+  if (antes === conteudo) return
+  writeFileSync(alvo, conteudo)
+  console.log(`sync-playbook-vendor: vendor/${destinoRel} atualizado`)
+}
+for (const nome of ['otimizacoesTela.js', 'otimizacoesAgente.js']) {
+  copiar(nome, cabecalho.replace('playbookSugestoes.js a', `${nome} a`).replace('src/lib/playbookSugestoes.js', `src/lib/${nome}`) + readFileSync(join(raiz, 'src/lib', nome), 'utf8'))
+}
+for (const ns of ['otimizacoes', 'sugestoes']) {
+  const ler = (lang) => {
+    const txt = readFileSync(join(raiz, `src/i18n/locales/${lang}/${ns}.js`), 'utf8')
+    if (/^\s*import\s/m.test(txt) || !txt.includes('export default {')) throw new Error(`sync-playbook-vendor: ${lang}/${ns}.js precisa ser só um objeto, sem imports`)
+    return txt.replace('export default {', `const ${lang} = {`)
+  }
+  copiar(`i18n/${ns}.js`, cabecalho.replace('src/lib/playbookSugestoes.js', `src/i18n/locales/{pt,en}/${ns}.js`) + `${ler('pt')}\n${ler('en')}\nexport default { pt, en }\n`)
 }

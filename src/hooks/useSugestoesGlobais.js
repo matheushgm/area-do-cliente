@@ -1,4 +1,5 @@
-// Sugestões do playbook de TODOS os clientes numa lista só (página /otimizacoes).
+// Sugestões do playbook de TODOS os clientes numa lista só (página /otimizacoes) ou, com
+// `{ projectId }`, de um cliente (aba Sugestões da página dele).
 //
 // Reaproveita o mesmo motor da página do cliente (`gerarSugestoesProjeto`):
 // lê o dash_insights das contas vinculadas a algum projeto (20 dias, como a
@@ -44,7 +45,44 @@ export function linhaDecisao(sug, status, { projectId, user, motivo = null, extr
   }
 }
 
-export function useSugestoesGlobais(dash) {
+const autor = (user) => user?.name || user?.email || null
+// Aba Aprovar: aprovar põe na fila do agente; reprovar vira recusa com motivo.
+export const patchAprovar = (user) => ({ status: 'aceita', execucao_status: 'pendente', aprovada_por: autor(user), aprovada_em: new Date().toISOString() })
+export const patchReprovar = (user, motivo) => ({ status: 'recusada', execucao_status: null, motivo, aprovada_por: autor(user), aprovada_em: new Date().toISOString() })
+// Tarefa criada para uma decisão que já existia: sai da fila do agente e das falhas.
+export const patchTarefa = (d, r) => ({
+  clickup_task_id: r?.taskId || null, clickup_task_url: r?.url || null, atividade_id: r?.registro?.id || null,
+  execucao_status: 'manual', execucao_log: { ...(d.execucao_log || {}), erro_tarefa: undefined },
+})
+
+export async function gravarPatch(id, patch) {
+  const { data, error } = await supabase.from('projeto_sugestoes').update(patch).eq('id', id).select().single()
+  if (error) throw new Error(error.message)
+  return data
+}
+export async function gravarComentario(user, projectId, chave, texto) {
+  const linha = { project_id: projectId, chave, autor_tipo: 'pessoa', autor_id: user?.id || null, autor_nome: autor(user), texto }
+  const { data, error } = await supabase.from('projeto_sugestoes_comentarios').insert(linha).select().single()
+  if (error) throw new Error(error.message)
+  return data
+}
+// Pedido crítico ou erro que a regra não sugere mais: sai da frente e fica no histórico. Como "adiada"
+// com validade de hoje, a sugestão volta sozinha se a regra disparar de novo. O filtro de status
+// protege o que alguém aprovou ou resolveu nesse meio-tempo.
+export async function gravarArquivadas(user, ids, motivo) {
+  const { data, error } = await supabase.from('projeto_sugestoes')
+    .update({ status: 'descartada', execucao_status: null, valida_ate: hojeISO(), motivo, decidida_em: new Date().toISOString(), decidida_por: autor(user) })
+    .in('id', ids)
+    .or('status.eq.critica,execucao_status.in.(erro,bloqueada)')
+    .select()
+  if (error) throw new Error(error.message)
+  return data
+}
+
+// Preview sem login (/dev/hub): decisões fictícias, sem ler o banco.
+const devFixture = () => (import.meta.env.DEV && typeof window !== 'undefined' ? window.__DEV_HUB?.hub : null)
+
+export function useSugestoesGlobais(dash, { projectId = null } = {}) {
   const { user, projects } = useApp()
   // O texto das sugestões é gerado no idioma da tela: trocar o idioma regera.
   const { t, lang, locale } = useI18n()
@@ -55,38 +93,37 @@ export function useSugestoesGlobais(dash) {
   // Não liga o loading aqui (o effect inicial já começa com true); o botão
   // "Recarregar" usa `recarregarDecisoes`, que liga antes de chamar.
   const carregarDecisoes = useCallback(async () => {
+    const fx = devFixture()
+    if (fx) { setDecisoes(fx.sugestoesStatus || []); setLoadingDecisoes(false); return }
     if (!supabase) return
-    const { data, error } = await supabase
-      .from('projeto_sugestoes')
-      .select('*')
-      .order('decidida_em', { ascending: false })
-      .limit(2000)
+    let q = supabase.from('projeto_sugestoes').select('*').order('decidida_em', { ascending: false }).limit(2000)
+    if (projectId) q = q.eq('project_id', projectId)
+    const { data, error } = await q
     if (error) setErro(error.message)
     else setDecisoes(data || [])
     setLoadingDecisoes(false)
-  }, [])
+  }, [projectId])
 
   useEffect(() => { carregarDecisoes() }, [carregarDecisoes])
 
   // Comentários por sugestão (migration 137), do time e do agente. Chave = project_id|chave.
   const [comentarios, setComentarios] = useState([])
   const carregarComentarios = useCallback(async () => {
-    if (!supabase) return
-    const { data, error } = await supabase
-      .from('projeto_sugestoes_comentarios')
-      .select('*')
-      .order('created_at', { ascending: true })
-      .limit(5000)
+    if (!supabase || devFixture()) return
+    let q = supabase.from('projeto_sugestoes_comentarios').select('*').order('created_at', { ascending: true }).limit(5000)
+    if (projectId) q = q.eq('project_id', projectId)
+    const { data, error } = await q
     if (!error) setComentarios(data || [])
-  }, [])
+  }, [projectId])
   useEffect(() => {
     carregarComentarios()
-    if (!supabase) return
+    if (!supabase || devFixture()) return
     let timer = null
+    const filtro = projectId ? { filter: `project_id=eq.${projectId}` } : {}
     // Tempo real: o agente responde de hora em hora e o time vê sem recarregar.
     const canal = supabase
-      .channel('otimizacoes-comentarios')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'projeto_sugestoes_comentarios' }, (ev) => {
+      .channel(`otimizacoes-comentarios${projectId ? `-${projectId}` : ''}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'projeto_sugestoes_comentarios', ...filtro }, (ev) => {
         setComentarios((prev) => {
           if (ev.eventType === 'DELETE') return prev.filter((c) => c.id !== ev.old?.id)
           const sem = prev.filter((c) => c.id !== ev.new.id)
@@ -94,13 +131,13 @@ export function useSugestoesGlobais(dash) {
         })
       })
       // Decisões gravadas pelo agente chegam em rajada: relê uma vez, 2 s depois da última.
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'projeto_sugestoes' }, () => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'projeto_sugestoes', ...filtro }, () => {
         clearTimeout(timer)
         timer = setTimeout(() => carregarDecisoes(), 2000)
       })
       .subscribe()
     return () => { clearTimeout(timer); supabase.removeChannel(canal) }
-  }, [carregarComentarios, carregarDecisoes])
+  }, [carregarComentarios, carregarDecisoes, projectId])
   const comentariosPorChave = useMemo(() => {
     const m = new Map()
     for (const c of comentarios) {
@@ -111,9 +148,7 @@ export function useSugestoesGlobais(dash) {
     return m
   }, [comentarios])
   const comentar = useCallback(async (projectId, chave, texto) => {
-    const linha = { project_id: projectId, chave, autor_tipo: 'pessoa', autor_id: user?.id || null, autor_nome: user?.name || user?.email || null, texto }
-    const { data, error } = await supabase.from('projeto_sugestoes_comentarios').insert(linha).select().single()
-    if (error) throw new Error(error.message)
+    const data = await gravarComentario(user, projectId, chave, texto)
     setComentarios((prev) => (prev.some((c) => c.id === data.id) ? prev : [...prev, data]))
     return data
   }, [user])
@@ -143,6 +178,13 @@ export function useSugestoesGlobais(dash) {
     }
     return out
   }, [porProjeto, dash.accounts, dash.metaStatus, lang]) // eslint-disable-line react-hooks/exhaustive-deps -- lang: o motor lê o idioma na hora, então regera o texto na troca
+
+  // "project_id|chave" → sugestão, de tudo que as regras sugerem hoje, decidido ou não. null enquanto o dash (linhas ou
+  // orçamentos) não chegou inteiro: sem isso uma leitura incompleta faria pedido válido parecer vencido.
+  const vigentes = useMemo(
+    () => (dash.loading || dash.error || !dash.metaStatus ? null : new Map(todas.map((s) => [`${s.projectId}|${s.chave}`, s]))),
+    [todas, dash.loading, dash.error, dash.metaStatus],
+  )
 
   const hoje = hojeISO()
   const statusPorChave = useMemo(() => {
@@ -191,21 +233,20 @@ export function useSugestoesGlobais(dash) {
 
   // Atualiza campos de uma decisão já gravada (ex.: anexar a tarefa do ClickUp numa nova tentativa)
   const atualizarDecisao = useCallback(async (d, patch) => {
-    const { data, error } = await supabase.from('projeto_sugestoes').update(patch).eq('id', d.id).select().single()
-    if (error) throw new Error(error.message)
+    const data = await gravarPatch(d.id, patch)
     setDecisoes((prev) => prev.map((x) => (x.id === d.id ? data : x)))
     return data
   }, [])
 
-  // Aba Crítico: aprovar põe na fila do agente; reprovar vira recusa com motivo.
-  const aprovarCritica = useCallback((d) => atualizarDecisao(d, {
-    status: 'aceita', execucao_status: 'pendente',
-    aprovada_por: user?.name || user?.email || null, aprovada_em: new Date().toISOString(),
-  }), [atualizarDecisao, user])
-  const reprovarCritica = useCallback((d, motivo) => atualizarDecisao(d, {
-    status: 'recusada', execucao_status: null, motivo,
-    aprovada_por: user?.name || user?.email || null, aprovada_em: new Date().toISOString(),
-  }), [atualizarDecisao, user])
+  const aprovarCritica = useCallback((d) => atualizarDecisao(d, patchAprovar(user)), [atualizarDecisao, user])
+  const reprovarCritica = useCallback((d, motivo) => atualizarDecisao(d, patchReprovar(user, motivo)), [atualizarDecisao, user])
+
+  const arquivar = useCallback(async (ids, motivo) => {
+    const data = await gravarArquivadas(user, ids, motivo)
+    const novas = new Map(data.map((d) => [d.id, d]))
+    setDecisoes((prev) => prev.map((x) => novas.get(x.id) || x))
+    return data.length
+  }, [user])
 
   const reabrir = useCallback(async (d) => {
     const { error } = await supabase.from('projeto_sugestoes').delete().eq('id', d.id)
@@ -224,7 +265,7 @@ export function useSugestoesGlobais(dash) {
 
   return {
     grupos, pendentes, historico, criticas, decidir, atualizarDecisao, reabrir, recarregarDecisoes,
-    aprovarCritica, reprovarCritica, comentariosPorChave, comentar,
+    aprovarCritica, reprovarCritica, arquivar, vigentes, comentariosPorChave, comentar,
     loading: dash.loading || loadingDecisoes, erro: erro || dash.error,
     clientesComDados: porProjeto.size,
     projetosComDados: porProjeto,   // Map projectId → linhas (quem tem conta vinculada no dash)

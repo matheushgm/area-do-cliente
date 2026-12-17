@@ -1,16 +1,20 @@
 // Atalho da home pra central /otimizacoes: quantas sugestões do playbook
-// estão pendentes, em quantos clientes, e os 3 clientes mais urgentes.
+// esperam uma pessoa (a aba Fazer), em quantos clientes, e os 3 clientes mais urgentes.
 import { Sparkles, ChevronRight, Loader2 } from 'lucide-react'
 import { useSugestoesGlobais } from '../../hooks/useSugestoesGlobais'
+import { agruparPorCliente, separarItens } from '../../lib/otimizacoesTela'
 import { useI18n } from '../../i18n'
 
 export default function OtimizacoesBanner({ dash, onAbrir }) {
   const { t } = useI18n()
   const sg = useSugestoesGlobais(dash)
-  const n = sg.pendentes.length
-  const urgentes = sg.pendentes.filter((s) => s.prioridade === 'urgente').length
+  const { fazer } = separarItens({ pendentes: sg.pendentes, historico: sg.historico })
+  const nomes = new Map(sg.grupos.map((g) => [g.projectId, g.nome]))
+  const grupos = agruparPorCliente(fazer, (i) => i.d?.nomeCliente || nomes.get(i.projectId) || '')
+  const n = fazer.length
+  const urgentes = fazer.filter((i) => i.s.prioridade === 'urgente').length
   if (!sg.loading && n === 0) return null
-  const top = sg.grupos.slice(0, 3)
+  const top = grupos.slice(0, 3)
   return (
     <button
       onClick={onAbrir}
@@ -23,11 +27,11 @@ export default function OtimizacoesBanner({ dash, onAbrir }) {
         <p className="text-sm font-semibold text-rl-text">
           {sg.loading && n === 0
             ? t('home.otimizacoes.calculando')
-            : <>{t('home.otimizacoes.resumo', { otimizacoes: t('home.otimizacoes.otimizacoes', { count: n }), clientes: t('home.otimizacoes.clientes', { count: sg.grupos.length }) })}{urgentes > 0 && <span className="text-rl-red"> · {t('home.otimizacoes.urgentes', { count: urgentes })}</span>}</>}
+            : <>{t('home.otimizacoes.resumo', { otimizacoes: t('home.otimizacoes.otimizacoes', { count: n }), clientes: t('home.otimizacoes.clientes', { count: grupos.length }) })}{urgentes > 0 && <span className="text-rl-red"> · {t('home.otimizacoes.urgentes', { count: urgentes })}</span>}</>}
         </p>
         {top.length > 0 && (
           <p className="text-xs text-rl-muted truncate mt-0.5">
-            {top.map((g) => `${g.nome} (${g.sugestoes.length})`).join(' · ')}{sg.grupos.length > 3 ? ` · +${sg.grupos.length - 3}` : ''}
+            {top.map((g) => `${g.titulo} (${g.itens.length})`).join(' · ')}{grupos.length > 3 ? ` · +${grupos.length - 3}` : ''}
           </p>
         )}
       </div>

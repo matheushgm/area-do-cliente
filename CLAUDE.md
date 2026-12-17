@@ -158,7 +158,7 @@ Toda janela termina **ontem** (o dia de hoje é parcial e faria quase toda conta
   campanhas com visualização de página, então WhatsApp e formulário ficam de fora); Google = conversões ÷ cliques.
   Não há URL da página nos dados, por isso a linha cita a campanha com mais visitas abaixo de 5%.
 - **Alterações nas contas:** `projeto_sugestoes` com `execucao_status = 'executada'` (30 dias), com o texto do
-  `execucao_log.agente.acoes`; filtro Agentes/Todos e Hoje/7/30 dias; botão para o Crítico das Otimizações.
+  `execucao_log.agente.acoes`; filtro Agentes/Todos e Hoje/7/30 dias; botão para a aba Aprovar das Otimizações.
 - **Pace:** orçamento = Planejamento de Campanhas (1ª conta) quando o período dele vale hoje, senão a
   Calculadora de ROI como orçamento do mês (mesma ordem da rotina de Checagem de orçamento). Previsto =
   gasto até ontem + média dos últimos 3 dias × dias restantes; abaixo de 90% ou acima de 110% do orçamento
@@ -169,7 +169,7 @@ Toda janela termina **ontem** (o dia de hoje é parcial e faria quase toda conta
 - **Quem não é admin vê só os clientes dos seus squads** (14/12/2026, pedido do Matheus): o `dash_daily`, o
   `projeto_sugestoes` e as views de contas e metas são abertos a todo logado, então a tela filtra pelo `projects` do
   `AppContext` (`restrito` em `linhasValidas`, `visivel` na página): contas de outro squad ou sem cliente vinculado,
-  alterações, criativos e o contador do Crítico. O pace já só via os projetos da pessoa. É filtro de tela, não RLS.
+  alterações, criativos e o contador de críticas. O pace já só via os projetos da pessoa. É filtro de tela, não RLS.
 - Sem login: `/dev/inicial` (só em DEV) lê a fixture gitignored `src/dev/fixtures/inicial.json`, no formato de
   `dados` do hook (`planoDe`/`roiDe` como listas de pares, `projetosDev` e `criativosDev` = sugestões pendentes).
 
@@ -897,6 +897,9 @@ arquivo. Não crie `Field`, `Kpi`, `Tile` ou `Tabs` local.
 direita, `gaveta` = menu à esquerda, `visor` = tela cheia escura), `maxWidth` (`sm` a `4xl`, `6xl`), `acima` (sobre as outras
 janelas, segura o Esc antes dos atalhos da tela), `className` e `aria-label`. Cuida do fundo, do clique fora, da rolagem e do
 Esc (fecha só a de cima): não ouça Esc na tela nem monte `fixed inset-0` à mão, o lint acusa.
+
+**`src/components/UI/Tour.jsx`** — tour guiado: `passos` `[{ alvo, titulo, texto, itens?, fim? }]`, com `alvo` = o `data-tour` do elemento. Nada atrás recebe
+clique ou foco; setas e Esc funcionam. Posição em `src/lib/tour.js` (self-check `node scripts/tour.check.mjs`). Exemplo: `Otimizacoes/Central.jsx`.
 
 **`src/components/UI/Toast.jsx`** + **`src/hooks/useToast.js`** — toast bottom-right com auto-dismiss. Suporta tipos `success` (default, ícone verde) e `error` (ícone/texto vermelho). Uso:
 ```jsx
@@ -2317,6 +2320,30 @@ saído a notificação de menção do chat, a de ata nova e o popup de ata sem a
 
 ### Otimizações (`/otimizacoes`): sugestões do playbook de todos os clientes
 
+**Tela (redesenho de 2026-12-17, pedido do Matheus):** quatro abas por quem precisa agir (`?aba=`): **Aprovar** (críticas
+do agente), **Fazer** (modo manual, vira tarefa no ClickUp; agrupa por cliente ou tipo de trabalho), **Agente** (falhou, vai
+executar, feito em 7 dias) e **Histórico** (tabela). Sem `?aba=`, abre na primeira com algo esperando. Lista à esquerda e
+decisão à direita (no celular, a decisão abre num `Modal`); decidir abre a próxima. Teclado: J/K, A, R.
+- **A mesma tela em três lugares:** a Central, a aba **Sugestões** da página do cliente (`Central` com `projeto`: agrupa por conta,
+  aba em estado local, altura até o fim da tela; "Criar tarefa" abre o `NovaTarefaClickUpModal` por `onCriarTarefa`) e o painel do
+  Dashboard de Tráfego (HTML do viewer, com as regras e os textos copiados para `vendor/` pelo `sync-playbook-vendor.mjs`).
+  Quem cai em cada aba, o número principal e o que cada botão faz (`acoesDoItem`) ficam só em `otimizacoesTela.js`.
+- Arquivos: `src/pages/Otimizacoes.jsx` (dados), `src/components/Otimizacoes/` (tela em `Central.jsx`) e as regras
+  puras em `src/lib/otimizacoesTela.js` (`separarItens`, `acoesDoItem`, `metricaPrincipal`; self-check `node scripts/otimizacoes_tela.check.mjs`).
+  **Regra nova no motor:** ícone em `comum.js` e título curto em `otimizacoes.acoes` (sem eles, aparece o título do motor); se o
+  número que importa não for o custo, um caso em `metricaPrincipal`.
+- **Vencidas:** crítica ou erro que o motor não sugere mais (`sg.vigentes`, Map `project_id|chave` → sugestão de hoje) sai da lista
+  e do contador, e vai para o rodapé com "Arquivar N" (`descartada` com `valida_ate` de hoje: volta se a regra disparar de novo).
+  `vigentes` é null enquanto o dash ou os orçamentos não carregaram; pedidos do time (`REGRAS_DO_TIME`) e projeto sem dado nunca vencem.
+- A crítica ainda vigente mostra os números de hoje, não os do dia em que foi criada; a recomendação do agente leva a data dela.
+- **Ajuda e tour (2026-12-17, pedido do Matheus):** botão "Como usar" no cabeçalho abre o painel `Ajuda.jsx` (textos em `otimizacoesAjuda`,
+  fora do `otimizacoes` para não ir ao viewer), que também inicia o tour. O tour abre sozinho uma vez por navegador, só na Central
+  (`localStorage['otimizacoes.tourVisto']`); no Dashboard de Tráfego o link leva a `/otimizacoes?ajuda=1`. **Mudou aba, botão ou regra, atualize os textos.**
+- O contador da Inicial (`CriativosAoVivo` → `onCriticas`) e a faixa de `/clientes` (`OtimizacoesBanner`) usam o mesmo `separarItens`,
+  então batem com as abas Aprovar e Fazer, para onde cada um leva.
+- Sem login: `/dev/otimizacoes` (só em DEV), com a fixture gitignored de `node --env-file=.env scripts/fixture_otimizacoes.mjs`.
+
+
 Central que junta as sugestões do playbook (mesmo motor `playbookSugestoes.js` da página
 do cliente) de **todos** os clientes, agrupadas por cliente e ordenadas pela urgência.
 Cada cartão diz a **Otimização** (ação em uma frase), o **Onde está** (Campanha → Conjunto
@@ -2377,14 +2404,14 @@ Cada cartão diz a **Otimização** (ação em uma frase), o **Onde está** (Cam
   Escritório dos Agentes roda a Central sozinho. Quem faz cada regra está em `src/lib/otimizacoesAgente.js`
   (`modoDoAgente`, arquivo puro que o Escritório importa da main): **auto** = o agente executa na rodada diária
   (pausar anúncio por `ad_id` + `_TESTADO`, `conj_remanejar`, Google `camp_cpl_alto` −20%); **critica** = vai para a
-  aba **Crítico** e só é executada depois de aprovada (`conj_desligar`, `escalar`, Google `perda_orcamento`: desligar
+  aba **Aprovar** (até 17/12 chamada Crítico) e só é executada depois de aprovada (`conj_desligar`, `escalar`, Google `perda_orcamento`: desligar
   estrutura e aumentar verba); **manual** = precisa de pessoa (criativo, investigação, campanha nova). Status novo
-  `critica` em `projeto_sugestoes` (com `critica_motivo`; não aparece em Pendentes porque `pendente()` só devolve
+  `critica` em `projeto_sugestoes` (com `critica_motivo`; não aparece entre as pendentes porque `pendente()` só devolve
   sugestão sem decisão); Aprovar = `aceita` + `execucao_status = 'pendente'` + `aprovada_por/em`; Reprovar =
   `recusada` com motivo. "Aceitar" de sugestão auto ou crítica (na Central e no painel do viewer) **não cria tarefa
   no ClickUp**: vai direto para a fila do agente (`aceitarComTarefa` devolve `agente: true`). Comentários por
   sugestão em `projeto_sugestoes_comentarios` (casados por `project_id` + `chave`, valem sem decisão; realtime),
-  no cartão de Pendentes, Crítico e Histórico; o agente lê os de pessoa com `tratado_em` vazio, responde e marca.
+  no detalhe da sugestão, em qualquer aba; o agente lê os de pessoa com `tratado_em` vazio, responde e marca.
   O agente calcula as mesmas sugestões fora do navegador com `scripts/otimizacoes_pendentes.mjs` (mesmo motor
   vendor, mesmas views e o mesmo recorte de 20 dias do `dash_insights`, valores como texto como no CSV de
   `/api/dash-data`; conferido em 24/11: 158 pendentes em 53 clientes, igual à tela) e devolve também `vigentes`
@@ -2432,8 +2459,9 @@ Cada cartão diz a **Otimização** (ação em uma frase), o **Onde está** (Cam
   (`drillAdset`) ou um anúncio (selo ✨ n ao lado do nome na tabela de anúncios, que filtra o
   painel só nele). Mostra só o que pertence ao escopo, via `caminho` da sugestão
   (`otmEscopo()` em `viewer.html`). Google só gera sugestão de campanha e conta, então no nível
-  do grupo o painel explica isso. Abas Pendentes / Decididas, com aceitar, recusar com motivo,
-  reabrir e "criar tarefa no ClickUp" de novo. Não aparece no link compartilhado (`?shared=1`).
+  do grupo o painel explica isso. Desde 17/12/2026 tem as quatro abas da Central (Aprovar, Fazer, Agente, Histórico), com
+  lista à esquerda e decisão à direita; abaixo de 900 px a decisão abre embaixo da linha. Textos por `tt('otimizacoes.…')`,
+  do dicionário gerado. Não aparece no link compartilhado (`?shared=1`).
   - **Motor único:** o viewer é HTML estático em `public/` e não importa de `src/`, então usa
     `public/dash-teste/vendor/playbookSugestoes.js`, **gerado** de `src/lib/playbookSugestoes.js`
     por `scripts/sync-playbook-vendor.mjs` (roda no `predev` e no `prebuild`). Nunca edite a cópia.
@@ -2444,7 +2472,7 @@ Cada cartão diz a **Otimização** (ação em uma frase), o **Onde está** (Cam
     `gerarSugestoesProjeto`); se isso divergir, a mesma sugestão aparece pendente num lugar e
     decidida no outro. `gerarSugestoesConta()` é o ponto comum entre projeto e conta única.
   - **Ponte `window.parent.__rlOtimizacoes`** (`src/components/OtimizacoesBridge.jsx`, montada no
-    `AppLayout`): `aceitar`, `recusar`, `criarTarefa`, `reabrir`. Reaproveita
+    `AppLayout`): `aceitar`, `recusar`, `aprovar`, `reprovar`, `arquivar`, `comentar`, `criarTarefa`, `reabrir`. Reaproveita
     `aceitarComTarefa()` (`src/lib/aceitarSugestao.js`), o mesmo caminho da página /otimizacoes
     (cria a atividade no ClickUp pelo squad do cliente e entra na fila da automação). O viewer não
     reimplementa nada disso. Sem a ponte (viewer aberto direto, sem login, conta sem projeto
@@ -2471,7 +2499,7 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
   menu é livre, o id não muda. Não há gaveta "Outros": item em teste leva `beta: true` (selo no item). O painel abre
   para a direita do botão e recua só o que passar da tela (`Painel`). A lupa no fim busca em todos os itens; no
   mobile o drawer mostra a mesma hierarquia (`MenuClienteLista`). O número de sugestões pendentes vem de
-  `useSugestoesHub` (no `ClientProfile`, pra aparecer com um módulo aberto). Trocar de seção leva ao topo da página.
+  `useSugestoesGlobais(dash, { projectId })` + `separarItens` (aprovar + fazer + falhas; no `ClientProfile`, pra aparecer com um módulo aberto). Trocar de seção leva ao topo da página.
 - **Coluna do cliente recolhível em todas as visões** (botão no começo do menu, `localStorage['rl:cliente-info-recolhida']`):
   recolhida, o Voltar e o nome do cliente vão para a barra do menu.
 
@@ -2506,7 +2534,7 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
   impressões, ≥ 3 dias). Google: campanha sem conversão, CPL ≥ 2× meta, perda por
   orçamento ≥ 30%, CTR < 2%, taxa de conversão < 5%. Conversão Meta = coluna `Conversões`
   (fallback CFG). Cada sugestão tem `chave` estável; o estado vive em `projeto_sugestoes`
-  (aceita → some; descartada → volta após `valida_ate`, 14 dias).
+  (aceita ou recusada com motivo → some; descartada/arquivada → volta após `valida_ate`).
   **Régua de custo (2026-11-14, `reguaDeCusto`):** as regras de custo alto, sem conversão e perda
   por orçamento comparam com a meta da calculadora **ou com o custo médio real da conta** (14 dias,
   fundo + meio, mesma métrica; no Google, a conta inteira), quando a meta está vazia ou a média
@@ -2564,7 +2592,7 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
   fictício, `AppContext` falso e fixture `src/dev/fixtures/hub_meta.json` (gitignored;
   gerar com `json_agg(data)` de `dash_insights` de uma conta). `useProjetoHub` e o dash
   leem `window.__DEV_HUB` quando existe.
-- **Aceitar** abre `NovaTarefaClickUpModal`, que reaproveita `usePlanejador` (mesmo fluxo
+- **Criar tarefa no ClickUp** (aba Fazer das Sugestões) abre `NovaTarefaClickUpModal`, que reaproveita `usePlanejador` (mesmo fluxo
   do /atividades: lista "Geral" da pasta, responsável sugerido pelo squad, data pela carga
   real, `criar` no ClickUp) pré-preenchido com título, briefing em markdown, tipo, horas e
   prioridade da sugestão. Exige `clickup_folder_id` no projeto.

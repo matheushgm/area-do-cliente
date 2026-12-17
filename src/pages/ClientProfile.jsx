@@ -1,10 +1,12 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useDashboardData } from '../hooks/useDashboardData'
 import { useProjetoHub } from '../hooks/useProjetoHub'
 import { carregarConfigAtividades } from '../lib/atividades'
 import { DEFAULT_SECTION } from '../lib/clientSections'
-import HubCentro, { useSugestoesHub } from '../components/ProjetoHub/HubCentro'
+import HubCentro from '../components/ProjetoHub/HubCentro'
+import { useSugestoesGlobais } from '../hooks/useSugestoesGlobais'
+import { separarItens } from '../lib/otimizacoesTela'
 import MenuCliente, { MenuClienteLista, montarMenu, localizarNoMenu } from '../components/ProjetoHub/MenuCliente'
 import HubInformacoes from '../components/ProjetoHub/HubInformacoes'
 import ModoApresentacao from '../components/ModoApresentacao/ModoApresentacao'
@@ -1224,11 +1226,11 @@ export default function ClientProfile({ project: projectProp, section, onSection
   const [sidebarVisible, setSidebarVisible] = useState(false)
   const [logoSignedUrl, setLogoSignedUrl] = useState(null)
   // Aba do hub aberta (quem escolhe é o MenuCliente). A aba Tarefas guarda lista, view e tarefa
-  // aberta na URL: com eles, a página reabre nela. Nela a coluna esquerda rola sozinha e a página
-  // não rola (um scroll só por região).
+  // aberta na URL: com eles, a página reabre nela. Nela e na Sugestões a coluna esquerda rola
+  // sozinha e a página não rola (um scroll só por região).
   const [params, setParams] = useSearchParams()
   const [abaHub, setAbaHub] = useState(() => (['tarefa', 'view', 'lista'].some((k) => params.has(k)) ? 'tarefas' : 'resumo'))
-  const travarRolagem = activeSection === 'hub' && abaHub === 'tarefas'
+  const travarRolagem = activeSection === 'hub' && ['tarefas', 'sugestoes'].includes(abaHub)
   const abrirAba = useCallback((id) => {
     setAbaHub(id)
     if (activeSection !== 'hub') { handleSidebarClick('hub'); return }
@@ -1280,10 +1282,17 @@ export default function ClientProfile({ project: projectProp, section, onSection
 
   // ── Hub do projeto (coluna central): timeline, sugestões do playbook e dados do dash
   const hub = useProjetoHub(project.id)
-  const dashReal = useDashboardData({ source: 'api', projectId: project.id, dias: 16, status: true })
+  const dashReal = useDashboardData({ source: 'api', projectId: project.id, dias: 20, status: true })
   // Preview sem login (/dev/hub) injeta o dash pronto
   const dash = (import.meta.env.DEV && window.__DEV_HUB?.dash) || dashReal
-  const sugestoesHub = useSugestoesHub(dash, hub)
+  // 20 dias como na Central: a chave da sugestão depende de quantas contas têm dado na janela
+  const sugestoesHub = useSugestoesGlobais(dash, { projectId: project.id })
+  // O que espera uma pessoa: aprovar, fazer e o que o agente não conseguiu executar
+  const { pendentes, criticas, historico, vigentes, projetosComDados } = sugestoesHub
+  const nSugestoes = useMemo(() => {
+    const s = separarItens({ pendentes, criticas, historico, vigentes, analisados: projetosComDados })
+    return s.aprovar.length + s.fazer.length + s.erros.length
+  }, [pendentes, criticas, historico, vigentes, projetosComDados])
   const [configAtividades, setConfigAtividades] = useState(null)
   useEffect(() => {
     let ativo = true
@@ -1441,7 +1450,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
   const SECAO_CURTA = { trafego: 'tituloAba.trafego', resultados: 'tituloAba.funil' }
   useTituloAba([nomeCurto(project.companyName) || t('cliente.clienteFallback'), chaveAtiva !== 'aba:resumo' && (SECAO_CURTA[chaveAtiva] ? t(SECAO_CURTA[chaveAtiva]) : noMenu?.item.label)])
   const contagensMenu = {
-    'aba:sugestoes': sugestoesHub.pendentes.length,
+    'aba:sugestoes': nSugestoes,
     'aba:anotacoes': hub.timeline.filter((i) => i.kind === 'anotacao').length,
     'aba:otimizacoes': hub.timeline.filter((i) => i.kind === 'otimizacao').length,
   }
@@ -2117,6 +2126,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
               tab={abaHub}
               onAbrirTab={abrirAba}
               sugestoes={sugestoesHub}
+              nSugestoes={nSugestoes}
             />
           ) : (
             <div className="space-y-3">

@@ -154,7 +154,7 @@ export default {
     hoje: 'Today',
     d7: '7 days',
     d30: '30 days',
-    criticas: { one: '{count} in Critical awaiting approval', other: '{count} in Critical awaiting approval' },
+    criticas: { one: '{count} awaiting approval', other: '{count} awaiting approval' },
     abrirCentral: 'Open the Hub',
     quando: 'When',
     cliente: 'Client',

@@ -154,7 +154,7 @@ export default {
     hoje: 'Hoje',
     d7: '7 dias',
     d30: '30 dias',
-    criticas: { one: '{count} no Crítico aguardando aprovação', other: '{count} no Crítico aguardando aprovação' },
+    criticas: { one: '{count} aguardando aprovação', other: '{count} aguardando aprovação' },
     abrirCentral: 'Abrir a Central',
     quando: 'Quando',
     cliente: 'Cliente',

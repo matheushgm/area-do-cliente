@@ -11,7 +11,7 @@
 import { useEffect } from 'react'
 import { useApp } from '../context/AppContext'
 import { supabase } from '../lib/supabase'
-import { linhaDecisao } from '../hooks/useSugestoesGlobais'
+import { gravarArquivadas, gravarComentario, gravarPatch, linhaDecisao, patchAprovar, patchReprovar, patchTarefa } from '../hooks/useSugestoesGlobais'
 import { aceitarComTarefa, criarTarefaDaSugestao } from '../lib/aceitarSugestao'
 import { t } from '../i18n'
 
@@ -38,7 +38,7 @@ export default function OtimizacoesBridge() {
     }
 
     const api = {
-      versao: 1,
+      versao: 2,
 
       /** Aceita: cria a atividade no ClickUp e grava a decisão (entra na fila da automação). */
       async aceitar(sug) {
@@ -58,15 +58,20 @@ export default function OtimizacoesBridge() {
       async criarTarefa(decisao) {
         const sug = { ...(decisao.payload || {}), projectId: decisao.project_id, titulo: decisao.titulo || decisao.payload?.titulo }
         const tarefa = await criarTarefaDaSugestao({ sug, projeto: projetoDe(decisao.project_id), ...ctxTarefa() })
-        const { data, error } = await supabase
-          .from('projeto_sugestoes')
-          .update({ clickup_task_id: tarefa.taskId, clickup_task_url: tarefa.url, atividade_id: tarefa.registro?.id || null, execucao_log: null })
-          .eq('id', decisao.id)
-          .select()
-          .single()
-        if (error) throw new Error(t('ui.otimizacao.tarefaCriada', { erro: error.message, url: tarefa.url }))
-        return { decisao: data, tarefa: resumoTarefa(tarefa, sug.titulo) }
+        const nova = await gravarPatch(decisao.id, patchTarefa(decisao, tarefa))
+          .catch((e) => { throw new Error(t('ui.otimizacao.tarefaCriada', { erro: e.message, url: tarefa.url })) })
+        return { decisao: nova, tarefa: resumoTarefa(tarefa, sug.titulo) }
       },
+
+      /** Pedido que o agente mandou para aprovação (aba Aprovar) ou item já na fila dele. */
+      async aprovar(decisao) { return { decisao: await gravarPatch(decisao.id, patchAprovar(user)) } },
+      async reprovar(decisao, motivo) {
+        if (!String(motivo || '').trim()) throw new Error(t('ui.otimizacao.informeMotivo'))
+        return { decisao: await gravarPatch(decisao.id, patchReprovar(user, String(motivo).trim())) }
+      },
+      /** Pedidos e falhas que a regra não sugere mais saem da lista (ficam no histórico). */
+      async arquivar(ids, motivo) { return { decisoes: await gravarArquivadas(user, ids, motivo) } },
+      async comentar(projectId, chave, texto) { return { comentario: await gravarComentario(user, projectId, chave, texto) } },
 
       /**
        * Pedido de negativa feito na aba Termos do dashboard: uma decisão por termo e
