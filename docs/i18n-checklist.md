@@ -313,6 +313,9 @@ páginas públicas não têm login e seguem a regra da 4.0.
 
 - [x] `src/components/BancoMidiaModule.jsx`
 - [x] `src/components/LinksModule.jsx`
+- [x] `src/components/SoftwaresConectados.jsx`
+- [x] `src/components/UI/CartaoSoftware.jsx`
+- [x] `src/components/GrupoChat.jsx`
 - [x] `src/components/AnexosModule.jsx`
 - [x] `src/components/CompartilhamentoModule.jsx`
 - [x] `src/lib/portalModules.js`

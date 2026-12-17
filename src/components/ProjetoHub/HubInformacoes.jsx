@@ -37,6 +37,7 @@ export default function HubInformacoes({ project, onEditar }) {
     [t('hub.info.valor'), project.contractValue ? fmtCurrency(project.contractValue) + (project.contractModel === 'assessoria' ? t('hub.info.porMes') : '') : null],
     [t('hub.info.inicioContrato'), dataContrato],
     [t('hub.info.pastaClickup'), project.clickupFolderId ? `#${project.clickupFolderId}` : t('hub.info.naoVinculada')],
+    [t('hub.info.grupoChat'), project.gchatEspaco ? (project.gchatEspacoNome || project.gchatEspaco) : t('hub.info.naoVinculado')],
   ].filter(([, v]) => v != null && v !== '')
 
   return (

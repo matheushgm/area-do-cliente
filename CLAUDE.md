@@ -622,7 +622,7 @@ ids do time, `owner` em texto, `due_date`, `tarefa_id`), mais o retrato dos núm
   `ia.documentos`, só para o time) e o texto das anotações (`meeting_transcricoes.anotacoes`, migration 178),
   esperando até 2 h se a gravação ou as anotações ainda estão sendo geradas (`completarLinks` preenche os links das atas das últimas 48 h que não têm), acha o cliente (título do
   evento, senão o domínio aprendido em `meet_dominios`; ver acima) e cria a ata, avisando no **grupo do
-  cliente no Google Chat** (16/12/2026, pedido do Matheus; `grupoDoCliente` em `api/_meet.js`: o nome do grupo pela regra do título,
+  cliente no Google Chat** (16/12/2026, pedido do Matheus; `grupoDoCliente` em `api/_meet.js`: o grupo vinculado em Cliente › Links, e só sem vínculo o nome do grupo pela regra do título,
   entre os grupos em que o app está, e só sem nenhum o espaço de `gworkspace_espacos`, se o nome dele não for de outro cliente; ata de vários projetos avisa o grupo de cada um) com o link
   `/cliente/:id/atas?ata=`. Grupo que aceita gente de fora não recebe (o card traz o "Conferir no cadastro"); sem grupo interno único, ou se o envio
   falhar, vai por mensagem direta ao Account Manager do squad (sem AM, o organizador). O título vale
@@ -1165,6 +1165,28 @@ views com filter tabs, listas densas de 13px, painel lateral de 480px e painel f
 ### LinksModule — visibilidade na header
 
 `src/components/LinksModule.jsx` — cada link (fixo ou avulso) tem toggle Eye/EyeOff que persiste no campo `hiddenFromHeader[]` dentro do JSONB `links` em `projects_v2`. A header do `ClientProfile` usa um **ResizeObserver** para calcular dinamicamente quantos links cabem no container (substituiu o limite estático `MAX_VISIBLE=5`); quando o container cresce, re-mede e traz links de volta do overflow.
+
+**Softwares conectados (2026-12-17, pedido do Matheus):** no topo do módulo, `src/components/SoftwaresConectados.jsx`
+(dentro de um `Section`) mostra um cartão por software, em pares: VertaTask | ClickUp, Meta Ads | Google Ads, Google Chat |
+Looker Studio. Todo cartão é o `CartaoSoftware` (`src/components/UI/CartaoSoftware.jsx`): logo (`LogoApp`, SVGs em
+`public/logos/`), nome, para que serve, selo (`Conectado`, `Não conectado`, `Atenção`/`Pendente`), o que está vinculado como
+link (`Recurso`) e, embaixo, só a ação de conectar. Trocar e desconectar ficam no menu "⋯" e desconectar pede um segundo clique
+(conta de anúncio: o "×" da linha, também com confirmação). O contador "N de 6 conectados" fica ao lado do título.
+- **VertaTask:** `tarefas_pastas.project_id`. Conectar uma pasta tira a antiga deste cliente e tira a escolhida de quem a tinha; se
+  ela existe no ClickUp, o ClickUp do projeto acompanha. "Criar pasta" cria só no VertaTask, com a lista Geral (o push cria no
+  ClickUp com a primeira tarefa). Desconectar não apaga tarefas nem mexe no ClickUp.
+- **ClickUp:** `projects_v2.clickup_folder_id`/`clickup_list_id`/`clickup_list_url` (lista Geral da pasta), que o Atividades e as
+  Otimizações usam. Escolhe entre as pastas do espelho que existem no ClickUp. Selo "Pendente" quando a pasta do VertaTask ainda
+  não está lá; "Atenção" quando aponta para outra pasta que a do VertaTask, com o atalho "Usar <pasta>".
+- **Meta Ads / Google Ads:** `dashboard_accounts.project_id`, com o `SeletorContas` do Tráfego filtrado pelo canal e o `dash` da
+  página (`linkProject`). Cada conta abre o gerenciador pelo `linkGerenciador`, com o id da RPC `dash_ids_contas` (migration 181,
+  1 linha do `dash_insights` por conta nos últimos 90 dias; conta parada há mais tempo fica sem link). Conta sem dado nenhum ainda
+  não tem canal e aparece nos dois cartões.
+- **Google Chat:** `GrupoChat` (conectar, trocar, desconectar e "Criar grupo" = `POST /api/gchat-espaco`, o do onboarding).
+- **Looker Studio:** `dashboard_url`; link que não é do Looker vira "Dashboard" com ícone genérico.
+Os atalhos do cartão do cliente e o "+ Link" também usam os logos. Clarity não entra: a conexão (token) é gerida no módulo
+Comportamento na LP e não guardamos o id do projeto de lá. Sem login, `/dev/hub?secao=links` mostra os cartões com a pasta e o
+canal fictícios de `window.__DEV_HUB` (`pasta`, `dash.accountChannels`).
 
 ### Tema claro/escuro
 
@@ -2223,6 +2245,11 @@ Drive, que usam o mesmo app), não um Chat app clássico: a resposta do Chat é
   aprovados pelo admin do Workspace (matheus@) em Admin Console → Apps → Marketplace → VertaTask → Acesso aos dados
   em 04/12/2026. Escopo novo no app passa pelos mesmos dois passos; sem a aprovação o Google recusa e o onboarding
   segue sem o espaço (fail-soft). Ainda não testado criando um espaço de verdade.
+- **Grupo do cliente pelo id (2026-12-16, pedido do Matheus, migration 180):** `projects_v2.gchat_espaco` (`spaces/…`) e
+  `gchat_espaco_nome` (só para exibir), escolhidos em Cliente › Links (`src/components/GrupoChat.jsx`) e gravados sozinhos no
+  onboarding. Vários projetos podem ter o mesmo grupo. A lista vem do GET de `api/gchat-espaco.js` (só grupos em que o app
+  está; o que aceita gente de fora aparece bloqueado). Vinculado sem o app ou com gente de fora = aviso ao Account Manager.
+  `GCHAT_SA_KEY` só existe em produção: no local a lista vem da fixture gitignored `src/dev/fixtures/gchat-grupos.json`.
 - **`CRON_SECRET` (criado na Vercel em 03/12/2026):** não existia, e por isso as rotinas diárias do `vercel.json`
   (sincronização com o ClickUp, Clarity e preenchimento automático dos Resultados) eram recusadas com 401. É segredo:
   não dá para ler o valor depois; para trocar, `vercel env add CRON_SECRET production --force`.

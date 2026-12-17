@@ -67,6 +67,8 @@ export default {
     inicioContrato: 'Contract start',
     pastaClickup: 'ClickUp folder',
     naoVinculada: 'not linked',
+    grupoChat: 'Google Chat group',
+    naoVinculado: 'not linked',
     observacoes: 'Notes',
   },
   resumoCliente: {

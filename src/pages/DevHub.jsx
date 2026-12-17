@@ -109,10 +109,14 @@ const hub = {
 const dash = {
   raw: { meta: hubMeta, google: [] },
   accounts: { 'Boa Noite Colchões e Estofados': { projectId: PROJECT_ID, cplTarget: { value: 40, acName: 'Boa Noite Colchões e Estofados' } } },
+  accountChannels: { 'Boa Noite Colchões e Estofados': ['meta'] },
   loading: false, error: null, reload: () => {},
 }
 
-if (typeof window !== 'undefined') window.__DEV_HUB = { hub, dash }
+// Pasta do VertaTask do cliente (Cliente › Links › Softwares conectados), mesma pasta do ClickUp do projeto.
+const pasta = { id: '00000000-0000-4000-8000-0000000000f1', nome: 'Boa Noite Colchões', clickup_folder_id: '90090000001' }
+
+if (typeof window !== 'undefined') window.__DEV_HUB = { hub, dash, pasta }
 
 export default function DevHub() {
   // O que a tela grava fica em memória (some no reload), pra testar fluxos como a

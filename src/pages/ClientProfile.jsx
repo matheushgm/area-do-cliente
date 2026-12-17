@@ -25,7 +25,7 @@ import {
   Paperclip, Clapperboard, LayoutTemplate, Activity, FlaskConical, Rocket, Search, ImagePlay, Map, Package,
   Pencil, Plus, Link2, ChevronDown, ChevronRight, Users2,
   LayoutDashboard, Check, Instagram, HardDrive, Kanban, Menu,
-  NotebookPen, Wrench, Compass, Megaphone, Map as MapIcon, Database, Share2, Mic,
+  NotebookPen, MessageSquare, Wrench, Compass, Megaphone, Map as MapIcon, Database, Share2, Mic,
   Presentation, ArrowLeft, StickyNote, PanelLeftClose, PanelLeftOpen, MousePointerClick,
 } from 'lucide-react'
 import ROIScenariosModule from '../components/ROIScenariosModule'
@@ -44,6 +44,9 @@ import EstrategiaV2Module from '../components/EstrategiaV2Module'
 import ProdutoServicoModule from '../components/ProdutoServicoModule'
 import BancoMidiaModule from '../components/BancoMidiaModule'
 import LinksModule from '../components/LinksModule'
+import { urlDoGrupo } from '../components/GrupoChat'
+import { ehLooker } from '../components/SoftwaresConectados'
+import LogoApp from '../components/UI/LogoApp'
 import CRMModule from '../components/CRMModule'
 import BancoDeDadosModule from '../components/BancoDeDadosModule'
 import CallsSecao from '../components/Calls/CallsSecao'
@@ -1356,6 +1359,10 @@ export default function ClientProfile({ project: projectProp, section, onSection
   function handleSaveOferta(ofertas) { updateProject(project.id, { ofertas }); showToast(t('cliente.toast.ofertaSalva')) }
   function handleSaveCampaign(plan) { updateProject(project.id, { campaignPlan: plan }); showToast(t('cliente.toast.planejamentoSalvo')) }
   function handleSaveEstrategiaV2(data) { updateProject(project.id, { estrategiaV2: data }); showToast(t('cliente.toast.analiseSalva')) }
+  function handleVincularGrupo(grupo) {
+    updateProject(project.id, { gchatEspaco: grupo?.id || null, gchatEspacoNome: grupo?.nome || null })
+    showToast(t(grupo ? 'cliente.toast.grupoVinculado' : 'cliente.toast.grupoDesvinculado'))
+  }
   function handleSaveLinks(links) { updateProject(project.id, { links }); showToast(t('cliente.toast.linksSalvos')) }
 
 
@@ -1472,7 +1479,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
       case 'googleads':    return <GoogleAdsModule project={project} />
       case 'banco-midia':   return <BancoMidiaModule project={project} />
       case 'estrategiav2': return <EstrategiaV2Module project={project} onSave={handleSaveEstrategiaV2} />
-      case 'links':        return <LinksModule project={project} onSave={handleSaveLinks} />
+      case 'links':        return <LinksModule project={project} dash={dash} onSave={handleSaveLinks} onVincularGrupo={handleVincularGrupo} />
       case 'nps':          return <NPSModule project={project} />
       case 'crm':          return <CRMModule project={project} />
       case 'bancodados':   return <BancoDeDadosModule project={project} />
@@ -1868,17 +1875,22 @@ export default function ClientProfile({ project: projectProp, section, onSection
                     const allLinks = [
                       project.dashboardUrl && {
                         key: 'dashboard', label: 'Dashboard', href: project.dashboardUrl,
-                        Icon: LayoutDashboard, pill: 'bg-rl-surface border-rl-border text-rl-text hover:border-rl-muted/60',
+                        Icon: LayoutDashboard, logo: ehLooker(project.dashboardUrl) && 'looker', pill: 'bg-rl-surface border-rl-border text-rl-text hover:border-rl-muted/60',
                         onRemove: () => updateProject(project.id, { dashboardUrl: null }),
                       },
                       project.clickupListUrl && {
                         key: 'clickup', label: 'ClickUp', href: project.clickupListUrl,
-                        Icon: Kanban, pill: 'bg-rl-surface border-rl-border text-rl-text hover:border-rl-muted/60',
+                        Icon: Kanban, logo: 'clickup', pill: 'bg-rl-surface border-rl-border text-rl-text hover:border-rl-muted/60',
                         onRemove: () => updateProject(project.id, { clickup_folder_id: null, clickup_list_id: null, clickup_list_url: null, clickup_chat_channel_id: null }),
+                      },
+                      project.gchatEspaco && {
+                        key: 'gchat', label: 'Google Chat', href: urlDoGrupo(project.gchatEspaco),
+                        Icon: MessageSquare, logo: 'gchat', pill: 'bg-rl-surface border-rl-border text-rl-text hover:border-rl-muted/60',
+                        onRemove: () => handleVincularGrupo(null),
                       },
                       lnk.instagram && {
                         key: 'instagram', label: 'Instagram', href: lnk.instagram.startsWith('http') ? lnk.instagram : `https://${lnk.instagram}`,
-                        Icon: Instagram, pill: 'bg-rl-surface border-rl-border text-rl-text hover:border-rl-muted/60',
+                        Icon: Instagram, logo: 'instagram', pill: 'bg-rl-surface border-rl-border text-rl-text hover:border-rl-muted/60',
                         onRemove: () => updateProject(project.id, { links: { ...lnk, instagram: '' } }),
                       },
                       lnk.website && {
@@ -1888,7 +1900,7 @@ export default function ClientProfile({ project: projectProp, section, onSection
                       },
                       lnk.googleDrive && {
                         key: 'googleDrive', label: 'Google Drive', href: lnk.googleDrive.startsWith('http') ? lnk.googleDrive : `https://${lnk.googleDrive}`,
-                        Icon: HardDrive, pill: 'bg-rl-surface border-rl-border text-rl-text hover:border-rl-muted/60',
+                        Icon: HardDrive, logo: 'drive', pill: 'bg-rl-surface border-rl-border text-rl-text hover:border-rl-muted/60',
                         onRemove: () => updateProject(project.id, { links: { ...lnk, googleDrive: '' } }),
                       },
                       ...(lnk.outros || []).filter(o => o.url).map((outro, i) => ({
@@ -1903,10 +1915,10 @@ export default function ClientProfile({ project: projectProp, section, onSection
 
                     return (
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        {visible.map(({ key, label, href, Icon, pill, onRemove }) => (
+                        {visible.map(({ key, label, href, Icon, logo, pill, onRemove }) => (
                           <div key={key} className={`group relative flex items-center px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-all ${pill}`}>
                             <a href={href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:opacity-80 transition-opacity pr-3">
-                              <Icon className="w-3.5 h-3.5 text-rl-muted" />{label}
+                              {logo ? <LogoApp app={logo} className="w-3.5 h-3.5" /> : <Icon className="w-3.5 h-3.5 text-rl-muted" />}{label}
                             </a>
                             <button onClick={onRemove} className="absolute right-1 top-1/2 -translate-y-1/2 rounded p-0.5 bg-rl-card text-rl-muted opacity-0 group-hover:opacity-100 hover:text-rl-red transition-all" title={t('comum.remover')}><X className="w-3 h-3" /></button>
                           </div>
@@ -1923,10 +1935,10 @@ export default function ClientProfile({ project: projectProp, section, onSection
                             </button>
                             {overflowOpen && (
                               <div className="absolute left-0 top-full mt-1 z-50 glass-card p-1 min-w-[180px] shadow-lg border border-rl-border">
-                                {overflow.map(({ key, label, href, Icon, pill, onRemove }) => (
+                                {overflow.map(({ key, label, href, Icon, logo, pill, onRemove }) => (
                                   <div key={key} className="group relative flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-rl-surface transition-all">
                                     <a href={href} target="_blank" rel="noopener noreferrer" className={`flex items-center gap-2 text-sm font-medium flex-1 min-w-0 hover:opacity-80 transition-opacity ${pill.split(' ').find(c => c.startsWith('text-'))}`}>
-                                      <Icon className="w-4 h-4 shrink-0" />
+                                      {logo ? <LogoApp app={logo} className="w-4 h-4" /> : <Icon className="w-4 h-4 shrink-0" />}
                                       <span className="truncate">{label}</span>
                                     </a>
                                     <button onClick={() => { onRemove(); if (overflow.length === 1) setOverflowOpen(false) }} className="shrink-0 rounded p-0.5 text-rl-muted/50 hover:text-rl-red transition-colors" title={t('comum.remover')}><X className="w-3.5 h-3.5" /></button>
@@ -1950,18 +1962,18 @@ export default function ClientProfile({ project: projectProp, section, onSection
                           {linkStep === 'dropdown' && (
                             <div className="absolute left-0 top-full mt-1 z-50 glass-card p-1 min-w-[180px] shadow-lg border border-rl-border">
                               {[
-                                { id: 'instagram',   label: 'Instagram',    Icon: Instagram,       color: 'text-rl-red',  hide: !!lnk.instagram        },
+                                { id: 'instagram',   label: 'Instagram',    Icon: Instagram, logo: 'instagram', color: 'text-rl-red',  hide: !!lnk.instagram        },
                                 { id: 'website',     label: 'Website',      Icon: Globe,           color: 'text-rl-blue',  hide: !!lnk.website          },
-                                { id: 'googleDrive', label: 'Google Drive', Icon: HardDrive,       color: 'text-rl-green', hide: !!lnk.googleDrive      },
+                                { id: 'googleDrive', label: 'Google Drive', Icon: HardDrive, logo: 'drive', color: 'text-rl-green', hide: !!lnk.googleDrive      },
                                 { id: 'dashboard',   label: 'Dashboard',    Icon: LayoutDashboard, color: 'text-rl-cyan',   hide: !!project.dashboardUrl },
                                 { id: 'outro',       label: t('cliente.links.personalizado'), Icon: Link2, color: 'text-rl-purple', hide: false     },
-                              ].filter(o => !o.hide).map(({ id, label, Icon, color }) => (
+                              ].filter(o => !o.hide).map(({ id, label, Icon, logo, color }) => (
                                 <button
                                   key={id}
                                   onClick={() => { setLinkPickedType(id); setLinkInput(''); setLinkLabel(''); setLinkStep('input') }}
                                   className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-rl-text hover:bg-rl-surface transition-all"
                                 >
-                                  <Icon className={`w-4 h-4 ${color} shrink-0`} />{label}
+                                  {logo ? <LogoApp app={logo} className="w-4 h-4" /> : <Icon className={`w-4 h-4 ${color} shrink-0`} />}{label}
                                 </button>
                               ))}
                             </div>

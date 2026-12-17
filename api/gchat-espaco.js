@@ -1,6 +1,10 @@
 import { getUser, json, msg, sb } from './_http.js'
+import { podeGerirProjeto } from './_portal_auth.js'
 import { credencialChat, tokenChat, criarEspaco, adicionarMembro, ESCOPOS_ESPACO } from './_gchat.js'
+import { gruposDoChat, grupoDoCliente, perfisAtivos } from './_meet.js'
 // Edge Function — espaço do cliente no Google Chat, criado pelo app VertaTask.
+// GET  /api/gchat-espaco?projeto=<id>   grupos em que o app está, para a tela Cliente › Links:
+//   { grupos: [{ id, nome, externo }], sugerido } (sugerido = o que o nome do cliente indica, ou null)
 // POST /api/gchat-espaco { nome, squadId? }   (Authorization: Bearer <JWT>)
 // Chamada pelo onboarding (/cliente/novo) junto com a pasta do ClickUp. O nome do espaço é o nome do
 // cliente, igual ao da pasta, o que faz o /tarefa sugerir a pasta certa (pastaPeloNome). Entram quem
@@ -9,7 +13,29 @@ import { credencialChat, tokenChat, criarEspaco, adicionarMembro, ESCOPOS_ESPACO
 
 export const config = { runtime: 'edge' }
 
+async function listar(req, user) {
+  const projeto = new URL(req.url).searchParams.get('projeto') || ''
+  if (!/^[0-9a-f-]{36}$/i.test(projeto) || !(await podeGerirProjeto(user, projeto))) {
+    return json({ error: msg(req, { pt: 'Sem acesso a este projeto.', en: "You don't have access to this project." }) }, 403)
+  }
+  try {
+    const [{ espacos, projetos, salvos }, membros] = await Promise.all([tokenChat().then(gruposDoChat), perfisAtivos()])
+    return json({
+      grupos: espacos.map((e) => ({ id: e.name, nome: e.displayName || e.name, externo: e.externalUserAllowed === true }))
+        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
+      sugerido: grupoDoCliente(projeto, espacos, salvos, projetos, membros.map((m) => m.name)),
+    })
+  } catch (e) {
+    console.warn('[gchat-espaco] listar', e?.message)
+    return json({ error: msg(req, { pt: 'Não foi possível ler os grupos do Google Chat.', en: 'Could not load the Google Chat groups.' }) }, 502)
+  }
+}
+
 export default async function handler(req) {
+  if (req.method === 'GET') {
+    const auth = await getUser(req)
+    return auth.ok ? listar(req, auth.user) : json({ error: auth.message }, 401)
+  }
   if (req.method !== 'POST') return json({ error: msg(req, { pt: 'Método não permitido.', en: 'Method not allowed.' }) }, 405)
   const auth = await getUser(req)
   if (!auth.ok) return json({ error: auth.message }, 401)

@@ -68,6 +68,8 @@ export default {
     inicioContrato: 'Início do contrato',
     pastaClickup: 'Pasta no ClickUp',
     naoVinculada: 'não vinculada',
+    grupoChat: 'Grupo do Google Chat',
+    naoVinculado: 'não vinculado',
     observacoes: 'Observações',
   },
   resumoCliente: {

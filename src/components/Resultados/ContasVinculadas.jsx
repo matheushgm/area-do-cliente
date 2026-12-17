@@ -17,7 +17,8 @@ export function CanalLogo({ canal, className = 'w-4 h-4' }) {
   return c ? <img src={c.logo} alt={c.label} title={c.label} className={`${className} shrink-0`} /> : null
 }
 
-function Seletor({ dash, projectId, onVincular, onFechar }) {
+// `canal` (meta | google) mostra só as contas daquele canal e as que ainda não têm dado.
+export function SeletorContas({ dash, projectId, canal, onVincular, onFechar }) {
   const [busca, setBusca] = useState('')
   const { t } = useI18n()
   const ref = useRef(null)
@@ -40,8 +41,9 @@ function Seletor({ dash, projectId, onVincular, onFechar }) {
     const q = normalizar(busca.trim())
     return (dash.allAccountNames || [])
       .filter((n) => dash.accounts?.[n]?.projectId !== projectId)
+      .filter((n) => !canal || !(dash.accountChannels?.[n] || []).length || dash.accountChannels[n].includes(canal))
       .filter((n) => !q || normalizar(n).includes(q))
-  }, [dash.allAccountNames, dash.accounts, projectId, busca])
+  }, [dash.allAccountNames, dash.accounts, dash.accountChannels, projectId, canal, busca])
 
   return (
     <div ref={ref} className="absolute right-0 top-full mt-1.5 z-30 w-[360px] max-w-[calc(100vw-2rem)] glass-card border border-rl-border shadow-xl p-1.5">
@@ -107,7 +109,7 @@ export default function ContasVinculadas({ project, dash, showToast }) {
           <button onClick={() => setAbrir((v) => !v)} className="btn-secondary btn-sm">
             <Plus className="w-4 h-4" /> {t('resultados.contas.vincular')}
           </button>
-          {abrir && <Seletor dash={dash} projectId={project.id} onVincular={vincular} onFechar={() => setAbrir(false)} />}
+          {abrir && <SeletorContas dash={dash} projectId={project.id} onVincular={vincular} onFechar={() => setAbrir(false)} />}
         </div>
       </div>
 

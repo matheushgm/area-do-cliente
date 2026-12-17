@@ -148,6 +148,10 @@ assert.equal(grupoDoCliente('p1', [esp('s1', 'Connu'), esp('s2', 'Time')], { s2:
 assert.equal(grupoDoCliente('p1', [esp('s2', 'Time'), esp('s4', 'Geral')], { s2: 'p1', s4: 'p1' }, cands), null)
 assert.equal(grupoDoCliente('p1', [esp('s1', 'Connu', { externalUserAllowed: true })], {}, cands), null)
 assert.equal(grupoDoCliente('p1', [esp('s1', 'Connu'), esp('s2', 'Connu Tráfego')], {}, cands), null)
+// O grupo escolhido na tela vale sobre o nome; sem o app nele, ou com gente de fora, nenhum.
+assert.equal(grupoDoCliente('p1', [esp('s1', 'Connu'), esp('s2', 'Time')], {}, cands, [], 's2'), 's2')
+assert.equal(grupoDoCliente('p1', [esp('s1', 'Connu')], {}, cands, [], 's2'), null)
+assert.equal(grupoDoCliente('p1', [esp('s1', 'Connu'), esp('s2', 'Time', { externalUserAllowed: true })], {}, cands, [], 's2'), null)
 
 // Anotações do Gemini, com o Google simulado.
 const { generateKeyPairSync } = await import('node:crypto')

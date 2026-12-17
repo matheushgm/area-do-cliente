@@ -33,7 +33,7 @@ const LISTA_COLS = [
   "other_people", "services", "services_data", "raio_x_file_url", "sla_file_url",
   "account_id", "status", "completed_steps", "created_at", "updated_at", "logo_url",
   "squad", "dashboard_url", "risk_level", "momento", "client_share_token", "churn_date",
-  "clickup_folder_id", "clickup_list_id", "clickup_list_url", "clickup_chat_channel_id",
+  "clickup_folder_id", "clickup_list_id", "clickup_list_url", "clickup_chat_channel_id", "gchat_espaco", "gchat_espaco_nome",
   "meta_lab_budget", "meta_lab_audience_type",
 ].join(",");
 
@@ -198,6 +198,8 @@ function assembleProject(row, rel = {}) {
     clickupListId:        row.clickup_list_id || null,
     clickupListUrl:       row.clickup_list_url || null,
     clickupChatChannelId: row.clickup_chat_channel_id || null,
+    gchatEspaco:          row.gchat_espaco || null,
+    gchatEspacoNome:      row.gchat_espaco_nome || null,
     accountId:            row.account_id,
     completedSteps:       row.completed_steps || [],
     createdAt:            row.created_at,
@@ -496,6 +498,8 @@ const PROJECT_FIELD_MAP = {
   clickupListId:       "clickup_list_id",
   clickupListUrl:      "clickup_list_url",
   clickupChatChannelId: "clickup_chat_channel_id",
+  gchatEspaco:         "gchat_espaco",
+  gchatEspacoNome:     "gchat_espaco_nome",
   clickup_folder_id:   "clickup_folder_id",
   clickup_list_id:     "clickup_list_id",
   clickup_list_url:    "clickup_list_url",

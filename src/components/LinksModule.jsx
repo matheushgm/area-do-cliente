@@ -1,16 +1,19 @@
 import { useState, useEffect } from 'react'
-import { Instagram, Globe, HardDrive, Link2, Plus, X, ExternalLink, CheckCircle2, Eye, EyeOff } from 'lucide-react'
+import { Globe, Link2, Plus, X, ExternalLink, CheckCircle2, Eye, EyeOff } from 'lucide-react'
+import SoftwaresConectados from './SoftwaresConectados'
+import Section from './UI/Section'
+import LogoApp from './UI/LogoApp'
 import { useI18n } from '../i18n'
 
 const BTN = 'flex items-center justify-center w-10 rounded-xl bg-rl-surface border border-rl-border text-rl-muted hover:text-rl-purple hover:border-rl-purple/40 transition-all'
 
 // ─── Link field row ────────────────────────────────────────────────────────────
-function LinkField({ icon: Icon, iconColor, label, value, onChange, placeholder, hidden, onToggleHidden }) {
+function LinkField({ icon: Icon, iconColor, logo, label, value, onChange, placeholder, hidden, onToggleHidden }) {
   const { t } = useI18n()
   return (
     <div>
       <label className="label-field flex items-center gap-1.5">
-        <Icon className={`w-3.5 h-3.5 ${iconColor}`} />
+        {logo ? <LogoApp app={logo} className="w-3.5 h-3.5" /> : <Icon className={`w-3.5 h-3.5 ${iconColor}`} />}
         {label}
       </label>
       <div className="flex gap-2">
@@ -48,7 +51,7 @@ function LinkField({ icon: Icon, iconColor, label, value, onChange, placeholder,
 }
 
 // ─── Main Component ────────────────────────────────────────────────────────────
-export default function LinksModule({ project, onSave }) {
+export default function LinksModule({ project, dash, onSave, onVincularGrupo }) {
   const { t } = useI18n()
   const saved = project.links || {}
 
@@ -138,45 +141,43 @@ export default function LinksModule({ project, onSave }) {
         )}
       </div>
 
+      <SoftwaresConectados project={project} dash={dash} onVincularGrupo={onVincularGrupo} />
+
       {/* Fixed fields */}
-      <div className="glass-card p-5 space-y-4">
-        <p className="text-xs font-semibold text-rl-muted uppercase tracking-wider mb-1">
-          {t('links.redes')}
-        </p>
+      <Section title={t('links.redes')} subtitle={t('links.redesSub')}>
+        <div className="space-y-4">
+          <LinkField
+            logo="instagram"
+            label="Instagram"
+            value={instagram}
+            onChange={setInstagram}
+            placeholder={t('links.phInstagram')}
+            hidden={hiddenFromHeader.includes('instagram')}
+            onToggleHidden={() => toggleHidden('instagram')}
+          />
 
-        <LinkField
-          icon={Instagram}
-          iconColor="text-rl-red"
-          label="Instagram"
-          value={instagram}
-          onChange={setInstagram}
-          placeholder={t('links.phInstagram')}
-          hidden={hiddenFromHeader.includes('instagram')}
-          onToggleHidden={() => toggleHidden('instagram')}
-        />
+          <LinkField
+            icon={Globe}
+            iconColor="text-rl-blue"
+            label={t('links.website')}
+            value={website}
+            onChange={setWebsite}
+            placeholder={t('links.phWebsite')}
+            hidden={hiddenFromHeader.includes('website')}
+            onToggleHidden={() => toggleHidden('website')}
+          />
 
-        <LinkField
-          icon={Globe}
-          iconColor="text-rl-blue"
-          label={t('links.website')}
-          value={website}
-          onChange={setWebsite}
-          placeholder={t('links.phWebsite')}
-          hidden={hiddenFromHeader.includes('website')}
-          onToggleHidden={() => toggleHidden('website')}
-        />
-
-        <LinkField
-          icon={HardDrive}
-          iconColor="text-rl-green"
-          label="Google Drive"
-          value={googleDrive}
-          onChange={setGoogleDrive}
-          placeholder="https://drive.google.com/drive/folders/..."
-          hidden={hiddenFromHeader.includes('googleDrive')}
-          onToggleHidden={() => toggleHidden('googleDrive')}
-        />
-      </div>
+          <LinkField
+            logo="drive"
+            label="Google Drive"
+            value={googleDrive}
+            onChange={setGoogleDrive}
+            placeholder="https://drive.google.com/drive/folders/..."
+            hidden={hiddenFromHeader.includes('googleDrive')}
+            onToggleHidden={() => toggleHidden('googleDrive')}
+          />
+        </div>
+      </Section>
 
       {/* Custom links */}
       <div className="space-y-3">

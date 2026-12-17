@@ -501,9 +501,12 @@ export default function NewOnboarding() {
         .catch((e) => { console.warn('[ClickUp] erro inesperado:', e); return null })
 
       // Espaço do cliente no Google Chat, com o mesmo nome da pasta (o /tarefa sugere a pasta
-      // pelo nome) e o squad dentro. Fail-soft, como o ClickUp.
+      // pelo nome) e o squad dentro. O id fica no cliente (avisos de ata). Fail-soft, como o ClickUp.
       apiFetch('/api/gchat-espaco', { body: { nome: form.companyName, squadId: form.squad || null } })
-        .then((r) => { if (r?.semChat?.length) console.warn('[Google Chat] fora do espaço (sem id do Chat):', r.semChat) })
+        .then((r) => {
+          if (r?.espaco) updateProject(created.id, { gchatEspaco: r.espaco, gchatEspacoNome: form.companyName.trim() })
+          if (r?.semChat?.length) console.warn('[Google Chat] fora do espaço (sem id do Chat):', r.semChat)
+        })
         .catch((e) => console.warn('[Google Chat] espaço não criado:', e?.message))
 
       // Notificação Slack — fail-soft. Espera o ClickUp pra incluir o link

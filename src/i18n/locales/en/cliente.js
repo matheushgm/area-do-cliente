@@ -81,6 +81,8 @@ export default {
     planejamentoSalvo: 'Plan saved!',
     analiseSalva: 'Analysis saved!',
     linksSalvos: 'Links saved!',
+    grupoVinculado: 'Google Chat group linked!',
+    grupoDesvinculado: 'Google Chat group unlinked',
     entregaveisAtualizados: 'Deliverables updated!',
   },
 

@@ -306,7 +306,7 @@ export async function perfisAtivos() {
  */
 export async function criarAtaDaReuniao(reuniao, ids, { avisar = true, nomes = [] } = {}) {
   const [projectId, ...outros] = ids
-  const { data: achados } = await sb(`/projects_v2?id=in.(${ids.map(enc).join(',')})&select=id,company_name,squad`)
+  const { data: achados } = await sb(`/projects_v2?id=in.(${ids.map(enc).join(',')})&select=id,company_name,squad,gchat_espaco`)
   const daAta = ids.map((id) => achados?.find((p) => p.id === id))
   if (!daAta.length || daAta.includes(undefined)) throw new Error('projeto não encontrado')
   const projeto = { ...daAta[0], company_name: daAta.map((p) => p.company_name).join(' + ') }
@@ -388,17 +388,30 @@ export function cardDaAta({ ata, projeto, mudancas, idioma = 'pt' }) {
 }
 
 /**
- * Grupo do cliente no Chat (`spaces/…`) ou null. Vale o nome do grupo, pela mesma regra do título da reunião; sem nenhum,
+ * Grupo do cliente no Chat (`spaces/…`) ou null. `vinculado` = o escolhido em Cliente › Links (projects_v2.gchat_espaco):
+ * havendo um, só ele vale. Sem vínculo, o nome do grupo, pela mesma regra do título da reunião; sem nenhum,
  * `salvos` = { espaco: projectId } do formulário "Criar tarefa", menos grupo com nome de outro cliente (uma tarefa criada no
  * grupo errado não pode desviar as atas). Grupo que aceita gente de fora não serve (o card traz o que conferir no
  * cadastro, que é interno); dois grupos = null.
  */
-export function grupoDoCliente(projectId, espacos, salvos, projetos, time = []) {
-  const internos = espacos.filter((e) => e.externalUserAllowed !== true)
+export function grupoDoCliente(projectId, espacos, salvos, projetos, time = [], vinculado = null) {
+  const semGenteDeFora = espacos.filter((e) => e.externalUserAllowed !== true)
+  if (vinculado) return semGenteDeFora.some((e) => e.name === vinculado) ? vinculado : null
+  const internos = semGenteDeFora
     .map((e) => ({ nome: e.name, citados: projetosNoTitulo(e.displayName, projetos, time) }))
   const peloNome = internos.filter((e) => e.citados.includes(projectId))
   const achados = peloNome.length ? peloNome : internos.filter((e) => !e.citados.length && salvos[e.nome] === projectId)
   return achados.length === 1 ? achados[0].nome : null
+}
+
+/** O que `grupoDoCliente` precisa: os grupos em que o app está, os clientes ativos e os grupos do "Criar tarefa". */
+export async function gruposDoChat(token) {
+  const [espacos, { data: projetos }, { data: linhas }] = await Promise.all([
+    espacosDoApp(token),
+    sb('/projects_v2?select=id,company_name&churn_date=is.null'),
+    sb('/gworkspace_espacos?select=espaco,pasta:tarefas_pastas(project_id)'),
+  ])
+  return { espacos, projetos: projetos || [], salvos: Object.fromEntries((linhas || []).map((l) => [l.espaco, l.pasta?.project_id])) }
 }
 
 /** Card da ata no grupo de cada projeto dela; sem grupo nenhum (ou se o envio falhar), mensagem direta a quem revisa. */
@@ -406,15 +419,10 @@ async function avisarAta({ ata, projeto, daAta, squad, reuniao, membros, mudanca
   const token = await tokenChat()
   const fio = `ata-${ata.id}`
   try {
-    const [espacos, { data: projetos }, { data: linhas }] = await Promise.all([
-      espacosDoApp(token),
-      sb('/projects_v2?select=id,company_name&churn_date=is.null'),
-      sb('/gworkspace_espacos?select=espaco,pasta:tarefas_pastas(project_id)'),
-    ])
-    const salvos = Object.fromEntries((linhas || []).map((l) => [l.espaco, l.pasta?.project_id]))
+    const { espacos, projetos, salvos } = await gruposDoChat(token)
     const grupos = new Map() // grupo → projeto do link, um card por grupo
     for (const p of daAta) {
-      const grupo = grupoDoCliente(p.id, espacos, salvos, projetos || [], membros.map((m) => m.name))
+      const grupo = grupoDoCliente(p.id, espacos, salvos, projetos, membros.map((m) => m.name), p.gchat_espaco)
       if (!grupo) console.warn('[meet] sem grupo interno único no Chat:', p.id)
       else if (!grupos.has(grupo)) grupos.set(grupo, p.id)
     }
