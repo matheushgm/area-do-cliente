@@ -555,6 +555,24 @@ pede tipo, nome e se começa pelo roteiro (status `rascunho`, etapa Revisão, ab
 nome sugerido ficaram em `anuncioDados.js`. O aviso flutuante `PendingAdsBanner`
 conta a etapa "Subir" e some dentro da Central. Números de 17/12/2026: 2.702 anúncios em 51 clientes, 2.311 roteiros sem peça.
 
+### Central de LPs (`lpcentral`, páginas com tráfego desde 18/12/2026, pedido do Matheus)
+
+`src/components/LPCentral/LPCentralModule.jsx`. **Toda página que recebeu anúncio nos últimos `DIAS_JANELA` (90) dias entra na
+lista sozinha, calculada na hora**: nada é gravado até alguém editar (a Nomus tem 805 páginas no Google por causa da PMax, e a
+Central tinha 5 LPs cadastradas em 3 clientes). Fontes, pelo `useLpsTrafego(projectId)`: Google = canal `google_pages` do
+`/api/dash-data`; Meta = linhas de anúncio com clique no link + o link do criativo por `/api/meta-pages` (uma chamada por
+abertura, até 600 anúncios; o maior cliente tem 136). Contas ocultas ficam de fora; um canal que falha não esconde o outro.
+Regras puras em `src/lib/lpsTrafego.js` (self-check `node scripts/lps_trafego.check.mjs`): mesma página = domínio + caminho, sem
+www, query nem barra no fim (`chaveDaPagina`, a regra do `paginaDoLink` do viewer; mudou um, mude o outro); WhatsApp, Instagram
+e Facebook não são página. O cadastro (`lp_central.lps[]`) casa com o tráfego pela chave. **A etapa é calculada**
+(`etapaDaLp`), e o tráfego manda: No ar = tráfego nos últimos 7 dias; Paradas = tráfego na janela e parou, ou status
+`desativada`; sem tráfego, Em produção → Com o cliente → Ajustar pela aprovação, e Pronta = aprovada ou status `no_ar`. Tela no
+modelo da Central de anúncios: barra de etapas, lista por gasto com o próximo passo e `PainelLp.jsx` (`Modal tipo="lado"`:
+tráfego por canal, nome, link, funil, status, observação e aprovação, cada campo grava ao sair). Editar uma página que só existia
+pelo tráfego a grava no cadastro (`origem: 'trafego'`), e aí ela aparece no portal de quem tem o módulo. "Nova landing page" segue
+no `LPCentralModal`. Página que saiu da janela de 90 dias e nunca foi editada some da lista. Sem login:
+`/dev/hub?secao=lpcentral` (`window.__DEV_HUB.lpsTrafego`). Não testado com dados reais logado.
+
 ### Aprovação de copy pelo cliente (`/aprovacao-copy/:token`)
 
 Ponte entre "Criativos com IA" e a Central de anúncios (`DebriefingModule`). Formato dos

@@ -79,7 +79,7 @@ const project = {
     { id: 12, nome: '23.11_IMG_ROT02_PoltronaReclinavel', tipo: 'imagem', status: 'aprovado_edicao', createdAt: '2026-11-23', url: 'https://drive.google.com/file/d/ad012', copy: 'Poltrona reclinável com 30% off só esta semana.' },
     { id: 13, nome: '16.11_IMG_ROT01_Travesseiro', tipo: 'imagem', status: 'para_subir', createdAt: '2026-11-16', url: 'https://drive.google.com/file/d/ad013', aprovacao: { status: 'pendente', enviadoEm: '2026-12-11T12:00:00Z' } },
   ] },
-  lpCentral: { lps: [{ id: 1, nome: 'LP Feirão', status: 'no_ar', url: 'https://lp.exemplo.com/feirao' }, { id: 2, nome: 'LP Poltrona', status: 'em_producao' }] },
+  lpCentral: { lps: [{ id: 1, nome: 'LP Feirão', status: 'no_ar', funilId: 'vsl', url: 'https://lp.exemplo.com/feirao' }, { id: 2, nome: 'LP Poltrona', status: 'em_producao', url: 'https://lp.exemplo.com/poltrona', createdAt: '2026-12-10' }, { id: 3, nome: 'LP Dia das Mães', status: 'em_producao', url: 'https://lp.exemplo.com/maes', createdAt: '2026-12-01', aprovacao: { status: 'reprovado', decididoEm: '2026-12-12T12:00:00Z', motivo: 'Trocar a foto do topo', sugestao: 'Usar a foto da loja' } }] },
   attachments: [{ id: 1, name: 'Contrato assinado.pdf' }, { id: 2, name: 'Logo.png' }],
   npsMarcos: [{ nome: '30 dias', respostas: [{ score: 9 }, { score: 8 }] }],
 }
@@ -123,7 +123,19 @@ const dash = {
 // Pasta do VertaTask do cliente (Cliente › Links › Softwares conectados), mesma pasta do ClickUp do projeto.
 const pasta = { id: '00000000-0000-4000-8000-0000000000f1', nome: 'Boa Noite Colchões', clickup_folder_id: '90090000001' }
 
-if (typeof window !== 'undefined') window.__DEV_HUB = { hub, dash, pasta }
+// Central de LPs: entradas de tráfego fictícias (formato de src/lib/lpsTrafego.js), com datas relativas a hoje.
+const diaDev = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10) }
+const lpsTrafego = [
+  { canal: 'meta', url: 'https://lp.exemplo.com/feirao?utm_source=meta', dia: diaDev(1), gasto: 1840, cliques: 920, visitas: 790, conv: 61, adId: '1' },
+  { canal: 'meta', url: 'https://lp.exemplo.com/feirao', dia: diaDev(3), gasto: 960, cliques: 410, visitas: 350, conv: 22, adId: '2' },
+  { canal: 'google', url: 'https://www.lp.exemplo.com/feirao/', dia: diaDev(2), gasto: 730, cliques: 190, conv: 17 },
+  { canal: 'google', url: 'https://exemplo.com/colchoes/casal', dia: diaDev(1), gasto: 412, cliques: 133, conv: 4 },
+  { canal: 'meta', url: 'https://lp.exemplo.com/travesseiro', dia: diaDev(2), gasto: 280, cliques: 150, visitas: 120, conv: 2, adId: '3' },
+  { canal: 'google', url: 'https://exemplo.com/', dia: diaDev(40), gasto: 510, cliques: 240, conv: 9 },
+  { canal: 'meta', url: 'https://lp.exemplo.com/black-friday', dia: diaDev(22), gasto: 3200, cliques: 1500, visitas: 1310, conv: 140, adId: '4' },
+]
+
+if (typeof window !== 'undefined') window.__DEV_HUB = { hub, dash, pasta, lpsTrafego }
 
 export default function DevHub() {
   // O que a tela grava fica em memória (some no reload), pra testar fluxos como a
