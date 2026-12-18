@@ -461,6 +461,9 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/components/LPCentral/LPCentralModal.jsx`
 - [x] `src/components/LPCentral/LPCentralModule.jsx`
 - [x] `src/components/LPCentral/lpCentralData.js`
+- [x] `src/components/LPCentral/PainelLp.jsx`
+- [x] `src/hooks/useLpsTrafego.js` (só nomes de coluna do coletor)
+- [x] `src/lib/lpsTrafego.js` (sem texto)
 - [x] `src/components/LandingPageModule.jsx`
 
 ## Onda 4 — Páginas públicas

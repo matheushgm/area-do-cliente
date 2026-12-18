@@ -238,7 +238,7 @@ export default function LPCentralModal({ initial, onSave, onClose }) {
 }
 
 // Status da aprovação do cliente ao EDITAR uma LP — espelho do modal de anúncio.
-function AprovacaoStatus({ aprovacao, onEnviar }) {
+export function AprovacaoStatus({ aprovacao, onEnviar }) {
   const { t } = useI18n()
   const info = aprovacao ? APROVACAO_BY_ID[aprovacao.status] : null
 

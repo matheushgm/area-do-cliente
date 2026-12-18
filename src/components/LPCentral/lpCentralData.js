@@ -52,3 +52,10 @@ export function fmtDataHoraLp(iso) {
     hora: d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }),
   })
 }
+
+// Linha da Central (src/lib/lpsTrafego.js): a página que entrou pelo tráfego não tem nome, mostra o endereço.
+export const nomeDaLinha = (l) => l.nome || l.chave || '—'
+
+// Conversões ÷ cliques, no idioma dado.
+export const taxaDe = (x, locale) => (x?.cliques > 0
+  ? `${(x.conv / x.cliques * 100).toLocaleString(locale, { maximumFractionDigits: 1 })}%` : '—')
