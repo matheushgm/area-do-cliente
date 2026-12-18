@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLocation, useOutletContext } from 'react-router-dom'
+import { useLocation, useNavigate, useOutletContext } from 'react-router-dom'
 import { Menu } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { useTituloAba } from '../hooks/useTituloAba'
@@ -18,7 +18,11 @@ export default function DashboardApiTeste() {
   // `?cliente=&canal=` abre o viewer já na conta certa — é o que o botão de
   // compartilhar de ProjectTrafficDashboard monta. Antes a query morria no
   // redirect /dashboard → /dashboard-teste e o link chegava sem contexto.
-  const viewerSrc = `/dash-teste/viewer.html${search}`
+  // O endereço do iframe fica o da chegada; a query sai da URL do app em seguida, senão
+  // um F5 reabriria a conta do link mesmo depois de a pessoa voltar para a lista.
+  const [viewerSrc] = useState(() => `/dash-teste/viewer.html${search}`)
+  const navigate = useNavigate()
+  useEffect(() => { if (search) navigate('/dashboard', { replace: true }) }, [search, navigate])
 
   // título da aba: a conta aberta no viewer, que avisa a cada tela (saveNav do viewer.html)
   const [conta, setConta] = useState(null)

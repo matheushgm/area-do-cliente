@@ -1628,7 +1628,18 @@ async function load(fresh) {
         state._periodoEmbed = true
         state.cDays = EMBED_PERIODO.days; state.cFrom = EMBED_PERIODO.from; state.cTo = EMBED_PERIODO.to
       }
-    } else if (!state._navRestored) { restoreNav(); state._navRestored = true }
+    } else if (!state._navRestored) {
+      restoreNav(); state._navRestored = true
+      // /dashboard?cliente=&canal= (clique numa conta da Inicial): a conta pedida vale sobre
+      // o último lugar salvo. Sem isso o viewer abria onde a pessoa tinha parado da última vez.
+      const dc = (_q.get('cliente') || '').trim(), dch = _q.get('canal') === 'google' ? 'google' : 'meta'
+      // Conta pedida sem dado carregado: cai na lista, não na última conta visitada (seria a conta errada).
+      if (dc) state.openClient = (state.raw[dch] || []).some(r => (r[CFG[dch].accountKey] || '').trim() === dc) ? { client: dc, channel: dch } : null
+      if (dc && state.openClient) {
+        state.tab = 'campanhas'; state.sub = 0; state.drillSub = 0; state.drillCampaign = null; state.drillAdset = null; state.drillAdsetName = null
+        state.campFilter = []; state.cDays = state.days; state.cFrom = state.from; state.cTo = state.to
+      }
+    }
     // Navegação restaurada (ou mantida) num cliente: as linhas cruas dele são
     // baixadas antes de desenhar, já que não vêm mais no boot.
     if (state.openClient && !SHARED) {
