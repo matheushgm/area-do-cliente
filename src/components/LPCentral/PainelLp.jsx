@@ -6,7 +6,7 @@ import Field from '../UI/Field'
 import { AprovacaoStatus } from './LPCentralModal'
 import { FUNNELS } from '../Kickoff/KickoffFunnelRecommendations'
 import { LP_STATUS_OPTIONS, LP_DEFAULT_STATUS, fmtDataLp, nomeDaLinha, taxaDe } from './lpCentralData'
-import { FASES_LP, DIAS_JANELA } from '../../lib/lpsTrafego'
+import { FASES_LP, DIAS_JANELA, linkSeguro } from '../../lib/lpsTrafego'
 import { fmtCurrency, fmtNum } from '../../lib/utils'
 import { useI18n } from '../../i18n'
 
@@ -34,8 +34,8 @@ export default function PainelLp({ linha, onClose, onSalvar, onTirar }) {
         <Field label={t('lpCentral.modal.link')} id="lp-link">
           <div className="flex gap-2">
             <Texto id="lp-link" valor={linha.url} onSalvar={(url) => onSalvar({ url })} placeholder="https://..." />
-            {linha.url && (
-              <a href={linha.url} target="_blank" rel="noreferrer" className="btn-secondary" aria-label={t('lpCentral.modal.abrirNovaAba')} title={t('lpCentral.modal.abrirNovaAba')}>
+            {linkSeguro(linha.url) && (
+              <a href={linkSeguro(linha.url)} target="_blank" rel="noreferrer" className="btn-secondary" aria-label={t('lpCentral.modal.abrirNovaAba')} title={t('lpCentral.modal.abrirNovaAba')}>
                 <ExternalLink className="w-4 h-4" />
               </a>
             )}

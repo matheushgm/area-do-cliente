@@ -33,6 +33,9 @@ function urlDe(texto) {
   try { return new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`) } catch { return null }
 }
 
+// Endereço para pôr num href: sempre http(s) (o link é digitado; `javascript:` gravado rodaria no clique de um colega).
+export const linkSeguro = (url) => urlDe(url)?.href || ''
+
 // Mesma página = mesmo domínio + caminho, sem www, query, âncora nem barra no fim
 // (a regra do `paginaDoLink` do viewer do Dashboard de Tráfego).
 export function chaveDaPagina(url) {

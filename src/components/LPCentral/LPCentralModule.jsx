@@ -12,7 +12,7 @@ import LPCentralModal from './LPCentralModal'
 import PainelLp from './PainelLp'
 import { FUNNELS, FUNNELS_BY_ID } from '../Kickoff/KickoffFunnelRecommendations'
 import { fmtDataLp, nomeDaLinha, taxaDe } from './lpCentralData'
-import { FASES_LP, ETAPAS_LP, DIAS_JANELA, paginasComTrafego, juntarLps, chaveDaPagina } from '../../lib/lpsTrafego'
+import { FASES_LP, ETAPAS_LP, DIAS_JANELA, paginasComTrafego, juntarLps, chaveDaPagina, linkSeguro } from '../../lib/lpsTrafego'
 import { fmtCurrency, fmtNum } from '../../lib/utils'
 import { useI18n } from '../../i18n'
 
@@ -138,8 +138,8 @@ export default function LPCentralModule({ project }) {
           ) : <span className="text-rl-muted">{t('lpCentral.fluxo.semTrafego')}</span>}
         </span>
         <div className="col-span-2 md:col-span-1 flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-          {l.url && (
-            <a href={l.url} target="_blank" rel="noreferrer" className="btn-ghost btn-sm" aria-label={t('lpCentral.abrirLp')} title={l.url}>
+          {linkSeguro(l.url) && (
+            <a href={linkSeguro(l.url)} target="_blank" rel="noreferrer" className="btn-ghost btn-sm" aria-label={t('lpCentral.abrirLp')} title={l.url}>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           )}

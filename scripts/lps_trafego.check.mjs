@@ -1,12 +1,16 @@
 // Self-check da Central de LPs: node scripts/lps_trafego.check.mjs
 import assert from 'node:assert/strict'
-import { chaveDaPagina, ehPagina, paginasComTrafego, etapaDaLp, juntarLps } from '../src/lib/lpsTrafego.js'
+import { linkSeguro, chaveDaPagina, ehPagina, paginasComTrafego, etapaDaLp, juntarLps } from '../src/lib/lpsTrafego.js'
 
 assert.equal(chaveDaPagina('https://www.Nomus.com.br/erpindustrial/?utm_source=meta#topo'), 'nomus.com.br/erpindustrial')
 assert.equal(chaveDaPagina('nomus.com.br/erpindustrial'), 'nomus.com.br/erpindustrial')
 assert.equal(chaveDaPagina(''), '')
 assert.ok(ehPagina('https://lp.cliente.com/oferta'))
 for (const u of ['https://wa.me/5562999', 'https://api.whatsapp.com/send?phone=1', 'https://www.instagram.com/p/x', '', 'sem link']) assert.ok(!ehPagina(u), u)
+
+for (const u of ['javascript:alert(1)', 'data:text/html,<script>1</script>', ' JavaScript:alert(1)']) assert.ok(/^https:\/\//.test(linkSeguro(u)) || linkSeguro(u) === '', u)
+assert.equal(linkSeguro('lp.x.com/a?b=1'), 'https://lp.x.com/a?b=1')
+assert.equal(linkSeguro(''), '')
 
 const hoje = '2026-12-18'
 const paginas = paginasComTrafego([
