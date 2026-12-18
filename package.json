@@ -7,6 +7,7 @@
     "sync:vendor": "node scripts/sync-playbook-vendor.mjs",
     "predev": "npm run sync:vendor && node scripts/gerar_mock_dash.mjs",
     "dev": "vite",
+    "dev:api": "API_PROXY=http://localhost:3000 vite",
     "prebuild": "npm run sync:vendor && node scripts/empacotar_extensao.mjs",
     "build": "vite build",
     "preview": "vite preview",

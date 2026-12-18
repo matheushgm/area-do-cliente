@@ -213,8 +213,8 @@ export default {
   pendentes: {
     central: 'Ad hub',
     prontos: { one: '{count} ad ready to launch', other: '{count} ads ready to launch' },
-    dicaAntes: 'Move the status to ',
-    emAndamento: 'In progress',
+    dicaAntes: 'Click ',
+    emAndamento: 'Mark as live',
     dicaDepois: ' as soon as the ad goes live.',
     abrir: 'Open hub',
     dispensar: 'Dismiss reminder',

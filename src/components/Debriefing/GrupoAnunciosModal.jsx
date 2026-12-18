@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import Modal from '../UI/Modal'
 import { FUNNELS } from '../Kickoff/KickoffFunnelRecommendations'
-import { flattenCampaigns, TIPOS_ANUNCIO } from './DebriefingAdModal'
+import { flattenCampaigns, TIPOS_ANUNCIO } from './anuncioDados'
 import Field from '../UI/Field'
 import { STATUS_BY_ID, DEFAULT_STATUS, fmtDateBR, todayISO, normalizarPasta } from './debriefingData'
 import {

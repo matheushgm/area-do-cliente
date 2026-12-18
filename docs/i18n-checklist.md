@@ -449,8 +449,10 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/lib/niveisConsciencia.js`
 - [x] `src/components/Debriefing/CentralAprovacaoModal.jsx`
 - [x] `src/components/Debriefing/CreativeTestModal.jsx`
-- [x] `src/components/Debriefing/DebriefingAdModal.jsx`
+- [x] `src/components/Debriefing/NovoAnuncioModal.jsx`
+- [x] `src/components/Debriefing/anuncioDados.js`
 - [x] `src/components/Debriefing/DebriefingModule.jsx`
+- [x] `src/components/Debriefing/PainelAnuncio.jsx`
 - [x] `src/components/Debriefing/GrupoAnunciosModal.jsx`
 - [x] `src/components/Debriefing/debriefingData.js`
 - [x] `src/components/LPCentral/LPCentralModal.jsx`

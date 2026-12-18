@@ -214,8 +214,8 @@ export default {
   pendentes: {
     central: 'Central de anúncios',
     prontos: { one: '{count} anúncio pronto pra subir', other: '{count} anúncios prontos pra subir' },
-    dicaAntes: 'Mova o status pra ',
-    emAndamento: 'Em Andamento',
+    dicaAntes: 'Clique em ',
+    emAndamento: 'Marcar no ar',
     dicaDepois: ' assim que o anúncio for ao ar.',
     abrir: 'Abrir Central',
     dispensar: 'Dispensar lembrete',

@@ -8,6 +8,12 @@
       "port": 5173
     },
     {
+      "name": "revenue-lab-api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:api"],
+      "port": 5173
+    },
+    {
       "name": "revenue-lab-vercel",
       "runtimeExecutable": "vercel",
       "runtimeArgs": ["dev", "--listen", "3000"],

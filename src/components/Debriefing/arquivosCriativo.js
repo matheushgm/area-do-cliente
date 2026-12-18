@@ -4,7 +4,7 @@
 //   formato: 'feed' | 'story' | 'card' (card = cartão de carrossel, na ordem)
 //   midia:   'image' | 'video' | 'pdf' | 'other'
 // O arquivo principal (o primeiro que não é story) continua espelhado em
-// attachmentPath/attachmentName, que é o que etapaDoAd, o portal e quem ainda
+// attachmentPath/attachmentName, que é o que as etapas da Central (src/lib/etapasCentral.js), o portal e quem ainda
 // não conhece `arquivos` leem.
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
