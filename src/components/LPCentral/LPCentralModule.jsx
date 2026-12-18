@@ -59,6 +59,7 @@ export default function LPCentralModule({ project }) {
 
   // Edita a LP da linha; a que só existia pelo tráfego vira cadastro aqui.
   function salvar(linha, patch) {
+    if (patch.url !== undefined) patch = { ...patch, url: linkSeguro(patch.url) } // só http(s) vai para o banco
     const agora = new Date().toISOString()
     const lista = persisted.lps || []
     persist(linha.lp
@@ -283,7 +284,7 @@ export default function LPCentralModule({ project }) {
       {nova && (
         <LPCentralModal
           initial={null}
-          onSave={(lp) => { persist([...(persisted.lps || []), lp]); setNova(false); showToast(t('lpCentral.toastCadastrada')) }}
+          onSave={(lp) => { persist([...(persisted.lps || []), { ...lp, url: linkSeguro(lp.url) }]); setNova(false); showToast(t('lpCentral.toastCadastrada')) }}
           onClose={() => setNova(false)}
         />
       )}
