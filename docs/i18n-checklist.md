@@ -289,7 +289,7 @@ páginas públicas não têm login e seguem a regra da 4.0.
 
 ### 3.1 Página do cliente: moldura e hub
 
-> `ClientProfile.jsx` tem também a seção Dados (`OnboardingContent`), o `OnboardingEditForm` e o `ProjectDocs`.
+> A seção Dados saiu do `ClientProfile.jsx` em 17/12/2026 e foi para `src/components/DadosCliente/` (namespace `dadosCliente`; os rótulos do formulário seguem em `cliente.dados`).
 
 - [x] `src/pages/ProjectDetail.jsx`
 - [x] `src/pages/ClientProfile.jsx`
@@ -298,6 +298,9 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/components/ProjetoHub/MenuCliente.jsx`
 - [x] `src/components/ProjetoHub/ModulosMenu.jsx`
 - [x] `src/components/ProjetoHub/ResumoCliente.jsx`
+- [x] `src/components/DadosCliente/DadosCliente.jsx`
+- [x] `src/components/DadosCliente/EscopoContratado.jsx`
+- [x] `src/components/DadosCliente/EditarDados.jsx`
 - [x] `src/components/ProjetoHub/NovaTarefaClickUpModal.jsx`
 - [x] `src/components/ProjetoHub/RegistroModal.jsx`
 - [x] `src/components/ProjetoHub/ResumoHub.jsx`
