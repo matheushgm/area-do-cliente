@@ -518,15 +518,31 @@ sem abrir o Gerenciador. Pedido do Matheus em 10/12/2026: "qualquer pessoa conse
 ### Central de anúncios (`debriefing`, etapas desde 17/12/2026, pedido do Matheus)
 
 `src/components/Debriefing/DebriefingModule.jsx`. No lugar das abas "Design pronto / Ads para aprovação" e da coluna Status,
-uma barra de etapas em três fases: Roteiro (a revisar, revisão, com o cliente, ajustar), Peça (produzir, pronta, com o cliente,
+uma barra de etapas em três fases: Roteiro (revisão, com o cliente, ajustar), Peça (produzir, pronta, com o cliente,
 ajustar) e Veiculação (subir, no ar, encerrados). **A etapa é calculada do anúncio** (`etapaDoAnuncio` em
 `src/lib/etapasCentral.js`, self-check `node scripts/etapas_central.check.mjs`): `status` em andamento/finalizado, peça (link,
 anexo ou `arquivos`) com `aprovacao`, ou roteiro com `copyAprovacao`; nada novo é gravado. Mudou como uma etapa é lida, mude a
 regra lá. A lista mostra só a etapa escolhida (abre na primeira que é a vez do time), agrupada por semana, com nome, gancho do
 roteiro (`ganchoDoRoteiro`; na etapa Ajustar, o motivo), a etapa do funil escrita no roteiro (`funilDoRoteiro`; sem ela, o
-`funilId`), há quanto tempo está ali (`desdeQuando`) e o próximo passo como botão (enviar para revisão, copiar link, enviar a
-peça ao cliente, marcar no ar, encerrar). Mês, tipo, funil e pasta são filtros (a pasta deixou de ser grupo; renomear pasta saiu).
-Clicar na linha ainda abre o `DebriefingAdModal` (o painel lateral do anúncio é a fase 2). O aviso flutuante `PendingAdsBanner`
+`funilId`), há quanto tempo está ali (`desdeQuando`) e o próximo passo como botão (revisar, copiar link, enviar a peça ao
+cliente, marcar no ar, encerrar). **Revisão é uma etapa só** (18/12/2026, pedido do Matheus): roteiro sem leva e roteiro numa leva
+esperando o time. "Revisar" (linha, semana ou seleção) abre `/revisao-copy/<token>` em outra aba; sem leva, cria uma na hora
+(`montarEnvioDeLeva`, nome de `nomeSugerido`) e abre depois de 3 s, para a gravação chegar ao banco. O modal de levas
+(`CentralAprovacaoModal`: leva com nome próprio, links, apagar) ficou no menu "⋯" › Levas de revisão. Mês, tipo, funil e pasta são filtros (a pasta deixou de ser grupo; renomear pasta saiu).
+**Painel do anúncio (fase 2, 18/12/2026):** clicar na linha abre `PainelAnuncio.jsx` (`Modal tipo="lado"`): peça (miniaturas, abre
+no `AnexoPreview`), roteiro em leitura separado em Gancho, Mensagem e CTA (`secoesDoRoteiro`: começa no primeiro rótulo GANCHO e
+ignora linha do cabeçalho com dois rótulos, como "**Mensagem:** Prova · **Gancho:** Dilema"; conferido em 18/12 com os 2.376
+roteiros: 2.219 separados), "Ver o roteiro inteiro" (com o texto original quando o cliente editou), "Editar roteiro" no
+`MarkdownEditor` (só fora de leva: o texto numa leva muda pela revisão), andamento (`andamentoDoAnuncio`, só o que ficou gravado) e o
+próximo passo no rodapé. **Edição no painel (18/12/2026, pedido do Matheus):** o formulário `DebriefingAdModal` saiu; nome
+(com "Sugerir") e tipo ficam no topo, a peça é uma área só (soltar arquivos, escolher ou colar o link do Drive, formato por arquivo,
+ordem no carrossel) e Detalhes juntam pasta, data, campanha, tipo de funil e "Destino e briefing" (a `observacao`, onde o agente
+escreve o destino). Cada bloco grava sozinho (`updateAd` aceita função do anúncio atual e lê a Central por ref, porque o upload
+demora). Peça nova num anúncio com a peça reprovada vira a versão seguinte (`novaVersao`: a atual vai para `versionHistory` e a
+aprovação zera; o botão "Criar versão 2" nunca tinha sido usado). O status deixou de ser escolhido à mão: anda pelos botões do
+próximo passo, e "Voltar para …" no andamento desfaz um passo (`voltaDaEtapa`: encerrado → no ar → subir; peça com o cliente ou aprovada → pronta, apagando o envio ou a aprovação; roteiro numa leva → Revisão, tirando-o da leva, e a leva vazia some). Roteiro aprovado ou reprovado e peça reprovada não voltam; o resultado do encerrado é opcional. "Novo anúncio" (`NovoAnuncioModal`)
+pede tipo, nome e se começa pelo roteiro (status `rascunho`, etapa Revisão, abre com o editor) ou pela peça. Tipos, campanhas e o
+nome sugerido ficaram em `anuncioDados.js`. O aviso flutuante `PendingAdsBanner`
 conta a etapa "Subir" e some dentro da Central. Números de 17/12/2026: 2.702 anúncios em 51 clientes, 2.311 roteiros sem peça.
 
 ### Aprovação de copy pelo cliente (`/aprovacao-copy/:token`)
@@ -549,9 +565,9 @@ objetos vive em `src/lib/copyLevas.js` (única fonte da verdade). Fluxo:
 4. Aprovado → anúncio em `aprovado_edicao` (fila do designer). Reprovado → volta a
    `rascunho` com motivo/sugestão à vista. Reenvio reaproveita o mesmo anúncio; copy já
    aprovada nunca é reescrita pelo reenvio.
-5. **Revisão interna (levas da Central, 2026-11-03):** na etapa Roteiro › A revisar da Central, as
-   copies sem peça vão numa leva com `revisaoInterna: true` (botão da semana, "Enviar para revisão"
-   da linha ou da seleção; modal `CentralAprovacaoModal`). Antes do cliente, alguém do time
+5. **Revisão interna (levas da Central, 2026-11-03):** na etapa Roteiro › Revisão da Central, as
+   copies sem peça vão numa leva com `revisaoInterna: true` ("Revisar" da linha, da semana ou da
+   seleção, ou o modal `CentralAprovacaoModal` no menu "⋯"). Antes do cliente, alguém do time
    decide cada texto em `/revisao-copy/:token` (mesmo token da leva, `RequireAuth`; a página é a
    `AprovacaoCopyPublico` com `modo="interno"` e a API exige JWT de perfil ativo em `profiles`).
    Aprovar libera no link do cliente (o anúncio passa de `copyAprovacao.status = 'revisao'` para
@@ -957,7 +973,7 @@ showToast('Erro ao salvar', 'error')
 - Em uso: edição do criativo em `CreativeResultBlock` (o botão IA da toolbar abre o painel
   de refino com o trecho selecionado; o cabeçalho `# DOR` / `## ROTEIRO` fica fora do editor
   e é recolocado no salvar), "Editar e aprovar" do link público `/aprovacao-copy/:token`,
-  copy do anúncio no modal da Central (`DebriefingAdModal`) e no portal; análise do Kickoff,
+  roteiro no painel do anúncio da Central (`PainelAnuncio`) e no portal; análise do Kickoff,
   pitch e posicionamento do Mecanismo Único, briefing do Produto/Serviço (os três via
   `TextoEditavelIA`, e os dois PDFs de Kickoff e Produto passaram a incluir esses textos);
   dobras da LP (`DobraBlock`); bloco inteiro da headline na Promessa (`editedBlocks[i].block`,

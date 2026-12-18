@@ -7,7 +7,9 @@ import { useApp } from '../../context/AppContext'
 import { useToast } from '../../hooks/useToast'
 import { deleteFile } from '../../lib/supabase'
 import Toast from '../UI/Toast'
-import DebriefingAdModal, { TIPOS_ANUNCIO } from './DebriefingAdModal'
+import { TIPOS_ANUNCIO, flattenCampaigns } from './anuncioDados'
+import PainelAnuncio from './PainelAnuncio'
+import NovoAnuncioModal from './NovoAnuncioModal'
 import CreativeTestModal from './CreativeTestModal'
 import GrupoAnunciosModal from './GrupoAnunciosModal'
 import AnexoPreview from '../UI/AnexoPreview'
@@ -16,11 +18,11 @@ import { FUNNELS, FUNNELS_BY_ID } from '../Kickoff/KickoffFunnelRecommendations'
 import {
   dataDoAd, agruparPorMes, semanaDoMes, pastasDoProjeto, normalizarPasta, todayISO,
 } from './debriefingData'
-import { linkDaLeva, linkDaRevisao, podeIrPraRevisao } from '../../lib/copyLevas'
+import { linkDaLeva, linkDaRevisao, montarEnvioDeLeva, podeIrPraRevisao } from '../../lib/copyLevas'
 import {
-  FASES_CENTRAL, ETAPAS_CENTRAL, etapaDoAnuncio, desdeQuando, ganchoDoRoteiro, funilDoRoteiro,
+  FASES_CENTRAL, ETAPAS_CENTRAL, etapaDoAnuncio, desdeQuando, ganchoDoRoteiro, funilDoRoteiro, voltaDaEtapa,
 } from '../../lib/etapasCentral'
-import CentralAprovacaoModal from './CentralAprovacaoModal'
+import CentralAprovacaoModal, { nomeSugerido } from './CentralAprovacaoModal'
 import { useI18n } from '../../i18n'
 import EmptyState from '../UI/EmptyState'
 
@@ -48,7 +50,12 @@ export default function DebriefingModule({ project }) {
   const { t, lang } = useI18n()
   const persisted = project.debriefing || EMPTY
 
-  const [editingAd, setEditingAd] = useState(null) // ad obj | {} | null
+  const [novo, setNovo] = useState(false) // modal "Novo anúncio"
+  const [abertoId, setAbertoId] = useState(null) // anúncio no painel lateral
+  const [roteiroAoAbrir, setRoteiroAoAbrir] = useState(false) // anúncio novo que começa pelo roteiro
+  // O painel grava depois de um upload: lê a Central de agora, não a do clique.
+  const persistedRef = useRef(persisted)
+  persistedRef.current = persisted
   const [showTest, setShowTest] = useState(false)  // modal "Subir teste no Meta"
   const [showGrupo, setShowGrupo] = useState(false) // modal "Grupo de anúncios"
   // Modal "Aprovação de copy" (revisão do time e depois o cliente): ids que já vêm marcados.
@@ -67,6 +74,7 @@ export default function DebriefingModule({ project }) {
 
   const ads = useMemo(() => persisted.ads || [], [persisted.ads])
   const pastas = useMemo(() => pastasDoProjeto(ads), [ads])
+  const campanhas = useMemo(() => flattenCampaigns(project.campaignPlan), [project.campaignPlan])
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const meses = useMemo(() => agruparPorMes(ads).filter((g) => g.chave), [ads, lang])
 
@@ -87,6 +95,7 @@ export default function DebriefingModule({ project }) {
   }, [ads, busca, filterMes, filterTipo, filterFunil, filterPasta])
 
   const etapaDe = useMemo(() => new Map(ads.map((ad) => [ad.id, etapaDoAnuncio(ad)])), [ads])
+  const aberto = abertoId ? ads.find((ad) => ad.id === abertoId) : null
   const contagem = useMemo(() => {
     const acc = Object.fromEntries(ETAPAS_CENTRAL.map((e) => [e.id, 0]))
     for (const ad of filtrados) acc[etapaDe.get(ad.id)] += 1
@@ -96,7 +105,7 @@ export default function DebriefingModule({ project }) {
   const etapa = etapaEscolhida
     || ETAPAS_CENTRAL.find((e) => e.time && contagem[e.id] > 0)?.id
     || ETAPAS_CENTRAL.find((e) => contagem[e.id] > 0)?.id
-    || 'roteiro_revisar'
+    || 'roteiro_revisao'
   const visibleAds = useMemo(() => filtrados.filter((ad) => etapaDe.get(ad.id) === etapa), [filtrados, etapaDe, etapa])
 
   // Blocos por semana (a leva do agente sai aos domingos), mais recente primeiro, "Sem data" no fim.
@@ -135,13 +144,12 @@ export default function DebriefingModule({ project }) {
     updateProject(project.id, { debriefing: next })
   }
 
-  function handleSaveAd(ad) {
-    const list = persisted.ads || []
-    const exists = list.some((x) => x.id === ad.id)
-    const next = exists ? list.map((x) => (x.id === ad.id ? ad : x)) : [...list, ad]
-    persist({ ...persisted, ads: next })
-    setEditingAd(null)
-    showToast(exists ? t('central.anuncioAtualizado') : t('central.anuncioCadastrado'))
+  function criarAnuncio(ad, comeco) {
+    persist({ ...persisted, ads: [...(persisted.ads || []), ad] })
+    setNovo(false)
+    setRoteiroAoAbrir(comeco === 'roteiro')
+    setAbertoId(ad.id)
+    showToast(t('central.anuncioCadastrado'))
   }
 
   // Grupo de anúncios: entram todos de uma vez, já com os arquivos no Storage.
@@ -153,7 +161,7 @@ export default function DebriefingModule({ project }) {
   }
 
   function handleDelete(id) {
-    if (!window.confirm(t('central.confirmarExcluir'))) return
+    if (!window.confirm(t('central.confirmarExcluir'))) return false
     const target = (persisted.ads || []).find((x) => x.id === id)
     // Remove os arquivos do Storage (best-effort) pra não deixar lixo
     for (const arq of arquivosDoAd(target)) {
@@ -161,24 +169,46 @@ export default function DebriefingModule({ project }) {
     }
     persist({ ...persisted, ads: (persisted.ads || []).filter((x) => x.id !== id) })
     showToast(t('central.anuncioRemovido'))
+    return true
   }
 
-  // Atualiza um anúncio; mudar o status grava as datas de início e fim, como o modal.
+  // Atualiza um anúncio; `patch` pode ser uma função do anúncio atual. Mudar o status
+  // grava as datas de início e fim.
   function updateAd(id, patch) {
-    const next = (persisted.ads || []).map((x) => {
+    const base = persistedRef.current
+    const next = (base.ads || []).map((x) => {
       if (x.id !== id) return x
-      const merged = { ...x, ...patch, updatedAt: new Date().toISOString() }
-      if ('status' in patch) {
+      const p = typeof patch === 'function' ? patch(x) : patch
+      const merged = { ...x, ...p, updatedAt: new Date().toISOString() }
+      if (p.status && p.status !== x.status) {
         const today = todayISO()
-        if (patch.status === 'em_andamento' && !merged.startedAt) merged.startedAt = today
-        if (patch.status === 'finalizado') {
+        if (p.status === 'em_andamento' && !merged.startedAt) merged.startedAt = today
+        if (p.status === 'finalizado') {
           if (!merged.startedAt) merged.startedAt = today
           if (!merged.finishedAt) merged.finishedAt = today
         }
       }
       return merged
     })
-    persist({ ...persisted, ads: next })
+    persist({ ...base, ads: next })
+  }
+
+  // Voltar uma etapa (painel). Tirar da leva mexe nas levas no mesmo patch: senão o link ainda mostraria o roteiro.
+  function voltarEtapa(id) {
+    const base = persistedRef.current
+    const ad = (base.ads || []).find((x) => x.id === id)
+    const volta = ad && voltaDaEtapa(ad)
+    if (!volta) return
+    if (!volta.levaId) return updateAd(id, volta.patch)
+    const store = project.copyAprovacoes || {}
+    const levas = (store.levas || [])
+      .map((l) => (l.id === volta.levaId ? { ...l, itens: (l.itens || []).filter((it) => it.adId !== id) } : l))
+      .filter((l) => l.id !== volta.levaId || l.itens.length) // a leva que ficou vazia sai junto
+    const now = new Date().toISOString()
+    updateProject(project.id, {
+      copyAprovacoes: { ...store, levas },
+      debriefing: { ...base, ads: base.ads.map((x) => (x.id === id ? { ...x, ...volta.patch, updatedAt: now } : x)) },
+    })
   }
 
   function moverParaPasta(nome) {
@@ -202,21 +232,38 @@ export default function DebriefingModule({ project }) {
     copiarLink(`${window.location.origin}/aprovacao/${token}`, t('central.linkAprovacaoCopiado'))
   }
 
+  // Revisar: abre a revisão interna. Texto que ainda não está numa leva ganha uma
+  // leva nova na hora, sem passar pelo modal de levas.
+  function revisar(lista) {
+    const token = lista.length === 1 && lista[0].copyAprovacao?.status === 'revisao' && lista[0].copyAprovacao.token
+    const livres = lista.filter(podeIrPraRevisao)
+    if (!token && !livres.length) return
+    const aba = window.open('', '_blank') // aberta no clique, senão o navegador bloqueia
+    let url = token && linkDaRevisao(token)
+    if (!url) {
+      const { leva, patch } = montarEnvioDeLeva({ project, ads: livres, nome: nomeSugerido(livres), revisaoInterna: true })
+      updateProject(project.id, patch)
+      setSelecionados(new Set())
+      url = linkDaRevisao(leva.token)
+    }
+    if (!aba) return copiarLink(url, t('central.linkRevisaoCopiado'))
+    // shortcut: espera a gravação (debounce de 1 s do updateProject); se o banco demorar mais, a revisão pede recarregar.
+    setTimeout(() => { aba.location.href = url }, token ? 0 : 3000)
+  }
+
   // O próximo passo de cada etapa: o botão da linha.
   function acaoDe(ad, etapaAd) {
     const token = ad.copyAprovacao?.token
-    const abrir = { rotulo: t('central.fluxo.acao.abrir'), fazer: () => setEditingAd(ad) }
+    const abrir = { rotulo: t('central.fluxo.acao.abrir'), fazer: () => setAbertoId(ad.id), abrir: true }
     switch (etapaAd) {
-      case 'roteiro_revisar':
-        return podeIrPraRevisao(ad) ? { rotulo: t('central.fluxo.acao.enviarRevisao'), fazer: () => setAprovacaoCopy({ ids: [ad.id] }) } : abrir
       case 'roteiro_revisao':
-        return token ? { rotulo: t('central.fluxo.acao.linkRevisao'), fazer: () => copiarLink(linkDaRevisao(token), t('central.linkRevisaoCopiado')) } : abrir
+        return token || podeIrPraRevisao(ad) ? { rotulo: t('central.fluxo.acao.revisar'), fazer: () => revisar([ad]) } : abrir
       case 'roteiro_cliente':
         return token ? { rotulo: t('central.fluxo.acao.linkCliente'), fazer: () => copiarLink(linkDaLeva(token), t('central.linkClienteCopiado')) } : abrir
       case 'roteiro_ajustar':
-        return podeIrPraRevisao(ad) ? { rotulo: t('central.fluxo.acao.enviarDeNovo'), fazer: () => setAprovacaoCopy({ ids: [ad.id] }) } : abrir
+        return podeIrPraRevisao(ad) ? { rotulo: t('central.fluxo.acao.enviarDeNovo'), fazer: () => revisar([ad]) } : abrir
       case 'peca_produzir':
-        return { rotulo: t('central.fluxo.acao.anexarPeca'), fazer: () => setEditingAd(ad) }
+        return { rotulo: t('central.fluxo.acao.anexarPeca'), fazer: () => setAbertoId(ad.id), peca: true }
       case 'peca_pronta':
         return { rotulo: t('central.fluxo.acao.enviarCliente'), fazer: () => {
           updateAd(ad.id, { aprovacao: { status: 'pendente', enviadoEm: new Date().toISOString() } })
@@ -225,7 +272,7 @@ export default function DebriefingModule({ project }) {
       case 'peca_cliente':
         return { rotulo: t('central.fluxo.acao.linkCliente'), fazer: handleShareAprovacao }
       case 'peca_ajustar':
-        return { rotulo: t('central.fluxo.acao.ajustar'), fazer: () => setEditingAd(ad) }
+        return { rotulo: t('central.fluxo.acao.ajustar'), fazer: () => setAbertoId(ad.id), peca: true }
       case 'subir':
         return { rotulo: t('central.fluxo.acao.marcarNoAr'), fazer: () => updateAd(ad.id, { status: 'em_andamento' }) }
       case 'no_ar':
@@ -253,7 +300,7 @@ export default function DebriefingModule({ project }) {
     return (
       <div
         key={ad.id}
-        onClick={() => setEditingAd(ad)}
+        onClick={() => setAbertoId(ad.id)}
         className={`group grid grid-cols-[16px_36px_minmax(0,1fr)] md:grid-cols-[16px_36px_minmax(0,1fr)_110px_90px_auto] gap-x-4 gap-y-2 items-center px-5 py-3 border-t border-rl-border/60 cursor-pointer transition-colors ${marcado ? 'bg-rl-purple/5' : 'hover:bg-rl-surface/50'}`}
       >
         <Caixa marcada={marcado} onChange={() => selecionar([ad.id], !marcado)} label={t('central.selecionar', { nome: ad.nome || t('central.anuncio') })} />
@@ -319,6 +366,7 @@ export default function DebriefingModule({ project }) {
               <>
                 <div className="fixed inset-0 z-10" onClick={() => setMenuMais(false)} />
                 <div className="absolute right-0 z-20 mt-1 w-72 rounded-xl border border-rl-border bg-rl-surface shadow-xl p-1">
+                  <MenuItem Icon={ShieldCheck} titulo={t('central.fluxo.levas')} texto={t('central.fluxo.levasTexto')} onClick={() => { setMenuMais(false); setAprovacaoCopy({ ids: [] }) }} />
                   <MenuItem Icon={FlaskConical} titulo={t('central.subirTeste')} texto={t('central.fluxo.subirTesteTexto')} onClick={() => { setMenuMais(false); setShowTest(true) }} />
                 </div>
               </>
@@ -333,7 +381,7 @@ export default function DebriefingModule({ project }) {
               <>
                 <div className="fixed inset-0 z-10" onClick={() => setMenuNovo(false)} />
                 <div className="absolute right-0 z-20 mt-1 w-72 rounded-xl border border-rl-border bg-rl-surface shadow-xl p-1">
-                  <MenuItem Icon={Plus} titulo={t('central.anuncioUnico')} texto={t('central.anuncioUnicoTexto')} onClick={() => { setMenuNovo(false); setEditingAd({}) }} />
+                  <MenuItem Icon={Plus} titulo={t('central.anuncioUnico')} texto={t('central.anuncioUnicoTexto')} onClick={() => { setMenuNovo(false); setNovo(true) }} />
                   <MenuItem Icon={Layers} titulo={t('central.grupoAnuncios')} texto={t('central.grupoAnunciosTexto')} onClick={() => { setMenuNovo(false); setShowGrupo(true) }} />
                 </div>
               </>
@@ -343,7 +391,7 @@ export default function DebriefingModule({ project }) {
       </div>
 
       {ads.length === 0 ? (
-        <Vazio onCreate={() => setEditingAd({})} />
+        <Vazio onCreate={() => setNovo(true)} />
       ) : (
         <>
           {/* Etapas: a etapa sai do próprio anúncio; clicar filtra a lista */}
@@ -442,9 +490,9 @@ export default function DebriefingModule({ project }) {
                 <button type="button" onClick={() => moverParaPasta('')} className="btn-secondary btn-sm">{t('central.tirarDaPasta')}</button>
               )}
               {isRoteiro && selecionadosVisiveis.some(podeIrPraRevisao) && (
-                <button type="button" onClick={() => setAprovacaoCopy({ ids: selecionadosVisiveis.filter(podeIrPraRevisao).map((ad) => ad.id) })} className="btn-soft btn-sm">
+                <button type="button" onClick={() => revisar(selecionadosVisiveis)} className="btn-soft btn-sm">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  {t('central.fluxo.enviarNRevisao', { count: selecionadosVisiveis.filter(podeIrPraRevisao).length })}
+                  {t('central.fluxo.revisarN', { count: selecionadosVisiveis.filter(podeIrPraRevisao).length })}
                 </button>
               )}
               <button type="button" onClick={() => setSelecionados(new Set())} className="ml-auto text-xs text-rl-muted hover:text-rl-text flex items-center gap-1 transition-colors">
@@ -461,7 +509,7 @@ export default function DebriefingModule({ project }) {
           ) : semanas.map((sem) => {
             const ids = sem.ads.map((a) => a.id)
             const nSel = ids.filter((id) => selecionados.has(id)).length
-            const livres = etapa === 'roteiro_revisar' ? sem.ads.filter(podeIrPraRevisao) : []
+            const livres = etapa === 'roteiro_revisao' ? sem.ads.filter(podeIrPraRevisao) : []
             const todas = semanasAbertas.has(sem.chave)
             const mostrar = todas ? sem.ads : sem.ads.slice(0, LINHAS_POR_SEMANA)
             return (
@@ -476,8 +524,8 @@ export default function DebriefingModule({ project }) {
                   <h3 className="text-base font-semibold text-rl-text tabular-nums">{sem.rotulo}</h3>
                   <span className="text-xs text-rl-muted">{t('central.nAnuncios', { count: sem.ads.length })}</span>
                   {livres.length > 0 && (
-                    <button type="button" onClick={() => setAprovacaoCopy({ ids: livres.map((a) => a.id) })} className="btn-soft btn-sm ml-auto" title={t('central.enviarLevaDica')}>
-                      <ShieldCheck className="w-3.5 h-3.5" /> {t('central.fluxo.enviarNRevisao', { count: livres.length })}
+                    <button type="button" onClick={() => revisar(livres)} className="btn-soft btn-sm ml-auto" title={t('central.enviarLevaDica')}>
+                      <ShieldCheck className="w-3.5 h-3.5" /> {t('central.fluxo.revisarN', { count: livres.length })}
                     </button>
                   )}
                 </div>
@@ -498,17 +546,24 @@ export default function DebriefingModule({ project }) {
       )}
 
       {/* Modais */}
-      {editingAd !== null && (
-        <DebriefingAdModal
-          initial={editingAd.id ? editingAd : null}
-          campaignPlan={project.campaignPlan}
-          projectId={project.id}
-          existingAdsCount={ads.length}
+      {aberto && (
+        <PainelAnuncio
+          key={aberto.id}
+          ad={aberto}
+          etapa={etapaDe.get(aberto.id)}
+          acao={acaoDe(aberto, etapaDe.get(aberto.id))}
+          campanhas={campanhas}
           pastas={pastas}
-          onSave={handleSaveAd}
-          onClose={() => setEditingAd(null)}
+          projectId={project.id}
+          numSugestao={ads.length + 1}
+          editarRoteiro={roteiroAoAbrir}
+          onClose={() => { setAbertoId(null); setRoteiroAoAbrir(false) }}
+          onAtualizar={(patch) => updateAd(aberto.id, patch)}
+          onVoltar={() => voltarEtapa(aberto.id)}
+          onExcluir={() => { if (handleDelete(aberto.id)) setAbertoId(null) }}
         />
       )}
+      {novo && <NovoAnuncioModal numSugestao={ads.length + 1} onCriar={criarAnuncio} onClose={() => setNovo(false)} />}
       {aprovacaoCopy && (
         <CentralAprovacaoModal
           project={project}

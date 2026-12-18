@@ -17,7 +17,7 @@ import { t as tSolto, useI18n } from '../../i18n'
 
 // "Roteiros da semana de 01/11 a 07/11" quando todos são da mesma semana. É só a
 // sugestão do campo (a pessoa edita); o nome gravado na leva é o que ficar no campo.
-function nomeSugerido(ads) {
+export function nomeSugerido(ads) {
   const video = ads.length > 0 && ads.every((ad) => ad.tipo === 'video')
   const base = video ? tSolto('central.levas.nomeRoteiros') : tSolto('central.levas.nomeCopies')
   const semanas = new Set(ads.map((ad) => semanaDoMes(dataDoAd(ad))?.periodo).filter(Boolean))
