@@ -143,13 +143,24 @@ export default function DevHoras() {
   const [aberta, setAberta] = useState('t1')
   const tarefa = tarefas.find((x) => x.id === aberta)
   const [sel, setSel] = useState({ tipo: 'minhas' })
+  // criar/arquivar lista sem ClickUp: só a lista em memória, com a espera do servidor
+  const [listasDev, setListasDev] = useState(listas)
+  const criarListaDev = async (pastaId, nome) => {
+    await new Promise((r) => setTimeout(r, 1200))
+    const data = { id: `li-${Date.now()}`, nome, pasta_id: pastaId, statuses: STATUSES_PADRAO }
+    setListasDev((prev) => [...prev, data])
+    showToast(`Lista "${nome}" criada (dev)`)
+    return { data }
+  }
+  const arquivarListaDev = (l) => { if (window.confirm(`Arquivar "${l.nome}"? (dev)`)) setListasDev((prev) => prev.filter((x) => x.id !== l.id)) }
 
   return (
     <div className="ln vt flex h-screen bg-ln-bg">
       <div className="relative h-full flex bg-ln-panel overflow-hidden flex-1">
         <TarefasSidebar
-          pastas={pastas} listas={listas} projetos={projetosDev} squads={squadsDev} sel={sel} onSel={setSel}
+          pastas={pastas} listas={listasDev} projetos={projetosDev} squads={squadsDev} sel={sel} onSel={setSel}
           onCriarPasta={() => {}} onAtualizarPasta={() => {}} onAtualizarLista={() => {}}
+          onCriarLista={criarListaDev} onArquivarLista={arquivarListaDev}
           nav={{ aba: 'horas', onAba: () => {}, intake: 0, onPessoal: () => setSel({ tipo: 'lista', id: 'li-pessoal' }), pessoalAtiva: sel.id === 'li-pessoal' }}
         />
         <div className="flex-1 min-w-0 flex flex-col">
