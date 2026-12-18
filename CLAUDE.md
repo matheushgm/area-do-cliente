@@ -11,8 +11,9 @@ npm install
 # Desenvolvimento local — apenas frontend (sem /api/*)
 npm run dev   # porta 5173
 
-# Desenvolvimento local — frontend + Edge Functions (necessário para IA e gestão de usuários)
-vercel dev    # porta 3000
+# Desenvolvimento local — frontend + funções /api (IA, links públicos, gestão de usuários): os dois juntos
+vercel dev --listen 3000   # só para a /api; abrir o app por aqui trava (ver abaixo)
+npm run dev:api            # porta 5173, abra esta: manda /api para a 3000
 
 # Build para produção
 npm run build
@@ -301,7 +302,7 @@ Quando as 3 estão completas (`allDone`), a página renderiza diretamente `Clien
 - `api/anthropic.js` — Vercel Edge Function; valida o JWT do caller via `/auth/v1/user` do Supabase antes de prosseguir (retorna 401 se inválido); lê `process.env.ANTHROPIC_API_KEY` e faz proxy para `api.anthropic.com`; sanitiza o payload para aceitar apenas os campos esperados pela Anthropic API
 - Contexto enviado à IA: texto + PDFs como blocos nativos `{ type: 'document' }` + imagens como `{ type: 'image' }` — ver `src/lib/buildContext.js`
 - Renderização de output da IA: `react-markdown` + `rehype-sanitize` (sem `dangerouslySetInnerHTML`)
-- Em desenvolvimento local, use `vercel dev`; o Vite puro (`npm run dev`) não serve `/api/*` e a IA não funcionará
+- Em desenvolvimento local, rode `vercel dev --listen 3000` e `npm run dev:api` e abra a porta 5173; o Vite puro (`npm run dev`) não serve `/api/*` e a IA não funcionará. **Não abra o app pela 3000** (medido em 18/12/2026, CLI 65 a 69): a cada pedido, até de um `.js`, o `vercel dev` relê o `vercel.json`, varre o projeto e recalcula as ~95 funções (~450 ms de processador), e o app pede ~1.200 arquivos ao abrir, então fica minutos a 100% com a tela em branco. O `dev:api` liga o `proxy` do `vite.config.js` (`API_PROXY`) só para `/api`. A pasta `.claude` (worktrees das sessões, ~30 mil arquivos) fica fora do vigia do Vite e do `.vercelignore`.
 
 ### Funções `/api/*` — helpers compartilhados (`api/_http.js`)
 
