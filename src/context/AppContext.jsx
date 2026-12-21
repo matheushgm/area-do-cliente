@@ -237,6 +237,9 @@ function assembleProject(row, rel = {}) {
       taxaClique2Checkout:    rois[0].taxa_clique_checkout,
       taxaCheckout2Pagamento: rois[0].taxa_checkout_pagamento,
       taxaPagamento2Compra:   rois[0].taxa_pagamento_compra,
+      // Sem a etapa de pagamento (migration 183): Clique → Checkout → Compra
+      etapaPagamento:         rois[0].etapa_pagamento !== false,
+      taxaCheckout2Compra:    rois[0].taxa_checkout_compra,
     } : null,
     roiResult:    rois[0]?.result ?? null,
     // Cenários extras de ROI (múltiplas calculadoras) — JSONB em projects_v2
@@ -698,6 +701,8 @@ async function sbUpdateProjectV2(id, patch, antes = {}, versao = null) {
       taxa_clique_checkout:    roi.taxaClique2Checkout    ?? roi.taxa_clique_checkout    ?? null,
       taxa_checkout_pagamento: roi.taxaCheckout2Pagamento ?? roi.taxa_checkout_pagamento ?? null,
       taxa_pagamento_compra:   roi.taxaPagamento2Compra   ?? roi.taxa_pagamento_compra   ?? null,
+      etapa_pagamento:         (roi.etapaPagamento ?? roi.etapa_pagamento) !== false,
+      taxa_checkout_compra:    roi.taxaCheckout2Compra    ?? roi.taxa_checkout_compra    ?? null,
       result:         patch.roiResult     ?? roi.result           ?? null,
     }, { onConflict: "id" });
     if (error) erros.push(`roi_calculators: ${error.message}`);

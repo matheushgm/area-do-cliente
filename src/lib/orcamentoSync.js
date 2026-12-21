@@ -39,6 +39,15 @@ export function funilDoRoi(calc) {
   return calc?.funil === 'ecommerce' ? 'ecommerce' : 'leads'
 }
 
+/**
+ * Funil de e-commerce com a etapa "Adicionou pagamento" (padrão, como a Bio). Sem ela
+ * (pixel que não manda AddPaymentInfo, ex.: Fábulla) o funil é Clique → Checkout → Compra,
+ * com a última taxa em `taxaCheckout2Compra`. Migration 183.
+ */
+export function temEtapaPagamento(calc) {
+  return (calc?.etapaPagamento ?? calc?.etapa_pagamento) !== false
+}
+
 /** Plano com o orçamento da 1ª conta trocado (e a raiz, que repete a 1ª conta). */
 export function planoComOrcamento(plan, valor) {
   const base = plan || {}
@@ -83,16 +92,21 @@ export function calcularResultadoRoi(calc) {
   // CPA (mídia ÷ compras). Mesma conta da view cpl_targets_public (migration 168).
   // O carrinho saiu do funil em 10/12/2026: o Meta conta cada item adicionado.
   if (funilDoRoi(calc) === 'ecommerce') {
+    // Sem a etapa de pagamento: Clique → Checkout → Compra (migration 183).
+    const comPagamento = temEtapaPagamento(calc)
     const tpc = num(calc?.taxaPagamento2Compra)
     const tcp = num(calc?.taxaCheckout2Pagamento)
+    const tck = num(calc?.taxaCheckout2Compra)
     const tcc = num(calc?.taxaClique2Checkout)
-    const pagamentos = tpc ? Math.ceil(vendas     / (tpc / 100)) : Infinity
-    const checkouts  = tcp ? Math.ceil(pagamentos / (tcp / 100)) : Infinity
+    const pagamentos = !comPagamento ? null : (tpc ? Math.ceil(vendas / (tpc / 100)) : Infinity)
+    const checkouts  = comPagamento
+      ? (tcp ? Math.ceil(pagamentos / (tcp / 100)) : Infinity)
+      : (tck ? Math.ceil(vendas / (tck / 100)) : Infinity)
     const cliques    = tcc ? Math.ceil(checkouts  / (tcc / 100)) : Infinity
     const fat    = vendas * tm * qc
     const lBruto = fat * (mb / 100)
     return {
-      funil: 'ecommerce',
+      funil: 'ecommerce', etapaPagamento: comPagamento,
       totalInvestimento: totalInv, lucroPorVenda: lucroVenda,
       vendasNecessarias: vendas, pagamentosNecessarios: pagamentos, checkoutsNecessarios: checkouts, cliquesNecessarios: cliques,
       faturamento: fat, lucroBruto: lBruto, lucroLiquido: lBruto - totalInv,
@@ -100,7 +114,7 @@ export function calcularResultadoRoi(calc) {
       vendasBreakeven: Math.ceil(totalInv / lucroVenda),
       // Custos de MÍDIA por etapa; o CPA é a meta da compra.
       cpa:               vendas     ? mo / vendas     : Infinity,
-      custoPorPagamento: pagamentos ? mo / pagamentos : Infinity,
+      custoPorPagamento: !comPagamento ? null : (pagamentos ? mo / pagamentos : Infinity),
       custoPorCheckout:  checkouts  ? mo / checkouts  : Infinity,
       cpc:               cliques    ? mo / cliques    : Infinity,
     }

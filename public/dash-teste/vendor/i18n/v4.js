@@ -101,7 +101,7 @@ export default {
       // Funil de e-commerce (migration 166)
       cliques: 'Cliques', checkouts: 'Checkouts iniciados', pagamentos: 'Pagamentos adicionados', compras: 'Compras',
       cpaAlvo: 'CPA Alvo', cpcAlvo: 'CPC Alvo', checkoutAlvo: 'Custo/checkout alvo', pagamentoAlvo: 'Custo/pagamento alvo',
-      cliqueCheckout: 'Clique → Checkout', checkoutPagamento: 'Checkout → Pagamento', pagamentoCompra: 'Pagamento → Compra',
+      cliqueCheckout: 'Clique → Checkout', checkoutPagamento: 'Checkout → Pagamento', pagamentoCompra: 'Pagamento → Compra', checkoutCompra: 'Checkout → Compra',
       erro: '⚠️ Erro ao carregar parâmetros: {msg}',
     },
     share: {
@@ -264,7 +264,7 @@ export default {
       // E-commerce funnel (migration 166)
       cliques: 'Clicks', checkouts: 'Checkouts initiated', pagamentos: 'Payment info added', compras: 'Purchases',
       cpaAlvo: 'Target CPA', cpcAlvo: 'Target CPC', checkoutAlvo: 'Target cost/checkout', pagamentoAlvo: 'Target cost/payment',
-      cliqueCheckout: 'Click → Checkout', checkoutPagamento: 'Checkout → Payment', pagamentoCompra: 'Payment → Purchase',
+      cliqueCheckout: 'Click → Checkout', checkoutPagamento: 'Checkout → Payment', pagamentoCompra: 'Payment → Purchase', checkoutCompra: 'Checkout → Purchase',
       erro: '⚠️ Error loading parameters: {msg}',
     },
     share: {

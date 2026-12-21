@@ -214,8 +214,14 @@ export default function ResumoCliente({ project, onNavigate }) {
                 {calc.funil === 'ecommerce' ? (
                   <>
                     <Par label={t('roi.calc.taxasEcom.clique2checkout')} valor={fmtPct(calc.taxaClique2Checkout)} />
-                    <Par label={t('roi.calc.taxasEcom.checkout2pagamento')} valor={fmtPct(calc.taxaCheckout2Pagamento)} />
-                    <Par label={t('roi.calc.taxasEcom.pagamento2compra')} valor={fmtPct(calc.taxaPagamento2Compra)} />
+                    {calc.etapaPagamento !== false ? (
+                      <>
+                        <Par label={t('roi.calc.taxasEcom.checkout2pagamento')} valor={fmtPct(calc.taxaCheckout2Pagamento)} />
+                        <Par label={t('roi.calc.taxasEcom.pagamento2compra')} valor={fmtPct(calc.taxaPagamento2Compra)} />
+                      </>
+                    ) : (
+                      <Par label={t('roi.calc.taxasEcom.checkout2compra')} valor={fmtPct(calc.taxaCheckout2Compra)} />
+                    )}
                   </>
                 ) : (
                   <>
@@ -233,7 +239,7 @@ export default function ResumoCliente({ project, onNavigate }) {
                   <>
                     <Par label={t('roi.calc.cliquesNec')} valor={fmtNum(resultado.cliquesNecessarios)} />
                     <Par label={t('roi.calc.checkoutsNec')} valor={fmtNum(resultado.checkoutsNecessarios)} />
-                    <Par label={t('roi.calc.pagamentosNec')} valor={fmtNum(resultado.pagamentosNecessarios)} />
+                    {resultado.etapaPagamento !== false && <Par label={t('roi.calc.pagamentosNec')} valor={fmtNum(resultado.pagamentosNecessarios)} />}
                     <Par label={t('roi.calc.comprasNec')} valor={fmtNum(resultado.vendasNecessarias)} />
                     <Par label={t('roi.calc.cpcMidia')} valor={Number.isFinite(resultado.cpc) ? fmtMoeda(resultado.cpc, 2) : '—'} />
                     <Par label={t('roi.calc.cpaAlvo')} valor={Number.isFinite(resultado.cpa) ? fmtMoeda(resultado.cpa, 2) : '—'} />

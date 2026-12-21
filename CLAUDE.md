@@ -386,6 +386,15 @@ embaixo e o Alvo compara o custo por compra com o CPA (Google e total: CPA sem c
 preenche só os últimos 8 dias: projeto que vira e-commerce precisa de
 `select dash_daily_preencher_vendas('<conta Meta>')` para o histórico. A chave do rollup no cache local virou `rollup@2`. Resumo do cliente, portal e PDFs
 da calculadora também trocam o funil.
+**Sem a etapa de pagamento (2026-12-21, migration 183, pedido do Matheus para a Agência Fábulla):** pixel que não manda o
+AddPaymentInfo (a Fábulla tem 0 eventos; checkout e compra chegam) usa o seletor "Etapa de pagamento: Com | Sem" do card de taxas.
+`roi_calculators.etapa_pagamento` (padrão `true`, camelCase `etapaPagamento`, helper `temEtapaPagamento`); com `false` o funil é
+Clique → Checkout → Compra e a última taxa fica em `taxa_checkout_compra` (`taxaCheckout2Compra`, coluna do funil antigo da 166).
+O resultado leva `etapaPagamento` e `pagamentosNecessarios`/`custoPorPagamento` nulos; a view devolve `etapa_pagamento` (nulo fora
+do e-commerce), `pagamento_target` e as duas taxas de pagamento nulos, e `checkout2_target`/`cpc2_target` do funil de 3 etapas.
+No viewer, `ecomMetas.semPagamento` troca os tiles de pagamento por Checkout→Compra (`checkoutToPurchase`, meta
+`checkoutCompra`) e tira o pagamento da aba Parâmetros. Resumo, portal e PDFs escondem o pagamento quando `etapaPagamento === false`.
+Fábulla gravada com 12,1% e 38,3% (média das campanhas de vendas do Meta de 22/09 a 21/12/2026) e histórico de compras preenchido.
 
 **Orçamento do mês sincronizado (2026-11-14, `src/lib/orcamentoSync.js`):** o "Orçamento Total do Mês" da 1ª conta
 do `campaign_plans` e o `media_orcamento` do 1º cenário da Calculadora de ROI são o mesmo número. `updateProject`
