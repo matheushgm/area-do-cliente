@@ -54,7 +54,6 @@ export default {
     sem_leitura: 'No data',
   },
   saude: {
-    semClickup: 'No ClickUp user mapped on this person’s profile',
     naoLeu: 'Couldn’t read this person’s ClickUp',
     zero: 'Zero open tasks in ClickUp: check the clickup_user_id on the profile',
     diasEstourados: { one: '{count} day over capacity', other: '{count} days over capacity' },
@@ -325,26 +324,20 @@ export default {
       titulo: 'Couldn’t read ClickUp',
       tentarTitle: 'Try reading ClickUp again',
     },
-    semClickup: {
-      titulo: 'No ClickUp user mapped',
-      dica: 'Set the ClickUp user in Users to read the schedule.',
-      naoAtribui: 'No ClickUp user mapped: can’t assign a task',
-      nadaRecarregar: 'No ClickUp user mapped: nothing to reload',
-    },
     semDiasUteis: 'No business days in this person’s summary',
-    lerDeNovo: 'Read this person’s tasks from ClickUp again',
+    lerDeNovo: 'Read this person’s tasks again',
   },
 
   lista: {
     status: {
       forcada: 'Forced delivery with overload',
-      criada: 'Created in ClickUp',
-      erro: 'Error creating in ClickUp',
+      criada: 'Created in VertaTask',
+      erro: 'Error creating the task',
       planejada: 'Planned',
     },
     grupos: {
-      erro: 'ClickUp errors',
-      criada: 'Created in ClickUp',
+      erro: 'With errors',
+      criada: 'Created in VertaTask',
       outras: 'Other',
     },
     responsavelNaoIdentificado: 'Unknown assignee',
@@ -365,7 +358,7 @@ export default {
 
   atividade: {
     badge: {
-      criada: 'Created in ClickUp',
+      criada: 'Created in VertaTask',
       erro: 'Creation failed',
     },
     naoInformado: 'not provided',
@@ -378,7 +371,7 @@ export default {
     propriedades: 'Properties',
     prop: {
       cliente: 'Client',
-      lista: 'List',
+      tarefa: 'Task',
       tipo: 'Type',
       departamento: 'Department',
       responsavel: 'Assignee',
@@ -390,13 +383,11 @@ export default {
       criadaPor: 'Created by',
     },
     clienteNaoIdentificado: 'unknown client',
-    idListaTitle: 'List ID in ClickUp',
-    id: 'ID {id}',
     semResponsavelMinusc: 'unassigned',
     naoCoube: 'didn’t fit in the horizon',
     forcada: 'forced',
     autorNaoIdentificado: 'unknown author',
-    abrirTarefaTitle: 'Open the task in ClickUp',
+    abrirTarefaTitle: 'Open the task in VertaTask',
     abrirTarefa: 'Open task',
     naoCriada: 'task not created',
     semLink: 'no link',
@@ -482,8 +473,8 @@ export default {
     fecharPainel: 'Close panel',
     fecharEsc: 'Close (Esc)',
     toast: {
-      estimativa: 'Estimate for {nome} saved to ClickUp',
-      tipo: '{nome}: type "{tipo}"{horas} saved to ClickUp',
+      estimativa: 'Estimate for {nome} saved',
+      tipo: '{nome}: type "{tipo}"{horas} saved',
     },
   },
 }

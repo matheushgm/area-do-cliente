@@ -145,7 +145,6 @@ export function textoSaude(saude) {
   const m = saude?.motivo
   if (!m) return saude?.texto || ''
   switch (m.tipo) {
-    case 'semClickup': return tr('atividades.saude.semClickup')
     case 'erro': return m.erro || tr('atividades.saude.naoLeu')
     case 'zero': return tr('atividades.saude.zero')
     case 'sobrecarregado': {
@@ -165,11 +164,9 @@ function comTexto(s) { return { ...s, texto: textoSaude(s) } }
 
 /**
  * Classifica uma pessoa. `p` é o objeto de planejarParaPessoa; `erro` é a
- * mensagem quando a leitura do ClickUp falhou; `semClickup` quando o perfil
- * não tem clickup_user_id.
+ * mensagem quando a leitura da carga falhou.
  */
-export function saudeDe(p, { erro = null, semClickup = false } = {}) {
-  if (semClickup) return comTexto({ nivel: 'sem_leitura', score: -2, suspeito: false, motivo: { tipo: 'semClickup' } })
+export function saudeDe(p, { erro = null } = {}) {
   if (erro || !p) return comTexto({ nivel: 'sem_leitura', score: -1, suspeito: false, motivo: { tipo: 'erro', erro: erro || null } })
   const t = p.totais || {}
   const cap = Number(p.capacidadeDia) || 6
@@ -211,11 +208,10 @@ export function departamentosDe(profileId, squads = []) {
 
 /**
  * Junta o resultado da API com o perfil: nome, avatar, departamento, saúde e
- * derivados do resumo de 10 dias. `meta` = { profileId, nome, avatar, clickupId, departamentos }.
+ * derivados do resumo de 10 dias. `meta` = { profileId, nome, avatar, departamentos }.
  */
 export function enriquecerPessoa(p, meta, { erro = null, hoje = null } = {}) {
-  const semClickup = !meta?.clickupId
-  const saude = saudeDe(p, { erro, semClickup })
+  const saude = saudeDe(p, { erro })
   const resumo = p?.resumo || []
   const cap = Number(p?.capacidadeDia) || 6
   const dia0 = resumo[0] || null

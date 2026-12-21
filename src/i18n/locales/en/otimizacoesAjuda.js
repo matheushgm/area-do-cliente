@@ -6,7 +6,7 @@ export default {
   abas: {
     titulo: 'What each tab holds',
     aprovar: 'Bigger changes, such as raising a budget or turning off an ad set. The agent only acts after you say yes.',
-    fazer: 'Work that needs a person, such as creating a new ad. It becomes a ClickUp task or gets dismissed.',
+    fazer: 'Work that needs a person, such as creating a new ad. It becomes a VertaTask task or gets dismissed.',
     agente: 'What the agent does on its own: what failed, what it will run and what it did in the last 7 days. The red number counts failures only.',
     historico: 'Every decision, with date and reason. You can also reopen one that has not been executed yet.',
   },
@@ -56,7 +56,7 @@ export default {
       titulo: 'Suggestions are split into 4 tabs',
       texto: 'Each tab shows who needs to act:',
       aprovar: 'the agent wants to make a change and needs your permission.',
-      fazer: 'needs a person on the team. You create the task in ClickUp.',
+      fazer: 'needs a person on the team. You create the task in VertaTask.',
       agente: 'what it does on its own and what went wrong.',
       historico: 'everything already decided.',
       fim: 'Start with Approve.',

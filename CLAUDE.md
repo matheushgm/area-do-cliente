@@ -1219,8 +1219,8 @@ views com filter tabs, listas densas de 13px, painel lateral de 480px e painel f
 - **Saúde por pessoa** (`src/lib/atividadesCarga.js` → `saudeDe`): sobrecarregado (ocupação
   10d ≥ 100, ou ≥ 3 dias estourados nos 10 dias, ou atrasadas ≥ 2 dias de capacidade, ou horas
   além do horizonte / que não cabem em 60 dias), no limite (≥ 75, 1 a 2 dias estourados ou
-  atrasadas > 1 dia), ok (40 a 74), livre (< 40; com 0 tarefas abertas vira "livre suspeito":
-  provável `clickup_user_id` errado), sem leitura (erro ou perfil sem ClickUp). Score ordena.
+  atrasadas > 1 dia), ok (40 a 74), livre (< 40; com 0 tarefas abertas vira "livre suspeito"),
+  sem leitura (erro). Score ordena.
 - **Motor:** `api/_atividades_engine.js` (puro, testável com Node). Cada task aberta vira
   horas (estimativa nativa > campo "Tipo de tarefa" > "Dificuldade" > padrão), cai no dia do
   vencimento (atrasadas caem em hoje, fim de semana vai para o próximo dia útil), o excesso de
@@ -1228,14 +1228,24 @@ views com filter tabs, listas densas de 13px, painel lateral de 480px e painel f
   mais de `dias_atraso_maximo` (14) e tarefas sem data ficam fora do cálculo, mas aparecem.
   Devolve também semEstimativa, porStatus, porPasta, sobraFinal, diasEstourados,
   proximoDiaLivre. Datas sempre `yyyy-mm-dd` em `America/Sao_Paulo`.
-- **API:** `api/atividades.js` (Node, `maxDuration` 60): actions `config`, `carga` (time, sem
-  tarefa nova, até 12 ids por chamada, `refresh` ignora o cache de 5 min), `sugerir`, `listas`,
-  `criar` (assignee, `due_date`, `start_date`, `time_estimate`, prioridade, campos Cliente /
-  Tipo / Departamento / Dificuldade resolvidos ao vivo; `OAUTH_023` cria sem responsável e
-  devolve `aviso`), `estimar` (horas → `time_estimate`) e `tipar` (grava o dropdown "Tipo de
-  tarefa" via `POST /task/{id}/field/{fieldId}` e aplica as horas do tipo como
-  `time_estimate`; é o tipo que define o tempo). `envClean()` limpa a quebra de linha colada
-  nas `CLICKUP_*` da Vercel.
+- **API:** `api/atividades.js` (Node, `maxDuration` 60), **sem ClickUp desde 21/12/2026** (não lê o
+  `CLICKUP_API_TOKEN`): actions `config`, `carga` (time, sem tarefa nova, até 30 pessoas por chamada),
+  `sugerir`, `disponibilidade`, `concluidas`, `listas` (`projectId` → listas da pasta do cliente no
+  VertaTask, `tarefas_pastas.project_id`, sem arquivadas nem pessoais), `criar`, `estimar` e `tipar`.
+  As três escritas gravam em `tarefas_itens` **com o JWT de quem chama** (`comoPessoa`), então entram no
+  histórico e na outbox, e a tarefa chega ao ClickUp pelo push de sempre (`src/lib/atividades.js` chama
+  `/api/tarefas-push` depois de cada uma). `criar`: lista do VertaTask, status "a fazer" (senão o 1º aberto),
+  responsável, início/vencimento ao meio-dia de São Paulo, estimativa, tipo, departamento e dificuldade
+  pelas horas; registra em `atividades_planejadas` com `tarefa_id` (migration 184; as antigas têm
+  `clickup_task_id`/`clickup_task_url`). `estimar` grava `estimativa_min`; `tipar` grava `tipo_tarefa` e as
+  horas do tipo como estimativa (é o tipo que define o tempo). `taskId` = id em `tarefas_itens`.
+- **Chaves:** pessoa = **id do perfil** em toda parte (`assignees`, `chave` na resposta, `useCargaTime`,
+  planejador, `ConfigModal`); o `clickup_user_id` ainda é aceito em `assignees`. Quem não tem ClickUp
+  aparece no planejador e na Capacidade como os outros. `capacidade_por_pessoa` é chaveada pelo perfil; o
+  motor (`capacidadeDe`) e `capacidadeDia` (indicadores do VertaTask) ainda leem a chave antiga
+  (clickup_user_id) enquanto existir; salvar a configuração regrava só pelo perfil. Cliente = projeto da
+  pasta do VertaTask (`projetoId` nas concluídas), nunca `clickup_folder_id`. A tarefa do motor tem o id
+  e o link do VertaTask. Self-check: `node scripts/atividades_chaves.check.mjs`.
 - **Tipo de tarefa no ClickUp:** o campo se chama `"Tipo de tarefa "` (com espaço no fim) e
   duas opções também ("Otimização ", "Criar Campanha "): sempre comparar com `norm()`. Ao ler
   a task, `value` do dropdown pode vir como `orderindex` (número), não como id da opção; o
@@ -1249,7 +1259,7 @@ views com filter tabs, listas densas de 13px, painel lateral de 480px e painel f
 - **Local:** o `vercel dev` entrega às funções `/api/*` as variáveis do ambiente *Development*
   da Vercel mais o arquivo **`.env`** da raiz; o `.env.local` NÃO chega nas funções. As
   `CLICKUP_*` ficam num `.env` (ignorado pelo git) com os valores sem a quebra de linha.
-- **Mapeamentos usados:** `profiles.clickup_user_id`, `projects_v2.clickup_folder_id`,
+- **Mapeamentos usados:** `tarefas_pastas.project_id` (pasta do cliente) e
   `squads.department_assignments` (responsável sugerido pelo departamento do tipo de tarefa).
 
 ### LinksModule — visibilidade na header
@@ -1968,7 +1978,7 @@ do ClickUp são outra coisa e continuam.
   são lidas à parte. **Horas x workload de hoje** (só o dia, pedido de 07/12): feitas = timer de hoje (`tarefas_tempo`) das pessoas do
   escopo, e na pasta/lista só nas tarefas dela; a fazer = abertas que vencem hoje, pelas horas do motor (`horasDaNova`: estimativa >
   tipo > dificuldade > padrão); as atrasadas não entram e aparecem numa linha à parte; capacidade = horas/dia de cada pessoa na config
-  do Atividades (`capacidade_por_pessoa[clickup_user_id]` ou `capacidade_padrao_horas_dia`; sábado e domingo = 0, feriado não). As
+  do Atividades (`capacidade_por_pessoa[id do perfil]` (ou a chave antiga, clickup_user_id) ou `capacidade_padrao_horas_dia`; sábado e domingo = 0, feriado não). As
   pessoas são as do filtro de responsáveis; sem filtro, você em "Minhas" e quem tem tarefa aberta na tela em "Todas"; na pasta/lista
   sem filtro não há capacidade (a pessoa atende outros clientes). **Tarefas por prioridade** = abertas da tela.
   Recolhe pelo botão do canto (`localStorage['tarefas.indicadores']`). Sem login: `/dev/lista` mostra a faixa com a fixture.
@@ -2023,6 +2033,14 @@ do ClickUp são outra coisa e continuam.
   Por isso `moverTarefa` recusa (`status_incompativel`, nada gravado) quando alguma das que mudam de lista tem status que a
   lista nova não tem, e a tela explica. Testado em 24/11 com tarefas de teste da Revenue Lab (Geral → Social Media) e o push
   da branch rodando local: subtarefa na mãe nova, mesma lista e status, status editável depois; tarefas de teste apagadas.
+- **Converter em subtarefa / em tarefa (2026-12-21, pedido do Matheus):** no menu ⋯ e no clique direito. Tarefa de topo ganha
+  "Converter em subtarefa" (busca da mãe igual à das Relações; mãe de outra lista leva a tarefa para lá, como o arrastar);
+  subtarefa ganha "Converter em tarefa" (fica na mesma lista). Os dois passam pelo `mudarPai` do `AreaTarefas` (com Desfazer);
+  `moverTarefa` recusa mãe que é subtarefa dela (`maeDescendente`). **No ClickUp, subtarefa não vira tarefa pela API:** o
+  `PUT /task {parent: null}` responde 200 e mantém o pai, e o `home_list` da v3 só move tarefa de topo (conferido em 21/12/2026).
+  Por isso o push (`recriarComoTarefa` em `api/_tarefas_push_core.js`) recria a tarefa lá: a nova recebe os campos, o
+  checklist e os anexos, as subtarefas passam para ela, as relações voltam à fila e a antiga é apagada. Comentários e
+  histórico do ClickUp ficam só no VertaTask. Testado em 21/12 pelo push local com tarefas de teste da Revenue Lab (apagadas).
 - **Desfazer por 10 s (2026-11-23, pedido do Matheus):** concluir, excluir, arquivar e mudar ou tirar a data de
   início/vencimento (na linha, no painel, no Quadro, Calendário e Gantt, e na edição em massa) mostram um aviso no rodapé com
   **Desfazer** e a contagem (`src/components/Tarefas/Desfazer.jsx`, `useDesfazer` no `AreaTarefas`). Concluir e datas gravam
@@ -2171,10 +2189,9 @@ do ClickUp são outra coisa e continuam.
   `api/_atividades_fonte.js`, que converte cada linha para o formato de tarefa do ClickUp que o
   motor (`_atividades_engine.js`) já entendia. Tarefas em lista/pasta arquivada ficam de fora
   (como no ClickUp). `assignees` aceita `clickup_user_id` ou o uuid do perfil (quem não tem
-  ClickUp também entra na Capacidade); a resposta ecoa a chave enviada em `clickupUserId` e traz
-  `profileId`. As escritas (`criar`, `estimar`, `tipar`) continuam no ClickUp e são refletidas no
-  espelho na hora por `espelharTarefaClickUp` (mapTarefa + `clickup_sync_at`/`updated_at` = agora).
-  Conferido em 2026-10-18: 8 pessoas em ~7 s (antes "lendo o ClickUp 3 de 8" com rate limit).
+  ClickUp também entra na Capacidade); a resposta ecoa a chave enviada em `chave` e traz
+  `profileId`. Desde 21/12/2026 as escritas (`criar`, `estimar`, `tipar`) também são no VertaTask, ver
+  "Atividades". Conferido em 2026-10-18: 8 pessoas em ~7 s (antes "lendo o ClickUp 3 de 8" com rate limit).
 - **Painel Sincronização (`?aba=sincronizacao`, 2026-10-28, migration 121):** auditoria da ida e da volta com o
   ClickUp, nascida dos incidentes de 23/10 (template + edição em massa duplicando) e 28/10 (193 alterações que levaram
   34 min para chegar). Item "Sincronização" na coluna do VertaTask, com contador de itens da fila em erro.
@@ -2198,7 +2215,33 @@ do ClickUp são outra coisa e continuam.
   - Dados por `useSincronizacao` (relê a cada 15 s com a aba visível, sem realtime). Sem a 121 o painel mostra os
     envios e avisa que o rastro da volta não está ligado. Preview sem login: `/dev/sincronizacao` (só em DEV, dados em
     memória no formato dos incidentes; o hook lê `window.__DEV_SYNC`).
-- **Ainda não feito:** ligar a Central de Otimizações e o playbook ao Intake, e a decisão sobre desligar o ClickUp.
+- **Ainda não feito:** ligar a Central de Otimizações e o playbook ao Intake. **Sair do ClickUp:** decidido em 21/12/2026 (Matheus); o que falta, os números e o plano em fases estão em `docs/plano-saida-clickup.md`.
+
+#### Pastas e listas nascem no VertaTask (2026-12-21, migration 185)
+
+Passo para largar o ClickUp: a estrutura deixou de nascer lá.
+- **Sidebar** (`TarefasSidebar`): "Nova lista" no fim de cada pasta e no "⋯" da pasta; o "⋯" da lista tem Renomear, Editar
+  status e Arquivar. Fechado para o usuário só VertaTask.
+- **Ida ao ClickUp pela fila:** o gatilho `tarefas_outbox_estrutura` põe na `tarefas_outbox` (só com pessoa logada; lista
+  pessoal nunca) `operacao = 'pasta' | 'lista'`, `payload { pasta_id | lista_id }`, `campos` `criar` | `nome` | `arquivada`.
+  O push (`estrutura()` em `api/_tarefas_push_core.js`) cria (`garantirPasta`/`garantirLista`), renomeia (`PUT /folder`,
+  `PUT /list`) e arquiva lista (`PUT /list {archived}`); itens da mesma pasta/lista viram uma unidade e rodam sozinhos (nada
+  em paralelo: a pasta seria criada duas vezes). Pasta criada com `project_id` preenche `projects_v2.clickup_folder_id` e a
+  lista "Geral" o `clickup_list_id`/`url`, se o cliente ainda não tem. Antes a lista só ia com a primeira tarefa, e renomear
+  aqui era desfeito pela próxima rodada.
+- **Arquivar pasta não chega ao ClickUp** (a API v2 ignora `archived` na pasta; testado em 21/12/2026): o gatilho não
+  enfileira, e a rodada não desarquiva pasta arquivada aqui. Lista arquiva nos dois.
+- **Editor de status** (`StatusesLista.jsx`, regras em `src/lib/statusesLista.js`, self-check `node scripts/statuses_lista.check.mjs`):
+  nome, cor, tipo, ordem, novo e remover. A `key` nunca muda (é o valor na tarefa e o nome no ClickUp): renomear troca só o
+  `label`. Status novo ganha `local: true` e o push não o manda (aviso de sempre); a API do ClickUp não edita status de lista.
+  Lista com ClickUp trava o tipo dos status que vieram de lá. Remover status com tarefas pede o destino e regrava as tarefas
+  (`salvarStatuses` do `useTarefas`, pela outbox). Salvar marca `tarefas_listas.statuses_local`: a rodada e o `garantirLista`
+  param de regravar os status com os do ClickUp. Limite enquanto o ClickUp existir: tarefa num status local fica com o antigo
+  lá, e uma edição feita lá pode trazê-lo de volta.
+- **Onboarding** (`NewOnboarding.jsx` → `criarClienteNoVertaTask` em `src/lib/onboardingVertaTask.js`): cria a pasta com
+  `project_id`, a lista Geral e aplica o template `Onboarding do cliente (Geral) v2` com a data de assinatura (mesmo
+  `planejarAplicacao` do "Aplicar template", dependências como `bloqueia`), e chama o push. O Slack leva "Abrir no VertaTask"
+  (`/tarefas?pasta=`). O `create_client_folder` do `/api/clickup` (template "ONBOARDING (LISTA GERAL)" do ClickUp) foi apagado.
 
 #### Lista pessoal e timer das tarefas (2026-11-26, migration 145, pedido do Matheus)
 
@@ -2472,15 +2515,16 @@ Cada cartão diz a **Otimização** (ação em uma frase), o **Onde está** (Cam
   `execucao_log`). `linhaDecisao()` em `useSugestoesGlobais.js` monta a linha; o hub da
   página do cliente usa a mesma função, mas aceitar lá vira tarefa no ClickUp pra uma
   pessoa e grava `execucao_status = null` (fora da fila do robô).
-- **Aceitar na central cria a atividade no ClickUp do cliente** (`criarTarefaDaSugestao` em
+- **Aceitar na central cria a tarefa no VertaTask do cliente** (`criarTarefaDaSugestao` em
   `src/lib/aceitarSugestao.js`, sem modal): lista "Geral" da pasta, tipo e horas da própria
   sugestão, responsável = quem o squad do cliente designou ao departamento do tipo (cai em
   quem está aceitando se o squad não define), data pela carga real do time (`sugerir`), e a
-  descrição em markdown com o caminho e o link do gerenciador. A decisão grava
-  `clickup_task_id`, `clickup_task_url` e `atividade_id`; o histórico mostra o botão "Abrir a
-  atividade no ClickUp" e, logo após aceitar, uma faixa com o link. Se o ClickUp falhar (sem
-  pasta, sem responsável), a decisão é gravada mesmo assim com `execucao_log.erro_tarefa` e o
-  histórico oferece "Criar tarefa no ClickUp" pra tentar de novo. Continua entrando na fila da
+  descrição em markdown com o caminho e o link do gerenciador. Desde 21/12/2026 a tarefa nasce no
+  VertaTask (`criar` de `/api/atividades`, vai ao ClickUp pela outbox) e a decisão grava `tarefa_id`
+  (migration 184) e `atividade_id`; as antigas têm `clickup_task_id`/`clickup_task_url`. O link é
+  `linkDaTarefa(d)` de `otimizacoesTela.js` (também no viewer). Responsável sem ClickUp vale. Se a criação
+  falhar (cliente sem pasta no VertaTask, sem responsável), a decisão é gravada mesmo assim com
+  `execucao_log.erro_tarefa` e o histórico oferece "Criar tarefa" pra tentar de novo. Continua entrando na fila da
   automação (`execucao_status = 'pendente'`). Validado em produção em 2026-10-08 criando e
   apagando uma tarefa de teste no projeto Revenue Lab.
 - **Fila pra automação:** `select * from projeto_sugestoes where execucao_status = 'pendente'`
@@ -2690,10 +2734,10 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
   fictício, `AppContext` falso e fixture `src/dev/fixtures/hub_meta.json` (gitignored;
   gerar com `json_agg(data)` de `dash_insights` de uma conta). `useProjetoHub` e o dash
   leem `window.__DEV_HUB` quando existe.
-- **Criar tarefa no ClickUp** (aba Fazer das Sugestões) abre `NovaTarefaClickUpModal`, que reaproveita `usePlanejador` (mesmo fluxo
+- **Criar tarefa** (no VertaTask) (aba Fazer das Sugestões) abre `NovaTarefaClickUpModal`, que reaproveita `usePlanejador` (mesmo fluxo
   do /atividades: lista "Geral" da pasta, responsável sugerido pelo squad, data pela carga
-  real, `criar` no ClickUp) pré-preenchido com título, briefing em markdown, tipo, horas e
-  prioridade da sugestão. Exige `clickup_folder_id` no projeto.
+  real, `criar` no VertaTask) pré-preenchido com título, briefing em markdown, tipo, horas e
+  prioridade da sugestão. Exige pasta do cliente no VertaTask (`pl.semPasta` quando não há lista).
 - Testar o motor com Node: copiar `playbookSugestoes.js` e `dashboardData.js` como `.mjs`
   no scratchpad e alimentar com `json_agg(data)` de `dash_insights` de uma conta.
 

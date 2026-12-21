@@ -8,7 +8,7 @@ export default {
   cliente: 'Client',
   lendo: 'Reading the dashboard for every account…',
   semDados: 'The dashboard data didn’t load. The requests below show the numbers from the day they were created, and the To do tab stays empty.',
-  abrirAtividade: 'Open the task in ClickUp',
+  abrirAtividade: 'Open the task',
   abrirCliente: 'Open the client page',
   detalhes: 'Optimization details',
   urgente: 'Urgent',
@@ -61,7 +61,7 @@ export default {
   botoes: {
     aprovar: 'Approve',
     reprovar: 'Reject',
-    criarTarefa: 'Create task in ClickUp',
+    criarTarefa: 'Create task in VertaTask',
     dispensar: 'Dismiss',
     executarJa: 'Run within the hour',
     naoExecutar: 'Don’t run',
@@ -163,13 +163,13 @@ export default {
     vazio: 'No decisions recorded yet.',
     vazioFiltros: 'No decisions match these filters.',
     motivo: 'Reason:',
-    semTarefa: 'No ClickUp task',
+    semTarefa: 'No task',
     aprovadaPor: 'Approved by {nome}',
     reprovadaPor: 'Rejected by {nome}',
   },
   criada: {
-    titulo: 'Task created in ClickUp',
-    tituloPara: 'Task created in ClickUp for {cliente}',
+    titulo: 'Task created in VertaTask',
+    tituloPara: 'Task created in VertaTask for {cliente}',
     entrega: 'due {data}',
   },
   semPendente: {
@@ -192,14 +192,13 @@ export default {
     reprovada: 'Rejected. The reason stays in the history and the agent reads it.',
     reaberta: 'Decision deleted. The suggestion will come back if the rule still applies.',
     aceitaSemTarefa: 'Accepted, but the task wasn’t created: {erro}',
-    tarefaCriadaMesmoAssim: 'The task was created in ClickUp: {url}',
+    tarefaCriadaMesmoAssim: 'The task was created in VertaTask: {url}',
   },
   erros: {
-    semPasta: 'This client has no linked ClickUp folder.',
-    semLista: 'The client’s ClickUp folder has no lists.',
-    semResponsavel: 'No one with a linked ClickUp account covers {departamento} for this client. Set the owner in the squad.',
+    semPasta: 'This client has no VertaTask folder (with a list).',
+    semResponsavel: 'No one covers {departamento} for this client. Set the owner in the squad.',
     semData: 'Couldn’t calculate the due date.',
-    falhaTarefa: 'Failed to create the task in ClickUp.',
+    falhaTarefa: 'Failed to create the task in VertaTask.',
   },
   leigo: {
     categorias: {

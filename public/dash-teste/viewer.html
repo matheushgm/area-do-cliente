@@ -841,7 +841,7 @@ import v3 from './vendor/i18n/v3.js'
 import v4 from './vendor/i18n/v4.js'
 import otimizacoes from './vendor/i18n/otimizacoes.js'
 import sugestoes from './vendor/i18n/sugestoes.js'
-import { abaInicialDe, acoesDoItem, linkSeguro, metricaPrincipal, separarItens, sugestaoDaDecisao, tipoDoErro } from './vendor/otimizacoesTela.js'
+import { abaInicialDe, acoesDoItem, linkDaTarefa, linkSeguro, metricaPrincipal, separarItens, sugestaoDaDecisao, tipoDoErro } from './vendor/otimizacoesTela.js'
 import { regraDaChave } from './vendor/otimizacoesAgente.js'
 registrar('v1', v1); registrar('v2', v2); registrar('v3', v3); registrar('v4', v4)
 registrar('otimizacoes', otimizacoes); registrar('sugestoes', sugestoes)
@@ -5628,8 +5628,8 @@ function otmDecisaoHTML(d) {
     ${d.motivo ? `<p>${tt('otimizacoes.historico.motivo')} ${esc(d.motivo)}</p>` : ''}
     ${d.aprovada_por ? `<p>${esc(tt(d.status === 'recusada' ? 'otimizacoes.historico.reprovadaPor' : 'otimizacoes.historico.aprovadaPor', { nome: d.aprovada_por }))}${d.aprovada_em ? ' · ' + quando(d.aprovada_em) : ''}</p>` : ''}
     ${d.execucao_status === 'executada' ? `<p class="ok">${tt('otimizacoes.execucao.executada')} · ${quando(d.executada_em)}</p>` : ''}
-    ${d.execucao_log?.erro_tarefa && !d.clickup_task_url ? `<p class="bad">${tt('otimizacoes.historico.semTarefa')}: ${esc(d.execucao_log.erro_tarefa)}</p>` : ''}
-    ${linkSeguro(d.clickup_task_url) ? `<a class="otm-link" href="${esc(d.clickup_task_url)}" target="_blank" rel="noopener noreferrer">${tt('otimizacoes.abrirAtividade')} ${ic('external','↗')}</a>` : ''}</section>`
+    ${d.execucao_log?.erro_tarefa && !linkDaTarefa(d) ? `<p class="bad">${tt('otimizacoes.historico.semTarefa')}: ${esc(d.execucao_log.erro_tarefa)}</p>` : ''}
+    ${linkDaTarefa(d) ? `<a class="otm-link" href="${esc(linkDaTarefa(d))}" target="_blank" rel="noopener noreferrer">${tt('otimizacoes.abrirAtividade')} ${ic('external','↗')}</a>` : ''}</section>`
 }
 
 function otmDetalheHTML(item, u, pode) {

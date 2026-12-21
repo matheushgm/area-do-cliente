@@ -77,11 +77,13 @@ export function workloadHoje(itens, hoje, config = {}) {
   return { horas: r1(horas), tarefas, semEstimativa, horasAtrasadas: r1(horasAtrasadas), atrasadas }
 }
 
-/** Horas por dia de uma pessoa: `capacidade_por_pessoa[clickup_user_id]` ou o padrão da config. */
+/** Horas por dia de uma pessoa: `capacidade_por_pessoa[id do perfil]` (ou a chave antiga, o
+ *  clickup_user_id; mesma regra de capacidadeDe em api/_atividades_engine.js) ou o padrão da config. */
 export function capacidadeDia(membro, config = {}) {
-  const cid = membro?.clickup_user_id ?? membro?.clickupUserId
-  const v = Number((config.capacidade_por_pessoa || {})[String(cid)])
-  if (cid != null && Number.isFinite(v) && v > 0) return v
+  for (const k of [membro?.id, membro?.clickup_user_id ?? membro?.clickupUserId]) {
+    const v = Number((config.capacidade_por_pessoa || {})[String(k)])
+    if (k != null && Number.isFinite(v) && v > 0) return v
+  }
   const p = Number(config.capacidade_padrao_horas_dia)
   return Number.isFinite(p) && p > 0 ? p : CAPACIDADE_PADRAO_DIA
 }

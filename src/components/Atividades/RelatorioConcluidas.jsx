@@ -154,7 +154,7 @@ function LinhaTarefa({ t: tf, mostrarPessoa = false }) {
       <span className="text-2xs text-ln-t3 tabular text-right" title={`${tf.origem === 'estimativa' ? t('atividadesConcluidas.horasNaTarefa') : t('atividadesConcluidas.horasPor', { origem: rotuloOrigem(tf.origem) })}${tf.tempoRegistrado ? ` · ${t('atividadesConcluidas.registradas', { horas: fmtHoras(tf.tempoRegistrado) })}` : ''}`}>
         {fmtHoras(tf.horas)}{tf.origem !== 'estimativa' ? <span className="text-ln-t4">*</span> : ''}
       </span>
-      <a href={tf.url} target="_blank" rel="noreferrer" className="ln-iconbtn !w-6 !h-6 opacity-0 group-hover/dia:opacity-100 focus:opacity-100" aria-label={t('atividadesPlanejador.abrirClickup')} title={t('atividadesPlanejador.abrirClickup')}><ExternalLink className="w-3 h-3" /></a>
+      <a href={tf.url} target="_blank" rel="noreferrer" className="ln-iconbtn !w-6 !h-6 opacity-0 group-hover/dia:opacity-100 focus:opacity-100" aria-label={t('atividadesPlanejador.abrirVertaTask')} title={t('atividadesPlanejador.abrirVertaTask')}><ExternalLink className="w-3 h-3" /></a>
     </li>
   )
 }
@@ -242,10 +242,10 @@ function Skeleton() {
 export default function RelatorioConcluidas({ rel, periodo, intervalo, filtros, setFiltros, membros, projects }) {
   const { t, locale } = useI18n()
   const hoje = rel.hoje
-  const projetosPorPasta = useMemo(() => new Map((projects || []).filter((p) => p.clickupFolderId).map((p) => [String(p.clickupFolderId), p.companyName || p.company_name])), [projects])
-  const membrosPorClickup = useMemo(() => new Map((membros || []).filter((m) => m.clickupId).map((m) => [m.clickupId, m])), [membros])
+  const projetosPorId = useMemo(() => new Map((projects || []).map((p) => [p.id, p.companyName || p.company_name])), [projects])
+  const membrosPorId = useMemo(() => new Map((membros || []).map((m) => [m.id, m])), [membros])
 
-  const todas = useMemo(() => enriquecerTarefas(rel.tarefas, { projetosPorPasta, membrosPorClickup }), [rel.tarefas, projetosPorPasta, membrosPorClickup])
+  const todas = useMemo(() => enriquecerTarefas(rel.tarefas, { projetosPorId, membrosPorId }), [rel.tarefas, projetosPorId, membrosPorId])
   const doPeriodo = useMemo(() => filtrarPorPeriodo(todas, periodo, hoje, intervalo), [todas, periodo, hoje, intervalo])
   const base = useMemo(() => agregarConcluidas(doPeriodo, { dias: diasDoIntervalo(intervalo) }), [doPeriodo, intervalo])
   const filtradas = useMemo(() => {

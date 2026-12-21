@@ -276,7 +276,6 @@ function TelaTarefas({ project, config, showToast }) {
     ...g, itens: doTime.filter((x) => g.buckets.includes(bucketVencimento(x))),
   })).filter((g) => g.itens.length > 0), [doTime])
   const clienteAtrasadas = doCliente.filter((x) => bucketVencimento(x) === 'atrasado').length
-  const semPasta = !project.clickupFolderId
 
   return (
     <div className="max-w-5xl mx-auto space-y-5">
@@ -286,12 +285,10 @@ function TelaTarefas({ project, config, showToast }) {
           <p className="text-sm text-rl-subtle mt-1">{tr('apresentacao.tarefasSub')}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <button onClick={() => setModal({ dependeCliente: true })} disabled={semPasta}
-            className="btn-secondary btn-sm" title={semPasta ? tr('apresentacao.semPasta') : ''}>
+          <button onClick={() => setModal({ dependeCliente: true })} className="btn-secondary btn-sm">
             <Hand className="w-3.5 h-3.5" /> {tr('apresentacao.novaDemanda')}
           </button>
-          <button onClick={() => setModal({ dependeCliente: false })} disabled={semPasta}
-            className="btn-primary btn-sm" title={semPasta ? tr('apresentacao.semPasta') : ''}>
+          <button onClick={() => setModal({ dependeCliente: false })} className="btn-primary btn-sm">
             <Plus className="w-3.5 h-3.5" /> {tr('apresentacao.novaAtividade')}
           </button>
         </div>

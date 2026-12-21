@@ -73,6 +73,7 @@ export default function DevLista() {
     salvarTemplate: log('salvarTemplate'), historico: log('historico'),
     renomear: (it) => setRenomeandoId(it.id),
     gruposListas, moverLista: (it, listaId) => console.log('moverLista', it.id, listaId),
+    converterSubtarefa: (it, pai) => console.log('converterSubtarefa', it.id, pai.id), converterTarefa: log('converterTarefa'),
     arquivar: async (it) => { if (await confirmar({ titulo: 'Arquivar esta tarefa?', texto: 'Saem das listas do VertaTask e ficam arquivadas no ClickUp. Nada é apagado.', rotuloItens: 'Tarefa a ser arquivada', itens: [it.titulo], acao: 'Arquivar' })) console.log('arquivar', it.id) },
     excluir: async (it) => { if (await confirmar({ perigo: true, titulo: 'Excluir esta tarefa?', texto: 'A exclusão também acontece no ClickUp e não pode ser desfeita.', rotuloItens: 'Tarefa a ser excluída', itens: [it.titulo], acao: 'Excluir' })) console.log('excluir', it.id) },
   }

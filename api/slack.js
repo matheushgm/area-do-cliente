@@ -55,7 +55,7 @@ export default async function handler(req) {
   const squadName       = p.squadName || null
   const createdByName   = p.createdByName || null
   const projectUrl      = p.projectUrl || null
-  const clickupUrl      = p.clickupUrl || null
+  const tarefasUrl      = p.tarefasUrl || null
 
   const valueLabel = contractModel === 'aceleracao' ? 'Programa' : 'Mensalidade'
   const valueStr   = `${fmtCurrencyBR(contractValue)} · ${valueLabel}`
@@ -90,11 +90,11 @@ export default async function handler(req) {
       url: projectUrl,
     })
   }
-  if (clickupUrl) {
+  if (tarefasUrl) {
     actionElements.push({
       type: 'button',
-      text: { type: 'plain_text', text: 'Abrir no ClickUp', emoji: true },
-      url: clickupUrl,
+      text: { type: 'plain_text', text: 'Abrir no VertaTask', emoji: true },
+      url: tarefasUrl,
     })
   }
   if (actionElements.length > 0) {

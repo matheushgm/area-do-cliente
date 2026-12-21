@@ -28,7 +28,6 @@ export default {
   diasAtraso: { one: '{count} dia de atraso', other: '{count} dias de atraso' },
   tarefasTitulo: 'Tarefas e entregas',
   tarefasSub: 'O que já foi entregue, o que está vindo e o que precisamos de você.',
-  semPasta: 'Projeto sem pasta do ClickUp vinculada',
   novaDemanda: 'Nova demanda do cliente',
   novaAtividade: 'Nova atividade',
   carregandoTarefas: 'Carregando tarefas…',
