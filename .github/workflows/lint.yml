@@ -19,4 +19,9 @@ jobs:
       - run: npm ci
       - run: npm run lint -- --quiet
       - run: node scripts/design_inventario.mjs --check
+      # Três checks carregam o app pelo Vite, e src/lib/supabase.js exige as variáveis ao importar.
+      # Valores de mentira: nenhum check fala com o banco.
       - run: for f in scripts/*.check.mjs; do node "$f" || exit 1; done
+        env:
+          SUPABASE_URL: https://ci.invalid
+          SUPABASE_ANON_KEY: ci
