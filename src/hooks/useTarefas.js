@@ -518,6 +518,25 @@ export function useTarefas(user) {
     return { data }
   }, [])
 
+  // Lista nova numa pasta e arquivar lista (18/12/2026): vão pelo servidor porque são feitas
+  // primeiro no ClickUp (api/tarefas-lista.js). Só gravar aqui não bastava: a lista nova não ia
+  // para o ClickUp até a 1ª tarefa e o arquivamento voltava na sincronização seguinte.
+  const criarLista = useCallback(async (pastaId, nome) => {
+    try {
+      const r = await apiFetch('/api/tarefas-lista', { body: { acao: 'criar', pasta_id: pastaId, nome } })
+      if (r?.data) setListas((prev) => (prev.some((l) => l.id === r.data.id) ? prev : [...prev, r.data]))
+      return { data: r?.data }
+    } catch (e) { return { error: e.message } }
+  }, [])
+
+  const arquivarLista = useCallback(async (id) => {
+    try {
+      await apiFetch('/api/tarefas-lista', { body: { acao: 'arquivar', lista_id: id } })
+      setListas((prev) => prev.filter((l) => l.id !== id))
+      return {}
+    } catch (e) { return { error: e.message } }
+  }, [])
+
   // ── Comentários ────────────────────────────────────────────────────────────
   const carregarComentarios = useCallback(async (tarefaId) => {
     if (!supabase || !tarefaId) return []
@@ -673,7 +692,7 @@ export function useTarefas(user) {
     carregarEstrutura, carregarListas, carregarMinhas, carregarAbertas, carregarConcluidas, carregarPorIds, carregarTarefa,
     criarTarefa, atualizarTarefa, mudarStatus, excluirTarefa, arquivarTarefa, desarquivarTarefa, carregarArquivadas, moverTarefa,
     ocultarLocal, reexibirLocal, soltarOcultas,
-    criarPasta, atualizarPasta, atualizarLista, listaPessoal, garantirListaPessoal,
+    criarPasta, atualizarPasta, atualizarLista, criarLista, arquivarLista, listaPessoal, garantirListaPessoal,
     carregarComentarios, criarComentario, excluirComentario,
     // relações (tarefas_relacoes) são gravadas fora do hook: quem grava pede o envio ao ClickUp
     agendarPush,

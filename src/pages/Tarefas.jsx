@@ -242,6 +242,29 @@ export default function Tarefas() {
     if (templateAbertoId === m.id) abrirTemplate(null)
   }, [vt, showToast, templateAbertoId, abrirTemplate, confirmar, tt])
 
+  // Lista nova e arquivar lista na árvore de Clientes: feitas primeiro no ClickUp (api/tarefas-lista.js)
+  const criarLista = useCallback(async (pastaId, nome) => {
+    const r = await t.criarLista(pastaId, nome)
+    if (r.error) { showToast(tt('tarefas.sidebar.erroCriarLista', { erro: r.error }), 'error'); return r }
+    showToast(tt('tarefas.sidebar.listaCriada', { nome: r.data.nome }))
+    return r
+  }, [t, showToast, tt])
+
+  const arquivarLista = useCallback(async (lista) => {
+    const pasta = t.pastasMap.get(lista.pasta_id)
+    const ok = await confirmar({
+      perigo: true, titulo: tt('tarefas.sidebar.arquivarListaTitulo'), acao: tt('tarefas.sidebar.arquivar'),
+      texto: tt('tarefas.sidebar.arquivarListaTexto'),
+      rotuloItens: tt('tarefas.sidebar.listaASerArquivada'), itens: [pasta ? `${pasta.nome} › ${lista.nome}` : lista.nome],
+    })
+    if (!ok) return
+    const r = await t.arquivarLista(lista.id)
+    if (r.error) { showToast(tt('tarefas.sidebar.erroArquivarLista', { erro: r.error }), 'error'); return }
+    showToast(tt('tarefas.sidebar.listaArquivada', { nome: lista.nome }))
+    // quem estava na lista volta para a pasta dela, não para "Minhas tarefas"
+    if (sel.tipo === 'lista' && sel.id === lista.id) setSel(pasta ? { tipo: 'pasta', id: pasta.id } : { tipo: 'minhas' })
+  }, [t, confirmar, showToast, tt, sel, setSel])
+
   const salvarTemplate = useCallback(async (id, patch) => {
     if (id === ID_RASCUNHO_TEMPLATE) {
       const r = await vt.criarModelo(patch)
@@ -424,6 +447,8 @@ export default function Tarefas() {
               onCriarPasta={(nome) => t.criarPasta({ nome })}
               onAtualizarPasta={t.atualizarPasta}
               onAtualizarLista={t.atualizarLista}
+              onCriarLista={criarLista}
+              onArquivarLista={arquivarLista}
               aberta={arvoreAberta} onFechar={() => setArvoreAberta(false)}
               recolhida={colunaRecolhida && aba !== 'atividades'}
               nav={{ restrito, aba: aba || 'tarefas', onAba: irAba, intake: vt.intakePendentes.length, syncErros, onPessoal: abrirPessoal, pessoalAtiva: listaPessoalAberta }}

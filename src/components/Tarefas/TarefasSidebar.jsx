@@ -1,11 +1,11 @@
 // Coluna esquerda do módulo Tarefas: árvore Pastas (clientes) → Listas, no
 // visual do Linear (mesma coluna de navegação densa do app).
 import { useState, useMemo, useRef, Fragment } from 'react'
-import { ChevronRight, List, Plus, Search, User, MoreHorizontal, Pencil, Archive, X, Inbox, LayoutTemplate, ListChecks, CalendarCheck, BarChart3, ArrowLeftRight, Lock, Timer } from 'lucide-react'
+import { ChevronRight, List, Plus, Search, User, MoreHorizontal, Pencil, Archive, X, Inbox, LayoutTemplate, ListChecks, CalendarCheck, BarChart3, ArrowLeftRight, Lock, Timer, Loader2 } from 'lucide-react'
 import { Popover, FOCO } from './Campos'
 import { useI18n } from '../../i18n'
 
-function MenuPasta({ onRenomear, onArquivar }) {
+function MenuPasta({ onRenomear, onNovaLista, onArquivar }) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
@@ -16,6 +16,7 @@ function MenuPasta({ onRenomear, onArquivar }) {
       </button>
       <Popover anchorRef={ref} open={open} onClose={() => setOpen(false)} width={190} align="right">
         <div className="p-1 text-13">
+          {onNovaLista && <button type="button" onClick={() => { setOpen(false); onNovaLista() }} className="w-full flex items-center gap-2 h-8 px-2.5 rounded-md text-ln-t2 hover:bg-ln-ink/5"><Plus className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefas.sidebar.novaLista')}</button>}
           <button type="button" onClick={() => { setOpen(false); onRenomear() }} className="w-full flex items-center gap-2 h-8 px-2.5 rounded-md text-ln-t2 hover:bg-ln-ink/5"><Pencil className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefas.sidebar.renomear')}</button>
           <button type="button" onClick={() => { setOpen(false); onArquivar() }} className="w-full flex items-center gap-2 h-8 px-2.5 rounded-md text-ln-t2 hover:bg-ln-ink/5 hover:text-ln-red"><Archive className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefas.sidebar.arquivar')}</button>
         </div>
@@ -61,7 +62,7 @@ const SECAO = 'px-2.5 pt-4 pb-1.5 text-2xs tracking-[0.14em] uppercase font-bold
 
 export default function TarefasSidebar({
   pastas, listas, projetos, squads = [], sel, onSel,
-  onCriarPasta, onAtualizarPasta, onAtualizarLista,
+  onCriarPasta, onAtualizarPasta, onAtualizarLista, onCriarLista, onArquivarLista,
   aberta, onFechar, recolhida = false,
   nav = { aba: 'tarefas', onAba: () => {}, intake: 0 }, contagem = {},
 }) {
@@ -75,6 +76,10 @@ export default function TarefasSidebar({
   })
   const [novaPasta, setNovaPasta] = useState(false)
   const [renomeando, setRenomeando] = useState(null)
+  // lista nova: campo aberto na pasta (id) e a que está sendo criada no ClickUp ({ pastaId, nome })
+  const [novaListaEm, setNovaListaEm] = useState(null)
+  const [criandoLista, setCriandoLista] = useState(null)
+  const podeListas = !nav.restrito && !!onCriarLista
 
   const listasPorPasta = useMemo(() => {
     const m = new Map()
@@ -121,6 +126,17 @@ export default function TarefasSidebar({
     onFechar?.()
   }
   const selLista = (id) => { onSel({ tipo: 'lista', id }); onFechar?.() }
+  const abrirNovaLista = (pastaId) => {
+    setExpandidas((prev) => { if (prev.has(pastaId)) return prev; const n = new Set(prev); n.add(pastaId); gravar(n); return n })
+    setNovaListaEm(pastaId)
+  }
+  async function criarListaNa(pastaId, nome) {
+    setNovaListaEm(null)
+    setCriandoLista({ pastaId, nome })
+    const r = await onCriarLista(pastaId, nome)
+    setCriandoLista(null)
+    if (r?.data) selLista(r.data.id)
+  }
 
   const soltas = listasPorPasta.get('__soltas') || []
   const itemCls = (ativo) => `group/pasta w-full flex items-center gap-1 h-7 pl-1 pr-1 rounded-md text-13 cursor-pointer transition-colors duration-150 ${ativo ? 'bg-ln-accent/10 text-ln-accent font-semibold' : 'text-ln-t2 hover:bg-ln-ink/[0.04]'} ${FOCO}`
@@ -147,6 +163,7 @@ export default function TarefasSidebar({
                 {contagem[p.id] > 0 && <span className="text-xs text-ln-t4 tabular">{contagem[p.id]}</span>}
                 <MenuPasta
                   onRenomear={() => setRenomeando({ tipo: 'pasta', id: p.id })}
+                  onNovaLista={podeListas ? () => abrirNovaLista(p.id) : null}
                   onArquivar={() => { if (window.confirm(t('tarefas.sidebar.arquivarPastaConfirm', { nome: p.nome }))) onAtualizarPasta(p.id, { arquivada: true }) }}
                 />
               </div>
@@ -165,11 +182,31 @@ export default function TarefasSidebar({
                         <button type="button" onClick={(e) => { e.stopPropagation(); setRenomeando({ tipo: 'lista', id: l.id }) }} className="ln-iconbtn !w-5 !h-5 !rounded opacity-0 group-hover/lista:opacity-100 focus-visible:opacity-100" title={t('tarefas.sidebar.renomear')} aria-label={t('tarefas.sidebar.renomearLista')}>
                           <Pencil className="w-3 h-3" />
                         </button>
+                        {podeListas && onArquivarLista && (
+                          <button type="button" onClick={(e) => { e.stopPropagation(); onArquivarLista(l) }} className="ln-iconbtn !w-5 !h-5 !rounded opacity-0 group-hover/lista:opacity-100 focus-visible:opacity-100 hover:!text-ln-red" title={t('tarefas.sidebar.arquivarLista')} aria-label={t('tarefas.sidebar.arquivarLista')}>
+                            <Archive className="w-3 h-3" />
+                          </button>
+                        )}
                       </div>
                     )
                   })}
-                  {/* Sem "Nova lista" (2026-11-03): lista criada aqui não ia para o ClickUp até
-                      a primeira tarefa. Lista nova se cria no ClickUp e chega pela sincronização. */}
+                  {/* "Nova lista" voltou em 18/12/2026: agora a lista nasce no ClickUp na hora
+                      (api/tarefas-lista.js); até então só ia para lá com a 1ª tarefa. */}
+                  {criandoLista?.pastaId === p.id && (
+                    <div className={`${listaCls(false)} !cursor-default`}>
+                      <Loader2 className="w-3.5 h-3.5 shrink-0 text-ln-t4 animate-spin" />
+                      <span className="flex-1 min-w-0 truncate">{criandoLista.nome}</span>
+                    </div>
+                  )}
+                  {podeListas && (novaListaEm === p.id ? (
+                    <div className="px-1 py-0.5">
+                      <CampoNome placeholder={t('tarefas.sidebar.nomeLista')} onOk={(nome) => criarListaNa(p.id, nome)} onCancel={() => setNovaListaEm(null)} />
+                    </div>
+                  ) : criandoLista?.pastaId !== p.id && (
+                    <button type="button" onClick={() => setNovaListaEm(p.id)} className={`w-full flex items-center gap-1.5 h-6 px-2 rounded-md text-xs text-ln-t4 hover:text-ln-t2 hover:bg-ln-ink/[0.04] ${FOCO}`}>
+                      <Plus className="w-3 h-3" /> {t('tarefas.sidebar.novaLista')}
+                    </button>
+                  ))}
                 </div>
               )}
             </div>
