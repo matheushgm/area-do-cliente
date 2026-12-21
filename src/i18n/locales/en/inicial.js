@@ -9,6 +9,7 @@ export default {
   atualizar: 'Refresh',
   erro: 'Could not load the data: {msg}',
   tentarDeNovo: 'Try again',
+  squad: { rotulo: 'Filter by squad', todos: 'All', sem: 'No squad' },
 
   janelas: { d3: '3 days', d2: '2 days', d1: 'Yesterday', s7: '7 days', s14: '14 days', mes: 'Month' },
   periodo: '{de} to {ate}',

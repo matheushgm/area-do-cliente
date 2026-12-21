@@ -111,7 +111,7 @@ function Lista({ tom, vazio, itens, render, max = 'max-h-[340px]' }) {
 export default function Inicial() {
   const { openSidebar } = useOutletContext() || {}
   const navigate = useNavigate()
-  const { projects, user } = useApp()
+  const { projects, squads, user } = useApp()
   const { t, locale } = useI18n()
   const { loading, error, dados, atualizadoEm, recarregar } = useInicial()
 
@@ -122,6 +122,8 @@ export default function Inicial() {
   const [quemAlt, setQuemAlt] = useState('agentes')
   const [periodoAlt, setPeriodoAlt] = useState(7)
   const [limiteAlt, setLimiteAlt] = useState(50)
+  const [squad, setSquadBruto] = useState(() => { try { return localStorage.getItem('inicial.squad') || 'todos' } catch { return 'todos' } })
+  const setSquad = (v) => { setSquadBruto(v); try { localStorage.setItem('inicial.squad', v) } catch { /* noop */ } }
 
   const dataCurta = (iso) => iso ? new Date(iso + 'T12:00:00').toLocaleDateString(locale, { day: '2-digit', month: '2-digit' }) : ''
   const brl = (v, casas = 0) => fmtCurrency(v, casas)
@@ -129,21 +131,40 @@ export default function Inicial() {
   // Projetos: nome e churn (projeto em churn não entra em nenhum quadrante).
   const projetos = useMemo(() => {
     const m = new Map()
-    for (const p of dados?.projetosDev || projects || []) m.set(p.id, { nome: p.company_name || p.companyName, churn: p.momento === 'churn', logo: p.logo_url })
+    for (const p of dados?.projetosDev || projects || []) m.set(p.id, { nome: p.company_name || p.companyName, churn: p.momento === 'churn', logo: p.logo_url, squad: p.squad || null })
     return m
   }, [projects, dados])
 
   // Quem não é admin vê só os clientes dos seus squads (os que vieram em `projects`).
   const restrito = !dados?.projetosDev && user?.role !== 'admin'
-  const visivel = useCallback((id) => !restrito || projetos.has(id), [restrito, projetos])
+
+  // Filtro por squad (21/12/2026, pedido do Matheus): só os squads que têm cliente ativo na lista
+  // de quem está logado (quem não é admin só vê os seus), mais "Sem squad" se houver cliente sem.
+  const opcoesSquad = useMemo(() => {
+    const ativos = [...projetos.values()].filter((p) => !p.churn)
+    const comCliente = new Set(ativos.map((p) => p.squad).filter(Boolean))
+    const lista = (dados?.squadsDev || squads || []).filter((sq) => comCliente.has(sq.id)).map((sq) => ({ v: sq.id, l: `${sq.emoji ? `${sq.emoji} ` : ''}${sq.name}` }))
+    if (ativos.some((p) => !p.squad)) lista.push({ v: 'sem', l: t('inicial.squad.sem') })
+    return lista
+  }, [projetos, squads, dados, t])
+  const squadAtivo = opcoesSquad.some((o) => o.v === squad) ? squad : 'todos'
+  // Clientes que entram nos blocos: todos os da lista, ou só os do squad escolhido.
+  const doSquad = useMemo(() => {
+    if (squadAtivo === 'todos') return projetos
+    const m = new Map()
+    for (const [id, p] of projetos) if (squadAtivo === 'sem' ? !p.squad : p.squad === squadAtivo) m.set(id, p)
+    return m
+  }, [projetos, squadAtivo])
+  const filtrado = restrito || squadAtivo !== 'todos'
+  const visivel = useCallback((id) => !filtrado || doSquad.has(id), [filtrado, doSquad])
 
   const base = useMemo(() => {
     if (!dados) return null
     const contas = mapaDeContas(dados.contas)
-    const linhas = linhasValidas(dados.linhas, contas, projetos, { restrito })
+    const linhas = linhasValidas(dados.linhas, contas, doSquad, { restrito: filtrado })
     const metas = new Map(dados.metas.filter((m) => Number(m.cpl_target) > 0).map((m) => [m.project_id, Number(m.cpl_target)]))
     const orcamentos = new Map()
-    for (const [id, p] of projetos) {
+    for (const [id, p] of doSquad) {
       if (p.churn) continue
       const o = orcamentoVigente({ plano: dados.planoDe.get(id), roi: dados.roiDe.get(id), hoje: dados.hoje })
       if (o) orcamentos.set(id, o)
@@ -151,7 +172,7 @@ export default function Inicial() {
     const pace = paceDosProjetos(linhas, { hoje: dados.hoje, contas, orcamentos })
     const primeiroDia = dados.linhas.reduce((m, r) => (!m || r.day < m ? r.day : m), null)
     return { contas, linhas, metas, pace, paceDe: new Map(pace.map((p) => [p.projectId, p])), primeiroDia }
-  }, [dados, projetos, restrito])
+  }, [dados, doSquad, filtrado])
 
   const fundo = useMemo(() => base ? fundoSemConversao(base.linhas, { dias: diasFundo, hoje: dados.hoje, contas: base.contas }) : [], [base, diasFundo, dados])
   const jan = useMemo(() => dados ? janelaCpl(janela, dados.hoje) : null, [janela, dados])
@@ -228,15 +249,26 @@ export default function Inicial() {
                 </p>
               )}
             </div>
-            <button
-              type="button"
-              onClick={recarregar}
-              disabled={loading}
-              className={BOTAO_NAVY}
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-              {t('inicial.atualizar')}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {opcoesSquad.length > 1 && (
+                <Segmento
+                  sobre="navy"
+                  rotulo={t('inicial.squad.rotulo')}
+                  valor={squadAtivo}
+                  onChange={setSquad}
+                  opcoes={[{ v: 'todos', l: t('inicial.squad.todos') }, ...opcoesSquad]}
+                />
+              )}
+              <button
+                type="button"
+                onClick={recarregar}
+                disabled={loading}
+                className={BOTAO_NAVY}
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                {t('inicial.atualizar')}
+              </button>
+            </div>
           </header>
 
           {error && (

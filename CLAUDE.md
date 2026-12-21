@@ -171,6 +171,11 @@ Toda janela termina **ontem** (o dia de hoje é parcial e faria quase toda conta
   `projeto_sugestoes` e as views de contas e metas são abertos a todo logado, então a tela filtra pelo `projects` do
   `AppContext` (`restrito` em `linhasValidas`, `visivel` na página): contas de outro squad ou sem cliente vinculado,
   alterações, criativos e o contador de críticas. O pace já só via os projetos da pessoa. É filtro de tela, não RLS.
+- **Filtro por squad** (21/12/2026, pedido do Matheus): pílulas no cabeçalho (Todos, um por squad com cliente ativo
+  na lista de quem está logado, e "Sem squad" se houver cliente sem). Usa o mesmo caminho do filtro acima (`doSquad`
+  no lugar de `projetos` em `linhasValidas`, no orçamento do pace e no `visivel`), então vale para todos os blocos.
+  Conta sem cliente vinculado só aparece em "Todos". Escolha em `localStorage['inicial.squad']`; só aparece com 2+
+  opções. A fixture do `/dev/inicial` aceita `squadsDev` (sem login o AppContext não lê `squads`).
 - Sem login: `/dev/inicial` (só em DEV) lê a fixture gitignored `src/dev/fixtures/inicial.json`, no formato de
   `dados` do hook (`planoDe`/`roiDe` como listas de pares, `projetosDev` e `criativosDev` = sugestões pendentes).
 
