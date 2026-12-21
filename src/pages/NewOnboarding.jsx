@@ -8,7 +8,7 @@ import {
   rotuloSegmento, rotuloServico, rotuloSubServico, rotuloOpcaoServico, rotuloTipoPlano, rotuloCobranca,
 } from '../lib/constants'
 import { fmtCurrency, mrrValue } from '../lib/utils'
-import { createClickUpClientFolder } from '../lib/clickup'
+import { criarClienteNoVertaTask } from '../lib/onboardingVertaTask'
 import { notifyNewClient } from '../lib/slack'
 import { apiFetch } from '../lib/api'
 import { useI18n, localeAtual } from '../i18n'
@@ -464,48 +464,19 @@ export default function NewOnboarding() {
       setCreatedId(created.id)
       setDone(true)
 
-      // Integração ClickUp — fail-soft: erro não bloqueia conclusão.
-      // Inicia em background; quando termina, atualiza projects_v2 com os IDs.
-      // 1) Coleta ClickUp user IDs dos membros do squad → fallback genérico
-      const chosenSquad   = squads.find((s) => s.id === form.squad)
-      const squadProfiles = (chosenSquad?.members || [])
-        .map((m) => teamMembers.find((t) => t.id === m.profile_id))
-        .filter(Boolean)
-      const assigneeIds   = squadProfiles
-        .map((p) => Number(p.clickupUserId ?? p.clickup_user_id))
-        .filter((n) => Number.isFinite(n) && n > 0)
-      // 2) Monta o mapa Departamento → ClickUp user ID a partir do
-      //    departmentAssignments do squad (profile_id) + clickupUserId do profile
-      const depAssignments = chosenSquad?.departmentAssignments || chosenSquad?.department_assignments || {}
-      const departmentToClickupId = {}
-      for (const [depName, profileId] of Object.entries(depAssignments)) {
-        const profile = teamMembers.find((t) => t.id === profileId)
-        const cuId    = Number(profile?.clickupUserId ?? profile?.clickup_user_id)
-        if (Number.isFinite(cuId) && cuId > 0) {
-          departmentToClickupId[depName] = cuId
-        }
-      }
-
-      const clickupPromise = createClickUpClientFolder({
-        companyName: form.companyName,
-        startDateISO: form.contractDate || null,
-        assigneeIds,
-        departmentToClickupId,
+      // VertaTask — fail-soft: pasta do cliente, lista Geral e as tarefas do template de onboarding
+      // a partir da assinatura. Pasta, lista e tarefas seguem para o ClickUp pela fila do push.
+      const chosenSquad = squads.find((s) => s.id === form.squad)
+      const vertaTaskPromise = criarClienteNoVertaTask(supabase, {
+        projeto: { id: created.id, company_name: form.companyName },
+        squad: chosenSquad, membros: teamMembers, dataInicio: form.contractDate || null, user,
       })
-        .then((res) => {
-          if (res.ok) {
-            updateProject(created.id, {
-              clickup_folder_id: res.folderId,
-              clickup_list_id:   res.listId,
-              clickup_list_url:  res.listUrl,
-            })
-            return res
-          } else {
-            console.warn('[ClickUp] integração falhou:', res.error)
-            return null
-          }
+        .then((r) => {
+          if (r.error) console.warn('[VertaTask] onboarding incompleto:', r.error)
+          if (r.tarefas || r.pasta) apiFetch('/api/tarefas-push', { body: {} }).catch(() => {}) // o cron e a próxima escrita também empurram
+          return r.pasta || null
         })
-        .catch((e) => { console.warn('[ClickUp] erro inesperado:', e); return null })
+        .catch((e) => { console.warn('[VertaTask] erro inesperado:', e); return null })
 
       // Espaço do cliente no Google Chat, com o mesmo nome da pasta (o /tarefa sugere a pasta
       // pelo nome) e o squad dentro. O id fica no cliente (avisos de ata). Fail-soft, como o ClickUp.
@@ -516,9 +487,8 @@ export default function NewOnboarding() {
         })
         .catch((e) => console.warn('[Google Chat] espaço não criado:', e?.message))
 
-      // Notificação Slack — fail-soft. Espera o ClickUp pra incluir o link
-      // direto da lista na mensagem (quando der certo).
-      clickupPromise.then((clickupRes) => {
+      // Notificação Slack — fail-soft. Espera o VertaTask pra incluir o link da pasta.
+      vertaTaskPromise.then((pasta) => {
         const projectUrl = `${window.location.origin}/project/${created.id}`
         notifyNewClient({
           companyName:     form.companyName,
@@ -530,7 +500,7 @@ export default function NewOnboarding() {
           squadName:       chosenSquad?.name || null,
           createdByName:   user?.name || null,
           projectUrl,
-          clickupUrl:      clickupRes?.listUrl || null,
+          tarefasUrl:      pasta ? `${window.location.origin}/tarefas?pasta=${pasta.id}` : null,
         }).then((res) => {
           if (!res.ok) console.warn('[Slack] notificação falhou:', res.error)
         }).catch((e) => console.warn('[Slack] erro inesperado:', e))

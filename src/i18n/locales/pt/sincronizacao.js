@@ -27,6 +27,8 @@ export default {
   ignoradoPor: 'Ignorado por {nome} {quando}',
   reenviadoPor: 'Mandado de novo por {nome} {quando}',
   campos: {
+    nome: 'Nome',
+    criar: 'Criação',
     titulo: 'Título',
     descricao: 'Descrição',
     status: 'Status',
@@ -46,6 +48,8 @@ export default {
     cliente: 'Cliente',
   },
   operacoes: {
+    pasta: 'Pasta',
+    lista: 'Lista',
     criar: 'Criar',
     atualizar: 'Atualizar',
     excluir: 'Excluir',
