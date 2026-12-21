@@ -2199,7 +2199,7 @@ do ClickUp são outra coisa e continuam.
     memória no formato dos incidentes; o hook lê `window.__DEV_SYNC`).
 - **Ainda não feito:** ligar a Central de Otimizações e o playbook ao Intake. **Sair do ClickUp:** decidido em 21/12/2026 (Matheus); o que falta, os números e o plano em fases estão em `docs/plano-saida-clickup.md`.
 
-#### Pastas e listas nascem no VertaTask (2026-12-21, migration 184)
+#### Pastas e listas nascem no VertaTask (2026-12-21, migration 185)
 
 Passo para largar o ClickUp: a estrutura deixou de nascer lá.
 - **Sidebar** (`TarefasSidebar`): "Nova lista" no fim de cada pasta e no "⋯" da pasta; o "⋯" da lista tem Renomear, Editar
