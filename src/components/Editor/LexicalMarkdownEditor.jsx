@@ -95,6 +95,7 @@ export default function LexicalMarkdownEditor({
   onAI,
   mencoes = null,
   onImagem = null,
+  registrarImagens = null,
 }) {
   const { t } = useI18n()
   const placeholder = placeholderProp ?? t('ui.editor.escrevaAqui')
@@ -133,7 +134,7 @@ export default function LexicalMarkdownEditor({
         {autoFocus && !readOnly && <AutoFocusPlugin defaultSelection="rootEnd" />}
         {!readOnly && <FloatingToolbarPlugin onAI={onAI} />}
         {!readOnly && mencoes?.length > 0 && <MencoesPlugin pessoas={mencoes} />}
-        {!readOnly && onImagem && <ImagensPlugin onImagem={onImagem} />}
+        {!readOnly && onImagem && <ImagensPlugin onImagem={onImagem} registrar={registrarImagens} />}
       </div>
     </LexicalComposer>
   )

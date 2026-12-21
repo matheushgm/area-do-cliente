@@ -1,6 +1,7 @@
 // Colar (Ctrl+V) ou arrastar imagem para dentro do editor. A imagem aparece na hora, esmaecida, com o
 // arquivo local; `onImagem(file)` sobe o arquivo e devolve { src, alt } (ou null, e ela sai do texto).
 // Só arquivos de imagem: texto colado e outros arquivos seguem o caminho de sempre.
+// `registrar(fn)` entrega a mesma inserção ao botão de imagem da barra do MarkdownEditor.
 import { useEffect } from 'react'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { mergeRegister } from '@lexical/utils'
@@ -12,7 +13,7 @@ import { $createImagemNode } from './ImagemNode.js'
 
 const imagensDe = (dados) => Array.from(dados?.files || []).filter((f) => f.type.startsWith('image/'))
 
-export default function ImagensPlugin({ onImagem }) {
+export default function ImagensPlugin({ onImagem, registrar = null }) {
   const [editor] = useLexicalComposerContext()
 
   useEffect(() => {
@@ -38,7 +39,9 @@ export default function ImagensPlugin({ onImagem }) {
         })
       }
     }
+    registrar?.((arquivos) => inserir(arquivos.filter((f) => f.type.startsWith('image/'))))
     return mergeRegister(
+      () => registrar?.(null),
       editor.registerCommand(PASTE_COMMAND, (e) => {
         const arquivos = imagensDe(e?.clipboardData)
         if (!arquivos.length) return false
@@ -59,7 +62,7 @@ export default function ImagensPlugin({ onImagem }) {
         return true
       }, COMMAND_PRIORITY_HIGH),
     )
-  }, [editor, onImagem])
+  }, [editor, onImagem, registrar])
 
   return null
 }

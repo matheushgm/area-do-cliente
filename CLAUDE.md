@@ -2153,8 +2153,9 @@ do ClickUp são outra coisa e continuam.
     linhas `clickup` e `clickup_webhook`). O rótulo usa `ultimo_fim`. Quem disparou vai em `resumo.por`.
   - **Não feito:** webhook em duas fases (item 5, só se o resto não bastar) e o conflito silencioso do item 7
     (registrado no plano).
-- **Imagem na descrição e nos comentários (2026-12-21, pedido do Matheus):** colar (Ctrl+V) ou arrastar imagem no editor
-  da descrição ou do comentário da tarefa (`onImagem` do `MarkdownEditor`, `ImagensPlugin`, só no modo Visual) sobe o arquivo
+- **Imagem na descrição e nos comentários (2026-12-21, pedido do Matheus):** colar (Ctrl+V), arrastar ou o botão de imagem da
+  barra do editor (seletor de arquivos, insere no cursor) na descrição ou no comentário da tarefa (`onImagem` do `MarkdownEditor`,
+  `ImagensPlugin`, só no modo Visual) sobe o arquivo
   como anexo da tarefa (`useEnviarImagem` no `TarefaPanel`, que grava os anexos um de cada vez e não grava se não conseguir ler a
   lista) e põe `![nome](<origem>/vt-anexo/<caminho>)` no texto. **Endereço completo de propósito:** o ClickUp devolve igual pela
   sincronização; um caminho relativo ele troca por um ícone genérico (conferido em 21/12/2026) e a imagem sumiria daqui. Regras

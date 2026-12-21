@@ -40,6 +40,7 @@ export default {
     tarefaCriada: '{erro} A tarefa foi criada no VertaTask: {url}',
   },
   editor: {
+    inserirImagem: 'Inserir imagem',
     abrindoImagem: 'Abrindo a imagem…',
     imagemNaoEncontrada: 'Imagem não encontrada, ou você não tem acesso a esta tarefa.',
     imagem: 'Imagem',
