@@ -26,7 +26,7 @@ const a = unidades.find((u) => u.item.tarefa_id === 'A')
 assert.deepEqual(a.item.campos.sort(), ['status', 'titulo'])
 assert.equal(a.item.tentativas, 2)
 
-// Estrutura (migration 184): criar + renomear da mesma lista viram uma unidade, na posição do criar
+// Estrutura (migration 185): criar + renomear da mesma lista viram uma unidade, na posição do criar
 const est = agruparFila([
   { id: 10, operacao: 'pasta', campos: ['criar'], payload: { pasta_id: 'P' } },
   { id: 11, operacao: 'lista', campos: ['criar'], payload: { lista_id: 'L' } },

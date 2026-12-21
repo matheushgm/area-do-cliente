@@ -20,7 +20,7 @@
 // (ver api/_tarefas_relacoes.js); esperam a criação das duas tarefas.
 // Anexos (migration 127): 'anexar' leva o arquivo do bucket task-attachments ao ClickUp, troca a
 // entrada local pela de lá e apaga a cópia. Excluir anexo só no ClickUp: a API não tem esse endpoint.
-// Estrutura (migration 184): 'pasta' e 'lista' (payload pasta_id/lista_id, campos criar/nome/arquivada)
+// Estrutura (migration 185): 'pasta' e 'lista' (payload pasta_id/lista_id, campos criar/nome/arquivada)
 // criam, renomeiam e arquivam no ClickUp a pasta/lista feita no VertaTask; vão sozinhas, na ordem.
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { mapStatuses, mapChecklists, mapAnexos, comAnexosDoClickup } from './_tarefas_clickup_map.js'
@@ -346,7 +346,7 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
   // status criado no editor do VertaTask (local) não existe no ClickUp: não vai, e quem chama avisa
   const statusValido = (l, status) => { const s = (l?.statuses || []).find((x) => norm(x.key) === norm(status)); return s && !s.local ? s.key : null }
 
-  // Pasta/lista criada, renomeada ou arquivada no VertaTask (migration 184).
+  // Pasta/lista criada, renomeada ou arquivada no VertaTask (migration 185).
   async function estrutura(item, u) {
     const campos = new Set(item.campos || [])
     if (item.operacao === 'pasta') {

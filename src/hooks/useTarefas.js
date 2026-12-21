@@ -482,7 +482,7 @@ export function useTarefas(user) {
     // toda pasta nasce com uma lista "Geral", como no ClickUp
     const { data: lista } = await supabase.from('tarefas_listas').insert({ pasta_id: data.id, nome: 'Geral', statuses: STATUSES_PADRAO, posicao: 0 }).select().single()
     if (lista) setListas((prev) => [...prev, lista])
-    agendarPush() // pasta e lista vão ao ClickUp pela fila (migration 184)
+    agendarPush() // pasta e lista vão ao ClickUp pela fila (migration 185)
     return { data, lista }
   }, [agendarPush])
 

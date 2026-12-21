@@ -176,7 +176,7 @@ export default function TarefasSidebar({
                       </div>
                     )
                   })}
-                  {/* Lista nova vai ao ClickUp na hora, pela fila do push (migration 184) */}
+                  {/* Lista nova vai ao ClickUp na hora, pela fila do push (migration 185) */}
                   {novaLista === p.id ? (
                     <div className="px-2 py-0.5">
                       <CampoNome placeholder={t('tarefas.sidebar.nomeLista')} onOk={async (nome) => { setNovaLista(null); const r = await onCriarLista({ pastaId: p.id, nome }); if (r?.data) selLista(r.data.id) }} onCancel={() => setNovaLista(null)} />

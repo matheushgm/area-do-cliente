@@ -1,6 +1,6 @@
 // Cliente novo nasce no VertaTask (21/12/2026): pasta ligada ao projeto, lista "Geral" e as
 // tarefas do template de onboarding, com as datas a partir do início do contrato. No lugar do
-// create_client_folder do ClickUp. Pasta e lista vão ao ClickUp pela fila (migration 184) e as
+// create_client_folder do ClickUp. Pasta e lista vão ao ClickUp pela fila (migration 185) e as
 // tarefas pela outbox de sempre, enquanto ele existir. Mesmo cálculo do "Aplicar template".
 import { STATUSES_PADRAO, statusInicial, novoId } from './tarefas'
 import { itensDoTemplate, planejarAplicacao, perfilDoUsuarioCliente } from './templates'
