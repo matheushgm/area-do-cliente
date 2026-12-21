@@ -8,6 +8,7 @@ import { apiFetch, sessionToken } from '../lib/api'
 import { lerDash } from '../lib/dashCache'
 import { parseCSV, num } from '../lib/dashboardData'
 import { DIAS_JANELA, diaMenos } from '../lib/lpsTrafego'
+import { hojeSP } from '../lib/inicial'
 import { idiomaAtual } from '../i18n'
 
 const MAX_ADS = 600 // teto de /api/meta-pages por chamada
@@ -65,7 +66,7 @@ export function useLpsTrafego(projectId) {
         const contas = (data || []).filter((r) => !r.hidden).map((r) => r.account_name).sort()
         if (!contas.length) return fim({ semContas: true })
         const cfg = { token: (await sessionToken()) || '', sbUrl: import.meta.env.SUPABASE_URL, sbKey: import.meta.env.SUPABASE_ANON_KEY, parseCSV }
-        const hoje = new Date().toISOString().slice(0, 10)
+        const hoje = hojeSP() // em UTC, das 21h às 24h a LP de hoje já contava como parada
         // Um canal fora do ar não esconde o outro.
         const [meta, google] = await Promise.allSettled([lerMeta(cfg, contas), lerGoogle(cfg, contas, diaMenos(hoje, DIAS_JANELA))])
         return fim({

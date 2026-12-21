@@ -69,6 +69,10 @@ function fazClickup(token, prazo = Infinity) {
       const res = await fetch(path.startsWith('http') ? path : `${CLICKUP_BASE}${path}`, {
         method, headers: { Authorization: token, 'Content-Type': 'application/json' },
         body: body !== undefined ? JSON.stringify(body) : undefined,
+        // Não deixa o ClickUp segurar a chamada além do prazo: a Vercel matava a função com a
+        // tarefa já criada lá e sem id aqui, e a próxima rodada criava outra (migration 182
+        // soma a tentativa do item morto, para `acharCriadaAntes` rodar).
+        signal: Number.isFinite(prazo) ? AbortSignal.timeout(Math.max(1000, prazo - Date.now())) : undefined,
       })
       if (res.status === 429) {
         const espera = Math.max((Number(res.headers.get('retry-after')) || 0) * 1000, 4000 * (tent + 1))
@@ -552,7 +556,16 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
               ? await cu('POST', `/task/${row.clickup_task_id}/comment`, { comment: blocos, notify_all: false })
                 .catch((e) => { if (e.status === 400) return cu('POST', `/task/${row.clickup_task_id}/comment`, { comment_text: texto, notify_all: false }); throw e })
               : await cu('POST', `/task/${row.clickup_task_id}/comment`, { comment_text: texto, notify_all: false })
-            await sb.from('tarefas_comentarios').update({ clickup_comment_id: String(r.id) }).eq('id', c.id)
+            const cid = String(r.id)
+            let { error } = await sb.from('tarefas_comentarios').update({ clickup_comment_id: cid }).eq('id', c.id)
+            if (error?.code === '23505') {
+              // o evento do nosso próprio POST chegou antes deste update e o webhook gravou uma cópia
+              // (autor = dono do token): a cópia sai e o original fica com o id
+              await sb.from('tarefas_comentarios').delete().eq('clickup_comment_id', cid).neq('id', c.id)
+              ;({ error } = await sb.from('tarefas_comentarios').update({ clickup_comment_id: cid }).eq('id', c.id))
+              aviso(`comentário ${c.id}: o webhook gravou uma cópia antes do vínculo; cópia apagada`)
+            }
+            if (error) throw new Error(`comentário ${c.id}: ${error.message}`)
           }
           resumo.comentadas++
         } else {

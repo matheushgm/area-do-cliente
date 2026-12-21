@@ -227,7 +227,9 @@ export function useTarefas(user) {
         pushFalhas.current = 0
         // ficou fila (uma invocação não deu conta): chama de novo até esvaziar, em vez de
         // esperar a próxima escrita, o botão "ClickUp há X min" ou o cron
-        if (r?.restantes > 0) agendarPush(1000)
+        // item devolvido (comentário de tarefa cuja criação espera a próxima tentativa) não
+        // sai na próxima chamada: 60 s, senão eram 60 invocações por minuto por aba
+        if (r?.restantes > 0) agendarPush(r?.devolvidas > 0 ? 60_000 : 1000)
         // item que falhou espera alguns minutos no servidor antes da nova tentativa
         else if (r?.aguardando > 0) agendarPush(60_000)
       } catch {

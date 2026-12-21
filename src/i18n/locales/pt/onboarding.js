@@ -94,6 +94,7 @@ export default {
   upsellObsPlaceholder: 'Descreva quais serviços podem ser adicionados futuramente...',
   // Validação
   erros: {
+    envio: 'Não foi possível criar o cliente ({erro}). Nada foi perdido: confira os dados e tente de novo.',
     businessType: 'Selecione o tipo de negócio',
     companyName: 'Nome da empresa é obrigatório',
     cnpj: 'CNPJ é obrigatório',

@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
 } from "react";
+import { mudancasDaLista } from "../lib/gravarLista";
 import { supabase } from "../lib/supabase";
 import { limparCacheDash } from "../lib/dashCache";
 import { t, definirIdioma, idiomaSalvoLocal } from "../i18n";
@@ -575,10 +576,11 @@ const EMPTY_TO_NULL_COLS = new Set([
 const normalizeCol = (col, val) =>
   EMPTY_TO_NULL_COLS.has(col) && val === "" ? null : val;
 
-// Colunas JSONB que o link do cliente também grava (aprovação de anúncio, LP e copy, pelas
-// funções /api). Um patch com uma delas só grava se a linha ainda estiver na versão
-// (`updated_at`) que esta aba conhece; senão a aprovação do cliente voltaria a "pendente".
-const JSONB_CONCORRENTES = ["debriefing", "lp_central", "copy_aprovacoes"];
+// Colunas JSONB que o link do cliente também grava (aprovação de anúncio, LP e copy pelas
+// funções /api; o CRM pelo /crm/:token). Um patch com uma delas só grava se a linha ainda estiver
+// na versão (`updated_at`) que esta aba conhece; senão a aprovação do cliente voltaria a "pendente"
+// e o lead que ele cadastrou sumiria.
+const JSONB_CONCORRENTES = ["debriefing", "lp_central", "copy_aprovacoes", "crm_data"];
 
 // Tabelas filhas em lista: o patch traz o array inteiro.
 const LISTAS_FILHAS = ["personas", "ofertas", "creatives", "googleAds", "landingPages", "produtos", "attachments"];
@@ -601,17 +603,19 @@ function comIds(patch) {
 // da lista. Até 04/12/2026 era delete de tudo + insert da cópia local, que apagava o
 // que um colega tinha criado depois de esta aba abrir e, se o insert falhasse, deixava
 // o projeto sem nada. `created_at` segue a ordem do array, que é a ordem da leitura.
-async function gravarLista(tabela, id, rows, antes, erros) {
+async function gravarLista(tabela, id, lista, antes, erros, mapear) {
+  // Só o que mudou desde a versão de onde a edição partiu (`antes`): o item que um colega editou
+  // nesse meio tempo e esta aba não tocou fica como está no banco (`mudancasDaLista`).
+  const { novos, alterados, apagar } = mudancasDaLista(lista.map(mapear), Array.isArray(antes) ? antes.map(mapear) : null);
   const t0 = Date.now();
-  const comOrdem = rows.map((r, i) => ({ ...r, created_at: new Date(t0 + i).toISOString() }));
-  if (comOrdem.length) {
-    const { error } = await supabase.from(tabela).upsert(comOrdem, { onConflict: "id" });
+  const comOrdem = novos.map((r, i) => ({ ...r, created_at: new Date(t0 + i).toISOString() }));
+  for (const lote of [comOrdem, alterados]) {
+    if (!lote.length) continue;
+    const { error } = await supabase.from(tabela).upsert(lote, { onConflict: "id" });
     if (error) { erros.push(`${tabela}: ${error.message}`); return; }
   }
-  const ficam = new Set(rows.map((r) => r.id));
-  const sairam = (Array.isArray(antes) ? antes : []).map((x) => x?.id).filter((x) => x && !ficam.has(x));
-  if (sairam.length) {
-    const { error } = await supabase.from(tabela).delete().eq("project_id", id).in("id", sairam);
+  if (apagar.length) {
+    const { error } = await supabase.from(tabela).delete().eq("project_id", id).in("id", apagar);
     if (error) erros.push(`${tabela}: ${error.message}`);
   }
 }
@@ -711,14 +715,14 @@ async function sbUpdateProjectV2(id, patch, antes = {}, versao = null) {
   // ── 3. Personas ─────────────────────────────────────────────────────────
   if (patch.personas !== undefined) {
     const lista = Array.isArray(patch.personas) ? patch.personas : [];
-    await gravarLista("personas", id, lista.map((p) => ({
+    await gravarLista("personas", id, lista, antes.personas, erros, (p) => ({
       id:               p.id,
       project_id:       id,
       name:             p.name             || "Persona",
       answers:          p.answers          || {},
       generated_content:p.generatedProfile  ?? p.generatedContent ?? p.generated_content ?? null,
       generated_at:     p.generatedAt      ?? p.generated_at      ?? null,
-    })), antes.personas, erros);
+    }));
   }
 
   // ── 4. Ofertas ───────────────────────────────────────────────────────────
@@ -816,8 +820,8 @@ async function sbUpdateProjectV2(id, patch, antes = {}, versao = null) {
   if (patch.creatives !== undefined) {
     const lista = Array.isArray(patch.creatives) ? patch.creatives : [];
     {
-      await gravarLista("criativos", id,
-        lista.map((c) => {
+      await gravarLista("criativos", id, lista, antes.creatives, erros,
+        (c) => {
           // answers é JSONB: guarda tudo que descreve a geração menos o conteúdo
           // (que vai em generated_content) e os campos que têm coluna própria.
           // Antes só 6 campos eram gravados — type, mode, createdAt, nível e
@@ -834,8 +838,7 @@ async function sbUpdateProjectV2(id, patch, antes = {}, versao = null) {
             rating:           c.rating        ?? null,
             generated_at:     c.createdAt     ?? null,
           }
-        }),
-        antes.creatives, erros,
+        },
       );
     }
   }
@@ -844,16 +847,15 @@ async function sbUpdateProjectV2(id, patch, antes = {}, versao = null) {
   if (patch.googleAds !== undefined) {
     const lista = Array.isArray(patch.googleAds) ? patch.googleAds : [];
     {
-      await gravarLista("google_ads", id,
-        lista.map((g) => ({
+      await gravarLista("google_ads", id, lista, antes.googleAds, erros,
+        (g) => ({
           id:               g.id,
           project_id:       id,
           answers:          { campaignTypes: g.campaignTypes, keywordGroups: g.keywordGroups ?? [], isDraft: g.isDraft ?? false, customNote: g.customNote ?? '' },
           generated_content:g.content    ?? null,
           rating:           g.rating     ?? null,
           generated_at:     g.createdAt  ?? null,
-        })),
-        antes.googleAds, erros,
+        }),
       );
     }
   }
@@ -862,8 +864,8 @@ async function sbUpdateProjectV2(id, patch, antes = {}, versao = null) {
   if (patch.landingPages !== undefined) {
     const lista = Array.isArray(patch.landingPages) ? patch.landingPages : [];
     {
-      await gravarLista("landing_pages", id,
-        lista.map((lp) => ({
+      await gravarLista("landing_pages", id, lista, antes.landingPages, erros,
+        (lp) => ({
           id:               lp.id,
           project_id:       id,
           answers:          {
@@ -881,8 +883,7 @@ async function sbUpdateProjectV2(id, patch, antes = {}, versao = null) {
           generated_content:lp.content     ?? lp.generatedContent ?? null,
           rating:           lp.rating      ?? null,
           generated_at:     lp.createdAt   ?? lp.generated_at     ?? null,
-        })),
-        antes.landingPages, erros,
+        }),
       );
     }
   }
@@ -953,30 +954,30 @@ async function sbUpdateProjectV2(id, patch, antes = {}, versao = null) {
   // guardam o productId perdiam o produto ao recarregar).
   if (patch.produtos !== undefined) {
     const lista = Array.isArray(patch.produtos) ? patch.produtos : [];
-    await gravarLista("produtos", id, lista.map((p) => ({
+    await gravarLista("produtos", id, lista, antes.produtos, erros, (p) => ({
       id:         p.id,
       project_id: id,
       nome:       p.nome    || '',
       tipo:       p.tipo    || 'produto',
       answers:    p.answers || {},
       summary:    p.summary || null,
-    })), antes.produtos, erros);
+    }));
   }
 
   // ── 14. Attachments (base64 por enquanto; storage_path nullable até Phase 5) ──
   if (patch.attachments !== undefined) {
-    const rows = (Array.isArray(patch.attachments) ? patch.attachments : [])
-      .filter((a) => a.name && a.size && a.type)
-      .map((a) => ({
-        id:           a.id,
-        project_id:   id,
-        name:         a.name,
-        size:         a.size,
-        type:         a.type,
-        storage_path: a.storage_path ?? null,
-        uploaded_at:  a.uploadedAt ?? a.uploaded_at ?? null,
-      }));
-    await gravarLista("attachments", id, rows, antes.attachments, erros);
+    const valido = (a) => a.name && a.size && a.type;
+    const lista = (Array.isArray(patch.attachments) ? patch.attachments : []).filter(valido);
+    const base = Array.isArray(antes.attachments) ? antes.attachments.filter(valido) : antes.attachments;
+    await gravarLista("attachments", id, lista, base, erros, (a) => ({
+      id:           a.id,
+      project_id:   id,
+      name:         a.name,
+      size:         a.size,
+      type:         a.type,
+      storage_path: a.storage_path ?? null,
+      uploaded_at:  a.uploadedAt ?? a.uploaded_at ?? null,
+    }));
   }
 
   // ── 13. Resultados (TODO Phase 5: ResultadosModule devolverá array de rows) ──
@@ -1132,9 +1133,9 @@ export function AppProvider({ children }) {
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "projects_v2" },
         ({ new: row }) => {
-          if (pendingWrites.current > 0) return;
           const project = assembleProject(row);
           setProjects((prev) => {
+            if (prev.some((p) => p.id === row.id)) return prev; // eco do addProject desta aba
             const updated = [project, ...prev];
             saveToStorage(updated);
             return updated;
@@ -1144,8 +1145,11 @@ export function AppProvider({ children }) {
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "projects_v2" },
-        ({ new: row }) => {
-          if (pendingWrites.current > 0) return;
+        ({ new: row, errors }) => {
+          // Linha acima de 1 MB: o Supabase manda só os campos pequenos e avisa em `errors`.
+          // Aplicar isso zeraria debriefing e links do cliente aberto (e a próxima gravação
+          // passaria pela trava de versão com a Central vazia).
+          if (errors?.length) return;
           setProjects((prev) => {
             const updated = prev.map((p) => {
               if (p.id !== row.id) return p;
@@ -1154,7 +1158,10 @@ export function AppProvider({ children }) {
               // montado, o que zerava `resultados` e `npsMarcos` a cada UPDATE.
               const rel = {};
               for (const k of CHAVES_RELACAO) if (k in p) rel[k] = p[k];
-              return { ...assembleProject(row), ...rel, _completo: p._completo };
+              // O que esta aba ainda não gravou (debounce) fica por cima do evento: antes o eco
+              // da leva anterior devolvia o campo ao texto velho enquanto a pessoa digitava, e
+              // enquanto gravava qualquer cliente os eventos dos outros eram jogados fora.
+              return { ...assembleProject(row), ...rel, ...(patchesPendentes.current[row.id] || {}), _completo: p._completo };
             });
             saveToStorage(updated);
             return updated;
@@ -1165,7 +1172,6 @@ export function AppProvider({ children }) {
         "postgres_changes",
         { event: "DELETE", schema: "public", table: "projects_v2" },
         ({ old: row }) => {
-          if (pendingWrites.current > 0) return;
           setProjects((prev) => {
             const updated = prev.filter((p) => p.id !== row.id);
             saveToStorage(updated);
@@ -1175,6 +1181,15 @@ export function AppProvider({ children }) {
       )
       .subscribe();
     return () => supabase.removeChannel(channel);
+  }, []);
+
+  // Edição no debounce (1 s) ou gravação em curso: fechar a aba perderia a mudança sem aviso.
+  useEffect(() => {
+    const avisa = (e) => {
+      if (Object.keys(patchesPendentes.current).length || pendingWrites.current > 0) { e.preventDefault(); e.returnValue = ""; }
+    };
+    window.addEventListener("beforeunload", avisa);
+    return () => window.removeEventListener("beforeunload", avisa);
   }, []);
 
   // ── Auth actions ──────────────────────────────────────────────────────────
@@ -1233,7 +1248,7 @@ export function AppProvider({ children }) {
 
   // ── CRUD ──────────────────────────────────────────────────────────────────
   const addProject = useCallback(
-    (data) => {
+    async (data) => {
       const id  = data.id || crypto.randomUUID();
       const now = new Date().toISOString();
 
@@ -1281,10 +1296,15 @@ export function AppProvider({ children }) {
         return updated;
       });
 
+      // Espera o banco: o onboarding só dá "pronto" (e só apaga o rascunho) com a linha gravada.
       pendingWrites.current += 1;
-      supabase?.from("projects_v2").insert(row)
-        .then(({ error }) => { if (error) console.error("[Supabase] addProject:", error.message); })
-        .finally(() => { pendingWrites.current -= 1; });
+      try {
+        const { error } = await supabase.from("projects_v2").insert(row);
+        if (error) {
+          setProjects((prev) => { const sem = prev.filter((p) => p.id !== row.id); saveToStorage(sem); return sem; });
+          throw new Error(error.message);
+        }
+      } finally { pendingWrites.current -= 1; }
 
       return project;
     },
@@ -1340,6 +1360,7 @@ export function AppProvider({ children }) {
                     debriefing: conflito.debriefing ?? null,
                     lp_central: conflito.lp_central ?? null, lpCentral: conflito.lp_central ?? null,
                     copy_aprovacoes: conflito.copy_aprovacoes ?? null, copyAprovacoes: conflito.copy_aprovacoes ?? null,
+                    crm_data: conflito.crm_data ?? null, crmData: conflito.crm_data ?? null,
                     updated_at: versao ?? p.updated_at,
                   });
                   saveToStorage(atual);

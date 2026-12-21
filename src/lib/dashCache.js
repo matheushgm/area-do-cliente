@@ -25,7 +25,9 @@ const CHECAGEM_MS = 30e3                     // abaixo disso, nem pergunta ao ba
 
 const COLUNA_DIA = { meta: 'Dia', google: 'Data' }
 
-const isoHoje = () => new Date().toISOString().slice(0, 10)
+// Dia de São Paulo (não UTC: à noite a janela de 20 dias começava um dia depois e a chave da
+// sugestão com prefixo `conta|` mudava). Sem import: este arquivo vai para o viewer como está.
+const isoHoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 const somaDias = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
 
 // ─── IndexedDB (falha = segue só com a memória da página) ────────────────────

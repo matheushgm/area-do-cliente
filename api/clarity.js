@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { bearer, getUser, msg } from './_http.js'
+import { podeGerirProjeto } from './_portal_auth.js'
 // Serverless Function (Node) — integração com o Microsoft Clarity.
 //
 //   GET  /api/clarity?project_id=<uuid>   (JWT) estado da conexão + fotos dos últimos 30 dias
@@ -104,13 +105,17 @@ export default async function handler(req, res) {
   const tok = bearer(req)
   const cron = envClean('CRON_SECRET')
   const viaCron = !!(cron && tok && tok === cron)
+  let usuario = null
   if (!viaCron) {
     const auth = await getUser(req)
     if (!auth.ok) return res.status(401).json({ error: { message: msg(req, { pt: 'Não autorizado.', en: 'Unauthorized.' }) } })
+    usuario = auth.user
   }
 
   const body = req.method === 'POST' ? (req.body || {}) : {}
   const projectId = body.project_id || req.query?.project_id
+  // A RLS de projetos não vale aqui (chave de serviço): confere o squad à mão.
+  if (usuario && projectId && !(await podeGerirProjeto(usuario, projectId))) return res.status(403).json({ error: { message: msg(req, { pt: 'Sem acesso a este cliente.', en: 'No access to this client.' }) } })
 
   // ── Rotina diária: todas as conexões ativas ───────────────────────────────
   if (viaCron && !projectId) {

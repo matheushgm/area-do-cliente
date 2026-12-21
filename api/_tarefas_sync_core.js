@@ -335,6 +335,20 @@ export async function sincronizar({
     }
     return { ...l, parent_id, _prof: profDe(l.clickup_task_id) }
   }).sort((a, b) => a._prof - b._prof)
+  // Releitura antes de gravar: quem foi editado no VertaTask enquanto a rodada lia o ClickUp (até 40 s)
+  // não recebe o upsert, que levaria `updated_at` do início da rodada por cima da edição. A regra de
+  // conflito acima olhou `existentes`, lido antes dessa janela.
+  const mudaramNaJanela = new Set()
+  const cusExistentes = ordenadas.filter((l) => !l._novo).map((l) => l.clickup_task_id)
+  for (let i = 0; i < cusExistentes.length; i += 200) {
+    const { data } = await sb.from('tarefas_itens').select('id, clickup_task_id, updated_at').in('clickup_task_id', cusExistentes.slice(i, i + 200))
+    for (const r of data || []) {
+      if (r.updated_at === existentes.get(r.clickup_task_id)?.updated_at) continue
+      mudaramNaJanela.add(r.clickup_task_id)
+      resumo.puladas_conflito++; resumo.atualizadas--
+      eventos?.push({ origem: 'rodada', evento: 'rodada', acao: 'pulada_conflito', tarefa_id: r.id, clickup_task_id: String(r.clickup_task_id), motivo: 'editada no VertaTask durante a rodada; a próxima rodada confere de novo' })
+    }
+  }
   // grava por nível de profundidade, para o pai existir antes do filho mesmo entre lotes
   const niveis = new Map()
   for (const l of ordenadas) { if (!niveis.has(l._prof)) niveis.set(l._prof, []); niveis.get(l._prof).push(l) }
@@ -345,7 +359,7 @@ export async function sincronizar({
       // Linha que já existe mantém created_at/criado_por (pode ter nascido na Área): esses campos só na inserção.
       const fatia = ls.slice(i, i + 200)
       for (const novo of [true, false]) {
-        const lote = fatia.filter((r) => r._novo === novo).map((r) => {
+        const lote = fatia.filter((r) => r._novo === novo && !mudaramNaJanela.has(r.clickup_task_id)).map((r) => {
           const c = { ...r, clickup_sync_at: agora, updated_at: agora }
           delete c._aberta; delete c._novo; delete c._parentCu; delete c._prof
           if (!novo) { delete c.created_at; delete c.criado_por; delete c.criador_nome }
