@@ -14,6 +14,9 @@
 // `mencoes` (lista de perfis `{ id, name, foto_url }`) liga o `@` com a lista de pessoas no
 // modo Visual; insere `@Nome_Sobrenome`, o formato do chat (ver MencoesPlugin).
 //
+// `onImagem(file)` liga colar/arrastar imagem no modo Visual: sobe o arquivo e devolve
+// { src, alt } para o `![alt](src)` do texto (ver ImagensPlugin).
+//
 // O Lexical (~124 kB gzip) é carregado sob demanda: enquanto baixa, o texto cru
 // fica à vista no lugar do editor.
 import { lazy, Suspense, useState } from 'react'

@@ -13,7 +13,8 @@ export function RequireAuth({ children }) {
   const { pathname } = useLocation()
   if (loadingAuth) return null
   if (!user) return <Navigate to="/login" replace />
-  if (user.restrito && pathname !== ROTA_RESTRITO) return <Navigate to={ROTA_RESTRITO} replace />
+  // a imagem do texto de uma tarefa também vale para ele (o Storage só assina as das tarefas dele)
+  if (user.restrito && pathname !== ROTA_RESTRITO && !pathname.startsWith('/vt-anexo/')) return <Navigate to={ROTA_RESTRITO} replace />
   return children
 }
 

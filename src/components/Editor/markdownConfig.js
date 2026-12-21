@@ -11,6 +11,7 @@ import { ListNode, ListItemNode } from '@lexical/list'
 import { LinkNode } from '@lexical/link'
 import { TableNode, TableRowNode, TableCellNode } from '@lexical/table'
 import { HorizontalRuleNode } from '@lexical/react/LexicalHorizontalRuleNode'
+import { ImagemNode, $createImagemNode, $isImagemNode } from './ImagemNode.js'
 import {
   $convertFromMarkdownString,
   $convertToMarkdownString,
@@ -28,9 +29,24 @@ export const EDITOR_NODES = [
   TableRowNode,
   TableCellNode,
   HorizontalRuleNode,
+  ImagemNode,
 ]
 
-export const TRANSFORMADORES = TRANSFORMERS.filter((t) => t !== CODE)
+// `![nome](endereço)` vira o nó de imagem e volta igual (a imagem em upload, `blob:`, não sai).
+// Endereço com espaço ou parênteses, ou com título, continua texto, como era antes.
+export const IMAGEM = {
+  dependencies: [ImagemNode],
+  export: (node) => ($isImagemNode(node) ? (node.enviando() ? '' : `![${node.getAlt()}](${node.getSrc()})`) : null),
+  importRegExp: /!\[([^\]\n]*)\]\(([^()\s]+)\)/,
+  regExp: /!\[([^\]\n]*)\]\(([^()\s]+)\)$/,
+  replace: (textNode, match) => {
+    textNode.replace($createImagemNode(match[2], match[1]))
+  },
+  trigger: ')',
+  type: 'text-match',
+}
+
+export const TRANSFORMADORES = [IMAGEM, ...TRANSFORMERS.filter((t) => t !== CODE)]
 
 // Preservar quebras de linha é o que mantém o contrato dos criativos: o rótulo
 // "**GANCHO:**" numa linha e o texto na seguinte, sem linha em branco entre eles.

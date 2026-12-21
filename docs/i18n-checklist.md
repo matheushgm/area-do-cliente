@@ -83,6 +83,8 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/components/RatingSelector.jsx`
 - [x] `src/components/Criativos/MarkdownBlock.jsx`
 - [x] `src/components/Editor/MarkdownView.jsx`
+- [x] `src/components/Editor/ImagemNoTexto.jsx`
+- [x] `src/pages/AbrirImagem.jsx`
 - [x] `src/components/Editor/LexicalMarkdownEditor.jsx`
 - [x] header `X-Idioma` e `instrucaoDeIdioma()` em `src/lib/api.js` e `src/lib/claude.js` (6.3)
 - [x] `api/_http.js` (`idiomaDe`, `msg`)

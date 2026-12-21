@@ -49,6 +49,7 @@ export default {
   adicionarChecklist: 'Adicionar checklist',
   anexoGrandeUm: '"{nome}" passa do limite de {mb} MB. Anexe direto no ClickUp.',
   anexoGrandeVarios: '{n} arquivos passam do limite de {mb} MB. Anexe direto no ClickUp.',
+  imagemGrande: '"{nome}" passa do limite de {mb} MB para imagem no texto.',
   falhaEnviar: 'Falha ao enviar {nome}',
   preVisualizar: 'Pré-visualizar',
   indoClickup: 'Indo para o ClickUp',

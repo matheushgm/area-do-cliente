@@ -21,6 +21,7 @@ const ProjectDetail = lazy(() => import('../pages/ProjectDetail'))
 
 // ── Operação ───────────────────────────────────────────────
 const Tarefas = lazy(() => import('../pages/Tarefas'))
+const AbrirImagem = lazy(() => import('../pages/AbrirImagem'))
 const Otimizacoes = lazy(() => import('../pages/Otimizacoes'))
 const Atividades15min = lazy(() => import('../pages/Atividades15min'))
 
@@ -63,6 +64,8 @@ const DevColaboradores = lazy(() => import('../pages/DevColaboradores'))
 const DevDesign = lazy(() => import('../pages/DevDesign'))
 
 export const appRoutes = [
+  // Imagem colada no texto de uma tarefa (src/lib/imagensTexto.js): troca pelo link assinado do Storage.
+  <Route key="vt-anexo" path="/vt-anexo/*" element={<RequireAuth><AbrirImagem /></RequireAuth>} />,
   // Páginas com a sidebar global: o AppLayout monta a AppSidebar uma vez e
   // renderiza a página no <Outlet>. Quem não está aqui (login, públicas,
   // /cliente/:id, /cliente/novo) tem navegação própria.

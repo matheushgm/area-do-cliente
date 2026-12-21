@@ -39,6 +39,10 @@ export default {
     tarefaCriada: '{erro} The task was created in VertaTask: {url}',
   },
   editor: {
+    abrindoImagem: 'Opening the image…',
+    imagemNaoEncontrada: "Image not found, or you don't have access to this task.",
+    imagem: 'Image',
+    imagemIndisponivel: 'Image unavailable: open the file',
     escrevaAqui: 'Write here…',
     modo: 'Editing mode',
     visual: 'Visual',
