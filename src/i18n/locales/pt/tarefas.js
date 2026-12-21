@@ -380,6 +380,8 @@ export default {
     tarefaDuplicada: 'Tarefa duplicada',
     movidaPara: '{titulo} foi para {destino}',
     subMovidaPara: '{titulo} agora é subtarefa de {pai}',
+    viraTarefa: '{titulo} agora é uma tarefa',
+    maeDescendente: 'Escolha uma tarefa que não seja subtarefa desta',
     subStatusIncompativel: 'Não deu para mover: a lista {lista} não tem o status {status}, e o ClickUp não aceita subtarefa com status que não existe na lista nova. Troque por um status que exista nas duas listas e arraste de novo.',
     tarefaArquivada: 'Tarefa arquivada',
     tarefaExcluida: 'Tarefa excluída',

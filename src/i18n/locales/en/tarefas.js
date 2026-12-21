@@ -378,6 +378,8 @@ export default {
     tarefaDuplicada: 'Task duplicated',
     movidaPara: '{titulo} moved to {destino}',
     subMovidaPara: '{titulo} is now a subtask of {pai}',
+    viraTarefa: '{titulo} is now a task',
+    maeDescendente: 'Pick a task that isn’t a subtask of this one',
     subStatusIncompativel: 'The {lista} list has no {status} status. Change the subtask to a status that exists in both lists and drag it again.',
     tarefaArquivada: 'Task archived',
     tarefaExcluida: 'Task deleted',

@@ -336,6 +336,98 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
     return data?.clickup_task_id || null
   }
   const TODOS_OS_CAMPOS = new Set(['tipo_tarefa', 'dificuldade', 'departamento', 'cliente'])
+  // campos personalizados vão no próprio POST: 1 chamada por tarefa (eram 6 ou 7, o
+  // que não deixava um template inteiro caber numa rodada de 50 s)
+  async function payloadCriar(row, l) {
+    const cfs = (await valoresCampos(row, l, TODOS_OS_CAMPOS)).filter((c) => c.value != null)
+    const payload = {
+      name: row.titulo || '(sem título)',
+      markdown_description: row.descricao || undefined,
+      assignees: assigneesDe(row),
+      priority: PRIORIDADE[row.prioridade] || undefined,
+      due_date: dataClickUp(row.data_vencimento, row.vencimento_com_hora) ?? undefined, due_date_time: !!row.vencimento_com_hora,
+      start_date: dataClickUp(row.data_inicio, row.inicio_com_hora) ?? undefined, start_date_time: !!row.inicio_com_hora,
+      time_estimate: row.estimativa_min ? row.estimativa_min * 60000 : undefined,
+      tags: row.tags?.length ? row.tags : undefined,
+      parent: (await paiCu(row)) || undefined,
+      custom_fields: cfs.length ? cfs : undefined,
+    }
+    const st = statusValido(l, row.status); if (st) payload.status = st
+    return { payload, st }
+  }
+  // Subtarefa convertida em tarefa (21/12/2026): a API do ClickUp aceita `parent: null` com 200 e
+  // mantém o pai (conferido com tarefas de teste), e o home_list da v3 só move tarefa de topo.
+  // Então a tarefa é recriada lá: a nova recebe os campos e o checklist da linha, as subtarefas
+  // passam para ela, os anexos são copiados, as relações voltam à fila e a antiga é apagada. Os
+  // comentários e o histórico de lá ficam só no VertaTask. Devolve false se lá ela já é de topo.
+  async function recriarComoTarefa(row, l, u) {
+    const antiga = await cu('GET', `/task/${row.clickup_task_id}`).catch((e) => { if (e.status === 404) return null; throw e })
+    if (antiga && !antiga.parent) return false
+    // tentativa anterior criou a nova e parou antes do vínculo: reaproveita em vez de criar outra
+    const jaCriada = u.item.clickup_task_id && u.item.clickup_task_id !== row.clickup_task_id
+    let task = jaCriada ? await cu('GET', `/task/${u.item.clickup_task_id}`).catch(ignora(null)) : null
+    if (!task) {
+      task = await postarTarefa(l, (await payloadCriar(row, l)).payload, row)
+      await sb.from('tarefas_outbox').update({ clickup_task_id: String(task.id) }).in('id', u.ids)
+    }
+    const { data: filhas } = await sb.from('tarefas_itens').select('clickup_task_id').eq('parent_id', row.id).not('clickup_task_id', 'is', null)
+    for (const f of filhas || []) await cu('PUT', `/task/${f.clickup_task_id}`, { parent: String(task.id) })
+    if (row.checklists?.length) await sincronizarChecklists(task.id, row.checklists, task.checklists, null)
+    // anexos do ClickUp vão para a nova (os links de lá abrem sem login); sem isso a próxima
+    // leitura os tiraria também do VertaTask
+    const temNome = new Set((task.attachments || []).map((a) => a.title))
+    const copiar = (antiga?.attachments || []).filter((a) => !temNome.has(a.title))
+    for (const a of copiar) {
+      const nome = a.title || 'arquivo'
+      if (Number(a.size) > LIMITE_ANEXO_BYTES) { aviso(`anexo "${nome}": passa de ${LIMITE_ANEXO_MB} MB e não foi copiado para a tarefa nova`); continue }
+      const arquivo = await baixarAnexoClickup(a.url)
+      if (!arquivo) { aviso(`anexo "${nome}": não consegui baixar do ClickUp para copiar (link externo, grande demais ou fora do ar)`); continue }
+      await enviarArquivo(task.id, arquivo, nome)
+    }
+    if (row.checklists?.length || copiar.length) task = await cu('GET', `/task/${task.id}`).catch(ignora(task))
+    // relações primeiro na fila: a reconciliação não mexe em par com 'relacionar' pendente
+    const { data: rels } = await sb.from('tarefas_relacoes').select('id, tarefa_id, relacionada_id, tipo').neq('tipo', 'duplica').or(`tarefa_id.eq.${row.id},relacionada_id.eq.${row.id}`)
+    if (rels?.length) {
+      await sb.from('tarefas_outbox').insert(rels.map((r) => ({
+        tarefa_id: r.tarefa_id, operacao: 'relacionar',
+        payload: { relacao_id: r.id, tarefa_id: r.tarefa_id, relacionada_id: r.relacionada_id, tipo: r.tipo },
+      })))
+    }
+    await gravarEspelho(row.id, task, {
+      anexos: comAnexosDoClickup(row.anexos, mapAnexos(task.attachments)),
+      ...(row.checklists?.length ? { checklists: mapChecklists(task.checklists) } : {}),
+    })
+    if (antiga) await cu('DELETE', `/task/${antiga.id}`).catch((e) => { if (e.status !== 404) throw e })
+    aviso(`tarefa ${row.titulo}: virou tarefa; recriada no ClickUp (${task.id}) no lugar da subtarefa ${row.clickup_task_id}`)
+    return true
+  }
+  // Só arquivo hospedado pelo ClickUp: anexo do tipo link pode apontar para qualquer endereço, e
+  // o download sai do servidor. Sem seguir redirecionamento, com prazo e cortado no limite de tamanho.
+  async function baixarAnexoClickup(url) {
+    let u
+    try { u = new URL(url) } catch { return null }
+    if (u.protocol !== 'https:' || !u.hostname.endsWith('.clickup-attachments.com')) return null
+    const r = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(30_000) }).catch(() => null)
+    if (!r?.ok || !r.body || Number(r.headers.get('content-length')) > LIMITE_ANEXO_BYTES) return null
+    const partes = []
+    let total = 0
+    try {
+      for await (const parte of r.body) {
+        total += parte.byteLength
+        if (total > LIMITE_ANEXO_BYTES) return null
+        partes.push(parte)
+      }
+    } catch { return null }
+    return new Blob(partes, { type: r.headers.get('content-type') || 'application/octet-stream' })
+  }
+  async function postarTarefa(l, payload, row) {
+    try { return await cu('POST', `/list/${l.clickup_list_id}/task`, payload) }
+    catch (e) {
+      if (e.ecode !== 'OAUTH_023' || !payload.assignees.length) throw e
+      aviso(`tarefa ${row.titulo}: o ClickUp não deixou atribuir o responsável por este token`)
+      return cu('POST', `/list/${l.clickup_list_id}/task`, { ...payload, assignees: [] })
+    }
+  }
   // Resolve os campos personalizados do space para o formato da API ({ id, value }).
   // value null = campo vazio: no update vira DELETE, na criação é só omitido.
   async function valoresCampos(row, l, quais) {
@@ -592,24 +684,8 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
               await camposPersonalizados(row, l, task.id, TODOS_OS_CAMPOS)
               task = await cu('GET', `/task/${task.id}`).catch(ignora(task))
             } else {
-              // campos personalizados vão no próprio POST: 1 chamada por tarefa (eram 6 ou 7, o
-              // que não deixava um template inteiro caber numa rodada de 50 s)
-              const cfs = (await valoresCampos(row, l, TODOS_OS_CAMPOS)).filter((c) => c.value != null)
-              const payload = {
-                name: row.titulo || '(sem título)',
-                markdown_description: row.descricao || undefined,
-                assignees: assigneesDe(row),
-                priority: PRIORIDADE[row.prioridade] || undefined,
-                due_date: dataClickUp(row.data_vencimento, row.vencimento_com_hora) ?? undefined, due_date_time: !!row.vencimento_com_hora,
-                start_date: dataClickUp(row.data_inicio, row.inicio_com_hora) ?? undefined, start_date_time: !!row.inicio_com_hora,
-                time_estimate: row.estimativa_min ? row.estimativa_min * 60000 : undefined,
-                tags: row.tags?.length ? row.tags : undefined,
-                parent: (await paiCu(row)) || undefined,
-                custom_fields: cfs.length ? cfs : undefined,
-              }
-              const st = statusValido(l, row.status); if (st) payload.status = st
-              try { task = await cu('POST', `/list/${l.clickup_list_id}/task`, payload) }
-              catch (e) { if (e.ecode === 'OAUTH_023' && payload.assignees.length) { task = await cu('POST', `/list/${l.clickup_list_id}/task`, { ...payload, assignees: [] }); aviso(`tarefa ${row.titulo}: o ClickUp não deixou atribuir o responsável por este token`) } else throw e }
+              const { payload, st } = await payloadCriar(row, l)
+              task = await postarTarefa(l, payload, row)
               // id do ClickUp no item da fila antes de tudo: o webhook taskCreated já casa a
               // tarefa (e não insere cópia), e uma nova tentativa não cria de novo
               await sb.from('tarefas_outbox').update({ clickup_task_id: String(task.id) }).eq('id', item.id)
@@ -631,6 +707,7 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
             } else resumo.criadas++
           } else {
             const quais = new Set(item.campos || [])
+            if (quais.has('parent_id') && !row.parent_id && await recriarComoTarefa(row, l, u)) { resumo.atualizadas++; return }
             const body = {}
             if (quais.has('titulo')) body.name = row.titulo
             if (quais.has('descricao')) body.markdown_description = row.descricao || ''

@@ -425,6 +425,8 @@ export function useTarefas(user) {
       frente = (data || []).map((r) => r.id).filter((x) => !ids.includes(x))
       ids.push(...frente)
     }
+    // uma subtarefa dela (em qualquer nível) não pode virar a mãe dela
+    if (parentId && ids.includes(parentId)) return { error: tr('tarefas.area.maeDescendente') }
     const { data: linhas, error: errLer } = await supabase.from('tarefas_itens').select('id, lista_id, parent_id, posicao, status, status_tipo, data_conclusao, clickup_task_id').in('id', ids)
     if (errLer) return { error: errLer.message }
     // lista pessoal não vai para o ClickUp: tarefa que já existe lá ficaria nas duas listas

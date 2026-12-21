@@ -636,12 +636,13 @@ export default function AreaTarefas({
       },
     })
   }, [t, showToast, oferecerDesfazer, tr])
-  // arrastar uma subtarefa na Lista e soltar em outra tarefa: ela passa a ser subtarefa dela
-  // (vai para a lista da nova mãe, se for outra) e as subtarefas dela vão junto
-  const mudarPai = useCallback(async (sub, paiId) => {
-    const pai = t.itens[paiId]
-    if (!pai || paiId === sub.parent_id || paiId === sub.id) return
-    const r = await t.moverTarefa(sub.id, pai.lista_id, { parentId: paiId })
+  // arrastar uma subtarefa na Lista e soltar em outra tarefa, ou "Converter em subtarefa" do menu:
+  // ela passa a ser subtarefa dela (vai para a lista da nova mãe, se for outra) e as subtarefas dela
+  // vão junto. Sem `paiId` ("Converter em tarefa") ela vira tarefa na mesma lista. `pai` vem da
+  // busca do menu quando a mãe não está carregada.
+  const mudarPai = useCallback(async (sub, paiId, pai = paiId ? t.itens[paiId] : null) => {
+    if ((paiId && !pai) || (paiId || null) === (sub.parent_id || null) || paiId === sub.id) return
+    const r = await t.moverTarefa(sub.id, pai ? pai.lista_id : sub.lista_id, { parentId: paiId || null })
     if (r?.error === 'status_incompativel') {
       showToast(tr('tarefas.area.subStatusIncompativel', { lista: r.lista.nome, status: r.statusFaltando.map((x) => rotuloStatus(x)).join(', ') }), 'error')
       return
@@ -649,7 +650,7 @@ export default function AreaTarefas({
     if (r?.error) { showToast(r.error, 'error'); return }
     if (!r?.n) return
     oferecerDesfazer({
-      mensagem: tr('tarefas.area.subMovidaPara', { titulo: sub.titulo, pai: pai.titulo }),
+      mensagem: pai ? tr('tarefas.area.subMovidaPara', { titulo: sub.titulo, pai: pai.titulo }) : tr('tarefas.area.viraTarefa', { titulo: sub.titulo }),
       desfazer: async () => {
         let falhas = 0
         for (const { id, patch } of r.antes) { const x = await t.atualizarTarefa(id, patch); if (x?.error) falhas++ }
@@ -937,6 +938,9 @@ export default function AreaTarefas({
     },
     gruposListas: gruposTodas,
     moverLista: (it, listaId) => moverParaLista(it, listaId),
+    converterSubtarefa: (it, pai) => mudarPai(it, pai.id, pai),
+    converterTarefa: (it) => mudarPai(it, null),
+    membrosMap,
     // usuário só VertaTask não tem Templates nem o painel Sincronização
     salvarTemplate: user?.restrito ? null : (it) => salvarComoModelo(it, filhosDe.get(it.id) || []),
     historico: user?.restrito ? null : (it) => navigate(`/tarefas?aba=sincronizacao&sync_tarefa=${it.id}`),
