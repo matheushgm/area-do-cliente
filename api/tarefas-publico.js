@@ -56,7 +56,7 @@ async function detalhe(req, tarefaId, listaIds) {
   const { data } = await sb(`/tarefas_itens?id=eq.${tarefaId}&arquivada=eq.false&select=id,lista_id,descricao,checklists,anexos`, { prefer: null })
   const t = Array.isArray(data) ? data[0] : null
   if (!t || !listaIds.includes(t.lista_id)) return { error: msg(req, { pt: 'Esta tarefa não faz parte do link.', en: 'This task is not part of the link.' }) }
-  const anexos = await Promise.all((t.anexos || []).map(async (a) => ({
+  const anexos = await Promise.all((t.anexos || []).filter((a) => !a.excluido).map(async (a) => ({
     nome: a.name || a.title || (a.path ? String(a.path).split('/').pop().replace(/^\d+-/, '') : 'arquivo'),
     type: a.type || a.mimetype || null,
     size: a.size || null,

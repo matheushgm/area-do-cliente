@@ -55,3 +55,4 @@ public/dash-teste/mock/
 
 # Zip da extensão do Chrome (gerado no prebuild por scripts/empacotar_extensao.mjs)
 public/extensao/
+.migrar-anexos.json

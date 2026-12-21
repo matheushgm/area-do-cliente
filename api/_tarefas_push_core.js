@@ -18,8 +18,9 @@
 // `resumo.restantes` diz quanto ficou na fila, para o chamador continuar.
 // Relações (migration 126): 'relacionar'/'desrelacionar' viram dependência ou link no ClickUp
 // (ver api/_tarefas_relacoes.js); esperam a criação das duas tarefas.
-// Anexos (migration 127): 'anexar' leva o arquivo do bucket task-attachments ao ClickUp, troca a
-// entrada local pela de lá e apaga a cópia. Excluir anexo só no ClickUp: a API não tem esse endpoint.
+// Anexos (migration 127; desde 21/12/2026 o arquivo fica no Storage): 'anexar' manda uma cópia do arquivo
+// do bucket task-attachments ao ClickUp e grava o id de lá na entrada local (`clickup_id`), para a volta
+// não duplicar. Excluir aqui não apaga no ClickUp (a API não tem esse endpoint).
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { mapStatuses, mapChecklists, mapAnexos, comAnexosDoClickup } from './_tarefas_clickup_map.js'
 import { chamadaRelacao, chavePar, vaiProClickup } from './_tarefas_relacoes.js'
@@ -491,8 +492,8 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
     if (!p.enviado) {
       // tentativa anterior pode ter chegado ao ClickUp sem a resposta voltar
       const jaFoi = (item.tentativas || 0) > 0 && ((await cu('GET', `/task/${taskId}`))?.attachments || [])
-        .some((a) => (a.title || a.name) === nome && Number(a.date) >= (ms(item.created_at) || 0) - 60_000)
-      if (jaFoi) aviso(`anexo "${nome}": a tentativa anterior já tinha chegado ao ClickUp; não mandei de novo`)
+        .find((a) => (a.title || a.name) === nome && Number(a.date) >= (ms(item.created_at) || 0) - 60_000)
+      if (jaFoi) { aviso(`anexo "${nome}": a tentativa anterior já tinha chegado ao ClickUp; não mandei de novo`); p.clickup_id = String(jaFoi.id) }
       else {
         if (Date.now() + tempoDoAnexo(local.size) > inicio + orcamentoMs) { await devolver(u.ids); resumo.devolvidas++; return 'devolvida' }
         const { data: arquivo, error } = await sb.storage.from(BUCKET_ANEXOS).download(local.path)
@@ -501,16 +502,21 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
           await sb.from('tarefas_itens').update({ anexos: row.anexos.filter((a) => a.path !== local.path), clickup_sync_at: agora(), updated_at: agora() }).eq('id', row.id)
           await marcar(u.ids, { status: 'cancelado', erro: `arquivo "${nome}" não está mais no Storage` }); return 'marcada'
         }
-        await enviarArquivo(taskId, arquivo, nome)
+        const enviado = await enviarArquivo(taskId, arquivo, nome)
+        if (enviado?.id) p.clickup_id = String(enviado.id)
       }
       await sb.from('tarefas_outbox').update({ payload: { ...p, enviado: true } }).in('id', u.ids)
     }
     const task = await fazClickup(token, prazoEnvio)('GET', `/task/${taskId}`)
-    // relê a linha: a pessoa pode ter anexado outro arquivo enquanto este subia
+    // sem o id (resposta perdida), acha a cópia pelo nome entre as que nenhuma entrada daqui cobre
+    const doClickup = mapAnexos(task.attachments)
+    const clickupId = p.clickup_id || comAnexosDoClickup(row.anexos, doClickup).filter((a) => a.source === 'clickup' && a.name === nome).pop()?.id
+    // relê a linha: a pessoa pode ter anexado ou excluído um arquivo enquanto este subia
     const { data: atual } = await sb.from('tarefas_itens').select('anexos').eq('id', row.id).maybeSingle()
-    await gravarEspelho(row.id, task, { anexos: comAnexosDoClickup((atual?.anexos || []).filter((a) => a.path !== local.path), mapAnexos(task.attachments)) })
-    const { error: errRemover } = await sb.storage.from(BUCKET_ANEXOS).remove([local.path])
-    if (errRemover) aviso(`anexo "${nome}": enviado, mas a cópia do Storage ficou (${errRemover.message})`)
+    const anexos = (atual?.anexos || []).map((a) => (a.path === local.path && clickupId ? { ...a, clickup_id: clickupId } : a))
+    // excluído aqui enquanto subia: a cópia do ClickUp não volta
+    if (clickupId && !anexos.some((a) => a.path === local.path)) anexos.push({ excluido: true, clickup_id: clickupId, name: nome })
+    await gravarEspelho(row.id, task, { anexos: comAnexosDoClickup(anexos, doClickup) })
     resumo.anexos++
   }
 

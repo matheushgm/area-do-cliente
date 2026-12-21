@@ -36,7 +36,7 @@ const jaNaFila = new Set((naFila || []).map((f) => f.payload?.path))
 const enviar = [], ficam = []
 for (const t of tarefas) {
   for (const a of t.anexos || []) {
-    if (!a.path || a.source === 'clickup') continue
+    if (!a.path || a.source === 'clickup' || a.clickup_id) continue
     const motivo = !t.clickup_task_id ? 'tarefa não está no ClickUp' : Number(a.size) > LIMITE_ANEXO_BYTES ? `passa de ${LIMITE_ANEXO_MB} MB` : jaNaFila.has(a.path) ? 'já está na fila' : null
     if (motivo) ficam.push({ t, a, motivo }); else enviar.push({ t, a })
   }
