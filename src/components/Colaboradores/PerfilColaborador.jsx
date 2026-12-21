@@ -7,6 +7,7 @@ import {
 } from '../../lib/colaboradores'
 import { BOTAO_NAVY, CARTAO, DIVISOR, FRACO, LINHA, Segmento } from '../Inicial/bento'
 import { Avatar, BarraOcupacao, CargaDias, PillSaude, Pulso, Semanas, Variacao, pct } from './pecas'
+import { CartaoReunioes } from '../Agenda/Reunioes'
 
 // Perfil do colaborador: a tela da daily. Em atraso, Hoje e Próximos lado a lado, cada coluna
 // agrupada por cliente; filtro por cliente; o que a pessoa entregou desde o último dia útil.
@@ -107,7 +108,7 @@ function Numero({ rotulo, valor, sub, alerta, extra }) {
   )
 }
 
-export default function PerfilColaborador({ painel, pessoa, ordem, dias, setDias, onVoltar, onIr }) {
+export default function PerfilColaborador({ painel, agenda, pessoa, ordem, dias, setDias, onVoltar, onIr }) {
   const { t } = useI18n()
   const { hoje, concluidas, recentes: recentesDoTime, pessoas, pronto, entregasProntas } = painel
   const espera = <Pulso className="h-6 w-12 align-middle" />
@@ -217,6 +218,11 @@ export default function PerfilColaborador({ painel, pessoa, ordem, dias, setDias
           </div>
         </div>
       </section>
+
+      {/* ── Reuniões de hoje na agenda do Google (fora do filtro por cliente) ── */}
+      {agenda && !pessoa.externo && (
+        <CartaoReunioes reunioes={agenda.porPessoa[pessoa.id] || []} sync={agenda.sync[pessoa.id]} agora={agenda.agora} carregando={agenda.carregando} />
+      )}
 
       {/* ── Filtro por cliente e período ────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-1.5">
