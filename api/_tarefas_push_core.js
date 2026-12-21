@@ -380,9 +380,9 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
     for (const a of copiar) {
       const nome = a.title || 'arquivo'
       if (Number(a.size) > LIMITE_ANEXO_BYTES) { aviso(`anexo "${nome}": passa de ${LIMITE_ANEXO_MB} MB e não foi copiado para a tarefa nova`); continue }
-      const r = await fetch(a.url).catch(() => null)
-      if (!r?.ok) { aviso(`anexo "${nome}": não consegui baixar do ClickUp para copiar`); continue }
-      await enviarArquivo(task.id, await r.blob(), nome)
+      const arquivo = await baixarAnexoClickup(a.url)
+      if (!arquivo) { aviso(`anexo "${nome}": não consegui baixar do ClickUp para copiar (link externo, grande demais ou fora do ar)`); continue }
+      await enviarArquivo(task.id, arquivo, nome)
     }
     if (row.checklists?.length || copiar.length) task = await cu('GET', `/task/${task.id}`).catch(ignora(task))
     // relações primeiro na fila: a reconciliação não mexe em par com 'relacionar' pendente
@@ -400,6 +400,25 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
     if (antiga) await cu('DELETE', `/task/${antiga.id}`).catch((e) => { if (e.status !== 404) throw e })
     aviso(`tarefa ${row.titulo}: virou tarefa; recriada no ClickUp (${task.id}) no lugar da subtarefa ${row.clickup_task_id}`)
     return true
+  }
+  // Só arquivo hospedado pelo ClickUp: anexo do tipo link pode apontar para qualquer endereço, e
+  // o download sai do servidor. Sem seguir redirecionamento, com prazo e cortado no limite de tamanho.
+  async function baixarAnexoClickup(url) {
+    let u
+    try { u = new URL(url) } catch { return null }
+    if (u.protocol !== 'https:' || !u.hostname.endsWith('.clickup-attachments.com')) return null
+    const r = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(30_000) }).catch(() => null)
+    if (!r?.ok || !r.body || Number(r.headers.get('content-length')) > LIMITE_ANEXO_BYTES) return null
+    const partes = []
+    let total = 0
+    try {
+      for await (const parte of r.body) {
+        total += parte.byteLength
+        if (total > LIMITE_ANEXO_BYTES) return null
+        partes.push(parte)
+      }
+    } catch { return null }
+    return new Blob(partes, { type: r.headers.get('content-type') || 'application/octet-stream' })
   }
   async function postarTarefa(l, payload, row) {
     try { return await cu('POST', `/list/${l.clickup_list_id}/task`, payload) }
