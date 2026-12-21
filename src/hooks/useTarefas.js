@@ -482,15 +482,27 @@ export function useTarefas(user) {
     // toda pasta nasce com uma lista "Geral", como no ClickUp
     const { data: lista } = await supabase.from('tarefas_listas').insert({ pasta_id: data.id, nome: 'Geral', statuses: STATUSES_PADRAO, posicao: 0 }).select().single()
     if (lista) setListas((prev) => [...prev, lista])
+    agendarPush() // pasta e lista vão ao ClickUp pela fila (migration 185)
     return { data, lista }
-  }, [])
+  }, [agendarPush])
 
   const atualizarPasta = useCallback(async (id, patch) => {
     const { data, error } = await supabase.from('tarefas_pastas').update(patch).eq('id', id).select().single()
     if (error) return { error: error.message }
     setPastas((prev) => prev.map((p) => (p.id === id ? data : p)).filter((p) => !p.arquivada))
+    agendarPush()
     return { data }
-  }, [])
+  }, [agendarPush])
+
+  const criarLista = useCallback(async ({ pastaId, nome }) => {
+    const irmas = listas.filter((l) => l.pasta_id === pastaId)
+    const posicao = irmas.reduce((m, l) => Math.max(m, Number(l.posicao) || 0), 0) + 1
+    const { data, error } = await supabase.from('tarefas_listas').insert({ pasta_id: pastaId, nome: nome.trim(), statuses: STATUSES_PADRAO, posicao }).select().single()
+    if (error) return { error: error.message }
+    setListas((prev) => [...prev, data])
+    agendarPush()
+    return { data }
+  }, [listas, agendarPush])
 
   // Lista pessoal (migration 145): uma por pessoa, sem pasta e sem ClickUp; a RLS só devolve a do
   // próprio usuário. Nasce no primeiro clique em "Lista pessoal".
@@ -519,8 +531,25 @@ export function useTarefas(user) {
     const { data, error } = await supabase.from('tarefas_listas').update(patch).eq('id', id).select().single()
     if (error) return { error: error.message }
     setListas((prev) => prev.map((l) => (l.id === id ? data : l)).filter((l) => !l.arquivada))
+    agendarPush()
     return { data }
-  }, [])
+  }, [agendarPush])
+
+  // Status da lista editados no VertaTask (statuses_local: a sincronização não os regrava). As
+  // tarefas num status removido vão para o escolhido em `trocas` ({ chave removida: chave nova }),
+  // pelo caminho de sempre (outbox), então o ClickUp acompanha quando o status existe lá.
+  const salvarStatuses = useCallback(async (listaId, statuses, trocas = {}) => {
+    const porChave = new Map(statuses.map((s) => [s.key, s]))
+    for (const [de, para] of Object.entries(trocas)) {
+      const st = porChave.get(para)
+      if (!st) return { error: `status "${para}" não existe` }
+      const { error } = await supabase.from('tarefas_itens')
+        .update({ status: st.key, status_tipo: st.tipo }) // data_conclusao: o gatilho da migration 136 acerta
+        .eq('lista_id', listaId).eq('status', de)
+      if (error) return { error: error.message }
+    }
+    return atualizarLista(listaId, { statuses, statuses_local: true }) // as tarefas trocadas chegam pelo realtime
+  }, [atualizarLista])
 
   // ── Comentários ────────────────────────────────────────────────────────────
   const carregarComentarios = useCallback(async (tarefaId) => {
@@ -677,7 +706,7 @@ export function useTarefas(user) {
     carregarEstrutura, carregarListas, carregarMinhas, carregarAbertas, carregarConcluidas, carregarPorIds, carregarTarefa,
     criarTarefa, atualizarTarefa, mudarStatus, excluirTarefa, arquivarTarefa, desarquivarTarefa, carregarArquivadas, moverTarefa,
     ocultarLocal, reexibirLocal, soltarOcultas,
-    criarPasta, atualizarPasta, atualizarLista, listaPessoal, garantirListaPessoal,
+    criarPasta, atualizarPasta, criarLista, atualizarLista, salvarStatuses, listaPessoal, garantirListaPessoal,
     carregarComentarios, criarComentario, excluirComentario,
     // relações (tarefas_relacoes) são gravadas fora do hook: quem grava pede o envio ao ClickUp
     agendarPush,

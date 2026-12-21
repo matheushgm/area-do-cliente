@@ -11,11 +11,11 @@ export const CAMPOS = {
   responsaveis: 'Responsáveis', data_inicio: 'Início', data_vencimento: 'Vencimento',
   estimativa_min: 'Estimativa', tipo_tarefa: 'Tipo de tarefa', dificuldade: 'Dificuldade',
   departamento: 'Departamento', tags: 'Tags', checklists: 'Checklists', parent_id: 'Tarefa pai',
-  lista_id: 'Lista', arquivada: 'Arquivada', cliente: 'Cliente',
+  lista_id: 'Lista', arquivada: 'Arquivada', cliente: 'Cliente', nome: 'Nome', criar: 'Criação',
 }
 export const rotuloCampo = (k) => (CAMPOS[k] ? tr(`sincronizacao.campos.${k}`) : k)
 
-export const OPERACOES = { criar: 'Criar', atualizar: 'Atualizar', excluir: 'Excluir', comentar: 'Comentar', relacionar: 'Relacionar', desrelacionar: 'Desfazer relação', anexar: 'Anexar' }
+export const OPERACOES = { criar: 'Criar', atualizar: 'Atualizar', excluir: 'Excluir', comentar: 'Comentar', relacionar: 'Relacionar', desrelacionar: 'Desfazer relação', anexar: 'Anexar', pasta: 'Pasta', lista: 'Lista' }
 export const rotuloOperacao = (op) => (OPERACOES[op] ? tr(`sincronizacao.operacoes.${op}`) : op || '')
 
 // Relações (migration 126): como cada tipo vai para o ClickUp, do lado de payload.tarefa_id

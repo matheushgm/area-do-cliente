@@ -2208,6 +2208,32 @@ do ClickUp são outra coisa e continuam.
     memória no formato dos incidentes; o hook lê `window.__DEV_SYNC`).
 - **Ainda não feito:** ligar a Central de Otimizações e o playbook ao Intake. **Sair do ClickUp:** decidido em 21/12/2026 (Matheus); o que falta, os números e o plano em fases estão em `docs/plano-saida-clickup.md`.
 
+#### Pastas e listas nascem no VertaTask (2026-12-21, migration 185)
+
+Passo para largar o ClickUp: a estrutura deixou de nascer lá.
+- **Sidebar** (`TarefasSidebar`): "Nova lista" no fim de cada pasta e no "⋯" da pasta; o "⋯" da lista tem Renomear, Editar
+  status e Arquivar. Fechado para o usuário só VertaTask.
+- **Ida ao ClickUp pela fila:** o gatilho `tarefas_outbox_estrutura` põe na `tarefas_outbox` (só com pessoa logada; lista
+  pessoal nunca) `operacao = 'pasta' | 'lista'`, `payload { pasta_id | lista_id }`, `campos` `criar` | `nome` | `arquivada`.
+  O push (`estrutura()` em `api/_tarefas_push_core.js`) cria (`garantirPasta`/`garantirLista`), renomeia (`PUT /folder`,
+  `PUT /list`) e arquiva lista (`PUT /list {archived}`); itens da mesma pasta/lista viram uma unidade e rodam sozinhos (nada
+  em paralelo: a pasta seria criada duas vezes). Pasta criada com `project_id` preenche `projects_v2.clickup_folder_id` e a
+  lista "Geral" o `clickup_list_id`/`url`, se o cliente ainda não tem. Antes a lista só ia com a primeira tarefa, e renomear
+  aqui era desfeito pela próxima rodada.
+- **Arquivar pasta não chega ao ClickUp** (a API v2 ignora `archived` na pasta; testado em 21/12/2026): o gatilho não
+  enfileira, e a rodada não desarquiva pasta arquivada aqui. Lista arquiva nos dois.
+- **Editor de status** (`StatusesLista.jsx`, regras em `src/lib/statusesLista.js`, self-check `node scripts/statuses_lista.check.mjs`):
+  nome, cor, tipo, ordem, novo e remover. A `key` nunca muda (é o valor na tarefa e o nome no ClickUp): renomear troca só o
+  `label`. Status novo ganha `local: true` e o push não o manda (aviso de sempre); a API do ClickUp não edita status de lista.
+  Lista com ClickUp trava o tipo dos status que vieram de lá. Remover status com tarefas pede o destino e regrava as tarefas
+  (`salvarStatuses` do `useTarefas`, pela outbox). Salvar marca `tarefas_listas.statuses_local`: a rodada e o `garantirLista`
+  param de regravar os status com os do ClickUp. Limite enquanto o ClickUp existir: tarefa num status local fica com o antigo
+  lá, e uma edição feita lá pode trazê-lo de volta.
+- **Onboarding** (`NewOnboarding.jsx` → `criarClienteNoVertaTask` em `src/lib/onboardingVertaTask.js`): cria a pasta com
+  `project_id`, a lista Geral e aplica o template `Onboarding do cliente (Geral) v2` com a data de assinatura (mesmo
+  `planejarAplicacao` do "Aplicar template", dependências como `bloqueia`), e chama o push. O Slack leva "Abrir no VertaTask"
+  (`/tarefas?pasta=`). O `create_client_folder` do `/api/clickup` (template "ONBOARDING (LISTA GERAL)" do ClickUp) foi apagado.
+
 #### Lista pessoal e timer das tarefas (2026-11-26, migration 145, pedido do Matheus)
 
 - **Lista pessoal:** item "Lista pessoal" na coluna do VertaTask (abaixo de Minhas tarefas). Cada pessoa tem uma

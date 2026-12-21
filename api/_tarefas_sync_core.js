@@ -106,7 +106,7 @@ export async function sincronizar({
     sb.from('profiles').select('id, name, clickup_user_id, disabled'),
     sb.from('projects_v2').select('id, company_name, clickup_folder_id'),
     sb.from('tarefas_pastas').select('id, clickup_folder_id, nome, posicao, arquivada, project_id, clickup_space_id, espaco'),
-    sb.from('tarefas_listas').select('id, clickup_list_id, pasta_id, nome, descricao, statuses, posicao, arquivada, data_inicio, data_vencimento, clickup_space_id'),
+    sb.from('tarefas_listas').select('id, clickup_list_id, pasta_id, nome, descricao, statuses, statuses_local, posicao, arquivada, data_inicio, data_vencimento, clickup_space_id'),
   ])
   const perfilDe = fazPerfilDe(perfis || [])
   const pastaPorCu = new Map((pastas || []).filter((p) => p.clickup_folder_id).map((p) => [String(p.clickup_folder_id), p]))
@@ -146,6 +146,8 @@ export async function sincronizar({
         resumo.pastas_novas++
       } else {
         const patch = diffCampos(ex, row, CAMPOS_PASTA)
+        // arquivar pasta no VertaTask não chega ao ClickUp (a API ignora): a de lá ativa não a desarquiva
+        if (ex.arquivada && patch.arquivada === false) delete patch.arquivada
         if (!ex.project_id) { const proj = projetoDaPasta(f, projetos || []); if (proj) patch.project_id = proj.id }
         if (Object.keys(patch).length) {
           const { error } = await sb.from('tarefas_pastas').update(patch).eq('id', ex.id)
@@ -181,7 +183,7 @@ export async function sincronizar({
         resumo.listas_novas++
       } else {
         const patch = diffCampos(ex, row, CAMPOS_LISTA)
-        if (statuses.length && !mesmo(statuses, ex.statuses)) patch.statuses = statuses
+        if (statuses.length && !ex.statuses_local && !mesmo(statuses, ex.statuses)) patch.statuses = statuses // editados no VertaTask ficam
         if (Object.keys(patch).length) {
           const { error } = await sb.from('tarefas_listas').update(patch).eq('id', ex.id)
           if (error) aviso(`lista ${l.name}: ${error.message}`)

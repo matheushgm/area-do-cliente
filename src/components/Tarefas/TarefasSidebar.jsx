@@ -1,23 +1,26 @@
 // Coluna esquerda do módulo Tarefas: árvore Pastas (clientes) → Listas, no
 // visual do Linear (mesma coluna de navegação densa do app).
 import { useState, useMemo, useRef, Fragment } from 'react'
-import { ChevronRight, List, Plus, Search, User, MoreHorizontal, Pencil, Archive, X, Inbox, LayoutTemplate, ListChecks, CalendarCheck, BarChart3, ArrowLeftRight, Lock, Timer } from 'lucide-react'
+import { ChevronRight, List, Plus, Search, User, MoreHorizontal, Pencil, Archive, X, Inbox, LayoutTemplate, ListChecks, CalendarCheck, BarChart3, ArrowLeftRight, Lock, Timer, CircleDot } from 'lucide-react'
 import { Popover, FOCO } from './Campos'
 import { useI18n } from '../../i18n'
+import StatusesLista from './StatusesLista'
 
-function MenuPasta({ onRenomear, onArquivar }) {
+// Menu "⋯" de pasta ou lista: `itens` = [{ icone, rotulo, acao, perigo? }]; `grupo` = classe do hover
+function MenuItem({ itens, grupo, rotulo }) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   return (
     <>
-      <button ref={ref} type="button" onClick={(e) => { e.stopPropagation(); setOpen((v) => !v) }} className="ln-iconbtn !w-6 !h-6 opacity-0 group-hover/pasta:opacity-100 focus-visible:opacity-100" title={t('tarefas.sidebar.opcoes')} aria-label={t('tarefas.sidebar.opcoesPasta')}>
+      <button ref={ref} type="button" onClick={(e) => { e.stopPropagation(); setOpen((v) => !v) }} className={`ln-iconbtn !w-6 !h-6 opacity-0 ${grupo} focus-visible:opacity-100`} title={t('tarefas.sidebar.opcoes')} aria-label={rotulo}>
         <MoreHorizontal className="w-3.5 h-3.5" />
       </button>
       <Popover anchorRef={ref} open={open} onClose={() => setOpen(false)} width={190} align="right">
         <div className="p-1 text-13">
-          <button type="button" onClick={() => { setOpen(false); onRenomear() }} className="w-full flex items-center gap-2 h-8 px-2.5 rounded-md text-ln-t2 hover:bg-ln-ink/5"><Pencil className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefas.sidebar.renomear')}</button>
-          <button type="button" onClick={() => { setOpen(false); onArquivar() }} className="w-full flex items-center gap-2 h-8 px-2.5 rounded-md text-ln-t2 hover:bg-ln-ink/5 hover:text-ln-red"><Archive className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefas.sidebar.arquivar')}</button>
+          {itens.map(({ icone: Icone, rotulo: r, acao, perigo }) => (
+            <button key={r} type="button" onClick={(e) => { e.stopPropagation(); setOpen(false); acao() }} className={`w-full flex items-center gap-2 h-8 px-2.5 rounded-md text-ln-t2 hover:bg-ln-ink/5 ${perigo ? 'hover:text-ln-red' : ''}`}><Icone className="w-3.5 h-3.5 text-ln-t4" /> {r}</button>
+          ))}
         </div>
       </Popover>
     </>
@@ -61,7 +64,7 @@ const SECAO = 'px-2.5 pt-4 pb-1.5 text-2xs tracking-[0.14em] uppercase font-bold
 
 export default function TarefasSidebar({
   pastas, listas, projetos, squads = [], sel, onSel,
-  onCriarPasta, onAtualizarPasta, onAtualizarLista,
+  onCriarPasta, onAtualizarPasta, onCriarLista, onAtualizarLista, onSalvarStatuses,
   aberta, onFechar, recolhida = false,
   nav = { aba: 'tarefas', onAba: () => {}, intake: 0 }, contagem = {},
 }) {
@@ -75,6 +78,8 @@ export default function TarefasSidebar({
   })
   const [novaPasta, setNovaPasta] = useState(false)
   const [renomeando, setRenomeando] = useState(null)
+  const [novaLista, setNovaLista] = useState(null) // id da pasta com o campo "Nova lista" aberto
+  const [statusDe, setStatusDe] = useState(null) // lista com o editor de status aberto
 
   const listasPorPasta = useMemo(() => {
     const m = new Map()
@@ -145,10 +150,11 @@ export default function TarefasSidebar({
                   <span className="flex-1 min-w-0 truncate" title={projeto ? `${p.nome} · ${projeto.companyName || ''}` : p.nome}>{p.nome}</span>
                 )}
                 {contagem[p.id] > 0 && <span className="text-xs text-ln-t4 tabular">{contagem[p.id]}</span>}
-                <MenuPasta
-                  onRenomear={() => setRenomeando({ tipo: 'pasta', id: p.id })}
-                  onArquivar={() => { if (window.confirm(t('tarefas.sidebar.arquivarPastaConfirm', { nome: p.nome }))) onAtualizarPasta(p.id, { arquivada: true }) }}
-                />
+                {!nav.restrito && <MenuItem grupo="group-hover/pasta:opacity-100" rotulo={t('tarefas.sidebar.opcoesPasta')} itens={[
+                  { icone: Plus, rotulo: t('tarefas.sidebar.novaLista'), acao: () => { setNovaLista(p.id); setExpandidas((prev) => { const n = new Set(prev); n.add(p.id); gravar(n); return n }) } },
+                  { icone: Pencil, rotulo: t('tarefas.sidebar.renomear'), acao: () => setRenomeando({ tipo: 'pasta', id: p.id }) },
+                  { icone: Archive, rotulo: t('tarefas.sidebar.arquivar'), perigo: true, acao: () => { if (window.confirm(t('tarefas.sidebar.arquivarPastaConfirm', { nome: p.nome }))) onAtualizarPasta(p.id, { arquivada: true }) } },
+                ]} />}
               </div>
               {abertaP && (
                 <div className="ml-[18px] pl-1.5 border-l border-ln-ink/[0.08]">
@@ -162,14 +168,24 @@ export default function TarefasSidebar({
                         ) : (
                           <span className="flex-1 min-w-0 truncate">{l.nome}</span>
                         )}
-                        <button type="button" onClick={(e) => { e.stopPropagation(); setRenomeando({ tipo: 'lista', id: l.id }) }} className="ln-iconbtn !w-5 !h-5 !rounded opacity-0 group-hover/lista:opacity-100 focus-visible:opacity-100" title={t('tarefas.sidebar.renomear')} aria-label={t('tarefas.sidebar.renomearLista')}>
-                          <Pencil className="w-3 h-3" />
-                        </button>
+                        {!nav.restrito && <MenuItem grupo="group-hover/lista:opacity-100" rotulo={t('tarefas.sidebar.opcoesLista')} itens={[
+                          { icone: Pencil, rotulo: t('tarefas.sidebar.renomear'), acao: () => setRenomeando({ tipo: 'lista', id: l.id }) },
+                          { icone: CircleDot, rotulo: t('tarefas.sidebar.editarStatus'), acao: () => setStatusDe(l) },
+                          { icone: Archive, rotulo: t('tarefas.sidebar.arquivar'), perigo: true, acao: () => { if (window.confirm(t('tarefas.sidebar.arquivarListaConfirm', { nome: l.nome }))) onAtualizarLista(l.id, { arquivada: true }) } },
+                        ]} />}
                       </div>
                     )
                   })}
-                  {/* Sem "Nova lista" (2026-11-03): lista criada aqui não ia para o ClickUp até
-                      a primeira tarefa. Lista nova se cria no ClickUp e chega pela sincronização. */}
+                  {/* Lista nova vai ao ClickUp na hora, pela fila do push (migration 185) */}
+                  {novaLista === p.id ? (
+                    <div className="px-2 py-0.5">
+                      <CampoNome placeholder={t('tarefas.sidebar.nomeLista')} onOk={async (nome) => { setNovaLista(null); const r = await onCriarLista({ pastaId: p.id, nome }); if (r?.data) selLista(r.data.id) }} onCancel={() => setNovaLista(null)} />
+                    </div>
+                  ) : !nav.restrito && (
+                    <button type="button" onClick={() => setNovaLista(p.id)} className={`${listaCls(false)} !text-ln-t4`}>
+                      <Plus className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{t('tarefas.sidebar.novaLista')}</span>
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -254,6 +270,7 @@ export default function TarefasSidebar({
 
   return (
     <>
+      {statusDe && <StatusesLista lista={statusDe} onSalvar={(statuses, trocas) => onSalvarStatuses(statusDe.id, statuses, trocas)} onFechar={() => setStatusDe(null)} />}
       {/* recolhida (botão ao lado do título no cabeçalho) some só no desktop; no mobile é a gaveta de sempre */}
       {!recolhida && (
         <aside className="hidden md:flex flex-col w-[248px] shrink-0 border-r border-ln-ink/[0.08] h-full min-h-0 bg-ln-panel">

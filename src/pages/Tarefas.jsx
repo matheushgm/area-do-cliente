@@ -423,7 +423,9 @@ export default function Tarefas() {
               pastas={t.pastas} listas={t.listas} projetos={projects} squads={squads || []} sel={sel} onSel={setSel}
               onCriarPasta={(nome) => t.criarPasta({ nome })}
               onAtualizarPasta={t.atualizarPasta}
+              onCriarLista={t.criarLista}
               onAtualizarLista={t.atualizarLista}
+              onSalvarStatuses={t.salvarStatuses}
               aberta={arvoreAberta} onFechar={() => setArvoreAberta(false)}
               recolhida={colunaRecolhida && aba !== 'atividades'}
               nav={{ restrito, aba: aba || 'tarefas', onAba: irAba, intake: vt.intakePendentes.length, syncErros, onPessoal: abrirPessoal, pessoalAtiva: listaPessoalAberta }}

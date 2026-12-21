@@ -20,6 +20,8 @@
 // (ver api/_tarefas_relacoes.js); esperam a criação das duas tarefas.
 // Anexos (migration 127): 'anexar' leva o arquivo do bucket task-attachments ao ClickUp, troca a
 // entrada local pela de lá e apaga a cópia. Excluir anexo só no ClickUp: a API não tem esse endpoint.
+// Estrutura (migration 185): 'pasta' e 'lista' (payload pasta_id/lista_id, campos criar/nome/arquivada)
+// criam, renomeiam e arquivam no ClickUp a pasta/lista feita no VertaTask; vão sozinhas, na ordem.
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { mapStatuses, mapChecklists, mapAnexos, comAnexosDoClickup } from './_tarefas_clickup_map.js'
 import { chamadaRelacao, chavePar, vaiProClickup } from './_tarefas_relacoes.js'
@@ -143,24 +145,28 @@ function dataClickUp(iso, comHora) {
 // toca uma tarefa excluída (a exclusão leva a dependência junto). O push lê o estado ATUAL da
 // linha, então a união dos campos manda o valor final de cada um. Pura, para testar com Node.
 export const ehRelacao = (it) => it?.operacao === 'relacionar' || it?.operacao === 'desrelacionar'
+export const ehEstrutura = (it) => it?.operacao === 'pasta' || it?.operacao === 'lista'
+const chaveEstrutura = (it) => `${it.operacao}:${it.payload?.pasta_id || it.payload?.lista_id}`
 export function agruparFila(fila) {
   const ordem = [...(fila || [])].sort((a, b) => a.id - b.id)
   const excluidas = new Set(ordem.filter((i) => i.operacao === 'excluir' && i.tarefa_id).map((i) => i.tarefa_id))
   const canceladas = []
-  const grupos = new Map() // tarefa_id → itens 'atualizar'
+  const grupos = new Map() // tarefa_id (ou pasta:/lista: id) → itens juntados
   const soltas = []
   for (const it of ordem) {
     if (ehRelacao(it) && (excluidas.has(it.payload?.tarefa_id) || excluidas.has(it.payload?.relacionada_id))) { canceladas.push(it); continue }
     if (it.operacao === 'anexar' && excluidas.has(it.tarefa_id)) { canceladas.push(it); continue }
-    if (it.operacao === 'atualizar' && it.tarefa_id) {
+    const chave = it.operacao === 'atualizar' && it.tarefa_id ? it.tarefa_id : ehEstrutura(it) ? chaveEstrutura(it) : null
+    if (chave) {
       if (excluidas.has(it.tarefa_id)) { canceladas.push(it); continue }
-      if (!grupos.has(it.tarefa_id)) grupos.set(it.tarefa_id, [])
-      grupos.get(it.tarefa_id).push(it)
+      if (!grupos.has(chave)) grupos.set(chave, [])
+      grupos.get(chave).push(it)
     } else soltas.push({ item: it, ids: [it.id], _pos: it.id })
   }
   const unidades = [...soltas]
   for (const itens of grupos.values()) {
-    const ultimo = itens[itens.length - 1]
+    // criar + renomear da mesma lista vão juntos, na posição do primeiro (a lista antes das tarefas dela)
+    const ultimo = ehEstrutura(itens[0]) ? itens[0] : itens[itens.length - 1]
     const campos = [...new Set(itens.flatMap((i) => i.campos || []))]
     const tentativas = Math.max(...itens.map((i) => i.tentativas || 0))
     unidades.push({ item: { ...ultimo, campos, tentativas }, ids: itens.map((i) => i.id), _pos: ultimo.id })
@@ -205,9 +211,9 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
 
   const [{ data: perfis }, { data: listas }, { data: pastas }, { data: projetos }] = await Promise.all([
     sb.from('profiles').select('id, name, clickup_user_id'),
-    sb.from('tarefas_listas').select('id, nome, pasta_id, clickup_list_id, clickup_space_id, statuses'),
-    sb.from('tarefas_pastas').select('id, nome, project_id, clickup_folder_id, clickup_space_id, espaco'),
-    sb.from('projects_v2').select('id, company_name'),
+    sb.from('tarefas_listas').select('id, nome, pasta_id, clickup_list_id, clickup_space_id, statuses, statuses_local, arquivada, dono_id'),
+    sb.from('tarefas_pastas').select('id, nome, project_id, clickup_folder_id, clickup_space_id, espaco, arquivada'),
+    sb.from('projects_v2').select('id, company_name, clickup_folder_id, clickup_list_id'),
   ])
   const perfil = new Map((perfis || []).map((p) => [p.id, p]))
   const lista = new Map((listas || []).map((l) => [l.id, l]))
@@ -316,6 +322,9 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
     const f = await cu('POST', `/space/${p.clickup_space_id || SPACE_CLIENTES}/folder`, { name: p.nome })
     await sb.from('tarefas_pastas').update({ clickup_folder_id: String(f.id), clickup_space_id: String(p.clickup_space_id || SPACE_CLIENTES), espaco: p.espaco || 'Clientes' }).eq('id', p.id)
     p.clickup_folder_id = String(f.id); resumo.pastas_criadas++
+    // cliente sem pasta no ClickUp ganha esta (Atividades, Otimizações e o cartão ClickUp leem daqui)
+    const proj = p.project_id && projeto.get(p.project_id)
+    if (proj && !proj.clickup_folder_id) { await sb.from('projects_v2').update({ clickup_folder_id: p.clickup_folder_id }).eq('id', proj.id).is('clickup_folder_id', null); proj.clickup_folder_id = p.clickup_folder_id }
     return p.clickup_folder_id
   }
   async function garantirLista(l) {
@@ -323,12 +332,46 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
     let nova
     if (l.pasta_id && pasta.get(l.pasta_id)) nova = await cu('POST', `/folder/${await garantirPasta(pasta.get(l.pasta_id))}/list`, { name: l.nome })
     else nova = await cu('POST', `/space/${l.clickup_space_id || SPACE_CLIENTES}/list`, { name: l.nome })
-    const statuses = mapStatuses(nova.statuses)
+    // status editados no VertaTask (statuses_local) ficam; senão a lista recebe os do ClickUp
+    const statuses = l.statuses_local ? [] : mapStatuses(nova.statuses)
     await sb.from('tarefas_listas').update({ clickup_list_id: String(nova.id), clickup_space_id: String(l.clickup_space_id || SPACE_CLIENTES), ...(statuses.length ? { statuses } : {}) }).eq('id', l.id)
     l.clickup_list_id = String(nova.id); if (statuses.length) l.statuses = statuses; resumo.listas_criadas++
+    const proj = l.pasta_id && projeto.get(pasta.get(l.pasta_id)?.project_id)
+    if (proj && !proj.clickup_list_id && norm(l.nome) === 'geral' && String(proj.clickup_folder_id) === String(pasta.get(l.pasta_id).clickup_folder_id)) {
+      await sb.from('projects_v2').update({ clickup_list_id: l.clickup_list_id, clickup_list_url: `https://app.clickup.com/${TEAM_ID}/v/li/${l.clickup_list_id}` }).eq('id', proj.id).is('clickup_list_id', null)
+      proj.clickup_list_id = l.clickup_list_id
+    }
     return l.clickup_list_id
   }
-  const statusValido = (l, status) => (l?.statuses || []).some((s) => norm(s.key) === norm(status)) ? (l.statuses.find((s) => norm(s.key) === norm(status)).key) : null
+  // status criado no editor do VertaTask (local) não existe no ClickUp: não vai, e quem chama avisa
+  const statusValido = (l, status) => { const s = (l?.statuses || []).find((x) => norm(x.key) === norm(status)); return s && !s.local ? s.key : null }
+
+  // Pasta/lista criada, renomeada ou arquivada no VertaTask (migration 185).
+  async function estrutura(item, u) {
+    const campos = new Set(item.campos || [])
+    if (item.operacao === 'pasta') {
+      const p = pasta.get(item.payload?.pasta_id)
+      if (!p) { await marcar(u.ids, { status: 'cancelado', erro: 'pasta não existe mais' }); return 'marcada' }
+      if (p.arquivada) { await marcar(u.ids, { status: 'cancelado', erro: 'pasta arquivada antes do envio' }); return 'marcada' }
+      const criou = !p.clickup_folder_id
+      await garantirPasta(p) // nasce com o nome atual
+      if (!criou && campos.has('nome')) await cu('PUT', `/folder/${p.clickup_folder_id}`, { name: p.nome })
+    } else {
+      const l = lista.get(item.payload?.lista_id)
+      if (!l || l.dono_id) { await marcar(u.ids, { status: 'cancelado', erro: 'lista não existe mais' }); return 'marcada' }
+      if (!l.clickup_list_id) {
+        if (l.arquivada) { await marcar(u.ids, { status: 'cancelado', erro: 'lista arquivada antes de ir ao ClickUp' }); return 'marcada' }
+        await garantirLista(l) // nasce com o nome atual
+      } else {
+        const body = {}
+        if (campos.has('nome')) body.name = l.nome
+        if (campos.has('arquivada')) body.archived = !!l.arquivada
+        if (Object.keys(body).length) await cu('PUT', `/list/${l.clickup_list_id}`, body)
+      }
+    }
+    await marcar(u.ids, { status: 'ok', erro: null })
+    return 'marcada'
+  }
   const assigneesDe = (row) => (row.responsaveis || []).map((id) => Number(perfil.get(id)?.clickup_user_id)).filter((n) => n > 0)
   const paiCu = async (row) => {
     if (!row.parent_id) return null
@@ -623,6 +666,7 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
     if ((item.tentativas || 0) > 0 && item.erro) aviso(`tentativa anterior falhou: ${item.erro}`)
     const corpo = async () => {
         if (ehRelacao(item)) return relacao(item, u)
+        if (ehEstrutura(item)) return estrutura(item, u)
         if (item.operacao === 'anexar') return anexar(item, u)
         if (item.operacao === 'excluir') {
           await cu('DELETE', `/task/${item.clickup_task_id}`).catch((e) => { if (e.status !== 404) throw e })
@@ -807,7 +851,7 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
       // item de novo (migration 154); sem isso, 30 s de 502 no ClickUp gastavam as 5 tentativas
       await marcar(u.ids, { status: desiste ? 'erro' : 'pendente', tentativas, erro: e.message, ...(reivindicada ? { reivindicado_em: null } : {}) })
       feitas.add(idx)
-      aviso(`${item.operacao} ${item.tarefa_id || item.comentario_id}: ${e.message}${desiste ? ' (desisti)' : ''}`)
+      aviso(`${item.operacao} ${item.tarefa_id || item.comentario_id || item.payload?.lista_id || item.payload?.pasta_id}: ${e.message}${desiste ? ' (desisti)' : ''}`)
     }
   }
 
@@ -827,6 +871,7 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
   }
   const criandoAgora = new Set(idsCriar)
   const precisaSozinha = (it) => {
+    if (ehEstrutura(it)) return true // pasta e lista são criadas uma vez só: nada em paralelo
     if (ehRelacao(it)) return criandoAgora.has(it.payload?.tarefa_id) || criandoAgora.has(it.payload?.relacionada_id)
     if (!criaTarefa(it)) return false
     const r = linhaCriar.get(it.tarefa_id)
