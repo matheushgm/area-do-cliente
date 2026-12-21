@@ -16,6 +16,7 @@ import remarkBreaks from 'remark-breaks'
 import rehypeSanitize from 'rehype-sanitize'
 import { Code2, Eye } from 'lucide-react'
 import { useI18n } from '../../i18n'
+import ImagemNoTexto from './ImagemNoTexto'
 
 const REMARK = [remarkGfm, remarkBreaks]
 const REHYPE = [rehypeSanitize]
@@ -27,6 +28,9 @@ const components = {
         {children}
       </a>
     )
+  },
+  img({ src, alt }) {
+    return <ImagemNoTexto src={src} alt={alt} />
   },
 }
 

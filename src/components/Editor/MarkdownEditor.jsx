@@ -14,10 +14,14 @@
 // `mencoes` (lista de perfis `{ id, name, foto_url }`) liga o `@` com a lista de pessoas no
 // modo Visual; insere `@Nome_Sobrenome`, o formato do chat (ver MencoesPlugin).
 //
+// `onImagem(file)` liga colar/arrastar imagem no modo Visual: sobe o arquivo e devolve
+// { src, alt } para o `![alt](src)` do texto (ver ImagensPlugin). Liga também o botão de imagem na barra
+// (seletor de arquivos), que insere no ponto do cursor. Só no modo Visual.
+//
 // O Lexical (~124 kB gzip) é carregado sob demanda: enquanto baixa, o texto cru
 // fica à vista no lugar do editor.
-import { lazy, Suspense, useState } from 'react'
-import { Code2, Eye } from 'lucide-react'
+import { lazy, Suspense, useCallback, useRef, useState } from 'react'
+import { Code2, Eye, ImagePlus } from 'lucide-react'
 import { useI18n } from '../../i18n'
 
 const Lexical = lazy(() => import('./LexicalMarkdownEditor'))
@@ -56,6 +60,7 @@ export default function MarkdownEditor(props) {
     placeholder: placeholderProp,
     autoFocus = false,
     codigo = true,
+    onImagem = null,
   } = props
   const { t } = useI18n()
   const placeholder = placeholderProp ?? t('ui.editor.escrevaAqui')
@@ -65,6 +70,13 @@ export default function MarkdownEditor(props) {
   const [trocado, setTrocado] = useState(false)
 
   const emCodigo = codigo && !readOnly && modo === 'codigo'
+  const inserirImagens = useRef(null) // preenchido pelo ImagensPlugin quando o Lexical monta
+  const registrarImagens = useCallback((fn) => {
+    inserirImagens.current = fn
+  }, [])
+  const seletor = useRef(null)
+  const comImagem = !!onImagem && !readOnly && !emCodigo
+  const barra = (codigo || comImagem) && !readOnly
 
   function trocar(novo) {
     if (novo === modo) return
@@ -78,28 +90,58 @@ export default function MarkdownEditor(props) {
       className={`md-editor ${readOnly ? 'md-editor--leitura' : ''} ${className}`}
       style={{ '--md-min-h': `${minHeight}px` }}
     >
-      {codigo && !readOnly && (
-        <div className="md-editor-bar" role="tablist" aria-label={t('ui.editor.modo')}>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={!emCodigo}
-            className={!emCodigo ? 'ativo' : ''}
-            onClick={() => trocar('visual')}
-            title={t('ui.editor.visualTitulo')}
-          >
-            <Eye /> {t('ui.editor.visual')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={emCodigo}
-            className={emCodigo ? 'ativo' : ''}
-            onClick={() => trocar('codigo')}
-            title={t('ui.editor.markdownTitulo')}
-          >
-            <Code2 /> Markdown
-          </button>
+      {barra && (
+        <div className="md-editor-bar">
+          {comImagem && (
+            <>
+              <button
+                type="button"
+                className="mr-auto"
+                onMouseDown={(e) => e.preventDefault()} // o editor fica com o foco e o cursor onde estava
+                onClick={() => seletor.current?.click()}
+                title={t('ui.editor.inserirImagem')}
+                aria-label={t('ui.editor.inserirImagem')}
+              >
+                <ImagePlus />
+              </button>
+              <input
+                ref={seletor}
+                type="file"
+                accept="image/*"
+                multiple
+                hidden
+                onChange={(e) => {
+                  const arquivos = Array.from(e.target.files || [])
+                  e.target.value = ''
+                  if (arquivos.length) inserirImagens.current?.(arquivos)
+                }}
+              />
+            </>
+          )}
+          {codigo && (
+            <span role="tablist" aria-label={t('ui.editor.modo')} className="contents">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!emCodigo}
+                className={!emCodigo ? 'ativo' : ''}
+                onClick={() => trocar('visual')}
+                title={t('ui.editor.visualTitulo')}
+              >
+                <Eye /> {t('ui.editor.visual')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={emCodigo}
+                className={emCodigo ? 'ativo' : ''}
+                onClick={() => trocar('codigo')}
+                title={t('ui.editor.markdownTitulo')}
+              >
+                <Code2 /> Markdown
+              </button>
+            </span>
+          )}
         </div>
       )}
 
@@ -115,7 +157,12 @@ export default function MarkdownEditor(props) {
         />
       ) : (
         <Suspense fallback={<Carregando value={value} />}>
-          <Lexical {...props} placeholder={placeholder} autoFocus={autoFocus || trocado} />
+          <Lexical
+            {...props}
+            placeholder={placeholder}
+            autoFocus={autoFocus || trocado}
+            registrarImagens={onImagem ? registrarImagens : null}
+          />
         </Suspense>
       )}
     </div>

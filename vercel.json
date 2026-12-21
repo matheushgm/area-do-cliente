@@ -5,6 +5,10 @@
       "destination": "/dash-teste/anuncio.html"
     },
     {
+      "source": "/vt-anexo/:caminho*",
+      "destination": "/index.html"
+    },
+    {
       "source": "/((?!api/|@vite|@react-refresh|src/|node_modules/)[^.]*)",
       "destination": "/index.html"
     }

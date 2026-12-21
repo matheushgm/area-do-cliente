@@ -1,4 +1,5 @@
 import { NO_STORE, jsonCors, preflight, sb, serviceKey, msg } from './_http.js'
+import { caminhoDaImagem, trocarImagens } from '../src/lib/imagensTexto.js'
 
 // Link público de uma lista (ou da pasta inteira de um cliente) do VertaTask, sem login:
 // a página /lista/:token (src/pages/ListaPublica.jsx) chama
@@ -64,10 +65,17 @@ async function detalhe(req, tarefaId, listaIds) {
     url: a.path ? await urlAssinada(a.path) : (a.url || null),
     thumbnail: a.thumbnail || null,
   })))
+  // imagem colada no texto (…/vt-anexo/<caminho>): só as que são anexo desta tarefa ganham link assinado
+  const doTexto = new Set((t.anexos || []).filter((a) => a.path && !a.excluido).map((a) => a.path))
+  const assinadas = {}
+  for (const m of String(t.descricao || '').matchAll(/\]\(([^()\s]+)\)/g)) {
+    const c = caminhoDaImagem(m[1])
+    if (c && doTexto.has(c) && !(c in assinadas)) assinadas[c] = await urlAssinada(c)
+  }
   return {
     tarefa: {
       id: t.id,
-      descricao: t.descricao || '',
+      descricao: trocarImagens(t.descricao || '', (c) => assinadas[c] || null),
       checklists: (t.checklists || []).map((c) => ({ nome: c.nome || '', itens: (c.itens || []).map((i) => ({ nome: i.nome || '', feito: !!i.feito })) })),
       anexos: anexos.filter((a) => a.url),
     },

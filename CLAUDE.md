@@ -2153,6 +2153,20 @@ do ClickUp são outra coisa e continuam.
     linhas `clickup` e `clickup_webhook`). O rótulo usa `ultimo_fim`. Quem disparou vai em `resumo.por`.
   - **Não feito:** webhook em duas fases (item 5, só se o resto não bastar) e o conflito silencioso do item 7
     (registrado no plano).
+- **Imagem na descrição e nos comentários (2026-12-21, pedido do Matheus):** colar (Ctrl+V), arrastar ou o botão de imagem da
+  barra do editor (seletor de arquivos, insere no cursor) na descrição ou no comentário da tarefa (`onImagem` do `MarkdownEditor`,
+  `ImagensPlugin`, só no modo Visual) sobe o arquivo
+  como anexo da tarefa (`useEnviarImagem` no `TarefaPanel`, que grava os anexos um de cada vez e não grava se não conseguir ler a
+  lista) e põe `![nome](<origem>/vt-anexo/<caminho>)` no texto. **Endereço completo de propósito:** o ClickUp devolve igual pela
+  sincronização; um caminho relativo ele troca por um ícone genérico (conferido em 21/12/2026) e a imagem sumiria daqui. Regras
+  puras em `src/lib/imagensTexto.js` (self-check `node scripts/imagens_texto.check.mjs [textos.json]`, que também confere a ida e
+  volta pelo editor). No editor é o nó `ImagemNode` (transformador `IMAGEM` em `markdownConfig.js`; enquanto sobe, fica esmaecida
+  com um `blob:` que não vai para o Markdown); na leitura, `ImagemNoTexto` troca `…/vt-anexo/…` pelo link assinado, abre a
+  pré-visualização dos anexos (`AnexoPreview`) no clique (no editor o clique só seleciona) e mostra qualquer imagem que não carrega (as antigas do ClickUp, com link vencido) como link com o nome. `/vt-anexo/*` é rota do app
+  (`AbrirImagem`, com login; vale também para o restrito) que assina e redireciona: é o que abre ao clicar na imagem no ClickUp. O
+  `vercel.json` tem uma regra própria para ela, porque a geral só manda ao app caminho sem ponto. No comentário enviado ao
+  ClickUp a imagem vira "📎 nome" (`imagensParaTexto`); o link público da lista assina só as imagens que são anexo da tarefa.
+  Fora: a tarefa nova (`NovaTarefaPanel`, ainda sem id) e o modo Markdown. Apagar a imagem do texto não apaga o anexo.
 - **Anexos (2026-10-18):** `src/lib/anexos.js` (tipo, tamanho, URL assinada) e
   `src/components/UI/AnexoPreview.jsx` (pré-visualização em tela cheia: imagem, vídeo, áudio, PDF em
   iframe, texto; o resto cartão com Baixar; ← → navegam, Esc fecha). Nas **tarefas**, o

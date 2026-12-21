@@ -26,6 +26,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { mapStatuses, mapChecklists, mapAnexos, comAnexosDoClickup } from './_tarefas_clickup_map.js'
 import { chamadaRelacao, chavePar, vaiProClickup } from './_tarefas_relacoes.js'
+import { imagensParaTexto } from '../src/lib/imagensTexto.js'
 import { LIMITE_ANEXO_BYTES, LIMITE_ANEXO_MB } from '../src/lib/anexosLimite.js'
 import { processarEventoTarefa } from './_tarefas_webhook_core.js'
 
@@ -694,7 +695,9 @@ export async function empurrar({ sb, token, limite = 120, orcamentoMs = 45_000, 
               throw new Error('tarefa ainda não existe no ClickUp')
             }
             const autor = perfil.get(c.autor_id)?.name
-            const texto = autor ? `${c.texto}\n\n(${autor}, via VertaTask)` : c.texto
+            // imagem do texto vira "📎 nome" (o comentário do ClickUp é texto puro; o arquivo já vai como anexo)
+            const corpo = imagensParaTexto(c.texto)
+            const texto = autor ? `${corpo}\n\n(${autor}, via VertaTask)` : corpo
             // @Nome_Sobrenome vira menção de verdade no ClickUp (bloco `tag`), para a pessoa
             // ser avisada lá também. Se o ClickUp recusar os blocos, vai como texto.
             const blocos = blocosComMencoes(texto, perfil)

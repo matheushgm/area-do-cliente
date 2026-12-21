@@ -48,6 +48,7 @@ export default {
   adicionarChecklist: 'Add checklist',
   anexoGrandeUm: '"{nome}" is over the {mb} MB limit. Attach it directly in ClickUp.',
   anexoGrandeVarios: '{n} files are over the {mb} MB limit. Attach them directly in ClickUp.',
+  imagemGrande: '"{nome}" is over the {mb} MB limit for an image in the text.',
   falhaEnviar: "Couldn't upload {nome}",
   preVisualizar: 'Preview',
   indoClickup: 'Uploading to ClickUp',

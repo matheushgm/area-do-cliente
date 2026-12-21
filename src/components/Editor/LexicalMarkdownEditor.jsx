@@ -27,6 +27,9 @@ import {
 import theme from './theme'
 import FloatingToolbarPlugin from './FloatingToolbarPlugin'
 import MencoesPlugin from './MencoesPlugin'
+import ImagensPlugin from './ImagensPlugin'
+import ImagemNoTexto from './ImagemNoTexto'
+import { ImagemNode } from './ImagemNode.js'
 import { useI18n } from '../../i18n'
 
 // Sincroniza a string de markdown com o documento nos dois sentidos:
@@ -72,6 +75,11 @@ function EditavelPlugin({ editavel }) {
   return null
 }
 
+// No editor a imagem não é link: clicar nela seleciona, não abre outra aba.
+ImagemNode.componente = function ImagemNoEditor(props) {
+  return <ImagemNoTexto {...props} link={false} />
+}
+
 function aoErrar(e) {
   console.error('[MarkdownEditor]', e)
 }
@@ -86,6 +94,8 @@ export default function LexicalMarkdownEditor({
   autoFocus = false,
   onAI,
   mencoes = null,
+  onImagem = null,
+  registrarImagens = null,
 }) {
   const { t } = useI18n()
   const placeholder = placeholderProp ?? t('ui.editor.escrevaAqui')
@@ -124,6 +134,7 @@ export default function LexicalMarkdownEditor({
         {autoFocus && !readOnly && <AutoFocusPlugin defaultSelection="rootEnd" />}
         {!readOnly && <FloatingToolbarPlugin onAI={onAI} />}
         {!readOnly && mencoes?.length > 0 && <MencoesPlugin pessoas={mencoes} />}
+        {!readOnly && onImagem && <ImagensPlugin onImagem={onImagem} registrar={registrarImagens} />}
       </div>
     </LexicalComposer>
   )

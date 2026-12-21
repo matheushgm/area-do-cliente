@@ -2,7 +2,7 @@
 // de atividade do módulo Atividades): título, propriedades, descrição em
 // markdown, subtarefas, checklists, anexos e a atividade (comentários).
 // O container e o header ficam na página.
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import MarkdownView from '../Editor/MarkdownView'
 import MarkdownEditor from '../Editor/MarkdownEditor'
 import { X, Trash2, Plus, Check, Square, CheckSquare, Paperclip, Send, Loader2, CornerDownRight, CloudUpload, ChevronDown } from 'lucide-react'
@@ -25,6 +25,7 @@ import { RelacoesSecao, HistoricoSecao } from './TarefaExtras'
 import { useConfirmar } from './Confirmacao'
 import { extrairMencoes } from '../../lib/pessoas'
 import { destacarMencoes } from '../../lib/mencoes'
+import { urlDaImagem, altDaImagem } from '../../lib/imagensTexto'
 
 const BUCKET = 'task-attachments'
 
@@ -118,7 +119,7 @@ function enviarDescricao({ texto, valor, onSalvar, enviado, rascunhoId }) {
 // A descrição salva no botão, no ⌘/Ctrl+Enter, no Esc, ao sair do campo e ao
 // fechar/trocar de tarefa. Antes só salvava no botão, e quem fechava o painel
 // perdia o texto sem aviso. `rascunhoId` (id da tarefa) liga o rascunho local.
-export function Descricao({ valor, onSalvar, rascunhoId = null }) {
+export function Descricao({ valor, onSalvar, rascunhoId = null, onImagem = null }) {
   const { t } = useI18n()
   const [inicial] = useState(() => {
     const r = lerRascunho(rascunhoId)
@@ -212,6 +213,7 @@ export function Descricao({ valor, onSalvar, rascunhoId = null }) {
           autoFocus
           placeholder={t('tarefaPainel.descricaoPlaceholder')}
           className="md-editor--13 text-ln-t2"
+          onImagem={onImagem}
         />
         <div className="flex items-center gap-2 mt-2">
           <button type="button" onMouseDown={semRoubarFoco} onClick={salvar} className="ln-primary">{t('comum.salvar')}</button>
@@ -276,6 +278,39 @@ export function Checklists({ checklists = [], onChange }) {
   )
 }
 
+// Relê antes de gravar: a lista inteira vai no patch, e o push pode ter acabado de gravar o id do
+// ClickUp numa entrada (ou o webhook, trazido um anexo novo).
+async function anexosAtuais(item) {
+  const { data } = await supabase.from('tarefas_itens').select('anexos').eq('id', item.id).maybeSingle()
+  return data?.anexos || item.anexos || []
+}
+
+// Imagem colada ou arrastada na descrição ou num comentário: sobe como anexo da tarefa (vai ao ClickUp
+// como os outros) e devolve o endereço que entra no texto. As gravações dos anexos vão uma de cada vez,
+// senão duas imagens coladas juntas leriam a mesma lista e uma apagaria a outra.
+function useEnviarImagem(item, onAtualizar, onErro) {
+  const { t } = useI18n()
+  const fila = useRef(Promise.resolve())
+  const id = item?.id
+  return useCallback(async (f) => {
+    if (!id) return null
+    if (f.size > LIMITE_ANEXO_BYTES) { onErro?.(t('tarefaPainel.imagemGrande', { nome: f.name, mb: LIMITE_ANEXO_MB })); return null }
+    const safe = (f.name || 'imagem.png').replace(/[^a-zA-Z0-9._-]/g, '_')
+    const path = `${id}/${Date.now()}-${Math.random().toString(36).slice(2, 6)}-${safe}`
+    if (!(await uploadFile(BUCKET, path, f))) { onErro?.(t('tarefaPainel.falhaEnviar', { nome: f.name })); return null }
+    const entrada = { path, name: f.name, type: f.type, size: f.size }
+    const gravou = fila.current.then(async () => {
+      // sem ler a lista não grava: gravar só esta entrada apagaria os outros anexos
+      const { data, error } = await supabase.from('tarefas_itens').select('anexos').eq('id', id).maybeSingle()
+      if (error || !data) return false
+      return !(await onAtualizar(id, { anexos: [...(data.anexos || []), entrada] }))?.error
+    })
+    fila.current = gravou.catch(() => false)
+    if (!(await fila.current)) { onErro?.(t('tarefaPainel.falhaEnviar', { nome: f.name })); return null }
+    return { src: urlDaImagem(path, window.location.origin), alt: altDaImagem(f.name) }
+  }, [id, onAtualizar, onErro, t])
+}
+
 function Anexos({ item, onChange, onErro }) {
   const { t } = useI18n()
   const [enviando, setEnviando] = useState(false)
@@ -299,14 +334,8 @@ function Anexos({ item, onChange, onErro }) {
       if (url) novos.push({ path, name: f.name, type: f.type, size: f.size })
       else onErro?.(t('tarefaPainel.falhaEnviar', { nome: f.name }))
     }
-    if (novos.length) onChange([...(await anexosAtuais()), ...novos])
+    if (novos.length) onChange([...(await anexosAtuais(item)), ...novos])
     setEnviando(false)
-  }
-  // Relê antes de gravar: a lista inteira vai no patch, e o push pode ter acabado de gravar o id do
-  // ClickUp numa entrada (ou o webhook, trazido um anexo novo).
-  async function anexosAtuais() {
-    const { data } = await supabase.from('tarefas_itens').select('anexos').eq('id', item.id).maybeSingle()
-    return data?.anexos || item.anexos || []
   }
   // O arquivo é apagado do Storage. A cópia do ClickUp, se houver, fica lá (a API não exclui anexo) e a
   // entrada { excluido, clickup_id } impede a volta de trazê-la de novo.
@@ -315,7 +344,7 @@ function Anexos({ item, onChange, onErro }) {
     if (ok !== true) return
     const mesmo = (x) => (a.path ? x.path === a.path : x.source === 'clickup' && x.id === a.id)
     const clickupId = a.clickup_id || (a.source === 'clickup' ? a.id : null)
-    const resto = (await anexosAtuais()).filter((x) => !mesmo(x))
+    const resto = (await anexosAtuais(item)).filter((x) => !mesmo(x))
     onChange(clickupId ? [...resto, { excluido: true, clickup_id: clickupId, name: nomeDoAnexo(a) }] : resto)
     if (a.path) await deleteFile(BUCKET, a.path)
   }
@@ -346,7 +375,7 @@ function Anexos({ item, onChange, onErro }) {
   )
 }
 
-function Comentarios({ item, comentarios, user, membrosMap, onComentar, onExcluir }) {
+function Comentarios({ item, comentarios, user, membrosMap, onComentar, onExcluir, onImagem = null }) {
   const { t } = useI18n()
   const [txt, setTxt] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -397,6 +426,7 @@ function Comentarios({ item, comentarios, user, membrosMap, onComentar, onExclui
           placeholder={t('tarefaPainel.escrevaComentario')}
           className="md-editor--nu md-editor--13 flex-1 min-w-0 text-ln-t1"
           mencoes={paraMencao}
+          onImagem={onImagem}
         />
         <button type="button" onClick={enviar} disabled={enviando || !txt.trim()} className="ln-primary !px-2" title={t('tarefaPainel.enviarAtalho')} aria-label={t('tarefaPainel.enviarComentario')}>
           {enviando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
@@ -510,6 +540,7 @@ export default function TarefaPanel({
   const { t } = useI18n()
   const [titulo, setTitulo] = useState(item?.titulo || '')
   const tituloRef = useRef(null)
+  const enviarImagem = useEnviarImagem(item, onAtualizar, onErro)
   useEffect(() => { if (item?.id) onCarregarComentarios(item.id) }, [item?.id, onCarregarComentarios])
   useEffect(() => {
     const el = tituloRef.current
@@ -580,7 +611,7 @@ export default function TarefaPanel({
       </section>
 
       <Secao titulo={t('tarefaPainel.secao.descricao')}>
-        <Descricao valor={item.descricao} rascunhoId={item.id} onSalvar={(v) => onAtualizar(item.id, { descricao: v })} />
+        <Descricao valor={item.descricao} rascunhoId={item.id} onSalvar={(v) => onAtualizar(item.id, { descricao: v })} onImagem={enviarImagem} />
       </Secao>
 
       <Secao
@@ -614,7 +645,7 @@ export default function TarefaPanel({
       </Secao>
 
       <Secao titulo={t('tarefaPainel.secao.atividade')}>
-        <Comentarios item={item} comentarios={comentarios} user={user} membrosMap={membrosMap} onComentar={(txt, mencionados) => onComentar(item.id, txt, mencionados)} onExcluir={(id) => onExcluirComentario(item.id, id)} />
+        <Comentarios item={item} comentarios={comentarios} user={user} membrosMap={membrosMap} onComentar={(txt, mencionados) => onComentar(item.id, txt, mencionados)} onExcluir={(id) => onExcluirComentario(item.id, id)} onImagem={enviarImagem} />
       </Secao>
     </div>
   )
