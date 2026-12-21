@@ -93,6 +93,22 @@ export function personaBlock(personas = []) {
 }
 
 /**
+ * Bloco "TOM DE VOZ E REGRAS DA MARCA" (projects_v2.regras_marca). Vai no topo
+ * do contexto de toda geração e vence a metodologia quando as duas brigam:
+ * palavra proibida não sai nem no estudo do público, público fora não ganha
+ * peça. Retorna '' se o cliente não tem regras preenchidas.
+ */
+export function regrasMarcaBlock(texto = '') {
+  const t = String(texto || '').trim()
+  if (!t) return ''
+  return `## TOM DE VOZ E REGRAS DA MARCA (OBRIGATÓRIO)
+
+Estas regras vêm do cliente e valem para tudo o que você escrever nesta geração, inclusive o estudo do público, os títulos e as tabelas. Quando a metodologia ou um exemplo pedir algo que as contrarie (um gancho de dor, um público, uma palavra), siga as regras da marca e adapte a técnica. Antes de entregar, releia o texto inteiro procurando cada palavra e cada público proibido abaixo.
+
+${t}`
+}
+
+/**
  * Monta o bloco de contexto do cliente em Markdown.
  * Campos gerados por IA são truncados automaticamente.
  *
@@ -111,6 +127,9 @@ export function buildContext(project) {
   if (project.mediaBudget)        lines.push(`Verba Mensal: R$ ${project.mediaBudget}`)
   const comps = (project.competitors || []).filter(Boolean)
   if (comps.length)               lines.push(`Concorrentes: ${comps.join(', ')}`)
+
+  const rm = regrasMarcaBlock(project.regrasMarca)
+  if (rm) lines.push('\n' + rm)
 
   const pb = productBlock(project.produtos)
   if (pb) lines.push('\n' + pb)
@@ -263,10 +282,14 @@ export function buildCachedPayload({ systemPrompt, project, instruction }) {
  * @param {Array}  opts.produtos    — lista (já filtrada) dos produtos a incluir
  * @param {Array}  opts.personas    — lista (já filtrada) das personas a incluir
  * @param {string} opts.ofertaText  — texto da oferta matadora (GOM) selecionada
+ * @param {string} opts.regrasMarca — tom de voz e regras da marca do cliente
  * @returns {string} contexto em Markdown
  */
-export function buildLandingContext({ produtos = [], personas = [], ofertaText = '' } = {}) {
+export function buildLandingContext({ produtos = [], personas = [], ofertaText = '', regrasMarca = '' } = {}) {
   const sections = []
+
+  const rm = regrasMarcaBlock(regrasMarca)
+  if (rm) sections.push(rm)
 
   const oferta = String(ofertaText || '').trim()
   if (oferta) sections.push(`# OFERTA MATADORA (BASE DA LANDING PAGE)\n\n${oferta}`)

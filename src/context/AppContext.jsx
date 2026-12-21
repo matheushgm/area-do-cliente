@@ -41,11 +41,11 @@ const LISTA_COLS = [
 const CHAVES_DETALHE = [
   "links", "nps", "crm_data", "promessa", "kickoff", "precificacao", "mecanismo_unico",
   "debriefing", "matriz_objecao", "webinars", "roi_cenarios", "proposta_comercial",
-  "planejamento_marketing", "observacoes", "lp_central", "copy_aprovacoes", "metrica_formulario",
+  "planejamento_marketing", "observacoes", "regras_marca", "lp_central", "copy_aprovacoes", "metrica_formulario",
   "personas", "roiCalc", "roiResult", "roiCenarios", "ofertas", "ofertaData", "campaignPlan",
   "creatives", "googleAds", "landingPages", "resultados", "attachments", "bancoMidia",
   "brandFotos", "brandVideos", "brandKit", "observacoesMidia", "estrategia", "estrategiaV2",
-  "npsMarcos", "crmData", "planejamentoMarketing", "mecanismoUnico",
+  "npsMarcos", "crmData", "planejamentoMarketing", "mecanismoUnico", "regrasMarca",
   "lpCentral", "copyAprovacoes", "matrizObjecao", "propostaComercial", "produtos",
   "_completo",
 ];
@@ -183,6 +183,8 @@ function assembleProject(row, rel = {}) {
     upsellPotential:      row.upsell_potential,
     upsellNotes:          row.upsell_notes,
     observacoes:          row.observacoes,
+    // Tom de voz e regras da marca: entra no topo de toda geração de IA
+    regrasMarca:          row.regras_marca ?? "",
     otherPeople:          row.other_people || [],
     servicesData:         row.services_data,
     raioXFileName:        row.raio_x_file_url,
@@ -480,6 +482,7 @@ const PROJECT_FIELD_MAP = {
   upsellPotential:     "upsell_potential",
   upsellNotes:         "upsell_notes",
   observacoes:         "observacoes",
+  regrasMarca:         "regras_marca",
   otherPeople:         "other_people",
   services:            "services",
   servicesData:        "services_data",

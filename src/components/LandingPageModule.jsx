@@ -143,6 +143,7 @@ function scopedContextForLp(project, lp) {
     produtos:   prod ? [prod] : [],
     personas:   pers ? [pers] : [],
     ofertaText: lp.ofertaText || '',
+    regrasMarca: project.regrasMarca || '',
   })
 }
 
@@ -528,6 +529,7 @@ function CopyForm({
         produtos:   selectedProduct ? [selectedProduct] : [],
         personas:   selectedPersona ? [selectedPersona] : [],
         ofertaText: selectedGom?.content || '',
+        regrasMarca: project.regrasMarca || '',
       })
 
       const baseFields = {
@@ -603,7 +605,7 @@ Crie uma copy COMPLETA de landing page com as 6 dobras.${baseClause} Use APENAS 
     } finally {
       setLoading(false)
     }
-  }, [copyCount, customNote, existingName, isRegen, name, onSave, selectedProduct, selectedPersona, selectedGom, selectedProductId, selectedPersonaId, wireframeType, t])
+  }, [copyCount, customNote, existingName, isRegen, name, onSave, selectedProduct, selectedPersona, selectedGom, selectedProductId, selectedPersonaId, wireframeType, t, project.regrasMarca])
 
 
   return (

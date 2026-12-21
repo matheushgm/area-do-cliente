@@ -1,5 +1,15 @@
 // Criativos com IA (CriativosModule e componentes)
 export default {
+  regrasMarca: {
+    titulo: 'Tom de voz e regras da marca',
+    subtitulo: 'A IA segue isto em toda geração (roteiros, estáticos, LPs e o link do cliente), acima da metodologia.',
+    editar: 'Editar',
+    preencher: 'Preencher',
+    salvar: 'Salvar',
+    cancelar: 'Cancelar',
+    vazio: 'Nada preenchido. Quando o cliente reclamar de tom, palavra ou público, escreva a regra aqui para a próxima leva já sair certa.',
+    placeholder: 'Ex.:\n- Posicionamento: loja de alto padrão. Tom elegante, de curadoria e planejamento.\n- Nunca usar: "queima de estoque", "liquidação", "preço de queima".\n- Usar: "condições especiais".\n- Público fora: adolescente falando com os pais.\n- Chamar o atendimento de "consultora".',
+  },
   modulo: {
     tipos: {
       clickbait: 'Clickbait',

@@ -322,7 +322,7 @@ async function findUser(projectId, email, password) {
 async function loadProject(projectId) {
   const id = encodeURIComponent(projectId)
   const [proj, personas, produtos, ofertas] = await Promise.all([
-    sb(`/projects_v2?id=eq.${id}&select=company_name,business_type,segmento,competitors&limit=1`),
+    sb(`/projects_v2?id=eq.${id}&select=company_name,business_type,segmento,competitors,regras_marca&limit=1`),
     sb(`/personas?project_id=eq.${id}&select=id,name,answers,generated_content`),
     sb(`/produtos?project_id=eq.${id}&select=id,nome,tipo,answers`),
     // Várias ofertas por projeto: o contexto usa a principal (senão a mais antiga).
@@ -335,6 +335,7 @@ async function loadProject(projectId) {
     businessType: row.business_type,
     segmento: row.segmento,
     competitors: row.competitors || [],
+    regrasMarca: row.regras_marca || '',
     produtos: (produtos.data || []).map((p) => ({ id: p.id, nome: p.nome, tipo: p.tipo, answers: p.answers || {} })),
     personas: (personas.data || []).map((p) => ({
       id: p.id, name: p.name, answers: p.answers || {}, generatedProfile: p.generated_content ?? null,
@@ -401,6 +402,10 @@ function buildContext(project) {
   if (project.averageTicket) lines.push(`Ticket Médio: R$ ${project.averageTicket}`)
   const comps = (project.competitors || []).filter(Boolean)
   if (comps.length) lines.push(`Concorrentes: ${comps.join(', ')}`)
+
+  // Tom de voz e regras da marca (mesmo texto de src/lib/buildContext.js#regrasMarcaBlock)
+  const rm = String(project.regrasMarca || '').trim()
+  if (rm) lines.push(`\n## TOM DE VOZ E REGRAS DA MARCA (OBRIGATÓRIO)\n\nEstas regras vêm do cliente e valem para tudo o que você escrever nesta geração. Quando a metodologia ou um exemplo pedir algo que as contrarie (um gancho de dor, um público, uma palavra), siga as regras da marca e adapte a técnica. Antes de entregar, releia o texto procurando cada palavra e cada público proibido abaixo.\n\n${rm}`)
 
   const pb = productBlock(project.produtos)
   if (pb) lines.push('\n' + pb)
