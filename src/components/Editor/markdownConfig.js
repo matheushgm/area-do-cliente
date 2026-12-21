@@ -33,12 +33,13 @@ export const EDITOR_NODES = [
 ]
 
 // `![nome](endereço)` vira o nó de imagem e volta igual (a imagem em upload, `blob:`, não sai).
-// Endereço com espaço ou parênteses, ou com título, continua texto, como era antes.
+// Só http(s): `javascript:`, `data:` e afins continuam texto (o link de reserva da imagem que não carrega
+// usaria o endereço). Endereço com espaço ou parênteses, ou com título, também continua texto.
 export const IMAGEM = {
   dependencies: [ImagemNode],
   export: (node) => ($isImagemNode(node) ? (node.enviando() ? '' : `![${node.getAlt()}](${node.getSrc()})`) : null),
-  importRegExp: /!\[([^\]\n]*)\]\(([^()\s]+)\)/,
-  regExp: /!\[([^\]\n]*)\]\(([^()\s]+)\)$/,
+  importRegExp: /!\[([^\]\n]*)\]\((https?:\/\/[^()\s]+)\)/,
+  regExp: /!\[([^\]\n]*)\]\((https?:\/\/[^()\s]+)\)$/,
   replace: (textNode, match) => {
     textNode.replace($createImagemNode(match[2], match[1]))
   },

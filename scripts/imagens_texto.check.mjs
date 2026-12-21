@@ -44,6 +44,8 @@ const casos = [
   ['- item ![i](https://x/y.png)\n- outro', 1],
   ['sem imagem [x](http://a)', 0],
   ['![com espaço](http://a b.png) fica texto', 0],
+  ['![x](javascript:alert%281%29) e ![y](javascript:void0) ficam texto', 0],
+  ['![](data:image/svg+xml,%3Csvg%3E) fica texto', 0],
 ]
 for (const [texto, imagens] of casos) {
   const r = idaEVolta(texto)

@@ -18,21 +18,24 @@ async function assinar(caminho) {
 
 export default function ImagemNoTexto({ src, alt, enviando = false, link = true }) {
   const { t } = useI18n()
-  const caminho = caminhoDaImagem(src)
-  const [url, setUrl] = useState(() => (caminho ? assinadas.get(caminho)?.url || null : src))
+  // só http(s) e o arquivo local da imagem que está subindo: `javascript:` no href viraria código
+  const seguro = /^(https?:|blob:)/i.test(String(src || '')) ? src : null
+  const caminho = seguro ? caminhoDaImagem(seguro) : null
+  const [url, setUrl] = useState(() => (caminho ? assinadas.get(caminho)?.url || null : seguro))
   const [falhou, setFalhou] = useState(false)
 
   useEffect(() => {
-    setFalhou(false)
-    if (!caminho) { setUrl(src); return undefined }
+    setFalhou(!seguro)
+    if (!caminho) { setUrl(seguro); return undefined }
     let vivo = true
     assinar(caminho).then((u) => { if (!vivo) return; if (u) setUrl(u); else setFalhou(true) })
     return () => { vivo = false }
-  }, [caminho, src])
+  }, [caminho, seguro])
 
+  if (falhou && (!seguro || !link)) return <span className="md-imagem-falhou"><ImageOff aria-hidden="true" /> {alt || t('ui.editor.imagem')}</span>
   if (falhou) {
     return (
-      <a href={src} target="_blank" rel="noopener noreferrer" className="md-imagem-falhou" title={t('ui.editor.imagemIndisponivel')}>
+      <a href={seguro} target="_blank" rel="noopener noreferrer" className="md-imagem-falhou" title={t('ui.editor.imagemIndisponivel')}>
         <ImageOff aria-hidden="true" /> {alt || t('ui.editor.imagem')}
       </a>
     )
