@@ -2197,7 +2197,7 @@ do ClickUp são outra coisa e continuam.
   - Dados por `useSincronizacao` (relê a cada 15 s com a aba visível, sem realtime). Sem a 121 o painel mostra os
     envios e avisa que o rastro da volta não está ligado. Preview sem login: `/dev/sincronizacao` (só em DEV, dados em
     memória no formato dos incidentes; o hook lê `window.__DEV_SYNC`).
-- **Ainda não feito:** ligar a Central de Otimizações e o playbook ao Intake, e a decisão sobre desligar o ClickUp.
+- **Ainda não feito:** ligar a Central de Otimizações e o playbook ao Intake. **Sair do ClickUp:** decidido em 21/12/2026 (Matheus); o que falta, os números e o plano em fases estão em `docs/plano-saida-clickup.md`.
 
 #### Lista pessoal e timer das tarefas (2026-11-26, migration 145, pedido do Matheus)
 
