@@ -150,6 +150,16 @@ function otimizaConversao(r) {
   return true
 }
 
+// Campanha de vaga/recrutamento (VAGA_, VAGAS_, RH_, "campanha de vaga"): o lead é
+// candidato, não cliente, e sai a poucos reais. Fica fora da média real da conta,
+// senão puxa a régua de custo do fundo de venda para baixo (MedCare 21/12: vaga a
+// R$ 3 levou a média para R$ 25 com o fundo a R$ 81). Mesma regra do aquisicao=false
+// do Escritório (lib/centralAnuncios.mjs), mais o RH_ como palavra.
+const RE_VAGA = /vaga|recrut|curr[ií]culo|contrata[çc]|(^|[^a-z])rh([^a-z]|$)/i
+export function campanhaDeVaga(nomeCampanha) {
+  return RE_VAGA.test(nomeCampanha || '')
+}
+
 // ─── Agregação ───────────────────────────────────────────────────────────────
 function aggMeta(rows) {
   let spend = 0, imps = 0, clicks = 0, conv = 0, fSum = 0, fImps = 0
@@ -390,8 +400,10 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
   const atualConv = atual.filter(ehConversao)
   const tot = aggMeta(atual)
   const totConv = aggMeta(atualConv)
-  // Custo médio real da conta por métrica (14 dias, fundo + meio), base da régua de custo
+  // Custo médio real da conta por métrica (14 dias, fundo + meio, sem campanha de vaga),
+  // base da régua de custo
   const conv14 = [...atualConv, ...w.anterior.filter(ehConversao)]
+    .filter((r) => !campanhaDeVaga(r['Nome da campanha']))
   const mediaReal = {}
   for (const mt of ['lead', 'mql', 'compra']) {
     const ag = aggMeta(conv14.filter((r) => metricaDaLinha(r, metas) === mt))
