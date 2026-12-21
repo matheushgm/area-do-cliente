@@ -170,11 +170,15 @@ export const mapAnexos = (attachments) => (attachments || []).map((a) => ({
   source: 'clickup', id: String(a.id), name: a.title || a.name || 'arquivo', url: a.url, size: Number(a.size) || null,
   type: a.mimetype || null, thumbnail: a.thumbnail_medium || a.thumbnail_small || null, created_at: a.date ? new Date(Number(a.date)).toISOString() : null,
 }))
-// Troca só os de source 'clickup': os locais (path) ainda estão a caminho do ClickUp.
-export const comAnexosDoClickup = (anexos, doClickup) => [...(anexos || []).filter((a) => a.source !== 'clickup'), ...doClickup]
+// O VertaTask é a fonte dos arquivos: a entrada local (path no Storage) que já foi ao ClickUp, ou veio de
+// lá pela migração, guarda o id de lá em `clickup_id`, e a excluída aqui fica como { excluido: true,
+// clickup_id } para a volta não trazê-la de novo. Do ClickUp entra só o que nenhuma entrada daqui cobre.
+const cobertos = (anexos) => new Set((anexos || []).filter((a) => a.clickup_id).map((a) => String(a.clickup_id)))
+const novosDoClickup = (anexos, doClickup) => { const c = cobertos(anexos); return doClickup.filter((a) => !c.has(a.id)) }
+export const comAnexosDoClickup = (anexos, doClickup) => [...(anexos || []).filter((a) => a.source !== 'clickup'), ...novosDoClickup(anexos, doClickup)]
 export const mesmosAnexosDoClickup = (anexos, doClickup) => {
   const ids = (l) => JSON.stringify(l.filter((a) => a.source === 'clickup').map((a) => a.id).sort())
-  return ids(anexos || []) === ids(doClickup)
+  return ids(anexos || []) === ids(novosDoClickup(anexos, doClickup))
 }
 
 export function mapComentario(c, tarefaId, perfilDe) {

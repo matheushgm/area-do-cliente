@@ -5,7 +5,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import MarkdownView from '../Editor/MarkdownView'
 import MarkdownEditor from '../Editor/MarkdownEditor'
-import { X, Trash2, Plus, Check, Square, CheckSquare, Paperclip, Send, Loader2, CornerDownRight, CloudUpload, ExternalLink, ChevronDown } from 'lucide-react'
+import { X, Trash2, Plus, Check, Square, CheckSquare, Paperclip, Send, Loader2, CornerDownRight, CloudUpload, ChevronDown } from 'lucide-react'
 import { supabase, uploadFile, deleteFile } from '../../lib/supabase'
 import AnexoPreview from '../UI/AnexoPreview'
 import { tipoDoAnexo, nomeDoAnexo } from '../../lib/anexos'
@@ -22,6 +22,7 @@ import { TimerTarefa } from './TimerTarefa'
 import { Secao } from './SecoesTarefa'
 import SubtarefasTabela from './SubtarefasTabela'
 import { RelacoesSecao, HistoricoSecao } from './TarefaExtras'
+import { useConfirmar } from './Confirmacao'
 import { extrairMencoes } from '../../lib/pessoas'
 import { destacarMencoes } from '../../lib/mencoes'
 
@@ -279,6 +280,7 @@ function Anexos({ item, onChange, onErro }) {
   const { t } = useI18n()
   const [enviando, setEnviando] = useState(false)
   const [aberto, setAberto] = useState(null) // índice do anexo em pré-visualização
+  const [confirmar, dialogo] = useConfirmar()
   async function upload(e) {
     const escolhidos = Array.from(e.target.files || [])
     e.target.value = ''
@@ -300,18 +302,24 @@ function Anexos({ item, onChange, onErro }) {
     if (novos.length) onChange([...(await anexosAtuais()), ...novos])
     setEnviando(false)
   }
-  // Relê antes de gravar: a lista inteira vai no patch, e o push pode ter acabado de trocar uma
-  // entrada local pela do ClickUp (ou o webhook, trazido um anexo novo).
+  // Relê antes de gravar: a lista inteira vai no patch, e o push pode ter acabado de gravar o id do
+  // ClickUp numa entrada (ou o webhook, trazido um anexo novo).
   async function anexosAtuais() {
     const { data } = await supabase.from('tarefas_itens').select('anexos').eq('id', item.id).maybeSingle()
     return data?.anexos || item.anexos || []
   }
-  // Só o que ainda não chegou ao ClickUp sai daqui (o push vê que saiu e não envia).
+  // O arquivo é apagado do Storage. A cópia do ClickUp, se houver, fica lá (a API não exclui anexo) e a
+  // entrada { excluido, clickup_id } impede a volta de trazê-la de novo.
   async function remover(a) {
-    onChange((await anexosAtuais()).filter((x) => x.path !== a.path))
-    await deleteFile(BUCKET, a.path)
+    const ok = await confirmar({ titulo: t('tarefaPainel.excluirAnexoTitulo'), texto: t('tarefaPainel.excluirAnexoTexto', { nome: nomeDoAnexo(a) }), acao: t('tarefaPainel.excluirAnexo'), perigo: true })
+    if (ok !== true) return
+    const mesmo = (x) => (a.path ? x.path === a.path : x.source === 'clickup' && x.id === a.id)
+    const clickupId = a.clickup_id || (a.source === 'clickup' ? a.id : null)
+    const resto = (await anexosAtuais()).filter((x) => !mesmo(x))
+    onChange(clickupId ? [...resto, { excluido: true, clickup_id: clickupId, name: nomeDoAnexo(a) }] : resto)
+    if (a.path) await deleteFile(BUCKET, a.path)
   }
-  const anexos = item.anexos || []
+  const anexos = (item.anexos || []).filter((a) => !a.excluido)
   return (
     <div className="flex flex-col gap-1">
       {anexos.map((a, i) => {
@@ -321,14 +329,14 @@ function Anexos({ item, onChange, onErro }) {
           <div key={a.path || a.url || a.id || i} className="group/an ln-card flex items-center gap-2 h-9 px-2.5 text-xs">
             {imagem ? <img src={a.thumbnail || a.url} alt="" className="w-6 h-6 rounded object-cover shrink-0" loading="lazy" /> : <Paperclip className="w-3.5 h-3.5 text-ln-t4 shrink-0" />}
             <button type="button" onClick={() => setAberto(i)} className={`flex-1 min-w-0 text-left truncate text-ln-t2 hover:text-ln-accent ${FOCO}`} title={t('tarefaPainel.preVisualizar')}>{nomeDoAnexo(a)}</button>
-            {!doClickUp && item.clickup_task_id && <span className="inline-flex items-center gap-1 text-2xs text-ln-yellow shrink-0" title={t('tarefaPainel.indoClickup')}><CloudUpload className="w-3 h-3" /> {t('tarefaPainel.enviandoMin')}</span>}
+            {!doClickUp && !a.clickup_id && item.clickup_task_id && <span className="inline-flex items-center gap-1 text-2xs text-ln-yellow shrink-0" title={t('tarefaPainel.indoClickup')}><CloudUpload className="w-3 h-3" /> {t('tarefaPainel.enviandoMin')}</span>}
             <span className="text-2xs text-ln-t4 tabular">{fmtBytes(a.size)}</span>
-            {doClickUp && item.clickup_url && <a href={item.clickup_url} target="_blank" rel="noopener noreferrer" className="ln-iconbtn !w-5 !h-5 opacity-0 group-hover/an:opacity-100 focus-visible:opacity-100" title={t('tarefaPainel.excluirNoClickup')} aria-label={t('tarefaPainel.abrirClickupExcluir')}><ExternalLink className="w-3 h-3" /></a>}
-            {!doClickUp && <button type="button" onClick={() => remover(a)} className="ln-iconbtn !w-5 !h-5 opacity-0 group-hover/an:opacity-100 focus-visible:opacity-100 hover:!text-ln-red" title={item.clickup_task_id ? t('tarefaPainel.cancelarEnvio') : t('tarefaPainel.removerAnexo')} aria-label={item.clickup_task_id ? t('tarefaPainel.cancelarEnvioAnexo') : t('tarefaPainel.removerAnexo')}><X className="w-3 h-3" /></button>}
+            <button type="button" onClick={() => remover(a)} className="ln-iconbtn !w-5 !h-5 opacity-0 group-hover/an:opacity-100 focus-visible:opacity-100 hover:!text-ln-red" title={t('tarefaPainel.excluirAnexo')} aria-label={t('tarefaPainel.excluirAnexo')}><X className="w-3 h-3" /></button>
           </div>
         )
       })}
       {aberto != null && <AnexoPreview anexos={anexos} indice={aberto} bucket={BUCKET} onFechar={() => setAberto(null)} />}
+      {dialogo}
       <label className={`self-start inline-flex items-center gap-1.5 h-7 px-2 -mx-2 rounded-md text-xs text-ln-t4 hover:text-ln-t2 hover:bg-ln-ink/[0.03] cursor-pointer ${FOCO}`}>
         {enviando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
         {enviando ? t('tarefaPainel.enviando') : t('tarefaPainel.anexarArquivo')}

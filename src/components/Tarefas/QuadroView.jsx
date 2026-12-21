@@ -17,6 +17,7 @@ function Card({ item, filhos, ctx, arrastavel, onArrastar }) {
   const statuses = ctx.statusesDe?.(item) || ctx.statuses
   const check = progressoChecklists(item.checklists)
   const nComent = contagemComentarios?.[item.id] || 0
+  const nAnexos = (item.anexos || []).filter((a) => !a.excluido).length
   const tipo = TIPOS_TAREFA.find((t) => t.key === item.tipo_tarefa)
   const selecionada = selecionadaId === item.id
   return (
@@ -52,7 +53,7 @@ function Card({ item, filhos, ctx, arrastavel, onArrastar }) {
           {filhos.length > 0 && <span className="inline-flex items-center gap-0.5" title={tr('tarefas.lista.subtarefas')}><CornerDownRight className="w-3 h-3" />{filhos.length}</span>}
           {check.total > 0 && <span className="inline-flex items-center gap-0.5" title={tr('tarefas.lista.checklist')}><ListChecks className="w-3 h-3" />{check.feitos}/{check.total}</span>}
           {nComent > 0 && <span className="inline-flex items-center gap-0.5" title={tr('tarefas.lista.comentarios')}><MessageSquare className="w-3 h-3" />{nComent}</span>}
-          {(item.anexos || []).length > 0 && <span className="inline-flex items-center gap-0.5" title={tr('tarefas.quadro.anexos')}><Paperclip className="w-3 h-3" />{item.anexos.length}</span>}
+          {nAnexos > 0 && <span className="inline-flex items-center gap-0.5" title={tr('tarefas.quadro.anexos')}><Paperclip className="w-3 h-3" />{nAnexos}</span>}
         </span>
         <Avatares item={item} membrosMap={membrosMap} size={18} max={2} />
       </div>

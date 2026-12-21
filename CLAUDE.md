@@ -2157,22 +2157,31 @@ do ClickUp são outra coisa e continuam.
   `src/components/UI/AnexoPreview.jsx` (pré-visualização em tela cheia: imagem, vídeo, áudio, PDF em
   iframe, texto; o resto cartão com Baixar; ← → navegam, Esc fecha). Nas **tarefas**, o
   painel abre o mesmo preview e mostra também os anexos vindos do ClickUp (`anexos[]` com
-  `source:'clickup'`, `url`, `thumbnail`, não removíveis aqui): a sincronização relê
+  `source:'clickup'`, `url`, `thumbnail`): a sincronização relê
   `GET /task/{id}` das abertas que mudaram (`maxAnexos`, 40 por rodada no endpoint) e o script
   aceita `--anexos=N` / `--anexos-de-todas` (mais `--anexos-das-fechadas`, ~2h20). A policy antiga do
   bucket `task-attachments` olhava a tabela legada `tasks`; a 102 liberou a pasta `<id da tarefa em
   tarefas_itens>` para o time.
-  - **ClickUp é a fonte dos arquivos (2026-11-04, migration 127):** o anexo escolhido no painel sobe ao
-    bucket `task-attachments` só de passagem; o trigger põe `anexar` na fila (`payload.path`) e o push manda
-    ao ClickUp (`POST /task/{id}/attachment`), troca a entrada local pela de lá e apaga a cópia. Limite de
-    `LIMITE_ANEXO_MB` (`src/lib/anexosLimite.js`, 50 MB): acima disso o painel bloqueia e avisa para anexar no
-    ClickUp. **Excluir só no ClickUp** (a API não tem endpoint): o painel leva para a tarefa lá; só o que ainda
-    não chegou pode ser retirado, e o push vê que saiu. Tarefa sem ClickUp mantém o anexo local. Com o resto da
-    tarefa em mesma versão ou conflito, o webhook grava mesmo assim os anexos do ClickUp. O ClickUp serve os
-    arquivos com `content-disposition: attachment`, sem CORS e **abertos a quem tiver o link, mesmo depois de
-    excluídos** (conferido minutos após a exclusão): PDF e texto de lá abrem em iframe com `?view=open`
-    (`urlParaExibir`), que responde `inline`. Excluir no ClickUp não gera evento nem muda o `date_updated`: o anexo só
-    some daqui quando a tarefa é relida por outro motivo (decisão de 04/11/2026: não gastar requisições com isso). Carga dos anexos antigos: `node scripts/enviar_anexos_clickup.mjs [--dry]`.
+  - **O VertaTask é a fonte dos arquivos (2026-12-21; antes, desde a migration 127, era o ClickUp):** o anexo escolhido
+    no painel fica no bucket `task-attachments` (`<id da tarefa>/<data>-<nome>`) e o preview abre pela URL assinada.
+    Enquanto a sincronização existir, o trigger põe `anexar` na fila e o push manda **uma cópia** ao ClickUp e grava o id
+    de lá na entrada (`clickup_id`); o arquivo daqui não é apagado. A volta (`comAnexosDoClickup` em
+    `api/_tarefas_clickup_map.js`, self-check `node scripts/anexos_clickup.check.mjs`) só traz do ClickUp o que nenhuma
+    entrada daqui cobre: entrada local com o mesmo `clickup_id` ou exclusão `{ excluido: true, clickup_id }`. **Excluir é no
+    VertaTask** (com confirmação): apaga o arquivo do Storage e, se ele estava no ClickUp, deixa a exclusão na lista (a API
+    não exclui anexo, a cópia de lá fica). Quem lê `anexos` esconde as entradas com `excluido` (painel, Quadro,
+    `api/tarefas-publico.js`). Limite de `LIMITE_ANEXO_MB` (50 MB) no painel; é também o limite de upload do projeto
+    no Supabase (testado em 21/12/2026: 60 MB recusado).
+  - **Links do ClickUp não abrem mais sem login (21/12/2026):** o `url` de cada anexo traz um `authz_token` que vale **um
+    uso e ~5 minutos**; depois disso (e sem o token) o link devolve a página do app (HTML, status 200). Por isso o anexo de
+    `source: 'clickup'` guardado na coluna não abre no preview. A cópia para o Storage tem de ler `GET /task/{id}` e baixar
+    na hora: `node scripts/migrar_anexos_clickup.mjs [--dry] [--limite=N] [--tarefa=<uuid>] [--por-minuto=50] [--de-novo]`
+    (lê todas as tarefas ligadas ao ClickUp, ~15,7 mil, uma leitura por tarefa; retoma por `.migrar-anexos.json`; rodar de
+    novo com `--de-novo` antes de desligar o ClickUp, para trazer o que entrou lá depois). A coluna `anexos` só tinha os
+    anexos das tarefas relidas com GET (929 em 307 tarefas em 21/12); o ClickUp tem bem mais. Imagens coladas na descrição
+    ou num comentário são anexos da tarefa lá e vêm junto, mas o markdown continua apontando para o ClickUp (345 links em
+    247 descrições e 10 em comentários em 21/12/2026). O webhook e a rodada ainda gravam anexo novo do ClickUp como
+    `source: 'clickup'`, que só vira arquivo daqui na próxima rodada do script.
 - **Chat:** a sincronização com o ClickUp Chat foi desligada em 2026-10-29 e o Chat inteiro saiu do VertaTask em
   2026-12-04 (ver "Chat (removido)").
 - **Atividades / Capacidade do time lê o espelho (2026-10-18):** `api/atividades.js` deixou de
