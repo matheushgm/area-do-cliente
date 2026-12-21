@@ -100,7 +100,7 @@ export default function AtividadesModulo({ onAbrirMenu }) {
 
   // ── Time e carga ───────────────────────────────────────────────────────────
   const membros = useMemo(() => (teamMembers || [])
-    .map((m) => ({ id: m.id, nome: m.name, avatar: m.avatar, foto: m.foto_url || null, clickupId: Number(m.clickupUserId ?? m.clickup_user_id) || null }))
+    .map((m) => ({ id: m.id, nome: m.name, avatar: m.avatar, foto: m.foto_url || null }))
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), [teamMembers])
   const carga = useCargaTime(membros, squads)
 
@@ -132,7 +132,7 @@ export default function AtividadesModulo({ onAbrirMenu }) {
   const onCriada = useCallback((r) => {
     carregarHistorico()
     // a carga do responsável acabou de mudar
-    const id = Number(r?.registro?.responsavel_clickup_id) || r?.registro?.responsavel_profile_id
+    const id = r?.registro?.responsavel_profile_id
     if (id) refreshCarga([id])
   }, [carregarHistorico, refreshCarga])
   const pl = usePlanejador({ projects, teamMembers, squads, config, showToast, onCriada })
@@ -220,22 +220,22 @@ export default function AtividadesModulo({ onAbrirMenu }) {
   }, [resetPlanejador])
   const fecharPainel = useCallback(() => { setPainel(null); setPainelExpandido(false) }, [])
   const onCalculado = useCallback(() => { setPlannerAberto(true); setPlannerMin(false) }, [])
-  const recarregarPessoa = useCallback((pessoa) => { const k = pessoa?.clickupId || pessoa?.profileId; if (k) refreshCarga([k]) }, [refreshCarga])
-  // Edição inline das horas no painel da pessoa: grava no ClickUp e relê a agenda dela
+  const recarregarPessoa = useCallback((pessoa) => { if (pessoa?.profileId) refreshCarga([pessoa.profileId]) }, [refreshCarga])
+  // Edição inline das horas no painel da pessoa: grava no VertaTask e relê a agenda dela
   const estimar = useCallback(async (pessoa, tarefa, horas) => {
-    await estimarTarefa({ taskId: tarefa.id, horas, assigneeClickupId: pessoa?.clickupId || null })
+    await estimarTarefa({ taskId: tarefa.id, horas })
     showToast(t('atividades.modulo.toast.estimativa', { nome: tarefa.nome?.slice(0, 40) || t('atividades.tarefa') }))
-    { const k = pessoa?.clickupId || pessoa?.profileId; if (k) refreshCarga([k]) }
-  }, [refreshCarga, showToast, t])
+    recarregarPessoa(pessoa)
+  }, [recarregarPessoa, showToast, t])
 
-  // Tipo de tarefa inline: grava o campo no ClickUp (e as horas do tipo) e relê a agenda
+  // Tipo de tarefa inline: grava o tipo no VertaTask (e as horas do tipo) e relê a agenda
   const tipar = useCallback(async (pessoa, tarefa, tipo) => {
-    const r = await tiparTarefa({ taskId: tarefa.id, tipo, assigneeClickupId: pessoa?.clickupId || null })
+    const r = await tiparTarefa({ taskId: tarefa.id, tipo })
     const h = Number(r?.horas)
     showToast(t('atividades.modulo.toast.tipo', { nome: tarefa.nome?.slice(0, 40) || t('atividades.tarefaMaiusc'), tipo: r?.tipo || tipo, horas: h > 0 ? ` (${fmtHoras(h)})` : '' }))
-    { const k = pessoa?.clickupId || pessoa?.profileId; if (k) refreshCarga([k]) }
+    recarregarPessoa(pessoa)
     return r
-  }, [refreshCarga, showToast, t])
+  }, [recarregarPessoa, showToast, t])
 
   // atalhos: C nova atividade, Esc fecha painel, setas no contador
   useEffect(() => {

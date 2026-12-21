@@ -59,6 +59,8 @@ export default function AtividadePanel({ registro, nomeProjeto, nomeMembro, agor
   const badge = STATUS_BADGE[r.status] || null
   const prioridade = PRIORIDADE_LABEL[r.prioridade] ? r.prioridade : 'normal'
   const snap = r.snapshot_carga || null
+  // tarefa do VertaTask (desde 21/12/2026); as antigas só têm o link do ClickUp
+  const link = r.tarefa_id ? `/tarefas?tarefa=${r.tarefa_id}` : r.clickup_task_url || null
   const temSnapshot = !!(snap && Array.isArray(snap.resumo) && snap.resumo.length > 0)
   const totais = snap?.totais || null
   const foraDoCalculo = totais ? (Number(totais.zumbis) || 0) + (Number(totais.semData) || 0) : 0
@@ -107,9 +109,6 @@ export default function AtividadePanel({ registro, nomeProjeto, nomeMembro, agor
           <Propriedade label={t('atividades.atividade.prop.cliente')}>
             {cliente ? <span className="truncate">{cliente}</span> : <Vazio>{t('atividades.atividade.clienteNaoIdentificado')}</Vazio>}
           </Propriedade>
-          <Propriedade label={t('atividades.atividade.prop.lista')} title={r.clickup_list_id ? t('atividades.atividade.idListaTitle') : undefined}>
-            {r.clickup_list_id ? <span className="text-ln-t3 tabular">{t('atividades.atividade.id', { id: r.clickup_list_id })}</span> : <Vazio>{t('atividades.atividade.naoInformada')}</Vazio>}
-          </Propriedade>
           <Propriedade label={t('atividades.atividade.prop.tipo')}>
             {r.tipo_tarefa ? (
               <>
@@ -150,10 +149,10 @@ export default function AtividadePanel({ registro, nomeProjeto, nomeMembro, agor
             {criadaPor ? <span className="truncate">{criadaPor}</span> : <Vazio>{t('atividades.atividade.autorNaoIdentificado')}</Vazio>}
             {r.created_at && <span className="text-ln-t4 tabular whitespace-nowrap">{fmtRelativo(r.created_at, agora)}</span>}
           </Propriedade>
-          <Propriedade label="ClickUp">
-            {r.clickup_task_url ? (
+          <Propriedade label={t('atividades.atividade.prop.tarefa')}>
+            {link ? (
               <a
-                href={r.clickup_task_url}
+                href={link}
                 target="_blank"
                 rel="noopener noreferrer"
                 title={t('atividades.atividade.abrirTarefaTitle')}

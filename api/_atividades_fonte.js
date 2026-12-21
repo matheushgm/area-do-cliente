@@ -6,11 +6,10 @@
 //
 // O motor (api/_atividades_engine.js) continua lendo o formato de tarefa do
 // ClickUp; este módulo converte cada linha para esse formato (`tarefaParaClickUp`)
-// para não mexer na regra de cálculo. Quem escreve no ClickUp (criar, estimar,
-// tipar) chama `espelharTarefaClickUp` logo depois, para o espelho refletir a
-// mudança na hora em vez de esperar a sincronização diária.
+// para não mexer na regra de cálculo. As chaves são as do VertaTask: id da tarefa, id do perfil
+// e a pasta (com o projeto); o ClickUp só aparece no responsável que não tem perfil.
 import { sb } from './_http.js'
-import { mapTarefa, fazPerfilDe } from './_tarefas_clickup_map.js'
+import { fazPerfilDe } from './_tarefas_clickup_map.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const ms = (v) => (v ? String(new Date(v).getTime()) : null)
@@ -77,10 +76,10 @@ export function tarefaParaClickUp(row, mapas) {
   for (const e of row.responsaveis_extra || []) assignees.push({ id: Number(e.clickup_id) || e.nome, username: e.nome, extra: true })
   const cf = (name, value) => (value == null || value === '' || (Array.isArray(value) && !value.length)) ? null : { name, value, type_config: {} }
   return {
-    id: row.clickup_task_id || row.id,
+    id: row.id,
     vertatask_id: row.id,
     name: row.titulo,
-    url: row.clickup_url || `/tarefas?tarefa=${row.id}`,
+    url: `/tarefas?tarefa=${row.id}`,
     status: { status: row.status, type: row.status_tipo },
     due_date: ms(row.data_vencimento),
     start_date: ms(row.data_inicio),
@@ -93,8 +92,8 @@ export function tarefaParaClickUp(row, mapas) {
     parent: row.parent_id || null,
     archived: !!row.arquivada,
     assignees,
-    list: { id: lista?.clickup_list_id || row.lista_id, name: lista?.nome || null },
-    folder: { id: pasta?.clickup_folder_id || pasta?.id || null, name: pasta?.nome || null },
+    list: { id: row.lista_id, name: lista?.nome || null },
+    folder: { id: pasta?.id || null, name: pasta?.nome || null, project_id: pasta?.project_id || null },
     custom_fields: [
       cf('Tipo de tarefa', row.tipo_tarefa),
       cf('Dificuldade', row.dificuldade),
@@ -129,39 +128,12 @@ export async function concluidasEntre(desde, ate, mapas) {
   return rows.filter((r) => listaViva(r, mapas)).map((r) => tarefaParaClickUp(r, mapas))
 }
 
-/** Listas (com statuses) da pasta do ClickUp `folderId`, lidas do espelho. */
-export function listasDaPasta(folderId, mapas) {
-  const pasta = mapas.pastasBrutas.find((p) => String(p.clickup_folder_id) === String(folderId) || p.id === folderId)
+/** Listas (com statuses) da pasta do cliente no VertaTask (tarefas_pastas.project_id), sem as arquivadas. */
+export function listasDoProjeto(projectId, mapas) {
+  const pasta = mapas.pastasBrutas.find((p) => p.project_id === projectId && !p.arquivada)
   if (!pasta) return []
   return mapas.listasBrutas
-    .filter((l) => l.pasta_id === pasta.id && !l.arquivada && l.clickup_list_id)
+    .filter((l) => l.pasta_id === pasta.id && !l.arquivada && !l.dono_id)
     .sort((a, b) => (Number(a.posicao) || 0) - (Number(b.posicao) || 0))
-    .map((l) => ({ id: String(l.clickup_list_id), name: l.nome, statuses: (l.statuses || []).map((s) => ({ status: s.key, type: s.tipo, color: s.cor })) }))
-}
-
-/**
- * Reflete no espelho uma tarefa recém-escrita no ClickUp (payload completo da
- * resposta da API). Atualiza a linha existente por clickup_task_id ou cria uma
- * nova na lista correspondente. Marca clickup_sync_at/updated_at = agora, para
- * a sincronização não achar que foi editada na Área.
- */
-export async function espelharTarefaClickUp(task, mapas) {
-  if (!task?.id) return { ok: false, motivo: 'sem tarefa' }
-  const lista = mapas.listasBrutas.find((l) => String(l.clickup_list_id) === String(task.list?.id))
-  if (!lista) return { ok: false, motivo: `lista ${task.list?.id} não está no espelho` }
-  const row = mapTarefa(task, mapas.perfilDe)
-  const agora = new Date().toISOString()
-  const ex = await sb(`/tarefas_itens?select=id,parent_id&clickup_task_id=eq.${encodeURIComponent(task.id)}&limit=1`)
-  const existente = ex.ok && Array.isArray(ex.data) ? ex.data[0] : null
-  let parent_id = existente?.parent_id || null
-  if (task.parent && !parent_id) {
-    const pai = await sb(`/tarefas_itens?select=id&clickup_task_id=eq.${encodeURIComponent(task.parent)}&limit=1`)
-    parent_id = pai.ok && Array.isArray(pai.data) ? pai.data[0]?.id || null : null
-  }
-  const body = { ...row, lista_id: lista.id, parent_id, clickup_sync_at: agora, updated_at: agora }
-  const r = existente
-    ? await sb(`/tarefas_itens?id=eq.${existente.id}`, { method: 'PATCH', body: JSON.stringify(body) })
-    : await sb('/tarefas_itens', { method: 'POST', body: JSON.stringify(body) })
-  if (!r.ok) return { ok: false, motivo: `${r.status} ${typeof r.data === 'string' ? r.data : JSON.stringify(r.data)}` }
-  return { ok: true, id: Array.isArray(r.data) ? r.data[0]?.id : existente?.id }
+    .map((l) => ({ id: l.id, name: l.nome, statuses: l.statuses || [] }))
 }

@@ -50,7 +50,7 @@ export function separarItens({ pendentes = [], criticas = [], historico = [], vi
     aprovar: aprovar.filter((i) => !i.vencida).sort(porPrioridade),
     aprovarVencidas: aprovar.filter((i) => i.vencida),
     fazer: [
-      ...aceitas.filter((d) => d.execucao_status === 'manual' && !d.clickup_task_url && d.execucao_log?.erro_tarefa)
+      ...aceitas.filter((d) => d.execucao_status === 'manual' && !d.tarefa_id && !d.clickup_task_url && d.execucao_log?.erro_tarefa)
         .map((d) => item('semTarefa', sugestaoDaDecisao(d), d)),
       ...modo('manual').map((s) => item('sugestao', s)),
     ].sort(porPrioridade),
@@ -191,3 +191,6 @@ export function tipoDoErro(erro) {
 
 /** Só http(s) vira link: estas URLs vêm do banco, e um "javascript:" gravado ali rodaria no clique. */
 export const linkSeguro = (url) => (/^https?:\/\//i.test(url || '') ? url : null)
+
+/** Link da tarefa de uma decisão: a do VertaTask (tarefa_id, desde 21/12/2026) ou, nas antigas, a do ClickUp. */
+export const linkDaTarefa = (d) => (d?.tarefa_id ? `${globalThis.location?.origin || ''}/tarefas?tarefa=${d.tarefa_id}` : linkSeguro(d?.clickup_task_url))

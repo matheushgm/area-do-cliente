@@ -36,7 +36,7 @@ export default {
   },
   otimizacao: {
     informeMotivo: 'Please enter a reason for rejecting.',
-    tarefaCriada: '{erro} The task was created in ClickUp: {url}',
+    tarefaCriada: '{erro} The task was created in VertaTask: {url}',
   },
   editor: {
     escrevaAqui: 'Write here…',

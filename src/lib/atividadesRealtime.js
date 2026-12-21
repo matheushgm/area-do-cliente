@@ -45,7 +45,7 @@ export function eventoMudaConcluidas(carregado, { eventType, new: row }) {
   if (!carregado) return false
   if (eventType === 'DELETE') return true
   if (!row?.id) return false
-  if (carregado.ids.has(row.clickup_task_id || row.id)) return true
+  if (carregado.ids.has(row.id)) return true
   if (row.status_tipo !== 'closed' || !row.data_conclusao) return false
   const quando = new Date(row.data_conclusao).getTime()
   return quando >= new Date(`${carregado.desde}T00:00:00-03:00`).getTime()

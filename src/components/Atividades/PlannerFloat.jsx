@@ -232,7 +232,7 @@ export function Comparacao({ pl }) {
             const tot = row.resultado?.totais || {}
             const atual = !!atualId && row.pessoa?.id === atualId
             return (
-              <div key={row.pessoa?.id || row.pessoa?.clickupId} className="flex items-center gap-2 py-1.5">
+              <div key={row.pessoa?.id} className="flex items-center gap-2 py-1.5">
                 <Avatar nome={row.pessoa?.nome} avatar={row.pessoa?.avatar} foto={row.pessoa?.foto} tamanho={16} />
                 <div className="flex-1 min-w-0">
                   <p className="text-13 leading-4 text-ln-t2 truncate">
@@ -260,7 +260,7 @@ export function Comparacao({ pl }) {
             )
           })}
           {erros.length > 0 && (
-            <p className="text-2xs text-ln-t4 pt-2" title={erros.map((e) => `${e.clickupUserId}: ${e.error}`).join('; ')}>
+            <p className="text-2xs text-ln-t4 pt-2" title={erros.map((e) => `${e.chave}: ${e.error}`).join('; ')}>
               {t('atividadesPlanejador.comparar.erros', { count: erros.length })}
             </p>
           )}

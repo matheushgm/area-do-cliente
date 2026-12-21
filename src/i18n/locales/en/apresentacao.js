@@ -27,7 +27,6 @@ export default {
   diasAtraso: { one: '{count} day overdue', other: '{count} days overdue' },
   tarefasTitulo: 'Tasks and deliverables',
   tarefasSub: "What's been delivered, what's coming up and what we need from you.",
-  semPasta: 'Project has no linked ClickUp folder',
   novaDemanda: 'New client request',
   novaAtividade: 'New task',
   carregandoTarefas: 'Loading tasks…',

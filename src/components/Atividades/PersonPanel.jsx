@@ -817,9 +817,8 @@ function ListaTarefas({ pessoa, aba, onAba, diaSelecionado, prefixo, onEstimar, 
   const [periodoConcl, setPeriodoConcl] = useState('7dias')
   const hojeConcl = pessoa.hoje || hojeISO()
   const concl = useConcluidas(aba === 'concluidas', intervaloConcluidas(periodoConcl, hojeConcl))
-  const clickupId = Number(pessoa.clickupId)
   const concluidas = concl.geradoEm
-    ? concl.tarefas.filter((t) => (t.assignees || []).some((a) => Number(a.id) === clickupId))
+    ? concl.tarefas.filter((t) => (t.assignees || []).some((a) => a.id === pessoa.profileId))
     : null
   const filtraDia = !!diaFiltro && (aba === 'fila' || aba === 'atrasadas')
   const contagens = {
@@ -922,21 +921,6 @@ function Erro({ pessoa, onRecarregar }) {
   )
 }
 
-function SemClickup({ pessoa }) {
-  const { t } = useI18n()
-  return (
-    <div className="ln-card p-4 flex items-start gap-3">
-      <AlertTriangle className="w-4 h-4 text-ln-t4 shrink-0 mt-0.5" aria-hidden="true" />
-      <div className="min-w-0 flex-1">
-        <p className="text-13 font-medium text-ln-t2">{t('atividades.pessoa.semClickup.titulo')}</p>
-        <p className="mt-0.5 text-xs text-ln-t3">
-          {textoSaude(pessoa.saude) || t('atividades.saude.semClickup')}. {t('atividades.pessoa.semClickup.dica')}
-        </p>
-      </div>
-    </div>
-  )
-}
-
 // ─── Painel ──────────────────────────────────────────────────────────────────
 
 /**
@@ -973,8 +957,7 @@ export default function PersonPanel({ pessoa, hoje, diaSelecionado = null, abaIn
 
   if (!pessoa) return null
 
-  const semClickup = !pessoa.clickupId
-  const carregando = !pessoa.api && !pessoa.erro && !semClickup
+  const carregando = !pessoa.api && !pessoa.erro
   const atualizadoEm = pessoa.atualizadoEm || pessoa.geradoEm || pessoa.api?.geradoEm || null
   const hojeRef = hoje || pessoa.hoje || null
   const nome = primeiroNome(pessoa.nome) || t('atividades.estaPessoa')
@@ -989,7 +972,6 @@ export default function PersonPanel({ pessoa, hoje, diaSelecionado = null, abaIn
             <Cabecalho pessoa={pessoa} atualizadoEm={atualizadoEm} />
 
             {pessoa.erro && <Erro pessoa={pessoa} onRecarregar={onRecarregar} />}
-            {!pessoa.erro && semClickup && <SemClickup pessoa={pessoa} />}
 
             {pessoa.api && (
               <>
@@ -1027,18 +1009,17 @@ export default function PersonPanel({ pessoa, hoje, diaSelecionado = null, abaIn
         <button
           type="button"
           onClick={() => onNovaAtividade?.(pessoa)}
-          disabled={semClickup}
           className={`ln-primary ${FOCO}`}
-          title={semClickup ? t('atividades.pessoa.semClickup.naoAtribui') : t('atividades.novaParaX', { nome: pessoa.nome })}
+          title={t('atividades.novaParaX', { nome: pessoa.nome })}
         >
           <Plus className="w-3.5 h-3.5" aria-hidden="true" /> {t('atividades.novaParaX', { nome })}
         </button>
         <button
           type="button"
           onClick={() => onRecarregar?.(pessoa)}
-          disabled={semClickup || carregando}
+          disabled={carregando}
           className={`ln-pill ${FOCO}`}
-          title={semClickup ? t('atividades.pessoa.semClickup.nadaRecarregar') : t('atividades.pessoa.lerDeNovo')}
+          title={t('atividades.pessoa.lerDeNovo')}
         >
           <RefreshCw className={`w-3.5 h-3.5 ${carregando ? 'animate-spin' : ''}`} aria-hidden="true" /> {t('atividades.recarregarClickup')}
         </button>

@@ -118,12 +118,12 @@ export function nomeBonito(nome) {
 }
 
 /**
- * Nome do cliente de uma tarefa. A pasta do ClickUp é a chave (uma pasta =
- * um cliente): projeto da Área do Cliente vinculado à pasta > nome da pasta.
+ * Nome do cliente de uma tarefa. A pasta do VertaTask é a chave (uma pasta =
+ * um cliente): projeto da Área do Cliente ligado à pasta (`projetoId`) > nome da pasta.
  * Só sem pasta é que vale o campo "Cliente" da tarefa, depois a lista.
  */
-export function resolverCliente(t, projetosPorPasta) {
-  const proj = t.pastaId ? projetosPorPasta?.get(String(t.pastaId)) : null
+export function resolverCliente(t, projetosPorId) {
+  const proj = t.projetoId ? projetosPorId?.get(t.projetoId) : null
   if (proj) return nomeBonito(proj)
   if (t.pasta && t.pasta !== 'hidden') return nomeBonito(t.pasta)
   if (t.clienteCf) return t.clienteCf
@@ -131,25 +131,25 @@ export function resolverCliente(t, projetosPorPasta) {
 }
 
 /**
- * Quem entregou: perfis do time (por clickup_user_id) para nome e avatar
- * iguais aos do resto do módulo; quem não está no time aparece com o nome do
- * ClickUp; sem responsável vira um grupo próprio.
+ * Quem entregou: perfis do time (por id do perfil) para nome e avatar
+ * iguais aos do resto do módulo; quem não está no time aparece com o nome que
+ * veio do ClickUp; sem responsável vira um grupo próprio.
  */
-export function resolverPessoas(t, membrosPorClickup) {
-  if (!t.assignees?.length) return [{ key: SEM_RESPONSAVEL, nome: null, avatar: null, profileId: null, clickupId: null }]
+export function resolverPessoas(t, membrosPorId) {
+  if (!t.assignees?.length) return [{ key: SEM_RESPONSAVEL, nome: null, avatar: null, profileId: null }]
   return t.assignees.map((a) => {
-    const m = membrosPorClickup?.get(Number(a.id))
-    if (m) return { key: `p:${m.id}`, nome: m.nome, avatar: m.avatar || null, profileId: m.id, clickupId: Number(a.id) }
-    return { key: `c:${a.id}`, nome: a.nome || `ClickUp ${a.id}`, avatar: null, profileId: null, clickupId: Number(a.id) }
+    const m = membrosPorId?.get(a.id)
+    if (m) return { key: `p:${m.id}`, nome: m.nome, avatar: m.avatar || null, profileId: m.id }
+    return { key: `c:${a.id}`, nome: a.nome || `ClickUp ${a.id}`, avatar: null, profileId: null }
   })
 }
 
 /** Enriquecimento único por tarefa (cliente + pessoas resolvidos). */
-export function enriquecerTarefas(tarefas, { projetosPorPasta, membrosPorClickup } = {}) {
+export function enriquecerTarefas(tarefas, { projetosPorId, membrosPorId } = {}) {
   return (tarefas || []).map((t) => ({
     ...t,
-    cliente: resolverCliente(t, projetosPorPasta),
-    pessoas: resolverPessoas(t, membrosPorClickup),
+    cliente: resolverCliente(t, projetosPorId),
+    pessoas: resolverPessoas(t, membrosPorId),
   }))
 }
 
@@ -215,7 +215,6 @@ export function agregarConcluidas(tarefas, { dias = [] } = {}) {
       nome: g.nome,
       avatar: g.avatar,
       profileId: g.profileId,
-      clickupId: g.clickupId,
       total: g.tarefas.length,
       horas: somaHoras(g.tarefas),
       horasEstimadas: g.tarefas.filter((t) => t.origem === 'estimativa').length,

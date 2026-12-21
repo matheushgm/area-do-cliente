@@ -50,7 +50,7 @@ export function CriadaCard({ criada, onNova }) {
           <div className="flex flex-wrap items-center gap-2 mt-3">
             {criada.url && (
               <a href={criada.url} target="_blank" rel="noopener noreferrer" className={`ln-primary ${FOCO}`}>
-                {t('atividadesPlanejador.abrirClickup')} <ExternalLink className="w-3.5 h-3.5" />
+                {t('atividadesPlanejador.abrirVertaTask')} <ExternalLink className="w-3.5 h-3.5" />
               </a>
             )}
             <button type="button" onClick={onNova} className={`ln-pill ${FOCO}`}>{t('atividades.novaAtividade')}</button>
@@ -115,7 +115,6 @@ export default function NovaAtividadePanel({ pl, responsavelInicial = null, onCa
   const id = (campo) => `${uid}-${campo}`
   const set = (campo) => (e) => pl.set?.(campo, e.target.value)
   const semCliente = !pl.cliente
-  const listaComoTexto = !pl.loadingListas && listas.length === 0
 
   return (
     <div className="flex flex-col min-h-full" onKeyDown={atalho}>
@@ -131,7 +130,7 @@ export default function NovaAtividadePanel({ pl, responsavelInicial = null, onCa
             autoComplete="off"
             className="w-full bg-transparent border-0 p-0 text-xl leading-7 font-semibold tracking-[-0.01em] text-ln-t2 placeholder:text-ln-t4 outline-none"
           />
-          {/* Briefing em markdown (o ClickUp recebe o mesmo texto) */}
+          {/* Briefing em markdown: vira a descrição da tarefa no VertaTask */}
           <MarkdownEditor
             value={form.descricao || ''}
             onChange={(md) => pl.set?.('descricao', md)}
@@ -158,15 +157,10 @@ export default function NovaAtividadePanel({ pl, responsavelInicial = null, onCa
               <div className="ln-input flex items-center gap-2 text-ln-t4 cursor-default" aria-live="polite">
                 <Loader2 className="w-3.5 h-3.5 animate-spin" /> {t('atividadesPlanejador.nova.buscandoListas')}
               </div>
-            ) : listaComoTexto ? (
-              <input
-                id={id('lista')}
-                value={form.listId || ''}
-                onChange={set('listId')}
-                disabled={semCliente}
-                placeholder={semCliente ? t('atividadesPlanejador.nova.escolhaCliente') : t('atividadesPlanejador.nova.idLista')}
-                className={`ln-input disabled:opacity-50 disabled:cursor-not-allowed ${FOCO}`}
-              />
+            ) : semCliente || listas.length === 0 ? (
+              <div id={id('lista')} className={`ln-input text-ln-t4 cursor-default ${pl.semPasta ? '!text-ln-yellow' : ''}`}>
+                {semCliente ? t('atividadesPlanejador.nova.escolhaCliente') : pl.semPasta ? t('atividadesPlanejador.nova.semPasta') : '—'}
+              </div>
             ) : (
               <Seletor id={id('lista')} value={form.listId} onChange={set('listId')} disabled={semCliente}>
                 {listas.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}

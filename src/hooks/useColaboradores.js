@@ -144,7 +144,6 @@ export function useColaboradores() {
     .map((m) => ({
       id: m.id, nome: m.name || '', name: m.name || '', avatar: m.avatar, role: m.role,
       foto: m.foto_url || null, foto_url: m.foto_url || null,
-      clickupId: Number(m.clickupUserId ?? m.clickup_user_id) || null,
     }))
     .map((m) => ({ ...m, externo: ehExterno(m) }))
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), [dev, teamMembers])
@@ -156,7 +155,7 @@ export function useColaboradores() {
     if (!dev) return new Map(carga.pessoas.map((p) => [p.profileId, p]))
     const porPerfil = new Map((dev.cargaDev || []).map((c) => [c.profileId, c]))
     return new Map(membros.map((m) => {
-      const meta = { profileId: m.id, nome: m.nome, avatar: m.avatar, foto: m.foto, clickupId: m.clickupId, departamentos: departamentosDe(m.id, squadsDoTime) }
+      const meta = { profileId: m.id, nome: m.nome, avatar: m.avatar, foto: m.foto, departamentos: departamentosDe(m.id, squadsDoTime) }
       return [m.id, enriquecerPessoa(porPerfil.get(m.id) || null, meta, { hoje: dev.hoje })]
     }))
   }, [dev, carga.pessoas, membros, squadsDoTime])
@@ -179,8 +178,7 @@ export function useColaboradores() {
 
   const pessoas = useMemo(() => membros.map((m) => {
     const c = cargaDe.get(m.id) || null
-    // Quem não tem ClickUp mapeado é lido pelo perfil: a saúde vale do mesmo jeito.
-    const saude = c?.api && !m.clickupId ? saudeDe(c.api) : c?.saude || saudeDe(null)
+    const saude = c?.saude || saudeDe(null)
     const faixas = base ? faixasDe(base.porPessoa, m.id) : null
     return {
       ...m,
