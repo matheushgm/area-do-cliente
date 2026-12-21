@@ -305,10 +305,13 @@ export function classificarTarefas(tasks, config = DEFAULT_CONFIG, hoje = hojeIS
 
 // ─── Agenda dia a dia ────────────────────────────────────────────────────────
 
-export function capacidadeDe(clickupUserId, config = DEFAULT_CONFIG) {
+// `chaves`: id do perfil e, enquanto a config tiver chaves antigas, o clickup_user_id (o primeiro que achar vale)
+export function capacidadeDe(chaves, config = DEFAULT_CONFIG) {
   const porPessoa = config.capacidade_por_pessoa || {}
-  const v = Number(porPessoa[String(clickupUserId)])
-  if (Number.isFinite(v) && v > 0) return v
+  for (const k of [].concat(chaves).filter((x) => x != null && x !== '')) {
+    const v = Number(porPessoa[String(k)])
+    if (Number.isFinite(v) && v > 0) return v
+  }
   return Number(config.capacidade_padrao_horas_dia ?? DEFAULT_CONFIG.capacidade_padrao_horas_dia)
 }
 
@@ -428,7 +431,8 @@ export function avaliarDataForcada({ agenda, horas, dataDesejada, naoAntesDe = n
  * Saída: tudo que a UI precisa para explicar a sugestão.
  */
 export function planejarParaPessoa({
-  clickupUserId,
+  chave,
+  capacidadeChaves = [chave],
   tasks,
   horas = null,
   naoAntesDe = null,
@@ -438,7 +442,7 @@ export function planejarParaPessoa({
   diasResumo = 10,
 }) {
   const cfg = { ...DEFAULT_CONFIG, ...(config || {}) }
-  const capacidade = capacidadeDe(clickupUserId, cfg)
+  const capacidade = capacidadeDe(capacidadeChaves, cfg)
   const cls = classificarTarefas(tasks, cfg, hoje)
   const { agenda, alemDoHorizonte, sobraFinal } = montarAgenda({ tarefas: cls.consideradas, capacidade, hoje, config: cfg })
 
@@ -477,7 +481,7 @@ export function planejarParaPessoa({
   const capProximos = round2(resumo.reduce((s, d) => s + d.capacidade, 0))
 
   return {
-    clickupUserId: Number(clickupUserId),
+    chave,
     hoje,
     capacidadeDia: capacidade,
     totais: {
@@ -529,11 +533,13 @@ export function resumirConcluida(task, config = DEFAULT_CONFIG) {
     criadaEm: Number.isFinite(criadaMs) ? new Date(criadaMs).toISOString() : null,
     // dias entre criar e concluir (0 = mesmo dia)
     cicloDias: Number.isFinite(doneMs) && Number.isFinite(criadaMs) ? diffDias(toISODate(criadaMs), toISODate(doneMs)) : null,
-    assignees: (task.assignees || []).map((a) => ({ id: Number(a.id), nome: a.username || a.email || null })),
+    // id do perfil quando a pessoa tem perfil; senão o id do ClickUp (responsável sem perfil)
+    assignees: (task.assignees || []).map((a) => ({ id: a.profile_id || Number(a.id), nome: a.username || a.email || null })),
     lista: task.list?.name || null,
     listaId: task.list?.id ? String(task.list.id) : null,
     pasta: task.folder?.name || null,
     pastaId: task.folder?.id ? String(task.folder.id) : null,
+    projetoId: task.folder?.project_id || null,
     clienteCf: customFieldValue(task, CF_CLIENTE),
     tipoTarefa: customFieldValue(task, CF_TIPO_TAREFA),
     departamento: customFieldValue(task, CF_DEPARTAMENTO),

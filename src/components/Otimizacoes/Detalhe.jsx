@@ -2,7 +2,7 @@
 // Serve para sugestão pendente, pedido crítico, item do agente e linha do histórico.
 import { useState } from 'react'
 import { CheckCircle2, ExternalLink, Loader2 } from 'lucide-react'
-import { linkSeguro, metricaPrincipal, tipoDoErro } from '../../lib/otimizacoesTela'
+import { linkDaTarefa, linkSeguro, metricaPrincipal, tipoDoErro } from '../../lib/otimizacoesTela'
 import { useI18n } from '../../i18n'
 import Comentarios from './Comentarios'
 import { CANAL_LABEL, fmtDataHora, diasAtras, tituloAcao } from './comum'
@@ -157,8 +157,8 @@ export function Corpo({ item, nome, comentarios, onComentar, onAbrirCliente }) {
             {d.motivo && <p className="[overflow-wrap:anywhere]">{t('otimizacoes.historico.motivo')} {d.motivo}</p>}
             {d.aprovada_por && <p>{t(d.status === 'recusada' ? 'otimizacoes.historico.reprovadaPor' : 'otimizacoes.historico.aprovadaPor', { nome: d.aprovada_por })}{d.aprovada_em ? ` · ${fmtDataHora(d.aprovada_em, locale)}` : ''}</p>}
             {d.execucao_status === 'executada' && <p className="text-rl-green flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> {t('otimizacoes.execucao.executada')} · {fmtDataHora(d.executada_em, locale)}</p>}
-            {d.execucao_log?.erro_tarefa && !d.clickup_task_url && <p className="text-rl-red [overflow-wrap:anywhere]">{t('otimizacoes.historico.semTarefa')}: {d.execucao_log.erro_tarefa}</p>}
-            {linkSeguro(d.clickup_task_url) && <a href={d.clickup_task_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-rl-purple hover:underline">{t('otimizacoes.abrirAtividade')} <ExternalLink className="w-3.5 h-3.5" /></a>}
+            {d.execucao_log?.erro_tarefa && !linkDaTarefa(d) && <p className="text-rl-red [overflow-wrap:anywhere]">{t('otimizacoes.historico.semTarefa')}: {d.execucao_log.erro_tarefa}</p>}
+            {linkDaTarefa(d) && <a href={linkDaTarefa(d)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-rl-purple hover:underline">{t('otimizacoes.abrirAtividade')} <ExternalLink className="w-3.5 h-3.5" /></a>}
           </section>
         )}
 

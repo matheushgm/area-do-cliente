@@ -24,7 +24,8 @@ export default function ConfigModal({ config, responsaveis, userId, onClose, onS
     const cfg = {
       ...config,
       capacidade_padrao_horas_dia: Number(capPadrao) || config.capacidade_padrao_horas_dia,
-      capacidade_por_pessoa: Object.fromEntries(Object.entries(capPessoa).filter(([, v]) => Number(v) > 0).map(([k, v]) => [k, Number(v)])),
+      // chave = id do perfil; as chaves antigas (clickup_user_id, migration 184) saem aqui
+      capacidade_por_pessoa: Object.fromEntries(responsaveis.map((r) => [r.id, Number(capPessoa[r.id])]).filter(([, v]) => v > 0)),
       dias_atraso_maximo: Number(diasAtraso) >= 0 ? Number(diasAtraso) : config.dias_atraso_maximo,
       horas_padrao_sem_estimativa: Number(padraoSem) > 0 ? Number(padraoSem) : config.horas_padrao_sem_estimativa,
       considerar_backlog: backlog,
@@ -79,7 +80,7 @@ export default function ConfigModal({ config, responsaveis, userId, onClose, onS
             {responsaveis.map((r) => (
               <label key={r.id} className="flex items-center gap-2 text-xs text-ln-t2">
                 <span className="flex-1 truncate">{r.nome}</span>
-                <input type="number" min="0" max="12" step="0.5" placeholder={capPadrao} value={capPessoa[r.clickupId] ?? ''} onChange={(e) => setCapPessoa((p) => ({ ...p, [r.clickupId]: e.target.value }))} className={num} />
+                <input type="number" min="0" max="12" step="0.5" placeholder={capPadrao} value={capPessoa[r.id] ?? ''} onChange={(e) => setCapPessoa((p) => ({ ...p, [r.id]: e.target.value }))} className={num} />
               </label>
             ))}
           </div>

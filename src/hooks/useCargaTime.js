@@ -16,7 +16,7 @@ const TTL_MS = 5 * 60 * 1000           // cache da sessão
 const AUTO_REFRESH_MS = 5 * 60 * 1000  // garantia: relê o time inteiro enquanto a aba está visível
 const ESPERA_REALTIME_MS = 2000        // agrupa as mudanças em sequência numa leitura só
 const PAGINA_INDICE = 1000
-const KEY = 'atividades_carga_v1'
+const KEY = 'atividades_carga_v2' // v2: chave = id do perfil (antes, clickup_user_id)
 
 function lerCache() {
   try {
@@ -50,11 +50,11 @@ async function lerIndiceCarga() {
   }
 }
 
-// chave enviada à API: clickup_user_id (número) ou, para quem não tem ClickUp, o uuid do perfil
-const chaveDe = (m) => m.clickupId || m.id
+// chave enviada à API: o id do perfil (quem não tem ClickUp entra do mesmo jeito)
+const chaveDe = (m) => m.id
 
 /**
- * @param {Array<{id, nome, avatar, clickupId}>} membros  time (perfis com ou sem ClickUp)
+ * @param {Array<{id, nome, avatar}>} membros  time (perfis com ou sem ClickUp)
  * @param {Array} squads  para descobrir o departamento de cada um
  */
 export function useCargaTime(membros, squads) {
@@ -92,8 +92,8 @@ export function useCargaTime(membros, squads) {
       ler: (lote) => cargaTime({ assignees: lote, refresh: true }),
       aoLer: (r) => {
         if (r.hoje) { hojeRef.current = r.hoje; setHoje(r.hoje) }
-        for (const p of r.pessoas || []) { porIdRef.current.set(p.clickupUserId, p); errosRef.current.delete(p.clickupUserId) }
-        for (const e of r.erros || []) { errosRef.current.set(e.clickupUserId, e.error); porIdRef.current.delete(e.clickupUserId) }
+        for (const p of r.pessoas || []) { porIdRef.current.set(p.chave, p); errosRef.current.delete(p.chave) }
+        for (const e of r.erros || []) { errosRef.current.set(e.chave, e.error); porIdRef.current.delete(e.chave) }
         leuAlgo.current = true
         publicar()
       },
@@ -130,7 +130,7 @@ export function useCargaTime(membros, squads) {
     if (idsRef.current.length === 0) return
     const c = lerCache()
     if (c) {
-      porIdRef.current = new Map((c.pessoas || []).map((p) => [p.clickupUserId, p]))
+      porIdRef.current = new Map((c.pessoas || []).map((p) => [p.chave, p]))
       errosRef.current = new Map(c.erros || [])
       hojeRef.current = c.hoje
       publicar()
@@ -198,7 +198,7 @@ export function useCargaTime(membros, squads) {
 
   const pessoas = useMemo(() => {
     return membros.map((m) => {
-      const meta = { profileId: m.id, nome: m.nome, avatar: m.avatar, foto: m.foto || null, clickupId: m.clickupId, departamentos: departamentosDe(m.id, squads) }
+      const meta = { profileId: m.id, nome: m.nome, avatar: m.avatar, foto: m.foto || null, departamentos: departamentosDe(m.id, squads) }
       const api = porId.get(chaveDe(m)) || null
       const erro = erros.get(chaveDe(m)) || null
       return enriquecerPessoa(api, meta, { erro, hoje })

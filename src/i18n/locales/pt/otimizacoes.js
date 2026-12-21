@@ -9,7 +9,7 @@ export default {
   cliente: 'Cliente',
   lendo: 'Lendo o dashboard de todas as contas…',
   semDados: 'Os dados do dashboard não carregaram. Os pedidos abaixo mostram os números do dia em que foram criados, e a aba Fazer fica vazia.',
-  abrirAtividade: 'Abrir a atividade no ClickUp',
+  abrirAtividade: 'Abrir a tarefa',
   abrirCliente: 'Abrir a página do cliente',
   detalhes: 'Detalhes da otimização',
   urgente: 'Urgente',
@@ -63,7 +63,7 @@ export default {
   botoes: {
     aprovar: 'Aprovar',
     reprovar: 'Reprovar',
-    criarTarefa: 'Criar tarefa no ClickUp',
+    criarTarefa: 'Criar tarefa no VertaTask',
     dispensar: 'Dispensar',
     executarJa: 'Executar na próxima hora',
     naoExecutar: 'Não executar',
@@ -165,13 +165,13 @@ export default {
     vazio: 'Nenhuma decisão registrada ainda.',
     vazioFiltros: 'Nenhuma decisão com esses filtros.',
     motivo: 'Motivo:',
-    semTarefa: 'Sem tarefa no ClickUp',
+    semTarefa: 'Sem tarefa',
     aprovadaPor: 'Aprovada por {nome}',
     reprovadaPor: 'Reprovada por {nome}',
   },
   criada: {
-    titulo: 'Tarefa criada no ClickUp',
-    tituloPara: 'Tarefa criada no ClickUp para {cliente}',
+    titulo: 'Tarefa criada no VertaTask',
+    tituloPara: 'Tarefa criada no VertaTask para {cliente}',
     entrega: 'entrega {data}',
   },
   semPendente: {
@@ -194,14 +194,13 @@ export default {
     reprovada: 'Reprovada. O motivo fica no histórico e o agente lê.',
     reaberta: 'Decisão apagada. A sugestão volta a aparecer se a regra ainda valer.',
     aceitaSemTarefa: 'Aceita, mas a tarefa não foi criada: {erro}',
-    tarefaCriadaMesmoAssim: 'A tarefa foi criada no ClickUp: {url}',
+    tarefaCriadaMesmoAssim: 'A tarefa foi criada no VertaTask: {url}',
   },
   erros: {
-    semPasta: 'O cliente não tem pasta do ClickUp vinculada.',
-    semLista: 'A pasta do cliente no ClickUp não tem nenhuma lista.',
-    semResponsavel: 'Ninguém com ClickUp vinculado para {departamento} neste cliente. Defina o responsável no squad.',
+    semPasta: 'O cliente não tem pasta (com lista) no VertaTask.',
+    semResponsavel: 'Ninguém responde por {departamento} neste cliente. Defina o responsável no squad.',
     semData: 'Não consegui calcular a data de entrega.',
-    falhaTarefa: 'Falha ao criar a tarefa no ClickUp.',
+    falhaTarefa: 'Falha ao criar a tarefa no VertaTask.',
   },
   // Modo Apresentação, aba "Otimizações" (src/lib/otimizacoesLeigo.js)
   leigo: {

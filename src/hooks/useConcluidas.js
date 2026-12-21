@@ -15,7 +15,7 @@ import { t } from '../i18n'
 
 const TTL_MS = 5 * 60 * 1000
 const ESPERA_REALTIME_MS = 3000
-const KEY = 'atividades_concluidas_v2'
+const KEY = 'atividades_concluidas_v3' // v3: responsáveis pelo id do perfil, cliente pelo projeto da pasta
 const FATIA_DIAS = 31
 
 function lerCache(desde, ate) {

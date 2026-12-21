@@ -9,63 +9,36 @@ import { getUser, idiomaDe, msg, sb, usuarioRestrito } from './_http.js'
 //                      agenda projetada + data de entrega sugerida
 //   action=listas    → listas (com status) da pasta do cliente (do espelho)
 //
-// FONTE DOS DADOS (desde 2026-10-18): as tabelas tarefas_* do Supabase, o
-// espelho do ClickUp que o VertaTask usa (api/_atividades_fonte.js). Antes a
-// leitura era na API do ClickUp ao vivo, pessoa por pessoa, e os dois módulos
-// não batiam. `assignees` aceita clickup_user_id (número) ou o uuid do perfil
-// (quem não tem ClickUp). As escritas (criar, estimar, tipar) continuam indo
-// para o ClickUp, que ainda é a origem, e são refletidas no espelho na hora.
-//   action=tipar     → grava o "Tipo de tarefa" numa tarefa do ClickUp e, com
+//   action=listas    → listas da pasta do cliente no VertaTask (por projectId)
+//   action=tipar     → grava o "Tipo de tarefa" numa tarefa do VertaTask e, com
 //                      ele, a estimativa em horas que o tipo define
-//   action=estimar   → grava a estimativa (horas) numa tarefa do ClickUp e
-//                      invalida o cache da pessoa
-//   action=concluidas → tarefas CONCLUÍDAS no workspace entre duas datas
+//   action=estimar   → grava a estimativa (horas) numa tarefa do VertaTask
+//   action=concluidas → tarefas CONCLUÍDAS entre duas datas
 //                      (relatório de entregas por colaborador e por cliente)
-//   action=criar     → cria a tarefa aprovada no ClickUp (pasta do cliente,
-//                      responsável, datas, estimativa, campos Cliente / Tipo /
-//                      Departamento / Dificuldade) e registra em
-//                      atividades_planejadas
+//   action=criar     → cria a tarefa aprovada no VertaTask (lista do cliente,
+//                      responsável, datas, estimativa, tipo / departamento /
+//                      dificuldade) e registra em atividades_planejadas
+//
+// Tudo lê e grava as tabelas tarefas_* (api/_atividades_fonte.js), sem chamar o ClickUp
+// (desde 21/12/2026). As escritas vão com o JWT de quem chama: entram no histórico da tarefa
+// e na outbox, e a tarefa chega ao ClickUp pelo push de sempre. `assignees` = id do perfil
+// (o clickup_user_id ainda é aceito, para quem tiver uma versão antiga da tela aberta).
 //
 // Variáveis de ambiente (servidor):
-//   CLICKUP_API_TOKEN, CLICKUP_TEAM_ID (default 9009170774)
-//   SUPABASE_URL, SUPABASE_ANON_KEY (validar JWT)
-//   SUPABASE_SECRET_KEY ou SUPABASE_SERVICE_ROLE_KEY (gravar histórico / ler config)
-//
-// Runtime Node (não Edge): as escritas no ClickUp (criar/tipar) encadeiam
-// várias chamadas e podem passar dos 25s do Edge.
+//   SUPABASE_URL, SUPABASE_ANON_KEY (validar JWT e gravar como a pessoa)
+//   SUPABASE_SECRET_KEY ou SUPABASE_SERVICE_ROLE_KEY (ler o espelho / config, gravar histórico)
 
 import {
   DEFAULT_CONFIG,
   planejarParaPessoa,
   resumirConcluida,
   hojeISO,
-  isoToMillis,
   addDays,
   diffDias,
 } from './_atividades_engine.js'
-import { carregarMapas, resolverPessoas, abertasDe, concluidasEntre, listasDaPasta, espelharTarefaClickUp } from './_atividades_fonte.js'
+import { carregarMapas, resolverPessoas, abertasDe, concluidasEntre, listasDoProjeto } from './_atividades_fonte.js'
 
 export const config = { maxDuration: 60 }
-
-const CLICKUP_BASE = 'https://api.clickup.com/api/v2'
-const DEFAULT_TEAM = '9009170774'
-
-// IDs dos campos personalizados do space "Clientes" (estáveis; as OPÇÕES são
-// lidas ao vivo na criação, porque novos clientes viram novas opções).
-const CF = {
-  cliente:      '3ea9499a-17e0-4c72-b6fc-894b5c1517a1', // drop_down
-  tipoTarefa:   'f5414822-7ed6-48fc-98a2-8389a7828fdf', // drop_down
-  dificuldade:  'b800f04f-2787-4ac8-a5c1-bb8549db8b78', // drop_down
-  departamento: 'e60bebff-b035-49c2-879b-972777ed041e', // labels
-}
-
-const PRIORIDADE = { urgent: 1, high: 2, normal: 3, low: 4 }
-
-// As variáveis CLICKUP_* na Vercel foram salvas com uma quebra de linha colada
-// no valor ("9009170774\n"): sem limpar, a URL vira /team/9009170774\n/task → 404.
-function envClean(name) {
-  return String(process.env[name] || '').replace(/\\n/g, '').trim()
-}
 
 function norm(s) {
   return String(s || '')
@@ -73,33 +46,12 @@ function norm(s) {
     .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 }
 
-// ─── ClickUp ──────────────────────────────────────────────────────────────────
-
-async function clickup(method, path, token, body) {
-  const res = await fetch(`${CLICKUP_BASE}${path}`, {
-    method,
-    headers: { Authorization: token, 'Content-Type': 'application/json' },
-    body: body ? JSON.stringify(body) : undefined,
-  })
-  const text = await res.text()
-  let json = null
-  try { json = text ? JSON.parse(text) : null } catch { json = null }
-  if (!res.ok || json?.err) {
-    const err = new Error(json?.err || `ClickUp ${method} ${path} falhou: ${res.status}`)
-    err.status = res.status
-    err.code = json?.ECODE || null
-    err.body = json || text
-    throw err
-  }
-  return json
-}
-
 // ─── Supabase ─────────────────────────────────────────────────────────────────
 
 async function validarJwt(req) {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) return { error: 'Servidor não configurado.', status: 500 }
   const auth = await getUser(req, undefined, { restrito: true })
-  return auth.ok ? { ok: true, user: auth.user } : { error: auth.message, status: 401 }
+  return auth.ok ? { ok: true, user: auth.user, jwt: auth.jwt } : { error: auth.message, status: 401 }
 }
 
 async function carregarConfig() {
@@ -114,9 +66,20 @@ async function carregarConfig() {
   }
 }
 
+// PostgREST como a pessoa logada (RLS, histórico e outbox veem o auth.uid()).
+function comoPessoa(ctx, path, opts = {}) {
+  return sb(path, { ...opts, headers: { apikey: process.env.SUPABASE_ANON_KEY, Authorization: `Bearer ${ctx.jwt}` } })
+}
+const erroSb = (r) => (typeof r.data === 'string' ? r.data : r.data?.message) || `Supabase ${r.status}`
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+// data sem hora: meio-dia de São Paulo, como a tela do VertaTask grava (deInputDate)
+const diaParaBanco = (iso) => new Date(`${iso}T12:00:00-03:00`).toISOString()
+// capacidade da config: pelo perfil e, enquanto houver chave antiga, pelo clickup_user_id
+const chavesCapacidade = (perfil) => [perfil.id, perfil.clickup_user_id].filter(Boolean)
+
 // ─── Actions ──────────────────────────────────────────────────────────────────
 
-async function actionSugerir(body, ctx) {
+async function actionSugerir(body) {
   const ids = (Array.isArray(body.assignees) ? body.assignees : [body.assignee]).filter((v) => v != null && v !== '')
   if (ids.length === 0) return { status: 400, error: 'Informe ao menos um responsável.' }
   const horas = body.horas != null ? Number(body.horas) : null
@@ -131,19 +94,19 @@ async function actionSugerir(body, ctx) {
   const erros = []
   const mapas = await carregarMapas()
   for (const { chave, perfil, erro } of resolverPessoas(ids, mapas)) {
-    if (!perfil) { erros.push({ clickupUserId: chave, error: erro }); continue }
+    if (!perfil) { erros.push({ chave, error: erro }); continue }
     try {
       const tasks = await abertasDe(perfil.id, mapas)
-      resultados.push({ ...planejarParaPessoa({ clickupUserId: chave, tasks, horas, naoAntesDe, dataDesejada, config: cfg, hoje }), profileId: perfil.id })
+      resultados.push({ ...planejarParaPessoa({ chave, capacidadeChaves: chavesCapacidade(perfil), tasks, horas, naoAntesDe, dataDesejada, config: cfg, hoje }), profileId: perfil.id })
     } catch (e) {
-      erros.push({ clickupUserId: chave, profileId: perfil.id, error: e?.message || 'Falha ao ler as tarefas', code: e?.code || null })
+      erros.push({ chave, profileId: perfil.id, error: e?.message || 'Falha ao ler as tarefas', code: e?.code || null })
     }
   }
   return { data: { hoje, geradoEm: new Date().toISOString(), resultados, erros, config: { capacidade_padrao_horas_dia: cfg.capacidade_padrao_horas_dia, dias_atraso_maximo: cfg.dias_atraso_maximo } } }
 }
 
 /** Carga do time para o painel de capacidade: mesma leitura, sem tarefa nova. */
-async function actionCarga(body, ctx) {
+async function actionCarga(body) {
   const ids = (Array.isArray(body.assignees) ? body.assignees : []).filter((v) => v != null && v !== '')
   if (ids.length === 0) return { status: 400, error: 'Informe as pessoas do time.' }
   if (ids.length > 30) return { status: 400, error: 'No máximo 30 pessoas por chamada.' }
@@ -153,12 +116,12 @@ async function actionCarga(body, ctx) {
   const erros = []
   const mapas = await carregarMapas()
   await Promise.all(resolverPessoas(ids, mapas).map(async ({ chave, perfil, erro }) => {
-    if (!perfil) { erros.push({ clickupUserId: chave, error: erro }); return }
+    if (!perfil) { erros.push({ chave, error: erro }); return }
     try {
       const tasks = await abertasDe(perfil.id, mapas)
-      pessoas.push({ ...planejarParaPessoa({ clickupUserId: chave, tasks, horas: null, config: cfg, hoje, diasResumo: 10 }), profileId: perfil.id })
+      pessoas.push({ ...planejarParaPessoa({ chave, capacidadeChaves: chavesCapacidade(perfil), tasks, horas: null, config: cfg, hoje, diasResumo: 10 }), profileId: perfil.id })
     } catch (e) {
-      erros.push({ clickupUserId: chave, profileId: perfil.id, error: e?.message || 'Falha ao ler as tarefas', code: e?.code || null })
+      erros.push({ chave, profileId: perfil.id, error: e?.message || 'Falha ao ler as tarefas', code: e?.code || null })
     }
   }))
   return { data: { hoje, geradoEm: new Date().toISOString(), pessoas, erros, config: { capacidade_padrao_horas_dia: cfg.capacidade_padrao_horas_dia, dias_atraso_maximo: cfg.dias_atraso_maximo, horizonte_dias_uteis: cfg.horizonte_dias_uteis } } }
@@ -186,8 +149,7 @@ async function actionDisponibilidade(body) {
     if (!perfil) { erros.push({ chave, error: erro }); return }
     try {
       const tasks = (await abertasDe(perfil.id, mapas)).filter((t) => !excluir || t.vertatask_id !== excluir)
-      // a capacidade por pessoa da config é chaveada pelo clickup_user_id
-      const p = planejarParaPessoa({ clickupUserId: perfil.clickup_user_id || chave, tasks, horas: null, config: cfg, hoje, diasResumo: n })
+      const p = planejarParaPessoa({ chave, capacidadeChaves: chavesCapacidade(perfil), tasks, horas: null, config: cfg, hoje, diasResumo: n })
       pessoas.push({
         chave, profileId: perfil.id, capacidadeDia: p.capacidadeDia,
         dias: p.resumo.map((d) => ({ data: d.data, capacidade: d.capacidade, carga: d.carga, livre: d.livre, tarefas: d.tarefas })),
@@ -208,7 +170,7 @@ async function actionDisponibilidade(body) {
 }
 
 /** Relatório de concluídas: tudo que fechou entre `desde` e `ate` (inclusive). */
-async function actionConcluidas(body, ctx) {
+async function actionConcluidas(body) {
   const hoje = hojeISO()
   const isoOk = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '')
   const ate = isoOk(body.ate) ? body.ate : hoje
@@ -228,60 +190,43 @@ async function actionConcluidas(body, ctx) {
   return { data: { hoje, desde, ate, geradoEm: new Date().toISOString(), total: tarefas.length, truncado, tarefas } }
 }
 
-/** Grava time_estimate numa tarefa do ClickUp (edição inline das horas no painel). */
+/** Grava a estimativa (horas) numa tarefa do VertaTask (edição inline das horas no painel). */
 async function actionEstimar(body, ctx) {
   const taskId = String(body.taskId || '').trim()
   const horas = Number(body.horas)
-  if (!/^[a-z0-9]+$/i.test(taskId)) return { status: 400, error: 'taskId inválido.' }
+  if (!UUID.test(taskId)) return { status: 400, error: 'taskId inválido.' }
   if (!(horas > 0) || horas > 200) return { status: 400, error: 'Horas inválidas (entre 0,25 e 200).' }
-  const task = await clickup('PUT', `/task/${taskId}`, ctx.token, { time_estimate: Math.round(horas * 3600000) })
-  const esp = await espelharTarefaClickUp(task, await carregarMapas())
-  if (!esp.ok) console.warn('[atividades] espelho (estimar):', esp.motivo)
-  return { data: { ok: true, taskId, horas, time_estimate: task?.time_estimate ?? null, espelhado: esp.ok } }
+  const r = await comoPessoa(ctx, `/tarefas_itens?id=eq.${taskId}&select=id,estimativa_min`, { method: 'PATCH', body: JSON.stringify({ estimativa_min: Math.round(horas * 60) }) })
+  if (!r.ok) throw new Error(erroSb(r))
+  if (!Array.isArray(r.data) || !r.data.length) return { status: 404, error: 'Tarefa não encontrada.' }
+  return { data: { ok: true, taskId, horas } }
 }
 
 /**
- * Define o "Tipo de tarefa" (dropdown do ClickUp) de uma tarefa existente. O
- * tipo é quem define o tempo: as horas configuradas para ele viram a
- * estimativa nativa da tarefa (a não ser que o cliente mande aplicarHoras=false).
+ * Define o "Tipo de tarefa" de uma tarefa do VertaTask. O tipo é quem define o tempo: as horas
+ * configuradas para ele viram a estimativa da tarefa (a não ser que venha aplicarHoras=false).
  */
 async function actionTipar(body, ctx) {
   const taskId = String(body.taskId || '').trim()
   const tipo = String(body.tipo || '').trim()
-  if (!/^[a-z0-9]+$/i.test(taskId)) return { status: 400, error: 'taskId inválido.' }
+  if (!UUID.test(taskId)) return { status: 400, error: 'taskId inválido.' }
   if (!tipo) return { status: 400, error: 'Tipo de tarefa é obrigatório.' }
-
-  // A própria tarefa traz os campos acessíveis com as opções ao vivo
-  const task = await clickup('GET', `/task/${taskId}`, ctx.token)
-  const opt = optionId(task?.custom_fields || [], CF.tipoTarefa, tipo)
-  if (!opt) return { status: 400, error: `A opção "${tipo}" não existe no campo Tipo de tarefa desta lista do ClickUp.` }
-  await clickup('POST', `/task/${taskId}/field/${CF.tipoTarefa}`, ctx.token, { value: opt })
-
   const cfg = await carregarConfig()
   const key = Object.keys(cfg.horas_por_tipo || {}).find((k) => norm(k) === norm(tipo))
   const horas = key ? Number(cfg.horas_por_tipo[key]) : null
-  let time_estimate = task?.time_estimate ?? null
-  let final = task
-  if (horas > 0 && body.aplicarHoras !== false) {
-    final = await clickup('PUT', `/task/${taskId}`, ctx.token, { time_estimate: Math.round(horas * 3600000) })
-    time_estimate = final?.time_estimate ?? null
-  } else {
-    final = await clickup('GET', `/task/${taskId}`, ctx.token) // relê com o campo gravado
-  }
-  const esp = await espelharTarefaClickUp(final, await carregarMapas())
-  if (!esp.ok) console.warn('[atividades] espelho (tipar):', esp.motivo)
-  return { data: { ok: true, taskId, tipo: key || tipo, horas, time_estimate, espelhado: esp.ok } }
+  const patch = { tipo_tarefa: key || tipo }
+  if (horas > 0 && body.aplicarHoras !== false) patch.estimativa_min = Math.round(horas * 60)
+  const r = await comoPessoa(ctx, `/tarefas_itens?id=eq.${taskId}&select=id,estimativa_min`, { method: 'PATCH', body: JSON.stringify(patch) })
+  if (!r.ok) throw new Error(erroSb(r))
+  if (!Array.isArray(r.data) || !r.data.length) return { status: 404, error: 'Tarefa não encontrada.' }
+  const min = r.data[0].estimativa_min
+  return { data: { ok: true, taskId, tipo: patch.tipo_tarefa, horas, time_estimate: min ? min * 60000 : null } }
 }
 
-async function actionListas(body, ctx) {
-  const folderId = String(body.folderId || '').trim()
-  if (!folderId) return { status: 400, error: 'folderId é obrigatório.' }
-  let listas = listasDaPasta(folderId, await carregarMapas())
-  if (!listas.length) {
-    // pasta ainda não sincronizada: cai no ClickUp
-    const r = await clickup('GET', `/folder/${folderId}/list?archived=false`, ctx.token)
-    listas = (r?.lists || []).map((l) => ({ id: String(l.id), name: l.name, statuses: (l.statuses || []).map((s) => ({ status: s.status, type: s.type, color: s.color })) }))
-  }
+async function actionListas(body) {
+  const projectId = String(body.projectId || '').trim()
+  if (!UUID.test(projectId)) return { status: 400, error: 'projectId é obrigatório.' }
+  const listas = listasDoProjeto(projectId, await carregarMapas())
   // "Geral" primeiro (é a lista de operação do cliente), depois o resto
   listas.sort((a, b) => (norm(a.name) === 'geral' ? -1 : norm(b.name) === 'geral' ? 1 : 0))
   return { data: { listas } }
@@ -293,55 +238,27 @@ function dificuldadePorHoras(h) {
   return 'Baixa'
 }
 
-/** Resolve o id da opção de um dropdown/labels pelo nome (sem acento/caixa). */
-function optionId(fields, fieldId, name) {
-  const f = fields.find((x) => x.id === fieldId)
-  if (!f || !name) return null
-  const opts = f?.type_config?.options || []
-  const alvo = norm(name)
-  const exato = opts.find((o) => norm(o.name || o.label) === alvo)
-  if (exato) return exato.id
-  const parcial = opts.find((o) => { const n = norm(o.name || o.label); return n && (alvo.includes(n) || n.includes(alvo)) })
-  return parcial ? parcial.id : null
-}
-
 async function actionCriar(body, ctx) {
   const listId = String(body.listId || '').trim()
   const nome = String(body.titulo || '').trim()
   const horas = Number(body.horas)
-  const assigneeId = Number(body.assigneeClickupId) // uuid de perfil sem ClickUp vira NaN: cria sem responsável lá, com responsável aqui
   const dueDate = body.dataEscolhida
-  if (!listId) return { status: 400, error: 'Lista do ClickUp não informada.' }
+  const responsavel = UUID.test(body.responsavelProfileId || '') ? body.responsavelProfileId : null
+  if (!UUID.test(listId)) return { status: 400, error: 'Lista do cliente não informada.' }
   if (!nome) return { status: 400, error: 'Título é obrigatório.' }
   if (!(horas > 0)) return { status: 400, error: 'Horas estimadas inválidas.' }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate || '')) return { status: 400, error: 'Data de entrega inválida.' }
 
-  // Campos acessíveis na lista (inclui os herdados do space): opções ao vivo
-  let fields = []
-  try {
-    const r = await clickup('GET', `/list/${listId}/field`, ctx.token)
-    fields = r?.fields || []
-  } catch (e) {
-    console.warn('[atividades] não consegui ler campos da lista:', e?.message)
-  }
+  const [rl, rp] = await Promise.all([
+    sb(`/tarefas_listas?id=eq.${listId}&select=id,statuses,arquivada,dono_id`),
+    sb(`/profiles?id=eq.${ctx.user?.id}&select=name`),
+  ])
+  const lista = rl.ok && Array.isArray(rl.data) ? rl.data[0] : null
+  if (!lista || lista.arquivada || lista.dono_id) return { status: 400, error: 'Lista do cliente não informada.' }
 
-  const custom_fields = []
-  const clienteOpt = optionId(fields, CF.cliente, body.clienteNome)
-  if (clienteOpt) custom_fields.push({ id: CF.cliente, value: clienteOpt })
-  const tipoOpt = optionId(fields, CF.tipoTarefa, body.tipoTarefa)
-  if (tipoOpt) custom_fields.push({ id: CF.tipoTarefa, value: tipoOpt })
-  const difOpt = optionId(fields, CF.dificuldade, dificuldadePorHoras(horas))
-  if (difOpt) custom_fields.push({ id: CF.dificuldade, value: difOpt })
-  const depOpt = optionId(fields, CF.departamento, body.departamento)
-  if (depOpt) custom_fields.push({ id: CF.departamento, value: [depOpt] })
-
-  // Status: "a fazer" se a lista tiver; senão o padrão da lista
-  let status
-  try {
-    const l = await clickup('GET', `/list/${listId}`, ctx.token)
-    const st = (l?.statuses || []).find((s) => norm(s.status) === 'a fazer')
-    if (st) status = st.status
-  } catch { /* fica no status padrão */ }
+  // Status: "a fazer" se a lista tiver; senão o primeiro aberto
+  const statuses = [...(Array.isArray(lista.statuses) ? lista.statuses : [])].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
+  const st = statuses.find((s) => norm(s.key) === 'a fazer') || statuses.find((s) => s.tipo === 'open') || statuses[0] || { key: 'a fazer', tipo: 'open' }
 
   const descricao = [
     String(body.descricao || '').trim(),
@@ -352,49 +269,30 @@ async function actionCriar(body, ctx) {
     body.sobrecarga ? `Atenção: data escolhida ANTES da sugerida (sobrecarga de ${body.horasExcedentes || '?'}h). Justificativa: ${body.justificativa || 'não informada'}.` : '',
   ].filter((l, i) => l !== '' || i === 1).join('\n')
 
-  const payload = {
-    name: nome,
-    markdown_description: descricao,
-    assignees: Number.isFinite(assigneeId) && assigneeId > 0 ? [assigneeId] : [],
-    due_date: isoToMillis(dueDate),
-    due_date_time: false,
-    time_estimate: Math.round(horas * 3600000),
-    priority: PRIORIDADE[body.prioridade] || PRIORIDADE.normal,
-    custom_fields,
+  // Com data escolhida antes da sugerida, o início sugerido (dia em que o responsável fica
+  // livre) cai depois dela: limita à data escolhida (o ClickUp recusa início depois do vencimento).
+  const inicio = /^\d{4}-\d{2}-\d{2}$/.test(body.dataInicio || '') ? (body.dataInicio > dueDate ? dueDate : body.dataInicio) : null
+  const tarefa = {
+    lista_id: listId,
+    titulo: nome,
+    descricao,
+    status: st.key,
+    status_tipo: st.tipo || 'open',
+    prioridade: ['urgent', 'high', 'normal', 'low'].includes(body.prioridade) ? body.prioridade : 'normal',
+    responsaveis: responsavel ? [responsavel] : [],
+    data_inicio: inicio ? diaParaBanco(inicio) : null,
+    data_vencimento: diaParaBanco(dueDate),
+    estimativa_min: Math.round(horas * 60),
+    tipo_tarefa: body.tipoTarefa || null,
+    dificuldade: dificuldadePorHoras(horas),
+    departamento: body.departamento ? [body.departamento] : [],
+    posicao: Date.now(),
+    criado_por: ctx.user?.id || null,
+    criador_nome: (rp.ok && rp.data?.[0]?.name) || null,
   }
-  // Início depois do vencimento faz o ClickUp empurrar o vencimento para o
-  // início. Com data escolhida antes da sugerida, o início sugerido (dia em
-  // que o responsável fica livre) cai depois dela: limita à data escolhida.
-  if (/^\d{4}-\d{2}-\d{2}$/.test(body.dataInicio || '')) {
-    payload.start_date = isoToMillis(body.dataInicio > dueDate ? dueDate : body.dataInicio)
-    payload.start_date_time = false
-  }
-  if (status) payload.status = status
-
-  let task
-  let aviso = null
-  try {
-    task = await clickup('POST', `/list/${listId}/task`, ctx.token, payload)
-  } catch (e) {
-    // Token pessoal não consegue atribuir "guests" (OAUTH_023): cria sem
-    // responsável e avisa, em vez de perder a tarefa.
-    if (e?.code === 'OAUTH_023' && payload.assignees.length) {
-      task = await clickup('POST', `/list/${listId}/task`, ctx.token, { ...payload, assignees: [] })
-      aviso = 'ClickUp não permitiu atribuir o responsável por este token (usuário convidado). Atribua manualmente na tarefa.'
-    } else {
-      throw e
-    }
-  }
-  if (!custom_fields.length) aviso = [aviso, 'Campos Cliente/Tipo/Departamento não foram preenchidos (opções não encontradas na lista).'].filter(Boolean).join(' ')
-
-  // reflete no espelho (VertaTask + Capacidade) agora, sem esperar a sincronização
-  const mapas = await carregarMapas()
-  const esp = await espelharTarefaClickUp(task, mapas)
-  if (!esp.ok) console.warn('[atividades] espelho (criar):', esp.motivo)
-  else if (body.responsavelProfileId && !(assigneeId > 0)) {
-    // responsável sem ClickUp: fica só no espelho
-    await sb(`/tarefas_itens?id=eq.${esp.id}`, { method: 'PATCH', body: JSON.stringify({ responsaveis: [body.responsavelProfileId] }) })
-  }
+  const ins = await comoPessoa(ctx, '/tarefas_itens?select=id', { method: 'POST', body: JSON.stringify(tarefa) })
+  if (!ins.ok || !ins.data?.[0]?.id) throw new Error(erroSb(ins))
+  const tarefaId = ins.data[0].id
 
   // registro no histórico (service key)
   const row = {
@@ -403,10 +301,9 @@ async function actionCriar(body, ctx) {
     descricao: String(body.descricao || '').trim() || null,
     tipo_tarefa: body.tipoTarefa || null,
     departamento: body.departamento || null,
-    responsavel_profile_id: body.responsavelProfileId || null,
-    responsavel_clickup_id: Number.isFinite(assigneeId) && assigneeId > 0 ? assigneeId : null,
+    responsavel_profile_id: responsavel,
     horas_estimadas: horas,
-    prioridade: body.prioridade || 'normal',
+    prioridade: tarefa.prioridade,
     data_inicio_sugerida: body.dataInicio || null,
     data_sugerida: body.dataSugerida || null,
     data_escolhida: dueDate,
@@ -414,23 +311,19 @@ async function actionCriar(body, ctx) {
     horas_excedentes: body.horasExcedentes != null ? Number(body.horasExcedentes) : null,
     justificativa: body.justificativa || null,
     snapshot_carga: body.snapshot || null,
-    clickup_task_id: String(task.id),
-    clickup_task_url: task.url || `https://app.clickup.com/t/${task.id}`,
-    clickup_list_id: listId,
+    tarefa_id: tarefaId,
     status: 'criada',
-    aviso,
     created_by: ctx.user?.id || null,
   }
-  const ins = await sb('/atividades_planejadas', { method: 'POST', body: JSON.stringify(row) })
-  if (!ins.ok) console.warn('[atividades] falha ao gravar histórico:', ins.status, ins.data)
+  const reg = await sb('/atividades_planejadas', { method: 'POST', body: JSON.stringify(row) })
+  if (!reg.ok) console.warn('[atividades] falha ao gravar histórico:', reg.status, reg.data)
 
   return {
     data: {
-      taskId: String(task.id),
-      url: row.clickup_task_url,
-      aviso,
-      registro: ins.ok && Array.isArray(ins.data) ? ins.data[0] : null,
-      vertataskId: esp.ok ? esp.id : null,
+      tarefaId,
+      url: `/tarefas?tarefa=${tarefaId}`,
+      aviso: null,
+      registro: reg.ok && Array.isArray(reg.data) ? reg.data[0] : null,
     },
   }
 }
@@ -455,21 +348,16 @@ const EN = {
   'taskId inválido.': 'Invalid taskId.',
   'Horas inválidas (entre 0,25 e 200).': 'Invalid hours (between 0.25 and 200).',
   'Tipo de tarefa é obrigatório.': 'Task type is required.',
-  'folderId é obrigatório.': 'folderId is required.',
-  'Lista do ClickUp não informada.': 'ClickUp list is missing.',
+  'projectId é obrigatório.': 'projectId is required.',
+  'Lista do cliente não informada.': "The client's list is missing.",
+  'Tarefa não encontrada.': 'Task not found.',
   'Título é obrigatório.': 'Title is required.',
   'Data de entrega inválida.': 'Invalid due date.',
   'Falha ao ler as tarefas': 'Failed to read the tasks',
   'Pessoa sem perfil na Área do Cliente.': 'This person has no profile in the app.',
-  'ClickUp não permitiu atribuir o responsável por este token (usuário convidado). Atribua manualmente na tarefa.':
-    "ClickUp didn't allow assigning this person with this token (guest user). Assign them manually on the task.",
-  'Campos Cliente/Tipo/Departamento não foram preenchidos (opções não encontradas na lista).':
-    "The Client/Type/Department fields weren't filled (options not found in the list).",
 }
 function traduzir(req, s) {
   if (!s || typeof s !== 'string' || idiomaDe(req) !== 'en') return s
-  const opcao = s.match(/^A opção "(.+)" não existe no campo Tipo de tarefa desta lista do ClickUp\.$/)
-  if (opcao) return `The option "${opcao[1]}" doesn't exist in the Task type field of this ClickUp list.`
   let out = s
   for (const [pt, en] of Object.entries(EN)) out = out.split(pt).join(en)
   return out
@@ -504,7 +392,6 @@ export default async function handler(req, res) {
     return res.status(403).json({ error: { message: msg(req, { pt: 'Acesso restrito ao VertaTask.', en: 'Your access is limited to VertaTask.' }) } })
   }
 
-  // Config não depende do ClickUp: serve mesmo sem token (a UI usa pra defaults)
   if (action === 'config') {
     try {
       return res.status(200).json({ config: await carregarConfig() })
@@ -513,28 +400,15 @@ export default async function handler(req, res) {
     }
   }
 
-  // Disponibilidade também só lê o espelho (tarefas_*): não precisa do token do ClickUp
-  if (action === 'disponibilidade') {
-    try {
-      const out = await actionDisponibilidade(body)
-      if (out.error) return res.status(out.status || 400).json({ error: { message: traduzir(req, out.error) } })
-      return res.status(200).json(traduzirDados(req, out.data))
-    } catch (e) {
-      return res.status(502).json({ error: { message: e?.message || msg(req, { pt: 'Erro ao ler a carga', en: 'Error reading the workload' }) } })
-    }
-  }
-
-  const token = envClean('CLICKUP_API_TOKEN')
-  if (!token) return res.status(500).json({ error: { message: msg(req, { pt: 'CLICKUP_API_TOKEN não configurado.', en: 'CLICKUP_API_TOKEN isn\'t set.' }) } })
-  const teamId = envClean('CLICKUP_TEAM_ID') || DEFAULT_TEAM
-  const ctx = { token, teamId, user: auth.user }
+  const ctx = { user: auth.user, jwt: auth.jwt }
 
   try {
     let out
-    if (action === 'sugerir') out = await actionSugerir(body, ctx)
-    else if (action === 'carga') out = await actionCarga(body, ctx)
-    else if (action === 'listas') out = await actionListas(body, ctx)
-    else if (action === 'concluidas') out = await actionConcluidas(body, ctx)
+    if (action === 'disponibilidade') out = await actionDisponibilidade(body)
+    else if (action === 'sugerir') out = await actionSugerir(body)
+    else if (action === 'carga') out = await actionCarga(body)
+    else if (action === 'listas') out = await actionListas(body)
+    else if (action === 'concluidas') out = await actionConcluidas(body)
     else if (action === 'estimar') out = await actionEstimar(body, ctx)
     else if (action === 'tipar') out = await actionTipar(body, ctx)
     else if (action === 'criar') out = await actionCriar(body, ctx)
@@ -544,12 +418,6 @@ export default async function handler(req, res) {
     return res.status(200).json(traduzirDados(req, out.data))
   } catch (e) {
     const status = e?.status >= 400 && e?.status < 600 ? e.status : 502
-    const hint = e?.code === 'OAUTH_025' || e?.code === 'OAUTH_027'
-      ? msg(req, {
-        pt: ' O token do ClickUp (CLICKUP_API_TOKEN) parece inválido ou revogado: gere um novo em ClickUp → Configurações → Apps → API Token e atualize a variável na Vercel.',
-        en: ' The ClickUp token (CLICKUP_API_TOKEN) looks invalid or revoked: create a new one in ClickUp → Settings → Apps → API Token and update the variable on Vercel.',
-      })
-      : ''
-    return res.status(status).json({ error: { message: (e?.message || msg(req, { pt: 'Erro ao ler as tarefas', en: 'Error reading the tasks' })) + hint, code: e?.code || null } })
+    return res.status(status).json({ error: { message: e?.message || msg(req, { pt: 'Erro ao ler as tarefas', en: 'Error reading the tasks' }) } })
   }
 }

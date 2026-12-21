@@ -1,4 +1,4 @@
-// Cria uma tarefa no ClickUp a partir da página do cliente, passando pelo
+// Cria uma tarefa no VertaTask (que vai ao ClickUp pela outbox) a partir da página do cliente, passando pelo
 // mesmo fluxo do Planejador de Atividades (usePlanejador): responsável,
 // horas, data sugerida pela carga real e aprovação. Usado pelas sugestões do
 // playbook (vem pré-preenchido) e pelo botão "Tarefa" das ações rápidas.
@@ -40,7 +40,7 @@ export default function NovaTarefaClickUpModal({ project, sugestao = null, depen
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project.id, sugestao?.chave])
 
-  const semPasta = !project.clickupFolderId
+  const semPasta = pl.semPasta
   const f = pl.form
 
   return (
@@ -68,7 +68,7 @@ export default function NovaTarefaClickUpModal({ project, sugestao = null, depen
           <p className="text-xs text-rl-muted mt-1">{pl.criada.responsavel} · {t('hub.tarefa.entrega', { data: fmtLonga(pl.criada.data) })}</p>
           {pl.criada.aviso && <p className="text-xs text-rl-gold mt-2">{pl.criada.aviso}</p>}
           <div className="flex items-center gap-2 mt-4">
-            {pl.criada.url && <a href={pl.criada.url} target="_blank" rel="noreferrer" className="btn-secondary flex"><ExternalLink className="w-3.5 h-3.5" /> {t('hub.abrirClickup')}</a>}
+            {pl.criada.url && <a href={pl.criada.url} target="_blank" rel="noreferrer" className="btn-secondary flex"><ExternalLink className="w-3.5 h-3.5" /> {t('hub.tarefa.abrirVertaTask')}</a>}
             <button onClick={onClose} className="btn-primary">{t('comum.fechar')}</button>
           </div>
         </div>
@@ -103,7 +103,7 @@ export default function NovaTarefaClickUpModal({ project, sugestao = null, depen
                   {pl.listas.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
                 </select>
               ) : (
-                <input value={f.listId} onChange={(e) => pl.set('listId', e.target.value)} placeholder={pl.loadingListas ? t('hub.tarefa.carregandoListas') : t('hub.tarefa.idLista')} className={INPUT} />
+                <div className={INPUT + ' text-rl-muted'}>{pl.loadingListas ? t('hub.tarefa.carregandoListas') : '—'}</div>
               )}
               {pl.listasErro && <p className="text-2xs text-rl-red mt-1">{pl.listasErro}</p>}
             </div>

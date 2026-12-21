@@ -37,7 +37,7 @@ export default {
   },
   otimizacao: {
     informeMotivo: 'Informe o motivo da recusa.',
-    tarefaCriada: '{erro} A tarefa foi criada no ClickUp: {url}',
+    tarefaCriada: '{erro} A tarefa foi criada no VertaTask: {url}',
   },
   editor: {
     escrevaAqui: 'Escreva aqui…',

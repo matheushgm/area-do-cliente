@@ -8,7 +8,7 @@ export default {
   abas: {
     titulo: 'O que tem em cada aba',
     aprovar: 'Mudanças maiores, como aumentar a verba ou desligar um conjunto. O agente só faz depois do seu sim.',
-    fazer: 'Trabalho que precisa de uma pessoa, como criar um anúncio novo. Vira tarefa no ClickUp ou é dispensado.',
+    fazer: 'Trabalho que precisa de uma pessoa, como criar um anúncio novo. Vira tarefa no VertaTask ou é dispensado.',
     agente: 'O que o agente faz sozinho: o que falhou, o que ele vai executar e o que fez nos últimos 7 dias. O número vermelho conta só as falhas.',
     historico: 'Todas as decisões, com data e motivo. Daqui você também reabre uma que ainda não foi executada.',
   },
@@ -58,7 +58,7 @@ export default {
       titulo: 'As sugestões ficam em 4 abas',
       texto: 'Cada aba mostra quem precisa agir:',
       aprovar: 'o agente quer fazer uma mudança e precisa da sua autorização.',
-      fazer: 'precisa de uma pessoa do time. Você cria a tarefa no ClickUp.',
+      fazer: 'precisa de uma pessoa do time. Você cria a tarefa no VertaTask.',
       agente: 'o que ele faz sozinho e o que deu errado.',
       historico: 'tudo o que já foi decidido.',
       fim: 'Comece por Aprovar.',

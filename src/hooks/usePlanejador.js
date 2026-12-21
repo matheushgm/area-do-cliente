@@ -1,9 +1,9 @@
 // Fluxo do planejador de atividades (formulário → cálculo da data → comparação
-// com o time → aprovação → criação no ClickUp). Extraído da página para o
+// com o time → aprovação → criação no VertaTask, que leva ao ClickUp pela outbox). Extraído da página para o
 // layout poder mudar sem mexer em regra nenhuma.
 import { TIPO_PARA_DEPARTAMENTO } from '../lib/tiposTarefa'
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
-import { sugerirAtividade, listarListasClickUp, criarAtividade } from '../lib/atividades'
+import { sugerirAtividade, listarListasCliente, criarAtividade } from '../lib/atividades'
 import { hojeISO } from '../lib/atividadesCarga'
 import { DEPARTAMENTO_ALIAS_SQUAD } from '../lib/constants'
 import { t } from '../i18n'
@@ -37,26 +37,24 @@ const FORM_VAZIO = () => ({
  * @param {Array} p.squads        squads do AppContext
  * @param {object} p.config       configuração do cálculo (horas_por_tipo etc.)
  * @param {Function} p.showToast
- * @param {Function} [p.onCriada] callback após criar no ClickUp (recarregar histórico)
+ * @param {Function} [p.onCriada] callback após criar a tarefa (recarregar histórico)
  */
 export function usePlanejador({ projects, teamMembers, squads, config, showToast, onCriada }) {
+  // todo cliente: as listas vêm da pasta dele no VertaTask (tarefas_pastas.project_id)
   const clientes = useMemo(() => (projects || [])
-    .filter((p) => p.clickupFolderId || p.clickup_folder_id)
     .map((p) => ({
       id: p.id,
       nome: (p.companyName || p.company_name || '').trim(),
-      folderId: p.clickupFolderId || p.clickup_folder_id,
-      listId: p.clickupListId || p.clickup_list_id || null,
       squad: p.squad || null,
       status: p.status,
     }))
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), [projects])
 
+  // todo o time, com ou sem ClickUp: a chave é o id do perfil
   const responsaveis = useMemo(() => (teamMembers || [])
-    .filter((m) => Number(m.clickupUserId ?? m.clickup_user_id) > 0)
-    .map((m) => ({ id: m.id, nome: m.name, clickupId: Number(m.clickupUserId ?? m.clickup_user_id) || m.id, avatar: m.avatar, foto: m.foto_url || null })) // sem ClickUp: a chave é o uuid do perfil
-    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), [teamMembers])
-  const responsavelPorClickup = useMemo(() => new Map(responsaveis.map((r) => [r.clickupId, r])), [responsaveis])
+    .map((m) => ({ id: m.id, nome: m.name, avatar: m.avatar, foto: m.foto_url || null }))
+    .sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR')), [teamMembers])
+  const responsavelPorId = useMemo(() => new Map(responsaveis.map((r) => [r.id, r])), [responsaveis])
 
   // ── Formulário ─────────────────────────────────────────────────────────────
   const [form, setForm] = useState(FORM_VAZIO)
@@ -64,6 +62,7 @@ export function usePlanejador({ projects, teamMembers, squads, config, showToast
   const [listas, setListas] = useState([])
   const [listasErro, setListasErro] = useState(null)
   const [loadingListas, setLoadingListas] = useState(false)
+  const [semPasta, setSemPasta] = useState(false) // cliente sem pasta (ou sem lista) no VertaTask
 
   const set = useCallback((campo, valor) => {
     setForm((f) => ({ ...f, [campo]: valor }))
@@ -110,28 +109,31 @@ export function usePlanejador({ projects, teamMembers, squads, config, showToast
   }, [limparResultado])
 
   // Listas da pasta do cliente (a tarefa vai para "Geral" por padrão)
+  const clienteId = cliente?.id || null
   useEffect(() => {
-    if (!cliente?.folderId) { setListas([]); return }
+    setSemPasta(false)
+    if (!clienteId) { setListas([]); return }
     let cancelled = false
     setLoadingListas(true)
     setListasErro(null)
-    listarListasClickUp(cliente.folderId)
+    listarListasCliente(clienteId)
       .then((r) => {
         if (cancelled) return
         const ls = r?.listas || []
         setListas(ls)
+        setSemPasta(ls.length === 0)
         const geral = ls.find((l) => l.name.trim().toLowerCase() === 'geral') || ls[0]
-        setForm((f) => ({ ...f, listId: geral?.id || cliente.listId || '' }))
+        setForm((f) => ({ ...f, listId: geral?.id || '' }))
       })
       .catch((e) => {
         if (cancelled) return
         setListas([])
         setListasErro(e.message)
-        setForm((f) => ({ ...f, listId: cliente.listId || '' }))
+        setForm((f) => ({ ...f, listId: '' }))
       })
       .finally(() => { if (!cancelled) setLoadingListas(false) })
     return () => { cancelled = true }
-  }, [cliente?.folderId, cliente?.listId])
+  }, [clienteId])
 
   // Departamento + squad do cliente → responsável sugerido
   useEffect(() => {
@@ -154,7 +156,7 @@ export function usePlanejador({ projects, teamMembers, squads, config, showToast
     if (!silencioso) { ultimoVisivel.current = seq; setCalculando(true); setErroCalculo(null); setComparacao(null) }
     try {
       const r = await sugerirAtividade({
-        assignees: [responsavel.clickupId],
+        assignees: [responsavel.id],
         horas: horasNum,
         naoAntesDe: form.naoAntesDe || null,
         dataDesejada: dataForcada || null,
@@ -201,12 +203,12 @@ export function usePlanejador({ projects, teamMembers, squads, config, showToast
     setComparando(true)
     try {
       const r = await sugerirAtividade({
-        assignees: responsaveis.map((p) => p.clickupId),
+        assignees: responsaveis.map((p) => p.id),
         horas: horasNum,
         naoAntesDe: form.naoAntesDe || null,
       })
       const rows = (r?.resultados || [])
-        .map((res) => ({ pessoa: responsavelPorClickup.get(res.clickupUserId), resultado: res }))
+        .map((res) => ({ pessoa: responsavelPorId.get(res.chave), resultado: res }))
         .filter((x) => x.pessoa)
         .sort((a, b) => {
           const ea = a.resultado.sugestao?.entrega || '9999', eb = b.resultado.sugestao?.entrega || '9999'
@@ -218,7 +220,7 @@ export function usePlanejador({ projects, teamMembers, squads, config, showToast
     } finally {
       setComparando(false)
     }
-  }, [horasNum, responsaveis, form.naoAntesDe, responsavelPorClickup, showToast])
+  }, [horasNum, responsaveis, form.naoAntesDe, responsavelPorId, showToast])
 
   const escolherAlternativa = useCallback((row) => {
     setForm((f) => ({ ...f, responsavelId: row.pessoa.id }))
@@ -245,7 +247,6 @@ export function usePlanejador({ projects, teamMembers, squads, config, showToast
         tipoTarefa: form.tipo || null,
         departamento: form.dependeCliente ? 'Cliente' : (form.departamento || null),
         responsavelProfileId: responsavel.id,
-        assigneeClickupId: responsavel.clickupId,
         horas: horasNum,
         prioridade: form.prioridade,
         // data forçada: começa no 1º dia com folga até ela, não no dia em que o responsável fica livre
@@ -276,7 +277,7 @@ export function usePlanejador({ projects, teamMembers, squads, config, showToast
 
   return {
     form, set, setProjectId, setTipo, setResponsavelId,
-    clientes, responsaveis, responsavelPorClickup, listas, loadingListas, listasErro,
+    clientes, responsaveis, responsavelPorId, listas, loadingListas, listasErro, semPasta,
     cliente, responsavel, horasNum, formOk,
     TIPOS_TAREFA, DEPARTAMENTOS, PRIORIDADES, config,
     calculando, resultado, erroCalculo, sugerida, dataEscolhida, setDataEscolhida,

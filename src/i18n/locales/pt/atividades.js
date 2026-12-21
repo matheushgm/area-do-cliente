@@ -57,7 +57,6 @@ export default {
     sem_leitura: 'Sem leitura',
   },
   saude: {
-    semClickup: 'Sem ClickUp mapeado no perfil desta pessoa',
     naoLeu: 'Não consegui ler o ClickUp desta pessoa',
     zero: 'Zero tarefas abertas no ClickUp: confira o clickup_user_id no perfil',
     diasEstourados: { one: '{count} dia estourado', other: '{count} dias estourados' },
@@ -333,27 +332,21 @@ export default {
       titulo: 'Não consegui ler o ClickUp',
       tentarTitle: 'Tentar ler o ClickUp de novo',
     },
-    semClickup: {
-      titulo: 'Sem ClickUp mapeado',
-      dica: 'Preencha o usuário do ClickUp em Usuários para ler a agenda.',
-      naoAtribui: 'Sem ClickUp mapeado: não dá para atribuir uma tarefa',
-      nadaRecarregar: 'Sem ClickUp mapeado: nada para recarregar',
-    },
     semDiasUteis: 'Sem dias úteis no resumo desta pessoa',
-    lerDeNovo: 'Ler de novo as tarefas desta pessoa no ClickUp',
+    lerDeNovo: 'Ler de novo as tarefas desta pessoa',
   },
 
   // lista de atividades planejadas
   lista: {
     status: {
       forcada: 'Entrega forçada com sobrecarga',
-      criada: 'Criada no ClickUp',
-      erro: 'Erro ao criar no ClickUp',
+      criada: 'Criada no VertaTask',
+      erro: 'Erro ao criar a tarefa',
       planejada: 'Planejada',
     },
     grupos: {
-      erro: 'Com erro no ClickUp',
-      criada: 'Criadas no ClickUp',
+      erro: 'Com erro',
+      criada: 'Criadas no VertaTask',
       outras: 'Outras',
     },
     responsavelNaoIdentificado: 'Responsável não identificado',
@@ -375,7 +368,7 @@ export default {
   // painel de uma atividade planejada
   atividade: {
     badge: {
-      criada: 'Criada no ClickUp',
+      criada: 'Criada no VertaTask',
       erro: 'Erro ao criar',
     },
     naoInformado: 'não informado',
@@ -388,7 +381,7 @@ export default {
     propriedades: 'Propriedades',
     prop: {
       cliente: 'Cliente',
-      lista: 'Lista',
+      tarefa: 'Tarefa',
       tipo: 'Tipo',
       departamento: 'Departamento',
       responsavel: 'Responsável',
@@ -400,13 +393,11 @@ export default {
       criadaPor: 'Criada por',
     },
     clienteNaoIdentificado: 'cliente não identificado',
-    idListaTitle: 'ID da lista no ClickUp',
-    id: 'ID {id}',
     semResponsavelMinusc: 'sem responsável',
     naoCoube: 'não coube no horizonte',
     forcada: 'forçada',
     autorNaoIdentificado: 'autor não identificado',
-    abrirTarefaTitle: 'Abrir a tarefa no ClickUp',
+    abrirTarefaTitle: 'Abrir a tarefa no VertaTask',
     abrirTarefa: 'Abrir tarefa',
     naoCriada: 'tarefa não criada',
     semLink: 'sem link',
@@ -494,8 +485,8 @@ export default {
     fecharPainel: 'Fechar painel',
     fecharEsc: 'Fechar (Esc)',
     toast: {
-      estimativa: 'Estimativa de {nome} salva no ClickUp',
-      tipo: '{nome}: tipo "{tipo}"{horas} salvo no ClickUp',
+      estimativa: 'Estimativa de {nome} salva',
+      tipo: '{nome}: tipo "{tipo}"{horas} salvo',
     },
   },
 }

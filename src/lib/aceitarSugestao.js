@@ -1,10 +1,10 @@
-// Aceitar uma sugestão da central de Otimizações cria a atividade no ClickUp do
-// cliente sem abrir modal. É o mesmo caminho do planejador (lista "Geral" da
+// Aceitar uma sugestão da central de Otimizações cria a tarefa no VertaTask do
+// cliente sem abrir modal (vai ao ClickUp pela outbox). É o mesmo caminho do planejador (lista "Geral" da
 // pasta, responsável pelo departamento no squad, data pela carga real do time),
 // só que com os padrões da própria sugestão: tipo, horas, prioridade e o
 // briefing em markdown (já com o caminho e o link do gerenciador). O título e o
 // briefing saem no idioma de quem aceita: o motor gera no idioma da tela.
-import { sugerirAtividade, listarListasClickUp, criarAtividade } from './atividades'
+import { sugerirAtividade, listarListasCliente, criarAtividade } from './atividades'
 import { hojeISO } from './atividadesCarga'
 import { PRIORIDADE_CLICKUP } from './playbookSugestoes'
 import { TIPO_PARA_DEPARTAMENTO } from '../hooks/usePlanejador'
@@ -14,46 +14,36 @@ import { t } from '../i18n'
 // No squad da Área do Cliente o departamento de tecnologia ainda tem outro nome
 const DEPARTAMENTO_ALIAS_SQUAD = { 'Tecnologia': 'Automação / Integração' }
 
-// Listas "Geral" por pasta (uma chamada ao ClickUp por cliente, não por aceite)
+// Listas da pasta do cliente no VertaTask (uma leitura por cliente, não por aceite).
+// Cliente sem pasta não fica em cache: a pasta pode ser ligada depois.
 const listasCache = new Map()
-async function listaGeral(folderId, listaPadrao) {
-  if (!listasCache.has(folderId)) {
-    try {
-      const r = await listarListasClickUp(folderId)
-      listasCache.set(folderId, r?.listas || [])
-    } catch (e) {
-      if (listaPadrao) return listaPadrao
-      throw e
-    }
-  }
-  const ls = listasCache.get(folderId)
-  const geral = ls.find((l) => l.name.trim().toLowerCase() === 'geral') || ls[0]
-  return geral?.id || listaPadrao || null
+async function listasDoCliente(projectId) {
+  if (listasCache.has(projectId)) return listasCache.get(projectId)
+  const ls = (await listarListasCliente(projectId))?.listas || []
+  if (ls.length) listasCache.set(projectId, ls)
+  return ls
 }
 
 // Responsável: quem o squad do cliente designou ao departamento do tipo; se o
-// squad não define, quem está aceitando (desde que tenha ClickUp vinculado).
+// squad não define, quem está aceitando.
 function escolherResponsavel({ departamento, projeto, squads, teamMembers, user }) {
-  const comClickup = (teamMembers || []).filter((m) => Number(m.clickupUserId ?? m.clickup_user_id) > 0)
+  const time = teamMembers || []
   const squad = (squads || []).find((s) => String(s.id) === String(projeto.squad))
   const asg = squad?.department_assignments || squad?.departmentAssignments || {}
   const profileId = asg[departamento] || asg[DEPARTAMENTO_ALIAS_SQUAD[departamento]] || null
-  const membro = comClickup.find((m) => m.id === profileId) || comClickup.find((m) => m.id === user?.id) || null
-  return membro
-    ? { id: membro.id, nome: membro.name, clickupId: Number(membro.clickupUserId ?? membro.clickup_user_id), doSquad: membro.id === profileId }
-    : null
+  const membro = time.find((m) => m.id === profileId) || time.find((m) => m.id === user?.id) || null
+  return membro ? { id: membro.id, nome: membro.name, doSquad: membro.id === profileId } : null
 }
 
 /**
- * Cria a tarefa no ClickUp para a sugestão aceita.
- * @returns {Promise<{taskId:string,url:string,registro:object|null,aviso?:string,responsavel:string,data:string,titulo:string}>}
+ * Cria a tarefa no VertaTask para a sugestão aceita.
+ * @returns {Promise<{tarefaId:string,url:string,registro:object|null,aviso?:string,responsavel:string,data:string,titulo:string}>}
  * Lança Error com mensagem legível quando não dá pra criar (sem pasta, sem responsável…).
  */
 export async function criarTarefaDaSugestao({ sug, projeto, squads, teamMembers, user, config }) {
-  const folderId = projeto?.clickupFolderId || projeto?.clickup_folder_id
-  if (!folderId) throw new Error(t('otimizacoes.erros.semPasta'))
-  const listId = await listaGeral(folderId, projeto.clickupListId || projeto.clickup_list_id || null)
-  if (!listId) throw new Error(t('otimizacoes.erros.semLista'))
+  const ls = projeto?.id ? await listasDoCliente(projeto.id) : []
+  if (!ls.length) throw new Error(t('otimizacoes.erros.semPasta'))
+  const listId = (ls.find((l) => l.name.trim().toLowerCase() === 'geral') || ls[0]).id
 
   const tipo = sug.tipo || 'Otimização'
   const departamento = TIPO_PARA_DEPARTAMENTO[tipo] || 'Gestor de tráfego'
@@ -61,7 +51,7 @@ export async function criarTarefaDaSugestao({ sug, projeto, squads, teamMembers,
   if (!resp) throw new Error(t('otimizacoes.erros.semResponsavel', { departamento }))
 
   const horas = Number(sug.horas ?? config?.horas_por_tipo?.[tipo] ?? 1)
-  const calc = await sugerirAtividade({ assignees: [resp.clickupId], horas, naoAntesDe: hojeISO() })
+  const calc = await sugerirAtividade({ assignees: [resp.id], horas, naoAntesDe: hojeISO() })
   const res = calc?.resultados?.[0]
   const entrega = res?.sugestao?.entrega
   if (!res || !entrega) throw new Error(calc?.erros?.[0]?.error || t('otimizacoes.erros.semData'))
@@ -76,7 +66,6 @@ export async function criarTarefaDaSugestao({ sug, projeto, squads, teamMembers,
     tipoTarefa: tipo,
     departamento,
     responsavelProfileId: resp.id,
-    assigneeClickupId: resp.clickupId,
     horas,
     prioridade: PRIORIDADE_CLICKUP[sug.prioridade] || 'normal',
     dataInicio: res.sugestao?.inicio || null,
@@ -91,8 +80,8 @@ export async function criarTarefaDaSugestao({ sug, projeto, squads, teamMembers,
 }
 
 /**
- * Aceitar uma sugestão: cria a tarefa no ClickUp e grava a decisão com o link
- * dela. Se o ClickUp falhar (sem pasta, sem responsável…), a decisão é gravada
+ * Aceitar uma sugestão: cria a tarefa no VertaTask e grava a decisão com o id
+ * dela. Se a criação falhar (sem pasta, sem responsável…), a decisão é gravada
  * mesmo assim, com o motivo em `execucao_log`, e quem chama oferece "criar
  * tarefa" para tentar de novo. É o caminho único da Central de Otimizações e do
  * painel do dashboard.
@@ -106,7 +95,7 @@ export async function criarTarefaDaSugestao({ sug, projeto, squads, teamMembers,
  */
 export async function aceitarComTarefa({ sug, projeto, ctx, gravarDecisao }) {
   // O que o gestor de tráfego do Escritório executa (sozinho ou depois de aprovado)
-  // vai direto pra fila dele, sem tarefa no ClickUp: aceitar aqui já é a aprovação.
+  // vai direto pra fila dele, sem tarefa: aceitar aqui já é a aprovação.
   // linhaDecisao grava execucao_status = 'pendente' e a rodada de hora em hora executa.
   if (modoDoAgente(sug) !== 'manual') {
     const decisao = await gravarDecisao(sug, 'aceita', {})
@@ -119,7 +108,7 @@ export async function aceitarComTarefa({ sug, projeto, ctx, gravarDecisao }) {
   try {
     decisao = await gravarDecisao(sug, 'aceita', {
       extra: tarefa
-        ? { clickup_task_id: tarefa.taskId, clickup_task_url: tarefa.url, atividade_id: tarefa.registro?.id || null }
+        ? { tarefa_id: tarefa.tarefaId, atividade_id: tarefa.registro?.id || null }
         : { execucao_log: { erro_tarefa: erroTarefa } },
     })
   } catch (e) {
