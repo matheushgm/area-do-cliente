@@ -2161,8 +2161,8 @@ do ClickUp são outra coisa e continuam.
   sincronização; um caminho relativo ele troca por um ícone genérico (conferido em 21/12/2026) e a imagem sumiria daqui. Regras
   puras em `src/lib/imagensTexto.js` (self-check `node scripts/imagens_texto.check.mjs [textos.json]`, que também confere a ida e
   volta pelo editor). No editor é o nó `ImagemNode` (transformador `IMAGEM` em `markdownConfig.js`; enquanto sobe, fica esmaecida
-  com um `blob:` que não vai para o Markdown); na leitura, `ImagemNoTexto` troca `…/vt-anexo/…` pelo link assinado e mostra
-  qualquer imagem que não carrega (as antigas do ClickUp, com link vencido) como link com o nome. `/vt-anexo/*` é rota do app
+  com um `blob:` que não vai para o Markdown); na leitura, `ImagemNoTexto` troca `…/vt-anexo/…` pelo link assinado, abre a
+  pré-visualização dos anexos (`AnexoPreview`) no clique (no editor o clique só seleciona) e mostra qualquer imagem que não carrega (as antigas do ClickUp, com link vencido) como link com o nome. `/vt-anexo/*` é rota do app
   (`AbrirImagem`, com login; vale também para o restrito) que assina e redireciona: é o que abre ao clicar na imagem no ClickUp. O
   `vercel.json` tem uma regra própria para ela, porque a geral só manda ao app caminho sem ponto. No comentário enviado ao
   ClickUp a imagem vira "📎 nome" (`imagensParaTexto`); o link público da lista assina só as imagens que são anexo da tarefa.
