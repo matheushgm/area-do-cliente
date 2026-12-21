@@ -217,6 +217,8 @@ export default {
       checkoutPagamentoTip: 'Pagamentos adicionados ÷ checkouts iniciados.',
       pagamentoCompra: 'Pagamento→Compra',
       pagamentoCompraTip: 'Compras ÷ pagamentos adicionados.',
+      checkoutCompra: 'Checkout→Compra',
+      checkoutCompraTip: 'Compras ÷ checkouts iniciados.',
       // Metas do funil de e-commerce da Calculadora de ROI (migration 166)
       meta: 'Meta {valor}',
       metaOk: 'Dentro da meta da Calculadora de ROI ({valor}).',
@@ -488,6 +490,8 @@ export default {
       checkoutPagamentoTip: 'Payment info added ÷ checkouts initiated.',
       pagamentoCompra: 'Payment→Purchase',
       pagamentoCompraTip: 'Purchases ÷ payment info added.',
+      checkoutCompra: 'Checkout→Purchase',
+      checkoutCompraTip: 'Purchases ÷ checkouts initiated.',
       // E-commerce funnel targets from the ROI Calculator (migration 166)
       meta: 'Target {valor}',
       metaOk: 'Within the ROI Calculator target ({valor}).',
