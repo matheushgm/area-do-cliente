@@ -2023,6 +2023,14 @@ do ClickUp são outra coisa e continuam.
   Por isso `moverTarefa` recusa (`status_incompativel`, nada gravado) quando alguma das que mudam de lista tem status que a
   lista nova não tem, e a tela explica. Testado em 24/11 com tarefas de teste da Revenue Lab (Geral → Social Media) e o push
   da branch rodando local: subtarefa na mãe nova, mesma lista e status, status editável depois; tarefas de teste apagadas.
+- **Converter em subtarefa / em tarefa (2026-12-21, pedido do Matheus):** no menu ⋯ e no clique direito. Tarefa de topo ganha
+  "Converter em subtarefa" (busca da mãe igual à das Relações; mãe de outra lista leva a tarefa para lá, como o arrastar);
+  subtarefa ganha "Converter em tarefa" (fica na mesma lista). Os dois passam pelo `mudarPai` do `AreaTarefas` (com Desfazer);
+  `moverTarefa` recusa mãe que é subtarefa dela (`maeDescendente`). **No ClickUp, subtarefa não vira tarefa pela API:** o
+  `PUT /task {parent: null}` responde 200 e mantém o pai, e o `home_list` da v3 só move tarefa de topo (conferido em 21/12/2026).
+  Por isso o push (`recriarComoTarefa` em `api/_tarefas_push_core.js`) recria a tarefa lá: a nova recebe os campos, o
+  checklist e os anexos, as subtarefas passam para ela, as relações voltam à fila e a antiga é apagada. Comentários e
+  histórico do ClickUp ficam só no VertaTask. Testado em 21/12 pelo push local com tarefas de teste da Revenue Lab (apagadas).
 - **Desfazer por 10 s (2026-11-23, pedido do Matheus):** concluir, excluir, arquivar e mudar ou tirar a data de
   início/vencimento (na linha, no painel, no Quadro, Calendário e Gantt, e na edição em massa) mostram um aviso no rodapé com
   **Desfazer** e a contagem (`src/components/Tarefas/Desfazer.jsx`, `useDesfazer` no `AreaTarefas`). Concluir e datas gravam

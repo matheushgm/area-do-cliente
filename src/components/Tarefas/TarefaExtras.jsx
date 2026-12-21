@@ -1,12 +1,12 @@
 // Extras do painel da tarefa no VertaTask: relações entre tarefas,
 // histórico de atividade e seguir/deixar de seguir.
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
-import { Bell, BellOff, Loader2, MoreHorizontal, LayoutTemplate, Trash2, History, Archive, ArchiveRestore, Link2, ExternalLink, Pencil, Copy, FolderInput, ChevronLeft } from 'lucide-react'
+import { Bell, BellOff, Loader2, MoreHorizontal, LayoutTemplate, Trash2, History, Archive, ArchiveRestore, Link2, ExternalLink, Pencil, Copy, FolderInput, ChevronLeft, CornerDownRight, CornerLeftUp, Search } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { fmtDataHora, fmtDataNumerica, rotuloStatus, rotuloPrioridade } from '../../lib/tarefas'
 import { useI18n } from '../../i18n'
 import { Popover, ItemMenu, ListasBusca, FOCO } from './Campos'
-import { ListaRelacoes } from './SecoesTarefa'
+import { ListaRelacoes, Achado } from './SecoesTarefa'
 import { useBuscaRelacao } from '../../hooks/useBuscaRelacao'
 
 // ── Relações ────────────────────────────────────────────────────────────────
@@ -161,14 +161,26 @@ function ItensMenuTarefa({ item, user, acoes, fechar }) {
   // mover de lista: só tarefa de topo (a subtarefa vai junto com o pai)
   const podeMover = !!(acoes.moverLista && acoes.gruposListas?.length && !item.parent_id)
   const [movendo, setMovendo] = useState(false)
+  const [escolhendoMae, setEscolhendoMae] = useState(false)
+  const voltar = (titulo, fn) => (
+    <div className="flex items-center gap-1 h-9 px-1.5 border-b border-ln-ink/5">
+      <button type="button" onClick={() => fn(false)} className={`ln-iconbtn !w-6 !h-6 ${FOCO}`} aria-label={t('comum.voltar')} title={t('comum.voltar')}><ChevronLeft className="w-3.5 h-3.5" /></button>
+      <span className="text-13 text-ln-t1 font-medium">{titulo}</span>
+    </div>
+  )
   if (movendo) {
     return (
       <>
-        <div className="flex items-center gap-1 h-9 px-1.5 border-b border-ln-ink/5">
-          <button type="button" onClick={() => setMovendo(false)} className={`ln-iconbtn !w-6 !h-6 ${FOCO}`} aria-label={t('comum.voltar')} title={t('comum.voltar')}><ChevronLeft className="w-3.5 h-3.5" /></button>
-          <span className="text-13 text-ln-t1 font-medium">{t('tarefaPainel.menu.moverPara')}</span>
-        </div>
+        {voltar(t('tarefaPainel.menu.moverPara'), setMovendo)}
         <ListasBusca grupos={acoes.gruposListas} valor={item.lista_id} desabilitada={item.lista_id} onEscolher={(id) => { fechar(); acoes.moverLista(item, id) }} />
+      </>
+    )
+  }
+  if (escolhendoMae) {
+    return (
+      <>
+        {voltar(t('tarefaPainel.menu.subtarefaDe'), setEscolhendoMae)}
+        <EscolherMae item={item} membrosMap={acoes.membrosMap} onEscolher={(pai) => { fechar(); acoes.converterSubtarefa(item, pai) }} />
       </>
     )
   }
@@ -189,6 +201,8 @@ function ItensMenuTarefa({ item, user, acoes, fechar }) {
         {total > 0 && <span className="text-2xs text-ln-t4 tabular" title={t('tarefaPainel.menu.seguindo', { count: total })}>{total}</span>}
       </ItemMenu>
       {podeMover && <ItemMenu onClick={() => setMovendo(true)}><FolderInput className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.moverLista')}</ItemMenu>}
+      {acoes.converterSubtarefa && !item.parent_id && <ItemMenu onClick={() => setEscolhendoMae(true)}><CornerDownRight className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.converterSubtarefa')}</ItemMenu>}
+      {acoes.converterTarefa && item.parent_id && <ItemMenu onClick={rodar(acoes.converterTarefa)}><CornerLeftUp className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.converterTarefa')}</ItemMenu>}
       {acoes.duplicar && <ItemMenu onClick={rodar(acoes.duplicar)}><Copy className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.duplicar')}</ItemMenu>}
       {acoes.salvarTemplate && <ItemMenu onClick={rodar(acoes.salvarTemplate)}><LayoutTemplate className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.salvarTemplate')}</ItemMenu>}
       {acoes.historico && <ItemMenu onClick={rodar(acoes.historico)}><History className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.historicoSync')}</ItemMenu>}
@@ -202,6 +216,37 @@ function ItensMenuTarefa({ item, user, acoes, fechar }) {
 }
 
 const LARGURA_MENU = 264
+
+/** Busca da tarefa-mãe do "Converter em subtarefa": a mesma busca das Relações (título, link ou
+ *  ID; "Só deste cliente" ligado), sem a própria tarefa. */
+function EscolherMae({ item, membrosMap, onEscolher }) {
+  const { t } = useI18n()
+  const { buscar, escopo, placeholder } = useBuscaRelacao({ tarefaId: item.id })
+  const [q, setQ] = useState('')
+  const [achados, setAchados] = useState([])
+  useEffect(() => {
+    if (q.trim().length < 2) { setAchados([]); return undefined } // eslint-disable-line react-hooks/set-state-in-effect
+    let vivo = true
+    const h = setTimeout(async () => { const r = await buscar(q.trim()); if (vivo) setAchados(r || []) }, 250)
+    return () => { vivo = false; clearTimeout(h) }
+  }, [q, buscar])
+  return (
+    <div className="p-1.5 flex flex-col gap-1.5">
+      <div className="ln-input !h-8 flex items-center gap-1.5">
+        <Search className="w-3.5 h-3.5 text-ln-t4" />
+        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="flex-1 min-w-0 bg-transparent outline-none text-xs" />
+      </div>
+      {escopo && (
+        <label className="self-start inline-flex items-center gap-1.5 text-2xs text-ln-t3 cursor-pointer select-none">
+          <input type="checkbox" checked={escopo.ativo} onChange={escopo.alternar} className="accent-[rgb(var(--ln-accent))]" />
+          {escopo.rotulo}
+        </label>
+      )}
+      {achados.map((a) => <Achado key={a.id} a={a} membrosMap={membrosMap} onEscolher={() => onEscolher(a)} />)}
+      {q.trim().length >= 2 && !achados.length && <p className="px-2 text-xs text-ln-t4">{t('tarefaPainel.busca.nadaEncontrado')}</p>}
+    </div>
+  )
+}
 
 /** Botão ⋯ do painel da tarefa com o menu de ações. */
 export function MenuTarefa({ item, user, acoes }) {

@@ -79,7 +79,7 @@ export function IconeRelacao({ rotulo, tamanho = 'w-3.5 h-3.5' }) {
  * Resultado da busca de relação. Com contexto (buscaRelacao.js): cliente › lista, "↳ pai", status,
  * vencimento e responsáveis numa 2ª linha; sem ele (templates), só o título.
  */
-function Achado({ a, membrosMap, onEscolher }) {
+export function Achado({ a, membrosMap, onEscolher }) {
   const { t } = useI18n()
   const temContexto = a.lista || a.pai || a.status
   if (!temContexto) return (
