@@ -237,6 +237,8 @@ export default function CRMPublico() {
   const [crm,         setCRM]         = useState(null)
   const [loading,     setLoading]     = useState(true)
   const [notFound,    setNotFound]    = useState(false)
+  const [versao,      setVersao]      = useState(null)   // updated_at lido: trava de versão ao gravar
+  const [conflito,    setConflito]    = useState(false)
   const [draggingId,  setDraggingId]  = useState(null)
   const [stageModal,  setStageModal]  = useState(null)
 
@@ -244,7 +246,7 @@ export default function CRMPublico() {
     async function load() {
       const { data, error } = await supabase
         .from('projects_v2')
-        .select('id, company_name, crm_data')
+        .select('id, company_name, crm_data, updated_at')
         .eq('client_share_token', token)
         .single()
 
@@ -253,6 +255,7 @@ export default function CRMPublico() {
       setProjectId(data.id)
       setCompanyName(data.company_name)
       setCRM(initCRM(data.crm_data))
+      setVersao(data.updated_at)
       setLoading(false)
     }
     load()
@@ -260,11 +263,19 @@ export default function CRMPublico() {
 
   const save = useCallback(async (next) => {
     setCRM(next)
-    await supabase
+    // Só grava se ninguém (o time, pelo módulo interno) gravou desde a leitura; senão relê e avisa,
+    // em vez de devolver o CRM inteiro por cima do que o outro mudou.
+    const { data } = await supabase
       .from('projects_v2')
       .update({ crm_data: next })
       .eq('id', projectId)
-  }, [projectId])
+      .eq('updated_at', versao)
+      .select('updated_at')
+    if (data?.length) { setVersao(data[0].updated_at); setConflito(false); return }
+    const { data: atual } = await supabase.from('projects_v2').select('updated_at, crm_data').eq('id', projectId).single()
+    if (atual) { setVersao(atual.updated_at); setCRM(initCRM(atual.crm_data)) }
+    setConflito(true)
+  }, [projectId, versao])
 
   function handleSaveStage(data) {
     if (stageModal && stageModal !== 'new') {
@@ -332,6 +343,7 @@ export default function CRMPublico() {
       </div>
 
       <div className="px-6 py-6 space-y-6">
+        {conflito && <p role="alert" className="rounded-xl border border-rl-red/30 bg-rl-red/10 px-4 py-3 text-sm text-rl-red">{t('crmPublico.conflito')}</p>}
         {/* Metrics */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {metrics.map(({ cat, count, valor }) => (

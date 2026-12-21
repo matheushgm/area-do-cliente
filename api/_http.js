@@ -166,7 +166,9 @@ export function filtroDias(url) {
   let de = dia(url.searchParams.get('de'))
   const ate = dia(url.searchParams.get('ate'))
   if (!de && Number.isFinite(diasRaw) && diasRaw > 0) {
-    const d = new Date(); d.setUTCDate(d.getUTCDate() - Math.min(diasRaw, 3650)); de = iso(d)
+    // hoje = dia de São Paulo, o mesmo do cache do navegador (dashCache.isoHoje)
+    const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+    const d = new Date(hoje + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - Math.min(diasRaw, 3650)); de = iso(d)
   }
   return { de, ate, qs: (de ? `&day=gte.${de}` : '') + (ate ? `&day=lt.${ate}` : '') }
 }

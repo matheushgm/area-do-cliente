@@ -183,9 +183,9 @@ export function ltvBreakdown(project) {
     }
   }
 
-  // Modelo mensal de cobrança: cada 30 dias = nova cobrança.
-  // Mês 1 cobrado no dia 0 (assinatura).
-  const cobrancasNominais = Math.max(1, Math.floor(days / 30) + 1)
+  // Modelo mensal de cobrança: uma por mês (30,4375 dias, a mesma régua de activeMonths; com
+  // 30 um contrato de 1 ano dava 13 cobranças). Mês 1 cobrado no dia 0 (assinatura).
+  const cobrancasNominais = Math.max(1, Math.floor(days / 30.4375) + 1)
 
   // ── Programa de Aceleração + Parcelado (duração editável, fallback 3x).
   if (isAceleracao) {

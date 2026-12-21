@@ -87,6 +87,7 @@ export default {
   upsellObs: 'Upsell Notes',
   upsellObsPlaceholder: 'Describe which services could be added later...',
   erros: {
+    envio: 'Could not create the client ({erro}). Nothing was lost: check the data and try again.',
     businessType: 'Select the business type',
     companyName: 'Company name is required',
     cnpj: 'CNPJ is required',

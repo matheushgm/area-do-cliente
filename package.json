@@ -17,8 +17,6 @@
   },
   "dependencies": {
     "@jaeungkim/gantt-chart": "1.7.0",
-    "@lexical/code": "^0.52.0",
-    "@lexical/html": "^0.52.0",
     "@lexical/link": "^0.52.0",
     "@lexical/list": "^0.52.0",
     "@lexical/markdown": "^0.52.0",
@@ -29,7 +27,6 @@
     "@lexical/utils": "^0.52.0",
     "@supabase/supabase-js": "^2.99.0",
     "@vercel/functions": "^3.13.0",
-    "chart.js": "^4.5.1",
     "html2canvas": "^1.4.1",
     "lexical": "^0.52.0",
     "lucide-react": "^0.441.0",

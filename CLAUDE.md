@@ -27,7 +27,9 @@ npm run lint:fix   # ESLint com autocorreção automática
 npm run format     # Prettier em src/
 ```
 
-Não há testes automatizados. ESLint 9 (flat config) + Prettier estão configurados — ver `eslint.config.js` e `.prettierrc`.
+Não há testes automatizados além dos self-checks `scripts/*.check.mjs` (regras puras; o GitHub Actions roda todos no PR desde
+18/12/2026, junto com o lint). Regra nova sensível (auth, dinheiro, datas, sincronização) ganha um check. ESLint 9 (flat config) +
+Prettier estão configurados — ver `eslint.config.js` e `.prettierrc`.
 
 ## ClickUp
 
@@ -274,15 +276,23 @@ Todo o estado da aplicação vive em `src/context/AppContext.jsx`. Ele expõe:
   ganha id antes de entrar no estado (`comIds`). Falha ou conflito ao gravar aparece num aviso vermelho em qualquer
   tela (`avisoGravacao`, desenhado no `AppLayout`; textos `comum.gravacaoErro`/`gravacaoConflito`).
 - **Tabelas filhas em lista** (personas, ofertas, criativos, google_ads, landing_pages, produtos, attachments): `gravarLista`
-  faz upsert por id e apaga **só os ids que saíram da lista desde a versão de onde a edição partiu** (`basePendente`).
+  grava **só os itens que mudaram desde a versão de onde a edição partiu** (`basePendente`; regra pura `mudancasDaLista` em
+  `src/lib/gravarLista.js`, self-check `node scripts/gravar_lista.check.mjs`) e apaga só os ids que saíram dela. Até 18/12/2026
+  ia a lista inteira, e a cópia velha de um item que um colega editou nesse meio tempo voltava por cima da edição dele
+  (as tabelas filhas não têm realtime). Item novo ganha `created_at` na ordem do array; item alterado mantém o seu.
   Era delete de tudo + insert da cópia local, que apagava o que um colega criou depois de esta aba abrir e, com o
   insert falhando, deixava o projeto sem nada. `created_at` segue a ordem do array e a leitura ordena por ele.
   `campaign_plans` regrava a linha mais recente e só depois apaga as outras.
-- **Central x link do cliente:** patch com `debriefing`, `lp_central` ou `copy_aprovacoes` (`JSONB_CONCORRENTES`) só
+- **Central x link do cliente:** patch com `debriefing`, `lp_central`, `copy_aprovacoes` ou `crm_data` (`JSONB_CONCORRENTES`; o
+  CRM entrou em 18/12/2026, e o `/crm/:token` do cliente também só grava na versão lida, senão relê e avisa) só
   grava se a linha ainda estiver no `updated_at` que a aba conhece (`maisNova(versoes, base)`); senão grava o resto do
   patch, fica com o JSONB do banco e avisa para refazer. As funções de aprovação (`anuncios-aprovacao`,
   `copy-aprovacao`) fazem o mesmo com `patchProjetoNaVersao` de `api/_http.js` e, no conflito, releem e decidem de novo.
-- **Race condition:** `pendingWrites` ref contador — o listener de realtime ignora eventos enquanto há escritas locais pendentes
+- **Realtime x escrita local (18/12/2026):** o `UPDATE` aplica a linha do evento e põe por cima o que esta aba ainda não gravou
+  (`patchesPendentes`), então o eco da leva anterior não devolve o campo ao texto velho enquanto a pessoa digita, e os eventos
+  dos outros clientes nunca são descartados (até 18/12 `pendingWrites > 0` jogava todos fora). Evento com `errors` (linha acima de
+  1 MB: o Supabase manda só os campos pequenos) é ignorado, senão zeraria `debriefing` e `links`. O `INSERT` pula id que já está no
+  estado (eco do `addProject`). Fechar a aba com patch no debounce ou gravação em curso pergunta antes (`beforeunload`).
 - **Realtime granular:** listener em `projects_v2` usa handlers separados por evento (`INSERT`/`UPDATE`/`DELETE`), atualizando apenas o registro afetado no state local. No `UPDATE` as chaves montadas das tabelas filhas (`CHAVES_RELACAO`) e o `_completo` ficam como estavam. Mudanças em tabelas filhas (personas, criativos, etc.) **não** disparam realtime — são refletidas apenas via escrita local imediata.
 - **Aliases camelCase:** `assembleProject()` em AppContext expõe tanto os campos snake_case do DB quanto aliases camelCase (ex: `company_name` + `companyName`) para compatibilidade com os componentes existentes.
 
@@ -814,7 +824,10 @@ mas o portal ainda só renderiza leitura, o botão fica desabilitado "em breve")
   `user_email = portal:<share_id>`. `moduleLevels(m)` em `portalModules.js` diz quais níveis
   cada módulo aceita (sem `levels` = só `view`).
 - Os links públicos por `client_share_token` e o login por e-mail de `criativos_users`
-  continuam existindo; o portal só centraliza.
+  continuam existindo; o portal só centraliza. **Limites do `criativos-public` (18/12/2026, migration 182):** 8 senhas erradas em
+  15 min por projeto + IP (gravadas em `portal_login_attempts`, a mesma tabela do portal) → 429; `TETO_GERACOES_DIA` (40) gerações
+  por dia por projeto, contadas em `criativos_uso` (uma linha por `generate`; só a chave de serviço lê e grava). Sem a tabela o
+  teto não vale (a leitura volta vazia).
 - **Portal como lugar único do cliente (2026-11-22, branch `portal-cliente`).** Três módulos novos
   no topo do menu (`DIA_A_DIA` em `Portal.jsx`), mais o **Início** (`PortalInicio`), que aparece
   quando um deles está liberado e resume aprovações pendentes, o mês das campanhas e as
@@ -2083,6 +2096,10 @@ do ClickUp são outra coisa e continuam.
     push procura na lista (`acharCriadaAntes`: mesmo nome, criada pelo dono do token depois do pedido,
     não ligada a outra tarefa com pedido de criação) e reaproveita; a cópia do webhook é absorvida no
     `gravarEspelho`. O erro da tentativa anterior vira aviso do item (o `erro` é limpo no sucesso).
+  - **Rodada que morre no meio (18/12/2026, migration 182):** o `fetch` ao ClickUp aborta no prazo da invocação
+    (`AbortSignal.timeout`) e a RPC `tarefas_outbox_reivindicar` devolve o item morto com `tentativas + 1`, para
+    `acharCriadaAntes` rodar em vez de criar a tarefa de novo. Comentário cujo eco do webhook chegou antes do vínculo
+    (unique em `clickup_comment_id`): a cópia é apagada e o original fica com o id.
   - **Rodada com prazo (item 2):** o `fazClickup(token, prazo)` de `api/_tarefas_sync_core.js` tem o mesmo
     `semTempo` do push (exportado; `ignora()` local nos `.catch`); o pull ganha no máximo 40 s depois dos
     15 s do push. `ultimo_inicio` **só é gravado no fim**, e só se `resumo.incompleto` for falso

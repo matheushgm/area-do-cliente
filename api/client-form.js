@@ -1,4 +1,17 @@
 import { jsonCors, preflight, sb, msg } from './_http.js'
+
+// Grava a lista do cliente (upsert) e só depois apaga o que saiu. Era DELETE + POST: um POST que
+// falhasse, ou duas abas salvando quase juntas, deixava o projeto sem nenhuma linha.
+async function regravarLista(tabela, pid, linhas, idsAntigos) {
+  if (linhas.length) {
+    const r = await sb(`/${tabela}`, { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: JSON.stringify(linhas) })
+    if (r.status >= 400) return r
+  }
+  const ficam = new Set(linhas.map((l) => l.id))
+  const sairam = idsAntigos.filter((id) => !ficam.has(id))
+  if (!sairam.length) return { status: 204 }
+  return sb(`/${tabela}?project_id=eq.${pid}&id=in.(${sairam.join(',')})`, { method: 'DELETE', prefer: 'return=minimal' })
+}
 // Public Edge Function — no auth required, validated only by client_share_token
 export const config = { runtime: 'edge' }
 
@@ -74,66 +87,43 @@ export default async function handler(req) {
 
     // ── Produtos ───────────────────────────────────────────────────────────
     if (mod === 'produtos') {
-      // Mesmo cuidado das personas: o `summary` gerado pela IA não passa pelo
-      // formulário do cliente, então é lido antes do delete e recolocado por id.
-      const { data: antigos } = await sb(
-        `/produtos?project_id=eq.${pid}&select=id,summary`
-      )
-      const resumoPorId = Object.fromEntries(
-        (Array.isArray(antigos) ? antigos : []).map((p) => [p.id, p.summary])
-      )
-
-      await sb(`/produtos?project_id=eq.${pid}`, { method: 'DELETE' })
-      if (Array.isArray(data.produtos) && data.produtos.length > 0) {
-        const { status, data: res } = await sb('/produtos', {
-          method: 'POST',
-          body: JSON.stringify(
-            data.produtos.map((p) => ({
-              id:         p.id || crypto.randomUUID(),
-              project_id: pid,
-              nome:       p.nome || '',
-              tipo:       p.tipo || 'produto',
-              answers:    p.answers || {},
-              summary:    resumoPorId[p.id] ?? null,
-            }))
-          ),
-        })
-        if (status >= 400) return json({ error: msg(req, { pt: 'Erro ao salvar produto.', en: 'Failed to save product.' }), detail: res }, 500)
-      }
+      if (!Array.isArray(data.produtos)) return json({ error: msg(req, { pt: 'Dados incompletos.', en: 'Incomplete data.' }) }, 400)
+      // O `summary` gerado pela IA não passa pelo formulário do cliente: é lido antes e recolocado por id.
+      const { data: antigos } = await sb(`/produtos?project_id=eq.${pid}&select=id,summary`)
+      const resumoPorId = Object.fromEntries((Array.isArray(antigos) ? antigos : []).map((p) => [p.id, p.summary]))
+      // O id do corpo só vale se já for deste projeto: o upsert é pela chave primária e, sem isso,
+      // o link de um cliente puxaria a linha de outro.
+      const linhas = data.produtos.map((p) => ({
+        id:         Object.hasOwn(resumoPorId, p.id ?? "") ? p.id : crypto.randomUUID(),
+        project_id: pid,
+        nome:       p.nome || '',
+        tipo:       p.tipo || 'produto',
+        answers:    p.answers || {},
+        summary:    resumoPorId[p.id] ?? null,
+      }))
+      const { status, data: res } = await regravarLista('produtos', pid, linhas, Object.keys(resumoPorId))
+      if (status >= 400) return json({ error: msg(req, { pt: 'Erro ao salvar produto.', en: 'Failed to save product.' }), detail: res }, 500)
       return json({ success: true })
     }
 
     // ── Personas ───────────────────────────────────────────────────────────
     if (mod === 'personas') {
-      // O save é delete+insert. O perfil gerado pela IA (generated_content) não
-      // passa pelo formulário do cliente, então precisa ser lido ANTES do delete
-      // e recolocado por id — senão cada digitada do cliente apagava o perfil de
-      // todas as personas do projeto, e com ele as dores que o gerador de
-      // criativos estáticos lê da seção "PRINCIPAIS DORES".
-      const { data: antigas } = await sb(
-        `/personas?project_id=eq.${pid}&select=id,generated_content,generated_at`
-      )
-      const perfilPorId = Object.fromEntries(
-        (Array.isArray(antigas) ? antigas : []).map((p) => [p.id, p])
-      )
-
-      await sb(`/personas?project_id=eq.${pid}`, { method: 'DELETE' })
-      if (Array.isArray(data.personas) && data.personas.length > 0) {
-        const { status, data: res } = await sb('/personas', {
-          method: 'POST',
-          body: JSON.stringify(
-            data.personas.map((p) => ({
-              id:               p.id || crypto.randomUUID(),
-              project_id:       pid,
-              name:             p.name || 'Persona',
-              answers:          p.answers || {},
-              generated_content: perfilPorId[p.id]?.generated_content ?? null,
-              generated_at:      perfilPorId[p.id]?.generated_at ?? null,
-            }))
-          ),
-        })
-        if (status >= 400) return json({ error: msg(req, { pt: 'Erro ao salvar persona.', en: 'Failed to save persona.' }), detail: res }, 500)
-      }
+      if (!Array.isArray(data.personas)) return json({ error: msg(req, { pt: 'Dados incompletos.', en: 'Incomplete data.' }) }, 400)
+      // O perfil gerado pela IA (generated_content, com as dores que o gerador de criativos lê) não
+      // passa pelo formulário do cliente: é lido antes e recolocado por id.
+      const { data: antigas } = await sb(`/personas?project_id=eq.${pid}&select=id,generated_content,generated_at`)
+      const perfilPorId = Object.fromEntries((Array.isArray(antigas) ? antigas : []).map((p) => [p.id, p]))
+      // Id do corpo só vale se já for deste projeto (mesma regra dos produtos e da oferta).
+      const linhas = data.personas.map((p) => ({
+        id:                Object.hasOwn(perfilPorId, p.id ?? "") ? p.id : crypto.randomUUID(),
+        project_id:        pid,
+        name:              p.name || 'Persona',
+        answers:           p.answers || {},
+        generated_content: perfilPorId[p.id]?.generated_content ?? null,
+        generated_at:      perfilPorId[p.id]?.generated_at ?? null,
+      }))
+      const { status, data: res } = await regravarLista('personas', pid, linhas, Object.keys(perfilPorId))
+      if (status >= 400) return json({ error: msg(req, { pt: 'Erro ao salvar persona.', en: 'Failed to save persona.' }), detail: res }, 500)
       return json({ success: true })
     }
 

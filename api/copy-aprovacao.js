@@ -48,21 +48,16 @@ const str = (v, max = 400) => String(v == null ? '' : v).trim().slice(0, max)
 
 const SELECT = 'id,company_name,copy_aprovacoes,debriefing,updated_at'
 
-// Acha o projeto + a leva pelo token da leva. Primeiro tenta o filtro de
-// containment em JSONB (índice-friendly); se não achar, varre os projetos que
-// têm alguma leva — são poucos e evita depender do parser do PostgREST.
+// Acha o projeto + a leva pelo token da leva, pelo filtro de containment em JSONB. Token que não
+// existe = null (404): até 18/12/2026 havia um fallback que lia o `copy_aprovacoes` e o `debriefing`
+// de todos os projetos a cada token inventado, numa rota pública sem limite.
 async function findLeva(token) {
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token || '')
   if (!isUuid) return null
 
   const contains = encodeURIComponent(JSON.stringify({ levas: [{ token }] }))
-  let { data, status } = await sb(`/projects_v2?copy_aprovacoes=cs.${contains}&select=${SELECT}`)
-
-  if (status !== 200 || !Array.isArray(data) || !data.length) {
-    const scan = await sb(`/projects_v2?copy_aprovacoes=not.is.null&select=${SELECT}`)
-    if (scan.status !== 200 || !Array.isArray(scan.data)) return null
-    data = scan.data
-  }
+  const { data, status } = await sb(`/projects_v2?copy_aprovacoes=cs.${contains}&select=${SELECT}`)
+  if (status !== 200 || !Array.isArray(data)) return null
 
   for (const project of data) {
     const leva = (project.copy_aprovacoes?.levas || []).find((l) => l?.token === token)

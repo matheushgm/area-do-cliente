@@ -426,7 +426,9 @@ export default function NewOnboarding() {
         uploadDoc(form.slaFile, 'sla'),
       ])
 
-      const created = addProject({
+      let created
+      try {
+        created = await addProject({
         id:                    projectId,
         business_type:         form.businessType,
         company_name:          form.companyName,
@@ -452,7 +454,12 @@ export default function NewOnboarding() {
         raio_x_file_url:       raioXPath,
         sla_file_url:          slaPath,
         squad:                 form.squad || null,
-      })
+        })
+      } catch (e) {
+        // Nada foi gravado: o rascunho fica e a pessoa tenta de novo (os PDFs já subiram ao Storage, sem problema).
+        setErrors({ envio: e.message })
+        return
+      }
       clearDraft()
       setCreatedId(created.id)
       setDone(true)
@@ -1208,6 +1215,7 @@ export default function NewOnboarding() {
               }
             </button>
           </div>
+          {errors.envio && <p role="alert" className="text-rl-red text-xs mt-3 text-right">{t('onboarding.erros.envio', { erro: errors.envio })}</p>}
         </div>
       </div>
     </div>

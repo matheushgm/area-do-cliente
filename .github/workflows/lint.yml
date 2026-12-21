@@ -19,3 +19,4 @@ jobs:
       - run: npm ci
       - run: npm run lint -- --quiet
       - run: node scripts/design_inventario.mjs --check
+      - run: for f in scripts/*.check.mjs; do node "$f" || exit 1; done

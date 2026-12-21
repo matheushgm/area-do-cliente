@@ -13,6 +13,11 @@ const SUPABASE_URL  = process.env.SUPABASE_URL
 const SERVICE_KEY   = process.env.SUPABASE_SERVICE_ROLE_KEY
 const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY
 const MODEL = 'claude-sonnet-4-5'
+// O link fica com o cliente: limite de senhas erradas (a mesma tabela e régua do portal, 8 em
+// 15 min por projeto + IP) e teto de gerações por dia por projeto (a conta da Anthropic não tem outro).
+const MAX_FALHAS = 8
+const JANELA_MIN = 15
+const TETO_GERACOES_DIA = 40
 
 // ─── Tipos de criativo (em sincronia com src/lib/criativosPublic.js) ──────────
 const AD_TYPES = [
@@ -308,6 +313,23 @@ async function sbWrite(path, method, row, prefer = 'return=representation') {
   return { data, status: res.status }
 }
 
+function clientIp(req) {
+  const xf = req.headers.get('x-forwarded-for') || ''
+  return (xf.split(',')[0] || req.headers.get('x-real-ip') || 'unknown').trim().slice(0, 64)
+}
+async function muitasFalhas(projectId, ip) {
+  const desde = new Date(Date.now() - JANELA_MIN * 60 * 1000).toISOString()
+  const { data } = await sb(`/portal_login_attempts?project_id=eq.${encodeURIComponent(projectId)}&ip=eq.${encodeURIComponent(ip)}&ok=is.false&at=gte.${encodeURIComponent(desde)}&select=id&limit=${MAX_FALHAS + 1}`)
+  return data.length > MAX_FALHAS
+}
+// Gerações do projeto desde a meia-noite de São Paulo (criativos_uso, migration 182).
+async function geracoesHoje(projectId) {
+  const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+  const desde = new Date(`${hoje}T00:00:00-03:00`).toISOString()
+  const { data } = await sb(`/criativos_uso?project_id=eq.${encodeURIComponent(projectId)}&created_at=gte.${encodeURIComponent(desde)}&select=id&limit=${TETO_GERACOES_DIA}`)
+  return data.length
+}
+
 // Autentica o usuário-cliente por email + senha (hash keyed com o segredo).
 async function findUser(projectId, email, password) {
   const { data } = await sb(`/criativos_users?project_id=eq.${encodeURIComponent(projectId)}&email=eq.${encodeURIComponent(email)}&active=is.true&select=id,email,name,password_hash&limit=1`)
@@ -585,8 +607,13 @@ export default async function handler(req) {
     const email = String(body?.email || '').trim().toLowerCase()
     const password = String(body?.password || '')
     if (!email || !password) return json({ error: msg(req, { pt: 'Informe email e senha.', en: 'Enter your email and password.' }) }, 401)
+    const ip = clientIp(req)
+    if (await muitasFalhas(projectId, ip)) return json({ error: msg(req, { pt: 'Muitas tentativas. Aguarde alguns minutos.', en: 'Too many attempts. Wait a few minutes.' }) }, 429)
     user = await findUser(projectId, email, password)
-    if (!user) return json({ error: msg(req, { pt: 'Email ou senha incorretos.', en: 'Incorrect email or password.' }) }, 403)
+    if (!user) {
+      await sbWrite('/portal_login_attempts', 'POST', { project_id: projectId, ip, ok: false }, 'return=minimal')
+      return json({ error: msg(req, { pt: 'Email ou senha incorretos.', en: 'Incorrect email or password.' }) }, 403)
+    }
   }
 
   const project = await loadProject(projectId)
@@ -636,6 +663,8 @@ export default async function handler(req) {
   // ── generate: monta a instrução e faz o streaming da IA ─────────────────────
   if (action === 'generate') {
     const mode = body?.mode === 'video' ? 'video' : 'estatico'
+    if (await geracoesHoje(projectId) >= TETO_GERACOES_DIA) return json({ error: msg(req, { pt: 'Limite de gerações de hoje atingido. Volte amanhã.', en: 'Today\'s generation limit was reached. Come back tomorrow.' }) }, 429)
+    await sbWrite('/criativos_uso', 'POST', { project_id: projectId, user_email: user.email }, 'return=minimal')
 
     // Escopo opcional: produto e/ou persona específicos. Limita os arrays antes
     // de montar o contexto — igual ao scopedProject do módulo interno.

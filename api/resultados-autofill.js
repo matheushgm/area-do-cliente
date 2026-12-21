@@ -1,4 +1,5 @@
 import { bearer, getUser, json, msg } from './_http.js'
+import { podeGerirProjeto } from './_portal_auth.js'
 // Preenchimento automático dos Resultados do Funil com os dados reais de mídia.
 //
 // Lê APENAS (dash_insights, alimentado de hora em hora pelo sync Meta/Google) e
@@ -118,7 +119,7 @@ async function authorize(req) {
   if (CRON_SECRET && token && token === CRON_SECRET) return { ok: true, via: 'cron' }
 
   const auth = await getUser(req, ANON_KEY || SERVICE_KEY)
-  return auth.ok ? { ok: true, via: 'user' } : { ok: false }
+  return auth.ok ? { ok: true, via: 'user', user: auth.user } : { ok: false }
 }
 
 // ── Núcleo ───────────────────────────────────────────────────────────────────
@@ -136,6 +137,12 @@ export default async function handler(req) {
   }
   const qp = k => body[k] ?? url.searchParams.get(k)
   const projectId   = qp('projectId') || null
+  // O modo "todos os projetos" é só do cron: pelo botão, a pessoa regrava um projeto do squad dela.
+  // Antes qualquer JWT com `POST {}` regravava os Resultados de todos os clientes.
+  if (auth.via === 'user') {
+    if (!projectId) return json({ error: msg(req, { pt: 'projectId obrigatório.', en: 'projectId is required.' }) }, 400)
+    if (!(await podeGerirProjeto(auth.user, projectId))) return json({ error: msg(req, { pt: 'Sem acesso a este cliente.', en: 'No access to this client.' }) }, 403)
+  }
   const yearParam   = qp('year')  ? Number(qp('year'))  : null
   const monthParam  = qp('month') ? Number(qp('month')) : null   // 1-12
   const dryRun      = String(qp('dry') || '') === '1'
