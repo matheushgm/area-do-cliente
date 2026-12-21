@@ -183,6 +183,7 @@ Você está na Área do Cliente da Verta. As informações que a habilidade mand
 O GANCHO, a MENSAGEM e o CTA são só a fala, do jeito que vai ser gravada: sem rubrica, sem indicação de cena e sem emoji. O cliente aprova apenas esse texto. O tema, a etapa, o Quem, o Quando e a tabela de O quê ficam com o time.`
 
 export const REGRAS_ROTEIRO_VIDEO = `Regras de escrita:
+- Se o contexto trouxer "TOM DE VOZ E REGRAS DA MARCA", ele manda mais que a habilidade. Palavra proibida não aparece em lugar nenhum (nem no estudo, no tema ou na tabela), público excluído não ganha roteiro e, quando a marca pede aspiração em vez de dor, o Pesadelo e o Difícil viram contraste leve (o que fica bonito, planejado e bem escolhido) e não aperto, desespero ou constrangimento.
 - Só fatos verdadeiros. Promessa, prazo, número, garantia, bônus, condição, escassez e urgência saem da oferta, do produto ou da persona do contexto. Se a oferta não tem escassez ou urgência real, o CTA dá outro motivo concreto para clicar agora, sem inventar prazo nem vaga.
 - A garantia e a condição vão com o sentido que estão na oferta. Não transforme uma em outra: trabalhar de graça até dar resultado, por exemplo, não é devolver o dinheiro.
 - Fundo não explica o serviço: nada de "funciona assim", etapas, semanas ou passo a passo. Isso fica para o remarketing.

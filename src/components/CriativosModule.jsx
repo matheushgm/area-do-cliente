@@ -64,6 +64,7 @@ import {
   MODELO_ROTEIRO_VIDEO,
 } from '../lib/roteiroVideoHabilidade'
 import Tabs from './UI/Tabs'
+import RegrasMarcaCard from './Criativos/RegrasMarcaCard'
 
 // ─── Auto-resize textarea ─────────────────────────────────────────────────────
 function AutoResizeTextarea({ value, onChange, className }) {
@@ -1191,6 +1192,8 @@ Total: ${staticBlocos} blocos (${staticTotalQty} headlines).`
             <Share2 className="w-3.5 h-3.5" /> {t('criativos.modulo.compartilhar')}
           </button>
         </div>
+
+        <RegrasMarcaCard project={project} />
 
         {shareOpen && (
           <Modal onClose={() => setShareOpen(false)} maxWidth="lg">

@@ -1,4 +1,14 @@
 export default {
+  regrasMarca: {
+    titulo: 'Brand voice and rules',
+    subtitulo: 'The AI follows this in every generation (scripts, statics, landing pages and the client link), above the methodology.',
+    editar: 'Edit',
+    preencher: 'Fill in',
+    salvar: 'Save',
+    cancelar: 'Cancel',
+    vazio: 'Nothing filled in. When the client complains about tone, wording or audience, write the rule here so the next batch comes out right.',
+    placeholder: 'E.g.:\n- Positioning: high-end store. Elegant tone, curation and planning.\n- Never use: "clearance", "liquidation".\n- Use: "special conditions".\n- Audience out of scope: teenagers talking to parents.\n- Call the staff "consultant".',
+  },
   modulo: {
     tipos: {
       clickbait: 'Clickbait',
