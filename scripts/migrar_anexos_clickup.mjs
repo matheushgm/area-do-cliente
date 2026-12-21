@@ -78,7 +78,8 @@ for (const t of fila) {
   if (!dry) {
     for (const a of faltam) {
       try {
-        const res = await fetch(a.url)
+        if (!/^https:\/\/[^/]+\.clickup-attachments\.com\//.test(a.url || '')) throw new Error(`link fora do ClickUp: ${a.url}`)
+        const res = await fetch(a.url, { redirect: 'error' })
         const buf = Buffer.from(await res.arrayBuffer())
         const tipo = res.headers.get('content-type') || ''
         // link vencido devolve a página do app (HTML) com 200
