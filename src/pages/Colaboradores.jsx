@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useOutletContext, useParams } from 'react-rou
 import { ArrowLeft, Menu, RefreshCw } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { useColaboradores } from '../hooks/useColaboradores'
+import { useAgenda } from '../hooks/useAgenda'
 import { fmtLonga } from '../lib/atividadesCarga'
 import { PERIODOS } from '../lib/colaboradores'
 import { BOTAO_NAVY, Esqueleto, FUNDO } from '../components/Inicial/bento'
@@ -32,6 +33,8 @@ export default function Colaboradores() {
   const { t, locale } = useI18n()
   const painel = useColaboradores()
   const { pessoas, loading, error, atualizadoEm, hoje, pronto, recarregar } = painel
+  // reuniões de hoje na agenda do Google de cada pessoa (migration 186): no cartão de cada uma e na daily
+  const agenda = useAgenda()
 
   const [dias, setDiasState] = useState(lerDias)
   const setDias = useCallback((n) => {
@@ -129,9 +132,9 @@ export default function Colaboradores() {
               </button>
             </div>
           ) : pessoa ? (
-            <PerfilColaborador key={pessoa.id} painel={painel} pessoa={pessoa} ordem={ordem} dias={dias} setDias={setDias} onVoltar={voltar} onIr={abrir} />
+            <PerfilColaborador key={pessoa.id} painel={painel} agenda={agenda} pessoa={pessoa} ordem={ordem} dias={dias} setDias={setDias} onVoltar={voltar} onIr={abrir} />
           ) : pronto ? (
-            <VisaoTime painel={painel} dias={dias} setDias={setDias} onAbrir={abrir} />
+            <VisaoTime painel={painel} agenda={agenda} dias={dias} setDias={setDias} onAbrir={abrir} />
           ) : null}
         </div>
       </div>

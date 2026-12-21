@@ -9,6 +9,7 @@
 //
 // Quem usa passa os hooks de dados (t = useTarefas, vt = useVertaTask) e a seleção (sel). A
 // view ativa (?view=) e a tarefa aberta (?tarefa=) ficam na URL da página onde a área está.
+// `faixa`: nó opcional logo abaixo dos indicadores (Minhas tarefas põe as reuniões do dia, src/components/Agenda).
 // Ganchos: `cabecalho(api)` (topo da coluna), `secao(api)` (conteúdo no lugar das views:
 // Intake, Templates…), `largura` (largura do quadro
 // medida por quem usa; sem ela a área mede a si mesma), `atalhoCriar` (tecla C),
@@ -161,7 +162,7 @@ function listaPadraoDe(sel, listasEscopo, t) {
 
 export default function AreaTarefas({
   t, vt, sel, user, projects, teamMembers, squads, showToast,
-  largura: larguraExterna = null, recarregarTick = 0, cabecalho = null, secao = null,
+  largura: larguraExterna = null, recarregarTick = 0, cabecalho = null, secao = null, faixa = null,
   semRolagem = false, atalhoCriar = true, onIrParaLista, onAbrirTemplate,
 }) {
   const [params, setParams] = useSearchParams()
@@ -1049,6 +1050,7 @@ export default function AreaTarefas({
               respFiltro={respFiltro} idsEscopo={idsEscopo} filtrarLinhas={filtrarParaIndicadores}
             />
           )}
+          {!verArquivadas && !t.loadingEstrutura && faixa}
         </>)}
 
         {/* Conteúdo rolável */}

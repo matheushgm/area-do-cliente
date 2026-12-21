@@ -227,6 +227,23 @@ Somente leitura: clicar numa tarefa abre ela no VertaTask (`/tarefas?tarefa=`) e
   da conta de horas. Por isso o número é atrasadas + zumbis do Atividades.
 - **Perfil "Cliente"** (`ehExterno`, pelo nome): recebe as tarefas que esperam o cliente. Aparece no fim, abre como
   perfil, mas não entra nos cartões do topo, no ranking nem na carga por cliente.
+- **Reuniões do Google Agenda (21/12/2026, migrations 186 e 187, pedido do Matheus):** o cartão de cada pessoa tem a linha
+  "N reuniões · 2h15 · próxima às 14:00" (`ResumoReunioes`) e o perfil, o bloco "Reuniões de hoje" (`CartaoReunioes`, fora do
+  filtro por cliente). Em **Minhas tarefas** do VertaTask, a faixa `FaixaReunioes` fica logo abaixo dos indicadores (prop
+  `faixa` da `AreaTarefas`). Tudo em `src/components/Agenda/Reunioes.jsx`, dados em `src/hooks/useAgenda.js`, regras puras em
+  `src/lib/agenda.js` e `api/_agenda.js` (self-check `node scripts/agenda.check.mjs`), textos no namespace `agenda`.
+  **De onde vem:** `api/agenda.js` (edge) lê a agenda principal de cada perfil ativo com `google_chat_id` pela conta de serviço
+  do `GCHAT_SA_KEY` agindo como a pessoa (a mesma delegação da busca do Meet, `tokenDe`/`ESCOPOS_MEET` de `api/_meet.js`, que
+  já tem `calendar.events.readonly` aprovado no Admin Console; nada novo para aprovar). Janela: hoje e os 7 dias seguintes, em
+  São Paulo, regravada a cada leitura em `agenda_reunioes` (o que sumiu da agenda some daqui); dia que passou é apagado. A
+  última leitura de cada pessoa fica em `agenda_sync` (hora, ok, erro), que a tela mostra. Quem chama: o pg_cron `agenda-sync`
+  (migration 187, a cada 15 min das 7h às 20h de São Paulo, de segunda a sábado, com o `cron_secret` do Vault) e a própria tela
+  ao abrir (`POST`, que pula quem foi lido há menos de 10 min). **Entra:** evento com horário (dia inteiro não), não cancelado,
+  não recusado pela pessoa, fora dos tipos local de trabalho, fora do escritório, tempo de foco e aniversário; evento sem
+  convidados também entra (ocupa o horário). **Particular ou confidencial** entra sem título, local nem links (`privado`): o time
+  vê "Ocupado", inclusive a própria pessoa. `externo` = algum convidado de fora dos domínios do time. Clicar abre a chamada (Meet
+  ou o vídeo do evento) até ela acabar, depois o evento na agenda. Leitura liberada a todo logado não restrito (RLS); o restrito
+  não vê nada (políticas da 142). As horas de reunião **ainda não descontam** a capacidade do motor do Atividades.
 - Visível para todo usuário não restrito, como a aba Atividades. Para limitar a admin, basta `gate` no item da sidebar
   e `RequireAdmin` nas duas rotas.
 - Sem login: `/dev/colaboradores` (só em DEV) busca por URL duas fixtures gitignored de `src/dev/fixtures/`:

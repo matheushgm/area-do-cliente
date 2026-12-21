@@ -5,6 +5,7 @@ import { fmtHoras, kpisDoTime, calorDoTime, primeiroNome } from '../../lib/ativi
 import { PERIODOS, SEMANAS, cargaPorCliente, finalizadasHojePorPessoa, produtividade, totaisDoTime } from '../../lib/colaboradores'
 import { CARTAO, COR, DIVISOR, FRACO, InfoRegra, LINHA, Segmento } from '../Inicial/bento'
 import { Avatar, BarraOcupacao, CargaDias, PillSaude, Pulso, Semanas, Variacao, pct } from './pecas'
+import { ResumoReunioes } from '../Agenda/Reunioes'
 
 // Visão do time: ocupação, atrasos, o dia de hoje e as entregas no topo; um cartão por
 // colaborador (a porta para o perfil); a tabela de produtividade e a carga por cliente.
@@ -97,7 +98,7 @@ function FinalizadasHoje({ tarefas, pronto, t }) {
   )
 }
 
-function CartaoPessoa({ p, prod, dias, carregando, entregasProntas, finalizadas, onAbrir, t }) {
+function CartaoPessoa({ p, prod, dias, carregando, entregasProntas, finalizadas, reunioes, agora, onAbrir, t }) {
   const ocup = ocupacaoDe(p)
   const temCarga = !!p.carga?.api
   return (
@@ -140,6 +141,8 @@ function CartaoPessoa({ p, prod, dias, carregando, entregasProntas, finalizadas,
 
       <FinalizadasHoje tarefas={finalizadas} pronto={entregasProntas} t={t} />
 
+      <ResumoReunioes reunioes={reunioes} agora={agora} />
+
       <div className={`mt-auto flex items-center justify-between gap-2 w-full border-t pt-3 text-xs ${DIVISOR}`}>
         {entregasProntas ? (
           <span className="flex items-center gap-1.5 min-w-0">
@@ -159,7 +162,7 @@ function CartaoPessoa({ p, prod, dias, carregando, entregasProntas, finalizadas,
   )
 }
 
-export default function VisaoTime({ painel, dias, setDias, onAbrir }) {
+export default function VisaoTime({ painel, agenda, dias, setDias, onAbrir }) {
   const { t } = useI18n()
   const { pessoas, abertas, concluidas, recentes, hoje, cargaCarregando, entregasProntas } = painel
   const [todosClientes, setTodosClientes] = useState(false)
@@ -261,7 +264,7 @@ export default function VisaoTime({ painel, dias, setDias, onAbrir }) {
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[1700px]:grid-cols-4">
           {ordenadas.map((p) => (
-            <CartaoPessoa key={p.id} p={p} prod={prod.porPessoa.get(p.id)} dias={dias} carregando={cargaCarregando} entregasProntas={entregasProntas} finalizadas={finalizadas.get(p.id)} onAbrir={onAbrir} t={t} />
+            <CartaoPessoa key={p.id} p={p} prod={prod.porPessoa.get(p.id)} dias={dias} carregando={cargaCarregando} entregasProntas={entregasProntas} finalizadas={finalizadas.get(p.id)} reunioes={agenda?.porPessoa[p.id]} agora={agenda?.agora} onAbrir={onAbrir} t={t} />
           ))}
         </div>
       </section>
