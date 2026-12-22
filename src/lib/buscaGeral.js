@@ -3,7 +3,7 @@
 // time e contas do Dashboard); a busca só navega para telas que já existem.
 import { semAcento } from './buscaRelacao.js'
 
-export const GRUPOS = ['cliente', 'secao', 'pasta', 'lista', 'conta', 'pessoa', 'pagina']
+export const GRUPOS = ['cliente', 'secao', 'pasta', 'lista', 'ata', 'persona', 'conta', 'pessoa', 'pagina']
 const CANAIS = { meta: 'Meta', google: 'Google' }
 
 /**
@@ -11,8 +11,9 @@ const CANAIS = { meta: 'Meta', google: 'Google' }
  * paginas: [{ titulo, busca, to }]. pessoas: perfis do time. contas: dash_accounts_public
  * ({ channel, account }). vinculos: dashboard_accounts_public. admin: vê conta de qualquer cliente.
  * pastas / listas: tarefas_pastas e tarefas_listas não arquivadas (a RLS já tirou o que a pessoa não vê).
+ * atas: meeting_minutes ({ id, title, project_id, outros_projetos, meeting_date }). personas: { id, name, project_id }.
  */
-export function montarIndice({ projetos = [], secoes = [], paginas = [], pessoas = [], contas = [], vinculos = [], pastas = [], listas = [], admin = false }) {
+export function montarIndice({ projetos = [], secoes = [], paginas = [], pessoas = [], contas = [], vinculos = [], pastas = [], listas = [], atas = [], personas = [], admin = false }) {
   const itens = []
   const nomeDe = new Map()
   for (const p of projetos) {
@@ -49,6 +50,24 @@ export function montarIndice({ projetos = [], secoes = [], paginas = [], pessoas
     })
   }
 
+  // Ata e persona casam pelo título (ou nome), com ou sem o cliente junto; só o nome do cliente não as
+  // traz, senão "nomus" encheria a tela. A ata de vários projetos abre no primeiro que a pessoa enxerga.
+  for (const m of atas) {
+    const ids = [m.project_id, ...(m.outros_projetos || [])].filter((id) => nomeDe.has(id))
+    if (!m.title || !ids.length) continue
+    const a = semAcento(ids.map((id) => nomeDe.get(id)).join(' '))
+    itens.push({
+      tipo: 'ata', chave: `ata:${m.id}`, titulo: m.title, sub: nomeDe.get(ids[0]), data: m.meeting_date, ordem: m.meeting_date || '',
+      texto: `${a} ${semAcento(m.title)} ata reuniao meeting`, partes: [a], to: `/cliente/${ids[0]}/atas?ata=${m.id}`,
+    })
+  }
+  for (const p of personas) {
+    const cliente = nomeDe.get(p.project_id)
+    if (!p.name || !cliente) continue
+    const a = semAcento(cliente)
+    itens.push({ tipo: 'persona', chave: `persona:${p.id}`, titulo: p.name, sub: cliente, texto: `${a} ${semAcento(p.name)} persona`, partes: [a], to: `/cliente/${p.project_id}/personas` })
+  }
+
   // Conta de anúncio é aberta a todo logado no banco: quem não é admin só acha as dos seus clientes
   // (mesma regra da Inicial). Oculta = cliente que saiu ou conta que não operamos.
   const vinculo = new Map(vinculos.map((v) => [v.account_name?.trim(), v]))
@@ -75,12 +94,19 @@ export function montarIndice({ projetos = [], secoes = [], paginas = [], pessoas
   return itens
 }
 
+/** Linha da busca de tarefas (buscaRelacao.js) no formato de item da paleta. */
+export const itemDaTarefa = (r) => ({
+  tipo: 'tarefa', chave: `tarefa:${r.id}`, titulo: r.titulo, to: `/tarefas?tarefa=${r.id}`,
+  sub: [r.lista?.pasta?.nome, r.lista?.nome].filter(Boolean).join(' › '), concluida: r.status_tipo === 'closed',
+})
+
 /** Todas as palavras, em qualquer ordem, sem acento. Devolve [{ tipo, itens }] na ordem de GRUPOS. */
 export function buscar(indice, q, porGrupo = 5) {
   const palavras = semAcento(q).split(/\s+/).filter(Boolean)
   if (!palavras.length) return []
   const tem = (s) => palavras.every((p) => s.includes(p))
-  // título que começa pelo que foi digitado, depois palavra que começa, depois o resto; churn no fim
+  // título que começa pelo que foi digitado, depois palavra que começa, depois o resto; churn no fim.
+  // No empate, a mais recente (`ordem`, a data da ata) e depois o alfabeto.
   const nota = (i) => {
     const t = semAcento(i.titulo)
     return (i.fim ? 10 : 0) + (t.startsWith(palavras[0]) ? 0 : t.split(/\s+/).some((w) => w.startsWith(palavras[0])) ? 1 : 2)
@@ -88,6 +114,6 @@ export function buscar(indice, q, porGrupo = 5) {
   const achados = indice.filter((i) => tem(i.texto) && !(i.partes || []).some(tem)).map((i) => ({ i, n: nota(i) }))
   return GRUPOS.map((tipo) => ({
     tipo,
-    itens: achados.filter((x) => x.i.tipo === tipo).sort((a, b) => a.n - b.n || a.i.titulo.localeCompare(b.i.titulo)).slice(0, porGrupo).map((x) => x.i),
+    itens: achados.filter((x) => x.i.tipo === tipo).sort((a, b) => a.n - b.n || (b.i.ordem || '').localeCompare(a.i.ordem || '') || a.i.titulo.localeCompare(b.i.titulo)).slice(0, porGrupo).map((x) => x.i),
   })).filter((g) => g.itens.length)
 }

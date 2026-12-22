@@ -1,6 +1,6 @@
 // Self-check da busca geral: node scripts/busca_geral.check.mjs
 import assert from 'node:assert/strict'
-import { montarIndice, buscar } from '../src/lib/buscaGeral.js'
+import { montarIndice, buscar, itemDaTarefa } from '../src/lib/buscaGeral.js'
 
 const fontes = {
   projetos: [
@@ -16,6 +16,13 @@ const fontes = {
     { channel: 'meta', account: 'Outro Squad' }, { channel: 'meta', account: 'Solta' },
     { channel: 'meta', account: 'Saiu' }, { channel: 'google', account: 'Bio' }, { channel: 'google_keywords', account: 'Nomus' },
   ],
+  atas: [
+    { id: 'a1', title: 'Reunião semanal', project_id: 'p1', meeting_date: '2026-12-01' },
+    { id: 'a2', title: 'Reunião semanal', project_id: 'p1', meeting_date: '2026-12-15' },
+    { id: 'a3', title: 'Alinhamento do grupo', project_id: 'px', outros_projetos: ['p2'], meeting_date: '2026-11-01' },
+    { id: 'a4', title: 'De outro squad', project_id: 'px' }, { id: 'a5', project_id: 'p1' },
+  ],
+  personas: [{ id: 's1', name: 'Diretor Industrial', project_id: 'p1' }, { id: 's2', name: 'De fora', project_id: 'px' }, { id: 's3', project_id: 'p1' }],
   pastas: [{ id: 'f1', nome: 'NOMUS', project_id: 'p1' }, { id: 'f2', nome: 'Financeiro', espaco: 'Operações' }, { id: 'f3', nome: 'Bio (pasta)', project_id: 'p2' }],
   listas: [
     { id: 'l1', nome: 'Geral', pasta_id: 'f1' }, { id: 'l2', nome: 'Geral', pasta_id: 'f3' }, { id: 'l3', nome: 'Avulsa' },
@@ -59,6 +66,23 @@ assert.deepEqual(grupo(membro, 'geral nomus', 'lista'), ['lista:l1'])
 assert.deepEqual(grupo(membro, 'geral cosmeticos', 'lista'), ['lista:l2'])
 assert.deepEqual(grupo(membro, 'avulsa', 'lista'), ['lista:l3'])
 assert.deepEqual(chaves(membro, 'minha'), [])
+// atas e personas: pelo título, com ou sem o cliente; só o cliente não traz; a mais recente primeiro
+assert.deepEqual(grupo(membro, 'nomus', 'ata'), [])
+assert.deepEqual(grupo(membro, 'nomus', 'persona'), [])
+assert.deepEqual(grupo(membro, 'semanal', 'ata'), ['ata:a2', 'ata:a1'])
+assert.deepEqual(grupo(membro, 'ata nomus', 'ata'), ['ata:a2', 'ata:a1'])
+assert.deepEqual(grupo(membro, 'alinhamento cosmeticos', 'ata'), ['ata:a3'])
+assert.equal(buscar(membro, 'alinhamento').find((g) => g.tipo === 'ata').itens[0].to, '/cliente/p2/atas?ata=a3')
+assert.deepEqual(grupo(membro, 'outro squad', 'ata'), [])
+assert.deepEqual(grupo(membro, 'diretor', 'persona'), ['persona:s1'])
+assert.deepEqual(grupo(membro, 'persona nomus', 'persona'), ['persona:s1'])
+assert.deepEqual(grupo(membro, 'de fora', 'persona'), [])
+// tarefa vinda da consulta no banco
+assert.deepEqual(
+  itemDaTarefa({ id: 't1', titulo: 'Subir campanha', status_tipo: 'closed', lista: { nome: 'Geral', pasta: { nome: 'NOMUS' } } }),
+  { tipo: 'tarefa', chave: 'tarefa:t1', titulo: 'Subir campanha', to: '/tarefas?tarefa=t1', sub: 'NOMUS › Geral', concluida: true },
+)
+assert.equal(itemDaTarefa({ id: 't2', titulo: 'Solta' }).sub, '')
 // pessoas e páginas
 assert.deepEqual(chaves(membro, 'joao'), ['pessoa:u1'])
 assert.deepEqual(chaves(membro, 'tasks'), ['pagina:/tarefas'])
