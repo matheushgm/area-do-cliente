@@ -1451,9 +1451,15 @@ ouve Ctrl+K / ⌘K e o evento `EVENTO_BUSCA` do botão "Buscar" da `AppSidebar`)
 - Todas as palavras, em qualquer ordem, sem acento; seção e página casam pelo rótulo em pt e en. 5 por grupo; churn no fim.
   Vazia, mostra os 5 últimos abertos (`localStorage['busca.recentes']` guarda só as chaves; o nome vem do índice de quem está logado).
 - **Permissão:** quem não é admin só acha conta vinculada a cliente que enxerga (o banco abre as contas a todo logado, como
-  na Inicial); conta oculta não aparece. O usuário só VertaTask tem a busca só com pastas e listas (a RLS limita às dos clientes dele).
-- **Fase 2 (não feita):** tarefas, atas e personas por título, com o token da pessoa (reaproveitar `buscaRelacao.js`), só
-  com 3+ caracteres e debounce. Busca em conteúdo ficou fora do escopo.
+  na Inicial); conta oculta não aparece. O usuário só VertaTask tem a busca com pastas, listas e tarefas (a RLS limita às dos clientes dele).
+- **Fase 2 (22/12/2026), só nomes e títulos:** Atas de reunião (`meeting_minutes`: título e data; abre `/cliente/:id/atas?ata=`,
+  no primeiro projeto da ata que a pessoa enxerga) e Personas (nome; abre a seção Personas) entram no índice local, em duas
+  leituras a mais por abertura; casam pelo título com ou sem o cliente ("ata nomus", "semanal"), nunca só pelo cliente, e a ata
+  mais recente vem primeiro. **Tarefas são a única consulta no banco**: `buscarTarefasRelacao` (título, link ou id), com o token
+  da pessoa, a partir de 3 letras e 250 ms depois da última tecla; o grupo entra no fim da lista e resposta de busca antiga é
+  descartada. Medido em 22/12: 39 ms sem índice (17 mil tarefas); passando de ~300 ms, índice de trigrama. Arquivadas ficam de
+  fora e a concluída aparece riscada. Tarefa aberta pela busca não entra nos recentes (não está no índice). Atas e personas
+  dependem do corte de 1000 linhas do PostgREST. Busca em conteúdo (descrição, comentário, texto da ata) ficou fora do escopo.
 - O Ctrl+K não chega quando o foco está dentro do iframe do Dashboard de Tráfego.
 
 ### Tarefas (`/tarefas`): réplica do ClickUp dentro da Área do Cliente
