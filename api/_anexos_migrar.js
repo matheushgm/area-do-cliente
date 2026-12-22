@@ -31,8 +31,9 @@ export async function migrarAnexo({ sb, tarefaId, a, limiteBytes = LIMITE_ANEXO_
   const res = await fetch(u.href, { redirect: 'error' })
   const buf = Buffer.from(await res.arrayBuffer())
   const tipo = res.headers.get('content-type') || ''
-  // link vencido devolve a página do app (HTML) com 200
-  if (!res.ok || (a.size && buf.length !== a.size) || (tipo.startsWith('text/html') && !/\.html?$/i.test(a.name))) throw erro('download', `download ${res.status} ${tipo} ${buf.length}/${a.size} bytes`)
+  // link vencido devolve a página do app (HTML) com 200; menor que o tamanho do ClickUp = download cortado
+  // (maior acontece: um MP4 de 22/12/2026 veio com 18 KB a mais que o `size` registrado lá)
+  if (!res.ok || (a.size && buf.length < a.size) || (tipo.startsWith('text/html') && !/\.html?$/i.test(a.name))) throw erro('download', `download ${res.status} ${tipo} ${buf.length}/${a.size} bytes`)
   if (buf.length > limiteBytes) throw erro('grande', `arquivo de ${(buf.length / 1048576).toFixed(1)} MB, acima do limite do Storage`)
   const path = caminhoMigrado(tarefaId, a)
   const { error } = await sb.storage.from(BUCKET_ANEXOS).upload(path, buf, { contentType: a.type || tipo || 'application/octet-stream', upsert: true })
