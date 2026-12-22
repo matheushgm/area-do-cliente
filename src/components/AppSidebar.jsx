@@ -14,7 +14,7 @@ import { Sparkles,
   LogOut, Cloud, Loader2,
   X, UserCog, Bell, BookOpen, Library, ExternalLink, GitFork, BarChart3, DollarSign,
   Sun, Moon, Clapperboard, Timer, Layout, PanelLeftClose, PanelLeftOpen, Waypoints, Users2,
-  ChevronUp, ChevronDown, Wrench, Percent, Globe, Languages, TrendingUp, Briefcase, FlaskConical,
+  ChevronUp, ChevronDown, Wrench, Percent, Globe, Languages, TrendingUp, Briefcase, FlaskConical, Search,
 } from 'lucide-react'
 
 // Sidebar recolhida (só ícones) para sobrar espaço aos módulos. O estado é
@@ -117,6 +117,19 @@ const NAV_SECTIONS = [
     ],
   },
 ]
+
+// Busca geral (BuscaGeral.jsx): o AppLayout ouve este evento e o Ctrl+K.
+export const EVENTO_BUSCA = 'abrir-busca'
+const abrirBusca = () => window.dispatchEvent(new Event(EVENTO_BUSCA))
+const ATALHO_BUSCA = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform) ? '⌘K' : 'Ctrl K'
+
+// Páginas que a busca geral oferece: as rotas do menu, sem as áreas que ficaram fora dela
+// (Ferramentas, Biblioteca, ADS Roadmap, Testes A/B e Contratação; pedido do Matheus em 22/12/2026).
+const FORA_DA_BUSCA = new Set(['ferramentas', 'ads-roadmap', 'testes-ab', 'contratacao'])
+export const paginasDaBusca = (user) => [
+  ...NAV_ITEMS.map((i) => ({ ...i, to: i.to || '/clientes' })),
+  ...NAV_SECTIONS.filter((s) => s.label !== 'sidebar.secoes.biblioteca').flatMap((s) => s.items),
+].filter((i) => !FORA_DA_BUSCA.has(i.id) && (!i.gate || i.gate(user)))
 
 // Chave do rótulo do item do menu que corresponde à rota: título padrão da aba (AppLayout).
 // Vale a rota mais longa que casa; '/' só casa exatamente.
@@ -334,6 +347,9 @@ function SidebarContent({
         <button onClick={onToggleCollapse} aria-label={t('sidebar.expandir')} title={`${t('sidebar.expandir')} ( [ )`} className={iconBtn(false)}>
           <PanelLeftOpen className="w-4 h-4" />
         </button>
+        <button onClick={abrirBusca} aria-label={t('busca.abrir')} title={`${t('busca.abrir')} (${ATALHO_BUSCA})`} className={iconBtn(false)}>
+          <Search className="w-4 h-4" />
+        </button>
         {(user?.restrito ? [] : NAV_ITEMS).map(({ id, label: chave, Icon, type, to, tambem }) => {
           const label = t(chave)
           const ativo = type === 'filter'
@@ -444,6 +460,12 @@ function SidebarContent({
           <X className="w-4 h-4" />
         </button>
       </div>
+
+      <button onClick={() => { abrirBusca(); onClose() }} className="w-full flex items-center gap-2.5 px-3 py-2 mb-2 rounded-lg border border-rl-border text-sm text-rl-muted hover:text-rl-text hover:bg-rl-surface transition-colors">
+        <Search className="w-4 h-4 shrink-0" />
+        <span className="flex-1 text-left">{t('busca.abrir')}</span>
+        <kbd className="text-2xs">{ATALHO_BUSCA}</kbd>
+      </button>
 
       {/* ── Navigation ──────────────────────────────────── */}
       <nav className="space-y-0.5 mb-2">

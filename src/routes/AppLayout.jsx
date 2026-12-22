@@ -1,12 +1,14 @@
-import { useState, useMemo, useLayoutEffect, Suspense } from 'react'
+import { useState, useMemo, useEffect, useLayoutEffect, Suspense, lazy } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import AppSidebar, { lerRecolhida, definirRecolhida, chaveDaRota } from '../components/AppSidebar'
+import AppSidebar, { lerRecolhida, definirRecolhida, chaveDaRota, EVENTO_BUSCA } from '../components/AppSidebar'
 import RouteFallback from '../components/UI/RouteFallback'
 import OtimizacoesBridge from '../components/OtimizacoesBridge'
 import Toast from '../components/UI/Toast'
 import { useApp } from '../context/AppContext'
 import { useI18n } from '../i18n'
 import { useTituloAba } from '../hooks/useTituloAba'
+
+const BuscaGeral = lazy(() => import('../components/BuscaGeral'))
 
 // Shell das páginas internas: monta a AppSidebar UMA vez em vez das 12 cópias
 // que cada página mantinha.
@@ -41,6 +43,18 @@ export default function AppLayout() {
     return () => { if (!estavaRecolhida) definirRecolhida(false) }
   }, [recolheAuto])
 
+  // Busca geral: Ctrl+K (ou ⌘K) em qualquer tela e o botão da sidebar.
+  const [busca, setBusca] = useState(false)
+  useEffect(() => {
+    const abrir = () => setBusca(true)
+    const tecla = (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); setBusca((b) => !b) }
+    }
+    window.addEventListener(EVENTO_BUSCA, abrir)
+    window.addEventListener('keydown', tecla)
+    return () => { window.removeEventListener(EVENTO_BUSCA, abrir); window.removeEventListener('keydown', tecla) }
+  }, [])
+
   const outletContext = useMemo(
     () => ({ openSidebar: () => setSidebarOpen(true) }),
     [],
@@ -52,6 +66,7 @@ export default function AppLayout() {
       {/* O dashboard (iframe) aceita/recusa otimizações por aqui: ver o componente */}
       <OtimizacoesBridge />
       <Toast toast={avisoGravacao} />
+      {busca && <Suspense fallback={null}><BuscaGeral onClose={() => setBusca(false)} /></Suspense>}
       <Suspense fallback={<RouteFallback />}>
         <Outlet context={outletContext} />
       </Suspense>
