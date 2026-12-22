@@ -15,6 +15,7 @@
 import fs from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
 import { mapAnexos, comAnexosDoClickup } from '../api/_tarefas_clickup_map.js'
+import { migrarAnexo } from '../api/_anexos_migrar.js'
 
 const arg = (n) => process.argv.find((a) => a.startsWith(`--${n}=`))?.split('=')[1]
 const dry = process.argv.includes('--dry')
@@ -29,7 +30,6 @@ const TOKEN = String(env.CLICKUP_API_TOKEN || '').replace(/\\n/g, '').trim()
 const KEY = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY
 if (!env.SUPABASE_URL || !KEY || !TOKEN) { console.error('SUPABASE_URL / SUPABASE_SECRET_KEY / CLICKUP_API_TOKEN ausentes'); process.exit(1) }
 const sb = createClient(env.SUPABASE_URL, KEY, { auth: { persistSession: false } })
-const BUCKET = 'task-attachments'
 const ESTADO = '.migrar-anexos.json'
 const feitas = new Set(deNovo || dry ? [] : (() => { try { return JSON.parse(fs.readFileSync(ESTADO, 'utf8')) } catch { return [] } })())
 const salvarEstado = () => fs.writeFileSync(ESTADO, JSON.stringify([...feitas]))
@@ -78,25 +78,8 @@ for (const t of fila) {
   if (!dry) {
     for (const a of faltam) {
       try {
-        if (!/^https:\/\/[^/]+\.clickup-attachments\.com\//.test(a.url || '')) throw new Error(`link fora do ClickUp: ${a.url}`)
-        const res = await fetch(a.url, { redirect: 'error' })
-        const buf = Buffer.from(await res.arrayBuffer())
-        const tipo = res.headers.get('content-type') || ''
-        // link vencido devolve a página do app (HTML) com 200
-        if (!res.ok || (a.size && buf.length !== a.size) || (tipo.startsWith('text/html') && !/\.html?$/i.test(a.name))) throw new Error(`download ${res.status} ${tipo} ${buf.length}/${a.size} bytes`)
-        const path = `${t.id}/cu-${a.id.replace(/[^a-zA-Z0-9.-]/g, '_')}-${a.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`.slice(0, 900)
-        const { error } = await sb.storage.from(BUCKET).upload(path, buf, { contentType: a.type || tipo || 'application/octet-stream', upsert: true })
-        if (error) throw new Error(`Storage: ${error.message}`)
-        // relê: o webhook pode ter mexido na lista enquanto o arquivo descia
-        const { data: atual } = await sb.from('tarefas_itens').select('anexos').eq('id', t.id).single()
-        const entrada = { path, name: a.name, type: a.type || tipo || null, size: buf.length, clickup_id: a.id, created_at: a.created_at }
-        // tira também a cópia do ClickUp de um anexo que já é daqui (o webhook antigo a punha de volta)
-        const cobertos = new Set([a.id, ...(atual.anexos || []).filter((x) => x.clickup_id).map((x) => x.clickup_id)])
-        const anexos = [...(atual.anexos || []).filter((x) => !(x.source === 'clickup' && cobertos.has(x.id)) && x.path !== path), entrada]
-        const agora = new Date().toISOString()
-        const { error: e2 } = await sb.from('tarefas_itens').update({ anexos, clickup_sync_at: agora, updated_at: agora }).eq('id', t.id)
-        if (e2) throw new Error(`tarefas_itens: ${e2.message}`)
-        total.migrados++; total.bytesMigrados += buf.length
+        const entrada = await migrarAnexo({ sb, tarefaId: t.id, a })
+        total.migrados++; total.bytesMigrados += entrada.size
       } catch (e) { ok = false; total.erros++; erros.push(`"${a.name}" (${mb(a.size || 0)} MB) em "${t.titulo}": ${e.message}`) }
     }
     if (ok) { feitas.add(t.id); if (n % 20 === 0) salvarEstado() }
