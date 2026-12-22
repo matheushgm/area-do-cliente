@@ -1,4 +1,5 @@
-// Reuniões do Google Agenda de cada pessoa do time → agenda_reunioes (migration 186). Usado por api/agenda.js.
+// Reuniões do Google Agenda de cada pessoa do time → agenda_reunioes (migration 186) e tarefas na Lista pessoal
+// (migration 188). Usado por api/agenda.js.
 //
 // Google: a conta de serviço do GCHAT_SA_KEY age como cada pessoa (delegação para o domínio, a mesma da busca do
 // Meet, api/_meet.js: tokenDe pede ESCOPOS_MEET, que já tem o calendar.events.readonly aprovado no Admin Console).
@@ -95,6 +96,22 @@ async function eventosDe(token, de, ate) {
   return out
 }
 
+/**
+ * Reuniões da janela → tarefas na Lista pessoal da pessoa (migration 188, agenda_tarefas_sincronizar): cria, acompanha
+ * a reunião que mudou, arquiva a que sumiu e conclui a que acabou. Só roda depois de uma leitura boa. Falha aqui não
+ * derruba a leitura da agenda: fica no log e tenta de novo na próxima.
+ */
+async function tarefasDasReunioes(p, { de, ate }) {
+  try {
+    const r = await sb('/rpc/agenda_tarefas_sincronizar', { method: 'POST', body: JSON.stringify({ p_profile: p.id, p_de: de, p_ate: ate }) })
+    if (!r.ok) throw new Error(`rpc ${r.status}`)
+    return r.data
+  } catch (e) {
+    console.error('[agenda] tarefas', p.name, e.message || e)
+    return { erro: String(e.message || e).slice(0, 200) }
+  }
+}
+
 /** Lê a agenda de uma pessoa e regrava a janela dela. Devolve { id, nome, ok, eventos, erro }. */
 async function lerPessoa(p, { de, ate, casa }) {
   const agora = new Date().toISOString()
@@ -110,7 +127,8 @@ async function lerPessoa(p, { de, ate, casa }) {
     const fora = linhas.length ? `&id=not.in.(${linhas.map((l) => `"${l.id.replace(/"/g, '')}"`).join(',')})` : ''
     await sb(`/agenda_reunioes?profile_id=eq.${p.id}&inicio=gte.${encodeURIComponent(de)}&inicio=lt.${encodeURIComponent(ate)}${fora}`, { method: 'DELETE', prefer: 'return=minimal' })
     await sb('/agenda_sync?on_conflict=profile_id', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: JSON.stringify([{ profile_id: p.id, lido_em: agora, ok: true, erro: null, eventos: linhas.length }]) })
-    return { id: p.id, nome: p.name, ok: true, eventos: linhas.length }
+    const tarefas = await tarefasDasReunioes(p, { de, ate })
+    return { id: p.id, nome: p.name, ok: true, eventos: linhas.length, tarefas }
   } catch (e) {
     // a leitura anterior continua na tela; o erro fica registrado para o aviso
     const erro = String(e.message || e).slice(0, 300)
