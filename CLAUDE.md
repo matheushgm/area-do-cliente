@@ -244,6 +244,14 @@ Somente leitura: clicar numa tarefa abre ela no VertaTask (`/tarefas?tarefa=`) e
   vê "Ocupado", inclusive a própria pessoa. `externo` = algum convidado de fora dos domínios do time. Clicar abre a chamada (Meet
   ou o vídeo do evento) até ela acabar, depois o evento na agenda. Leitura liberada a todo logado não restrito (RLS); o restrito
   não vê nada (políticas da 142). As horas de reunião **ainda não descontam** a capacidade do motor do Atividades.
+  **Reunião vira tarefa (22/12/2026, migration 188, pedido do Matheus):** depois de cada leitura boa, `api/_agenda.js` chama a RPC
+  `agenda_tarefas_sincronizar(pessoa, de, ate)`, que põe cada reunião da janela como tarefa na **Lista pessoal** da pessoa (cria a
+  lista se não houver): status "a fazer", início e fim da reunião com hora, estimativa = duração, tipo "Reunião", links da chamada e
+  do evento na descrição, `criador_nome` "Google Agenda". Por ser lista pessoal, só a pessoa vê, não vai ao ClickUp e não entra na
+  carga do time nem em Colaboradores; gravada pela chave de serviço, não gera histórico nem notificação. O vínculo fica em
+  `agenda_tarefas` (só a chave de serviço): reunião que mudou atualiza título, descrição e datas (só quando a reunião muda, então a
+  edição da pessoa fica até lá); reunião que sumiu arquiva a tarefa aberta (volta se a reunião voltar); reunião que acabou conclui a
+  tarefa uma vez (reabrir à mão não é desfeito); tarefa apagada pela pessoa não volta. A faixa "Reuniões de hoje" continua.
 - Visível para todo usuário não restrito, como a aba Atividades. Para limitar a admin, basta `gate` no item da sidebar
   e `RequireAdmin` nas duas rotas.
 - Sem login: `/dev/colaboradores` (só em DEV) busca por URL duas fixtures gitignored de `src/dev/fixtures/`:
