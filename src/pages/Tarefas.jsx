@@ -28,7 +28,6 @@ import { ID_RASCUNHO_TEMPLATE, guardarRascunhoTemplate, lerRascunhoTemplate, lim
 import IntakeView from '../components/Tarefas/IntakeView'
 import { FOCO } from '../components/Tarefas/Campos'
 import AreaTarefas, { lerPref, gravarPref, useLarguraDoConteudo } from '../components/Tarefas/AreaTarefas'
-import { FaixaReunioes } from '../components/Agenda/Reunioes'
 import { useAgenda } from '../hooks/useAgenda'
 import { useI18n, t as tr } from '../i18n'
 import { useFavicon, FAVICON_VERTATASK } from '../hooks/useFavicon'
@@ -191,9 +190,11 @@ export default function Tarefas() {
   // título da aba: tarefa aberta > seção > pasta · lista > Minhas/Todas; Intake com os pendentes na frente
   const tarefaAberta = !aba ? t.itens[params.get('tarefa')] : null
   const ABA_TITULO = { horas: 'horas', intake: 'intake', templates: 'templates', analytics: 'analytics', atividades: 'atividades' }
-  // Minhas tarefas: as reuniões do dia na agenda do Google de quem está logado (migration 186)
-  const minhaAgenda = !aba && !restrito && sel.tipo === 'minhas' && !listaPessoalAberta && !!user?.id
-  const agenda = useAgenda({ pessoas: user?.id ? [user.id] : [], ativo: minhaAgenda })
+  // Minhas tarefas e Lista pessoal: pede ao abrir uma leitura nova da agenda do Google de quem está logado, que
+  // atualiza as tarefas de reunião da Lista pessoal (migrations 186 e 188). A faixa "Reuniões de hoje" saiu em
+  // 22/12/2026 (pedido do Matheus): as reuniões aparecem como tarefas.
+  const minhaAgenda = !aba && !restrito && (sel.tipo === 'minhas' || listaPessoalAberta) && !!user?.id
+  useAgenda({ pessoas: user?.id ? [user.id] : [], ativo: minhaAgenda })
 
   useTituloAba(
     tarefaAberta ? [tarefaAberta.titulo]
@@ -312,9 +313,6 @@ export default function Tarefas() {
                 t={t} vt={vt} sel={sel} user={user} projects={projects} teamMembers={teamMembers} squads={squads} showToast={showToast}
                 largura={largura}
                 cabecalho={cabecalho} secao={secao}
-                faixa={minhaAgenda ? (
-                  <FaixaReunioes reunioes={agenda.reunioes} sync={agenda.sync[user.id]} agora={agenda.agora} carregando={agenda.carregando} onAtualizar={agenda.atualizar} />
-                ) : null}
                 semRolagem={aba === 'templates'}
                 atalhoCriar={aba !== 'templates' && aba !== 'horas'}
                 onIrParaLista={irParaLista} onAbrirTemplate={abrirTemplate}

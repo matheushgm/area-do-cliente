@@ -229,8 +229,8 @@ Somente leitura: clicar numa tarefa abre ela no VertaTask (`/tarefas?tarefa=`) e
   perfil, mas não entra nos cartões do topo, no ranking nem na carga por cliente.
 - **Reuniões do Google Agenda (21/12/2026, migrations 186 e 187, pedido do Matheus):** o cartão de cada pessoa tem a linha
   "N reuniões · 2h15 · próxima às 14:00" (`ResumoReunioes`) e o perfil, o bloco "Reuniões de hoje" (`CartaoReunioes`, fora do
-  filtro por cliente). Em **Minhas tarefas** do VertaTask, a faixa `FaixaReunioes` fica logo abaixo dos indicadores (prop
-  `faixa` da `AreaTarefas`). Tudo em `src/components/Agenda/Reunioes.jsx`, dados em `src/hooks/useAgenda.js`, regras puras em
+  filtro por cliente). Em **Minhas tarefas** do VertaTask havia a faixa `FaixaReunioes`, que saiu em 22/12/2026 (pedido do
+  Matheus): lá as reuniões aparecem como tarefas (abaixo), e abrir Minhas tarefas ou a Lista pessoal só pede a leitura nova. Tudo em `src/components/Agenda/Reunioes.jsx`, dados em `src/hooks/useAgenda.js`, regras puras em
   `src/lib/agenda.js` e `api/_agenda.js` (self-check `node scripts/agenda.check.mjs`), textos no namespace `agenda`.
   **De onde vem:** `api/agenda.js` (edge) lê a agenda principal de cada perfil ativo com `google_chat_id` pela conta de serviço
   do `GCHAT_SA_KEY` agindo como a pessoa (a mesma delegação da busca do Meet, `tokenDe`/`ESCOPOS_MEET` de `api/_meet.js`, que
@@ -251,7 +251,7 @@ Somente leitura: clicar numa tarefa abre ela no VertaTask (`/tarefas?tarefa=`) e
   carga do time nem em Colaboradores; gravada pela chave de serviço, não gera histórico nem notificação. O vínculo fica em
   `agenda_tarefas` (só a chave de serviço): reunião que mudou atualiza título, descrição e datas (só quando a reunião muda, então a
   edição da pessoa fica até lá); reunião que sumiu arquiva a tarefa aberta (volta se a reunião voltar); reunião que acabou conclui a
-  tarefa uma vez (reabrir à mão não é desfeito); tarefa apagada pela pessoa não volta. A faixa "Reuniões de hoje" continua.
+  tarefa uma vez (reabrir à mão não é desfeito); tarefa apagada pela pessoa não volta.
 - Visível para todo usuário não restrito, como a aba Atividades. Para limitar a admin, basta `gate` no item da sidebar
   e `RequireAdmin` nas duas rotas.
 - Sem login: `/dev/colaboradores` (só em DEV) busca por URL duas fixtures gitignored de `src/dev/fixtures/`:
