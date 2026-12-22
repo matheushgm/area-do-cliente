@@ -20,9 +20,6 @@
     "api/admin-users.js": {
       "maxDuration": 30
     },
-    "api/clickup.js": {
-      "maxDuration": 60
-    },
     "api/slack.js": {
       "maxDuration": 15
     },
@@ -34,9 +31,6 @@
     },
     "api/clarity.js": {
       "maxDuration": 60
-    },
-    "api/clickup-webhook.js": {
-      "maxDuration": 30
     }
   },
   "crons": [

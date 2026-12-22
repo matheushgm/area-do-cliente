@@ -219,13 +219,10 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/components/Tarefas/TemplatesView.jsx`
 - [x] `src/components/Tarefas/AplicarTemplateView.jsx`
 - [x] `src/components/Tarefas/AnalyticsView.jsx`
-- [x] `src/components/Tarefas/SincronizacaoView.jsx`
 - [x] `src/lib/vertatask.js`
 - [x] `src/lib/templates.js`
 - [x] `src/lib/rascunhoTemplate.js`
-- [x] `src/lib/sincronizacao.js`
 - [x] `src/hooks/useVertaTask.js`
-- [x] `src/hooks/useSincronizacao.js`
 
 ### 2.3 VertaTask: Atividades (capacidade do time)
 
@@ -622,7 +619,6 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `api/campaign-budgets.js` — ~5
 - [x] `api/campanhas-public.js` — ~4
 - [x] `api/clarity.js` — ~12
-- [–] `api/clickup-webhook.js` — ~3
 - [x] `api/clickup.js` — ~11
 - [x] `api/client-form.js` — ~11
 - [x] `api/copy-aprovacao.js` — ~20
@@ -664,7 +660,6 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/lib/api.js`
 - [–] `src/lib/buildContext.js` — ~28
 - [x] `src/lib/claude.js`
-- [x] `src/lib/clickup.js` — ~2
 - [–] `src/lib/roasPorUnidade.js` — ~1
 - [–] `src/lib/roteiroVideoHabilidade.js` — ~18
 - [x] `src/lib/slack.js` — ~1

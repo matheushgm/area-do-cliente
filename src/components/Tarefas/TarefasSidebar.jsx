@@ -1,7 +1,7 @@
 // Coluna esquerda do módulo Tarefas: árvore Pastas (clientes) → Listas, no
 // visual do Linear (mesma coluna de navegação densa do app).
 import { useState, useMemo, useRef, Fragment } from 'react'
-import { ChevronRight, List, Plus, Search, User, MoreHorizontal, Pencil, Archive, X, Inbox, LayoutTemplate, ListChecks, CalendarCheck, BarChart3, ArrowLeftRight, Lock, Timer, CircleDot } from 'lucide-react'
+import { ChevronRight, List, Plus, Search, User, MoreHorizontal, Pencil, Archive, X, Inbox, LayoutTemplate, ListChecks, CalendarCheck, BarChart3, Lock, Timer, CircleDot } from 'lucide-react'
 import { Popover, FOCO } from './Campos'
 import { useI18n } from '../../i18n'
 import StatusesLista from './StatusesLista'
@@ -211,7 +211,6 @@ export default function TarefasSidebar({
         <NavItem icon={LayoutTemplate} ativo={nav.aba === 'templates'} onClick={() => { nav.onAba('templates'); onFechar?.() }}>{t('tarefas.sidebar.templates')}</NavItem>
         <NavItem icon={BarChart3} ativo={nav.aba === 'analytics'} onClick={() => { nav.onAba('analytics'); onFechar?.() }}>{t('tarefas.sidebar.analytics')}</NavItem>
         <NavItem icon={Timer} ativo={nav.aba === 'horas'} onClick={() => { nav.onAba('horas'); onFechar?.() }}>{t('horas.dash.menu')}</NavItem>
-        <NavItem icon={ArrowLeftRight} ativo={nav.aba === 'sincronizacao'} onClick={() => { nav.onAba('sincronizacao'); onFechar?.() }} badge={nav.syncErros}>{t('tarefas.sidebar.sincronizacao')}</NavItem>
         <NavItem icon={CalendarCheck} ativo={nav.aba === 'atividades'} onClick={() => { nav.onAba('atividades'); onFechar?.() }}>{t('tarefas.sidebar.atividades')}</NavItem>
         </>)}
 

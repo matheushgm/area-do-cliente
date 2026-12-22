@@ -49,7 +49,6 @@ const Contratacao = lazy(() => import('../pages/Contratacao'))
 const DevHub = lazy(() => import('../pages/DevHub'))
 const DevEditor = lazy(() => import('../pages/DevEditor'))
 const DevLista = lazy(() => import('../pages/DevLista'))
-const DevSincronizacao = lazy(() => import('../pages/DevSincronizacao'))
 const DevTemplates = lazy(() => import('../pages/DevTemplates'))
 const DevCascata = lazy(() => import('../pages/DevCascata'))
 const DevResultados = lazy(() => import('../pages/DevResultados'))
@@ -146,7 +145,6 @@ export const appRoutes = [
         <Route key="dev-lista" path="/dev/lista" element={<DevLista />} />,
         <Route key="dev-templates" path="/dev/templates" element={<DevTemplates />} />,
         <Route key="dev-cascata" path="/dev/cascata" element={<DevCascata />} />,
-        <Route key="dev-sincronizacao" path="/dev/sincronizacao" element={<DevSincronizacao />} />,
         <Route key="dev-resultados" path="/dev/resultados" element={<DevResultados />} />,
         <Route key="dev-planejador" path="/dev/planejador" element={<DevPlanejador />} />,
         <Route key="dev-gantt" path="/dev/gantt" element={<DevGantt />} />,

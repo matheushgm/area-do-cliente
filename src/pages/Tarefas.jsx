@@ -1,25 +1,22 @@
-import { apiFetch } from '../lib/api'
 // Módulo Tarefas (VertaTask): réplica do ClickUp dentro da Área do Cliente, no visual do
 // Linear (tokens ln-*, mesmo frame do módulo Atividades).
 //
 // Esta página é a moldura: coluna de pastas (uma por cliente) → listas, cabeçalho com
 // breadcrumb e ações, e as seções próprias do VertaTask (Intake, Templates, Analytics,
-// Sincronização, Atividades). A área de tarefas em si (views, Lista/Quadro/Calendário/Gantt,
+// Horas, Atividades). A área de tarefas em si (views, Lista/Quadro/Calendário/Gantt,
 // filtros, seleção em massa, painel da tarefa) é o componente AreaTarefas, o mesmo do módulo
 // Tarefas da página do cliente.
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useSearchParams, useOutletContext } from 'react-router-dom'
 import CompartilharLista from '../components/Tarefas/CompartilharLista'
-import { Menu, ChevronRight, Plus, Loader2, PanelLeft, PanelLeftClose, PanelLeftOpen, RefreshCw, CloudUpload, ExternalLink, AlertTriangle, Lock } from 'lucide-react'
+import { Menu, ChevronRight, Plus, Loader2, PanelLeft, PanelLeftClose, PanelLeftOpen, RefreshCw, Lock } from 'lucide-react'
 import { useApp } from '../context/AppContext'
-import { supabase } from '../lib/supabase'
 import Toast from '../components/UI/Toast'
 import { useToast } from '../hooks/useToast'
 import { useTarefas } from '../hooks/useTarefas'
 import { useVertaTask } from '../hooks/useVertaTask'
 import AtividadesModulo from '../components/Atividades/AtividadesModulo'
 import AnalyticsView from '../components/Tarefas/AnalyticsView'
-import SincronizacaoView from '../components/Tarefas/SincronizacaoView'
 import HorasView from '../components/Tarefas/HorasView'
 import { TimerAtivo } from '../components/Tarefas/TimerTarefa'
 import TarefasSidebar from '../components/Tarefas/TarefasSidebar'
@@ -30,7 +27,6 @@ import { useConfirmar } from '../components/Tarefas/Confirmacao'
 import { ID_RASCUNHO_TEMPLATE, guardarRascunhoTemplate, lerRascunhoTemplate, limparRascunhoTemplate } from '../lib/rascunhoTemplate'
 import IntakeView from '../components/Tarefas/IntakeView'
 import { FOCO } from '../components/Tarefas/Campos'
-import { urlClickUpPasta, urlClickUpLista } from '../lib/tarefas'
 import AreaTarefas, { lerPref, gravarPref, useLarguraDoConteudo } from '../components/Tarefas/AreaTarefas'
 import { FaixaReunioes } from '../components/Agenda/Reunioes'
 import { useAgenda } from '../hooks/useAgenda'
@@ -39,100 +35,7 @@ import { useFavicon, FAVICON_VERTATASK } from '../hooks/useFavicon'
 import { useTituloAba } from '../hooks/useTituloAba'
 import { nomeCurto } from '../lib/tituloAba'
 
-// Sincronização incremental com o ClickUp (api/tarefas-sync.js): botão na barra e disparo
-// automático ao abrir a página. Com o webhook entregando, a rodada de 30 em 30 min quase não
-// trazia nada e gastava a API (plano item 4): agora só dispara se o webhook está em silêncio há
-// +30 min (e a última rodada tem +30 min) ou se a última rodada tem +3 h.
-const SYNC_MIN_MS = 30 * 60 * 1000
-const SYNC_MAX_MS = 3 * 60 * 60 * 1000
-const WEBHOOK_SILENCIO_MS = 30 * 60 * 1000
-const ms = (iso) => (iso ? new Date(iso).getTime() : 0)
-function useSyncClickup({ ativo, aoTerminar }) {
-  const [estado, setEstado] = useState(null)   // linha 'clickup' de tarefas_sync
-  const [webhook, setWebhook] = useState(null) // linha 'clickup_webhook'
-  const [rodando, setRodando] = useState(false)
-  const [erro, setErro] = useState(null)
-  const disparado = useRef(false)
-
-  const lerEstado = useCallback(async () => {
-    const { data } = await supabase.from('tarefas_sync').select('*').in('id', ['clickup', 'clickup_webhook'])
-    const linha = (id) => (data || []).find((r) => r.id === id) || null
-    setEstado(linha('clickup'))
-    setWebhook(linha('clickup_webhook'))
-    return { estado: linha('clickup'), webhook: linha('clickup_webhook') }
-  }, [])
-
-  const sincronizar = useCallback(async () => {
-    if (rodando) return
-    setRodando(true)
-    setErro(null)
-    try {
-      const json = await apiFetch('/api/tarefas-sync', { body: {} })
-      if (json.ok === false) throw new Error(json.error || tr('tarefas.pagina.falhaSync'))
-      await lerEstado()
-      aoTerminar?.(json)
-    } catch (e) {
-      setErro(e.message)
-      await lerEstado()
-    } finally {
-      setRodando(false)
-    }
-  }, [rodando, lerEstado, aoTerminar])
-
-  useEffect(() => {
-    if (!ativo || disparado.current) return
-    disparado.current = true
-    lerEstado().then(({ estado: s, webhook: w }) => {
-      const desdeRodada = Date.now() - ms(s?.ultimo_fim || s?.ultimo_inicio)
-      const webhookCalado = Date.now() - ms(w?.ultimo_fim) > WEBHOOK_SILENCIO_MS
-      if (desdeRodada > SYNC_MAX_MS || (webhookCalado && desdeRodada > SYNC_MIN_MS)) sincronizar()
-    })
-  }, [ativo, lerEstado, sincronizar])
-
-  // aviso da última conferência do webhook (rodada do cron): suspenso, reativado, ausente
-  const avisoWebhook = estado?.resumo?.webhook && estado.resumo.webhook.status !== 'active' ? estado.resumo.webhook.aviso : null
-  return { estado, webhook, avisoWebhook, rodando, erro, sincronizar }
-}
-
-// chamado no render: o `tr` lê o idioma da hora, e a página redesenha na troca (useI18n)
-function tempoRelativo(iso) {
-  if (!iso) return tr('tarefas.pagina.nunca')
-  const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
-  if (min < 1) return tr('tarefas.pagina.agora')
-  if (min < 60) return tr('tarefas.pagina.haMin', { n: min })
-  const h = Math.round(min / 60)
-  if (h < 48) return tr('tarefas.pagina.haH', { n: h })
-  return tr('tarefas.pagina.haDias', { count: Math.round(h / 24) })
-}
-
-// Itens da fila VertaTask → ClickUp que pararam em erro: contador no item "Sincronização"
-// da coluna esquerda (relido a cada minuto; a fila em si fica no painel).
-function useErrosSync() {
-  const [n, setN] = useState(0)
-  useEffect(() => {
-    let vivo = true
-    const ler = async () => {
-      const { count } = await supabase.from('tarefas_outbox').select('id', { count: 'exact', head: true }).eq('status', 'erro')
-      if (vivo) setN(count || 0)
-    }
-    ler()
-    const id = setInterval(() => { if (document.visibilityState === 'visible') ler() }, 60_000)
-    return () => { vivo = false; clearInterval(id) }
-  }, [])
-  return n
-}
-
-// ícone de link externo no breadcrumb (pasta / lista que existem no ClickUp)
-function LinkClickUp({ href, titulo }) {
-  if (!href) return null
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" title={titulo} aria-label={titulo} className={`shrink-0 text-ln-t4 hover:text-ln-t1 rounded ${FOCO}`}>
-      <ExternalLink className="w-3 h-3" />
-    </a>
-  )
-}
-
-const ABAS = ['intake', 'templates', 'analytics', 'horas', 'sincronizacao', 'atividades']
+const ABAS = ['intake', 'templates', 'analytics', 'horas', 'atividades']
 
 export default function Tarefas() {
   const { user, projects, teamMembers, squads } = useApp()
@@ -151,16 +54,6 @@ export default function Tarefas() {
   // coluna esquerda do VertaTask recolhida no desktop (botão ao lado do título); Atividades
   // não tem esse cabeçalho, então lá ela aparece sempre (senão não haveria como voltar às seções)
   const [colunaRecolhida, setColunaRecolhida] = useState(() => lerPref('colunaRecolhida', false))
-  const [recarregarTick, setRecarregarTick] = useState(0)
-  const sync = useSyncClickup({
-    ativo: !t.loadingEstrutura,
-    aoTerminar: useCallback((r) => {
-      if (r?.emAndamento) { showToast(tt('tarefas.pagina.syncEmAndamento')); return }
-      const n = (r?.criadas || 0) + (r?.atualizadas || 0)
-      if (n > 0) { t.carregarEstrutura(); setRecarregarTick((x) => x + 1) }
-      showToast(n > 0 ? tt('tarefas.pagina.syncOk', { count: n }) : tt('tarefas.pagina.syncNadaNovo'))
-    }, [t, showToast, tt]),
-  })
 
   useEffect(() => gravarPref('colunaRecolhida', colunaRecolhida), [colunaRecolhida])
 
@@ -180,7 +73,6 @@ export default function Tarefas() {
     if (params.get('todas') === '1') return { tipo: 'todas' }
     return lerPref('sel', null) || { tipo: 'minhas' }
   }, [params, aba])
-  const syncErros = useErrosSync()
 
   const setSel = useCallback((s) => {
     gravarPref('sel', s)
@@ -298,7 +190,7 @@ export default function Tarefas() {
 
   // título da aba: tarefa aberta > seção > pasta · lista > Minhas/Todas; Intake com os pendentes na frente
   const tarefaAberta = !aba ? t.itens[params.get('tarefa')] : null
-  const ABA_TITULO = { horas: 'horas', intake: 'intake', templates: 'templates', analytics: 'analytics', sincronizacao: 'sincronizacao', atividades: 'atividades' }
+  const ABA_TITULO = { horas: 'horas', intake: 'intake', templates: 'templates', analytics: 'analytics', atividades: 'atividades' }
   // Minhas tarefas: as reuniões do dia na agenda do Google de quem está logado (migration 186)
   const minhaAgenda = !aba && !restrito && sel.tipo === 'minhas' && !listaPessoalAberta && !!user?.id
   const agenda = useAgenda({ pessoas: user?.id ? [user.id] : [], ativo: minhaAgenda })
@@ -329,7 +221,6 @@ export default function Tarefas() {
             {pastaSel && (<>
               <ChevronRight className="w-3 h-3 text-ln-t4 shrink-0" />
               <button type="button" onClick={() => setSel({ tipo: 'pasta', id: pastaSel.id })} className={`truncate max-w-[200px] rounded ${listaSel ? 'hover:text-ln-t1' : 'text-ln-t2'} ${FOCO}`}>{pastaSel.nome}</button>
-              <LinkClickUp href={urlClickUpPasta(pastaSel)} titulo={tt('tarefas.pagina.abrirPastaClickup')} />
             </>)}
             {listaPessoalAberta && (<>
               <ChevronRight className="w-3 h-3 text-ln-t4 shrink-0" />
@@ -338,7 +229,6 @@ export default function Tarefas() {
             </>)}
             {listaSel && !listaPessoalAberta && (<>
               <ChevronRight className="w-3 h-3 text-ln-t4 shrink-0" /><span className="truncate max-w-[200px] text-ln-t2">{listaSel.nome}</span>
-              <LinkClickUp href={urlClickUpLista(listaSel)} titulo={tt('tarefas.pagina.abrirListaClickup')} />
             </>)}
             {sel.tipo === 'minhas' && (<><ChevronRight className="w-3 h-3 text-ln-t4 shrink-0" /><span className="text-ln-t2">{tt('tarefas.pagina.minhas')}</span></>)}
             {sel.tipo === 'todas' && (<><ChevronRight className="w-3 h-3 text-ln-t4 shrink-0" /><span className="text-ln-t2">{tt('tarefas.pagina.todasAbertas')}</span></>)}
@@ -353,21 +243,6 @@ export default function Tarefas() {
       <div className="flex items-center gap-2 shrink-0">
         <TimerAtivo user={user} onAbrir={api.abrirTarefa} onAviso={showToast} />
         {t.carregando && <Loader2 className="w-3.5 h-3.5 animate-spin text-ln-t4" />}
-        <button
-          type="button"
-          onClick={sync.sincronizar}
-          disabled={sync.rodando}
-          title={sync.erro ? tt('tarefas.pagina.erroUltimaSync', { erro: sync.erro }) : [
-            `${tt('tarefas.pagina.ultimaRodada', { quando: tempoRelativo(sync.estado?.ultimo_fim || sync.estado?.ultimo_inicio) })}${sync.estado?.ultimo_ok === false ? tt('tarefas.pagina.comErro') : sync.estado?.resumo?.incompleto ? tt('tarefas.pagina.incompleta') : ''}`,
-            tt('tarefas.pagina.ultimoWebhook', { quando: tempoRelativo(sync.webhook?.ultimo_fim) }),
-            sync.avisoWebhook,
-          ].filter(Boolean).join('\n')}
-          className={`hidden sm:inline-flex items-center gap-1.5 text-xs ${sync.erro || sync.estado?.ultimo_ok === false ? 'text-ln-red' : sync.avisoWebhook ? 'text-ln-yellow' : 'text-ln-t4 hover:text-ln-t2'} disabled:opacity-60 ${FOCO} rounded`}
-        >
-          {sync.avisoWebhook && !sync.rodando ? <AlertTriangle className="w-3 h-3" /> : <RefreshCw className={`w-3 h-3 ${sync.rodando ? 'animate-spin' : ''}`} />}
-          {sync.rodando ? tt('tarefas.pagina.sincronizandoClickup') : tt('tarefas.pagina.clickupQuando', { quando: tempoRelativo(sync.estado?.ultimo_fim || sync.estado?.ultimo_inicio) })}
-          {!sync.rodando && api.aguardandoClickup > 0 && <span className="inline-flex items-center gap-1 text-ln-yellow" title={tt('tarefas.pagina.aindaNaoForam')}><CloudUpload className="w-3 h-3" />{tt('tarefas.pagina.nAguardando', { n: api.aguardandoClickup })}</span>}
-        </button>
         <button onClick={api.recarregar} className="ln-iconbtn" aria-label={tt('tarefas.pagina.recarregar')} title={tt('tarefas.pagina.recarregar')}><RefreshCw className="w-3.5 h-3.5" /></button>
         {aba !== 'templates' && !api.mostrarViews && (
           <button onClick={api.novaTarefa} className="ln-primary" title={tt('tarefas.pagina.novaTarefaAtalho')}>
@@ -394,13 +269,6 @@ export default function Tarefas() {
       <AnalyticsView />
     ) : aba === 'horas' ? (
       <HorasView membros={teamMembers || []} membrosMap={membrosMap} pastasMap={t.pastasMap} listasMap={t.listasMap} projetos={projects || []} onAbrirTarefa={api.abrirTarefa} />
-    ) : aba === 'sincronizacao' ? (
-      <SincronizacaoView
-        membrosMap={membrosMap} listasMap={t.listasMap} pastasMap={t.pastasMap}
-        tarefaFiltro={params.get('sync_tarefa')}
-        onFiltrarTarefa={(id) => setParams((p) => { const n = new URLSearchParams(p); if (id) n.set('sync_tarefa', id); else n.delete('sync_tarefa'); return n })}
-        onAbrirTarefa={api.abrirTarefa} onToast={showToast}
-      />
     ) : templateAbertoId ? (
       templateAberto ? (
         <TemplateEditor
@@ -434,7 +302,7 @@ export default function Tarefas() {
               onSalvarStatuses={t.salvarStatuses}
               aberta={arvoreAberta} onFechar={() => setArvoreAberta(false)}
               recolhida={colunaRecolhida && aba !== 'atividades'}
-              nav={{ restrito, aba: aba || 'tarefas', onAba: irAba, intake: vt.intakePendentes.length, syncErros, onPessoal: abrirPessoal, pessoalAtiva: listaPessoalAberta }}
+              nav={{ restrito, aba: aba || 'tarefas', onAba: irAba, intake: vt.intakePendentes.length, onPessoal: abrirPessoal, pessoalAtiva: listaPessoalAberta }}
               contagem={contagemPorPasta}
             />
 
@@ -442,7 +310,7 @@ export default function Tarefas() {
             {aba === 'atividades' ? <AtividadesModulo onAbrirMenu={openSidebar} /> : (
               <AreaTarefas
                 t={t} vt={vt} sel={sel} user={user} projects={projects} teamMembers={teamMembers} squads={squads} showToast={showToast}
-                largura={largura} recarregarTick={recarregarTick}
+                largura={largura}
                 cabecalho={cabecalho} secao={secao}
                 faixa={minhaAgenda ? (
                   <FaixaReunioes reunioes={agenda.reunioes} sync={agenda.sync[user.id]} agora={agenda.agora} carregando={agenda.carregando} onAtualizar={agenda.atualizar} />

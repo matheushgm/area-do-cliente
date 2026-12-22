@@ -2,7 +2,7 @@
 export default {
   expandir: 'Expandir',
   recolher: 'Recolher',
-  abrirClickup: 'Abrir no ClickUp',
+  abrirClickup: 'Abrir a tarefa',
   lendoDashboard: 'Lendo o dashboard de tráfego…',
   semConta: 'Nenhuma conta de anúncio vinculada a este projeto no dashboard.',
   periodo: '{de} a {ate}',

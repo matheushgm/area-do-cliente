@@ -69,8 +69,8 @@ export default function DevLista() {
   const [renomeandoId, setRenomeandoId] = useState(null)
   const log = (acao) => (it) => console.log(acao, it.id)
   const acoesDev = {
-    copiarLink: log('copiarLink'), abrirClickup: log('abrirClickup'), duplicar: log('duplicar'),
-    salvarTemplate: log('salvarTemplate'), historico: log('historico'),
+    copiarLink: log('copiarLink'), duplicar: log('duplicar'),
+    salvarTemplate: log('salvarTemplate'),
     renomear: (it) => setRenomeandoId(it.id),
     gruposListas, moverLista: (it, listaId) => console.log('moverLista', it.id, listaId),
     converterSubtarefa: (it, pai) => console.log('converterSubtarefa', it.id, pai.id), converterTarefa: log('converterTarefa'),

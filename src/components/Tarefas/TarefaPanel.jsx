@@ -5,11 +5,11 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import MarkdownView from '../Editor/MarkdownView'
 import MarkdownEditor from '../Editor/MarkdownEditor'
-import { X, Trash2, Plus, Check, Square, CheckSquare, Paperclip, Send, Loader2, CornerDownRight, CloudUpload, ChevronDown } from 'lucide-react'
+import { X, Trash2, Plus, Check, Square, CheckSquare, Paperclip, Send, Loader2, CornerDownRight, ChevronDown } from 'lucide-react'
 import { supabase, uploadFile, deleteFile } from '../../lib/supabase'
 import AnexoPreview from '../UI/AnexoPreview'
 import { tipoDoAnexo, nomeDoAnexo } from '../../lib/anexos'
-import { LIMITE_ANEXO_BYTES, LIMITE_ANEXO_MB } from '../../lib/anexosLimite'
+import { LIMITE_ANEXO_BYTES, LIMITE_ANEXO_MB, LIMITE_MIGRAR_MB } from '../../lib/anexosLimite'
 import {
   ordenarSubtarefas, fmtDataHora, fmtDataNumerica, descricaoVazia, novoId, progressoChecklists, corDaPessoa, iniciais, DEPARTAMENTOS, rotuloDepartamento,
 } from '../../lib/tarefas'
@@ -370,7 +370,7 @@ function Anexos({ item, onChange, onErro }) {
       setAberto({ lista, indice: lista.length - 1 })
     } catch (e) {
       const codigo = ['sumiu', 'grande', 'limite'].includes(e.data?.codigo) ? e.data.codigo : 'falhou'
-      onErro?.(t(`tarefaPainel.migrar.${codigo}`, { nome: nomeDoAnexo(a), mb: LIMITE_ANEXO_MB }))
+      onErro?.(t(`tarefaPainel.migrar.${codigo}`, { nome: nomeDoAnexo(a), mb: LIMITE_MIGRAR_MB }))
     } finally { setTrazendo(null) }
   }
   return (
@@ -382,7 +382,6 @@ function Anexos({ item, onChange, onErro }) {
           <div key={a.path || a.url || a.id || i} className="group/an ln-card flex items-center gap-2 h-9 px-2.5 text-xs">
             {trazendo === a.id ? <Loader2 className="w-3.5 h-3.5 text-ln-t4 shrink-0 animate-spin" /> : imagem ? <img src={a.thumbnail || a.url} alt="" className="w-6 h-6 rounded object-cover shrink-0" loading="lazy" /> : <Paperclip className="w-3.5 h-3.5 text-ln-t4 shrink-0" />}
             <button type="button" onClick={() => abrir(a)} disabled={!!trazendo} aria-busy={trazendo === a.id} className={`flex-1 min-w-0 text-left truncate text-ln-t2 hover:text-ln-accent disabled:cursor-wait ${FOCO}`} title={doClickUp ? t('tarefaPainel.trazerDoClickup') : t('tarefaPainel.preVisualizar')}>{trazendo === a.id ? t('tarefaPainel.trazendo', { nome: nomeDoAnexo(a) }) : nomeDoAnexo(a)}</button>
-            {!doClickUp && !a.clickup_id && item.clickup_task_id && <span className="inline-flex items-center gap-1 text-2xs text-ln-yellow shrink-0" title={t('tarefaPainel.indoClickup')}><CloudUpload className="w-3 h-3" /> {t('tarefaPainel.enviandoMin')}</span>}
             <span className="text-2xs text-ln-t4 tabular">{fmtBytes(a.size)}</span>
             <button type="button" onClick={() => remover(a)} className="ln-iconbtn !w-5 !h-5 opacity-0 group-hover/an:opacity-100 focus-visible:opacity-100 hover:!text-ln-red" title={t('tarefaPainel.excluirAnexo')} aria-label={t('tarefaPainel.excluirAnexo')}><X className="w-3 h-3" /></button>
           </div>

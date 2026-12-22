@@ -111,7 +111,7 @@ export function useProjetoHub(projectId) {
       const fechada = t.status_tipo === 'closed'
       itens.push({
         id: `t:${t.id}`, kind: 'tarefa', data: iso(fechada ? t.data_conclusao || t.created_at : t.created_at), ts: t.created_at,
-        titulo: t.titulo, registro: t, url: t.clickup_url || null,
+        titulo: t.titulo, registro: t, url: `/tarefas?tarefa=${t.id}`,
         prazo: iso(t.data_vencimento), fechada, status: t.status, lista: t.lista?.nome,
       })
     }

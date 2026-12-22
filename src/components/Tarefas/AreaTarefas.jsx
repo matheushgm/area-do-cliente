@@ -18,7 +18,7 @@ import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, use
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import {
   ChevronRight, X, Loader2, Maximize2, Minimize2, CalendarDays, CircleDot, Users, Flag, Hourglass,
-  Shapes, CalendarClock, CornerDownRight, CloudUpload, Archive, ArchiveRestore,
+  Shapes, CalendarClock, CornerDownRight, Archive, ArchiveRestore,
 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { AbasViews, FerramentasView } from './BarraViews'
@@ -748,13 +748,12 @@ export default function AreaTarefas({
   // quem bloqueia cada tarefa carregada (ícone de bloqueada na Lista)
   const bloqueadasPor = useBloqueios(supabase, t.itens)
   // listas que existem no ClickUp: só nelas uma tarefa sem clickup_task_id está "aguardando ClickUp"
-  const listasComClickup = useMemo(() => new Set(t.listas.filter((l) => l.clickup_list_id).map((l) => l.id)), [t.listas])
   // "Adicionar tarefa" da Lista: em Minhas tarefas o responsável já é você
   const euId = user?.id
   const responsaveisPadrao = useMemo(() => ((sel.tipo === 'minhas' || naListaPessoal) && euId ? [euId] : []), [sel.tipo, euId, naListaPessoal])
   const ctx = useMemo(() => ({
     statuses, membros: teamMembers || [], membrosMap, itensMap: t.itens, listaPadraoId, agrupar, contagemComentarios, selecionadaId: tarefaAbertaId,
-    onAbrir: abrirTarefa, onAtualizar, onMudarStatus, onCriar, listasComClickup,
+    onAbrir: abrirTarefa, onAtualizar, onMudarStatus, onCriar,
     responsaveisPadrao, bloqueadasPor, onMudarPai: mudarPai,
     // clique direito numa tarefa (Lista, Quadro, Calendário) e "Renomear" na linha
     onMenuTarefa: (item, x, y, origem) => setMenuTarefa({ item, x, y, origem }),
@@ -781,7 +780,7 @@ export default function AreaTarefas({
         <CornerDownRight className="w-3 h-3 shrink-0" /><span className="truncate max-w-[220px]">{t.itens[it.parent_id].titulo}</span>
       </span>
     ) : null) : undefined,
-  }), [statuses, teamMembers, membrosMap, t.itens, t.listas, t.pastas, projects, listaPadraoId, agrupar, contagemComentarios, tarefaAbertaId, abrirTarefa, onAtualizar, onMudarStatus, onCriar, modoSubtarefas, separar, t.listasMap, config.ordenar, config.calendario, config.colunas, config.colunasGantt, larguraNome, editarView, listasComClickup, responsaveisPadrao, renomeandoId, bloqueadasPor, mudarPai, tr])
+  }), [statuses, teamMembers, membrosMap, t.itens, t.listas, t.pastas, projects, listaPadraoId, agrupar, contagemComentarios, tarefaAbertaId, abrirTarefa, onAtualizar, onMudarStatus, onCriar, modoSubtarefas, separar, t.listasMap, config.ordenar, config.calendario, config.colunas, config.colunasGantt, larguraNome, editarView, responsaveisPadrao, renomeandoId, bloqueadasPor, mudarPai, tr])
 
   // ── Seleção da Lista e ações em massa (BarraSelecao) ─────────────────────
   // a seleção vale para o que está na tela: trocar de pasta, lista, seção ou visão limpa
@@ -927,7 +926,6 @@ export default function AreaTarefas({
   }, [tarefaAbertaId, fecharPainel])
   const acoesTarefa = (origem) => ({
     copiarLink: (it) => copiar(`${window.location.origin}/tarefas?tarefa=${it.id}`, tr('tarefas.area.linkCopiado')),
-    abrirClickup: (it) => window.open(it.clickup_url, '_blank', 'noopener'),
     renomear: (it) => {
       if (origem === 'lista') { setRenomeandoId(it.id); return }
       if (tarefaAbertaId !== it.id) abrirTarefa(it.id)
@@ -942,9 +940,8 @@ export default function AreaTarefas({
     converterSubtarefa: (it, pai) => mudarPai(it, pai.id, pai),
     converterTarefa: (it) => mudarPai(it, null),
     membrosMap,
-    // usuário só VertaTask não tem Templates nem o painel Sincronização
+    // usuário só VertaTask não tem Templates
     salvarTemplate: user?.restrito ? null : (it) => salvarComoModelo(it, filhosDe.get(it.id) || []),
-    historico: user?.restrito ? null : (it) => navigate(`/tarefas?aba=sincronizacao&sync_tarefa=${it.id}`),
     desarquivar: (it) => desarquivar(it),
     arquivar: async (it) => {
       if (!(await pedirConfirmacao('arquivar', [it]))) return
@@ -963,7 +960,6 @@ export default function AreaTarefas({
   const totalAbertas = itensEscopo.filter((i) => i.status_tipo !== 'closed' && !i.parent_id).length
   // na fila do push (ainda sem clickup_task_id, em lista que existe no ClickUp); o realtime
   // zera quando o vínculo é gravado. Listas sem clickup_list_id (ex.: "🤖 Agentes") ficam fora.
-  const aguardandoClickup = itensEscopo.filter((i) => !i.clickup_task_id && !i.arquivada && listasComClickup.has(i.lista_id)).length
   const tarefaAberta = tarefaAbertaId ? t.itens[tarefaAbertaId] : null
   const listaDaAberta = tarefaAberta ? t.listasMap.get(tarefaAberta.lista_id) : null
   const pastaDaAberta = listaDaAberta ? t.pastasMap.get(listaDaAberta.pasta_id) : null
@@ -980,7 +976,7 @@ export default function AreaTarefas({
   const painelComFundo = largura < FUNDO_ATE
 
   // o que a moldura (cabeçalho, seções) pode usar
-  const api = { listaPadraoId, totalAbertas, aguardandoClickup, novaTarefa, recarregar, abrirTarefa, usarModelo, todos, mostrarViews }
+  const api = { listaPadraoId, totalAbertas, novaTarefa, recarregar, abrirTarefa, usarModelo, todos, mostrarViews }
 
   // Enquanto atualiza, devolve o mesmo elemento de antes: o React pula a view inteira nessa passada.
   const conteudoAnterior = useRef(null)
@@ -1194,11 +1190,6 @@ export default function AreaTarefas({
                 </>)}
               </div>
               <div className="flex items-center gap-1 shrink-0">
-                {tarefaAberta && !tarefaAberta.clickup_task_id && listasComClickup.has(tarefaAberta.lista_id) && (
-                  <span className="inline-flex items-center gap-1 h-7 px-2 rounded-md text-xs text-ln-yellow" title={tr('tarefas.area.naFilaClickup')}>
-                    <CloudUpload className="w-3 h-3" /> {tr('tarefas.area.aguardandoClickup')}
-                  </span>
-                )}
                 {tarefaAberta && (
                   <MenuTarefa key={tarefaAberta.id} item={tarefaAberta} user={user} acoes={acoesTarefa('painel')} />
                 )}
