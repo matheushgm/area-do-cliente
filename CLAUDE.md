@@ -2213,6 +2213,13 @@ do ClickUp são outra coisa e continuam.
     ou num comentário são anexos da tarefa lá e vêm junto, mas o markdown continua apontando para o ClickUp (345 links em
     247 descrições e 10 em comentários em 21/12/2026). O webhook e a rodada ainda gravam anexo novo do ClickUp como
     `source: 'clickup'`, que só vira arquivo daqui na próxima rodada do script.
+  - **Migrar ao clicar (22/12/2026, pedido do Matheus):** clicar num anexo de `source: 'clickup'` no painel da tarefa chama
+    `POST /api/tarefas-push?acao=migrar-anexo { tarefa, anexo }` (JWT; a tarefa é lida com o token da pessoa, então a RLS
+    decide o acesso), que lê `GET /task/{id}`, traz esse anexo para o Storage, responde e abre o preview; os outros anexos
+    antigos da tarefa vêm em segundo plano (`waitUntil`). O script e a ação usam o mesmo `migrarAnexo`
+    (`api/_anexos_migrar.js`). Acima de 50 MB, tarefa ou anexo que sumiu do ClickUp e 429 viram aviso (`tarefaPainel.migrar.*`).
+    Medido em 22/12/2026 (`--dry`): 4.782 anexos e 77,6 GB a trazer, só 247 e 0,62 GB nas 1.991 tarefas abertas; antes de
+    desligar ou rebaixar o ClickUp ainda é preciso rodar o script para o que ninguém abriu.
 - **Chat:** a sincronização com o ClickUp Chat foi desligada em 2026-10-29 e o Chat inteiro saiu do VertaTask em
   2026-12-04 (ver "Chat (removido)").
 - **Atividades / Capacidade do time lê o espelho (2026-10-18):** `api/atividades.js` deixou de

@@ -26,6 +26,7 @@ import { useConfirmar } from './Confirmacao'
 import { extrairMencoes } from '../../lib/pessoas'
 import { destacarMencoes } from '../../lib/mencoes'
 import { urlDaImagem, altDaImagem } from '../../lib/imagensTexto'
+import { apiFetch } from '../../lib/api'
 
 const BUCKET = 'task-attachments'
 
@@ -314,7 +315,9 @@ function useEnviarImagem(item, onAtualizar, onErro) {
 function Anexos({ item, onChange, onErro }) {
   const { t } = useI18n()
   const [enviando, setEnviando] = useState(false)
-  const [aberto, setAberto] = useState(null) // índice do anexo em pré-visualização
+  const [aberto, setAberto] = useState(null) // { lista, indice } em pré-visualização
+  const [trazendo, setTrazendo] = useState(null) // id do anexo do ClickUp sendo trazido
+  const [trazidos, setTrazidos] = useState(() => new Map()) // id do ClickUp → entrada local, até o realtime chegar
   const [confirmar, dialogo] = useConfirmar()
   async function upload(e) {
     const escolhidos = Array.from(e.target.files || [])
@@ -348,23 +351,44 @@ function Anexos({ item, onChange, onErro }) {
     onChange(clickupId ? [...resto, { excluido: true, clickup_id: clickupId, name: nomeDoAnexo(a) }] : resto)
     if (a.path) await deleteFile(BUCKET, a.path)
   }
-  const anexos = (item.anexos || []).filter((a) => !a.excluido)
+  const anexos = (item.anexos || []).filter((a) => !a.excluido).map((a) => (a.source === 'clickup' && trazidos.get(a.id)) || a)
+  // A pré-visualização navega só entre os que abrem (o link guardado do anexo antigo do ClickUp já venceu)
+  // e fica com a lista do momento: a entrada trazida muda de posição quando o realtime chega.
+  function preVisualizar(a) {
+    const lista = anexos.filter((x) => x.source !== 'clickup')
+    setAberto({ lista, indice: Math.max(0, lista.indexOf(a)) })
+  }
+  // Anexo antigo do ClickUp: o servidor o traz para o Storage na hora (e os outros da tarefa, em segundo plano).
+  async function abrir(a) {
+    if (a.source !== 'clickup') return preVisualizar(a)
+    if (trazendo) return
+    setTrazendo(a.id)
+    try {
+      const { entrada } = await apiFetch('/api/tarefas-push?acao=migrar-anexo', { body: { tarefa: item.id, anexo: a.id } })
+      setTrazidos((m) => new Map(m).set(a.id, entrada))
+      const lista = [...anexos.filter((x) => x.source !== 'clickup'), entrada]
+      setAberto({ lista, indice: lista.length - 1 })
+    } catch (e) {
+      const codigo = ['sumiu', 'grande', 'limite'].includes(e.data?.codigo) ? e.data.codigo : 'falhou'
+      onErro?.(t(`tarefaPainel.migrar.${codigo}`, { nome: nomeDoAnexo(a), mb: LIMITE_ANEXO_MB }))
+    } finally { setTrazendo(null) }
+  }
   return (
     <div className="flex flex-col gap-1">
       {anexos.map((a, i) => {
         const doClickUp = a.source === 'clickup'
-        const imagem = tipoDoAnexo(a) === 'imagem' && (a.thumbnail || a.url)
+        const imagem = !doClickUp && tipoDoAnexo(a) === 'imagem' && (a.thumbnail || a.url)
         return (
           <div key={a.path || a.url || a.id || i} className="group/an ln-card flex items-center gap-2 h-9 px-2.5 text-xs">
-            {imagem ? <img src={a.thumbnail || a.url} alt="" className="w-6 h-6 rounded object-cover shrink-0" loading="lazy" /> : <Paperclip className="w-3.5 h-3.5 text-ln-t4 shrink-0" />}
-            <button type="button" onClick={() => setAberto(i)} className={`flex-1 min-w-0 text-left truncate text-ln-t2 hover:text-ln-accent ${FOCO}`} title={t('tarefaPainel.preVisualizar')}>{nomeDoAnexo(a)}</button>
+            {trazendo === a.id ? <Loader2 className="w-3.5 h-3.5 text-ln-t4 shrink-0 animate-spin" /> : imagem ? <img src={a.thumbnail || a.url} alt="" className="w-6 h-6 rounded object-cover shrink-0" loading="lazy" /> : <Paperclip className="w-3.5 h-3.5 text-ln-t4 shrink-0" />}
+            <button type="button" onClick={() => abrir(a)} disabled={!!trazendo} aria-busy={trazendo === a.id} className={`flex-1 min-w-0 text-left truncate text-ln-t2 hover:text-ln-accent disabled:cursor-wait ${FOCO}`} title={doClickUp ? t('tarefaPainel.trazerDoClickup') : t('tarefaPainel.preVisualizar')}>{trazendo === a.id ? t('tarefaPainel.trazendo', { nome: nomeDoAnexo(a) }) : nomeDoAnexo(a)}</button>
             {!doClickUp && !a.clickup_id && item.clickup_task_id && <span className="inline-flex items-center gap-1 text-2xs text-ln-yellow shrink-0" title={t('tarefaPainel.indoClickup')}><CloudUpload className="w-3 h-3" /> {t('tarefaPainel.enviandoMin')}</span>}
             <span className="text-2xs text-ln-t4 tabular">{fmtBytes(a.size)}</span>
             <button type="button" onClick={() => remover(a)} className="ln-iconbtn !w-5 !h-5 opacity-0 group-hover/an:opacity-100 focus-visible:opacity-100 hover:!text-ln-red" title={t('tarefaPainel.excluirAnexo')} aria-label={t('tarefaPainel.excluirAnexo')}><X className="w-3 h-3" /></button>
           </div>
         )
       })}
-      {aberto != null && <AnexoPreview anexos={anexos} indice={aberto} bucket={BUCKET} onFechar={() => setAberto(null)} />}
+      {aberto && <AnexoPreview anexos={aberto.lista} indice={aberto.indice} bucket={BUCKET} onFechar={() => setAberto(null)} />}
       {dialogo}
       <label className={`self-start inline-flex items-center gap-1.5 h-7 px-2 -mx-2 rounded-md text-xs text-ln-t4 hover:text-ln-t2 hover:bg-ln-ink/[0.03] cursor-pointer ${FOCO}`}>
         {enviando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
