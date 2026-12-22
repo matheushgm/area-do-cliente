@@ -31,4 +31,6 @@ assert.equal(caminhoMigrado('t', { id: 'ab/c', name: 'meu arquivo (1).pdf' }), '
 // recusa sem baixar: acima do limite e link fora do ClickUp
 await assert.rejects(migrarAnexo({ sb: null, tarefaId: 't', a: { ...cu('G'), size: 60 * 1048576, url: 'https://t1.clickup-attachments.com/x' } }), { codigo: 'grande' })
 await assert.rejects(migrarAnexo({ sb: null, tarefaId: 't', a: { ...cu('L'), url: 'https://evil.example/x' } }), { codigo: 'link' })
+for (const url of ['https://evil.example\\@x.clickup-attachments.com/a', 'https://u:p@x.clickup-attachments.com/a', 'http://x.clickup-attachments.com/a', 'nao-e-url'])
+  await assert.rejects(migrarAnexo({ sb: null, tarefaId: 't', a: { ...cu('L'), url } }), { codigo: 'link' }, url)
 console.log('anexos_clickup: ok')

@@ -24,8 +24,11 @@ const erro = (codigo, message) => Object.assign(new Error(message), { codigo })
 // Devolve a entrada gravada. Erros com `codigo`: grande | link | download | storage | gravar.
 export async function migrarAnexo({ sb, tarefaId, a, limiteBytes = LIMITE_ANEXO_BYTES }) {
   if (a.size && a.size > limiteBytes) throw erro('grande', `arquivo de ${(a.size / 1048576).toFixed(1)} MB, acima do limite do Storage`)
-  if (!/^https:\/\/[^/]+\.clickup-attachments\.com\//.test(a.url || '')) throw erro('link', `link fora do ClickUp: ${a.url}`)
-  const res = await fetch(a.url, { redirect: 'error' })
+  // pelo parser de URL (regex aceitaria "https://outro.com\\@x.clickup-attachments.com/", que vai a outro.com)
+  let u = null
+  try { u = new URL(a.url) } catch { /* cai na recusa abaixo */ }
+  if (!u || u.protocol !== 'https:' || u.username || u.password || !u.hostname.endsWith('.clickup-attachments.com')) throw erro('link', `link fora do ClickUp: ${a.url}`)
+  const res = await fetch(u.href, { redirect: 'error' })
   const buf = Buffer.from(await res.arrayBuffer())
   const tipo = res.headers.get('content-type') || ''
   // link vencido devolve a página do app (HTML) com 200
