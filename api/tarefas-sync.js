@@ -66,12 +66,14 @@ export default async function handler(req, res) {
   const TOKEN = envClean('CLICKUP_API_TOKEN')
   const TEAM = envClean('CLICKUP_TEAM_ID') || '9009170774'
   const spaces = (envClean('CLICKUP_SYNC_SPACE_IDS') || '').split(',').map((s) => s.trim()).filter(Boolean)
-  if (!SUPABASE_URL || !SERVICE_KEY || !TOKEN) return res.status(500).json({ error: msg(req, { pt: 'Servidor não configurado.', en: 'Server not configured.' }) })
+  if (!SUPABASE_URL || !SERVICE_KEY) return res.status(500).json({ error: msg(req, { pt: 'Servidor não configurado.', en: 'Server not configured.' }) })
 
   const auth = await autorizar(req)
   if (!auth.ok) return res.status(401).json({ error: msg(req, { pt: 'Não autorizado.', en: 'Unauthorized.' }) })
 
   const sb = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } })
+  // sem o token do ClickUp (desligado): só o que é do VertaTask (recorrência, notificações e cards do Chat)
+  if (!TOKEN) return res.status(200).json({ ok: true, semClickup: true, ...(await rotinasDoVertaTask(sb)) })
   const { data: travou, error: errTrava } = await sb.rpc('tarefas_sync_travar', { p_id: 'clickup', p_ttl_s: TRAVA_TTL_S })
   if (errTrava) return res.status(500).json({ ok: false, error: `trava: ${errTrava.message}` })
   if (!travou) return res.status(200).json({ ok: true, emAndamento: true, via: auth.via })
@@ -100,8 +102,7 @@ async function rodada(req, res, sb, { auth, TOKEN, TEAM, spaces }) {
     // depois a leitura; assim a leitura já enxerga o que acabou de subir
     // tarefas recorrentes "no cronograma" que venceram (migration 152) recorrem antes do push, para a
     // próxima (ou as datas novas) já subirem nesta rodada
-    let recorrentes = null
-    try { const { data, error } = await sb.rpc('tarefas_recorrencia_agendada'); recorrentes = error ? { erro: error.message } : data } catch (e) { recorrentes = { erro: e.message } }
+    const recorrentes = await recorrenciaAgendada(sb)
     if (recorrentes) resumo.recorrentes = recorrentes
     let push = null
     try { push = await empurrar({ sb, token: TOKEN, orcamentoMs: PUSH_MS }) } catch (e) { push = { erro: e.message } }
@@ -116,8 +117,7 @@ async function rodada(req, res, sb, { auth, TOKEN, TEAM, spaces }) {
       reconciliar: qp('reconciliar') === '1' || (doCron && ehDomingo()),
       orcamentoMs: Math.max(10_000, Math.min(PULL_MAX_MS, FIM_MS - (Date.now() - inicio))), eventos,
     })
-    const notificacoes = await enviarNotificacoesChat(sb).catch((e) => ({ erro: e.message }))
-    const cards = await atualizarCardsChat().catch((e) => ({ erro: e.message }))
+    const { notificacoes, cards } = await avisosDoChat(sb)
     resumo = { ...resumo, ...r, push, notificacoes, cards, ...(webhook ? { webhook } : {}), ...(fotos ? { fotos } : {}) }
     if (webhook?.aviso) resumo.avisos = [webhook.aviso, ...(resumo.avisos || [])]
     if (fotos?.aviso) resumo.avisos = [...(resumo.avisos || []), fotos.aviso]
@@ -139,4 +139,20 @@ async function rodada(req, res, sb, { auth, TOKEN, TEAM, spaces }) {
     await registrarSyncLog(sb, [linhaRodada(resumo, { ok: false, inicio: inicioIso, fim: new Date().toISOString() })])
     return res.status(500).json({ ok: false, error: e.message, ...resumo })
   }
+}
+
+// Rotinas que não dependem do ClickUp: rodam também sem o token (ClickUp desligado).
+async function recorrenciaAgendada(sb) {
+  try { const { data, error } = await sb.rpc('tarefas_recorrencia_agendada'); return error ? { erro: error.message } : data } catch (e) { return { erro: e.message } }
+}
+async function avisosDoChat(sb) {
+  const [notificacoes, cards] = await Promise.all([
+    enviarNotificacoesChat(sb).catch((e) => ({ erro: e.message })),
+    atualizarCardsChat().catch((e) => ({ erro: e.message })),
+  ])
+  return { notificacoes, cards }
+}
+async function rotinasDoVertaTask(sb) {
+  const recorrentes = await recorrenciaAgendada(sb)
+  return { recorrentes, ...(await avisosDoChat(sb)) }
 }

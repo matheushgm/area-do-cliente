@@ -3,6 +3,7 @@ import { tokenDoEvento, verificarTokenGoogle } from './_gworkspace_auth.js'
 import { idiomaDoLocale, montarCard, respostaChat, respostaDocs } from './_gworkspace_card.js'
 import { dadosDaTarefa, publicarCardCriado } from './_gworkspace_cards.js'
 import {
+  fotoDoGoogle,
   ACAO_CRIAR, COMANDOS_TAREFA, COMANDO_NOVA_TAREFA, avisoRapido, comandoDoEvento, dialogoAviso, dialogoCriar, emailDoEvento, fecharDialogo,
   itensDeLista, lerFormulario, linkDaMensagem, pastaPeloNome, respostaCriada, rodapeDeOrigem, textos, tituloDaMensagem,
 } from './_gworkspace_acao.js'
@@ -95,7 +96,13 @@ async function lembrarIdDoChat(evento) {
   await sb(`/profiles?id=eq.${u.id}&or=(google_chat_id.is.null,google_chat_id.neq.${id})`, {
     method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ google_chat_id: id }),
   })
+  // foto do Google (vale mais que a do ClickUp, que some quando o ClickUp sair; ver api/_clickup_fotos.js)
+  const foto = fotoDoGoogle(evento?.chat?.user?.avatarUrl)
+  if (foto) await sb(`/profiles?id=eq.${u.id}&or=(foto_url.is.null,foto_url.neq.${encodeURIComponent(`"${foto}"`)})`, {
+    method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ foto_url: foto }),
+  })
 }
+
 
 // Listas que a pessoa pode escolher (as do time + a pessoal dela) e a pasta sugerida para o espaço.
 export async function opcoesDoDialogo({ usuarioId, espaco, espacoNome }) {

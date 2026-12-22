@@ -90,7 +90,7 @@ Ainda não dá para desligar. O VertaTask já é onde a maior parte do trabalho 
    - anexos no Storage e migração dos 929;
    - Atividades, Otimizações e "Nova tarefa" do hub gravando no VertaTask, com pessoas e clientes identificados sem o ClickUp e sem exigir token para o que só lê o espelho;
    - "Nova lista", editor de status e onboarding criando pasta, lista e o template "Onboarding do cliente (Geral) v2" no VertaTask.
-   - Ainda sem sessão: tirar notificações, cards do Chat, recorrência agendada e fotos de dentro do push/sync (rotina própria no cron) e decidir sobre lembretes de vencimento.
+   - Feito em 22/12: notificações, cards do Chat e recorrência agendada rodam sem o token do ClickUp (push e sync não exigem mais o token), e a foto do perfil vem do Google pelo add-on do Chat. Lembretes de vencimento e atraso: decidido que não serão feitos.
 2. **Migrar o que vive no ClickUp:**
    - as 95 recorrências, uma a uma, desligando a do ClickUp no mesmo dia;
    - os Docs (ADS Roadmap e Playbook);
@@ -109,7 +109,7 @@ Ainda não dá para desligar. O VertaTask já é onde a maior parte do trabalho 
 - Algum cliente tem acesso de convidado no ClickUp?
 - O histórico antigo (comentários e tempo rastreado) é migrado ou fica só no backup?
 - Para onde vão os Docs do ClickUp?
-- O VertaTask deve ganhar lembrete de vencimento e de atraso no Google Chat?
+- ~~O VertaTask deve ganhar lembrete de vencimento e de atraso no Google Chat?~~ Não (22/12/2026).
 
 ## Consultas para reconferir
 

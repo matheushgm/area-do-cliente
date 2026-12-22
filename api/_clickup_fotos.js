@@ -3,6 +3,7 @@
 // em profiles.foto_url, cruzando por profiles.clickup_user_id. Roda na rodada diária do cron
 // (quem troca a foto lá aparece aqui no dia seguinte) e no script local
 // (scripts/atualizar_fotos_clickup.mjs). Nunca lança: o resultado é só um item do resumo.
+// A foto do Google (gravada pelo add-on do Chat, api/gworkspace.js) vale mais e não é trocada pela do ClickUp.
 
 const CLICKUP_BASE = 'https://api.clickup.com/api/v2'
 
@@ -22,6 +23,7 @@ export async function atualizarFotos({ sb, token, team, prazo = Infinity, fetchF
     let atualizadas = 0, semFoto = 0
     for (const p of perfis || []) {
       if (!fotoDe.has(String(p.clickup_user_id))) continue // saiu do workspace: mantém o que tinha
+      if (/googleusercontent\.com\//.test(p.foto_url || '')) continue
       const foto = fotoDe.get(String(p.clickup_user_id))
       if (!foto) semFoto++
       if ((p.foto_url || null) === foto) continue

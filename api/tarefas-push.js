@@ -33,7 +33,9 @@ export default async function handler(req, res) {
   const SUPABASE_URL = process.env.SUPABASE_URL
   const SERVICE_KEY = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
   const TOKEN = envClean('CLICKUP_API_TOKEN')
-  if (!SUPABASE_URL || !SERVICE_KEY || !TOKEN) return res.status(500).json({ error: msg(req, { pt: 'Servidor não configurado.', en: 'Server not configured.' }) })
+  // sem o token do ClickUp a fila não sai, mas as notificações e os cards do Chat continuam
+  if (!SUPABASE_URL || !SERVICE_KEY) return res.status(500).json({ error: msg(req, { pt: 'Servidor não configurado.', en: 'Server not configured.' }) })
+  if (req.query?.acao === 'migrar-anexo' && !TOKEN) return res.status(410).json({ ok: false, codigo: 'sumiu' })
   if (req.query?.acao === 'migrar-anexo') return migrarAoClicar(req, res, { SUPABASE_URL, SERVICE_KEY, TOKEN })
   const t = bearer(req)
   const cron = envClean('CRON_SECRET')
@@ -51,9 +53,9 @@ export default async function handler(req, res) {
     const envioChat = enviarNotificacoesChat(sb).catch((e) => ({ erro: e.message }))
     // card "criou uma tarefa" do Chat acompanha a tarefa (migration 159)
     const cardsChat = atualizarCardsChat().catch((e) => ({ erro: e.message }))
-    let r = await empurrar({ sb, token: TOKEN, orcamentoMs: ORCAMENTO })
+    let r = TOKEN ? await empurrar({ sb, token: TOKEN, orcamentoMs: ORCAMENTO }) : { semClickup: true }
     let devolvidas = r.devolvidas // item devolvido (anexo sem tempo, criação em curso): uma invocação nova resolve
-    while (r.restantes > 0 && !devolvidas && Date.now() - inicio < ORCAMENTO - 10_000) {
+    while (TOKEN && r.restantes > 0 && !devolvidas && Date.now() - inicio < ORCAMENTO - 10_000) {
       const r2 = await empurrar({ sb, token: TOKEN, orcamentoMs: ORCAMENTO - (Date.now() - inicio) })
       devolvidas = r2.devolvidas
       r = somar(r, r2)
