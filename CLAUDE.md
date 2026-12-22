@@ -2206,7 +2206,7 @@ do ClickUp são outra coisa e continuam.
   - **Links do ClickUp não abrem mais sem login (21/12/2026):** o `url` de cada anexo traz um `authz_token` que vale **um
     uso e ~5 minutos**; depois disso (e sem o token) o link devolve a página do app (HTML, status 200). Por isso o anexo de
     `source: 'clickup'` guardado na coluna não abre no preview. A cópia para o Storage tem de ler `GET /task/{id}` e baixar
-    na hora: `node scripts/migrar_anexos_clickup.mjs [--dry] [--limite=N] [--tarefa=<uuid>] [--por-minuto=50] [--de-novo]`
+    na hora: `node scripts/migrar_anexos_clickup.mjs [--dry] [--abertas] [--limite=N] [--tarefa=<uuid>] [--por-minuto=50] [--de-novo]`
     (lê todas as tarefas ligadas ao ClickUp, ~15,7 mil, uma leitura por tarefa; retoma por `.migrar-anexos.json`; rodar de
     novo com `--de-novo` antes de desligar o ClickUp, para trazer o que entrou lá depois). A coluna `anexos` só tinha os
     anexos das tarefas relidas com GET (929 em 307 tarefas em 21/12); o ClickUp tem bem mais. Imagens coladas na descrição

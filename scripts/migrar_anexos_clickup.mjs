@@ -8,6 +8,7 @@
 //   node scripts/migrar_anexos_clickup.mjs --dry            # mede: quantos anexos e quantos GB faltam
 //   node scripts/migrar_anexos_clickup.mjs                  # migra (retoma de onde parou)
 //   --limite=N  só N tarefas · --tarefa=<uuid>  uma tarefa · --por-minuto=50  leituras do ClickUp por minuto
+//   --abertas  só as tarefas abertas (não concluídas nem arquivadas)
 //   --de-novo  relê também as tarefas já concluídas (para pegar o que entrou no ClickUp depois)
 //
 // Retomável: as tarefas terminadas ficam em .migrar-anexos.json (gitignored). Lê SUPABASE_URL,
@@ -20,6 +21,7 @@ import { migrarAnexo } from '../api/_anexos_migrar.js'
 const arg = (n) => process.argv.find((a) => a.startsWith(`--${n}=`))?.split('=')[1]
 const dry = process.argv.includes('--dry')
 const deNovo = process.argv.includes('--de-novo')
+const abertas = process.argv.includes('--abertas')
 const limite = Number(arg('limite')) || Infinity
 const porMinuto = Number(arg('por-minuto')) || 50
 function lerEnv(f) {
@@ -38,6 +40,7 @@ const tarefas = []
 for (let from = 0; ; from += 1000) {
   let q = sb.from('tarefas_itens').select('id, titulo, clickup_task_id, anexos, descricao').not('clickup_task_id', 'is', null).is('clickup_removida_at', null).order('id').range(from, from + 999)
   if (arg('tarefa')) q = q.eq('id', arg('tarefa'))
+  if (abertas) q = q.eq('arquivada', false).neq('status_tipo', 'closed')
   const { data, error } = await q
   if (error) { console.error(error.message); process.exit(1) }
   tarefas.push(...data); if (data.length < 1000) break
