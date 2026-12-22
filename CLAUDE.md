@@ -372,6 +372,11 @@ monta o `Authorization: Bearer` das chamadas a `/api/*`.
 - **`profiles`** — espelha os metadados do Auth; usada para listar membros do time no Dashboard e pela gestão de usuários
   - `foto_url` (migration 123): foto do ClickUp (`profilePicture` de `GET /team`, cruzada por `clickup_user_id`),
     regravada pela rodada diária do cron (`api/_clickup_fotos.js`; na hora: `node scripts/atualizar_fotos_clickup.mjs`).
+    Desde 22/12/2026 a foto do Google vale mais: todo evento do add-on do Chat grava `chat.user.avatarUrl` (`fotoDoGoogle`,
+    sem a silhueta padrão) e a rotina do ClickUp não troca uma foto do Google. Self-check `node scripts/fotos_perfil.check.mjs`.
+  - **Sem o token do ClickUp (22/12/2026):** `api/tarefas-push.js` e `api/tarefas-sync.js` deixaram de responder 500 sem
+    `CLICKUP_API_TOKEN`: o push só não esvazia a fila, e o sync (inclusive o cron diário) roda só a recorrência agendada, as
+    notificações e os cards do Chat (`semClickup: true`). Desligar o ClickUp não para essas rotinas.
     `avatar` continua sendo as iniciais. O `Avatar` do VertaTask (`pessoaDoPerfil`/`pessoaExtra` em `src/lib/tarefas.js`),
     o `PessoaAvatar` (`src/components/UI/`) e os do Atividades mostram a foto e voltam às iniciais sem ela ou se a imagem falhar;
     `responsaveis_extra[].foto` vem da tarefa na sincronização.

@@ -276,3 +276,12 @@ export function respostaCriada({ idioma, nome, card, tarefaId, thread, barra = f
   if (thread) message.thread = { name: thread }
   return { hostAppDataAction: { chatDataAction: { createMessageAction: { message } } } }
 }
+
+// Foto da pessoa no evento do Chat (chat.user.avatarUrl), gravada em profiles.foto_url por api/gworkspace.js.
+// Só foto de verdade do Google: a de quem não pôs foto é a silhueta padrão (`default-user`), pior que as iniciais.
+export function fotoDoGoogle(url) {
+  let u = null
+  try { u = new URL(url) } catch { return null }
+  if (u.protocol !== 'https:' || !u.hostname.endsWith('.googleusercontent.com') || /default-user/.test(u.pathname)) return null
+  return u.href
+}
