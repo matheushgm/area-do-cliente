@@ -4,7 +4,7 @@
 // O link vem de GET /task/{id} lido agora: vale uma vez só e por poucos minutos (o guardado na coluna
 // `anexos` já não abre). O anexo vira uma entrada local { path, clickup_id } no lugar da de source
 // 'clickup'; a volta do ClickUp (comAnexosDoClickup) não o traz de novo.
-import { LIMITE_ANEXO_BYTES } from '../src/lib/anexosLimite.js'
+import { LIMITE_MIGRAR_BYTES } from '../src/lib/anexosLimite.js'
 
 export const BUCKET_ANEXOS = 'task-attachments'
 
@@ -22,7 +22,7 @@ const erro = (codigo, message) => Object.assign(new Error(message), { codigo })
 
 // `a` = anexo no formato de mapAnexos (id, name, url, type, size, created_at), lido agora do ClickUp.
 // Devolve a entrada gravada. Erros com `codigo`: grande | link | download | storage | gravar.
-export async function migrarAnexo({ sb, tarefaId, a, limiteBytes = LIMITE_ANEXO_BYTES }) {
+export async function migrarAnexo({ sb, tarefaId, a, limiteBytes = LIMITE_MIGRAR_BYTES }) {
   if (a.size && a.size > limiteBytes) throw erro('grande', `arquivo de ${(a.size / 1048576).toFixed(1)} MB, acima do limite do Storage`)
   // pelo parser de URL (regex aceitaria "https://outro.com\\@x.clickup-attachments.com/", que vai a outro.com)
   let u = null

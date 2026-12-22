@@ -1,5 +1,8 @@
-// Limite do anexo enviado pelo VertaTask, lido pelo painel da tarefa (bloqueia e avisa) e pelo push
-// (api/_tarefas_push_core.js), por isso sem dependências. O arquivo vai do Storage ao ClickUp dentro
-// de uma função de 60 s. Medido em 04/11/2026, de fora da Vercel: 50 MB em 8 s, 25 MB em 24 s.
-export const LIMITE_ANEXO_MB = 50
+// Limites de anexo, sem dependências (lidos pelo painel da tarefa e pelas funções /api).
+// Anexo enviado pelo painel vai direto ao Storage: o limite global do projeto no Supabase é 500 MB (22/12/2026).
+export const LIMITE_ANEXO_MB = 500
 export const LIMITE_ANEXO_BYTES = LIMITE_ANEXO_MB * 1048576
+// Trazer do ClickUp ao clicar roda numa função de 60 s (download + upload): até 50 MB. Acima disso,
+// scripts/migrar_anexos_clickup.mjs --limite-mb=500.
+export const LIMITE_MIGRAR_MB = 50
+export const LIMITE_MIGRAR_BYTES = LIMITE_MIGRAR_MB * 1048576

@@ -31,7 +31,7 @@ import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, mem
 import { colunasVisiveis, normalizarLarguraNome, rotuloColuna } from '../../lib/viewsTarefas'
 import { useI18n } from '../../i18n'
 import EditorColunas from './ColunasLista'
-import { ChevronRight, ChevronDown, ArrowUp, ArrowDown, CornerDownRight, MessageSquare, ListChecks, Plus, MoreHorizontal, Hourglass, CloudUpload, GripVertical } from 'lucide-react'
+import { ChevronRight, ChevronDown, ArrowUp, ArrowDown, CornerDownRight, MessageSquare, ListChecks, Plus, MoreHorizontal, Hourglass, GripVertical } from 'lucide-react'
 import { IconeRelacao } from './SecoesTarefa'
 import { ordenarItens, ordenarPorCampo, posicoesEmOrdem, moverSubtarefa, saoIrmas, PASSO_POSICAO, fmtDataNumerica, fmtVencimentoClickUp, progressoChecklists, rotuloStatus, rotuloPrioridade, rotuloTipoTarefa, PRIORIDADES, TIPOS_TAREFA, pessoasDaTarefa, deInputDate, paraInputDate, COR_NEUTRA } from '../../lib/tarefas'
 import {
@@ -421,8 +421,6 @@ const Linha = memo(function Linha({ item, sub = false, nFilhos = 0, expandido, o
           {nComent > 0 && <span className="inline-flex items-center gap-0.5" title={t('tarefas.lista.comentarios')}><MessageSquare className="w-3 h-3" />{nComent}</span>}
           {/* bloqueada: alguma tarefa que a bloqueia (relação "bloqueia") ainda está aberta */}
           {!concluida && ctx.bloqueadasPor?.[item.id] && <BloqueadaIcone por={ctx.bloqueadasPor[item.id]} />}
-          {/* ainda não chegou ao ClickUp (fila do push); some sozinho pelo realtime quando o vínculo é gravado */}
-          {!item.clickup_task_id && ctx.listasComClickup?.has(item.lista_id) && <CloudUpload className="w-3 h-3 text-ln-yellow" aria-label={t('tarefas.lista.aguardandoClickup')} title={t('tarefas.lista.aindaNaoFoi')} />}
         </span>
         {/* ações de hover sobrepostas à direita (não roubam largura do título) */}
         {ctx.acoesHover !== false && <span className="absolute right-2 top-0 bottom-0 hidden md:inline-flex items-center gap-0.5 pl-6 bg-gradient-to-r from-transparent via-ln-level2/60 to-ln-level2/60 opacity-0 group-hover/linha:opacity-100 transition-opacity">
@@ -732,7 +730,7 @@ export default function ListaView({ grupos, filhosDe, ctx, mostrarConcluidas, co
   if (ctx.selecao) ctxLinhas.onSelecionarLinha = selecionarLinha
   const colsChave = cols.map((c) => c.k).join(',')
   const versao = useMemo(() => ({}), [ // eslint-disable-line react-hooks/exhaustive-deps
-    ctx.statuses, ctx.membros, ctx.membrosMap, ctx.listas, ctx.pastas, ctx.projetos, ctx.listasComClickup, ctx.ordenar, ctx.bloqueadasPor,
+    ctx.statuses, ctx.membros, ctx.membrosMap, ctx.listas, ctx.pastas, ctx.projetos, ctx.ordenar, ctx.bloqueadasPor,
     ctx.expandirTudo, ctx.semStatus, ctx.acoesHover, ctx.renderCelula, ctx.acaoLinha, ctx.rotuloPai, ctx.numeroLinha, ctx.renderAcoesHover, larguraNome, colsChave, lang,
   ])
   if (!grupos.length && vazio) return vazio

@@ -1,7 +1,6 @@
 // Softwares ligados ao cliente (Cliente › Links): um cartão por software (CartaoSoftware), com o que está vinculado e
 // as ações de conectar, trocar e desconectar. Os vínculos são os de sempre:
-// - VertaTask: tarefas_pastas.project_id. Conectar uma pasta que existe no ClickUp também conecta o ClickUp.
-// - ClickUp: projects_v2.clickup_folder_id/list_id/list_url (usados pelo Atividades e pelas Otimizações).
+// - VertaTask: tarefas_pastas.project_id. (O cartão do ClickUp saiu em 22/12/2026, com o ClickUp desligado.)
 // - Google Chat: projects_v2.gchat_espaco (GrupoChat).
 // - Meta e Google Ads: dashboard_accounts.project_id; o id para o gerenciador vem da RPC dash_ids_contas (migration 181).
 // - Looker Studio: projects_v2.dashboard_url.
@@ -10,7 +9,7 @@ import { LayoutDashboard, Loader2, Plus, Search } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useApp } from '../context/AppContext'
 import { linkGerenciador, fmtCid } from '../lib/playbookSugestoes'
-import { STATUSES_PADRAO, urlClickUpPasta, urlClickUpLista } from '../lib/tarefas'
+import { STATUSES_PADRAO } from '../lib/tarefas'
 import { SeletorContas } from './Resultados/ContasVinculadas'
 import GrupoChat from './GrupoChat'
 import Section from './UI/Section'
@@ -22,31 +21,23 @@ import { useI18n } from '../i18n'
 
 export const ehLooker = (url) => /lookerstudio\.google|datastudio\.google/i.test(url || '')
 const normalizar = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-const SEM_CLICKUP = { clickup_folder_id: null, clickup_list_id: null, clickup_list_url: null, clickup_chat_channel_id: null }
 const falhou = ({ error }) => { if (error) throw error }
 
-// Campos do ClickUp no projeto a partir de uma pasta do espelho: a lista Geral (ou a primeira que existe lá).
-async function camposClickUp(pasta) {
-  const { data } = await supabase.from('tarefas_listas').select('nome,clickup_list_id').eq('pasta_id', pasta.id).eq('arquivada', false).order('posicao')
-  const geral = (data || []).find((l) => normalizar(l.nome) === 'geral' && l.clickup_list_id) || (data || []).find((l) => l.clickup_list_id)
-  return { clickup_folder_id: pasta.clickup_folder_id, clickup_list_id: geral?.clickup_list_id || null, clickup_list_url: urlClickUpLista(geral) }
-}
-
-// ─── Seletor de pasta (VertaTask e ClickUp) ──────────────────────────────────────────────────────────────
-function SeletorPasta({ atual, soClickUp, donoDe, onEscolher, onFechar }) {
+// ─── Seletor de pasta do VertaTask ──────────────────────────────────────────────────────────────
+function SeletorPasta({ atual, donoDe, onEscolher, onFechar }) {
   const { t } = useI18n()
   const ref = useRef(null)
   useFora(ref, onFechar)
   const [busca, setBusca] = useState('')
   const [pastas, setPastas] = useState(null)
   useEffect(() => {
-    supabase.from('tarefas_pastas').select('id,nome,project_id,clickup_folder_id').eq('arquivada', false).order('nome')
+    supabase.from('tarefas_pastas').select('id,nome,project_id').eq('arquivada', false).order('nome')
       .then(({ data }) => setPastas(data || []))
   }, [])
   const opcoes = useMemo(() => {
     const q = normalizar(busca.trim())
-    return (pastas || []).filter((p) => p.id !== atual && (!soClickUp || p.clickup_folder_id) && (!q || normalizar(p.nome).includes(q)))
-  }, [pastas, atual, soClickUp, busca])
+    return (pastas || []).filter((p) => p.id !== atual && (!q || normalizar(p.nome).includes(q)))
+  }, [pastas, atual, busca])
   return (
     <div ref={ref} className="absolute right-0 top-0 z-40 w-[360px] max-w-[calc(100vw-2rem)] glass-card border border-rl-border shadow-xl p-1.5">
       <div className="relative mb-1">
@@ -64,7 +55,6 @@ function SeletorPasta({ atual, soClickUp, donoDe, onEscolher, onFechar }) {
                 <span className="block text-sm text-rl-text truncate">{p.nome}</span>
                 {dono && <span className="block text-xs text-rl-gold truncate">{t('links.softwares.hojeEm', { cliente: dono })}</span>}
               </span>
-              {!soClickUp && !p.clickup_folder_id && <span className="text-2xs text-rl-muted shrink-0">{t('links.softwares.soVertaTask')}</span>}
             </button>
           )
         })}
@@ -73,106 +63,78 @@ function SeletorPasta({ atual, soClickUp, donoDe, onEscolher, onFechar }) {
   )
 }
 
-// Pasta do VertaTask do cliente e a pasta do ClickUp gravada no projeto (podem divergir).
+// Pasta do VertaTask do cliente e a lista Geral dela.
 // Preview sem login (/dev/hub): window.__DEV_HUB.pasta, se existir.
 function usePastas(project) {
-  const [estado, setEstado] = useState({ pasta: undefined, lista: null, pastaCu: null })
+  const [estado, setEstado] = useState({ pasta: undefined, lista: null })
   const ler = useCallback(async () => {
     const dev = import.meta.env.DEV ? window.__DEV_HUB : null
-    if (dev && 'pasta' in dev) {
-      const p = dev.pasta
-      return setEstado({ pasta: p, lista: null, pastaCu: p && p.clickup_folder_id === project.clickupFolderId ? p : null })
-    }
-    const { data } = await supabase.from('tarefas_pastas').select('id,nome,clickup_folder_id').eq('project_id', project.id).eq('arquivada', false).limit(1)
+    if (dev && 'pasta' in dev) return setEstado({ pasta: dev.pasta, lista: null })
+    const { data } = await supabase.from('tarefas_pastas').select('id,nome').eq('project_id', project.id).eq('arquivada', false).limit(1)
     const pasta = data?.[0] || null
-    const [ls, cu] = await Promise.all([
-      pasta ? supabase.from('tarefas_listas').select('id,nome').eq('pasta_id', pasta.id).eq('arquivada', false).order('posicao') : { data: [] },
-      project.clickupFolderId && pasta?.clickup_folder_id !== project.clickupFolderId
-        ? supabase.from('tarefas_pastas').select('id,nome,clickup_folder_id').eq('clickup_folder_id', project.clickupFolderId).limit(1)
-        : { data: null },
-    ])
-    setEstado({
-      pasta,
-      lista: (ls.data || []).find((l) => normalizar(l.nome) === 'geral') || ls.data?.[0] || null,
-      pastaCu: pasta && pasta.clickup_folder_id === project.clickupFolderId ? pasta : cu.data?.[0] || null,
-    })
-  }, [project.id, project.clickupFolderId])
-  useEffect(() => { ler().catch(() => setEstado({ pasta: null, lista: null, pastaCu: null })) }, [ler])
+    const { data: ls } = pasta ? await supabase.from('tarefas_listas').select('id,nome').eq('pasta_id', pasta.id).eq('arquivada', false).order('posicao') : { data: [] }
+    setEstado({ pasta, lista: (ls || []).find((l) => normalizar(l.nome) === 'geral') || ls?.[0] || null })
+  }, [project.id])
+  useEffect(() => { ler().catch(() => setEstado({ pasta: null, lista: null })) }, [ler])
   return { ...estado, ler }
 }
 
-function CartoesPasta({ project, pastas, showToast }) {
+function CartaoPasta({ project, pastas, showToast }) {
   const { t } = useI18n()
-  const { updateProject, projects } = useApp()
-  const { pasta, lista, pastaCu, ler } = pastas
-  const [seletor, setSeletor] = useState(null) // 'vertatask' | 'clickup'
+  const { projects } = useApp()
+  const { pasta, lista, ler } = pastas
+  const [seletor, setSeletor] = useState(false)
   const [salvando, setSalvando] = useState(false)
   const nomeProjeto = (id) => projects.find((p) => p.id === id)?.companyName || t('links.softwares.outroCliente')
 
   async function executar(fn, ok) {
-    setSeletor(null)
+    setSeletor(false)
     setSalvando(true)
     try { await fn(); await ler(); showToast?.(ok) } catch (e) { showToast?.(e.message || t('links.softwares.erro'), 'error') } finally { setSalvando(false) }
   }
 
-  // VertaTask: a pasta escolhida passa a ser a deste cliente (sai de quem a tinha; a antiga deste fica sem cliente).
-  // Se ela existe no ClickUp, o ClickUp do projeto acompanha, para os dois não apontarem para pastas diferentes.
+  // a pasta escolhida passa a ser a deste cliente (sai de quem a tinha; a antiga deste fica sem cliente)
   const conectarPasta = (p) => executar(async () => {
     falhou(await supabase.from('tarefas_pastas').update({ project_id: null }).eq('project_id', project.id).neq('id', p.id))
     falhou(await supabase.from('tarefas_pastas').update({ project_id: project.id }).eq('id', p.id))
-    if (p.project_id && p.project_id !== project.id) {
-      const outro = projects.find((x) => x.id === p.project_id)
-      if (outro?.clickupFolderId && outro.clickupFolderId === p.clickup_folder_id) updateProject(outro.id, SEM_CLICKUP)
-    }
-    if (p.clickup_folder_id) updateProject(project.id, await camposClickUp(p))
   }, t('links.softwares.pastaConectada'))
   const desconectarPasta = () => executar(async () => {
     falhou(await supabase.from('tarefas_pastas').update({ project_id: null }).eq('project_id', project.id))
   }, t('links.softwares.desconectado'))
-  // Nasce só no VertaTask, com a lista Geral; o push cria a pasta no ClickUp junto com a primeira tarefa.
+  // pasta nova com a lista Geral
   const criarPasta = () => executar(async () => {
     const { data, error } = await supabase.from('tarefas_pastas').insert({ nome: project.companyName, project_id: project.id, posicao: Date.now() }).select().single()
     falhou({ error })
     falhou(await supabase.from('tarefas_listas').insert({ pasta_id: data.id, nome: 'Geral', statuses: STATUSES_PADRAO, posicao: 0 }))
   }, t('links.softwares.pastaCriada'))
 
-  const conectarClickUp = (p) => executar(async () => { updateProject(project.id, await camposClickUp(p)) }, t('links.softwares.clickupConectado'))
-  const desconectarClickUp = () => executar(async () => { updateProject(project.id, SEM_CLICKUP) }, t('links.softwares.desconectado'))
 
   const carregando = pasta === undefined
-  const cuDiverge = project.clickupFolderId && pasta?.clickup_folder_id && pasta.clickup_folder_id !== project.clickupFolderId
-  const cuPendente = !project.clickupFolderId && pasta && !pasta.clickup_folder_id
-  const urlCu = urlClickUpPasta({ clickup_folder_id: project.clickupFolderId }) || project.clickupListUrl?.replace(/\s/g, '')
-  const seletorDe = (tipo) => seletor === tipo && (
+  const seletorAberto = seletor && (
     <SeletorPasta
-      atual={tipo === 'vertatask' ? pasta?.id : pastaCu?.id}
-      soClickUp={tipo === 'clickup'}
-      donoDe={(p) => {
-        const dono = tipo === 'vertatask' ? p.project_id : projects.find((x) => x.clickupFolderId && x.clickupFolderId === p.clickup_folder_id)?.id
-        return dono && dono !== project.id ? nomeProjeto(dono) : null
-      }}
-      onEscolher={tipo === 'vertatask' ? conectarPasta : conectarClickUp}
-      onFechar={() => setSeletor(null)}
+      atual={pasta?.id}
+      donoDe={(p) => (p.project_id && p.project_id !== project.id ? nomeProjeto(p.project_id) : null)}
+      onEscolher={conectarPasta}
+      onFechar={() => setSeletor(false)}
     />
   )
-  const botaoConectar = (tipo) => (
-    <button type="button" onMouseDown={(e) => seletor === tipo && e.stopPropagation()} onClick={() => setSeletor((s) => (s === tipo ? null : tipo))} disabled={salvando} className="btn-secondary btn-sm">
+  const botaoConectar = (
+    <button type="button" onMouseDown={(e) => seletor && e.stopPropagation()} onClick={() => setSeletor((s) => !s)} disabled={salvando} className="btn-secondary btn-sm">
       {salvando && <Loader2 className="w-4 h-4 animate-spin" />}{t('links.softwares.conectar')}
     </button>
   )
 
   return (
-    <>
       <CartaoSoftware
         app="vertatask" nome="VertaTask" proposito={t('links.softwares.propVertatask')}
         status={pasta ? 'ok' : 'vazio'}
         acoes={pasta && [
-          { id: 'trocar', label: t('links.softwares.trocarPasta'), onClick: () => setSeletor('vertatask') },
+          { id: 'trocar', label: t('links.softwares.trocarPasta'), onClick: () => setSeletor(true) },
           { id: 'desconectar', label: t('links.softwares.desconectar'), perigo: true, onClick: desconectarPasta },
         ]}
-        ancora={seletorDe('vertatask')}
+        ancora={seletorAberto}
         rodape={!carregando && !pasta && <>
-          {botaoConectar('vertatask')}
+          {botaoConectar}
           <button type="button" onClick={criarPasta} disabled={salvando} className="btn-ghost btn-sm"><Plus className="w-4 h-4" /> {t('links.softwares.criarPasta')}</button>
         </>}
       >
@@ -180,33 +142,6 @@ function CartoesPasta({ project, pastas, showToast }) {
           : pasta ? <Recurso interno href={`/tarefas?pasta=${pasta.id}${lista ? `&lista=${lista.id}` : ''}`} titulo={pasta.nome} detalhe={lista?.nome && t('links.softwares.lista', { nome: lista.nome })} />
             : <p className="text-xs text-rl-muted">{t('links.softwares.semPasta')}</p>}
       </CartaoSoftware>
-
-      <CartaoSoftware
-        app="clickup" nome="ClickUp" proposito={t('links.softwares.propClickup')}
-        status={cuDiverge || cuPendente ? 'atencao' : project.clickupFolderId ? 'ok' : 'vazio'}
-        statusTexto={cuPendente ? t('links.softwares.status.pendente') : undefined}
-        acoes={project.clickupFolderId && [
-          { id: 'trocar', label: t('links.softwares.trocarPasta'), onClick: () => setSeletor('clickup') },
-          { id: 'desconectar', label: t('links.softwares.desconectar'), perigo: true, onClick: desconectarClickUp },
-        ]}
-        ancora={seletorDe('clickup')}
-        rodape={!carregando && !project.clickupFolderId && !cuPendente && (
-          pasta?.clickup_folder_id
-            ? <button type="button" onClick={() => conectarClickUp(pasta)} disabled={salvando} className="btn-secondary btn-sm">{t('links.softwares.usarPasta', { nome: pasta.nome })}</button>
-            : botaoConectar('clickup')
-        )}
-      >
-        {project.clickupFolderId
-          ? <Recurso href={urlCu} titulo={pastaCu?.nome || t('links.softwares.pastaClickup')} detalhe={pastaCu && pastaCu.id === pasta?.id ? t('links.softwares.mesmaPasta') : null} />
-          : <p className="text-xs text-rl-muted">{t(cuPendente ? 'links.softwares.cuPendente' : 'links.softwares.semClickup')}</p>}
-        {cuDiverge && (
-          <p className="text-xs text-rl-gold">
-            {t('links.softwares.cuDiverge')}{' '}
-            <button type="button" onClick={() => conectarClickUp(pasta)} className="font-semibold text-rl-purple hover:underline">{t('links.softwares.usarPasta', { nome: pasta.nome })}</button>
-          </p>
-        )}
-      </CartaoSoftware>
-    </>
   )
 }
 
@@ -319,7 +254,7 @@ export default function SoftwaresConectados({ project, dash, onVincularGrupo }) 
   }, [chave])
 
   const temCanal = (canal) => contas.some((n) => { const c = canaisDa(n, ids, dash); return !c.length || c.includes(canal) })
-  const conectados = [pastas.pasta, project.clickupFolderId, project.gchatEspaco, temCanal('meta'), temCanal('google'), project.dashboardUrl]
+  const conectados = [pastas.pasta, project.gchatEspaco, temCanal('meta'), temCanal('google'), project.dashboardUrl]
 
   return (
     <Section
@@ -328,12 +263,12 @@ export default function SoftwaresConectados({ project, dash, onVincularGrupo }) 
       subtitle={t('links.softwares.sub')}
       right={<Pill cor="muted">{t('links.softwares.contador', { n: conectados.filter(Boolean).length, total: conectados.length })}</Pill>}
     >
-      {/* em pares: tarefas (VertaTask | ClickUp), anúncios (Meta | Google), comunicação e dados (Chat | Looker) */}
+      {/* em pares: tarefas e conversa (VertaTask | Chat), anúncios (Meta | Google), dados (Looker) */}
       <div className="grid gap-3 sm:grid-cols-2">
-        <CartoesPasta project={project} pastas={pastas} showToast={showToast} />
+        <CartaoPasta project={project} pastas={pastas} showToast={showToast} />
+        {onVincularGrupo && <GrupoChat project={project} onVincular={onVincularGrupo} />}
         {dash && <CartaoAnuncios canal="meta" project={project} dash={dash} ids={ids} showToast={showToast} />}
         {dash && <CartaoAnuncios canal="google" project={project} dash={dash} ids={ids} showToast={showToast} />}
-        {onVincularGrupo && <GrupoChat project={project} onVincular={onVincularGrupo} />}
         <CartaoDashboard project={project} showToast={showToast} />
       </div>
       <Toast toast={toast} />

@@ -834,11 +834,6 @@ export default function ClientProfile({ project: projectProp, section, onSection
                         Icon: LayoutDashboard, logo: ehLooker(project.dashboardUrl) && 'looker', pill: 'bg-rl-surface border-rl-border text-rl-text hover:border-rl-muted/60',
                         onRemove: () => updateProject(project.id, { dashboardUrl: null }),
                       },
-                      project.clickupListUrl && {
-                        key: 'clickup', label: 'ClickUp', href: project.clickupListUrl,
-                        Icon: Kanban, logo: 'clickup', pill: 'bg-rl-surface border-rl-border text-rl-text hover:border-rl-muted/60',
-                        onRemove: () => updateProject(project.id, { clickup_folder_id: null, clickup_list_id: null, clickup_list_url: null, clickup_chat_channel_id: null }),
-                      },
                       project.gchatEspaco && {
                         key: 'gchat', label: 'Google Chat', href: urlDoGrupo(project.gchatEspaco),
                         Icon: MessageSquare, logo: 'gchat', pill: 'bg-rl-surface border-rl-border text-rl-text hover:border-rl-muted/60',

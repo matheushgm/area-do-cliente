@@ -31,9 +31,9 @@ Não há testes automatizados além dos self-checks `scripts/*.check.mjs` (regra
 18/12/2026, junto com o lint). Regra nova sensível (auth, dinheiro, datas, sincronização) ganha um check. ESLint 9 (flat config) +
 Prettier estão configurados — ver `eslint.config.js` e `.prettierrc`.
 
-## ClickUp
+## VertaTask
 
-Board ClickUp: 901305801336 (Clientes › Revenue Lab › Geral)
+Lista VertaTask: ac0ffd08-7b6f-4554-8196-f4bdb23e7066 (Revenue Lab › Geral; no ClickUp, 901305801336)
 
 ## Variáveis de ambiente
 
@@ -339,8 +339,8 @@ Quando as 3 estão completas (`allDone`), a página renderiza diretamente `Clien
 ### Funções `/api/*` — helpers compartilhados (`api/_http.js`)
 
 **Limite da Vercel:** o plano Hobby aceita 12 funções Node por deploy; as com `runtime: 'edge'` não contam (conferido em
-15/12/2026: deploy com 12 Node e ~50 edge passou). São 9 Node: `ata-ia`, `atividades`, `calls-analise-public`,
-`calls-metodologia`, `clarity`, `clickup-webhook`, `ext`, `tarefas-push` e `tarefas-sync`. Função nova nasce edge, salvo se
+15/12/2026: deploy com 12 Node e ~50 edge passou). São 8 Node: `ata-ia`, `atividades`, `calls-analise-public`,
+`calls-metodologia`, `clarity`, `ext`, `tarefas-push` e `tarefas-sync` (o `clickup-webhook` saiu em 22/12/2026). Função nova nasce edge, salvo se
 precisar de módulo do Node ou demorar mais de 25 s para começar a responder. A `clickup-proxy` foi apagada em 15/12/2026: a
 aba Atividades do Dashboard de Tráfego lê as tarefas do VertaTask direto do Supabase (pasta ativa do projeto da conta,
 todas as listas não arquivadas, cada tarefa abre em `/tarefas?tarefa=`).
@@ -1429,6 +1429,17 @@ a sidebar à mão vale até sair do cliente. O efeito usa `lerRecolhida`/`defini
 registra o atalho `[`, e duas instâncias desfazem o toggle uma da outra.
 
 ### Tarefas (`/tarefas`): réplica do ClickUp dentro da Área do Cliente
+
+> **ClickUp desligado em 22/12/2026** (pedido do Matheus; `docs/plano-saida-clickup.md`, fase 4). O VertaTask é o único
+> lugar de trabalho: nada vai nem vem do ClickUp. A fila `tarefas_outbox` descarta tudo na entrada (migration 188; religar
+> = apagar o `trg_tarefas_outbox_desligado`), `/api/tarefas-push` só manda notificações e cards ao Google Chat,
+> `/api/tarefas-sync` (cron diário) só roda a recorrência agendada e os avisos do Chat, e `api/clickup-webhook.js`,
+> `api/_tarefas_webhook_saude.js`, `/api/clickup` e o painel Sincronização saíram. O token do ClickUp continua na Vercel
+> para dois usos: trazer o anexo antigo ao clicar (até 50 MB, `LIMITE_MIGRAR_MB`) e a tela ADS Roadmap. O anexo enviado
+> pelo painel vai até 500 MB (`LIMITE_ANEXO_MB`). Os módulos da sincronização (`_tarefas_sync_core`, `_tarefas_push_core`,
+> `_tarefas_webhook_core`) e os scripts ficam para consulta e para o `scripts/sincronizar_clickup.mjs`; o que está
+> descrito abaixo sobre ida e volta com o ClickUp é histórico. As recorrências que viviam lá foram ligadas aqui por
+> `scripts/recorrencias_clickup.mjs` (self-check `node scripts/recorrencias_clickup.check.mjs`).
 
 Substitui o ClickUp na operação. **Visual:** o mesmo do módulo Atividades (frame `.ln`
 com tokens `ln-*`, barra superior e barra de views de 44px, `ln-tab`/`ln-pill`/`ln-iconbtn`/

@@ -1,7 +1,7 @@
 // Extras do painel da tarefa no VertaTask: relações entre tarefas,
 // histórico de atividade e seguir/deixar de seguir.
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
-import { Bell, BellOff, Loader2, MoreHorizontal, LayoutTemplate, Trash2, History, Archive, ArchiveRestore, Link2, ExternalLink, Pencil, Copy, FolderInput, ChevronLeft, CornerDownRight, CornerLeftUp, Search } from 'lucide-react'
+import { Bell, BellOff, Loader2, MoreHorizontal, LayoutTemplate, Trash2, Archive, ArchiveRestore, Link2, Pencil, Copy, FolderInput, ChevronLeft, CornerDownRight, CornerLeftUp, Search } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { fmtDataHora, fmtDataNumerica, rotuloStatus, rotuloPrioridade } from '../../lib/tarefas'
 import { useI18n } from '../../i18n'
@@ -157,7 +157,6 @@ function ItensMenuTarefa({ item, user, acoes, fechar }) {
   const { seguindo, total, alternar } = useSeguir(item.id, user)
   const rodar = (fn) => () => { fechar(); fn(item) }
   const sep = <div className="border-t border-ln-ink/5 my-1" />
-  const clickup = !!(acoes.abrirClickup && item.clickup_url)
   // mover de lista: só tarefa de topo (a subtarefa vai junto com o pai)
   const podeMover = !!(acoes.moverLista && acoes.gruposListas?.length && !item.parent_id)
   const [movendo, setMovendo] = useState(false)
@@ -186,14 +185,12 @@ function ItensMenuTarefa({ item, user, acoes, fechar }) {
   }
   return (
     <div className="p-1" role="menu">
-      {/* topo em dois botões, como no ClickUp; sem vínculo com o ClickUp o link ocupa a linha toda */}
-      {(acoes.copiarLink || clickup) && (
-        <div className={`grid ${acoes.copiarLink && clickup ? 'grid-cols-2' : 'grid-cols-1'} gap-1 p-0.5 pb-1`}>
-          {acoes.copiarLink && <button type="button" role="menuitem" onClick={rodar(acoes.copiarLink)} className={BOTAO_TOPO}><Link2 className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.copiarLink')}</button>}
-          {clickup && <button type="button" role="menuitem" onClick={rodar(acoes.abrirClickup)} className={BOTAO_TOPO} title={t('tarefaPainel.menu.abrirClickup')}><ExternalLink className="w-3.5 h-3.5 text-ln-t4" /> ClickUp</button>}
+      {acoes.copiarLink && (
+        <div className="p-0.5 pb-1">
+          <button type="button" role="menuitem" onClick={rodar(acoes.copiarLink)} className={`${BOTAO_TOPO} w-full`}><Link2 className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.copiarLink')}</button>
         </div>
       )}
-      {(acoes.copiarLink || clickup) && sep}
+      {acoes.copiarLink && sep}
       {acoes.renomear && <ItemMenu onClick={rodar(acoes.renomear)}><Pencil className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.renomear')}</ItemMenu>}
       <ItemMenu onClick={() => { fechar(); alternar() }}>
         {seguindo ? <BellOff className="w-3.5 h-3.5 text-ln-t4" /> : <Bell className="w-3.5 h-3.5 text-ln-t4" />}
@@ -205,7 +202,6 @@ function ItensMenuTarefa({ item, user, acoes, fechar }) {
       {acoes.converterTarefa && item.parent_id && <ItemMenu onClick={rodar(acoes.converterTarefa)}><CornerLeftUp className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.converterTarefa')}</ItemMenu>}
       {acoes.duplicar && <ItemMenu onClick={rodar(acoes.duplicar)}><Copy className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.duplicar')}</ItemMenu>}
       {acoes.salvarTemplate && <ItemMenu onClick={rodar(acoes.salvarTemplate)}><LayoutTemplate className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.salvarTemplate')}</ItemMenu>}
-      {acoes.historico && <ItemMenu onClick={rodar(acoes.historico)}><History className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.historicoSync')}</ItemMenu>}
       {(acoes.arquivar || acoes.desarquivar || acoes.excluir) && sep}
       {item.arquivada
         ? acoes.desarquivar && <ItemMenu onClick={rodar(acoes.desarquivar)}><ArchiveRestore className="w-3.5 h-3.5 text-ln-t4" /> {t('tarefaPainel.menu.desarquivar')}</ItemMenu>

@@ -1,7 +1,7 @@
 export default {
   expandir: 'Expand',
   recolher: 'Collapse',
-  abrirClickup: 'Open in ClickUp',
+  abrirClickup: 'Open the task',
   lendoDashboard: 'Loading the traffic dashboard…',
   semConta: 'No ad account is linked to this project in the dashboard.',
   periodo: '{de} to {ate}',

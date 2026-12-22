@@ -91,24 +91,43 @@ Ainda não dá para desligar. O VertaTask já é onde a maior parte do trabalho 
    - Atividades, Otimizações e "Nova tarefa" do hub gravando no VertaTask, com pessoas e clientes identificados sem o ClickUp e sem exigir token para o que só lê o espelho;
    - "Nova lista", editor de status e onboarding criando pasta, lista e o template "Onboarding do cliente (Geral) v2" no VertaTask.
    - Feito em 22/12: notificações, cards do Chat e recorrência agendada rodam sem o token do ClickUp (push e sync não exigem mais o token), e a foto do perfil vem do Google pelo add-on do Chat. Lembretes de vencimento e atraso: decidido que não serão feitos.
-2. **Migrar o que vive no ClickUp:**
+2. **Migrar o que vive no ClickUp** (situação em 22/12/2026):
+   - feito: os 6 workflows do n8n postam no espaço do Google Chat do time comercial, pelo sub-workflow
+     "[Verta] Aviso no Google Chat · time comercial"; a skill `registrar-task` grava a tarefa no VertaTask (Supabase);
+     os anexos das tarefas abertas estão no Storage e os antigos vêm ao clicar;
+   - fora do plano, por decisão do Matheus: os Docs do ClickUp e o TaskScore (ninguém usa);
+   - recorrências: o script `scripts/recorrencias_clickup.mjs` liga as regras no VertaTask no dia do desligamento
+     (levantamento de 22/12: 91 séries ativas, 90 traduzidas direto; a da Óticas Brasil fica no dia 4, o do vencimento).
+
+   Lista original:
    - as 95 recorrências, uma a uma, desligando a do ClickUp no mesmo dia;
    - os Docs (ADS Roadmap e Playbook);
    - os 6 workflows do n8n para o Google Chat e o de copy para o VertaTask;
    - a skill `registrar-task`;
    - o TaskScore, se alguém usa.
-3. **Congelar o ClickUp:** só leitura para o time por cerca de 2 semanas. Acompanhar a consulta "onde a tarefa nasce" até chegar a zero.
-4. **Desligar:**
-   - exportar o backup completo (tarefas, comentários, anexos, tempo, Docs);
-   - parar a sincronização (rotina diária, webhook, push), tirar o token e apagar o webhook;
-   - limpar a tela: "Abrir no ClickUp", painel Sincronização, selo "aguardando ClickUp", textos.
+3. **Congelar o ClickUp:** pulado. Em 22/12 o Matheus decidiu desligar direto.
+4. **Desligar** (PR "Desliga o ClickUp", 22/12/2026). Decisões: o ClickUp fica no plano Free só para consulta; o token
+   fica guardado para os anexos antigos (vêm ao clicar) e para a tela ADS Roadmap, que continua lendo o Doc de lá;
+   comentários das concluídas, tempo rastreado e Docs ficam lá, sem backup por enquanto. No código: a rotina diária e o
+   push não falam mais com o ClickUp, o webhook (`api/clickup-webhook.js`) e o `/api/clickup` saíram, a fila descarta
+   tudo (migration 188), e a tela perdeu o painel Sincronização, o botão "ClickUp há X min", o selo "Aguardando ClickUp",
+   "Abrir no ClickUp", os links de pasta e lista, o cartão do ClickUp em Cliente › Links e o vínculo em Usuários. O
+   anexo enviado pelo painel passou a 500 MB.
+
+   No dia, nesta ordem:
+   1. o time para de criar tarefas no ClickUp;
+   2. última leitura: `node scripts/sincronizar_clickup.mjs --completo --reconciliar`;
+   3. merge do PR (deploy), migration 188 e `node scripts/registrar_webhook_clickup.mjs apagar --id=<id>`;
+   4. refazer a consulta CQL das recorrências (cabeçalho do script) e rodar
+      `node --env-file=.env scripts/recorrencias_clickup.mjs <dump.json> --aplicar`;
+   5. rebaixar a conta do ClickUp para o Free.
 
 ## Decisões em aberto (Matheus)
 
 - O time precisa de app no celular?
 - Algum cliente tem acesso de convidado no ClickUp?
-- O histórico antigo (comentários e tempo rastreado) é migrado ou fica só no backup?
-- Para onde vão os Docs do ClickUp?
+- ~~O histórico antigo (comentários e tempo rastreado) é migrado ou fica só no backup?~~ Fica no ClickUp Free (22/12/2026).
+- ~~Para onde vão os Docs do ClickUp?~~ Ficam no ClickUp; o ADS Roadmap continua lendo de lá (22/12/2026).
 - ~~O VertaTask deve ganhar lembrete de vencimento e de atraso no Google Chat?~~ Não (22/12/2026).
 
 ## Consultas para reconferir

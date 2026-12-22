@@ -5,7 +5,6 @@ import { useApp } from '../context/AppContext'
 import { supabase } from '../lib/supabase'
 import { SQUAD_COLORS, CLICKUP_DEPARTMENTS, rotuloDepartamento } from '../lib/constants'
 import { initials } from '../lib/utils'
-import { listClickUpMembers } from '../lib/clickup'
 import { useToast } from '../hooks/useToast'
 import Toast from '../components/UI/Toast'
 import Modal from '../components/UI/Modal'
@@ -206,13 +205,12 @@ function ClientesVertaTask({ valor, onChange }) {
   )
 }
 
-function UserFormModal({ title, initial, onSave, onClose, saving, clickupMembers, loadingMembers }) {
+function UserFormModal({ title, initial, onSave, onClose, saving }) {
   const [form, setForm] = useState({
     name: initial?.name || '',
     email: initial?.email || '',
     password: '',
     role: initial?.role || 'member',
-    clickup_user_id: initial?.clickup_user_id ?? initial?.clickupUserId ?? '',
     clientes: initial?.clientes || [],
   })
   const isCreate = !initial
@@ -304,33 +302,6 @@ function UserFormModal({ title, initial, onSave, onClose, saving, clickupMembers
 
           {soVertaTask && <ClientesVertaTask valor={form.clientes} onChange={(v) => set('clientes', v)} />}
 
-          {/* Mapeamento ClickUp — só aparece em edição (precisa do user já criado) */}
-          {!isCreate && (
-            <div>
-              <label htmlFor="field-clickup" className="block text-xs font-semibold text-rl-text mb-1.5">
-                {t('usuarios.form.clickup')}
-              </label>
-              <select
-                id="field-clickup"
-                value={form.clickup_user_id || ''}
-                onChange={e => set('clickup_user_id', e.target.value)}
-                className="input-field w-full"
-                disabled={loadingMembers}
-              >
-                <option value="">{t('usuarios.form.naoVinculado')}</option>
-                {(clickupMembers || []).map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}{m.email ? ` (${m.email})` : ''}
-                  </option>
-                ))}
-              </select>
-              <p className="text-2xs text-rl-muted mt-1">
-                {loadingMembers
-                  ? t('usuarios.form.carregandoClickup')
-                  : t('usuarios.form.clickupDica')}
-              </p>
-            </div>
-          )}
         </div>
 
         {/* Actions */}
@@ -634,8 +605,6 @@ function SquadDepartmentsModal({ squad, teamMembers, perfis, onSave, onClose, sa
     setAssignments((prev) => ({ ...prev, [department]: profileId }))
   }
 
-  // Lista todos os profiles ativos com clickupUserId preenchido (mostra também os
-  // sem ClickUp mas marcados — usuário pode escolher e depois cadastrar o ID).
   const sortedMembers = [...teamMembers].sort((a, b) => (a.name || '').localeCompare(b.name || ''))
 
   function handleSave() {
@@ -673,7 +642,6 @@ function SquadDepartmentsModal({ squad, teamMembers, perfis, onSave, onClose, sa
           const value = assignments[dep.name] || ''
           const selected = value ? sortedMembers.find((m) => m.id === value) : null
           const inativo = value && !selected ? rotuloInativo(perfis, value) : null
-          const noClickup = selected && !(selected.clickupUserId ?? selected.clickup_user_id)
           return (
             <div key={dep.id} className={`flex flex-col sm:flex-row sm:items-center gap-2 px-3 py-2.5 rounded-xl border ${inativo ? 'border-rl-red/30 bg-rl-red/5' : 'border-rl-border bg-rl-surface/40'}`}>
               <div className="flex items-center gap-2 sm:w-44 shrink-0">
@@ -693,11 +661,6 @@ function SquadDepartmentsModal({ squad, teamMembers, perfis, onSave, onClose, sa
                   ))}
                 </select>
                 {inativo && <SeloInativo motivo={inativo.motivo} />}
-                {noClickup && (
-                  <span title={t('usuarios.departamentos.semClickupDica')} className="text-2xs text-rl-gold font-semibold whitespace-nowrap">
-                    {t('usuarios.departamentos.semClickup')}
-                  </span>
-                )}
               </div>
             </div>
           )
@@ -742,11 +705,6 @@ export default function UserManagement() {
   const [departmentSquadTarget, setDepartmentSquadTarget] = useState(null)
   const [savingSquad, setSavingSquad] = useState(false)
 
-  // ClickUp members — carregados sob demanda quando abrir um modal de edição
-  const [clickupMembers, setClickupMembers] = useState([])
-  const [loadingClickupMembers, setLoadingClickupMembers] = useState(false)
-  const [clickupMembersLoaded, setClickupMembersLoaded] = useState(false)
-
   // clientes liberados de cada usuário só VertaTask (user_id → [project_id])
   const [acessos, setAcessos] = useState(() => new Map())
 
@@ -769,35 +727,6 @@ export default function UserManagement() {
   // todos os perfis (ativos e desativados): dá nome a quem segue numa equipe depois de desativado
   const perfis = useMemo(() => new Map(users.map((u) => [u.id, u])), [users])
 
-  // Carrega lista de membros do ClickUp sob demanda na primeira vez que
-  // um modal de edição for aberto (cache no estado do componente).
-  useEffect(() => {
-    if (!editTarget || clickupMembersLoaded) return
-    let cancelled = false
-    setLoadingClickupMembers(true)
-    listClickUpMembers()
-      .then((res) => {
-        if (cancelled) return
-        if (res.ok) {
-          setClickupMembers(res.members)
-        } else {
-          console.error('[ClickUp] erro ao listar membros:', res.error)
-          showToast(tSolto('usuarios.toast.erroClickup'), 'error')
-        }
-        setClickupMembersLoaded(true)
-      })
-      .catch((e) => {
-        if (cancelled) return
-        console.error('[ClickUp] erro inesperado:', e)
-        setClickupMembersLoaded(true)
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingClickupMembers(false)
-      })
-    return () => { cancelled = true }
-    // showToast é estável (vem de useToast); não precisa do loadingClickupMembers nas deps
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editTarget, clickupMembersLoaded])
 
   async function handleCreate(form) {
     setSaving(true)
@@ -826,14 +755,9 @@ export default function UserManagement() {
   async function handleUpdate(form) {
     setSaving(true)
     const avatar = initials(form.name)
-    // Normaliza clickup_user_id: '' vira null, número vira number
-    const clickupId = form.clickup_user_id === '' || form.clickup_user_id == null
-      ? null
-      : Number(form.clickup_user_id)
     const result = await callAdminAPI('update_user', {
       userId: editTarget.id,
       ...form,
-      clickup_user_id: clickupId,
     })
     if (result.error) {
       showToast(result.error, 'error')
@@ -843,7 +767,6 @@ export default function UserManagement() {
         email: form.email,
         avatar,
         role: form.role,
-        clickup_user_id: clickupId,
       }).eq('id', editTarget.id)
       showToast(t('usuarios.toast.usuarioAtualizado'))
       setEditTarget(null)
@@ -1215,8 +1138,6 @@ export default function UserManagement() {
           onSave={handleUpdate}
           onClose={() => setEditTarget(null)}
           saving={saving}
-          clickupMembers={clickupMembers}
-          loadingMembers={loadingClickupMembers}
         />
       )}
       {toggleTarget && (
