@@ -697,6 +697,7 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/components/Inicial/VisoesInicial.jsx` (nasceu traduzido, chaves `inicial.visoes.*`, 06/12/2026)
 - [x] `src/components/Agenda/Reunioes.jsx` e `api/agenda.js` (nasceram traduzidos, namespace `agenda`, 21/12/2026: reuniões
       do Google Agenda em Minhas tarefas e Colaboradores)
+- [x] `src/components/BuscaGeral.jsx` (nasceu traduzido, namespace `busca`, 22/12/2026: busca geral do Ctrl+K)
 - [x] `api/_gworkspace_card.js` (nasceu traduzido, 03/12/2026: card do add-on do Google Workspace; dicionário pt/en
       no próprio arquivo, idioma pelo `commonEventObject.userLocale` do evento, porque o Google não manda `X-Idioma`)
 - [x] `src/components/OrcamentoUnidades/` (`OrcamentoUnidades`, `TabelaUnidades`, `BoletosDoMes`, `HistoricoOrcamento`,

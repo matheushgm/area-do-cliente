@@ -1436,6 +1436,26 @@ a sidebar à mão vale até sair do cliente. O efeito usa `lerRecolhida`/`defini
 (exportadas de `AppSidebar.jsx`), **não** o hook `useSidebarCollapsed`: cada instância do hook
 registra o atalho `[`, e duas instâncias desfazem o toggle uma da outra.
 
+### Busca geral (Ctrl+K, 2026-12-22, pedido do Matheus)
+
+Paleta que só navega para telas que já existem. `src/components/BuscaGeral.jsx` (carregada sob demanda pelo `AppLayout`, que
+ouve Ctrl+K / ⌘K e o evento `EVENTO_BUSCA` do botão "Buscar" da `AppSidebar`), regras puras em `src/lib/buscaGeral.js`
+(self-check `node scripts/busca_geral.check.mjs`), textos no namespace `busca`. Sem login: `/dev/busca`.
+- **Fase 1 (feita), tudo no navegador, sem consulta de busca no banco:** Clientes (`projects` do AppContext), Seções do
+  cliente (`MENU_CLIENTE` × clientes, só quando a busca cita o cliente e a seção, como "personas nomus"; as abas do hub
+  `aba:…` ficam de fora por não terem endereço), Pastas do VertaTask (`tarefas_pastas` não arquivadas, pelo nome da pasta ou
+  do cliente dela; abre `/tarefas?pasta=`) e Listas (`tarefas_listas`, com a pasta junto, como "geral nomus"; lista pessoal
+  fica de fora), duas leituras a cada abertura, Contas do Dashboard (`dash_accounts_public` + `dashboard_accounts_public`,
+  duas leituras a cada abertura; abre `/dashboard?cliente=&canal=`), Pessoas (`/colaboradores/:id`) e Páginas
+  (`paginasDaBusca` da `AppSidebar`). Fora por decisão: Ferramentas, Biblioteca, ADS Roadmap, Testes A/B e Contratação.
+- Todas as palavras, em qualquer ordem, sem acento; seção e página casam pelo rótulo em pt e en. 5 por grupo; churn no fim.
+  Vazia, mostra os 5 últimos abertos (`localStorage['busca.recentes']`).
+- **Permissão:** quem não é admin só acha conta vinculada a cliente que enxerga (o banco abre as contas a todo logado, como
+  na Inicial); conta oculta não aparece. O usuário só VertaTask tem a busca só com pastas e listas (a RLS limita às dos clientes dele).
+- **Fase 2 (não feita):** tarefas, atas e personas por título, com o token da pessoa (reaproveitar `buscaRelacao.js`), só
+  com 3+ caracteres e debounce. Busca em conteúdo ficou fora do escopo.
+- O Ctrl+K não chega quando o foco está dentro do iframe do Dashboard de Tráfego.
+
 ### Tarefas (`/tarefas`): réplica do ClickUp dentro da Área do Cliente
 
 > **ClickUp desligado em 22/12/2026** (pedido do Matheus; `docs/plano-saida-clickup.md`, fase 4). O VertaTask é o único
