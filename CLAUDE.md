@@ -1449,7 +1449,7 @@ ouve Ctrl+K / ⌘K e o evento `EVENTO_BUSCA` do botão "Buscar" da `AppSidebar`)
   duas leituras a cada abertura; abre `/dashboard?cliente=&canal=`), Pessoas (`/colaboradores/:id`) e Páginas
   (`paginasDaBusca` da `AppSidebar`). Fora por decisão: Ferramentas, Biblioteca, ADS Roadmap, Testes A/B e Contratação.
 - Todas as palavras, em qualquer ordem, sem acento; seção e página casam pelo rótulo em pt e en. 5 por grupo; churn no fim.
-  Vazia, mostra os 5 últimos abertos (`localStorage['busca.recentes']`).
+  Vazia, mostra os 5 últimos abertos (`localStorage['busca.recentes']` guarda só as chaves; o nome vem do índice de quem está logado).
 - **Permissão:** quem não é admin só acha conta vinculada a cliente que enxerga (o banco abre as contas a todo logado, como
   na Inicial); conta oculta não aparece. O usuário só VertaTask tem a busca só com pastas e listas (a RLS limita às dos clientes dele).
 - **Fase 2 (não feita):** tarefas, atas e personas por título, com o token da pessoa (reaproveitar `buscaRelacao.js`), só

@@ -33,10 +33,12 @@ const SECOES = MENU_CLIENTE.flatMap((m) => m.grupos.flatMap((g) => g.itens))
   .filter((it) => !FORA.has(it.id) && slugFromSection(it.id))
   .map((it) => ({ slug: slugFromSection(it.id), chave: it.label || `cliente.modulos.${CHAVE_MODULO[it.id] || it.id}` }))
 
+// Só as chaves: o nome sai do índice de quem está logado, então nada de cliente fica gravado no navegador
+// e o que a pessoa não enxerga (ou outra pessoa abriu neste navegador) não aparece.
 const RECENTES = 'busca.recentes'
-const lerRecentes = () => { try { return JSON.parse(localStorage.getItem(RECENTES)) || [] } catch { return [] } }
-const guardarRecente = ({ tipo, chave, titulo, sub, to }) => {
-  try { localStorage.setItem(RECENTES, JSON.stringify([{ tipo, chave, titulo, sub, to }, ...lerRecentes().filter((r) => r.chave !== chave)].slice(0, 5))) } catch { /* noop */ }
+const lerRecentes = () => { try { return (JSON.parse(localStorage.getItem(RECENTES)) || []).filter((c) => typeof c === 'string') } catch { return [] } }
+const guardarRecente = (chave) => {
+  try { localStorage.setItem(RECENTES, JSON.stringify([chave, ...lerRecentes().filter((c) => c !== chave)].slice(0, 5))) } catch { /* noop */ }
 }
 
 export function Paleta({ indice, onClose }) {
@@ -44,14 +46,15 @@ export function Paleta({ indice, onClose }) {
   const navigate = useNavigate()
   const [q, setQ] = useState('')
   const [ativo, setAtivo] = useState(0)
-  const [recentes] = useState(lerRecentes)
+  const [chaves] = useState(lerRecentes)
+  const recentes = useMemo(() => chaves.map((c) => indice.find((i) => i.chave === c)).filter(Boolean), [chaves, indice])
 
   const grupos = useMemo(
     () => (q.trim() ? buscar(indice, q) : recentes.length ? [{ tipo: 'recentes', itens: recentes }] : []),
     [indice, q, recentes],
   )
   const plano = grupos.flatMap((g) => g.itens)
-  const abrir = (item) => { if (!item) return; guardarRecente(item); onClose(); navigate(item.to) }
+  const abrir = (item) => { if (!item) return; guardarRecente(item.chave); onClose(); navigate(item.to) }
   const tecla = (e) => {
     if (e.key === 'Enter') { e.preventDefault(); abrir(plano[ativo]) }
     const passo = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
