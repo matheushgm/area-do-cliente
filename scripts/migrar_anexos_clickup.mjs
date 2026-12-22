@@ -8,6 +8,7 @@
 //   node scripts/migrar_anexos_clickup.mjs --dry            # mede: quantos anexos e quantos GB faltam
 //   node scripts/migrar_anexos_clickup.mjs                  # migra (retoma de onde parou)
 //   --limite=N  só N tarefas · --tarefa=<uuid>  uma tarefa · --por-minuto=50  leituras do ClickUp por minuto
+//   --limite-mb=N  aceita arquivos até N MB (padrão 50, o do painel; suba antes o limite de upload do Supabase)
 //   --abertas  só as tarefas abertas (não concluídas nem arquivadas)
 //   --de-novo  relê também as tarefas já concluídas (para pegar o que entrou no ClickUp depois)
 //
@@ -22,6 +23,7 @@ const arg = (n) => process.argv.find((a) => a.startsWith(`--${n}=`))?.split('=')
 const dry = process.argv.includes('--dry')
 const deNovo = process.argv.includes('--de-novo')
 const abertas = process.argv.includes('--abertas')
+const limiteBytes = Number(arg('limite-mb')) * 1048576 || undefined
 const limite = Number(arg('limite')) || Infinity
 const porMinuto = Number(arg('por-minuto')) || 50
 function lerEnv(f) {
@@ -81,7 +83,7 @@ for (const t of fila) {
   if (!dry) {
     for (const a of faltam) {
       try {
-        const entrada = await migrarAnexo({ sb, tarefaId: t.id, a })
+        const entrada = await migrarAnexo({ sb, tarefaId: t.id, a, limiteBytes })
         total.migrados++; total.bytesMigrados += entrada.size
       } catch (e) { ok = false; total.erros++; erros.push(`"${a.name}" (${mb(a.size || 0)} MB) em "${t.titulo}": ${e.message}`) }
     }

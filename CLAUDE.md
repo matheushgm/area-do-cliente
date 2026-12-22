@@ -2206,7 +2206,7 @@ do ClickUp são outra coisa e continuam.
   - **Links do ClickUp não abrem mais sem login (21/12/2026):** o `url` de cada anexo traz um `authz_token` que vale **um
     uso e ~5 minutos**; depois disso (e sem o token) o link devolve a página do app (HTML, status 200). Por isso o anexo de
     `source: 'clickup'` guardado na coluna não abre no preview. A cópia para o Storage tem de ler `GET /task/{id}` e baixar
-    na hora: `node scripts/migrar_anexos_clickup.mjs [--dry] [--abertas] [--limite=N] [--tarefa=<uuid>] [--por-minuto=50] [--de-novo]`
+    na hora: `node scripts/migrar_anexos_clickup.mjs [--dry] [--abertas] [--limite-mb=500] [--limite=N] [--tarefa=<uuid>] [--por-minuto=50] [--de-novo]`
     (lê todas as tarefas ligadas ao ClickUp, ~15,7 mil, uma leitura por tarefa; retoma por `.migrar-anexos.json`; rodar de
     novo com `--de-novo` antes de desligar o ClickUp, para trazer o que entrou lá depois). A coluna `anexos` só tinha os
     anexos das tarefas relidas com GET (929 em 307 tarefas em 21/12); o ClickUp tem bem mais. Imagens coladas na descrição
@@ -2220,6 +2220,9 @@ do ClickUp são outra coisa e continuam.
     (`api/_anexos_migrar.js`). Acima de 50 MB, tarefa ou anexo que sumiu do ClickUp e 429 viram aviso (`tarefaPainel.migrar.*`).
     Medido em 22/12/2026 (`--dry`): 4.782 anexos e 77,6 GB a trazer, só 247 e 0,62 GB nas 1.991 tarefas abertas; antes de
     desligar ou rebaixar o ClickUp ainda é preciso rodar o script para o que ninguém abriu.
+    **Abertas migradas em 22/12/2026** (`--abertas`): 240 anexos, 0,62 GB. O limite de upload do Supabase subiu para 500 MB
+    no mesmo dia; o script aceita arquivo grande com `--limite-mb=500` (o clique e o envio pelo painel seguem em 50 MB, pela
+    função de 60 s e pelo envio ao ClickUp).
 - **Chat:** a sincronização com o ClickUp Chat foi desligada em 2026-10-29 e o Chat inteiro saiu do VertaTask em
   2026-12-04 (ver "Chat (removido)").
 - **Atividades / Capacidade do time lê o espelho (2026-10-18):** `api/atividades.js` deixou de
