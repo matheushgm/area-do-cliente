@@ -1,5 +1,5 @@
-// Moldura de Cliente › Estratégia › Produto / Serviço e Personas: lista à esquerda, ficha à direita com o
-// documento da IA (briefing ou perfil) e as respostas. Tudo grava sozinho, sempre por cima da versão mais nova
+// Moldura de Cliente › Estratégia › Produto / Serviço e Personas: uma ficha aberta por vez (troca-se pelo
+// TrocaItem do cabeçalho, sem coluna de lista), com o documento da IA (briefing ou perfil) e as respostas. Tudo grava sozinho, sempre por cima da versão mais nova
 // do projeto (`updateProject` com função): o texto da IA que chega depois não desfaz o que foi digitado no meio.
 //
 // `cfg` diz o que muda entre as duas telas:
@@ -14,6 +14,7 @@ import { useConfirmar } from '../Tarefas/Confirmacao'
 import TextoEditavelIA from '../Editor/TextoEditavelIA'
 import EmptyState from '../UI/EmptyState'
 import Tabs from '../UI/Tabs'
+import TrocaItem from '../UI/TrocaItem'
 import { MenuAcoes } from '../UI/CartaoSoftware'
 import VideoGuide from '../VideoGuide'
 import Respostas, { temResposta } from './Respostas'
@@ -179,25 +180,16 @@ export default function FichasModulo({ project, showToast, cfg, extras }) {
       {!item ? (
         <EmptyState caixa title={t(`${ns}.nenhum`)} subtitle={t(`${ns}.nenhumTexto`)} action={<Caminhos onLink={pedirAoCliente} onPreencher={novo} />} />
       ) : (
-        <div className="grid gap-5 md:grid-cols-[230px_minmax(0,1fr)] items-start">
-          <nav aria-label={t(`${ns}.titulo`)} className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible -mx-1 px-1 py-1">
-            {itens.map((x) => {
-              const [texto, cor] = situacao(x)
-              const ativo = x.id === item.id
-              return (
-                <button
-                  key={x.id} type="button" aria-current={ativo ? 'true' : undefined} onClick={() => setSel(abrir(x))}
-                  className={`text-left rounded-lg border px-3 py-2.5 min-w-[11rem] max-w-[16rem] md:max-w-none shrink-0 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-rl-purple ${ativo ? 'bg-rl-card border-rl-border shadow-card' : 'border-transparent hover:bg-rl-surface'}`}
-                >
-                  <span className="block text-sm font-semibold text-rl-text truncate md:whitespace-normal md:line-clamp-2">{nomeDe(x)}</span>
-                  <span className={`block text-xs mt-0.5 ${cor}`}>{texto}</span>
-                </button>
-              )
-            })}
-          </nav>
-
+        <>
           <section className="glass-card p-4 sm:p-6 min-w-0" aria-label={nomeDe(item)}>
-            <div className="flex items-center gap-3 flex-wrap mb-4">
+            <TrocaItem
+              rotulo={t(`${ns}.titulo`)} atual={item.id} onIr={(id) => setSel(abrir(itens.find((x) => x.id === id)))}
+              itens={itens.map((x) => { const [detalhe, cor] = situacao(x); return { id: x.id, titulo: nomeDe(x), detalhe, cor } })}
+              acao={{ label: t(`${ns}.novo`), onClick: novo }}
+            >
+              <span className={`text-xs ml-1 ${situacao(item)[1]}`}>{situacao(item)[0]}</span>
+            </TrocaItem>
+            <div className="flex items-center gap-3 flex-wrap mb-4 mt-1">
               <input
                 value={item[cfg.nome] || ''} onChange={(e) => mudarItem(item.id, { [cfg.nome]: e.target.value })}
                 aria-label={t(`${ns}.nome`)} placeholder={t(`${ns}.nomePlaceholder`)}
@@ -218,7 +210,7 @@ export default function FichasModulo({ project, showToast, cfg, extras }) {
               />
             )}
           </section>
-        </div>
+        </>
       )}
       {dialogo}
     </div>

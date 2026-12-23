@@ -39,4 +39,5 @@ export default {
   apiSemJson: 'A API não respondeu JSON (rode com `vercel dev`: `npm run dev` não serve as rotas /api).',
   gravacaoErro: 'Não consegui salvar tudo. Recarregue a página para ver o que ficou gravado.',
   gravacaoConflito: 'O cliente ou outra pessoa mudou a Central ao mesmo tempo. Mantive a versão deles: refaça sua última alteração na Central.',
+  troca: { posicao: '{n} de {total}', anterior: 'Anterior', proximo: 'Próximo' },
 }

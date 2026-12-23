@@ -506,7 +506,7 @@ apaga as quantidades dele. Regras puras em `src/lib/escopoContratado.js` (self-c
 Nesta seção o painel "Informações do projeto" da coluna esquerda some (repetia a página).
 
 **Produto / Serviço (`produtos`) e Personas (`icp`), redesign de 23/12/2026, pedido do Matheus:** as duas telas são a mesma base,
-`src/components/Fichas/` (`FichasModulo`: lista com a situação à esquerda, ficha com as abas Briefing | Perfil e Respostas;
+`src/components/Fichas/` (`FichasModulo`: uma ficha aberta por vez, trocada pelo `TrocaItem` do cabeçalho (a lista lateral saiu no mesmo dia), com as abas Briefing | Perfil e Respostas;
 `Respostas`: leitura agrupada por assunto, clicar abre a edição; `Leitura`: texto contínuo com índice). `ProdutoServicoModule` e
 `PersonaCreator` só têm as perguntas (`QUESTIONS`, lidas também pelo portal), os grupos, o prompt e um `CFG`. Tudo grava sozinho,
 sem botão Salvar, e **sempre por `updateProject(id, (projeto) => patch)`**: a função recebe a versão mais nova, então o texto da IA
@@ -959,12 +959,20 @@ mas o portal ainda só renderiza leitura, o botão fica desabilitado "em breve")
   Meta (fases que cabem na verba), metas de 3 meses da Estratégia e resumo do NPS.
 - **Leitor dos textos longos (2026-12-23, pedido do Matheus).** Produto / Serviço, Personas, Oferta, Landing pages (IA),
   Google Ads e Atas deixaram de ser cartões empilhados com accordion: `src/components/Portal/PortalLeitor.jsx` (`Leitor`
-  = lista de itens + um documento aberto, no modelo das fichas do backoffice; `Abas`; `Linhas` = pergunta à esquerda e
-  resposta à direita; `Secao`). O item aberto vai na URL (`?item=`). O texto usa `LeituraBriefing` / `LeituraPerfil` /
+  = um documento aberto por vez, no modelo das fichas do backoffice; `Abas`; `Linhas` = pergunta à esquerda e
+  resposta à direita; `Secao`). O item aberto vai na URL (`?item=`). **Sem coluna de lista** (pedido do Matheus no
+  mesmo dia: menu + lista + documento eram três colunas): troca-se de item pelo `TrocaItem` do cabeçalho. O texto usa `LeituraBriefing` / `LeituraPerfil` /
   `ComIndice` de `Fichas/Leitura.jsx`, com o índice das seções ao lado; a variável CSS `--leitura-topo` diz a altura do
   cabeçalho fixo (5rem no portal; sem ela, o valor do backoffice). **Texto longo novo no portal entra no `Leitor`, não
   em `Details`** (que ficou só para anexo recolhido, como a transcrição das calls). O Meta × Google dos Resultados
   perdeu a "proporção de ouro" e a recomendação de mover verba (o cliente vê a tela): mostra só o fato do mês.
+- **Calculadora de ROI no portal = a conta em passos (2026-12-23, pedido do Matheus).** `src/components/Portal/PortalRoi.jsx`
+  no lugar da grade de 18 números soltos: uma frase de resumo e cinco passos numerados, na ordem da calculadora do
+  backoffice, cada um com a operação à vista (verba + marketing = investimento; ticket × compras × margem = lucro por
+  venda; investimento ÷ lucro por venda = vendas; funil com volume, custo alvo e a taxa entre as etapas, no visual das
+  linhas coloridas do backoffice; faturamento × margem − investimento = lucro líquido). Usa o `result` gravado e, sem
+  ele, `calcularResultadoRoi`; o cenário principal chega em snake_case e os outros em camelCase (`emCamel`). **Mudou a
+  conta em `orcamentoSync.js`, confira os passos.**
 - **Análise de calls de vendas (módulo `calls`, 2026-12-10, em construção; plano e decisões em
   `docs/PLANO-analise-calls-portal.md`).** Porta do motor do sales-coach-ai (que continua no ar, à parte). O
   cliente manda a transcrição de uma call, a IA (`claude-sonnet-5-5`, structured outputs) dá nota 0–10 por critério
@@ -1055,7 +1063,9 @@ o nome do arquivo sugerido é o `<title>` do documento. Funções exportadas por
 ### Componentes UI reutilizáveis
 
 `src/components/UI/`: `Kpi` (número com rótulo), `Field` (campo com rótulo e dica), `Tabs` (grupo com uma opção ativa),
-`Pill` (selo), `Section` (cartão com título), `EmptyState` (lista vazia). Exemplos em `/dev/design`; props no topo de cada
+`Pill` (selo), `Section` (cartão com título), `EmptyState` (lista vazia), `TrocaItem` (troca o item aberto pelo cabeçalho do
+documento: "Personas · 2 de 3 ▾" abre a lista com a situação de cada item, setas de anterior e próximo; usado nas fichas
+de Produto / Serviço e Personas e no leitor do portal, no lugar de uma coluna de lista). Exemplos em `/dev/design`; props no topo de cada
 arquivo. Não crie `Field`, `Kpi`, `Tile` ou `Tabs` local.
 
 **`src/components/UI/Modal.jsx`** — a única janela por cima da página. Props: `onClose`, `tipo` (`centro` padrão, `lado` = painel à

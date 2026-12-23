@@ -499,6 +499,8 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/components/Calls/CallsSecao.jsx` (novo: seção interna "Análise de calls", namespace `callsMetodologia`)
 - [x] `src/lib/callsMetodologiasPadrao.js` (metodologias padrão SDR e Closer; conteúdo de vendas, só em português, como os nomes de critério)
 - [x] `src/components/Portal/PortalExtensao.jsx` (novo, 10/12/2026: módulo Extensão do Chrome, namespace `portalExtensao`)
+- [x] `src/components/UI/TrocaItem.jsx` (novo, 23/12/2026: seletor de item no cabeçalho do documento; textos em `comum.troca`)
+- [x] `src/components/Portal/PortalRoi.jsx` (novo, 23/12/2026: Calculadora de ROI do portal como conta em passos; textos em `portal.roi`)
 - [x] `src/components/Portal/PortalLeitor.jsx` (novo, 23/12/2026: leitor dos textos longos do portal; textos em `portal.leitor`)
 - [x] `src/components/Portal/PortalApresentacao.jsx` (novo, 23/12/2026: módulos "O que mudou nas campanhas" e "Tarefas e entregas"; sem texto próprio, usa `apresentacao`)
 - [x] `extensao-chrome/sidepanel.js` (novo: dicionário PT/EN próprio e seletor no painel; não usa `src/i18n`)

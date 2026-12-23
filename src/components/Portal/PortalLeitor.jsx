@@ -1,9 +1,10 @@
 // Leitor do portal para textos longos (produto, persona, oferta, landing page, anúncios do Google, ata):
-// lista de itens + UM documento aberto, como as fichas do backoffice (Fichas/FichasModulo). Substitui os
-// cartões empilhados com accordion dentro. O item aberto fica na URL (`?item=`).
+// UM documento aberto por vez, como as fichas do backoffice (Fichas/FichasModulo); troca-se de item pelo
+// TrocaItem do cabeçalho, sem coluna de lista. O item aberto fica na URL (`?item=`).
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Tabs from '../UI/Tabs'
+import TrocaItem from '../UI/TrocaItem'
 
 /** itens = [{ id, titulo, meta?, selo?, ...o que o documento precisar }]; children(item) desenha o documento. */
 export function Leitor({ itens, label, children }) {
@@ -13,37 +14,21 @@ export function Leitor({ itens, label, children }) {
     setParams((p) => { const n = new URLSearchParams(p); n.set('item', id); return n }, { replace: true })
     window.scrollTo({ top: 0 }) // o documento novo começa do início, não na altura em que o anterior estava
   }
-  const varios = itens.length > 1
   return (
-    <div className={varios ? 'grid gap-5 xl:grid-cols-[220px_minmax(0,1fr)] items-start' : ''} style={{ '--leitura-topo': '5rem' }}>
-      {varios && (
-        <nav aria-label={label} className="flex xl:flex-col gap-1 overflow-x-auto -mx-1 px-1 py-1 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto">
-          {itens.map((x) => {
-            const ativo = x.id === atual.id
-            return (
-              <button
-                key={x.id} type="button" aria-current={ativo ? 'true' : undefined} onClick={() => abrir(x.id)}
-                className={`text-left rounded-lg border px-3 py-2.5 min-w-[11rem] max-w-[16rem] xl:max-w-none shrink-0 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-rl-purple ${ativo ? 'bg-rl-card border-rl-border shadow-card' : 'border-transparent hover:bg-rl-surface'}`}
-              >
-                <span className="block text-sm font-semibold text-rl-text truncate xl:whitespace-normal xl:line-clamp-2">{x.titulo}</span>
-                {x.meta && <span className="block text-xs text-rl-muted mt-0.5 truncate">{x.meta}</span>}
-              </button>
-            )
-          })}
-        </nav>
-      )}
-      {/* key: trocar de item recomeça a aba e a rolagem do documento */}
-      <section key={atual.id} className="glass-card p-4 sm:p-6 min-w-0" aria-label={atual.titulo}>
-        <header className="flex items-start justify-between gap-3 flex-wrap mb-5">
+    // key: trocar de item recomeça a aba do documento
+    <section key={atual.id} className="glass-card p-4 sm:p-6 min-w-0" aria-label={atual.titulo} style={{ '--leitura-topo': '5rem' }}>
+      <header className="mb-5">
+        <TrocaItem rotulo={label} itens={itens.map((x) => ({ id: x.id, titulo: x.titulo, detalhe: x.meta }))} atual={atual.id} onIr={abrir} />
+        <div className="flex items-start justify-between gap-3 flex-wrap">
           <div className="min-w-0">
             <h3 className="text-xl font-bold text-rl-text break-words">{atual.titulo}</h3>
             {atual.meta && <p className="text-13 text-rl-muted mt-0.5">{atual.meta}</p>}
           </div>
           {atual.selo}
-        </header>
-        {children(atual)}
-      </section>
-    </div>
+        </div>
+      </header>
+      {children(atual)}
+    </section>
   )
 }
 
