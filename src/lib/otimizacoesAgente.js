@@ -17,6 +17,7 @@ export const MODO_POR_REGRA = {
   'meta:ad_cpl_alto': 'auto',
   // CTR de link ≤ 0,5% depois de gastar 1× o CPL alvo (regra do Matheus, 15/12/2026)
   'meta:ad_ctr_baixo': 'auto',
+  // Só pausa sozinho quando não há Reel para pôr no lugar; com Reel, a troca espera aprovação (topoSubstituto.js).
   'meta:topo_gancho': 'auto',
   'meta:conj_remanejar': 'auto',
   'google:camp_cpl_alto': 'auto',

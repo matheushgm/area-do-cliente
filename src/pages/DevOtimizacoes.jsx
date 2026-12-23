@@ -3,7 +3,7 @@
 // comentarios? }). Gerar: node scripts/fixture_otimizacoes.mjs. Decidir muda só a memória.
 import { useMemo, useState } from 'react'
 import { AppContext } from '../context/AppContext'
-import { linhaDecisao } from '../hooks/useSugestoesGlobais'
+import { linhaDecisao, patchAprovar, patchDispensarGravacao } from '../hooks/useSugestoesGlobais'
 import Central from '../components/Otimizacoes/Central'
 
 const fixtures = import.meta.glob('../dev/fixtures/otimizacoes.json', { eager: true, import: 'default' })
@@ -26,7 +26,8 @@ export default function DevOtimizacoes() {
     criticas: comNome.filter((d) => d.status === 'critica'), historico: comNome.filter((d) => d.status !== 'critica'),
     vigentes, projetosComDados: analisados, clientesComDados: analisados.size, comentariosPorChave: comentarios, loading: false, erro: null,
     decidir: async (s, status, { motivo, extra } = {}) => { const d = { id: crypto.randomUUID(), ...linhaDecisao(s, status, { projectId: s.projectId, user, motivo, extra }) }; setDecisoes((l) => [d, ...l]); return d },
-    aprovarCritica: (d, motivo) => mudar(d, { status: 'aceita', execucao_status: 'pendente', motivo }),
+    aprovarCritica: (d, escolha, motivo) => mudar(d, patchAprovar(user, d, escolha, motivo)),
+    dispensarGravacao: (d, motivo) => mudar(d, patchDispensarGravacao(user, d, motivo)),
     reprovarCritica: (d, motivo) => mudar(d, { status: 'recusada', execucao_status: null, motivo }),
     atualizarDecisao: mudar,
     reabrir: async (d) => setDecisoes((l) => l.filter((x) => x.id !== d.id)),

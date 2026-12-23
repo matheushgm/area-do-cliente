@@ -3,6 +3,7 @@
 // número principal dela. Self-check: node scripts/otimizacoes_tela.check.mjs
 import { TEXTOS } from './playbookTextos.js'
 import { modoDoAgente, regraDaChave } from './otimizacoesAgente.js'
+import { faltaGravar, trocaEmAndamento } from './topoSubstituto.js'
 
 const PRIORIDADE = { urgente: 0, alta: 1, media: 2 }
 const DIAS_FEITO = 7
@@ -33,7 +34,7 @@ const porPrioridade = (a, b) => (PRIORIDADE[a.s.prioridade] ?? 9) - (PRIORIDADE[
  * Separa tudo por quem precisa agir.
  * `vigentes` = Map "project_id|chave" → sugestão que o motor dá hoje e `analisados` = projetos com
  * dado no dash. Sem eles (dash carregando ou com erro) nada é tratado como vencido.
- * grupo: critica | sugestao | semTarefa | erro | proxima | fila | feito; `vencida` é à parte.
+ * grupo: critica | sugestao | semTarefa | gravar | erro | proxima | fila | feito; `vencida` é à parte.
  */
 export function separarItens({ pendentes = [], criticas = [], historico = [], vigentes = null, analisados = null, agora = Date.now() }) {
   const venceu = (d) => !!vigentes && !!analisados?.has(d.project_id)
@@ -52,6 +53,11 @@ export function separarItens({ pendentes = [], criticas = [], historico = [], vi
     fazer: [
       ...aceitas.filter((d) => d.execucao_status === 'manual' && !d.tarefa_id && !d.clickup_task_url && d.execucao_log?.erro_tarefa)
         .map((d) => item('semTarefa', sugestaoDaDecisao(d), d)),
+      // Vídeo de topo pausado sem Reel que sirva: o pedido vira gravação, com o texto que o agente deixou.
+      ...aceitas.filter(faltaGravar).map((d) => {
+        const { titulo, acao, motivo } = d.execucao_log.gravar
+        return item('gravar', { ...sugestaoDaDecisao(d), titulo, acao, contexto: motivo, descricao: `${acao}\n\n${motivo}`, passos: [], tipo: 'Subir Criativo', gravacao: true }, d)
+      }),
       ...modo('manual').map((s) => item('sugestao', s)),
     ].sort(porPrioridade),
     erros: erros.filter((i) => !i.vencida),
@@ -85,15 +91,18 @@ export const agruparPorCliente = (itens, nome) => agrupar(itens, (i) => i.projec
  * O que dá para decidir num item: { sim?, nao?, dica } ou null. `chave` e `dica` são textos de
  * otimizacoes.botoes / otimizacoes.dicas; `op` é a operação que cada tela executa.
  */
-export function acoesDoItem({ grupo, s }) {
+export function acoesDoItem({ grupo, s, d }) {
   const aprovar = { chave: 'aprovar', op: grupo === 'critica' ? 'aprovar' : 'aceitar' }
   const nao = (chave, op) => ({ chave, op, pedeMotivo: true })
   const reabrir = { chave: 'reabrir', op: 'reabrir' }
+  if (trocaEmAndamento(d)) return { dica: 'trocando' }
+  if (grupo === 'critica' && d?.payload?.substitutos) return { sim: { ...aprovar, chave: 'aprovarTroca', umaPorVez: true }, nao: nao('reprovar', 'reprovar'), dica: 'aprovarTroca' }
   if (grupo === 'critica') return { sim: aprovar, nao: nao('reprovar', 'reprovar'), dica: 'aprovar' }
   if (grupo === 'sugestao' && modoDoAgente(s) === 'critica') return { sim: aprovar, nao: nao('reprovar', 'recusar'), dica: 'aprovar' }
   if (grupo === 'sugestao') return { sim: { chave: 'criarTarefa', op: 'novaTarefa' }, nao: nao('dispensar', 'recusar'), dica: 'criarTarefa' }
   if (grupo === 'proxima') return { sim: { chave: 'executarJa', op: 'aceitar' }, nao: nao('naoExecutar', 'recusar'), dica: 'proxima' }
   if (grupo === 'fila') return { nao: nao('naoExecutar', 'reprovar'), dica: 'fila' }
+  if (grupo === 'gravar') return { sim: { chave: 'criarTarefa', op: 'criarTarefa' }, nao: { chave: 'dispensar', op: 'dispensarGravacao' }, dica: 'criarTarefa' }
   if (grupo === 'erro' || grupo === 'semTarefa') return { sim: { chave: 'criarTarefa', op: 'criarTarefa' }, nao: reabrir, dica: 'reabrir' }
   if (grupo === 'historico') return { nao: reabrir, dica: 'reabrir' }
   return null
@@ -102,19 +111,25 @@ export function acoesDoItem({ grupo, s }) {
 /**
  * Decisões possíveis para várias linhas de uma vez, uma por texto de botão: [{ chave, sim, pedeMotivo, itens: [{ item, op }] }],
  * as afirmativas primeiro. Seleção misturada dá mais de um botão, cada um só com as linhas em que ele existe.
+ * `umaPorVez` fica de fora: aprovar a troca de vídeo pede olhar e escolher o Reel daquele cliente.
  */
 export function acoesEmMassa(itens) {
   const m = new Map()
   for (const item of itens) {
     const a = acoesDoItem(item)
     for (const b of [a?.sim, a?.nao]) {
-      if (!b) continue
-      if (!m.has(b.chave)) m.set(b.chave, { chave: b.chave, sim: b === a.sim, pedeMotivo: !!b.pedeMotivo, itens: [] })
-      m.get(b.chave).itens.push({ item, op: b.op })
+      if (!b || b.umaPorVez) continue
+      if (!m.has(b.chave)) m.set(b.chave, { chave: b.chave, sim: b === a.sim, pedeMotivo: false, itens: [] })
+      const acao = m.get(b.chave)
+      acao.pedeMotivo ||= !!b.pedeMotivo
+      acao.itens.push({ item, op: b.op })
     }
   }
   return [...m.values()].sort((a, b) => b.sim - a.sim)
 }
+
+/** A linha ganha caixa de seleção? Troca em andamento, por exemplo, não tem o que decidir. */
+export const temDecisaoEmMassa = (item) => acoesEmMassa([item]).length > 0
 
 /** Primeira aba com algo esperando alguém. */
 export const abaInicialDe = (sep) => (sep.aprovar.length ? 'aprovar' : sep.fazer.length ? 'fazer' : sep.erros.length ? 'agente' : 'aprovar')

@@ -2561,7 +2561,8 @@ decisão à direita (no celular, a decisão abre num `Modal`); decidir abre a pr
   vai para `motivo` de cada decisão, que o agente lê) e um botão por tipo de decisão (`acoesEmMassa` em `otimizacoesTela.js`). Grava uma
   por vez (`GRAVAR` na `Central`); o que falhar continua marcado com o erro na tela. Marcado escondido por filtro não é decidido, trocar
   de aba limpa a seleção, e A/R ficam desligados enquanto houver marcados. "Criar tarefa" em massa cria direto, sem o formulário da
-  página do cliente. O painel do Dashboard de Tráfego não tem seleção em massa.
+  página do cliente. Aprovar troca de vídeo de topo fica de fora (`umaPorVez`: a pessoa escolhe o Reel), reprovar entra; troca em
+  andamento não tem caixa (`temDecisaoEmMassa`). O painel do Dashboard de Tráfego não tem seleção em massa.
 - **A mesma tela em três lugares:** a Central, a aba **Sugestões** da página do cliente (`Central` com `projeto`: agrupa por conta,
   aba em estado local, altura até o fim da tela; "Criar tarefa" abre o `NovaTarefaClickUpModal` por `onCriarTarefa`) e o painel do
   Dashboard de Tráfego (HTML do viewer, com as regras e os textos copiados para `vendor/` pelo `sync-playbook-vendor.mjs`).
@@ -2658,6 +2659,19 @@ Cada cartão diz a **Otimização** (ação em uma frase), o **Onde está** (Cam
   travas da execução (último anúncio do conjunto, +20% de verba no dia, orçamento compartilhado do Google) estão
   em `Escritorio dos Agentes/lib/otimizacoes.mjs`. `reconciliar_fila_otimizacoes` (137) não mexe mais nas regras
   não-anúncio que o agente executa. **Regra nova no motor: classifique em `MODO_POR_REGRA`** (sem entrada = manual).
+- **Troca do vídeo de topo por Reel do cliente (2026-12-23, migration 189, pedido do Matheus).** Em `meta:topo_gancho` e
+  `meta:ad_trocar` de topo (`s.topo`; `conj_desligar` fica de fora), o agente procura no Instagram do anúncio atual antes de
+  pausar. Regras puras em `src/lib/topoSubstituto.js` (o Escritório importa da main, e **a existência do arquivo na main é o
+  que liga o fluxo**; self-check `node scripts/topo_substituto.check.mjs`): Reels de até 90 dias, 200+ visualizações, sem os
+  já anunciados na conta nem os de data ou campanha vencida, ordenados pelo gancho orgânico (100 − `reels_skip_rate`).
+  Personagem licenciado e oferta velha são julgados pelo agente, que lê a legenda e olha a capa.
+  Estados em `projeto_sugestoes`: `critica` com `payload.substitutos` (até 3) e `payload.busca` → a pessoa escolhe em
+  Aprovar (`OpcoesTopo.jsx`; no viewer, `otmTrocaHTML`) e grava `payload.substituto_escolhido` → o agente sobe o Reel e grava
+  `execucao_log.troca` (segue `pendente`, "trocando") → o antigo só é pausado com o novo entregando; reprovado pelo Meta ou
+  48 h sem entregar vira `erro` e o antigo fica no ar. Sem Reel que sirva, `execucao_log.gravar` põe o item em **Fazer**. A
+  189 impede o `reconciliar_fila_otimizacoes` de fechar uma troca em andamento.
+  Conta que não aceita anúncio de visita ao perfil pela API (erro 2016153, ex.: Nomus e Neuroexperts) é descoberta na busca
+  e vira trabalho no Gerenciador, com os links. Execução em `Escritorio dos Agentes/lib/topoSubstituto.mjs`.
 - **Negativar termo pelo Dashboard de Tráfego (2026-12-08, migration 161, pedido do Matheus).** Na aba Termos de
   pesquisa de uma conta Google, a coluna "Negativar" abre um formulário na própria linha: campanhas onde o termo
   apareceu (com cliques, gasto e conversões; todas marcadas), correspondência **Exata** (padrão, volta a ela a cada
@@ -2797,11 +2811,14 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
   duas regras) e respeita o último anúncio do conjunto. Modo `auto` em `otimizacoesAgente.js`; fila na
   migration 176.
   **Conjunto caro remaneja verba (2026-11-21, `meta:conj_remanejar:<adset_id>`, `T.regras.conjRemanejar`):**
-  conjunto ativo de fundo/meio em **ABO**, ≥ 3 dias, que gastou ≥ corte da régua (2× a meta, ou 1,5× a
-  média) com zero conversão ou custo ≥ corte, perde 20% do orçamento diário para o conjunto ativo da mesma
-  campanha com menor custo (com conversão e abaixo do corte). Julga o conjunto inteiro: vários anúncios
-  dividindo o gasto ficam cada um abaixo de 2× a meta. Fora: campanha com 1 conjunto ativo, CBO e conjunto
-  já em `conj_desligar`. ABO/CBO e a verba diária vêm do snapshot `meta_status` (`orcamentosDoStatus` →
+  conjunto ativo de fundo/meio em **ABO**, ≥ 3 dias, com custo por resultado ≥ 1,5× a **média dos conjuntos
+  ativos da própria campanha** em 7 dias (`FATOR_MEDIA_CAMPANHA`; gasto ÷ conversões somados, mesma métrica), ou
+  que gastou isso sem converter, perde 20% do orçamento diário para o conjunto ativo da mesma campanha com menor
+  custo (com conversão e abaixo da média). Desde 2026-12-23 a meta da calculadora não entra nesta regra. Fora:
+  campanha com 1 conjunto ativo ou < 5 conversões na janela (`MIN_CONV_CAMPANHA`), CBO e conjunto já em
+  `conj_desligar`. A decisão desta regra vence em 3 dias (`DIAS_REABRE_REMANEJAR`, em `pendente()`): a sugestão
+  volta se o conjunto seguir caro, menos quando uma pessoa recusou (`created_by`) ou a execução está na fila.
+  Teste: `node scripts/remanejar_verba.check.mjs`. ABO/CBO e a verba diária vêm do snapshot `meta_status` (`orcamentosDoStatus` →
   parâmetro `orcamentos` de `gerarSugestoes*`, `metaStatus` em `gerarSugestoesProjeto`): o
   `useDashboardData({ status: true })` lê o orçamento do snapshot em segundo plano, pela RPC `dash_orcamentos_meta` (migration 150) (`dash.metaStatus`; ligado na home,
   em /otimizacoes e na página do cliente) e o viewer monta o mapa do `state.statusSnap` da conta. Sem

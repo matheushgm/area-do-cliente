@@ -21,12 +21,19 @@ export default {
     titulo: 'How do I decide several at once?',
     p1: 'Tick the box on each row, the one next to the client, or "Select all". You can mix clients: what you ticked stays ticked while you search for another one.',
     p2: 'The decision bar then applies to everything ticked, with a single reason. If one fails, it stays ticked and the screen shows why.',
+    p3: 'Replacing a top-of-funnel video is approved one at a time, because you have to choose the Reel. Rejecting several at once works.',
   },
   depois: {
     titulo: 'What happens after I decide?',
     p1: 'What you approve joins the agent queue, which runs every hour. Before touching the account, it checks that the suggestion still holds with the current numbers.',
     p2: 'Smaller changes, such as pausing an expensive ad, are made in the daily run without waiting for anyone. If you do not want one, open the Agent tab and choose "Don’t run".',
     p3: 'Comments are also read in the next run. Use them to give context or ask for something different.',
+  },
+  topo: {
+    titulo: 'How does replacing a top-of-funnel video work?',
+    p1: 'When a top-of-funnel video holds few people at the start, the agent looks for up to 3 Reels on the client’s Instagram. Reels that already ran as ads, or whose date or campaign has passed, are left out.',
+    p2: 'In Approve, choose one of the Reels. It goes live on the next run, and the current video is only paused once the new one is delivering. Check that any price or offer in the caption is still valid.',
+    p3: 'If none fits, the request moves to To do as a new video to record.',
   },
   origem: {
     titulo: 'Where do suggestions come from?',

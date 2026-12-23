@@ -13,6 +13,7 @@ import { gerarSugestoesProjeto, pendente, PRIORIDADE_ORDEM } from '../lib/playbo
 import { hojeISO } from '../lib/atividadesCarga'
 import { useI18n } from '../i18n'
 import { modoDoAgente } from '../lib/otimizacoesAgente'
+import { patchEscolha } from '../lib/topoSubstituto'
 
 // Só entra na fila do agente (gestor de tráfego do Escritório) o que ele sabe
 // executar: modoDoAgente 'auto' ou 'critica' (src/lib/otimizacoesAgente.js). O resto
@@ -46,14 +47,16 @@ export function linhaDecisao(sug, status, { projectId, user, motivo = null, extr
 }
 
 const autor = (user) => user?.name || user?.email || null
-// Aba Aprovar: aprovar põe na fila do agente (motivo é opcional); reprovar vira recusa com motivo.
-export const patchAprovar = (user, motivo = null) => ({ status: 'aceita', execucao_status: 'pendente', aprovada_por: autor(user), aprovada_em: new Date().toISOString(), ...(motivo && { motivo }) })
+// Aba Aprovar: aprovar põe na fila do agente (motivo é opcional); reprovar vira recusa com motivo. Na troca de vídeo de topo, `escolha` = id do Reel marcado.
+export const patchAprovar = (user, d, escolha, motivo = null) => ({ ...patchEscolha(d, escolha), status: 'aceita', execucao_status: 'pendente', aprovada_por: autor(user), aprovada_em: new Date().toISOString(), ...(motivo && { motivo }) })
 export const patchReprovar = (user, motivo) => ({ status: 'recusada', execucao_status: null, motivo, aprovada_por: autor(user), aprovada_em: new Date().toISOString() })
 // Tarefa criada para uma decisão que já existia: sai da fila do agente e das falhas.
 export const patchTarefa = (d, r) => ({
   clickup_task_id: r?.taskId || null, clickup_task_url: r?.url || null, atividade_id: r?.registro?.id || null,
-  execucao_status: 'manual', execucao_log: { ...(d.execucao_log || {}), erro_tarefa: undefined },
+  // Gravação pedida depois de o agente pausar o vídeo: a pausa continua registrada como executada.
+  execucao_status: d.execucao_log?.gravar ? d.execucao_status : 'manual', execucao_log: { ...(d.execucao_log || {}), erro_tarefa: undefined },
 })
+export const patchDispensarGravacao = (user, d, motivo = null) => ({ execucao_log: { ...d.execucao_log, gravar: { ...d.execucao_log.gravar, dispensado: true, por: autor(user) } }, ...(motivo && { motivo }) })
 
 export async function gravarPatch(id, patch) {
   const { data, error } = await supabase.from('projeto_sugestoes').update(patch).eq('id', id).select().single()
@@ -238,7 +241,8 @@ export function useSugestoesGlobais(dash, { projectId = null } = {}) {
     return data
   }, [])
 
-  const aprovarCritica = useCallback((d, motivo) => atualizarDecisao(d, patchAprovar(user, motivo)), [atualizarDecisao, user])
+  const aprovarCritica = useCallback((d, escolha, motivo) => atualizarDecisao(d, patchAprovar(user, d, escolha, motivo)), [atualizarDecisao, user])
+  const dispensarGravacao = useCallback((d, motivo) => atualizarDecisao(d, patchDispensarGravacao(user, d, motivo)), [atualizarDecisao, user])
   const reprovarCritica = useCallback((d, motivo) => atualizarDecisao(d, patchReprovar(user, motivo)), [atualizarDecisao, user])
 
   const arquivar = useCallback(async (ids, motivo) => {
@@ -265,7 +269,7 @@ export function useSugestoesGlobais(dash, { projectId = null } = {}) {
 
   return {
     grupos, pendentes, historico, criticas, decidir, atualizarDecisao, reabrir, recarregarDecisoes,
-    aprovarCritica, reprovarCritica, arquivar, vigentes, comentariosPorChave, comentar,
+    aprovarCritica, reprovarCritica, dispensarGravacao, arquivar, vigentes, comentariosPorChave, comentar,
     loading: dash.loading || loadingDecisoes, erro: erro || dash.error,
     clientesComDados: porProjeto.size,
     projetosComDados: porProjeto,   // Map projectId → linhas (quem tem conta vinculada no dash)

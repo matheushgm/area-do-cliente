@@ -10,7 +10,7 @@ import { useApp } from '../../context/AppContext'
 import { patchTarefa } from '../../hooks/useSugestoesGlobais'
 import { useAlturaAteOFim } from '../../hooks/useAlturaAteOFim'
 import { rotuloTipo, tituloConta } from '../../lib/playbookSugestoes'
-import { abaInicialDe, acoesDoItem, acoesEmMassa, agrupar, agruparPorCliente, metricaPrincipal, separarItens, sugestaoDaDecisao } from '../../lib/otimizacoesTela'
+import { abaInicialDe, acoesDoItem, acoesEmMassa, agrupar, agruparPorCliente, metricaPrincipal, separarItens, sugestaoDaDecisao, temDecisaoEmMassa } from '../../lib/otimizacoesTela'
 import { aceitarComTarefa, criarTarefaDaSugestao } from '../../lib/aceitarSugestao'
 import { useI18n } from '../../i18n'
 import { cliente } from '../../routes/paths'
@@ -63,6 +63,7 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
   const [sel, setSel] = useState({}) // aba → id do item aberto
   const [aberto, setAberto] = useState(false) // celular: a decisão está por cima da lista
   const [recusandoId, setRecusandoId] = useState(null)
+  const [escolhas, setEscolhas] = useState({}) // troca de vídeo de topo: id do item → id do Reel marcado
   const [ocupados, setOcupados] = useState(() => new Set())
   const [marcados, setMarcados] = useState(() => new Set()) // ids marcados para decidir em massa
   const [progresso, setProgresso] = useState(null) // { n, total } enquanto a decisão em massa grava
@@ -120,10 +121,10 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
   const itens = grupos.flatMap((g) => g.itens)
   const ativo = itens.find((i) => i.id === sel[aba]) || itens[0] || null
   // Só conta o que está na lista: marcado escondido por um filtro não é decidido, e volta marcado quando reaparece.
-  const selecionados = itens.filter((i) => marcados.has(i.id) && acoesDoItem(i))
+  const selecionados = itens.filter((i) => marcados.has(i.id) && temDecisaoEmMassa(i))
   const emMassa = selecionados.length > 0 || !!progresso
   // "Selecionar todas" não pega os pedidos antigos: a regra já não os sugere.
-  const marcaveis = itens.filter((i) => acoesDoItem(i) && !vencidas.includes(i)).map((i) => i.id)
+  const marcaveis = itens.filter((i) => temDecisaoEmMassa(i) && !vencidas.includes(i)).map((i) => i.id)
 
   // Clientes que batem com a busca mas não têm nada pendente: a busca também serve pra
   // confirmar que um cliente está em dia. Separa quem foi analisado de quem não tem conta vinculada.
@@ -157,9 +158,10 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
     }
   }
   const recusar = ({ s }, motivo) => sg.decidir(s, 'recusada', { motivo }).then(() => { showToast(t('otimizacoes.toast.recusada')); return true }, avisarErro)
-  const aprovar = ({ d }) => sg.aprovarCritica(d).then(() => { showToast(t('otimizacoes.toast.aprovada')); return true }, avisarErro)
+  const aprovar = ({ id, d }) => sg.aprovarCritica(d, escolhas[id]).then(() => { showToast(t('otimizacoes.toast.aprovada')); return true }, avisarErro)
   // Serve também para tirar da fila: vira recusa com motivo, senão a sugestão voltaria na próxima rodada
   const reprovar = ({ d }, motivo) => sg.reprovarCritica(d, motivo).then(() => { showToast(t('otimizacoes.toast.reprovada')); return true }, avisarErro)
+  const dispensarGravacao = ({ d }) => sg.dispensarGravacao(d).then(() => { showToast(t('otimizacoes.toast.gravacaoDispensada')); return true }, avisarErro)
   const reabrir = ({ d }) => sg.reabrir(d).then(() => { showToast(t('otimizacoes.toast.reaberta')); return true }, avisarErro)
   async function criarTarefa({ d, s }) {
     const projeto = projetoPorId.get(d.project_id)
@@ -186,14 +188,15 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
     if (!proximo) setAberto(false)
   }
 
-  const OPS = { aprovar, reprovar, aceitar, recusar, reabrir, novaTarefa: onCriarTarefa || aceitar, criarTarefa: onCriarTarefa || criarTarefa }
+  const OPS = { aprovar, reprovar, aceitar, recusar, reabrir, dispensarGravacao, novaTarefa: onCriarTarefa || aceitar, criarTarefa: onCriarTarefa || criarTarefa }
 
   // ── Em massa: a mesma gravação de cada item, sem abrir formulário nem avisar um a um ──
   const GRAVAR = {
-    aprovar: ({ d }, motivo) => sg.aprovarCritica(d, motivo),
+    aprovar: ({ d }, motivo) => sg.aprovarCritica(d, undefined, motivo), // troca de Reel não chega aqui: é uma por vez
     reprovar: ({ d }, motivo) => sg.reprovarCritica(d, motivo),
     recusar: ({ s }, motivo) => sg.decidir(s, 'recusada', { motivo }),
     reabrir: ({ d }) => sg.reabrir(d),
+    dispensarGravacao: ({ d }, motivo) => sg.dispensarGravacao(d, motivo),
     aceitar: async ({ s }, motivo) => {
       const gravarDecisao = (sug, status, op) => sg.decidir(sug, status, { ...op, motivo })
       const { erroTarefa } = await aceitarComTarefa({ sug: s, projeto: projetoPorId.get(s.projectId), ctx: ctxTarefa, gravarDecisao })
@@ -269,7 +272,7 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
       if (k === 'j' || k === 'k') {
         const n = itens[itens.findIndex((i) => i.id === ativo.id) + (k === 'j' ? 1 : -1)]
         if (n) { e.preventDefault(); setRecusandoId(null); setSel((x) => ({ ...x, [aba]: n.id })) }
-      } else if (k === 'x' && acoes && !progresso) { e.preventDefault(); marcar([ativo.id], !marcados.has(ativo.id)) }
+      } else if (k === 'x' && temDecisaoEmMassa(ativo) && !progresso) { e.preventDefault(); marcar([ativo.id], !marcados.has(ativo.id)) }
       else if (emMassa) return
       else if (!ocupado && recusandoId !== ativo.id && k === 'a' && acoes?.sim) { e.preventDefault(); acoes.sim.onClick() }
       else if (!ocupado && recusandoId !== ativo.id && k === 'r' && acoes?.nao) {
@@ -319,7 +322,7 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
     <>
       <div key={item.id} className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-7 py-5 sm:py-6">
         <div className="[container-type:inline-size]">
-          <Corpo item={item} nome={nomeDe(item.projectId, item)} comentarios={sg.comentariosPorChave.get(item.id)} onComentar={comentar} onAbrirCliente={projeto ? null : abrirCliente} />
+          <Corpo item={item} nome={nomeDe(item.projectId, item)} comentarios={sg.comentariosPorChave.get(item.id)} onComentar={comentar} onAbrirCliente={projeto ? null : abrirCliente} escolha={escolhas[item.id]} onEscolher={(id) => setEscolhas((x) => ({ ...x, [item.id]: id }))} />
         </div>
       </div>
       {barra ? <div className="shrink-0 border-t border-rl-border px-4 sm:px-7 py-3.5">{barra}</div> : ac && (

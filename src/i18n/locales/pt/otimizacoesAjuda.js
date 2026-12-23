@@ -23,12 +23,19 @@ export default {
     titulo: 'Como decido várias de uma vez?',
     p1: 'Marque a caixa de cada linha, a do cliente ou "Selecionar todas". Dá para misturar clientes: o que você marcou continua marcado enquanto busca outro.',
     p2: 'A barra de decisão passa a valer para todas as marcadas, com uma justificativa só. Se alguma falhar, ela continua marcada e a tela mostra o motivo.',
+    p3: 'A troca de vídeo de topo é aprovada uma por vez, porque é preciso escolher o Reel. Reprovar várias trocas juntas funciona.',
   },
   depois: {
     titulo: 'O que acontece depois que eu decido?',
     p1: 'O que você aprova entra na fila do agente, que roda de hora em hora. Antes de mexer na conta, ele confere se a sugestão ainda vale com os números do momento.',
     p2: 'As mudanças menores, como pausar um anúncio caro, ele faz na rodada diária sem esperar ninguém. Se não quiser alguma, abra a aba Agente e escolha "Não executar".',
     p3: 'Comentários também são lidos na rodada seguinte. Use para dar contexto ou pedir algo diferente.',
+  },
+  topo: {
+    titulo: 'Como funciona a troca de vídeo de topo?',
+    p1: 'Quando um vídeo de topo prende pouca gente no começo, o agente procura até 3 Reels no Instagram do cliente. Ficam de fora os que já foram anunciados e os de data ou campanha que já passou.',
+    p2: 'Em Aprovar, escolha um dos Reels. Ele sobe na próxima rodada, e o vídeo atual só é pausado quando o novo estiver entregando. Confira se preço e condição da legenda ainda valem.',
+    p3: 'Se nenhum servir, o pedido vai para Fazer como gravação de vídeo novo.',
   },
   origem: {
     titulo: 'De onde vêm as sugestões?',

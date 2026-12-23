@@ -30,7 +30,8 @@ export default {
     meta_ad_cpl_alto: 'Pausar anúncio caro',
     meta_ad_ctr_baixo: 'Pausar anúncio com CTR baixo',
     meta_ad_pausar: 'Pausar anúncio',
-    meta_topo_gancho: 'Pausar vídeo com gancho fraco',
+    meta_topo_gancho: 'Trocar vídeo com gancho fraco',
+    gravar_topo: 'Gravar vídeo de topo',
     meta_conj_remanejar: 'Mover 20% da verba para outro conjunto',
     meta_conj_desligar: 'Desligar conjunto e mover a verba',
     meta_escalar: 'Aumentar a verba em 20%',
@@ -62,6 +63,7 @@ export default {
   },
   botoes: {
     aprovar: 'Aprovar',
+    aprovarTroca: 'Aprovar troca',
     reprovar: 'Reprovar',
     criarTarefa: 'Criar tarefa no VertaTask',
     dispensar: 'Dispensar',
@@ -71,6 +73,8 @@ export default {
   },
   dicas: {
     aprovar: 'O agente executa na próxima rodada, de hora em hora',
+    aprovarTroca: 'O Reel sobe na próxima rodada e o vídeo atual só é pausado quando ele estiver entregando. Reprovar mantém o atual no ar',
+    trocando: 'O Reel novo já subiu. Quando ele entregar, o vídeo antigo é pausado sozinho',
     criarTarefa: 'Vai para o responsável do squad, com prazo pela carga do time',
     revisarTarefa: 'Você confere responsável, prazo e texto antes de criar',
     proxima: 'Sem ação sua, o agente executa na rodada diária',
@@ -108,6 +112,17 @@ export default {
     cliente: 'Cliente',
     conta: 'Conta',
     tipo: 'Tipo de trabalho',
+  },
+  // Troca do vídeo de topo por um Reel do cliente (OpcoesTopo.jsx)
+  troca: {
+    titulo: 'Escolha o Reel que entra no lugar',
+    escolhido: 'Reel escolhido',
+    explica: 'Do @{perfil}, ainda não anunciados. No perfil, metade dos Reels segura {corte}% ou mais das pessoas no começo do vídeo.',
+    gancho: '{pct}% continuaram assistindo depois do começo',
+    numeros: '{views} visualizações sem anúncio · publicado em {data}',
+    tempo: 'média de {s} s assistidos',
+    abrir: 'Ver no Instagram',
+    semBotao: 'O anúncio atual tem um botão. O Reel entra sem botão, como post do perfil.',
   },
   vencidas: {
     resumo: { one: '{count} pedido antigo: os números mudaram e a regra não sugere mais.', other: '{count} pedidos antigos: os números mudaram e a regra não sugere mais.' },
@@ -204,6 +219,7 @@ export default {
     limpeFiltros: 'Limpe os filtros pra ver o resto.',
   },
   toast: {
+    gravacaoDispensada: 'Dispensada. O vídeo continua pausado.',
     recusada: 'Recusada e registrada no histórico.',
     naFilaAgente: 'Aceita. Foi para a fila do gestor de tráfego (agente), que executa na próxima rodada.',
     aprovada: 'Aprovada. O agente executa na próxima rodada.',

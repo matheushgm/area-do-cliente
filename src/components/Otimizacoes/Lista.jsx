@@ -1,7 +1,7 @@
 // Coluna da esquerda: grupos com uma linha por otimização (caixa de seleção, ação, alvo e o número principal).
 import { createElement, useEffect, useRef } from 'react'
 import { MessageSquare } from 'lucide-react'
-import { acoesDoItem, metricaPrincipal } from '../../lib/otimizacoesTela'
+import { metricaPrincipal, temDecisaoEmMassa } from '../../lib/otimizacoesTela'
 import { useI18n } from '../../i18n'
 import { iconeDa, tituloAcao } from './comum'
 
@@ -26,7 +26,7 @@ function Linha({ item, ativo, porCliente, nome, nComentarios, onAbrir, marca }) 
   const acao = tituloAcao(s, t)
   return (
     <div ref={ref} className={`scroll-mt-9 flex border-b border-rl-border ${ativo ? 'bg-rl-purple/10' : 'hover:bg-rl-surface'}`}>
-      {marca && acoesDoItem(item) && <Marca ids={[item.id]} {...marca} className="pl-4 pr-1 pt-3" aria-label={t('otimizacoes.massa.marcar', { item: `${nome}, ${acao}, ${item.alvo}` })} />}
+      {marca && temDecisaoEmMassa(item) && <Marca ids={[item.id]} {...marca} className="pl-4 pr-1 pt-3" aria-label={t('otimizacoes.massa.marcar', { item: `${nome}, ${acao}, ${item.alvo}` })} />}
       <button type="button" onClick={onAbrir} aria-current={ativo}
         className="flex-1 min-w-0 grid grid-cols-[16px_minmax(0,1fr)_auto] gap-x-2.5 gap-y-0.5 pl-2.5 pr-4 py-2.5 text-left focus-visible:-outline-offset-2">
       {createElement(iconeDa(item.regra), { className: `w-4 h-4 mt-0.5 ${s.prioridade === 'urgente' ? 'text-rl-red' : 'text-rl-muted'}` })}
@@ -45,7 +45,7 @@ function Linha({ item, ativo, porCliente, nome, nComentarios, onAbrir, marca }) 
 /** grupos = [{ id, titulo, itens, porCliente }]; marca = { marcados, onMarcar, disabled } da seleção em massa. */
 export default function Lista({ grupos, ativoId, nomeDe, comentariosPorChave, onAbrir, marca }) {
   const { t } = useI18n()
-  const marcaveis = (g) => g.itens.filter(acoesDoItem).map((i) => i.id)
+  const marcaveis = (g) => g.itens.filter(temDecisaoEmMassa).map((i) => i.id)
   return grupos.map((g) => (
     <section key={g.id} aria-label={g.titulo}>
       <h2 className="sticky top-0 z-[1] flex items-center justify-between gap-3 px-4 py-1.5 bg-rl-surface border-b border-rl-border text-xs font-semibold text-rl-subtle !font-sans !tracking-normal">

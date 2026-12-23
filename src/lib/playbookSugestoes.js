@@ -96,6 +96,13 @@ function metaDe(metas, metrica) {
 export const DIVERGENCIA_MEDIA = 1.5 // média real / meta a partir da qual a meta não serve de régua
 export const FATOR_ACIMA_MEDIA = 1.5 // com a média como régua, custo alto = ≥ 1,5× a média
 export const MIN_CONV_MEDIA = 5 // conversões mínimas em 14 dias pra confiar na média
+// Remanejar verba entre conjuntos (regra do Matheus, 23/12/2026): a régua é a média dos
+// conjuntos da própria campanha nos 7 dias, não a meta da calculadora. Conjunto que custa
+// ≥ 1,5× essa média cede 20% da verba.
+export const FATOR_MEDIA_CAMPANHA = 1.5
+export const MIN_CONV_CAMPANHA = 5 // conversões mínimas da campanha em 7 dias pra confiar na média
+// A decisão dessa regra vence: 3 dias depois, se o conjunto seguir caro, a sugestão volta.
+export const DIAS_REABRE_REMANEJAR = 3
 // Anúncios que o conjunto precisa manter depois de uma pausa (regra do Matheus,
 // 14/11/2026). Pausar o último anúncio deixa o conjunto ativo e sem entrega. Nesse
 // caso: se a campanha tem outro conjunto ativo com resultado melhor, a sugestão é
@@ -541,6 +548,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
     return sugestao({
       ...base,
       chave: trocaChave(base.chave, 'conj_desligar'),
+      topo: undefined, // aqui a verba vai para outro conjunto: não há troca de vídeo
       prioridade, entidade: it.conj,
       titulo: `${pref}${R.titulo({ conj: it.conj, dest })}`,
       acao: R.acao({ nome: base.entidade, conj: it.conj, dest }),
@@ -702,16 +710,23 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
   }
 
   // ─── Remanejar verba entre conjuntos (pedido do Matheus, 21/11/2026) ──────────
-  // Conjunto ABO que nos 7 dias gastou 2× a meta de custo sem trazer resultado dentro
-  // disso (custo por resultado ≥ 2× a meta, ou zero resultado com gasto ≥ 2× a meta)
-  // perde 20% do orçamento diário, que vai pro conjunto que mais performa na mesma
-  // campanha. Olha o CONJUNTO inteiro: com vários anúncios dividindo o gasto, nenhum
-  // sozinho chega a 2× a meta e as regras de anúncio não disparam, mas o conjunto já
-  // passou. Régua = reguaDeCusto (meta da calculadora; média real se a meta não serve).
-  // Fora: campanha com 1 conjunto ativo, CBO (a verba é da campanha) e conjunto que
-  // a regra do último anúncio já mandou desligar.
+  // Conjunto ABO que nos 7 dias custou ≥ 1,5× a média dos conjuntos da própria campanha
+  // (ou gastou isso sem nenhum resultado) perde 20% do orçamento diário, que vai pro
+  // conjunto que mais performa na mesma campanha. A meta da calculadora NÃO entra (regra
+  // do Matheus, 23/12/2026): com a meta folgada, um conjunto 4× mais caro que o vizinho
+  // passava batido (Colégio Cordeiro: Oferta R$ 35,44, Genérico R$ 8,23, meta R$ 29,85).
+  // Média = gasto ÷ conversões somados dos conjuntos ativos, de mesma métrica, da campanha.
+  // Fora: campanha com 1 conjunto ativo ou menos de 5 conversões na janela, CBO (a verba é
+  // da campanha) e conjunto que a regra do último anúncio já mandou desligar.
   const reTag = (tag) => new RegExp(`(^|[^a-z])${tag}([^a-z]|$)`, 'i')
   const porConjConv = groupRows(atualConv, chaveConj)
+  for (const [c, x] of conjs) x.metrica = porConjConv.has(c) ? metricaDe(porConjConv.get(c), metas) : null
+  const mediaDaCampanha = (camp, metrica) => {
+    const xs = [...conjs].filter(([k, x]) => x.camp === camp && x.metrica === metrica && x.ativo && !desligados.has(k))
+    const gasto = xs.reduce((s, [, x]) => s + x.aConv.spend, 0)
+    const conv = xs.reduce((s, [, x]) => s + x.aConv.conv, 0)
+    return conv >= MIN_CONV_CAMPANHA ? { valor: gasto / conv, conv } : null
+  }
   const remanejar = []
   for (const [c, o] of conjs) {
     if (!o.ativo || desligados.has(c)) continue
@@ -723,10 +738,10 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
     if (a.dias < 3) continue // nunca antes de 72h
     const nAtivos = [...conjs.entries()].filter(([k, x]) => x.camp === o.camp && x.ativo && !desligados.has(k)).length
     if (nAtivos < 2) continue
-    const metrica = metricaDe(rs, metas)
-    const rg = reguaDeCusto(metaDe(metas, metrica), mediaReal[metrica])
+    const metrica = o.metrica
+    const rg = mediaDaCampanha(o.camp, metrica)
     if (!rg) continue
-    const corte = rg.valor * rg.fator
+    const corte = rg.valor * FATOR_MEDIA_CAMPANHA
     if (!(a.spend >= corte && (a.conv === 0 || a.cpl >= corte))) continue
     const camp = ult['Nome da campanha'] || ''
     const adsetId = idDe(rs, 'adset_id'), campaignId = idDe(rs, 'campaign_id')
@@ -735,7 +750,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
     const tipoOrc = orcConj?.orc || orcDe(orcamentos, campaignId)?.orc
       || (reTag('cbo').test(camp) ? 'CBO' : reTag('abo').test(camp) ? 'ABO' : null)
     if (tipoOrc !== 'ABO') continue
-    const dest = melhorConj(c, (x) => (x.aConv.conv > 0 && x.aConv.cpl < corte && (a.conv === 0 || x.aConv.cpl < a.cpl) ? x.aConv.cpl : null))
+    const dest = melhorConj(c, (x) => (x.metrica === metrica && x.aConv.conv > 0 && x.aConv.cpl < rg.valor ? x.aConv.cpl : null))
     if (!dest) continue
     const destId = dest.c.startsWith('id' + SEP) ? dest.c.slice(3) : null
     remanejar.push({ c, o, a, rs, metrica, rg, corte, camp, adsetId, campaignId, orcConj, dest, destId, nAtivos })
@@ -767,15 +782,15 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
       contexto: R.contexto({
         conj, camp, gasto: fmtMoney(a.spend), j: janelaTxt, semConv, lbl,
         cpl: semConv ? null : fmtMoney(a.cpl), x: semConv ? null : fmtDec(a.cpl / rg.valor, 1),
-        ref: R.ref[rg.fonte], n: nAtivos, dest: destNome, destRes, nota: notaRegua(rg, lbl),
+        media: fmtMoney(rg.valor), n: nAtivos, dest: destNome, destRes,
       }),
       evidencias: [
         { label: T.ev.janela, valor: janelaTxt },
         { label: T.ev.gasto, valor: fmtMoney(a.spend) },
         { label: T.ev.conversoes, valor: fmtInt(a.conv) },
         ...(semConv ? [] : [{ label: lbl.charAt(0).toUpperCase() + lbl.slice(1), valor: fmtMoney(a.cpl) }]),
+        { label: R.ev.media, valor: `${fmtMoney(rg.valor)} (${fmtInt(rg.conv)})` },
         { label: R.ev.corte, valor: fmtMoney(corte) },
-        ...evidMedia(rg, lbl),
         { label: R.ev.conjAtivos, valor: String(nAtivos) },
         ...(diaAtual ? [{ label: R.ev.orcAtual, valor: fmtMoney(diaAtual) }, { label: R.ev.orcNovo, valor: fmtMoney(diaAtual - valor) }] : []),
         { label: R.ev.destino, valor: destNome },
@@ -967,6 +982,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
         { label: T.ev.gasto, valor: fmtMoney(a.spend) },
       ],
       passos: R.passos(),
+      topo: true, // o agente procura no Instagram do cliente um Reel para o lugar (topoSubstituto.js)
       tipo: 'Subir Criativo', horas: 1,
     }
   }
@@ -1212,8 +1228,17 @@ export function gerarSugestoesConta({ meta = [], google = [], metaCpl = null, me
 
 // Decide se uma sugestão calculada agora ainda está pendente dado o registro
 // de decisão: sem registro, ou adiada (`descartada`) com a validade vencida.
+// Remanejar verba é recorrente (a janela anda e o conjunto pode seguir caro): a decisão
+// vale DIAS_REABRE_REMANEJAR dias. Não reabre o que uma PESSOA recusou (created_by; o
+// agente grava null) nem o que ainda está na fila de execução.
+const RE_REMANEJAR = /(^|\|)meta:conj_remanejar:/
 export function pendente(st, hoje) {
   if (!st) return true
+  if (RE_REMANEJAR.test(st.chave || '') && st.decidida_em && (st.status === 'aceita' || st.status === 'recusada')) {
+    if (st.status === 'recusada' && st.created_by) return false
+    if (st.execucao_status === 'pendente') return false
+    return addDays(String(st.decidida_em).slice(0, 10), DIAS_REABRE_REMANEJAR) <= hoje
+  }
   if (st.status === 'aceita' || st.status === 'recusada') return false
   return !!(st.valida_ate && st.valida_ate < hoje)
 }

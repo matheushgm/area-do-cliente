@@ -130,11 +130,10 @@ const pt = {
       acao: ({ conj, dest, de, deNovo, valor, para, paraNovo }) => (de
         ? `Baixar o orçamento diário do conjunto "${conj}" de ${de} para ${deNovo} e somar os ${valor} ao conjunto "${dest}"${para ? ` (de ${para} para ${paraNovo})` : ''}, o que mais performa na campanha.`
         : `Baixar em 20% o orçamento diário do conjunto "${conj}" e somar o mesmo valor ao conjunto "${dest}", o que mais performa na campanha.`),
-      regra: 'conjunto ABO que gastou nos últimos 7 dias 2× a meta de custo sem trazer resultado dentro disso (custo por resultado ≥ 2× a meta, ou nenhum resultado) perde 20% da verba diária para o conjunto que mais performa na mesma campanha; vale pelo conjunto inteiro, mesmo que nenhum anúncio sozinho tenha chegado a 2× a meta; não vale em campanha com um conjunto só nem em CBO (sem meta que sirva de régua, o corte é 1,5× a média real da conta)',
-      contexto: ({ conj, camp, gasto, j, semConv, lbl, cpl, x, ref, n, dest, destRes, nota }) => `O conjunto "${conj}" da campanha "${camp}" gastou ${gasto} em ${j} ${semConv ? 'sem nenhuma conversão' : `com ${lbl} de ${cpl}, ${x}× ${ref}`}. A campanha tem ${n} conjuntos ativos e o que mais performa é o "${dest}", com ${destRes}.${nota || ''}`,
-      ref: { meta: 'a meta', media: 'a média da conta' },
+      regra: 'conjunto ABO com custo por resultado nos últimos 7 dias ≥ 1,5× a média dos conjuntos da própria campanha (ou que gastou isso sem nenhum resultado) perde 20% da verba diária para o conjunto que mais performa na mesma campanha; a meta da calculadora não entra na conta; não vale em campanha com um conjunto só, com menos de 5 conversões na semana nem em CBO',
+      contexto: ({ conj, camp, gasto, j, semConv, lbl, cpl, x, media, n, dest, destRes }) => `O conjunto "${conj}" da campanha "${camp}" gastou ${gasto} em ${j} ${semConv ? `sem nenhuma conversão, e a média dos conjuntos da campanha é de ${media}` : `com ${lbl} de ${cpl}, ${x}× a média dos conjuntos da campanha (${media})`}. A campanha tem ${n} conjuntos ativos e o que mais performa é o "${dest}", com ${destRes}.`,
       ev: {
-        corte: 'Corte da regra (custo por resultado)', conjAtivos: 'Conjuntos ativos na campanha',
+        media: 'Média dos conjuntos da campanha (conversões)', corte: 'Corte da regra (custo por resultado)', conjAtivos: 'Conjuntos ativos na campanha',
         orcAtual: 'Orçamento diário do conjunto', orcNovo: 'Orçamento diário depois do corte',
         destino: 'Conjunto que recebe', destinoRes: 'Resultado do conjunto que recebe', destinoOrc: 'Orçamento diário do conjunto que recebe',
       },
@@ -202,11 +201,11 @@ const pt = {
     },
     topoGancho: {
       titulo: ({ nome, gancho }) => `Trocar o vídeo de topo "${nome}" (gancho ${gancho}, mínimo 30%)`,
-      acao: () => 'Pausar este vídeo de topo e subir um substituto com os 3 primeiros segundos mais fortes.',
+      acao: () => 'Trocar este vídeo de topo por um com os 3 primeiros segundos mais fortes. O agente procura antes um Reel no Instagram do cliente.',
       regra: 'topo de funil não se julga por CPL: vídeo com taxa de gancho abaixo de 30% (3 s / impressões) é trocado na renovação semanal',
       contexto: ({ imps, dias, gancho }) => `Anúncio de topo com ${imps} impressões em ${dias} dias: só ${gancho} das pessoas passaram dos 3 primeiros segundos.`,
       ev: { gancho: 'Taxa de gancho', ret25: 'Retenção até 25%', thruplay: 'ThruPlay (95%)', tempoMedio: 'Tempo médio' },
-      passos: () => ['Pausar o vídeo e marcar _TESTADO', 'Subir um criativo novo no mesmo conjunto (gancho diferente nos 3 primeiros segundos)', 'Conferir no Gerenciador custo por visita ao perfil e seguidores, que o dash não traz'],
+      passos: () => ['Procurar no Instagram do cliente um Reel ainda não anunciado, com gancho melhor', 'Subir o novo no mesmo conjunto e, quando ele entregar, pausar este e marcar _TESTADO', 'Se nenhum Reel servir, pausar este e gravar um vídeo novo', 'Conferir no Gerenciador custo por visita ao perfil e seguidores, que o dash não traz'],
     },
     semFundo: {
       titulo: () => 'Criar a campanha de fundo de funil (não há campanha "FUNDO" ativa)',
@@ -399,11 +398,10 @@ const en = {
       acao: ({ conj, dest, de, deNovo, valor, para, paraNovo }) => (de
         ? `Lower the daily budget of the ad set "${conj}" from ${de} to ${deNovo} and add the ${valor} to the ad set "${dest}"${para ? ` (from ${para} to ${paraNovo})` : ''}, the best performer in the campaign.`
         : `Lower the daily budget of the ad set "${conj}" by 20% and add the same amount to the ad set "${dest}", the best performer in the campaign.`),
-      regra: 'an ABO ad set that spent 2× the cost target in the last 7 days without results to match (cost per result ≥ 2× the target, or no results) loses 20% of its daily budget to the best-performing ad set in the same campaign; it looks at the whole ad set, even if no single ad reached 2× the target; it does not apply to campaigns with a single ad set or to CBO (with no usable target, the cut is 1.5× the real account average)',
-      contexto: ({ conj, camp, gasto, j, semConv, lbl, cpl, x, ref, n, dest, destRes, nota }) => `The ad set "${conj}" in the campaign "${camp}" spent ${gasto} in ${j} ${semConv ? 'with no conversions' : `at a ${lbl} of ${cpl}, ${x}× ${ref}`}. The campaign has ${n} active ad sets and the best performer is "${dest}", at ${destRes}.${nota || ''}`,
-      ref: { meta: 'the target', media: 'the account average' },
+      regra: 'an ABO ad set whose cost per result in the last 7 days is ≥ 1.5× the average of the ad sets in its own campaign (or that spent that much with no results) loses 20% of its daily budget to the best-performing ad set in the same campaign; the ROI calculator target is not used; it does not apply to campaigns with a single ad set, with fewer than 5 conversions in the week, or to CBO',
+      contexto: ({ conj, camp, gasto, j, semConv, lbl, cpl, x, media, n, dest, destRes }) => `The ad set "${conj}" in the campaign "${camp}" spent ${gasto} in ${j} ${semConv ? `with no conversions, and the average of the ad sets in the campaign is ${media}` : `at a ${lbl} of ${cpl}, ${x}× the average of the ad sets in the campaign (${media})`}. The campaign has ${n} active ad sets and the best performer is "${dest}", at ${destRes}.`,
       ev: {
-        corte: 'Rule cut-off (cost per result)', conjAtivos: 'Active ad sets in the campaign',
+        media: 'Average of the ad sets in the campaign (conversions)', corte: 'Rule cut-off (cost per result)', conjAtivos: 'Active ad sets in the campaign',
         orcAtual: 'Ad set daily budget', orcNovo: 'Daily budget after the cut',
         destino: 'Ad set that takes the budget', destinoRes: 'Result of the receiving ad set', destinoOrc: 'Daily budget of the receiving ad set',
       },
@@ -471,11 +469,11 @@ const en = {
     },
     topoGancho: {
       titulo: ({ nome, gancho }) => `Replace the top-of-funnel video "${nome}" (hook rate ${gancho}, minimum 30%)`,
-      acao: () => 'Pause this top-of-funnel video and launch a replacement with a stronger first 3 seconds.',
+      acao: () => "Replace this top-of-funnel video with one that has a stronger first 3 seconds. The agent first looks for a Reel on the client's Instagram.",
       regra: "top of funnel isn't judged by CPL: a video with a hook rate below 30% (3 s / impressions) gets replaced in the weekly refresh",
       contexto: ({ imps, dias, gancho }) => `Top-of-funnel ad with ${imps} impressions over ${dias} days: only ${gancho} of people watched past the first 3 seconds.`,
       ev: { gancho: 'Hook rate', ret25: 'Retention to 25%', thruplay: 'ThruPlay (95%)', tempoMedio: 'Average watch time' },
-      passos: () => ['Pause the video and tag it _TESTADO', 'Launch a new creative in the same ad set (a different hook in the first 3 seconds)', "Check cost per profile visit and followers in Ads Manager, since the dashboard doesn't have them"],
+      passos: () => ["Look for a Reel on the client's Instagram that hasn't been advertised and has a better hook", 'Launch it in the same ad set and, once it delivers, pause this one and tag it _TESTADO', 'If no Reel fits, pause this one and record a new video', "Check cost per profile visit and followers in Ads Manager, since the dashboard doesn't have them"],
     },
     semFundo: {
       titulo: () => 'Create a bottom-of-funnel campaign (no active "FUNDO" campaign)',
