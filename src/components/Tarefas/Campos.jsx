@@ -538,8 +538,10 @@ export function AdicionarInline({ onCriar, placeholder: placeholderPedido, class
     if (!nome) { fechar(); return }
     setSalvando(true)
     const limpos = campos ? Object.fromEntries(Object.entries(extras).filter(([, v]) => v != null && !(Array.isArray(v) && !v.length))) : undefined
-    await onCriar(nome, limpos)
+    const r = await onCriar(nome, limpos)
     setSalvando(false)
+    // voltou na confirmação (tarefa sem vencimento): a linha fica como estava, para pôr a data
+    if (r?.cancelada) { requestAnimationFrame(() => input.current?.focus()); return }
     setTitulo('')
     setExtras(inicial())
     if (!continuar) setAberto(false)

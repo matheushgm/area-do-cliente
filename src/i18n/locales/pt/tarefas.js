@@ -205,6 +205,11 @@ export default {
   },
   confirmacao: {
     eMais: 'e mais {n}',
+    semVencimento: {
+      one: 'Tem certeza que quer subir essa atividade sem data de vencimento?',
+      other: 'Tem certeza que quer subir {count} atividades sem data de vencimento?',
+    },
+    subirSemData: 'Subir sem data',
     nTarefas: {
       one: '{count} tarefa',
       other: '{count} tarefas',

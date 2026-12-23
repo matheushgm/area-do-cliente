@@ -23,7 +23,7 @@ import TarefasSidebar from '../components/Tarefas/TarefasSidebar'
 import TemplatesView from '../components/Tarefas/TemplatesView'
 import TemplateEditor from '../components/Tarefas/TemplateEditor'
 import { clonarItens, itensDoTemplate, resumoDoTemplate } from '../lib/templates'
-import { useConfirmar } from '../components/Tarefas/Confirmacao'
+import { confirmarSemVencimento, useConfirmar } from '../components/Tarefas/Confirmacao'
 import { ID_RASCUNHO_TEMPLATE, guardarRascunhoTemplate, lerRascunhoTemplate, limparRascunhoTemplate } from '../lib/rascunhoTemplate'
 import IntakeView from '../components/Tarefas/IntakeView'
 import { FOCO } from '../components/Tarefas/Campos'
@@ -170,6 +170,7 @@ export default function Tarefas() {
   const aceitarIntake = useCallback(async (it, { pastaId, responsavelId }) => {
     const lista = t.listas.find((l) => l.pasta_id === pastaId && l.nome === 'Geral') || t.listas.find((l) => l.pasta_id === pastaId)
     if (!lista) { showToast(tt('tarefas.pagina.pastaSemLista'), 'error'); return }
+    if (!(await confirmarSemVencimento(confirmar, [{ titulo: it.titulo, data_vencimento: it.payload?.prazo }]))) return
     const r = await t.criarTarefa({
       lista_id: lista.id, titulo: it.titulo, prioridade: it.prioridade,
       descricao: it.descricao ? `${it.descricao}\n\nOrigem: ${it.origem}` : `Origem: ${it.origem}`,
@@ -180,7 +181,7 @@ export default function Tarefas() {
     const d = await vt.decidirIntake(it.id, { status: 'aceito', tarefa_id: r.data.id })
     if (d.error) showToast(d.error, 'error')
     else showToast(tt('tarefas.pagina.tarefaCriadaEm', { lista: lista.nome }))
-  }, [t, vt, showToast, tt])
+  }, [t, vt, showToast, tt, confirmar])
 
   // ── Cabeçalho ────────────────────────────────────────────────────────────
   const pastaSel = sel.tipo === 'pasta' ? t.pastasMap.get(sel.id) : sel.tipo === 'lista' ? t.pastasMap.get(t.listasMap.get(sel.id)?.pasta_id) : null
