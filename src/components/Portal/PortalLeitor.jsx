@@ -49,7 +49,7 @@ export function Abas({ abas, label, vazio = null }) {
 /** Pergunta à esquerda, resposta à direita, linha fina entre elas. valor = texto ou lista de textos. */
 export function Linhas({ itens }) {
   return (
-    <dl className="max-w-[80ch] divide-y divide-rl-border/60 text-sm leading-relaxed">
+    <dl className="divide-y divide-rl-border/60 text-sm leading-relaxed">
       {itens.map(({ rotulo, valor }, i) => (
         <div key={i} className="grid sm:grid-cols-[200px_minmax(0,1fr)] gap-x-6 gap-y-1 py-3">
           <dt className="text-rl-muted">{rotulo}</dt>
