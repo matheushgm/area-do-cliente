@@ -17,6 +17,12 @@ export default {
     p3: 'Move on to To do and create a task for what you will follow through. Dismiss the rest with a reason.',
     p4: 'Finish in Agent and check whether anything failed.',
   },
+  massa: {
+    titulo: 'How do I decide several at once?',
+    p1: 'Tick the box on each row, the one next to the client, or "Select all". You can mix clients: what you ticked stays ticked while you search for another one.',
+    p2: 'The decision bar then applies to everything ticked, with a single reason. If one fails, it stays ticked and the screen shows why.',
+    p3: 'Replacing a top-of-funnel video is approved one at a time, because you have to choose the Reel. Rejecting several at once works.',
+  },
   depois: {
     titulo: 'What happens after I decide?',
     p1: 'What you approve joins the agent queue, which runs every hour. Before touching the account, it checks that the suggestion still holds with the current numbers.',
@@ -48,6 +54,7 @@ export default {
   teclado: {
     titulo: 'Keyboard shortcuts',
     jk: 'next and previous in the list',
+    x: 'tick or untick the open item',
     a: 'main button (approve, create task)',
     r: 'decline or reopen',
   },

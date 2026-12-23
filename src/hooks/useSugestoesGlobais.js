@@ -47,8 +47,8 @@ export function linhaDecisao(sug, status, { projectId, user, motivo = null, extr
 }
 
 const autor = (user) => user?.name || user?.email || null
-// Aba Aprovar: aprovar põe na fila do agente; reprovar vira recusa com motivo. Na troca de vídeo de topo, `escolha` = id do Reel marcado.
-export const patchAprovar = (user, d, escolha) => ({ ...patchEscolha(d, escolha), status: 'aceita', execucao_status: 'pendente', aprovada_por: autor(user), aprovada_em: new Date().toISOString() })
+// Aba Aprovar: aprovar põe na fila do agente (motivo é opcional); reprovar vira recusa com motivo. Na troca de vídeo de topo, `escolha` = id do Reel marcado.
+export const patchAprovar = (user, d, escolha, motivo = null) => ({ ...patchEscolha(d, escolha), status: 'aceita', execucao_status: 'pendente', aprovada_por: autor(user), aprovada_em: new Date().toISOString(), ...(motivo && { motivo }) })
 export const patchReprovar = (user, motivo) => ({ status: 'recusada', execucao_status: null, motivo, aprovada_por: autor(user), aprovada_em: new Date().toISOString() })
 // Tarefa criada para uma decisão que já existia: sai da fila do agente e das falhas.
 export const patchTarefa = (d, r) => ({
@@ -56,7 +56,7 @@ export const patchTarefa = (d, r) => ({
   // Gravação pedida depois de o agente pausar o vídeo: a pausa continua registrada como executada.
   execucao_status: d.execucao_log?.gravar ? d.execucao_status : 'manual', execucao_log: { ...(d.execucao_log || {}), erro_tarefa: undefined },
 })
-export const patchDispensarGravacao = (user, d) => ({ execucao_log: { ...d.execucao_log, gravar: { ...d.execucao_log.gravar, dispensado: true, por: autor(user) } } })
+export const patchDispensarGravacao = (user, d, motivo = null) => ({ execucao_log: { ...d.execucao_log, gravar: { ...d.execucao_log.gravar, dispensado: true, por: autor(user) } }, ...(motivo && { motivo }) })
 
 export async function gravarPatch(id, patch) {
   const { data, error } = await supabase.from('projeto_sugestoes').update(patch).eq('id', id).select().single()
@@ -241,8 +241,8 @@ export function useSugestoesGlobais(dash, { projectId = null } = {}) {
     return data
   }, [])
 
-  const aprovarCritica = useCallback((d, escolha) => atualizarDecisao(d, patchAprovar(user, d, escolha)), [atualizarDecisao, user])
-  const dispensarGravacao = useCallback((d) => atualizarDecisao(d, patchDispensarGravacao(user, d)), [atualizarDecisao, user])
+  const aprovarCritica = useCallback((d, escolha, motivo) => atualizarDecisao(d, patchAprovar(user, d, escolha, motivo)), [atualizarDecisao, user])
+  const dispensarGravacao = useCallback((d, motivo) => atualizarDecisao(d, patchDispensarGravacao(user, d, motivo)), [atualizarDecisao, user])
   const reprovarCritica = useCallback((d, motivo) => atualizarDecisao(d, patchReprovar(user, motivo)), [atualizarDecisao, user])
 
   const arquivar = useCallback(async (ids, motivo) => {

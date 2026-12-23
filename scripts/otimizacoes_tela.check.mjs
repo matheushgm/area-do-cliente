@@ -1,6 +1,6 @@
 // Self-check da tela /otimizacoes: node scripts/otimizacoes_tela.check.mjs
 import assert from 'node:assert/strict'
-import { abaInicialDe, acoesDoItem, agruparPorCliente, lerNumero, linkSeguro, metricaPrincipal, separarItens, tipoDoErro } from '../src/lib/otimizacoesTela.js'
+import { abaInicialDe, acoesDoItem, acoesEmMassa, agruparPorCliente, lerNumero, linkSeguro, metricaPrincipal, separarItens, temDecisaoEmMassa, tipoDoErro } from '../src/lib/otimizacoesTela.js'
 
 for (const [t, n] of [['R$ 1.234,56', 1234.56], ['R$ 1,234.56', 1234.56], ['R$ 8,22', 8.22], ['8,2%', 8.2], ['30%', 30], ['8.295', 8295], ['sem conversão', null], ['', null]]) assert.equal(lerNumero(t), n, t)
 
@@ -48,6 +48,17 @@ assert.deepEqual(ops('proxima', 'meta:ad_sem_conv:1'), ['aceitar', 'recusar', tr
 assert.deepEqual(ops('fila'), [undefined, 'reprovar', true])
 assert.deepEqual(ops('erro'), ['criarTarefa', 'reabrir', false])
 assert.equal(ops('feito'), null)
+// Em massa: cada linha leva a operação do próprio grupo, mesmo quando o botão é um só
+const linha = (grupo, chave = 'meta:escalar:1') => ({ grupo, s: { chave, titulo: '', caminho: { adsetId: '1', adId: '2' } } })
+const massa = (...l) => acoesEmMassa(l).map((a) => [a.chave, a.pedeMotivo, a.itens.map((i) => i.op).join()])
+assert.deepEqual(massa(linha('critica'), linha('sugestao')), [['aprovar', false, 'aprovar,aceitar'], ['reprovar', true, 'reprovar,recusar']])
+assert.deepEqual(massa(linha('fila'), linha('erro'), linha('feito')), [['criarTarefa', false, 'criarTarefa'], ['naoExecutar', true, 'reprovar'], ['reabrir', false, 'reabrir']])
+// Troca de Reel: aprovar é uma por vez; em andamento não tem caixa. Gravação divide o "Dispensar" com a sugestão, que pede motivo.
+const troca = { ...linha('critica'), d: { payload: { substitutos: [{ id: '1' }] } } }
+assert.deepEqual(massa(troca, linha('critica')), [['aprovar', false, 'aprovar'], ['reprovar', true, 'reprovar,reprovar']])
+assert.equal(temDecisaoEmMassa({ ...linha('fila'), d: { status: 'aceita', execucao_status: 'pendente', execucao_log: { troca: { novo_ad_id: '9' } } } }), false)
+assert.deepEqual(massa(linha('gravar')).at(-1), ['dispensar', false, 'dispensarGravacao'])
+assert.equal(temDecisaoEmMassa(linha('fila')), true)
 assert.equal(abaInicialDe({ aprovar: [], fazer: [1], erros: [1] }), 'fazer')
 const feito = { project_id: 'p', chave: 'meta:ad_sem_conv:9', status: 'aceita', execucao_status: 'executada', executada_em: new Date().toISOString() }
 const [f] = separarItens({ historico: [feito], vigentes: new Map(), analisados: new Set(['p']) }).agente

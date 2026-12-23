@@ -96,7 +96,7 @@ export function acoesDoItem({ grupo, s, d }) {
   const nao = (chave, op) => ({ chave, op, pedeMotivo: true })
   const reabrir = { chave: 'reabrir', op: 'reabrir' }
   if (trocaEmAndamento(d)) return { dica: 'trocando' }
-  if (grupo === 'critica' && d?.payload?.substitutos) return { sim: { ...aprovar, chave: 'aprovarTroca' }, nao: nao('reprovar', 'reprovar'), dica: 'aprovarTroca' }
+  if (grupo === 'critica' && d?.payload?.substitutos) return { sim: { ...aprovar, chave: 'aprovarTroca', umaPorVez: true }, nao: nao('reprovar', 'reprovar'), dica: 'aprovarTroca' }
   if (grupo === 'critica') return { sim: aprovar, nao: nao('reprovar', 'reprovar'), dica: 'aprovar' }
   if (grupo === 'sugestao' && modoDoAgente(s) === 'critica') return { sim: aprovar, nao: nao('reprovar', 'recusar'), dica: 'aprovar' }
   if (grupo === 'sugestao') return { sim: { chave: 'criarTarefa', op: 'novaTarefa' }, nao: nao('dispensar', 'recusar'), dica: 'criarTarefa' }
@@ -107,6 +107,29 @@ export function acoesDoItem({ grupo, s, d }) {
   if (grupo === 'historico') return { nao: reabrir, dica: 'reabrir' }
   return null
 }
+
+/**
+ * Decisões possíveis para várias linhas de uma vez, uma por texto de botão: [{ chave, sim, pedeMotivo, itens: [{ item, op }] }],
+ * as afirmativas primeiro. Seleção misturada dá mais de um botão, cada um só com as linhas em que ele existe.
+ * `umaPorVez` fica de fora: aprovar a troca de vídeo pede olhar e escolher o Reel daquele cliente.
+ */
+export function acoesEmMassa(itens) {
+  const m = new Map()
+  for (const item of itens) {
+    const a = acoesDoItem(item)
+    for (const b of [a?.sim, a?.nao]) {
+      if (!b || b.umaPorVez) continue
+      if (!m.has(b.chave)) m.set(b.chave, { chave: b.chave, sim: b === a.sim, pedeMotivo: false, itens: [] })
+      const acao = m.get(b.chave)
+      acao.pedeMotivo ||= !!b.pedeMotivo
+      acao.itens.push({ item, op: b.op })
+    }
+  }
+  return [...m.values()].sort((a, b) => b.sim - a.sim)
+}
+
+/** A linha ganha caixa de seleção? Troca em andamento, por exemplo, não tem o que decidir. */
+export const temDecisaoEmMassa = (item) => acoesEmMassa([item]).length > 0
 
 /** Primeira aba com algo esperando alguém. */
 export const abaInicialDe = (sep) => (sep.aprovar.length ? 'aprovar' : sep.fazer.length ? 'fazer' : sep.erros.length ? 'agente' : 'aprovar')

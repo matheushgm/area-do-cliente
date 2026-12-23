@@ -19,6 +19,12 @@ export default {
     p3: 'Passe para Fazer e crie a tarefa do que for seguir. Dispense o resto com o motivo.',
     p4: 'Termine em Agente e veja se algo falhou.',
   },
+  massa: {
+    titulo: 'Como decido várias de uma vez?',
+    p1: 'Marque a caixa de cada linha, a do cliente ou "Selecionar todas". Dá para misturar clientes: o que você marcou continua marcado enquanto busca outro.',
+    p2: 'A barra de decisão passa a valer para todas as marcadas, com uma justificativa só. Se alguma falhar, ela continua marcada e a tela mostra o motivo.',
+    p3: 'A troca de vídeo de topo é aprovada uma por vez, porque é preciso escolher o Reel. Reprovar várias trocas juntas funciona.',
+  },
   depois: {
     titulo: 'O que acontece depois que eu decido?',
     p1: 'O que você aprova entra na fila do agente, que roda de hora em hora. Antes de mexer na conta, ele confere se a sugestão ainda vale com os números do momento.',
@@ -50,6 +56,7 @@ export default {
   teclado: {
     titulo: 'Atalhos do teclado',
     jk: 'próximo e anterior da lista',
+    x: 'marcar ou desmarcar o item aberto',
     a: 'botão principal (aprovar, criar tarefa)',
     r: 'recusar ou reabrir',
   },

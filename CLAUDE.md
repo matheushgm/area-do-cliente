@@ -2558,7 +2558,14 @@ saído a notificação de menção do chat, a de ata nova e o popup de ata sem a
 **Tela (redesenho de 2026-12-17, pedido do Matheus):** quatro abas por quem precisa agir (`?aba=`): **Aprovar** (críticas
 do agente), **Fazer** (modo manual, vira tarefa no ClickUp; agrupa por cliente ou tipo de trabalho), **Agente** (falhou, vai
 executar, feito em 7 dias) e **Histórico** (tabela). Sem `?aba=`, abre na primeira com algo esperando. Lista à esquerda e
-decisão à direita (no celular, a decisão abre num `Modal`); decidir abre a próxima. Teclado: J/K, A, R.
+decisão à direita (no celular, a decisão abre num `Modal`); decidir abre a próxima. Teclado: J/K, X, A, R.
+- **Em massa (2026-12-23, pedido do Matheus):** caixa em cada linha, no cliente e "Selecionar todas" (sem os pedidos antigos). Com algo
+  marcado, a barra de decisão vira a `EmMassa.jsx`: uma justificativa para todas (obrigatória para recusar, opcional para aprovar;
+  vai para `motivo` de cada decisão, que o agente lê) e um botão por tipo de decisão (`acoesEmMassa` em `otimizacoesTela.js`). Grava uma
+  por vez (`GRAVAR` na `Central`); o que falhar continua marcado com o erro na tela. Marcado escondido por filtro não é decidido, trocar
+  de aba limpa a seleção, e A/R ficam desligados enquanto houver marcados. "Criar tarefa" em massa cria direto, sem o formulário da
+  página do cliente. Aprovar troca de vídeo de topo fica de fora (`umaPorVez`: a pessoa escolhe o Reel), reprovar entra; troca em
+  andamento não tem caixa (`temDecisaoEmMassa`). O painel do Dashboard de Tráfego não tem seleção em massa.
 - **A mesma tela em três lugares:** a Central, a aba **Sugestões** da página do cliente (`Central` com `projeto`: agrupa por conta,
   aba em estado local, altura até o fim da tela; "Criar tarefa" abre o `NovaTarefaClickUpModal` por `onCriarTarefa`) e o painel do
   Dashboard de Tráfego (HTML do viewer, com as regras e os textos copiados para `vendor/` pelo `sync-playbook-vendor.mjs`).
