@@ -44,7 +44,7 @@ export default {
   personas: {
     titulo: 'Perfil Ideal de Cliente',
     persona: 'Persona',
-    vazio: 'Nenhum perfil gerado ainda.',
+    vazio: 'Nenhuma persona preenchida ainda.',
   },
   produto: {
     nenhum: 'Nenhum produto/serviço cadastrado.',

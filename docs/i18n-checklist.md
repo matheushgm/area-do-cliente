@@ -341,6 +341,7 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/lib/kickoffPDF.js`
 - [x] `src/components/ProdutoServicoModule.jsx`
 - [x] `src/pages/PersonaCreator.jsx`
+- [x] `src/components/Fichas/FichasModulo.jsx`, `Respostas.jsx` e `Leitura.jsx` (namespace `fichas`, comum às duas telas acima)
 - [x] `src/pages/OfertaMatadora.jsx`
 - [x] `src/components/OfertaWizard/OfertaWizardShell.jsx`
 - [x] `src/components/OfertaWizard/StepComponents.jsx`

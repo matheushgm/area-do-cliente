@@ -14,6 +14,45 @@ const SQUAD_ID = '00000000-0000-4000-8000-0000000000aa'
 const P1 = '00000000-0000-4000-8000-0000000000b1'
 const P2 = '00000000-0000-4000-8000-0000000000b2'
 
+// Produto / Serviço e Personas: pronto, falta gerar e incompleto (formatos reais do briefing e do perfil)
+const respostasProduto = Object.fromEntries(Array.from({ length: 17 }, (_, i) => [`q${i + 1}`, `Resposta fictícia da pergunta ${i + 1}: o casal acorda com dor nas costas e troca de lado a noite toda.`]))
+const respostasPersona = {
+  sonhos: ['Acordar descansado', 'Montar o quarto dos dois'], resultado: ['Dor nas costas sumiu em um mês'], tempo: ['30 noites'],
+  sinais: ['Afunda no meio', 'Acorda cansado'], medos: ['Gastar e continuar com dor'], objecoes: ['Está caro', 'Quero deitar antes', 'Vou esperar a promoção'],
+  erros: ['Comprar pelo preço'], acoes: ['Medir a cama'], habitos: ['Pesquisa no celular à noite'],
+}
+const briefingDev = ['O Produto / Serviço', 'Para Quem é Este Produto', 'Transformação: Antes e Depois', 'Objeções e Como Quebrá-las', 'Garantias e Segurança']
+  .map((x, i) => `## ${['📦', '🎯', '✨', '🚧', '🛡️'][i]} ${x}\n\nTexto fictício do briefing, com **destaque** e detalhes para quem cria anúncio e página. O colchão de mola ensacada separa o movimento de cada lado da cama.\n\n- Primeiro ponto\n- Segundo ponto`).join('\n\n---\n\n')
+const perfilDev = `PERFIL GERAL
+- Nome: Bruna e Caio
+- Idade: 28 a 34 anos
+- Rotina: Trabalham o dia todo e só conversam sobre a casa à noite.
+
+---
+
+PRINCIPAIS DORES
+- Dor: Acordam com dor nas costas
+  - Por que isso trava ela: Começa o dia irritada e adia o que planejou
+- Dor: Um acorda quando o outro se mexe
+  - Por que isso trava ela: O casal passa a dormir separado
+
+---
+
+FRASES QUE ELA DIZ (crenças e senso comum)
+- "Colchão é tudo igual"
+- "Depois do décimo terceiro a gente vê"
+
+---
+
+O QUE ELA JÁ TENTOU (E NÃO FUNCIONOU)
+- Pillow top barato → Por que falhou: afundou em seis meses
+- Virar o colchão → Por que falhou: o meio continuou fundo
+
+---
+
+INSIGHT ESTRATÉGICO
+Quem decide é o casal, à noite, no celular. O anúncio precisa falar da noite de sono dos dois, e não da mola.`
+
 const project = {
   id: PROJECT_ID,
   companyName: 'Boa Noite Colchões e Estofados',
@@ -49,8 +88,17 @@ const project = {
     'Feirão de colchões toda última semana do mês.',
   ].join('\n'),
   kickoff: { completedAt: '2026-08-02' },
-  personas: [{ id: 'pe1', name: 'Casal jovem', nome: 'Casal jovem' }],
-  produtos: [{ id: 'pr1', nome: 'Colchão mola ensacada', answers: { q1: 'sim' } }],
+  personas: [
+    { id: 'pe1', name: 'Casal jovem', nome: 'Casal jovem', answers: respostasPersona, generatedProfile: perfilDev },
+    { id: 'pe2', name: 'Dona de pousada', answers: { ...respostasPersona, habitos: [] }, generatedProfile: null },
+    { id: 'pe3', name: 'Persona 3', answers: {}, generatedProfile: null },
+  ],
+  produtos: [
+    { id: 'pr1', nome: 'Colchão mola ensacada', tipo: 'produto', answers: respostasProduto, summary: briefingDev },
+    { id: 'pr2', nome: 'Entrega e montagem', tipo: 'servico', answers: { ...respostasProduto, q16: '', q17: '' } },
+    { id: 'pr3', nome: 'Travesseiro', tipo: 'produto', answers: { q1: 'Dor no pescoço', q4: 'Altura regulável' } },
+  ],
+  landingPages: [{ id: 'lp1', name: 'Feirão', productId: 'pr1', personaId: 'pe1' }],
   ofertas: [
     { id: 'of1', nome: 'Feirão', principal: true },
     { id: 'of2', nome: 'Troca do colchão velho', resultadoSonho: 'Dormir sem dor nas costas' },
@@ -147,7 +195,7 @@ export default function DevHub() {
     loadingProjects: false, loadingAuth: false, isSupabaseReady: true,
     updateProject: (id, patch) => {
       console.log('[dev] updateProject', id, patch)
-      setProj((p) => ({ ...p, ...patch }))
+      setProj((p) => ({ ...p, ...(typeof patch === 'function' ? patch(p) : patch) }))
     },
   }), [proj])
   return (

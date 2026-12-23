@@ -23,7 +23,7 @@ import Modal from '../components/UI/Modal'
 import {
   Camera, X, CheckCircle2, ClipboardList, BarChart3,
   Users, Zap, CalendarDays,
-  Globe, Star, FileDown,
+  Globe, Star,
   Paperclip, Clapperboard, LayoutTemplate, Activity, FlaskConical, Rocket, Search, ImagePlay, Map, Package,
   Plus, Link2, ChevronDown, ChevronRight, Users2,
   LayoutDashboard, Check, Instagram, HardDrive, Kanban, Menu,
@@ -61,7 +61,6 @@ import LPCentralModule from '../components/LPCentral/LPCentralModule'
 import PendingAdsBanner from '../components/Debriefing/PendingAdsBanner'
 import JornadaModule from '../components/Jornada/JornadaModule'
 import CompartilhamentoModule from '../components/CompartilhamentoModule'
-import { exportProdutoServicoPDF } from '../utils/exportPDF'
 import { useTituloAba } from '../hooks/useTituloAba'
 import { nomeCurto } from '../lib/tituloAba'
 
@@ -307,8 +306,6 @@ export default function ClientProfile({ project: projectProp, section, onSection
 
   function handleSaveOnboarding(data) { updateProject(project.id, data); showToast(t('cliente.toast.dadosSalvos')) }
   function handleSaveROI(calc, result) { updateProject(project.id, { roiCalc: calc, roiResult: result }); showToast(t('cliente.toast.roiSalvo')) }
-  function handleSavePersonas(personas) { updateProject(project.id, { personas }); setActiveSection('produtos'); showToast(t('cliente.toast.personasSalvas')) }
-  function handleSaveProdutos(produtos) { updateProject(project.id, { produtos }); showToast(t('cliente.toast.produtosSalvos')) }
   function handleSaveOferta(ofertas) { updateProject(project.id, { ofertas }); showToast(t('cliente.toast.ofertaSalva')) }
   function handleSaveCampaign(plan) { updateProject(project.id, { campaignPlan: plan }); showToast(t('cliente.toast.planejamentoSalvo')) }
   function handleSaveEstrategiaV2(data) { updateProject(project.id, { estrategiaV2: data }); showToast(t('cliente.toast.analiseSalva')) }
@@ -405,23 +402,8 @@ export default function ClientProfile({ project: projectProp, section, onSection
       case 'debriefing':   return <DebriefingModule project={project} />
       case 'lpcentral':    return <LPCentralModule project={project} />
       case 'roi':          return <ROIScenariosModule project={project} onSave={handleSaveROI} />
-      case 'icp':          return <PersonaCreator project={project} onSave={handleSavePersonas} />
-      case 'produtos':     return (
-        <div className="space-y-4">
-          {hasProdutos && (
-            <div className="flex justify-end">
-              <button
-                onClick={() => exportProdutoServicoPDF(project)}
-                className="btn-secondary"
-              >
-                <FileDown className="w-4 h-4" />
-                {t('cliente.dados.exportarPdf')}
-              </button>
-            </div>
-          )}
-          <ProdutoServicoModule project={project} onSave={handleSaveProdutos} />
-        </div>
-      )
+      case 'icp':          return <PersonaCreator project={project} showToast={showToast} />
+      case 'produtos':     return <ProdutoServicoModule project={project} showToast={showToast} />
       case 'oferta':       return <OfertaMatadora project={project} onSave={handleSaveOferta} />
       case 'campaign':     return <PlanejamentoSecao project={project} onSave={handleSaveCampaign} />
       case 'anexos':       return <AnexosModule project={project} />

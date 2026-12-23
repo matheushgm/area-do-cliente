@@ -9,7 +9,9 @@
 //
 // `onRefinar(texto, trecho, instrucao, onChunk)` troca o refino padrão
 // (refinarMarkdown) pelo do módulo. Sem `onSalvar` vira só leitura. `acoes`
-// são botões extras na barra (ex.: Regenerar, Copiar).
+// são botões extras na barra (ex.: Regenerar, Copiar). `leitura` troca o markdown padrão pela
+// leitura do módulo (aí o refino abre em cima, porque o texto é longo) e `semEditar` tira o botão
+// Editar de quem edita dentro da própria leitura.
 import { useState } from 'react'
 import { Pencil, Check, X, Sparkles, Loader2, AlertTriangle } from 'lucide-react'
 import MarkdownView from './MarkdownView'
@@ -40,6 +42,8 @@ export default function TextoEditavelIA({
   semIA = false,
   xs = false,
   acoes = null,
+  leitura = null,
+  semEditar = false,
   className = '',
 }) {
   const [editando, setEditando] = useState(false)
@@ -100,6 +104,96 @@ export default function TextoEditavelIA({
 
   const ico = 'w-3 h-3'
 
+  const painel = refino && (
+    <div className={`${leitura ? 'mb-6' : 'mt-3'} rounded-xl border border-rl-purple/20 bg-rl-purple/5 px-4 pb-4 space-y-2.5`}>
+      {!refino.resultado && !refino.carregando && (
+        <>
+          <p className="text-2xs font-semibold text-rl-purple uppercase tracking-wide pt-3">
+            {refino.trecho ? t('ui.refino.oQueMudarTrecho') : t('ui.refino.oQueMelhorar')}
+          </p>
+          {refino.trecho && (
+            <blockquote className="text-xs text-rl-muted italic border-l-2 border-rl-purple/40 pl-3 max-h-24 overflow-y-auto whitespace-pre-wrap">
+              {refino.trecho}
+            </blockquote>
+          )}
+          <textarea
+            value={refino.instrucao}
+            onChange={(e) => setRefino((r) => ({ ...r, instrucao: e.target.value }))}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) enviarRefino()
+            }}
+            placeholder={t('ui.refino.placeholder')}
+            rows={3}
+            className="w-full bg-rl-surface/60 border border-rl-purple/30 rounded-xl p-3 text-xs text-rl-text leading-relaxed resize-none focus:outline-none focus:border-rl-purple/60 transition-colors placeholder:text-rl-muted/60"
+            autoFocus
+          />
+          {refino.erro && (
+            <p className="text-xs text-rl-red flex items-center gap-1.5">
+              <AlertTriangle className={ico} /> {refino.erro}
+            </p>
+          )}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={enviarRefino}
+              disabled={!refino.instrucao.trim()}
+              className={`${BTN_ROXO} px-3 py-1.5`}
+            >
+              <Sparkles className={ico} /> {t('ui.refino.refinar')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setRefino(null)}
+              className="text-2xs px-2.5 py-1 text-rl-muted hover:text-rl-text transition-all"
+            >
+              {t('comum.cancelar')}
+            </button>
+          </div>
+        </>
+      )}
+
+      {refino.carregando && (
+        <>
+          <p className="text-2xs font-semibold text-rl-purple uppercase tracking-wide pt-3 flex items-center gap-1.5">
+            <Loader2 className={`${ico} animate-spin`} /> {t('ui.refino.refinando')}
+          </p>
+          {refino.streaming && (
+            <div className="bg-rl-surface/60 border border-rl-purple/20 rounded-xl p-3">
+              <MarkdownView content={refino.streaming} className={xs ? 'md-prose--xs' : ''} />
+            </div>
+          )}
+        </>
+      )}
+
+      {refino.resultado && !refino.carregando && (
+        <>
+          <p className="text-2xs font-semibold text-rl-purple uppercase tracking-wide pt-3">
+            {t('ui.refino.versaoRefinada')}
+          </p>
+          <div className="bg-rl-purple/5 border border-rl-purple/30 rounded-xl p-3">
+            <MarkdownView content={refino.resultado} className={xs ? 'md-prose--xs' : ''} />
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={aprovar}
+              className={`${BTN} px-3 py-1.5 bg-rl-green/10 border border-rl-green/30 text-rl-green hover:bg-rl-green/20`}
+            >
+              <Check className={ico} /> {t('ui.refino.aprovar')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setRefino((r) => ({ ...r, resultado: null }))}
+              className={`${BTN} px-3 py-1.5 bg-rl-surface text-rl-muted hover:text-rl-red`}
+            >
+              <X className={ico} /> {t('ui.refino.recusar')}
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  )
+
   return (
     <div className={className}>
       {(podeEditar || acoes) && !refino && (
@@ -127,15 +221,18 @@ export default function TextoEditavelIA({
                     <Sparkles className={ico} /> {t('ui.refino.refinarComIA')}
                   </button>
                 )}
-                <button type="button" onClick={abrirEdicao} className={BTN_NEUTRO}>
-                  <Pencil className={ico} /> {t('comum.editar')}
-                </button>
+                {!semEditar && (
+                  <button type="button" onClick={abrirEdicao} className={BTN_NEUTRO}>
+                    <Pencil className={ico} /> {t('comum.editar')}
+                  </button>
+                )}
               </>
             )
           )}
         </div>
       )}
 
+      {leitura && painel}
       {editando ? (
         <MarkdownEditor
           value={rascunho}
@@ -146,98 +243,9 @@ export default function TextoEditavelIA({
           className={xs ? 'md-editor--xs' : ''}
         />
       ) : (
-        <MarkdownView content={valor} className={xs ? 'md-prose--xs' : ''} />
+        leitura || <MarkdownView content={valor} className={xs ? 'md-prose--xs' : ''} />
       )}
-
-      {refino && (
-        <div className="mt-3 rounded-xl border border-rl-purple/20 bg-rl-purple/5 px-4 pb-4 space-y-2.5">
-          {!refino.resultado && !refino.carregando && (
-            <>
-              <p className="text-2xs font-semibold text-rl-purple uppercase tracking-wide pt-3">
-                {refino.trecho ? t('ui.refino.oQueMudarTrecho') : t('ui.refino.oQueMelhorar')}
-              </p>
-              {refino.trecho && (
-                <blockquote className="text-xs text-rl-muted italic border-l-2 border-rl-purple/40 pl-3 max-h-24 overflow-y-auto whitespace-pre-wrap">
-                  {refino.trecho}
-                </blockquote>
-              )}
-              <textarea
-                value={refino.instrucao}
-                onChange={(e) => setRefino((r) => ({ ...r, instrucao: e.target.value }))}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) enviarRefino()
-                }}
-                placeholder={t('ui.refino.placeholder')}
-                rows={3}
-                className="w-full bg-rl-surface/60 border border-rl-purple/30 rounded-xl p-3 text-xs text-rl-text leading-relaxed resize-none focus:outline-none focus:border-rl-purple/60 transition-colors placeholder:text-rl-muted/60"
-                autoFocus
-              />
-              {refino.erro && (
-                <p className="text-xs text-rl-red flex items-center gap-1.5">
-                  <AlertTriangle className={ico} /> {refino.erro}
-                </p>
-              )}
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={enviarRefino}
-                  disabled={!refino.instrucao.trim()}
-                  className={`${BTN_ROXO} px-3 py-1.5`}
-                >
-                  <Sparkles className={ico} /> {t('ui.refino.refinar')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRefino(null)}
-                  className="text-2xs px-2.5 py-1 text-rl-muted hover:text-rl-text transition-all"
-                >
-                  {t('comum.cancelar')}
-                </button>
-              </div>
-            </>
-          )}
-
-          {refino.carregando && (
-            <>
-              <p className="text-2xs font-semibold text-rl-purple uppercase tracking-wide pt-3 flex items-center gap-1.5">
-                <Loader2 className={`${ico} animate-spin`} /> {t('ui.refino.refinando')}
-              </p>
-              {refino.streaming && (
-                <div className="bg-rl-surface/60 border border-rl-purple/20 rounded-xl p-3">
-                  <MarkdownView content={refino.streaming} className={xs ? 'md-prose--xs' : ''} />
-                </div>
-              )}
-            </>
-          )}
-
-          {refino.resultado && !refino.carregando && (
-            <>
-              <p className="text-2xs font-semibold text-rl-purple uppercase tracking-wide pt-3">
-                {t('ui.refino.versaoRefinada')}
-              </p>
-              <div className="bg-rl-purple/5 border border-rl-purple/30 rounded-xl p-3">
-                <MarkdownView content={refino.resultado} className={xs ? 'md-prose--xs' : ''} />
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={aprovar}
-                  className={`${BTN} px-3 py-1.5 bg-rl-green/10 border border-rl-green/30 text-rl-green hover:bg-rl-green/20`}
-                >
-                  <Check className={ico} /> {t('ui.refino.aprovar')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRefino((r) => ({ ...r, resultado: null }))}
-                  className={`${BTN} px-3 py-1.5 bg-rl-surface text-rl-muted hover:text-rl-red`}
-                >
-                  <X className={ico} /> {t('ui.refino.recusar')}
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-      )}
+      {!leitura && painel}
     </div>
   )
 }

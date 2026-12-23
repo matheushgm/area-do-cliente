@@ -21,7 +21,7 @@ export function useFora(ref, onFechar) {
 }
 
 // itens: [{ id, label, onClick, perigo }]; o item de perigo pede um segundo clique antes de agir.
-function MenuAcoes({ itens }) {
+export function MenuAcoes({ itens }) {
   const { t } = useI18n()
   const [aberto, setAberto] = useState(false)
   const [confirmando, setConfirmando] = useState(null)
