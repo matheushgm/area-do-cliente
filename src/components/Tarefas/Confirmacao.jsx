@@ -7,20 +7,21 @@
 //      if (!(await confirmar({ titulo, texto, itens, acao, perigo }))) return
 //      ... e renderizar {dialogo} em algum lugar do componente.
 //      Com `acaoSecundaria` aparece um 3º botão e a promessa devolve 'secundaria' nele.
+//      `focoCancelar` põe o foco no Cancelar sem o vermelho do `perigo`; `rotuloCancelar` troca o texto dele.
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { AlertTriangle, Archive, Trash2, X } from 'lucide-react'
+import { AlertTriangle, Archive, CalendarOff, Trash2, X } from 'lucide-react'
 import { FOCO } from './Campos'
 import Modal from '../UI/Modal'
 import { useI18n, t as tr } from '../../i18n'
 
 const MAX_ITENS = 3
 
-export function ConfirmarDialog({ titulo, texto = null, rotuloItens = null, itens = [], maxItens = MAX_ITENS, acao, acaoSecundaria = null, perigo = false, icone = null, onConfirmar, onSecundaria, onCancelar }) {
+export function ConfirmarDialog({ titulo, texto = null, rotuloItens = null, itens = [], maxItens = MAX_ITENS, acao, acaoSecundaria = null, perigo = false, focoCancelar = perigo, rotuloCancelar = null, icone = null, onConfirmar, onSecundaria, onCancelar }) {
   const { t } = useI18n()
   const cancelar = useRef(null)
   const confirmar = useRef(null)
   // `perigo` põe o foco no Cancelar: um Enter distraído não apaga nada
-  useEffect(() => { (perigo ? cancelar : confirmar).current?.focus() }, [perigo])
+  useEffect(() => { (focoCancelar ? cancelar : confirmar).current?.focus() }, [focoCancelar])
   const Icone = icone || (perigo ? AlertTriangle : Archive)
   const BotaoIcone = perigo ? Trash2 : Icone
   const resto = itens.length - maxItens
@@ -51,7 +52,7 @@ export function ConfirmarDialog({ titulo, texto = null, rotuloItens = null, iten
           </div>
         )}
         <div className="flex justify-end gap-2 px-5 py-4 mt-1">
-          <button ref={cancelar} type="button" onClick={onCancelar} className={`inline-flex items-center h-8 px-3.5 rounded-md border border-ln-ink/[0.1] text-13 text-ln-t2 hover:bg-ln-ink/[0.04] ${FOCO}`}>{t('comum.cancelar')}</button>
+          <button ref={cancelar} type="button" onClick={onCancelar} className={`inline-flex items-center h-8 px-3.5 rounded-md border border-ln-ink/[0.1] text-13 text-ln-t2 hover:bg-ln-ink/[0.04] ${FOCO}`}>{rotuloCancelar || t('comum.cancelar')}</button>
           {acaoSecundaria && (
             <button type="button" onClick={onSecundaria} className={`inline-flex items-center h-8 px-3.5 rounded-md border border-ln-ink/[0.1] text-13 text-ln-t1 hover:bg-ln-ink/[0.04] ${FOCO}`}>{acaoSecundaria}</button>
           )}
@@ -83,6 +84,22 @@ export function useConfirmar() {
   const cancelar = useCallback(() => responder(false), [responder])
   const dialogo = pedido ? <ConfirmarDialog {...pedido} onConfirmar={() => responder(true)} onSecundaria={() => responder('secundaria')} onCancelar={cancelar} /> : null
   return [confirmar, dialogo]
+}
+
+/**
+ * Tarefa pai sem vencimento pede confirmação antes de ser criada; subtarefa não.
+ * `linhas` = o que vai ser criado ({ parent_id, titulo, data_vencimento }). Devolve true quando pode seguir.
+ * O foco fica no Voltar: o Enter que mandou criar não confirma sem querer.
+ */
+export async function confirmarSemVencimento(confirmar, linhas) {
+  const sem = linhas.filter((l) => !l.parent_id && !l.data_vencimento)
+  if (!sem.length) return true
+  return confirmar({
+    icone: CalendarOff, focoCancelar: true,
+    titulo: tr('tarefas.confirmacao.semVencimento', { count: sem.length }),
+    itens: sem.map((l) => l.titulo),
+    rotuloCancelar: tr('comum.voltar'), acao: tr('tarefas.confirmacao.subirSemData'),
+  })
 }
 
 /** "1 tarefa" / "3 tarefas" e, se houver, " e 2 subtarefas". */

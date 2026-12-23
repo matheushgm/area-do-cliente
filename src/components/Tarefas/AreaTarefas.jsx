@@ -38,7 +38,7 @@ import AplicarTemplateView from './AplicarTemplateView'
 import { templateDaTarefa } from '../../lib/templates'
 import { FOCO, StatusCampo, DataCampo, PrioridadeCampo, TipoTarefaCampo, EstimativaCampo } from './Campos'
 import BarraSelecao, { BotaoBarra, ResponsaveisEmMassa, aplicarDiferenca } from './BarraSelecao'
-import { contarTarefas, useConfirmar } from './Confirmacao'
+import { confirmarSemVencimento, contarTarefas, useConfirmar } from './Confirmacao'
 import { useDesfazer } from './Desfazer'
 import { useCascata, carregarGrafoCascata } from '../../hooks/useCascata'
 import { useBloqueios } from '../../hooks/useBloqueios'
@@ -509,11 +509,13 @@ export default function AreaTarefas({
   const listaPadraoId = useMemo(() => listaPadraoDe(sel, listasEscopo, t), [sel, listasEscopo, t])
 
   // ── Ações ────────────────────────────────────────────────────────────────
+  // `cancelada`: a pessoa voltou na confirmação de tarefa sem vencimento; quem chamou mantém o rascunho
   const onCriar = useCallback(async (payload) => {
+    if (!(await confirmarSemVencimento(confirmar, [payload]))) return { cancelada: true }
     const r = await t.criarTarefa(payload)
     if (r.error) showToast(r.error, 'error')
     return r
-  }, [t, showToast])
+  }, [t, showToast, confirmar])
   // Desfazer de data: durante um onAtualizar que mexe em data, guarda como cada tarefa gravada
   // (a escolhida e as que a cascata levou) estava antes, para regravar tudo de volta.
   const registroDatas = useRef(null) // null | [{ id, patch }]
@@ -687,6 +689,7 @@ export default function AreaTarefas({
 
   /** Cria as tarefas do plano (pais antes dos filhos) e as dependências como "bloqueia". */
   const aplicarTemplate = useCallback(async ({ listaId, plano, onProgresso }) => {
+    if (!(await confirmarSemVencimento(confirmar, plano.map((l) => ({ ...l, parent_id: l.paiId }))))) return { cancelada: true }
     const intake = aplicandoTpl?.intake
     const mapa = new Map()
     const base = Date.now()
@@ -727,7 +730,7 @@ export default function AreaTarefas({
     else if (tarefaId) abrirTarefa(tarefaId)
     showToast(tr('tarefas.area.criadasDoTemplate', { count: mapa.size }))
     return {}
-  }, [t, vt, aplicandoTpl, user?.id, showToast, onIrParaLista, abrirTarefa, tr])
+  }, [t, vt, aplicandoTpl, user?.id, showToast, onIrParaLista, abrirTarefa, tr, confirmar])
 
   // Atalhos: C cria, Esc fecha o painel (fora de campos de texto).
   useEffect(() => {

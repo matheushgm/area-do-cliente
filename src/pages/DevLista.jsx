@@ -5,7 +5,7 @@ import ListaView from '../components/Tarefas/ListaView'
 import TarefaPanel from '../components/Tarefas/TarefaPanel'
 import NovaTarefaPanel from '../components/Tarefas/NovaTarefaPanel'
 import BarraSelecao from '../components/Tarefas/BarraSelecao'
-import { useConfirmar } from '../components/Tarefas/Confirmacao'
+import { confirmarSemVencimento, useConfirmar } from '../components/Tarefas/Confirmacao'
 import { MenuContextoTarefa } from '../components/Tarefas/TarefaExtras'
 import { AlcaPainel, PAINEL_LARGURA } from '../components/Tarefas/AreaTarefas'
 import IndicadoresTarefas from '../components/Tarefas/IndicadoresTarefas'
@@ -90,7 +90,7 @@ export default function DevLista() {
   const ctx = {
     statuses, membros, membrosMap, itensMap, listaPadraoId: listasEscopo[0]?.id, agrupar,
     contagemComentarios: {}, selecionadaId: abertaId, onAbrir: setAbertaId, onAtualizar: (id, patch) => console.log('atualizar', id, patch),
-    onMudarStatus: (it, s) => console.log('status', it.id, s.key), onCriar: async (row) => { console.log('criar', row); return {} },
+    onMudarStatus: (it, s) => console.log('status', it.id, s.key), onCriar: async (row) => { if (!(await confirmarSemVencimento(confirmar, [row]))) return { cancelada: true }; console.log('criar', JSON.stringify(row)); return {} },
     listas, pastas: fixture.pastas, projetos, selecao, bloqueadasPor,
     larguraNome, onLarguraNome: (w) => { console.log('larguraNome', w); setLarguraNome(w) },
     colunas, onColunas: (c) => { console.log('colunas', c); setColunas(c) },
@@ -125,7 +125,7 @@ export default function DevLista() {
             <NovaTarefaPanel
               grupos={fixture.pastas.map((p) => ({ pasta: p, listas: listas.filter((l) => l.pasta_id === p.id) })).filter((g) => g.listas.length)} listasMap={new Map(listas.map((l) => [l.id, l]))} inicial={{ lista_id: null, responsaveis: [] }}
               membros={membros} membrosMap={membrosMap} onCancelar={() => setNova(false)}
-              onCriar={async (p) => { console.log('criar', JSON.stringify(p)); setNova(false); return { data: {} } }}
+              onCriar={async (p) => { if (!(await confirmarSemVencimento(confirmar, [p]))) return { cancelada: true }; console.log('criar', JSON.stringify(p)); setNova(false); return { data: {} } }}
             />
           </aside>
         )}

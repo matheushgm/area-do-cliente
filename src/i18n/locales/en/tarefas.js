@@ -203,6 +203,11 @@ export default {
   },
   confirmacao: {
     eMais: 'and {n} more',
+    semVencimento: {
+      one: 'Are you sure you want to create this task without a due date?',
+      other: 'Are you sure you want to create {count} tasks without a due date?',
+    },
+    subirSemData: 'Create without date',
     nTarefas: {
       one: '{count} task',
       other: '{count} tasks',

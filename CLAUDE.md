@@ -1908,6 +1908,9 @@ do ClickUp são outra coisa e continuam.
     as arquivadas aparecem pelo botão "Arquivadas" da barra, ver "Tarefas arquivadas" abaixo). Confirmação de arquivar/excluir: `useConfirmar()` de `Confirmacao.jsx`
     (`await confirmar({ titulo, texto, rotuloItens, itens, acao, perigo })`), diálogo centrado no formato dos alertas de
     "Excluir cliente" e "Ocultar conta" do Dashboard de Tráfego, sem palavra para digitar; no lugar de `window.confirm`.
+    **Tarefa pai sem vencimento (2026-12-23, pedido do Matheus):** `confirmarSemVencimento(confirmar, linhas)` pergunta antes de
+    criar (painel, linha rápida, quadro, aplicar template e aceitar do Intake); subtarefa e Duplicar não perguntam. "Voltar" devolve
+    `{ cancelada: true }` e o rascunho fica como estava. Caminho novo de criação na tela tem que passar por ela.
     É a exceção à regra de não ter modal centralizado no módulo. `perigo` põe o foco no Cancelar
     no cabeçalho do painel (o link do ClickUp saiu de lá e vive no menu); saíram o Concluir e a lixeira do topo, e Status é a 1ª propriedade. `?aba=templates` = `TemplatesView` (um template por linha:
     Aplicar, tarefas, horas, departamentos, editado). `?aba=templates&template=<id>` = `TemplateEditor`
