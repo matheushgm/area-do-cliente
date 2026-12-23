@@ -2804,11 +2804,14 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
   duas regras) e respeita o último anúncio do conjunto. Modo `auto` em `otimizacoesAgente.js`; fila na
   migration 176.
   **Conjunto caro remaneja verba (2026-11-21, `meta:conj_remanejar:<adset_id>`, `T.regras.conjRemanejar`):**
-  conjunto ativo de fundo/meio em **ABO**, ≥ 3 dias, que gastou ≥ corte da régua (2× a meta, ou 1,5× a
-  média) com zero conversão ou custo ≥ corte, perde 20% do orçamento diário para o conjunto ativo da mesma
-  campanha com menor custo (com conversão e abaixo do corte). Julga o conjunto inteiro: vários anúncios
-  dividindo o gasto ficam cada um abaixo de 2× a meta. Fora: campanha com 1 conjunto ativo, CBO e conjunto
-  já em `conj_desligar`. ABO/CBO e a verba diária vêm do snapshot `meta_status` (`orcamentosDoStatus` →
+  conjunto ativo de fundo/meio em **ABO**, ≥ 3 dias, com custo por resultado ≥ 1,5× a **média dos conjuntos
+  ativos da própria campanha** em 7 dias (`FATOR_MEDIA_CAMPANHA`; gasto ÷ conversões somados, mesma métrica), ou
+  que gastou isso sem converter, perde 20% do orçamento diário para o conjunto ativo da mesma campanha com menor
+  custo (com conversão e abaixo da média). Desde 2026-12-23 a meta da calculadora não entra nesta regra. Fora:
+  campanha com 1 conjunto ativo ou < 5 conversões na janela (`MIN_CONV_CAMPANHA`), CBO e conjunto já em
+  `conj_desligar`. A decisão desta regra vence em 3 dias (`DIAS_REABRE_REMANEJAR`, em `pendente()`): a sugestão
+  volta se o conjunto seguir caro, menos quando uma pessoa recusou (`created_by`) ou a execução está na fila.
+  Teste: `node scripts/remanejar_verba.check.mjs`. ABO/CBO e a verba diária vêm do snapshot `meta_status` (`orcamentosDoStatus` →
   parâmetro `orcamentos` de `gerarSugestoes*`, `metaStatus` em `gerarSugestoesProjeto`): o
   `useDashboardData({ status: true })` lê o orçamento do snapshot em segundo plano, pela RPC `dash_orcamentos_meta` (migration 150) (`dash.metaStatus`; ligado na home,
   em /otimizacoes e na página do cliente) e o viewer monta o mapa do `state.statusSnap` da conta. Sem
