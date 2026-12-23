@@ -505,6 +505,16 @@ lugar (`EditarDados` com `bloco`, que grava só os campos do bloco). **Período 
 apaga as quantidades dele. Regras puras em `src/lib/escopoContratado.js` (self-check `node scripts/escopo_contratado.check.mjs`).
 Nesta seção o painel "Informações do projeto" da coluna esquerda some (repetia a página).
 
+**Produto / Serviço (`produtos`) e Personas (`icp`), redesign de 23/12/2026, pedido do Matheus:** as duas telas são a mesma base,
+`src/components/Fichas/` (`FichasModulo`: lista com a situação à esquerda, ficha com as abas Briefing | Perfil e Respostas;
+`Respostas`: leitura agrupada por assunto, clicar abre a edição; `Leitura`: texto contínuo com índice). `ProdutoServicoModule` e
+`PersonaCreator` só têm as perguntas (`QUESTIONS`, lidas também pelo portal), os grupos, o prompt e um `CFG`. Tudo grava sozinho,
+sem botão Salvar, e **sempre por `updateProject(id, (projeto) => patch)`**: a função recebe a versão mais nova, então o texto da IA
+que chega depois não desfaz o que foi digitado no meio (até 23/12 gerar o briefing apagava e reinseria todos os produtos com ids
+novos, soltando as landing pages). "Gerar de novo" só troca o texto quando a pessoa escolhe. O perfil da persona se edita por seção
+(`src/lib/perfilPersona.js`, self-check `node scripts/perfil_persona.check.mjs`): o texto gravado mantém o formato que o Criativos
+com IA lê por regex ("PRINCIPAIS DORES", "- Dor:", "- Nome:"). Sem login: `/dev/hub?secao=produtos` e `?secao=icp`.
+
 ### Lab. Meta Ads (`MetaLabModule`)
 
 - Protocolo de testes em 3 fases sequenciais para campanhas Meta/Facebook, controlado por orçamento diário fixo (R$35/dia padrão):
@@ -998,7 +1008,7 @@ o nome do arquivo sugerido é o `<title>` do documento. Funções exportadas por
 
 | Função | Usado em |
 |---|---|
-| `exportPersonasPDF(personas, project)` | `PersonaCreator` — botão de download |
+| `exportPersonasPDF(personas, project)` | `PersonaCreator`, menu "⋯" (persona sem perfil entra com as respostas) |
 | `exportOfertaPDF(oferta, project)` | `OfertaMatadora` — botão de download |
 | `exportEstrategiaV2PDF(data, project)` | `EstrategiaV2Module` — botão de download |
 

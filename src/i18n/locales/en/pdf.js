@@ -43,7 +43,7 @@ export default {
   personas: {
     titulo: 'Ideal Customer Profile',
     persona: 'Persona',
-    vazio: 'No profiles generated yet.',
+    vazio: 'No personas filled in yet.',
   },
   produto: {
     nenhum: 'No products/services added.',

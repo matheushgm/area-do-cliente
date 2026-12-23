@@ -335,13 +335,22 @@ function plainTextToHTML(text) {
   }).join('\n')
 }
 
+const PERSONA_RESPOSTAS = ['sonhos', 'resultado', 'tempo', 'sinais', 'medos', 'objecoes', 'erros', 'acoes', 'habitos']
+
 export function exportPersonasPDF(personas, project) {
+  // Sem o perfil da IA, a persona entra com as respostas (antes ela sumia do PDF).
+  const textoDe = (p) => p.generatedProfile || PERSONA_RESPOSTAS
+    .map((id) => ({ id, linhas: (p.answers?.[id] || []).filter((x) => x?.trim()) }))
+    .filter((x) => x.linhas.length)
+    .map((x) => `${t(`personas.curtas.${x.id}`).toUpperCase()}\n${x.linhas.map((l) => `- ${l}`).join('\n')}`)
+    .join('\n\n')
   const blocksHTML = personas
-    .filter((p) => p.generatedProfile)
-    .map((persona) => `
+    .map((persona) => ({ persona, texto: textoDe(persona) }))
+    .filter((x) => x.texto)
+    .map(({ persona, texto }) => `
       <div class="persona-block">
         <div class="persona-name">${esc(persona.name || t('pdf.personas.persona'))}</div>
-        <div class="prose">${plainTextToHTML(persona.generatedProfile)}</div>
+        <div class="prose">${plainTextToHTML(texto)}</div>
       </div>
     `).join('')
 

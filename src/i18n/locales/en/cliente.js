@@ -75,8 +75,6 @@ export default {
   toast: {
     dadosSalvos: 'Client info saved!',
     roiSalvo: 'ROI saved!',
-    personasSalvas: 'Personas saved!',
-    produtosSalvos: 'Products saved!',
     ofertaSalva: 'Offer saved!',
     planejamentoSalvo: 'Plan saved!',
     analiseSalva: 'Analysis saved!',

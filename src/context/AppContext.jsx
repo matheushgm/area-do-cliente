@@ -1311,11 +1311,13 @@ export function AppProvider({ children }) {
     [user],
   );
 
+  // `patchOriginal` pode ser `(projeto) => patch`: a conta parte da versão mais nova, e não da que a tela tinha
+  // (texto da IA que chega depois de a pessoa editar outra resposta).
   const updateProject = useCallback((id, patchOriginal) => {
     setProjects((prev) => {
       const before = prev.find((p) => p.id === id);
       // Orçamento do mês: Planejamento de Campanhas e Calculadora de ROI andam juntos.
-      const patch = comIds(sincronizarOrcamento(before, patchOriginal));
+      const patch = comIds(sincronizarOrcamento(before, typeof patchOriginal === 'function' ? patchOriginal(before || {}) : patchOriginal));
       const updated = prev.map((p) => {
         if (p.id !== id) return p;
         const merged = { ...p, ...patch };

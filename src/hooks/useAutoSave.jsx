@@ -1,4 +1,5 @@
 import { useApp } from '../context/AppContext'
+import { useI18n } from '../i18n'
 
 /**
  * Indicador visual de auto-save — lê saveStatus diretamente do AppContext.
@@ -6,6 +7,7 @@ import { useApp } from '../context/AppContext'
  */
 export function AutoSaveIndicator() {
   const { saveStatus } = useApp()
+  const { t } = useI18n()
   if (saveStatus === 'idle') return null
   return (
     <span
@@ -16,12 +18,12 @@ export function AutoSaveIndicator() {
       {saveStatus === 'saving' ? (
         <>
           <span className="inline-block w-1.5 h-1.5 rounded-full bg-rl-muted animate-pulse" />
-          Salvando…
+          {t('comum.salvando')}
         </>
       ) : (
         <>
           <span className="inline-block w-1.5 h-1.5 rounded-full bg-rl-green" />
-          Salvo
+          {t('comum.salvo')}
         </>
       )}
     </span>
