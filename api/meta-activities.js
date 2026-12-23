@@ -7,7 +7,8 @@ import { readPortalSession } from './_portal_auth.js'
 //
 // GET ?accounts=Nome1|Nome2&since=AAAA-MM-DD&until=AAAA-MM-DD  (login obrigatório)
 // Com `&projectId=` vale a sessão do portal do cliente (módulo `otimizacoes` liberado na chave):
-// só as contas visíveis vinculadas àquele projeto são lidas, e o nome de quem fez a mudança não sai.
+// só as contas visíveis vinculadas àquele projeto são lidas, achadas no Meta pelo id (RPC dash_ids_contas), nunca
+// pelo nome, e o nome de quem fez a mudança não sai.
 // Tokens no servidor: META_TOKEN (+ META_TOKEN_CICAL / META_TOKENS_EXTRA).
 //
 // No log do Meta os níveis vêm com nome trocado: object_type CAMPAIGN_GROUP =
@@ -154,6 +155,7 @@ export default async function handler(req) {
   const url = new URL(req.url)
   let names = (url.searchParams.get('accounts') || '').split('|').map((s) => s.trim()).filter(Boolean)
   const projectId = url.searchParams.get('projectId')
+  let idDaConta = null // só no portal: nome da conta do projeto → id do ad account
   if (projectId) {
     const sess = await readPortalSession(req, projectId)
     if (!sess.ok) return jsonErr(sess.message, sess.status)
@@ -161,6 +163,11 @@ export default async function handler(req) {
     const { data } = await sb(`/dashboard_accounts?project_id=eq.${encodeURIComponent(sess.projectId)}&select=account_name,hidden`)
     const doProjeto = new Set((Array.isArray(data) ? data : []).filter((c) => !c.hidden).map((c) => c.account_name))
     names = names.filter((n) => doProjeto.has(n))
+    // No portal a conta é resolvida pelo ID gravado nas linhas do dashboard dela (as mesmas que o cliente já vê),
+    // nunca pelo nome: duas contas do Meta com nomes parecidos ("Loja" e "Loja!") caem na mesma chave em normStr,
+    // e o log lido podia ser o da conta de outro cliente. Sem id conhecido, a conta fica sem log.
+    const ids = names.length ? await sb('/rpc/dash_ids_contas', { method: 'POST', prefer: null, body: JSON.stringify({ p_contas: names }) }) : { data: [] }
+    idDaConta = new Map((Array.isArray(ids.data) ? ids.data : []).filter((x) => x.canal === 'meta' && x.id).map((x) => [x.conta, String(x.id).replace(/^act_/, '')]))
   } else {
     const auth = await getUser(req)
     if (!auth.ok) return jsonErr(auth.message, 401)
@@ -171,14 +178,17 @@ export default async function handler(req) {
   if (names.length > 10) return jsonErr(msg(req, { pt: 'Máximo de 10 contas por chamada.', en: 'Up to 10 accounts per request.' }), 400)
   if (!/^\d{4}-\d{2}-\d{2}$/.test(since) || !/^\d{4}-\d{2}-\d{2}$/.test(until)) return jsonErr(msg(req, { pt: 'Informe since e until (AAAA-MM-DD).', en: 'Provide since and until (YYYY-MM-DD).' }), 400)
 
-  // nome → act_<id> (primeiro token que enxerga a conta vence)
+  // nome → act_<id> (primeiro token que enxerga a conta vence); `porId` serve ao portal
   const resolved = new Map()
+  const porId = new Map()
   for (const token of tokens) {
     let list = []
     try { list = await metaAccountsOfToken(token) } catch { continue }
     for (const a of list) {
+      const hit = { actId: `act_${a.account_id}`, token }
       const key = normStr(a.name)
-      if (!resolved.has(key)) resolved.set(key, { actId: `act_${a.account_id}`, token })
+      if (!resolved.has(key)) resolved.set(key, hit)
+      if (!porId.has(String(a.account_id))) porId.set(String(a.account_id), hit)
     }
   }
 
@@ -186,7 +196,7 @@ export default async function handler(req) {
   const accounts = []
   const warnings = []
   await Promise.all(names.map(async (name) => {
-    const hit = resolved.get(normStr(name))
+    const hit = idDaConta ? porId.get(idDaConta.get(name)) : resolved.get(normStr(name))
     if (!hit) { warnings.push(msg(req, { pt: `Conta "${name}" não encontrada nos tokens do Meta.`, en: `Account "${name}" was not found in the Meta tokens.` })); return }
     try {
       const ev = await pullAccount(hit.actId, hit.token, since, until)

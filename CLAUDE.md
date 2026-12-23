@@ -937,6 +937,8 @@ mas o portal ainda só renderiza leitura, o botão fica desabilitado "em breve")
     conta do que mudou roda no navegador (`otimizacoesLeigo.js` usa `src/i18n`). Liberar este módulo entrega as linhas
     das contas mesmo sem o Dashboard. O log do Meta vem de `api/meta-activities.js`, que com `&projectId=` aceita a
     sessão do portal (exige `otimizacoes` na chave, só lê contas visíveis do projeto e não devolve o autor da mudança).
+    No portal a conta é achada no Meta pelo **id** (`dash_ids_contas`), nunca pelo nome: nomes parecidos caem na mesma
+    chave normalizada e o log podia ser o de outro cliente. Conta sem linha nos últimos 90 dias fica sem log.
     Self-check: `node scripts/portal_atividades.check.mjs`.
   - `tarefas` (loader `carregarTarefas`): tarefas de topo das pastas do cliente, abertas (até 500) e concluídas nos
     últimos 30 dias, sem arquivadas, lista pessoal nem lista/pasta arquivada. Só saem título, datas, nomes dos
