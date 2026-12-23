@@ -23,6 +23,12 @@ export default {
     p2: 'Smaller changes, such as pausing an expensive ad, are made in the daily run without waiting for anyone. If you do not want one, open the Agent tab and choose "Don’t run".',
     p3: 'Comments are also read in the next run. Use them to give context or ask for something different.',
   },
+  topo: {
+    titulo: 'How does replacing a top-of-funnel video work?',
+    p1: 'When a top-of-funnel video holds few people at the start, the agent looks for up to 3 Reels on the client’s Instagram. Reels that already ran as ads, or whose date or campaign has passed, are left out.',
+    p2: 'In Approve, choose one of the Reels. It goes live on the next run, and the current video is only paused once the new one is delivering. Check that any price or offer in the caption is still valid.',
+    p3: 'If none fits, the request moves to To do as a new video to record.',
+  },
   origem: {
     titulo: 'Where do suggestions come from?',
     p1: 'Meta and Google data arrive every hour. The screen compares the last 7 full days with the 7 before them. Today is left out because it is not over yet.',

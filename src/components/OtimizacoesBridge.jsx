@@ -11,7 +11,7 @@
 import { useEffect } from 'react'
 import { useApp } from '../context/AppContext'
 import { supabase } from '../lib/supabase'
-import { gravarArquivadas, gravarComentario, gravarPatch, linhaDecisao, patchAprovar, patchReprovar, patchTarefa } from '../hooks/useSugestoesGlobais'
+import { gravarArquivadas, gravarComentario, gravarPatch, linhaDecisao, patchAprovar, patchDispensarGravacao, patchReprovar, patchTarefa } from '../hooks/useSugestoesGlobais'
 import { aceitarComTarefa, criarTarefaDaSugestao } from '../lib/aceitarSugestao'
 import { t } from '../i18n'
 
@@ -56,7 +56,9 @@ export default function OtimizacoesBridge() {
 
       /** Nova tentativa de criar a tarefa de uma decisão aceita que ficou sem ela. */
       async criarTarefa(decisao) {
-        const sug = { ...(decisao.payload || {}), projectId: decisao.project_id, titulo: decisao.titulo || decisao.payload?.titulo }
+        // Gravação de topo: título e texto vêm do que o agente deixou no pedido, como na aba Fazer.
+        const g = decisao.execucao_log?.gravar
+        const sug = { ...(decisao.payload || {}), projectId: decisao.project_id, titulo: g?.titulo || decisao.titulo || decisao.payload?.titulo, ...(g && { descricao: `${g.acao}\n\n${g.motivo}` }) }
         const tarefa = await criarTarefaDaSugestao({ sug, projeto: projetoDe(decisao.project_id), ...ctxTarefa() })
         const nova = await gravarPatch(decisao.id, patchTarefa(decisao, tarefa))
           .catch((e) => { throw new Error(t('ui.otimizacao.tarefaCriada', { erro: e.message, url: tarefa.url })) })
@@ -64,7 +66,8 @@ export default function OtimizacoesBridge() {
       },
 
       /** Pedido que o agente mandou para aprovação (aba Aprovar) ou item já na fila dele. */
-      async aprovar(decisao) { return { decisao: await gravarPatch(decisao.id, patchAprovar(user)) } },
+      async aprovar(decisao, escolha) { return { decisao: await gravarPatch(decisao.id, patchAprovar(user, decisao, escolha)) } },
+      async dispensarGravacao(decisao) { return { decisao: await gravarPatch(decisao.id, patchDispensarGravacao(user, decisao)) } },
       async reprovar(decisao, motivo) {
         if (!String(motivo || '').trim()) throw new Error(t('ui.otimizacao.informeMotivo'))
         return { decisao: await gravarPatch(decisao.id, patchReprovar(user, String(motivo).trim())) }

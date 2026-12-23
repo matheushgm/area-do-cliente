@@ -541,6 +541,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
     return sugestao({
       ...base,
       chave: trocaChave(base.chave, 'conj_desligar'),
+      topo: undefined, // aqui a verba vai para outro conjunto: não há troca de vídeo
       prioridade, entidade: it.conj,
       titulo: `${pref}${R.titulo({ conj: it.conj, dest })}`,
       acao: R.acao({ nome: base.entidade, conj: it.conj, dest }),
@@ -967,6 +968,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
         { label: T.ev.gasto, valor: fmtMoney(a.spend) },
       ],
       passos: R.passos(),
+      topo: true, // o agente procura no Instagram do cliente um Reel para o lugar (topoSubstituto.js)
       tipo: 'Subir Criativo', horas: 1,
     }
   }

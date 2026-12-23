@@ -4,7 +4,7 @@ import { useI18n } from '../../i18n'
 import Modal from '../UI/Modal'
 
 const ABAS = ['aprovar', 'fazer', 'agente', 'historico']
-const DUVIDAS = [['depois', 3], ['origem', 3], ['antigos', 3], ['lugares', 1]]
+const DUVIDAS = [['depois', 3], ['topo', 3], ['origem', 3], ['antigos', 3], ['lugares', 1]]
 const ate = (n) => Array.from({ length: n }, (_, i) => `p${i + 1}`)
 
 export default function Ajuda({ onClose, onTour, teclado }) {

@@ -28,7 +28,8 @@ export default {
     meta_ad_cpl_alto: 'Pause expensive ad',
     meta_ad_ctr_baixo: 'Pause ad with low CTR',
     meta_ad_pausar: 'Pause ad',
-    meta_topo_gancho: 'Pause video with a weak hook',
+    meta_topo_gancho: 'Replace video with a weak hook',
+    gravar_topo: 'Record a top-of-funnel video',
     meta_conj_remanejar: 'Move 20% of the budget to another ad set',
     meta_conj_desligar: 'Turn off ad set and move its budget',
     meta_escalar: 'Raise the budget by 20%',
@@ -60,6 +61,7 @@ export default {
   },
   botoes: {
     aprovar: 'Approve',
+    aprovarTroca: 'Approve swap',
     reprovar: 'Reject',
     criarTarefa: 'Create task in VertaTask',
     dispensar: 'Dismiss',
@@ -69,6 +71,8 @@ export default {
   },
   dicas: {
     aprovar: 'The agent runs it in the next hourly round',
+    aprovarTroca: 'The Reel goes live in the next round and the current video is only paused once it is delivering. Rejecting keeps the current one live',
+    trocando: 'The new Reel is up. Once it delivers, the old video is paused automatically',
     criarTarefa: 'Goes to the squad’s assignee, due by the team’s workload',
     revisarTarefa: 'You review the owner, due date and text before creating it',
     proxima: 'If you do nothing, the agent runs it in the daily round',
@@ -90,6 +94,17 @@ export default {
     cliente: 'Client',
     conta: 'Account',
     tipo: 'Type of work',
+  },
+  // Swap of a top-of-funnel video for one of the client's Reels (OpcoesTopo.jsx)
+  troca: {
+    titulo: 'Choose the Reel that takes its place',
+    escolhido: 'Chosen Reel',
+    explica: 'From @{perfil}, not advertised yet. On this profile, half of the Reels keep {corte}% or more of people at the start of the video.',
+    gancho: '{pct}% kept watching past the start',
+    numeros: '{views} views without ads · posted on {data}',
+    tempo: '{s} s watched on average',
+    abrir: 'View on Instagram',
+    semBotao: 'The current ad has a button. The Reel runs without one, as a profile post.',
   },
   vencidas: {
     resumo: { one: '{count} old request: the numbers changed and the rule no longer suggests it.', other: '{count} old requests: the numbers changed and the rule no longer suggests them.' },
@@ -186,6 +201,7 @@ export default {
     limpeFiltros: 'Clear the filters to see the rest.',
   },
   toast: {
+    gravacaoDispensada: 'Dismissed. The video stays paused.',
     recusada: 'Rejected and saved to the history.',
     naFilaAgente: 'Accepted. It went to the traffic manager agent’s queue, which runs it in the next round.',
     aprovada: 'Approved. The agent runs it in the next round.',

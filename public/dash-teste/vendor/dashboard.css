@@ -642,3 +642,12 @@
   .dt-root .cp-charts{ grid-template-columns:1fr; }
   .dt-root .param-grid{ grid-template-columns:1fr; }
 }
+/* Troca do vídeo de topo por um Reel do cliente (otmTrocaHTML) */
+.dt-root .otm-opcao{ margin-top:8px; padding:10px; border:1px solid rgb(var(--rl-border)); border-radius:8px; }
+.dt-root .otm-opcao.active{ border-color:rgb(var(--rl-purple)); background:rgb(var(--rl-purple) / var(--dt-tint-08)); }
+.dt-root .otm-opcao label{ display:flex; gap:10px; align-items:flex-start; cursor:pointer; }
+.dt-root .otm-opcao input{ margin-top:3px; accent-color:rgb(var(--rl-purple)); }
+.dt-root .otm-opcao-txt{ display:flex; flex-direction:column; gap:3px; min-width:0; font-size:12px; color:rgb(var(--rl-text)); overflow-wrap:anywhere; }
+.dt-root .otm-capa{ flex:none; width:54px; aspect-ratio:9/16; border-radius:6px; overflow:hidden; background:rgb(var(--rl-surface)); }
+.dt-root .otm-capa img{ width:100%; height:100%; object-fit:cover; display:block; }
+.dt-root .otm-opcao .otm-link{ display:inline-block; margin-top:6px; }

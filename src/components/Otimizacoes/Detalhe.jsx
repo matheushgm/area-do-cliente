@@ -5,6 +5,8 @@ import { CheckCircle2, ExternalLink, Loader2 } from 'lucide-react'
 import { linkDaTarefa, linkSeguro, metricaPrincipal, tipoDoErro } from '../../lib/otimizacoesTela'
 import { useI18n } from '../../i18n'
 import Comentarios from './Comentarios'
+import OpcoesTopo from './OpcoesTopo'
+import { opcoesDe } from '../../lib/topoSubstituto'
 import { CANAL_LABEL, fmtDataHora, diasAtras, tituloAcao } from './comum'
 
 const COR = (bom) => (bom == null ? 'text-rl-text' : bom ? 'text-rl-green' : 'text-rl-red')
@@ -85,7 +87,7 @@ function Onde({ c }) {
 }
 
 /** Cabeçalho + conteúdo, sem os botões; em painel largo, onde está, decisão e passos vão para a direita. `item` vem de separarItens ou do histórico. */
-export function Corpo({ item, nome, comentarios, onComentar, onAbrirCliente }) {
+export function Corpo({ item, nome, comentarios, onComentar, onAbrirCliente, escolha, onEscolher }) {
   const { t, locale } = useI18n()
   const { s, d } = item
   const m = metricaPrincipal(s)
@@ -127,7 +129,9 @@ export function Corpo({ item, nome, comentarios, onComentar, onAbrirCliente }) {
           </div>
         )}
 
-        {m && <Metrica m={m} />}
+        {m && item.grupo !== 'gravar' && <Metrica m={m} />}
+
+        {opcoesDe(d).length > 0 && (d.status === 'critica' || d.payload.substituto_escolhido) && <OpcoesTopo d={d} escolha={escolha} onEscolher={d.status === 'critica' ? onEscolher : null} />}
 
         {(critica || s.contexto) && (
           <section>

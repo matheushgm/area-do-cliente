@@ -62,6 +62,7 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
   const [sel, setSel] = useState({}) // aba → id do item aberto
   const [aberto, setAberto] = useState(false) // celular: a decisão está por cima da lista
   const [recusandoId, setRecusandoId] = useState(null)
+  const [escolhas, setEscolhas] = useState({}) // troca de vídeo de topo: id do item → id do Reel marcado
   const [ocupados, setOcupados] = useState(() => new Set())
   const [arquivando, setArquivando] = useState(false)
   const [doHistorico, setDoHistorico] = useState(null) // id da decisão aberta pela tabela
@@ -148,9 +149,10 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
     }
   }
   const recusar = ({ s }, motivo) => sg.decidir(s, 'recusada', { motivo }).then(() => { showToast(t('otimizacoes.toast.recusada')); return true }, avisarErro)
-  const aprovar = ({ d }) => sg.aprovarCritica(d).then(() => { showToast(t('otimizacoes.toast.aprovada')); return true }, avisarErro)
+  const aprovar = ({ id, d }) => sg.aprovarCritica(d, escolhas[id]).then(() => { showToast(t('otimizacoes.toast.aprovada')); return true }, avisarErro)
   // Serve também para tirar da fila: vira recusa com motivo, senão a sugestão voltaria na próxima rodada
   const reprovar = ({ d }, motivo) => sg.reprovarCritica(d, motivo).then(() => { showToast(t('otimizacoes.toast.reprovada')); return true }, avisarErro)
+  const dispensarGravacao = ({ d }) => sg.dispensarGravacao(d).then(() => { showToast(t('otimizacoes.toast.gravacaoDispensada')); return true }, avisarErro)
   const reabrir = ({ d }) => sg.reabrir(d).then(() => { showToast(t('otimizacoes.toast.reaberta')); return true }, avisarErro)
   async function criarTarefa({ d, s }) {
     const projeto = projetoPorId.get(d.project_id)
@@ -177,7 +179,7 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
     if (!proximo) setAberto(false)
   }
 
-  const OPS = { aprovar, reprovar, aceitar, recusar, reabrir, novaTarefa: onCriarTarefa || aceitar, criarTarefa: onCriarTarefa || criarTarefa }
+  const OPS = { aprovar, reprovar, aceitar, recusar, reabrir, dispensarGravacao, novaTarefa: onCriarTarefa || aceitar, criarTarefa: onCriarTarefa || criarTarefa }
   function acoesDe(item) {
     const a = acoesDoItem(item)
     if (!a) return null
@@ -259,7 +261,7 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
     <>
       <div key={item.id} className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-7 py-5 sm:py-6">
         <div className="[container-type:inline-size]">
-          <Corpo item={item} nome={nomeDe(item.projectId, item)} comentarios={sg.comentariosPorChave.get(item.id)} onComentar={comentar} onAbrirCliente={projeto ? null : abrirCliente} />
+          <Corpo item={item} nome={nomeDe(item.projectId, item)} comentarios={sg.comentariosPorChave.get(item.id)} onComentar={comentar} onAbrirCliente={projeto ? null : abrirCliente} escolha={escolhas[item.id]} onEscolher={(id) => setEscolhas((x) => ({ ...x, [item.id]: id }))} />
         </div>
       </div>
       {ac && (

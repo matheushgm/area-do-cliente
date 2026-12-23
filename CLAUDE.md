@@ -2652,6 +2652,19 @@ Cada cartão diz a **Otimização** (ação em uma frase), o **Onde está** (Cam
   travas da execução (último anúncio do conjunto, +20% de verba no dia, orçamento compartilhado do Google) estão
   em `Escritorio dos Agentes/lib/otimizacoes.mjs`. `reconciliar_fila_otimizacoes` (137) não mexe mais nas regras
   não-anúncio que o agente executa. **Regra nova no motor: classifique em `MODO_POR_REGRA`** (sem entrada = manual).
+- **Troca do vídeo de topo por Reel do cliente (2026-12-23, migration 189, pedido do Matheus).** Em `meta:topo_gancho` e
+  `meta:ad_trocar` de topo (`s.topo`; `conj_desligar` fica de fora), o agente procura no Instagram do anúncio atual antes de
+  pausar. Regras puras em `src/lib/topoSubstituto.js` (o Escritório importa da main, e **a existência do arquivo na main é o
+  que liga o fluxo**; self-check `node scripts/topo_substituto.check.mjs`): Reels de até 90 dias, 200+ visualizações, sem os
+  já anunciados na conta nem os de data ou campanha vencida, ordenados pelo gancho orgânico (100 − `reels_skip_rate`).
+  Personagem licenciado e oferta velha são julgados pelo agente, que lê a legenda e olha a capa.
+  Estados em `projeto_sugestoes`: `critica` com `payload.substitutos` (até 3) e `payload.busca` → a pessoa escolhe em
+  Aprovar (`OpcoesTopo.jsx`; no viewer, `otmTrocaHTML`) e grava `payload.substituto_escolhido` → o agente sobe o Reel e grava
+  `execucao_log.troca` (segue `pendente`, "trocando") → o antigo só é pausado com o novo entregando; reprovado pelo Meta ou
+  48 h sem entregar vira `erro` e o antigo fica no ar. Sem Reel que sirva, `execucao_log.gravar` põe o item em **Fazer**. A
+  189 impede o `reconciliar_fila_otimizacoes` de fechar uma troca em andamento.
+  Conta que não aceita anúncio de visita ao perfil pela API (erro 2016153, ex.: Nomus e Neuroexperts) é descoberta na busca
+  e vira trabalho no Gerenciador, com os links. Execução em `Escritorio dos Agentes/lib/topoSubstituto.mjs`.
 - **Negativar termo pelo Dashboard de Tráfego (2026-12-08, migration 161, pedido do Matheus).** Na aba Termos de
   pesquisa de uma conta Google, a coluna "Negativar" abre um formulário na própria linha: campanhas onde o termo
   apareceu (com cliques, gasto e conversões; todas marcadas), correspondência **Exata** (padrão, volta a ela a cada
