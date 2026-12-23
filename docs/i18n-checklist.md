@@ -109,7 +109,7 @@ páginas públicas não têm login e seguem a regra da 4.0.
 > o texto salvo no `payload` (português).
 
 - [x] `src/pages/Otimizacoes.jsx`
-- [x] `src/components/Otimizacoes/` (`Central`, `Lista`, `Detalhe`, `Historico`, `Comentarios`, `Ajuda`, `comum.js`)
+- [x] `src/components/Otimizacoes/` (`Central`, `Lista`, `Detalhe`, `EmMassa`, `Historico`, `Comentarios`, `Ajuda`, `comum.js`)
 - [x] `src/lib/playbookSugestoes.js`
 - [x] `src/lib/otimizacoesLeigo.js`
 - [x] `src/lib/aceitarSugestao.js`

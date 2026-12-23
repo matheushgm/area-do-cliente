@@ -208,7 +208,7 @@ export function BarraDecisao({ acoes, ocupado, recusando, setRecusando }) {
   const tecla = (k) => <kbd className="hidden lg:inline text-2xs font-semibold border border-current rounded px-1 opacity-60">{k}</kbd>
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      {sim && <button type="button" onClick={sim.onClick} disabled={ocupado} className="btn-primary flex-1 sm:flex-none">{ocupado && <Loader2 className="w-4 h-4 animate-spin" />} {sim.label} {tecla('A')}</button>}
+      {sim && <button type="button" onClick={() => sim.onClick()} disabled={ocupado} className="btn-primary flex-1 sm:flex-none">{ocupado && <Loader2 className="w-4 h-4 animate-spin" />} {sim.label} {tecla('A')}</button>}
       {nao && <button type="button" onClick={() => (nao.pedeMotivo ? setRecusando(true) : nao.onClick())} disabled={ocupado} className="btn-secondary flex-1 sm:flex-none">{nao.label} {tecla('R')}</button>}
       {dica && <p className="text-xs text-rl-muted basis-full sm:basis-0 sm:flex-1 sm:text-right">{dica}</p>}
     </div>

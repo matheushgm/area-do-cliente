@@ -4,7 +4,7 @@ import { useI18n } from '../../i18n'
 import Modal from '../UI/Modal'
 
 const ABAS = ['aprovar', 'fazer', 'agente', 'historico']
-const DUVIDAS = [['depois', 3], ['origem', 3], ['antigos', 3], ['lugares', 1]]
+const DUVIDAS = [['massa', 2], ['depois', 3], ['origem', 3], ['antigos', 3], ['lugares', 1]]
 const ate = (n) => Array.from({ length: n }, (_, i) => `p${i + 1}`)
 
 export default function Ajuda({ onClose, onTour, teclado }) {
@@ -55,7 +55,7 @@ export default function Ajuda({ onClose, onTour, teclado }) {
           <section>
             <h3 className={H3}>{a('teclado.titulo')}</h3>
             <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-2 items-baseline">
-              {[['J / K', 'jk'], ['A', 'a'], ['R', 'r']].map(([tecla, k]) => (
+              {[['J / K', 'jk'], ['X', 'x'], ['A', 'a'], ['R', 'r']].map(([tecla, k]) => (
                 <div key={k} className="contents">
                   <dt><kbd className="text-xs font-semibold text-rl-text border border-rl-border rounded px-1.5 py-0.5">{tecla}</kbd></dt>
                   <dd>{a(`teclado.${k}`)}</dd>

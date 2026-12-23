@@ -10,7 +10,7 @@ import { useApp } from '../../context/AppContext'
 import { patchTarefa } from '../../hooks/useSugestoesGlobais'
 import { useAlturaAteOFim } from '../../hooks/useAlturaAteOFim'
 import { rotuloTipo, tituloConta } from '../../lib/playbookSugestoes'
-import { abaInicialDe, acoesDoItem, agrupar, agruparPorCliente, metricaPrincipal, separarItens, sugestaoDaDecisao } from '../../lib/otimizacoesTela'
+import { abaInicialDe, acoesDoItem, acoesEmMassa, agrupar, agruparPorCliente, metricaPrincipal, separarItens, sugestaoDaDecisao } from '../../lib/otimizacoesTela'
 import { aceitarComTarefa, criarTarefaDaSugestao } from '../../lib/aceitarSugestao'
 import { useI18n } from '../../i18n'
 import { cliente } from '../../routes/paths'
@@ -20,12 +20,13 @@ import Tabs from '../UI/Tabs'
 import Toast from '../UI/Toast'
 import Tour from '../UI/Tour'
 import Ajuda from './Ajuda'
-import Lista from './Lista'
+import Lista, { Marca } from './Lista'
+import EmMassa from './EmMassa'
 import Historico from './Historico'
 import { Corpo, BarraDecisao } from './Detalhe'
 import { useToast } from '../../hooks/useToast'
 import { useTituloAba } from '../../hooks/useTituloAba'
-import { CANAL_LABEL } from './comum'
+import { CANAL_LABEL, tituloAcao } from './comum'
 
 const ABAS = ['aprovar', 'fazer', 'agente', 'historico']
 const TOUR_VISTO = 'otimizacoes.tourVisto'
@@ -63,6 +64,9 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
   const [aberto, setAberto] = useState(false) // celular: a decisão está por cima da lista
   const [recusandoId, setRecusandoId] = useState(null)
   const [ocupados, setOcupados] = useState(() => new Set())
+  const [marcados, setMarcados] = useState(() => new Set()) // ids marcados para decidir em massa
+  const [progresso, setProgresso] = useState(null) // { n, total } enquanto a decisão em massa grava
+  const [falhas, setFalhas] = useState([])
   const [arquivando, setArquivando] = useState(false)
   const [doHistorico, setDoHistorico] = useState(null) // id da decisão aberta pela tabela
   const [criada, setCriada] = useState(null) // última tarefa criada: { titulo, url, ... }
@@ -115,6 +119,11 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
   ]
   const itens = grupos.flatMap((g) => g.itens)
   const ativo = itens.find((i) => i.id === sel[aba]) || itens[0] || null
+  // Só conta o que está na lista: marcado escondido por um filtro não é decidido, e volta marcado quando reaparece.
+  const selecionados = itens.filter((i) => marcados.has(i.id) && acoesDoItem(i))
+  const emMassa = selecionados.length > 0 || !!progresso
+  // "Selecionar todas" não pega os pedidos antigos: a regra já não os sugere.
+  const marcaveis = itens.filter((i) => acoesDoItem(i) && !vencidas.includes(i)).map((i) => i.id)
 
   // Clientes que batem com a busca mas não têm nada pendente: a busca também serve pra
   // confirmar que um cliente está em dia. Separa quem foi analisado de quem não tem conta vinculada.
@@ -178,6 +187,51 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
   }
 
   const OPS = { aprovar, reprovar, aceitar, recusar, reabrir, novaTarefa: onCriarTarefa || aceitar, criarTarefa: onCriarTarefa || criarTarefa }
+
+  // ── Em massa: a mesma gravação de cada item, sem abrir formulário nem avisar um a um ──
+  const GRAVAR = {
+    aprovar: ({ d }, motivo) => sg.aprovarCritica(d, motivo),
+    reprovar: ({ d }, motivo) => sg.reprovarCritica(d, motivo),
+    recusar: ({ s }, motivo) => sg.decidir(s, 'recusada', { motivo }),
+    reabrir: ({ d }) => sg.reabrir(d),
+    aceitar: async ({ s }, motivo) => {
+      const gravarDecisao = (sug, status, op) => sg.decidir(sug, status, { ...op, motivo })
+      const { erroTarefa } = await aceitarComTarefa({ sug: s, projeto: projetoPorId.get(s.projectId), ctx: ctxTarefa, gravarDecisao })
+      if (erroTarefa) throw new Error(t('otimizacoes.toast.aceitaSemTarefa', { erro: erroTarefa }))
+    },
+    criarTarefa: async ({ d, s }, motivo) => {
+      const tarefa = await criarTarefaDaSugestao({ sug: s, projeto: projetoPorId.get(d.project_id), ...ctxTarefa })
+      try { await sg.atualizarDecisao(d, { ...patchTarefa(d, tarefa), ...(motivo && { motivo }) }) } catch (e) { e.tarefa = tarefa; throw e }
+    },
+  }
+  GRAVAR.novaTarefa = GRAVAR.aceitar
+  function marcar(ids, sim) {
+    setMarcados((m) => { const n = new Set(m); for (const id of ids) { if (sim) n.add(id); else n.delete(id) } return n })
+  }
+  // Uma por vez: a data de cada tarefa nova depende da carga que a anterior acabou de ocupar.
+  // O que falhar continua marcado, com o motivo na tela, para tentar de novo.
+  async function decidirEmMassa(acao, motivo) {
+    const ids = acao.itens.map(({ item }) => item.id)
+    const erros = []
+    setFalhas([])
+    setOcupados((o) => new Set([...o, ...ids]))
+    for (const [k, { item, op }] of acao.itens.entries()) {
+      setProgresso({ n: k + 1, total: ids.length })
+      try { await GRAVAR[op](item, motivo) } catch (e) {
+        const extra = e.tarefa ? ` ${t('otimizacoes.toast.tarefaCriadaMesmoAssim', { url: e.tarefa.url })}` : ''
+        erros.push({ id: item.id, texto: `${nomeDe(item.projectId, item)}, ${tituloAcao(item.s, t)}`, erro: e.message + extra })
+      }
+    }
+    const falhou = new Set(erros.map((e) => e.id))
+    marcar(ids.filter((id) => !falhou.has(id)), false)
+    setOcupados((o) => new Set([...o].filter((id) => !ids.includes(id))))
+    setFalhas(erros)
+    setProgresso(null)
+    const feitas = ids.length - erros.length
+    if (erros.length) showToast(t('otimizacoes.massa.parcial', { feitas, total: ids.length }), 'error')
+    else showToast(t('otimizacoes.massa.feitas', { count: feitas }))
+  }
+
   function acoesDe(item) {
     const a = acoesDoItem(item)
     if (!a) return null
@@ -199,23 +253,25 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
   }
   const abrirCliente = (id) => navigate(cliente(id))
   function trocarAba(id) {
-    setAberto(false); setRecusandoId(null); setVerVencidas(false)
+    setAberto(false); setRecusandoId(null); setVerVencidas(false); setMarcados(new Set()); setFalhas([])
     if (projeto) { setAbaLocal(id); return }
     setParams((p) => { const n = new URLSearchParams(p); n.set('aba', id); n.delete('ajuda'); return n }, { replace: true })
   }
 
-  // ── Teclado: J/K percorrem a lista, A e R decidem ──
+  // ── Teclado: J/K percorrem a lista, X marca, A e R decidem (só o item aberto, então param com algo marcado) ──
   const acoes = ativo ? acoesDe(ativo) : null
   const ocupado = ativo ? ocupados.has(ativo.id) : false
   useEffect(() => {
     if (!larga || !ativo || doHistorico || ajuda || passoTour != null) return undefined
     function tecla(e) {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest?.('input, textarea, select, [contenteditable], [role="dialog"]')) return
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest?.('input:not([type="checkbox"]), textarea, select, [contenteditable], [role="dialog"]')) return
       const k = e.key.toLowerCase()
       if (k === 'j' || k === 'k') {
         const n = itens[itens.findIndex((i) => i.id === ativo.id) + (k === 'j' ? 1 : -1)]
         if (n) { e.preventDefault(); setRecusandoId(null); setSel((x) => ({ ...x, [aba]: n.id })) }
-      } else if (!ocupado && recusandoId !== ativo.id && k === 'a' && acoes?.sim) { e.preventDefault(); acoes.sim.onClick() }
+      } else if (k === 'x' && acoes && !progresso) { e.preventDefault(); marcar([ativo.id], !marcados.has(ativo.id)) }
+      else if (emMassa) return
+      else if (!ocupado && recusandoId !== ativo.id && k === 'a' && acoes?.sim) { e.preventDefault(); acoes.sim.onClick() }
       else if (!ocupado && recusandoId !== ativo.id && k === 'r' && acoes?.nao) {
         e.preventDefault()
         if (acoes.nao.pedeMotivo) setRecusandoId(ativo.id)
@@ -255,14 +311,18 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
   const primeiraVisita = !projeto && !ajuda && passoTour == null && itens.length > 0 && !localStorage.getItem(TOUR_VISTO)
   useEffect(() => { if (primeiraVisita) comecarTour() })
 
-  const painel = (item, ac) => (
+  const barraEmMassa = emMassa && (
+    <EmMassa total={selecionados.length} clientes={new Set(selecionados.map((i) => i.projectId)).size} acoes={acoesEmMassa(selecionados)}
+      progresso={progresso} falhas={falhas.filter((f) => marcados.has(f.id))} onDecidir={decidirEmMassa} onLimpar={() => { setMarcados(new Set()); setFalhas([]) }} />
+  )
+  const painel = (item, ac, barra = null) => (
     <>
       <div key={item.id} className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-7 py-5 sm:py-6">
         <div className="[container-type:inline-size]">
           <Corpo item={item} nome={nomeDe(item.projectId, item)} comentarios={sg.comentariosPorChave.get(item.id)} onComentar={comentar} onAbrirCliente={projeto ? null : abrirCliente} />
         </div>
       </div>
-      {ac && (
+      {barra ? <div className="shrink-0 border-t border-rl-border px-4 sm:px-7 py-3.5">{barra}</div> : ac && (
         <div data-tour="decisao" className="shrink-0 border-t border-rl-border px-4 sm:px-7 py-3.5">
           <BarraDecisao key={item.id} acoes={ac} ocupado={ocupados.has(item.id)} recusando={recusandoId === item.id} setRecusando={(sim) => setRecusandoId(sim ? item.id : null)} />
         </div>
@@ -364,9 +424,14 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
                       <Tabs pequeno valor={agrupamento} onChange={setAgrupamento} label={t('otimizacoes.agrupar.label')} opcoes={[{ id: 'cliente', label: t(projeto ? 'otimizacoes.agrupar.conta' : 'otimizacoes.agrupar.cliente') }, { id: 'tipo', label: t('otimizacoes.agrupar.tipo') }]} />
                     </div>
                   )}
+                  {marcaveis.length > 1 && (
+                    <Marca ids={marcaveis} marcados={marcados} onMarcar={marcar} disabled={!!progresso} className="shrink-0 items-center gap-2.5 px-4 py-2 border-b border-rl-border text-xs font-semibold text-rl-subtle">
+                      {t('otimizacoes.massa.todas', { count: marcaveis.length })}
+                    </Marca>
+                  )}
                   <div className="flex-1 min-h-0 lg:overflow-y-auto">
                     {itens.length > 0
-                      ? <Lista grupos={grupos} ativoId={larga || aberto ? ativo?.id : null} nomeDe={nomeDe} comentariosPorChave={sg.comentariosPorChave} onAbrir={(id) => { setSel((x) => ({ ...x, [aba]: id })); setRecusandoId(null); setAberto(true) }} />
+                      ? <Lista grupos={grupos} ativoId={larga || aberto ? ativo?.id : null} nomeDe={nomeDe} comentariosPorChave={sg.comentariosPorChave} marca={{ marcados, onMarcar: marcar, disabled: !!progresso }} onAbrir={(id) => { setSel((x) => ({ ...x, [aba]: id })); setRecusandoId(null); setAberto(true) }} />
                       : <EmptyState className="px-6" title={t(filtrando ? 'otimizacoes.vazio.comFiltros' : `otimizacoes.vazio.${aba}`)} subtitle={filtrando ? t('otimizacoes.vazio.limpeFiltros') : undefined} />}
                     {!projeto && semPendente.length > 0 && (
                       <div className="px-4 py-3 text-xs text-rl-muted">
@@ -385,9 +450,10 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
                     </div>
                   )}
                 </div>
+                {!larga && barraEmMassa && <div className="sticky bottom-0 z-10 -mx-3 sm:-mx-6 px-4 sm:px-6 py-3 bg-rl-card border-t border-rl-border shadow-xl">{barraEmMassa}</div>}
                 {larga && (
                   <section aria-label={t('otimizacoes.detalhes')} className="glass-card overflow-hidden flex flex-col min-h-0">
-                    {ativo ? painel(ativo, acoes) : <EmptyState className="m-auto" icon={<CheckCircle2 className="w-8 h-8 text-rl-green" />} title={t('otimizacoes.vazio.painel')} />}
+                    {ativo ? painel(ativo, acoes, barraEmMassa) : <EmptyState className="m-auto" icon={<CheckCircle2 className="w-8 h-8 text-rl-green" />} title={t('otimizacoes.vazio.painel')} />}
                   </section>
                 )}
               </div>

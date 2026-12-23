@@ -46,8 +46,8 @@ export function linhaDecisao(sug, status, { projectId, user, motivo = null, extr
 }
 
 const autor = (user) => user?.name || user?.email || null
-// Aba Aprovar: aprovar põe na fila do agente; reprovar vira recusa com motivo.
-export const patchAprovar = (user) => ({ status: 'aceita', execucao_status: 'pendente', aprovada_por: autor(user), aprovada_em: new Date().toISOString() })
+// Aba Aprovar: aprovar põe na fila do agente (motivo é opcional); reprovar vira recusa com motivo.
+export const patchAprovar = (user, motivo = null) => ({ status: 'aceita', execucao_status: 'pendente', aprovada_por: autor(user), aprovada_em: new Date().toISOString(), ...(motivo && { motivo }) })
 export const patchReprovar = (user, motivo) => ({ status: 'recusada', execucao_status: null, motivo, aprovada_por: autor(user), aprovada_em: new Date().toISOString() })
 // Tarefa criada para uma decisão que já existia: sai da fila do agente e das falhas.
 export const patchTarefa = (d, r) => ({
@@ -238,7 +238,7 @@ export function useSugestoesGlobais(dash, { projectId = null } = {}) {
     return data
   }, [])
 
-  const aprovarCritica = useCallback((d) => atualizarDecisao(d, patchAprovar(user)), [atualizarDecisao, user])
+  const aprovarCritica = useCallback((d, motivo) => atualizarDecisao(d, patchAprovar(user, motivo)), [atualizarDecisao, user])
   const reprovarCritica = useCallback((d, motivo) => atualizarDecisao(d, patchReprovar(user, motivo)), [atualizarDecisao, user])
 
   const arquivar = useCallback(async (ids, motivo) => {

@@ -101,6 +101,23 @@ export function acoesDoItem({ grupo, s }) {
   return null
 }
 
+/**
+ * Decisões possíveis para várias linhas de uma vez, uma por texto de botão: [{ chave, sim, pedeMotivo, itens: [{ item, op }] }],
+ * as afirmativas primeiro. Seleção misturada dá mais de um botão, cada um só com as linhas em que ele existe.
+ */
+export function acoesEmMassa(itens) {
+  const m = new Map()
+  for (const item of itens) {
+    const a = acoesDoItem(item)
+    for (const b of [a?.sim, a?.nao]) {
+      if (!b) continue
+      if (!m.has(b.chave)) m.set(b.chave, { chave: b.chave, sim: b === a.sim, pedeMotivo: !!b.pedeMotivo, itens: [] })
+      m.get(b.chave).itens.push({ item, op: b.op })
+    }
+  }
+  return [...m.values()].sort((a, b) => b.sim - a.sim)
+}
+
 /** Primeira aba com algo esperando alguém. */
 export const abaInicialDe = (sep) => (sep.aprovar.length ? 'aprovar' : sep.fazer.length ? 'fazer' : sep.erros.length ? 'agente' : 'aprovar')
 
