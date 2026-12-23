@@ -30,6 +30,21 @@
     })
   })()
 </script>
+<!-- Módulos do fim da página, antecipados: módulo novo no import entra aqui também -->
+<link rel="modulepreload" href="./vendor/dashboardData.js">
+<link rel="modulepreload" href="./vendor/playbookSugestoes.js">
+<link rel="modulepreload" href="./vendor/dashCache.js">
+<link rel="modulepreload" href="./vendor/viewerI18n.js">
+<link rel="modulepreload" href="./vendor/i18n/v1.js">
+<link rel="modulepreload" href="./vendor/i18n/v2.js">
+<link rel="modulepreload" href="./vendor/i18n/v3.js">
+<link rel="modulepreload" href="./vendor/i18n/v4.js">
+<link rel="modulepreload" href="./vendor/i18n/otimizacoes.js">
+<link rel="modulepreload" href="./vendor/i18n/sugestoes.js">
+<link rel="modulepreload" href="./vendor/topoSubstituto.js">
+<link rel="modulepreload" href="./vendor/otimizacoesTela.js">
+<link rel="modulepreload" href="./vendor/otimizacoesAgente.js">
+<link rel="modulepreload" href="./vendor/playbookTextos.js">
 <link rel="stylesheet" href="./vendor/dashboard.css">
 <!-- Novo visual: tema "Fynix" (recolorido no azul Revenue Lab) escopado por classe.
      Desde 2026-09-19 entra na página de TODAS as contas (bloco "Novo visual" no
@@ -841,6 +856,7 @@ import v3 from './vendor/i18n/v3.js'
 import v4 from './vendor/i18n/v4.js'
 import otimizacoes from './vendor/i18n/otimizacoes.js'
 import sugestoes from './vendor/i18n/sugestoes.js'
+import { opcaoMarcada, opcoesDe } from './vendor/topoSubstituto.js'
 import { abaInicialDe, acoesDoItem, linkDaTarefa, linkSeguro, metricaPrincipal, separarItens, sugestaoDaDecisao, tipoDoErro } from './vendor/otimizacoesTela.js'
 import { regraDaChave } from './vendor/otimizacoesAgente.js'
 registrar('v1', v1); registrar('v2', v2); registrar('v3', v3); registrar('v4', v4)
@@ -5579,7 +5595,8 @@ function otmGrupos(u, v, aba) {
   return { vencidas, grupos: u.verVencidas ? [...grupos, ...g('vencidas', vencidas)] : grupos }
 }
 
-const otmTituloAcao = s => { const k = (regraDaChave(s.chave) || '').replace(':', '_')
+const otmTituloAcao = s => { if (s.gravacao) return tt('otimizacoes.acoes.gravar_topo')
+  const k = (regraDaChave(s.chave) || '').replace(':', '_')
   return otimizacoes.pt.acoes[k] ? tt('otimizacoes.acoes.' + k) : tituloSemConta(s) || s.chave }
 const otmCor = bom => bom == null ? '' : bom ? ' ok' : ' bad'
 const otmResultado = d => d.status === 'aceita' && d.execucao_status
@@ -5632,6 +5649,24 @@ function otmDecisaoHTML(d) {
     ${linkDaTarefa(d) ? `<a class="otm-link" href="${esc(linkDaTarefa(d))}" target="_blank" rel="noopener noreferrer">${tt('otimizacoes.abrirAtividade')} ${ic('external','↗')}</a>` : ''}</section>`
 }
 
+// Troca do vídeo de topo: mesma escolha de src/components/Otimizacoes/OpcoesTopo.jsx
+function otmTrocaHTML(item, u, pode) {
+  const { d } = item, critica = d?.status === 'critica'
+  if (!opcoesDe(d).length || (!critica && !d.payload.substituto_escolhido)) return ''
+  const marcada = opcaoMarcada(d, u.escolhas?.[item.id]), { busca } = d.payload, k = 'otimizacoes.troca.'
+  const n = (v, casas = 0) => Number(v).toLocaleString(localeAtual(), { maximumFractionDigits: casas })
+  return `<section class="otm-troca"><h4>${tt(k + (critica ? 'titulo' : 'escolhido'))}</h4>
+    ${critica && busca?.corte != null ? `<p class="otm-lab">${esc(tt(k + 'explica', { perfil: busca.perfil || '-', corte: n(busca.corte) }))}</p>` : ''}
+    ${(critica ? opcoesDe(d) : [marcada]).map(o => `<div class="otm-opcao${critica && o.id === marcada.id ? ' active' : ''}"><label>
+      ${critica ? `<input type="radio" name="otm-troca" data-otm-troca="${esc(o.id)}"${o.id === marcada.id ? ' checked' : ''}${pode ? '' : ' disabled'}>` : ''}
+      <span class="otm-capa">${linkSeguro(o.capa) ? `<img src="${esc(o.capa)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
+      <span class="otm-opcao-txt"><b>${esc(tt(k + 'gancho', { pct: n(o.gancho) }))}</b>
+        <span class="otm-lab">${esc(tt(k + 'numeros', { views: n(o.views), data: new Date(o.publicado_em).toLocaleDateString(localeAtual(), { day: '2-digit', month: '2-digit' }) }))}${o.tempo_medio != null ? ' · ' + esc(tt(k + 'tempo', { s: n(o.tempo_medio, 1) })) : ''}</span>
+        ${o.porque ? `<span>${esc(o.porque)}</span>` : ''}</span></label>
+      ${linkSeguro(o.permalink) ? `<a class="otm-link" href="${esc(o.permalink)}" target="_blank" rel="noopener noreferrer">${tt(k + 'abrir')} ${ic('external','↗')}</a>` : ''}</div>`).join('')}
+    ${critica && busca?.botao ? `<p class="otm-lab">${tt(k + 'semBotao')}</p>` : ''}</section>`
+}
+
 function otmDetalheHTML(item, u, pode) {
   const { s, d } = item, m = metricaPrincipal(s), titulo = otmTituloAcao(s), busy = !!u.busy[s.chave]
   const fatos = (s.evidencias || []).filter(e => !m?.usados.includes(e.label))
@@ -5661,7 +5696,7 @@ function otmDetalheHTML(item, u, pode) {
     <div class="otm-col">
       <header><p class="otm-lab">${OTM_CANAL[s.canal] || esc(s.canal)}${s.prioridade === 'urgente' ? ` · <b class="bad">${tt('otimizacoes.urgente')}</b>` : ''}${dias > 0 ? ' · ' + tt('otimizacoes.esperando', { count: dias }) : ''}</p>
         <h3>${esc(titulo)}</h3>${s.acao && s.acao !== titulo ? `<p>${esc(s.acao)}</p>` : ''}</header>
-      ${item.vencida ? `<p class="otm-caixa warn">${tt('otimizacoes.vencidas.aviso')}</p>` : ''}${erro}${m ? otmMetricaHTML(m) : ''}
+      ${item.vencida ? `<p class="otm-caixa warn">${tt('otimizacoes.vencidas.aviso')}</p>` : ''}${erro}${m && item.grupo !== 'gravar' ? otmMetricaHTML(m) : ''}${otmTrocaHTML(item, u, pode)}
       ${critica || s.contexto ? `<section><h4>${critica ? tt('otimizacoes.recomendacao', { data: otmDataHora(d.decidida_em) }) : tt('otimizacoes.porque')}</h4><p>${esc(critica || s.contexto)}</p></section>` : ''}
       ${fatos.length ? `<dl class="otm-fatos">${fatos.map(e => `<div><dt>${esc(e.label)}</dt><dd>${esc(e.valor)}</dd></div>`).join('')}</dl>` : ''}
     </div>
@@ -5755,13 +5790,15 @@ function otmWire() {
   cada('[data-otm-ver-venc]', el => el.onclick = () => { u.verVencidas = !u.verVencidas; otmRender() })
   cada('[data-otm-recusar-no]', el => el.onclick = () => { u.recusando = null; u.motivo = ''; otmRender() })
   cada('[data-otm-motivo]', el => el.oninput = () => { u.motivo = el.value })
+  cada('[data-otm-troca]', el => el.onchange = () => { u.escolhas = { ...u.escolhas, [el.closest('[data-otm-item]').dataset.otmItem]: el.dataset.otmTroca }; otmRender() })
   cada('[data-otm-rascunho]', el => el.oninput = () => { u.rascunho[el.dataset.otmRascunho] = el.value })
   if (!b) return
   const ok = (chave, extra) => ({ tipo: 'ok', texto: tt('otimizacoes.toast.' + chave), ...extra })
   const comTarefa = t => ({ tipo: 'ok', texto: otmAtividade(t) + (t.aviso ? ' ' + t.aviso : ''), url: t.url, rotulo: tt('v3.otm.abrirAtividade') })
   const ops = {
-    aprovar: async i => { otmSetDecisao(client, (await b.aprovar(i.d)).decisao); return ok('aprovada') },
+    aprovar: async i => { otmSetDecisao(client, (await b.aprovar(i.d, u.escolhas?.[i.id])).decisao); return ok('aprovada') },
     reprovar: async (i, motivo) => { otmSetDecisao(client, (await b.reprovar(i.d, motivo)).decisao); return ok('reprovada') },
+    dispensarGravacao: async i => { otmSetDecisao(client, (await b.dispensarGravacao(i.d)).decisao); return ok('gravacaoDispensada') },
     recusar: async (i, motivo) => { otmSetDecisao(client, (await b.recusar(i.s, motivo)).decisao); return ok('recusada') },
     aceitar: async i => {
       const r = await b.aceitar(i.s)

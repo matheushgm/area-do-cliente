@@ -202,11 +202,11 @@ const pt = {
     },
     topoGancho: {
       titulo: ({ nome, gancho }) => `Trocar o vídeo de topo "${nome}" (gancho ${gancho}, mínimo 30%)`,
-      acao: () => 'Pausar este vídeo de topo e subir um substituto com os 3 primeiros segundos mais fortes.',
+      acao: () => 'Trocar este vídeo de topo por um com os 3 primeiros segundos mais fortes. O agente procura antes um Reel no Instagram do cliente.',
       regra: 'topo de funil não se julga por CPL: vídeo com taxa de gancho abaixo de 30% (3 s / impressões) é trocado na renovação semanal',
       contexto: ({ imps, dias, gancho }) => `Anúncio de topo com ${imps} impressões em ${dias} dias: só ${gancho} das pessoas passaram dos 3 primeiros segundos.`,
       ev: { gancho: 'Taxa de gancho', ret25: 'Retenção até 25%', thruplay: 'ThruPlay (95%)', tempoMedio: 'Tempo médio' },
-      passos: () => ['Pausar o vídeo e marcar _TESTADO', 'Subir um criativo novo no mesmo conjunto (gancho diferente nos 3 primeiros segundos)', 'Conferir no Gerenciador custo por visita ao perfil e seguidores, que o dash não traz'],
+      passos: () => ['Procurar no Instagram do cliente um Reel ainda não anunciado, com gancho melhor', 'Subir o novo no mesmo conjunto e, quando ele entregar, pausar este e marcar _TESTADO', 'Se nenhum Reel servir, pausar este e gravar um vídeo novo', 'Conferir no Gerenciador custo por visita ao perfil e seguidores, que o dash não traz'],
     },
     semFundo: {
       titulo: () => 'Criar a campanha de fundo de funil (não há campanha "FUNDO" ativa)',
@@ -471,11 +471,11 @@ const en = {
     },
     topoGancho: {
       titulo: ({ nome, gancho }) => `Replace the top-of-funnel video "${nome}" (hook rate ${gancho}, minimum 30%)`,
-      acao: () => 'Pause this top-of-funnel video and launch a replacement with a stronger first 3 seconds.',
+      acao: () => "Replace this top-of-funnel video with one that has a stronger first 3 seconds. The agent first looks for a Reel on the client's Instagram.",
       regra: "top of funnel isn't judged by CPL: a video with a hook rate below 30% (3 s / impressions) gets replaced in the weekly refresh",
       contexto: ({ imps, dias, gancho }) => `Top-of-funnel ad with ${imps} impressions over ${dias} days: only ${gancho} of people watched past the first 3 seconds.`,
       ev: { gancho: 'Hook rate', ret25: 'Retention to 25%', thruplay: 'ThruPlay (95%)', tempoMedio: 'Average watch time' },
-      passos: () => ['Pause the video and tag it _TESTADO', 'Launch a new creative in the same ad set (a different hook in the first 3 seconds)', "Check cost per profile visit and followers in Ads Manager, since the dashboard doesn't have them"],
+      passos: () => ["Look for a Reel on the client's Instagram that hasn't been advertised and has a better hook", 'Launch it in the same ad set and, once it delivers, pause this one and tag it _TESTADO', 'If no Reel fits, pause this one and record a new video', "Check cost per profile visit and followers in Ads Manager, since the dashboard doesn't have them"],
     },
     semFundo: {
       titulo: () => 'Create a bottom-of-funnel campaign (no active "FUNDO" campaign)',

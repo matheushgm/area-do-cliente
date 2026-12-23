@@ -32,7 +32,8 @@ const pt = {
     meta_ad_cpl_alto: 'Pausar anúncio caro',
     meta_ad_ctr_baixo: 'Pausar anúncio com CTR baixo',
     meta_ad_pausar: 'Pausar anúncio',
-    meta_topo_gancho: 'Pausar vídeo com gancho fraco',
+    meta_topo_gancho: 'Trocar vídeo com gancho fraco',
+    gravar_topo: 'Gravar vídeo de topo',
     meta_conj_remanejar: 'Mover 20% da verba para outro conjunto',
     meta_conj_desligar: 'Desligar conjunto e mover a verba',
     meta_escalar: 'Aumentar a verba em 20%',
@@ -64,6 +65,7 @@ const pt = {
   },
   botoes: {
     aprovar: 'Aprovar',
+    aprovarTroca: 'Aprovar troca',
     reprovar: 'Reprovar',
     criarTarefa: 'Criar tarefa no VertaTask',
     dispensar: 'Dispensar',
@@ -73,6 +75,8 @@ const pt = {
   },
   dicas: {
     aprovar: 'O agente executa na próxima rodada, de hora em hora',
+    aprovarTroca: 'O Reel sobe na próxima rodada e o vídeo atual só é pausado quando ele estiver entregando. Reprovar mantém o atual no ar',
+    trocando: 'O Reel novo já subiu. Quando ele entregar, o vídeo antigo é pausado sozinho',
     criarTarefa: 'Vai para o responsável do squad, com prazo pela carga do time',
     revisarTarefa: 'Você confere responsável, prazo e texto antes de criar',
     proxima: 'Sem ação sua, o agente executa na rodada diária',
@@ -94,6 +98,17 @@ const pt = {
     cliente: 'Cliente',
     conta: 'Conta',
     tipo: 'Tipo de trabalho',
+  },
+  // Troca do vídeo de topo por um Reel do cliente (OpcoesTopo.jsx)
+  troca: {
+    titulo: 'Escolha o Reel que entra no lugar',
+    escolhido: 'Reel escolhido',
+    explica: 'Do @{perfil}, ainda não anunciados. No perfil, metade dos Reels segura {corte}% ou mais das pessoas no começo do vídeo.',
+    gancho: '{pct}% continuaram assistindo depois do começo',
+    numeros: '{views} visualizações sem anúncio · publicado em {data}',
+    tempo: 'média de {s} s assistidos',
+    abrir: 'Ver no Instagram',
+    semBotao: 'O anúncio atual tem um botão. O Reel entra sem botão, como post do perfil.',
   },
   vencidas: {
     resumo: { one: '{count} pedido antigo: os números mudaram e a regra não sugere mais.', other: '{count} pedidos antigos: os números mudaram e a regra não sugere mais.' },
@@ -190,6 +205,7 @@ const pt = {
     limpeFiltros: 'Limpe os filtros pra ver o resto.',
   },
   toast: {
+    gravacaoDispensada: 'Dispensada. O vídeo continua pausado.',
     recusada: 'Recusada e registrada no histórico.',
     naFilaAgente: 'Aceita. Foi para a fila do gestor de tráfego (agente), que executa na próxima rodada.',
     aprovada: 'Aprovada. O agente executa na próxima rodada.',
@@ -264,7 +280,8 @@ const en = {
     meta_ad_cpl_alto: 'Pause expensive ad',
     meta_ad_ctr_baixo: 'Pause ad with low CTR',
     meta_ad_pausar: 'Pause ad',
-    meta_topo_gancho: 'Pause video with a weak hook',
+    meta_topo_gancho: 'Replace video with a weak hook',
+    gravar_topo: 'Record a top-of-funnel video',
     meta_conj_remanejar: 'Move 20% of the budget to another ad set',
     meta_conj_desligar: 'Turn off ad set and move its budget',
     meta_escalar: 'Raise the budget by 20%',
@@ -296,6 +313,7 @@ const en = {
   },
   botoes: {
     aprovar: 'Approve',
+    aprovarTroca: 'Approve swap',
     reprovar: 'Reject',
     criarTarefa: 'Create task in VertaTask',
     dispensar: 'Dismiss',
@@ -305,6 +323,8 @@ const en = {
   },
   dicas: {
     aprovar: 'The agent runs it in the next hourly round',
+    aprovarTroca: 'The Reel goes live in the next round and the current video is only paused once it is delivering. Rejecting keeps the current one live',
+    trocando: 'The new Reel is up. Once it delivers, the old video is paused automatically',
     criarTarefa: 'Goes to the squad’s assignee, due by the team’s workload',
     revisarTarefa: 'You review the owner, due date and text before creating it',
     proxima: 'If you do nothing, the agent runs it in the daily round',
@@ -326,6 +346,17 @@ const en = {
     cliente: 'Client',
     conta: 'Account',
     tipo: 'Type of work',
+  },
+  // Swap of a top-of-funnel video for one of the client's Reels (OpcoesTopo.jsx)
+  troca: {
+    titulo: 'Choose the Reel that takes its place',
+    escolhido: 'Chosen Reel',
+    explica: 'From @{perfil}, not advertised yet. On this profile, half of the Reels keep {corte}% or more of people at the start of the video.',
+    gancho: '{pct}% kept watching past the start',
+    numeros: '{views} views without ads · posted on {data}',
+    tempo: '{s} s watched on average',
+    abrir: 'View on Instagram',
+    semBotao: 'The current ad has a button. The Reel runs without one, as a profile post.',
   },
   vencidas: {
     resumo: { one: '{count} old request: the numbers changed and the rule no longer suggests it.', other: '{count} old requests: the numbers changed and the rule no longer suggests them.' },
@@ -422,6 +453,7 @@ const en = {
     limpeFiltros: 'Clear the filters to see the rest.',
   },
   toast: {
+    gravacaoDispensada: 'Dismissed. The video stays paused.',
     recusada: 'Rejected and saved to the history.',
     naFilaAgente: 'Accepted. It went to the traffic manager agent’s queue, which runs it in the next round.',
     aprovada: 'Approved. The agent runs it in the next round.',

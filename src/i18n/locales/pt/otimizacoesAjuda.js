@@ -25,6 +25,12 @@ export default {
     p2: 'As mudanças menores, como pausar um anúncio caro, ele faz na rodada diária sem esperar ninguém. Se não quiser alguma, abra a aba Agente e escolha "Não executar".',
     p3: 'Comentários também são lidos na rodada seguinte. Use para dar contexto ou pedir algo diferente.',
   },
+  topo: {
+    titulo: 'Como funciona a troca de vídeo de topo?',
+    p1: 'Quando um vídeo de topo prende pouca gente no começo, o agente procura até 3 Reels no Instagram do cliente. Ficam de fora os que já foram anunciados e os de data ou campanha que já passou.',
+    p2: 'Em Aprovar, escolha um dos Reels. Ele sobe na próxima rodada, e o vídeo atual só é pausado quando o novo estiver entregando. Confira se preço e condição da legenda ainda valem.',
+    p3: 'Se nenhum servir, o pedido vai para Fazer como gravação de vídeo novo.',
+  },
   origem: {
     titulo: 'De onde vêm as sugestões?',
     p1: 'Os dados do Meta e do Google entram de hora em hora. A tela compara os últimos 7 dias completos com os 7 anteriores. O dia de hoje fica de fora porque ainda não terminou.',

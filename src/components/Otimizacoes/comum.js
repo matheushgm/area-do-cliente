@@ -18,6 +18,7 @@ export const iconeDa = (regra) => ICONES[regra] || Search
 
 /** "Aumentar a verba em 20%": a ação curta da regra; regra sem título próprio usa o do motor. */
 export function tituloAcao(s, t) {
+  if (s.gravacao) return t('otimizacoes.acoes.gravar_topo')
   const regra = regraDaChave(s.chave)
   return ICONES[regra] ? t(`otimizacoes.acoes.${regra.replace(':', '_')}`) : tituloSemConta(s) || s.chave
 }
