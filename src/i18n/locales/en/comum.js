@@ -37,4 +37,5 @@ export default {
   apiSemJson: 'The API did not return JSON (run with `vercel dev`: `npm run dev` does not serve the /api routes).',
   gravacaoErro: 'Some changes were not saved. Reload the page to see what was stored.',
   gravacaoConflito: 'The client or someone else changed the Central at the same time. I kept their version: redo your last change in the Central.',
+  troca: { posicao: '{n} of {total}', anterior: 'Previous', proximo: 'Next' },
 }

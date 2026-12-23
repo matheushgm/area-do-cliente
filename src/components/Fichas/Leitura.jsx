@@ -13,10 +13,10 @@ export function ComIndice({ titulos, seletor, children }) {
   const ref = useRef(null)
   const ir = (i) => ref.current?.querySelectorAll(seletor)[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   return (
-    <div className="grid gap-8 lg:max-xl:grid-cols-[minmax(0,1fr)_170px] min-[1400px]:grid-cols-[minmax(0,1fr)_170px] items-start">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_170px] items-start">
       <div ref={ref} className="min-w-0 max-w-[72ch] [&_h1]:scroll-mt-[var(--leitura-topo,1.5rem)] [&_h2]:scroll-mt-[var(--leitura-topo,1.5rem)] [&_h3]:scroll-mt-[var(--leitura-topo,1.5rem)]">{children}</div>
       {titulos.length > 1 && (
-        <nav aria-label={t('fichas.secoes')} className="hidden lg:max-xl:block min-[1400px]:block sticky top-[var(--leitura-topo,1.5rem)] border-l border-rl-border">
+        <nav aria-label={t('fichas.secoes')} className="hidden lg:block sticky top-[var(--leitura-topo,1.5rem)] border-l border-rl-border">
           {titulos.map((x, i) => (
             <button key={i} type="button" onClick={() => ir(i)} className="block w-full text-left text-xs text-rl-muted hover:text-rl-text pl-3 py-1.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-rl-purple">{x}</button>
           ))}

@@ -20,6 +20,7 @@ import { APROVACAO_BY_ID } from '../Debriefing/debriefingData'
 import { LP_STATUS_BY_ID } from '../LPCentral/lpCentralData'
 import { hydrateOferta, DRIVER_BY_ID } from '../OfertaWizard/ofertaShared'
 import { getPeriodLabel } from '../CampaignPlanner/campaignHelpers'
+import PortalRoi from './PortalRoi'
 import PortalResultados from './PortalResultados'
 import { PortalOtimizacoes, PortalTarefas } from './PortalApresentacao'
 import CallsAnalise from './CallsAnalise'
@@ -27,7 +28,7 @@ import MetodologiaEditor from '../Calls/MetodologiaEditor'
 import PortalExtensao from './PortalExtensao'
 import { Section, Field, Empty, Pill, Chips, Md, PreText, ExtLink, fmtDate, fmtDateTime, fmtBytes } from './PortalUI'
 import { rotuloOpcaoNps } from '../../lib/npsOpcoes'
-import { useI18n, localeAtual } from '../../i18n'
+import { useI18n } from '../../i18n'
 
 // ─── Arquivo privado (URL assinada sob demanda) ──────────────────────────────
 function FileButton({ projectId, token, bucket, path, label }) {
@@ -250,73 +251,6 @@ function Oferta({ data }) {
 }
 
 // ─── ROI ─────────────────────────────────────────────────────────────────────
-function RoiBlock({ calc, result }) {
-  const { t } = useI18n()
-  if (!calc && !result) return null
-  const r = result || {}
-  const money = (v) => (v || v === 0 ? fmtCurrency(v) : null)
-  const int = (v) => (v || v === 0 ? Math.ceil(v).toLocaleString(localeAtual()) : null)
-  return (
-    <>
-      {calc && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
-          <Field label={t('portal.roi.orcamentoMidia')} value={money(calc.media_orcamento ?? calc.mediaOrcamento)} />
-          <Field label={t('portal.roi.custoMarketing')} value={money(calc.custo_marketing ?? calc.custoMarketing)} />
-          <Field label={t('portal.roi.ticketMedio')} value={money(calc.ticket_medio ?? calc.ticketMedio)} />
-          <Field label={t('portal.roi.comprasCliente')} value={calc.qtd_compras ?? calc.qtdCompras} />
-          <Field label={t('portal.roi.margemBruta')} value={(calc.margem_bruta ?? calc.margemBruta) != null ? `${calc.margem_bruta ?? calc.margemBruta}%` : null} />
-          <Field label={t('portal.roi.roiDesejado')} value={(calc.roi_desejado ?? calc.roiDesejado) != null ? `${calc.roi_desejado ?? calc.roiDesejado}%` : null} />
-        </div>
-      )}
-      {result && r.funil === 'ecommerce' && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <Field label={t('roi.calc.cliquesNec')} value={int(r.cliquesNecessarios)} />
-          <Field label={t('roi.calc.checkoutsNec')} value={int(r.checkoutsNecessarios)} />
-          {r.etapaPagamento !== false && <Field label={t('roi.calc.pagamentosNec')} value={int(r.pagamentosNecessarios)} />}
-          <Field label={t('roi.calc.comprasNec')} value={int(r.vendasNecessarias)} />
-          <Field label={t('roi.calc.cpcMidia')} value={money(r.cpc)} />
-          <Field label={t('roi.calc.custoCheckoutMidia')} value={money(r.custoPorCheckout)} />
-          {r.etapaPagamento !== false && <Field label={t('roi.calc.custoPagamentoMidia')} value={money(r.custoPorPagamento)} />}
-          <Field label={t('roi.calc.cpaAlvo')} value={money(r.cpa)} />
-          <Field label={t('portal.roi.investimento')} value={money(r.totalInvestimento)} />
-          <Field label={t('portal.roi.faturamento')} value={money(r.faturamento)} />
-          <Field label={t('portal.roi.lucroBruto')} value={money(r.lucroBruto)} />
-          <Field label={t('portal.roi.lucroLiquido')} value={money(r.lucroLiquido)} />
-        </div>
-      )}
-      {result && r.funil !== 'ecommerce' && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <Field label={t('portal.roi.leads')} value={int(r.leadsNecessarios)} />
-          <Field label={t('portal.roi.mqls')} value={int(r.mqlsNecessarios)} />
-          <Field label={t('portal.roi.sqls')} value={int(r.sqlsNecessarios)} />
-          <Field label={t('portal.roi.vendas')} value={int(r.vendasNecessarias)} />
-          <Field label={t('portal.roi.custoLead')} value={money(r.custoPorLead)} />
-          <Field label={t('portal.roi.custoMql')} value={money(r.custoPorMQL)} />
-          <Field label={t('portal.roi.custoSql')} value={money(r.custoPorSQL)} />
-          <Field label={t('portal.roi.cac')} value={money(r.cac)} />
-          <Field label={t('portal.roi.investimento')} value={money(r.totalInvestimento)} />
-          <Field label={t('portal.roi.faturamento')} value={money(r.faturamento)} />
-          <Field label={t('portal.roi.lucroBruto')} value={money(r.lucroBruto)} />
-          <Field label={t('portal.roi.lucroLiquido')} value={money(r.lucroLiquido)} />
-        </div>
-      )}
-    </>
-  )
-}
-function Roi({ data }) {
-  const { t } = useI18n()
-  if (!data || (!data.calc && !data.result && !(data.cenarios || []).length)) return <Empty text={t('portal.roi.vazio')} />
-  const cenarios = (data.cenarios || []).filter((c) => c?.calc || c?.result)
-  return (
-    <div className="space-y-4">
-      {(data.calc || data.result) && <Section title={t('portal.roi.cenarioPrincipal')}><RoiBlock calc={data.calc} result={data.result} /></Section>}
-      {cenarios.slice(data.calc ? 1 : 0).map((c) => (
-        <Section key={c.id} title={c.nome || t('portal.roi.cenario')}><RoiBlock calc={c.calc} result={c.result} /></Section>
-      ))}
-    </div>
-  )
-}
-
 // ─── Campanhas ───────────────────────────────────────────────────────────────
 function Campanhas({ data }) {
   const { t } = useI18n()
@@ -622,7 +556,7 @@ function Criativos({ projectId, token }) {
 
 // ─── Dispatcher ──────────────────────────────────────────────────────────────
 const RENDERERS = {
-  dados: Dados, kickoff: Kickoff, produtos: Produtos, icp: Personas, oferta: Oferta, roi: Roi,
+  dados: Dados, kickoff: Kickoff, produtos: Produtos, icp: Personas, oferta: Oferta, roi: PortalRoi,
   campaign: Campanhas, lpcentral: LPCentral, landingpage: LandingPages,
   googleads: GoogleAds, metalab: MetaLab, estrategiav2: Estrategia, resultados: PortalResultados,
   nps: Nps, atas: Atas, links: Links, anexos: Anexos, otimizacoes: PortalOtimizacoes, tarefas: PortalTarefas,
