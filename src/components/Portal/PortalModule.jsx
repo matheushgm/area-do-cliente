@@ -2,12 +2,13 @@
 // Recebem o payload já filtrado por api/portal.js (nunca o projeto inteiro).
 import { useState } from 'react'
 import { ExternalLink, FileText, Loader2, Star } from 'lucide-react'
-import { rotuloNegocio, rotuloMaturidade, rotuloSegmento, rotuloServico } from '../../lib/constants'
+import { rotuloNegocio, rotuloMaturidade, rotuloSegmento, rotuloServico, rotuloOpcaoServico, SERVICES_CONFIG } from '../../lib/constants'
+import { escopoDoProjeto } from '../../lib/escopoContratado'
+import { ComIndice, LeituraBriefing, LeituraPerfil } from '../Fichas/Leitura'
+import { Leitor, Abas, Linhas, Secao } from './PortalLeitor'
 import { fmtCurrency, corToken } from '../../lib/utils'
 import { portalFileUrl } from '../../lib/portal'
-import MarkdownView from '../Editor/MarkdownView'
 import { CampanhasView } from '../../pages/CampanhasPublico'
-import { AprovacaoView } from '../../pages/AprovacaoAnunciosPublico'
 import { CriativosTool } from '../../pages/CriativosPublico'
 import { QUESTIONS as PERSONA_QUESTIONS } from '../../pages/PersonaCreator'
 import { QUESTIONS as PRODUTO_QUESTIONS } from '../ProdutoServicoModule'
@@ -15,16 +16,16 @@ import { TEMPLATE_SECTIONS, etiquetaDaAcao, RetratoAta } from '../MeetingMinutes
 import { getQuestionsFor, PILLARS_BY_ID, STAGES, NEXT_STEPS } from '../Kickoff/KickoffQuestions'
 import KickoffRadar from '../Kickoff/KickoffRadar'
 import KickoffPillarBars from '../Kickoff/KickoffPillarBars'
-import { STATUS_BY_ID, RESULTADO_BY_ID, APROVACAO_BY_ID } from '../Debriefing/debriefingData'
-import { arquivosDoAd, FORMATOS } from '../Debriefing/arquivosCriativo'
+import { APROVACAO_BY_ID } from '../Debriefing/debriefingData'
 import { LP_STATUS_BY_ID } from '../LPCentral/lpCentralData'
 import { hydrateOferta, DRIVER_BY_ID } from '../OfertaWizard/ofertaShared'
 import { getPeriodLabel } from '../CampaignPlanner/campaignHelpers'
 import PortalResultados from './PortalResultados'
+import { PortalOtimizacoes, PortalTarefas } from './PortalApresentacao'
 import CallsAnalise from './CallsAnalise'
 import MetodologiaEditor from '../Calls/MetodologiaEditor'
 import PortalExtensao from './PortalExtensao'
-import { Section, Field, Empty, Pill, Chips, Md, PreText, Details, ExtLink, fmtDate, fmtDateTime, fmtBytes } from './PortalUI'
+import { Section, Field, Empty, Pill, Chips, Md, PreText, ExtLink, fmtDate, fmtDateTime, fmtBytes } from './PortalUI'
 import { rotuloOpcaoNps } from '../../lib/npsOpcoes'
 import { useI18n, localeAtual } from '../../i18n'
 
@@ -52,6 +53,8 @@ function Dados({ data }) {
   const { t } = useI18n()
   if (!data) return <Empty />
   const people = (data.other_people || []).filter((p) => p?.name)
+  // Escopo contratado: os mesmos grupos, quantidades e período da tela Dados do cliente
+  const escopo = escopoDoProjeto({ services: data.services, servicesData: data.services_data }, SERVICES_CONFIG)
   return (
     <div className="space-y-4">
       <Section title={t('portal.dados.empresa')}>
@@ -63,11 +66,39 @@ function Dados({ data }) {
           <Field label={t('portal.dados.cargo')} value={data.responsible_role} />
           <Field label={t('portal.dados.maturidade')} value={rotuloMaturidade(data.digital_maturity)} />
           <Field label={t('portal.dados.timeVendas')} value={data.has_sales_team === true ? t('portal.dados.sim') : data.has_sales_team === false ? t('portal.dados.nao') : null} />
-          <Field label={t('portal.dados.clienteDesde')} value={fmtDate(data.created_at)} />
+          <Field label={t('portal.dados.clienteDesde')} value={fmtDate(data.client_since || data.created_at)} />
           <Field label={t('portal.dados.dashboard')} value={data.dashboard_url ? <ExtLink href={data.dashboard_url}>{t('portal.dados.abrirDashboard')}</ExtLink> : null} />
         </div>
       </Section>
-      {(data.services || []).length > 0 && <Section title={t('portal.dados.servicos')}><Chips items={data.services.map(rotuloServico)} /></Section>}
+      {escopo.length > 0 && (
+        <Section title={t('portal.dados.servicos')}>
+          <div className="space-y-4">
+            {escopo.map((g) => (
+              <div key={g.id}>
+                <p className="text-2xs font-semibold uppercase tracking-wider text-rl-muted mb-2">{t(`dadosCliente.grupo.${g.id}`)}</p>
+                <div className="space-y-2">
+                  {g.servicos.map((sv) => (
+                    <div key={sv.id} className="flex flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3 rounded-xl border border-rl-border">
+                      <div className="min-w-[180px] sm:w-56">
+                        <p className="text-sm font-semibold text-rl-text">{rotuloServico(sv.id)}</p>
+                        {sv.itens.length > 0 && <p className="text-xs text-rl-muted">{t(`dadosCliente.periodo.${sv.periodo}`)}</p>}
+                      </div>
+                      {sv.itens.map(({ key, valor, texto }) => (
+                        <p key={key} className="text-13 text-rl-subtle">
+                          {texto
+                            ? <span className="font-semibold text-rl-text">{rotuloOpcaoServico(valor)}</span>
+                            : <span className="text-xl font-bold text-rl-text tabular-nums mr-1">{valor}</span>}
+                          {' '}{t(`cliente.dados.entregaveis.${key}`)}
+                        </p>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Section>
+      )}
       {(data.competitors || []).length > 0 && <Section title={t('portal.dados.concorrentes')}><Chips items={data.competitors} /></Section>}
       {people.length > 0 && (
         <Section title={t('portal.dados.outrasPessoas')}>
@@ -135,29 +166,22 @@ function Produtos({ data }) {
   const { t } = useI18n()
   const list = data || []
   if (!list.length) return <Empty text={t('portal.produtos.vazio')} />
+  const itens = list.map((p) => ({ ...p, titulo: p.nome || t('portal.produtos.semNome'), meta: p.tipo === 'servico' ? t('portal.produtos.servico') : t('portal.produtos.produto') }))
   return (
-    <div className="space-y-4">
-      {list.map((p) => {
-        const answered = PRODUTO_QUESTIONS.filter((q) => p.answers?.[q.id])
+    <Leitor itens={itens} label={t('compartilhamento.modulos.produtos')}>
+      {(p) => {
+        const respostas = PRODUTO_QUESTIONS.filter((q) => p.answers?.[q.id]).map((q) => ({ rotulo: q.label, valor: String(p.answers[q.id]) }))
         return (
-          <Section key={p.id} title={p.nome || t('portal.produtos.semNome')} right={<Pill>{p.tipo === 'servico' ? t('portal.produtos.servico') : t('portal.produtos.produto')}</Pill>}>
-            {p.summary && <div className="mb-4"><Md content={p.summary} /></div>}
-            {answered.length > 0 && (
-              <Details title={t('portal.produtos.respostas')} meta={t('portal.nPerguntas', { count: answered.length })}>
-                <div className="space-y-3 mt-2">
-                  {answered.map((q) => (
-                    <div key={q.id}>
-                      <p className="text-2xs font-semibold text-rl-muted">{q.emoji} {q.label}</p>
-                      <PreText text={p.answers[q.id]} />
-                    </div>
-                  ))}
-                </div>
-              </Details>
-            )}
-          </Section>
+          <Abas
+            label={p.titulo} vazio={<p className="text-sm text-rl-muted">{t('portal.leitor.semTexto')}</p>}
+            abas={[
+              { id: 'doc', label: t('portal.leitor.briefing'), conteudo: p.summary && <LeituraBriefing texto={p.summary} /> },
+              { id: 'respostas', label: t('fichas.respostas'), n: respostas.length, conteudo: respostas.length > 0 && <Linhas itens={respostas} /> },
+            ]}
+          />
         )
-      })}
-    </div>
+      }}
+    </Leitor>
   )
 }
 
@@ -167,37 +191,24 @@ function Personas({ data }) {
   const list = data || []
   if (!list.length) return <Empty text={t('portal.personas.vazio')} />
   return (
-    <div className="space-y-4">
-      {list.map((p) => {
-        const answered = PERSONA_QUESTIONS.filter((q) => {
+    <Leitor itens={list.map((p) => ({ ...p, titulo: p.name || t('portal.personas.persona') }))} label={t('compartilhamento.modulos.icp')}>
+      {(p) => {
+        const respostas = PERSONA_QUESTIONS.map((q) => {
           const v = p.answers?.[q.id]
-          return Array.isArray(v) ? v.some(Boolean) : !!v
-        })
+          const itens = (Array.isArray(v) ? v : [v]).filter(Boolean).map(String)
+          return itens.length ? { rotulo: q.label, valor: itens.length > 1 ? itens : itens[0] } : null
+        }).filter(Boolean)
         return (
-          <Section key={p.id} title={p.name || t('portal.personas.persona')}>
-            {p.generatedProfile ? <PreText text={p.generatedProfile} /> : <p className="text-sm text-rl-muted">{t('portal.personas.semPerfil')}</p>}
-            {answered.length > 0 && (
-              <div className="mt-4">
-                <Details title={t('portal.personas.respostas')} meta={t('portal.nPerguntas', { count: answered.length })} defaultOpen={!p.generatedProfile}>
-                  <div className="space-y-3 mt-2">
-                    {answered.map((q) => {
-                      const v = p.answers[q.id]
-                      const items = Array.isArray(v) ? v.filter(Boolean) : [String(v)]
-                      return (
-                        <div key={q.id}>
-                          <p className="text-2xs font-semibold text-rl-muted">{q.emoji} {q.label}</p>
-                          <ul className="mt-1 space-y-1">{items.map((it, i) => <li key={i} className="text-sm text-rl-text flex gap-2"><span className="text-rl-purple">•</span><span>{it}</span></li>)}</ul>
-                        </div>
-                      )
-                    })}
-                  </div>
-                </Details>
-              </div>
-            )}
-          </Section>
+          <Abas
+            label={p.titulo} vazio={<p className="text-sm text-rl-muted">{t('portal.personas.semPerfil')}</p>}
+            abas={[
+              { id: 'doc', label: t('portal.leitor.perfil'), conteudo: p.generatedProfile && <LeituraPerfil texto={p.generatedProfile} /> },
+              { id: 'respostas', label: t('fichas.respostas'), n: respostas.length, conteudo: respostas.length > 0 && <Linhas itens={respostas} /> },
+            ]}
+          />
         )
-      })}
-    </div>
+      }}
+    </Leitor>
   )
 }
 
@@ -206,40 +217,35 @@ function Oferta({ data }) {
   const { t } = useI18n()
   const list = data || []
   if (!list.length) return <Empty text={t('portal.oferta.vazio')} />
+  const itens = list.map((raw, idx) => {
+    const o = hydrateOferta(raw)
+    return {
+      ...o, id: o.id || `oferta-${idx}`, titulo: o.nome || t('portal.oferta.oferta', { n: idx + 1 }),
+      meta: o.createdAt ? t('portal.oferta.criadaEm', { data: fmtDate(o.createdAt) }) : null,
+      selo: raw.principal ? <Pill>{t('portal.oferta.principal')}</Pill> : null,
+    }
+  })
   return (
-    <div className="space-y-4">
-      {list.map((raw, idx) => {
-        const o = hydrateOferta(raw)
-        const bonus = (o.bonus || []).filter(Boolean)
+    <Leitor itens={itens} label={t('compartilhamento.modulos.oferta')}>
+      {(o) => {
+        const lista = (v) => (v.length ? v : null)
+        const estrutura = [
+          ...['dorAtual', 'resultadoSonho', 'nucleo', 'preco', 'garantia', 'urgencia', 'escassez'].map((k) => ({ rotulo: t(`portal.oferta.${k}`), valor: o[k] })),
+          { rotulo: t('portal.oferta.problemas'), valor: lista((o.problemas || []).map((p) => [p.texto, DRIVER_BY_ID?.[p.driver]?.label].filter(Boolean).join(' · '))) },
+          { rotulo: t('portal.oferta.stack'), valor: lista((o.itensStack || []).map((it) => [it.nome, it.valor].filter(Boolean).join(' · '))) },
+          { rotulo: t('portal.oferta.bonus'), valor: lista((o.bonus || []).filter(Boolean)) },
+        ].filter((l) => l.valor)
         return (
-          <Section key={o.id || idx} title={o.nome || t('portal.oferta.oferta', { n: idx + 1 })} subtitle={o.createdAt ? t('portal.oferta.criadaEm', { data: fmtDate(o.createdAt) }) : null} right={raw.principal ? <Pill>{t('portal.oferta.principal')}</Pill> : null}>
-            <div className="grid sm:grid-cols-2 gap-3 mb-4">
-              <Field label={t('portal.oferta.dorAtual')} value={o.dorAtual} />
-              <Field label={t('portal.oferta.resultadoSonho')} value={o.resultadoSonho} />
-              <Field label={t('portal.oferta.nucleo')} value={o.nucleo} />
-              <Field label={t('portal.oferta.preco')} value={o.preco} />
-              <Field label={t('portal.oferta.garantia')} value={o.garantia} />
-              <Field label={t('portal.oferta.urgencia')} value={o.urgencia} />
-              <Field label={t('portal.oferta.escassez')} value={o.escassez} />
-            </div>
-            {(o.problemas || []).length > 0 && (
-              <div className="mb-4">
-                <p className="text-2xs font-semibold text-rl-muted mb-1.5">{t('portal.oferta.problemas')}</p>
-                <ul className="space-y-1">{o.problemas.map((p, i) => <li key={p.id || i} className="text-sm text-rl-text flex gap-2"><span className="text-rl-purple">•</span><span>{p.texto}{DRIVER_BY_ID?.[p.driver]?.label ? <span className="text-rl-muted"> · {DRIVER_BY_ID[p.driver].label}</span> : null}</span></li>)}</ul>
-              </div>
-            )}
-            {(o.itensStack || []).length > 0 && (
-              <div className="mb-4">
-                <p className="text-2xs font-semibold text-rl-muted mb-1.5">{t('portal.oferta.stack')}</p>
-                <ul className="space-y-1">{o.itensStack.map((it, i) => <li key={it.id || i} className="text-sm text-rl-text flex justify-between gap-3"><span>{it.nome}</span>{it.valor && <span className="text-rl-muted tabular-nums">{it.valor}</span>}</li>)}</ul>
-              </div>
-            )}
-            {bonus.length > 0 && <div className="mb-4"><p className="text-2xs font-semibold text-rl-muted mb-1.5">{t('portal.oferta.bonus')}</p><Chips items={bonus} /></div>}
-            {o.generatedOffer && <Details title={t('portal.oferta.gerada')} defaultOpen={idx === 0}><div className="mt-2"><Md content={o.generatedOffer} /></div></Details>}
-          </Section>
+          <Abas
+            label={o.titulo} vazio={<p className="text-sm text-rl-muted">{t('portal.leitor.semTexto')}</p>}
+            abas={[
+              { id: 'doc', label: t('portal.oferta.gerada'), conteudo: o.generatedOffer && <LeituraBriefing texto={o.generatedOffer} /> },
+              { id: 'estrutura', label: t('portal.leitor.estrutura'), conteudo: estrutura.length > 0 && <Linhas itens={estrutura} /> },
+            ]}
+          />
         )
-      })}
-    </div>
+      }}
+    </Leitor>
   )
 }
 
@@ -259,7 +265,7 @@ function RoiBlock({ calc, result }) {
           <Field label={t('portal.roi.ticketMedio')} value={money(calc.ticket_medio ?? calc.ticketMedio)} />
           <Field label={t('portal.roi.comprasCliente')} value={calc.qtd_compras ?? calc.qtdCompras} />
           <Field label={t('portal.roi.margemBruta')} value={(calc.margem_bruta ?? calc.margemBruta) != null ? `${calc.margem_bruta ?? calc.margemBruta}%` : null} />
-          <Field label={t('portal.roi.roiDesejado')} value={(calc.roi_desejado ?? calc.roiDesejado) != null ? `${calc.roi_desejado ?? calc.roiDesejado}x` : null} />
+          <Field label={t('portal.roi.roiDesejado')} value={(calc.roi_desejado ?? calc.roiDesejado) != null ? `${calc.roi_desejado ?? calc.roiDesejado}%` : null} />
         </div>
       )}
       {result && r.funil === 'ecommerce' && (
@@ -324,57 +330,6 @@ function Campanhas({ data }) {
   )
 }
 
-// ─── Central de anúncios ─────────────────────────────────────────────────────
-function Debriefing({ data, projectId, token }) {
-  const { t } = useI18n()
-  const ads = data?.ads || []
-  if (!ads.length) return <Empty text={t('portal.anuncios.vazio')} />
-  const sorted = [...ads].sort((a, b) => String(b.createdAt || b.addedAt || '').localeCompare(String(a.createdAt || a.addedAt || '')))
-  return (
-    <div className="space-y-3">
-      {sorted.map((ad) => {
-        const st = STATUS_BY_ID[ad.status]
-        const res = RESULTADO_BY_ID[ad.resultado]
-        const ap = ad.aprovacao?.status ? APROVACAO_BY_ID[ad.aprovacao.status] : null
-        return (
-          <Section key={ad.id}>
-            <div className="flex items-start justify-between gap-3 flex-wrap">
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-rl-text">{ad.nome || t('portal.anuncios.semNome')}</p>
-                <p className="text-2xs text-rl-muted mt-0.5">
-                  {ad.tipo && <span className="capitalize">{ad.tipo}</span>}
-                  {ad.createdAt && <> · {fmtDate(ad.createdAt)}</>}
-                  {ad.version > 1 && <> · v{ad.version}</>}
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {st && <Pill color={st.color} bg={st.bgColor}>{st.label}</Pill>}
-                {ap && <Pill color={ap.color} bg={ap.bgColor}>{ap.label}</Pill>}
-                {res && <Pill color={res.color} bg={res.bgColor}>{res.emoji} {res.label}</Pill>}
-              </div>
-            </div>
-            {ad.observacao && <p className="text-sm text-rl-muted mt-2">{ad.observacao}</p>}
-            {ad.copy && <div className="mt-3"><Details title={t('portal.anuncios.copy')}><MarkdownView content={ad.copy} /></Details></div>}
-            <div className="flex flex-wrap gap-2 mt-3">
-              {ad.url && <ExtLink href={ad.url} className="btn-secondary btn-sm !no-underline"><ExternalLink className="w-3.5 h-3.5" /> {t('portal.anuncios.verPeca')}</ExtLink>}
-              {arquivosDoAd(ad).map((a, i, lista) => (
-                <FileButton
-                  key={a.path}
-                  projectId={projectId}
-                  token={token}
-                  bucket="attachments"
-                  path={a.path}
-                  label={lista.length > 1 ? (a.formato === 'card' ? t('portal.card', { n: i + 1 }) : FORMATOS[a.formato]?.label || a.name) : (a.name || t('portal.anexo'))}
-                />
-              ))}
-            </div>
-          </Section>
-        )
-      })}
-    </div>
-  )
-}
-
 // ─── Central de Landing Pages ────────────────────────────────────────────────
 function LPCentral({ data }) {
   const { t } = useI18n()
@@ -411,14 +366,11 @@ function LandingPages({ data }) {
   const { t } = useI18n()
   const list = data || []
   if (!list.length) return <Empty text={t('portal.lps.vazioGeradas')} />
+  const itens = list.map((lp, i) => ({ ...lp, titulo: lp.name || t('portal.lps.lpN', { n: i + 1 }), meta: [lp.personaName, lp.productName, lp.createdAt && fmtDate(lp.createdAt)].filter(Boolean).join(' · ') }))
   return (
-    <div className="space-y-3">
-      {list.map((lp, i) => (
-        <Details key={lp.id} title={lp.name || t('portal.lps.lpN', { n: i + 1 })} meta={[lp.personaName, lp.productName, lp.createdAt && fmtDate(lp.createdAt)].filter(Boolean).join(' · ')} defaultOpen={i === 0}>
-          <div className="mt-2"><Md content={lp.content} /></div>
-        </Details>
-      ))}
-    </div>
+    <Leitor itens={itens} label={t('compartilhamento.modulos.landingpage')}>
+      {(lp) => (lp.content ? <LeituraBriefing texto={lp.content} /> : <p className="text-sm text-rl-muted">{t('portal.leitor.semTexto')}</p>)}
+    </Leitor>
   )
 }
 
@@ -428,24 +380,22 @@ function GoogleAds({ data }) {
   const tipoGads = (id) => (['marca', 'generico', 'concorrentes', 'problema'].includes(id) ? t(`portal.googleAds.tipos.${id}`) : id)
   const list = data || []
   if (!list.length) return <Empty text={t('portal.googleAds.vazio')} />
+  const itens = list.map((g, i) => ({ ...g, titulo: t('portal.googleAds.geracao', { n: list.length - i }), meta: [g.createdAt && fmtDateTime(g.createdAt), (g.campaignTypes || []).map(tipoGads).join(', ')].filter(Boolean).join(' · ') }))
   return (
-    <div className="space-y-3">
-      {list.map((g, i) => (
-        <Details key={g.id} title={t('portal.googleAds.geracao', { n: list.length - i })} meta={[g.createdAt && fmtDateTime(g.createdAt), (g.campaignTypes || []).map(tipoGads).join(', ')].filter(Boolean).join(' · ')} defaultOpen={i === 0}>
-          {(g.keywordGroups || []).length > 0 && (
-            <div className="mt-2 space-y-3">
-              {g.keywordGroups.map((grp, i) => (
-                <div key={grp.id || i}>
-                  <p className="text-2xs font-semibold text-rl-muted mb-1">{grp.name || t('portal.googleAds.grupo')}</p>
-                  <Chips items={(grp.keywords || []).map((k) => k.keyword).filter(Boolean)} />
-                </div>
-              ))}
-            </div>
-          )}
-          <div className="mt-3"><Md content={g.content} /></div>
-        </Details>
-      ))}
-    </div>
+    <Leitor itens={itens} label={t('compartilhamento.modulos.googleads')}>
+      {(g) => {
+        const grupos = (g.keywordGroups || []).map((grp) => ({ rotulo: grp.name || t('portal.googleAds.grupo'), valor: (grp.keywords || []).map((k) => k.keyword).filter(Boolean).join(' · ') })).filter((l) => l.valor)
+        return (
+          <Abas
+            label={g.titulo} vazio={<p className="text-sm text-rl-muted">{t('portal.leitor.semTexto')}</p>}
+            abas={[
+              { id: 'doc', label: t('portal.leitor.anuncios'), conteudo: g.content && <LeituraBriefing texto={g.content} /> },
+              { id: 'palavras', label: t('portal.leitor.palavras'), n: grupos.length, conteudo: grupos.length > 0 && <Linhas itens={grupos} /> },
+            ]}
+          />
+        )
+      }}
+    </Leitor>
   )
 }
 
@@ -508,7 +458,7 @@ function Estrategia({ data }) {
                   {c.linkBiblioteca && <ExtLink href={c.linkBiblioteca}>{t('portal.estrategia.bibliotecaMeta')}</ExtLink>}
                   {c.linkBibliotecaGoogle && <ExtLink href={c.linkBibliotecaGoogle}>{t('portal.estrategia.bibliotecaGoogle')}</ExtLink>}
                 </div>
-                {c.metaAds && <div className="mt-2"><PreText text={c.metaAds} /></div>}
+                {c.comunicacao && <div className="mt-2"><PreText text={c.comunicacao} /></div>}
               </div>
             ))}
           </div>
@@ -580,42 +530,44 @@ function Atas({ data }) {
   const { t } = useI18n()
   const list = data || []
   if (!list.length) return <Empty text={t('portal.atas.vazio')} />
+  const itens = list.map((a) => ({ ...a, titulo: a.title || t('portal.atas.ata'), meta: [a.meeting_date && fmtDate(a.meeting_date), (a.attendees || []).length ? t('portal.atas.participantes', { count: a.attendees.length }) : null].filter(Boolean).join(' · ') }))
   return (
-    <div className="space-y-3">
-      {list.map((a, i) => {
+    <Leitor itens={itens} label={t('compartilhamento.modulos.atas')}>
+      {(a) => {
         const tpl = a.template || {}
         const actions = a.next_actions || []
+        const secoes = [
+          ...TEMPLATE_SECTIONS.filter((s) => tpl[s.id]).map((s) => ({ titulo: s.title, corpo: <PreText text={tpl[s.id]} /> })),
+          actions.length > 0 && {
+            titulo: t('portal.atas.proximasAcoes'),
+            corpo: (
+              <ul className="space-y-1.5">
+                {actions.map((ac, i) => {
+                  const area = etiquetaDaAcao(ac)
+                  return (
+                    <li key={ac.id || i} className={`text-sm flex items-start gap-2 ${ac.done ? 'line-through text-rl-muted' : 'text-rl-text'}`}>
+                      <span className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${ac.done ? 'bg-rl-green' : 'bg-rl-yellow'}`} />
+                      <span>{ac.title}{ac.owner && <span className="text-rl-muted"> · {ac.owner}</span>}{ac.due_date && <span className="text-rl-muted"> · {fmtDate(ac.due_date)}</span>}{area && <span className="text-rl-muted"> · {area.label}</span>}</span>
+                    </li>
+                  )
+                })}
+              </ul>
+            ),
+          },
+          a.notes && { titulo: t('portal.atas.observacoes'), corpo: <PreText text={a.notes} /> },
+        ].filter(Boolean)
         return (
-          <Details key={a.id} title={a.title || t('portal.atas.ata')} meta={[a.meeting_date && fmtDate(a.meeting_date), (a.attendees || []).length ? t('portal.atas.participantes', { count: a.attendees.length }) : null].filter(Boolean).join(' · ')} defaultOpen={i === 0}>
-            <div className="space-y-4 mt-2">
+          <ComIndice titulos={secoes.map((s) => s.titulo)} seletor="[data-secao]">
+            <div className="space-y-7">
               {(a.attendees || []).length > 0 && <Chips items={a.attendees} />}
-              {TEMPLATE_SECTIONS.filter((s) => tpl[s.id]).map((s) => (
-                <div key={s.id}><p className={`text-2xs font-semibold ${s.color || 'text-rl-muted'} mb-1`}>{s.title}</p><PreText text={tpl[s.id]} /></div>
-              ))}
+              {secoes.map((s, i) => <Secao key={i} titulo={s.titulo}>{s.corpo}</Secao>)}
               <RetratoAta retrato={tpl.retrato} />
-              {actions.length > 0 && (
-                <div>
-                  <p className="text-2xs font-semibold text-rl-muted mb-1.5">{t('portal.atas.proximasAcoes')}</p>
-                  <ul className="space-y-1.5">
-                    {actions.map((ac, i) => {
-                      const area = etiquetaDaAcao(ac)
-                      return (
-                        <li key={ac.id || i} className={`text-sm flex items-start gap-2 ${ac.done ? 'line-through text-rl-muted' : 'text-rl-text'}`}>
-                          <span className={`mt-0.5 w-2 h-2 rounded-full shrink-0 ${ac.done ? 'bg-rl-green' : 'bg-rl-gold'}`} />
-                          <span>{ac.title}{ac.owner && <span className="text-rl-muted"> · {ac.owner}</span>}{ac.due_date && <span className="text-rl-muted"> · {fmtDate(ac.due_date)}</span>}{area && <span className="text-rl-muted"> · {area.label}</span>}</span>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </div>
-              )}
-              {a.notes && <div><p className="text-2xs font-semibold text-rl-muted mb-1">{t('portal.atas.observacoes')}</p><PreText text={a.notes} /></div>}
               {a.recording_url && <ExtLink href={a.recording_url} className="text-xs">{t('portal.atas.gravacao')}</ExtLink>}
             </div>
-          </Details>
+          </ComIndice>
         )
-      })}
-    </div>
+      }}
+    </Leitor>
   )
 }
 
@@ -664,9 +616,6 @@ function Anexos({ data, projectId, token }) {
 }
 
 // ─── Interativos (usam a sessão do portal nas próprias APIs) ─────────────────
-function Aprovacao({ projectId, token, level }) {
-  return <AprovacaoView auth={{ portal: token, projectId }} readOnly={level !== 'edit'} embedded />
-}
 function Criativos({ projectId, token }) {
   return <CriativosTool auth={{ projectId, portal: token }} embedded />
 }
@@ -674,19 +623,24 @@ function Criativos({ projectId, token }) {
 // ─── Dispatcher ──────────────────────────────────────────────────────────────
 const RENDERERS = {
   dados: Dados, kickoff: Kickoff, produtos: Produtos, icp: Personas, oferta: Oferta, roi: Roi,
-  campaign: Campanhas, debriefing: Debriefing, lpcentral: LPCentral, landingpage: LandingPages,
+  campaign: Campanhas, lpcentral: LPCentral, landingpage: LandingPages,
   googleads: GoogleAds, metalab: MetaLab, estrategiav2: Estrategia, resultados: PortalResultados,
-  nps: Nps, atas: Atas, links: Links, anexos: Anexos,
-  aprovacao: Aprovacao, criativos: Criativos, calls: CallsAnalise, metodologia: MetodologiaEditor, extensao: PortalExtensao,
+  nps: Nps, atas: Atas, links: Links, anexos: Anexos, otimizacoes: PortalOtimizacoes, tarefas: PortalTarefas,
+  criativos: Criativos, calls: CallsAnalise, metodologia: MetodologiaEditor, extensao: PortalExtensao,
 }
 
-export default function PortalModule({ moduleId, label, data, projectId, token, level }) {
+// Telas que já trazem o próprio título
+const COM_TITULO = new Set(['otimizacoes', 'tarefas'])
+
+// `modules` = os dados de todos os módulos liberados (um renderizador pode ler o vizinho, ex.: os
+// Resultados leem o plano da Calculadora de ROI); `dash` = linhas do dashboard, quando a chave as tem.
+export default function PortalModule({ moduleId, label, data, modules, dash, project, projectId, token, level }) {
   const { t } = useI18n()
   const R = RENDERERS[moduleId]
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-bold text-rl-text px-1">{label}</h2>
-      {R ? <R data={data} projectId={projectId} token={token} level={level} /> : <Empty text={t('portal.moduloIndisponivel')} />}
+      {!COM_TITULO.has(moduleId) && <h2 className="text-lg font-bold text-rl-text px-1">{label}</h2>}
+      {R ? <R data={data} modules={modules} dash={dash} project={project} projectId={projectId} token={token} level={level} /> : <Empty text={t('portal.moduloIndisponivel')} />}
     </div>
   )
 }

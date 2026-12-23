@@ -55,6 +55,14 @@ export default {
     pilar: 'Pillar: {nome}',
     analise: 'Analysis',
   },
+  leitor: {
+    briefing: 'Briefing',
+    perfil: 'Profile',
+    estrutura: 'Structure',
+    anuncios: 'Ads',
+    palavras: 'Keywords',
+    semTexto: 'No text yet.',
+  },
   produtos: {
     vazio: 'No products or services registered.',
     semNome: 'Untitled',

@@ -24,6 +24,7 @@ import { getUser, hmacHex, json, jsonErr, msg, sb, serviceKey, lerPaginado } fro
 import { tokenDashPortal } from './_dash_token.js'
 import { passosPublicos } from './_ata_publica.js'
 import { sanitizePermissions } from '../src/lib/portalModules.js'
+import { dependeDoCliente } from '../src/lib/tiposTarefa.js'
 import { sanitizePlan } from './campanhas-public.js'
 import { SESSION_TTL_MS, safeEq, hashVersion, isExpired, signSession, readPortalSession, podeGerirProjeto as canManage } from './_portal_auth.js'
 
@@ -101,7 +102,7 @@ async function recordAttempt(projectId, ip) {
 const DADOS_COLS = [
   'company_name', 'business_type', 'segmento', 'responsible_name', 'responsible_role',
   'other_people', 'services', 'services_data', 'competitors', 'digital_maturity',
-  'has_sales_team', 'logo_url', 'dashboard_url', 'created_at',
+  'has_sales_team', 'logo_url', 'dashboard_url', 'created_at', 'client_since',
 ]
 
 // ─── Dashboard de tráfego (contas vinculadas ao projeto) ─────────────────────
@@ -181,9 +182,55 @@ async function carregarDashboard(id) {
   return { contas: out, periodo: { de: j.ini, ate: j.hoje, anteriorDe: j.antIni, anteriorAte: j.antFim } }
 }
 
+// Uma leitura das contas por pedido, dividida entre os módulos que precisam delas.
+const dashDe = (id, row) => (row._dash ||= carregarDashboard(id))
+const diasAtras = (n) => diaSP(new Date(Date.now() - n * 86400000))
+
+// "O que mudou nas campanhas" (tela Otimizações do Modo Apresentação). A conta é feita no navegador
+// (src/lib/otimizacoesLeigo.js), então a chave recebe o link de leitura de cada conta (o mesmo token
+// do módulo Dashboard) e as otimizações que o time registrou nos últimos 60 dias, sem as anotações.
+async function carregarOtimizacoes(id, row) {
+  const [dash, reg] = await Promise.all([
+    dashDe(id, row),
+    sb(`/projeto_otimizacoes?project_id=eq.${enc(id)}&tipo=eq.otimizacao&data=gte.${diasAtras(60)}&select=tipo,data,canal,campanha,acao,motivo,resultado&order=data.desc`),
+  ])
+  return {
+    contas: (dash.contas || []).map(({ conta, canal, token }) => ({ conta, canal, token })),
+    registradas: Array.isArray(reg.data) ? reg.data : [],
+  }
+}
+
+// "Tarefas e entregas" (tela Tarefas do Modo Apresentação): tarefas de topo das pastas do cliente,
+// abertas e concluídas nos últimos 30 dias. Fora: arquivadas, lista pessoal, lista ou pasta arquivada.
+// Só sai o que a tela mostra: título, datas, nomes dos responsáveis e se a tarefa espera o cliente.
+async function carregarTarefas(id) {
+  const base = `/tarefas_itens?select=id,titulo,status_tipo,data_vencimento,data_conclusao,responsaveis,responsaveis_extra,departamento,tags,lista:tarefas_listas!inner(pasta:tarefas_pastas!inner(project_id))`
+    + `&lista.pasta.project_id=eq.${enc(id)}&lista.pasta.arquivada=is.false&lista.arquivada=is.false&lista.dono_id=is.null`
+    + '&arquivada=is.false&parent_id=is.null&privada_de=is.null'
+  const [a, c] = await Promise.all([
+    sb(`${base}&status_tipo=neq.closed&order=data_vencimento.asc.nullslast&limit=500`),
+    sb(`${base}&status_tipo=eq.closed&data_conclusao=gte.${diasAtras(30)}T00:00:00-03:00&order=data_conclusao.desc&limit=500`),
+  ])
+  if (!a.ok || !c.ok) throw new Error('falha ao ler as tarefas')
+  const uids = [...new Set([...a.data, ...c.data].flatMap((t) => t.responsaveis || []))]
+  const nomePorId = new Map()
+  if (uids.length) {
+    const { data } = await sb(`/profiles?id=in.(${uids.join(',')})&select=id,name`)
+    for (const p of Array.isArray(data) ? data : []) nomePorId.set(p.id, p.name)
+  }
+  const limpar = (t) => ({
+    id: t.id, titulo: t.titulo, status_tipo: t.status_tipo, data_vencimento: t.data_vencimento, data_conclusao: t.data_conclusao,
+    doCliente: dependeDoCliente(t, nomePorId),
+    resp: [...(t.responsaveis || []).map((u) => nomePorId.get(u)), ...(t.responsaveis_extra || []).map((e) => e?.nome)].filter(Boolean).join(', '),
+  })
+  return { abertas: a.data.map(limpar), concluidas: c.data.map(limpar) }
+}
+
 const LOADERS = {
   dados: async (id, row) => Object.fromEntries(DADOS_COLS.map((c) => [c, row[c] ?? null])),
-  dashboard: async (id) => carregarDashboard(id),
+  dashboard: async (id, row) => dashDe(id, row),
+  otimizacoes: carregarOtimizacoes,
+  tarefas: carregarTarefas,
   kickoff: async (id, row) => row.kickoff ?? null,
   // debriefing: a Central de anúncios do portal busca o que precisa nas APIs de aprovação
   // (api/anuncios-aprovacao.js e api/copy-aprovacao.js), que só devolvem o que o cliente vê.
@@ -243,7 +290,7 @@ const LOADERS = {
   },
   atas: async (id) => {
     // só as colunas que o cliente vê: `ia` traz as mudanças de cadastro que a IA notou, que são do time
-    const { data } = await sb(`/meeting_minutes?project_id=eq.${enc(id)}&select=id,title,meeting_date,recording_url,attendees,template,next_actions,notes,created_at&order=created_at.desc`)
+    const { data } = await sb(`/meeting_minutes?project_id=eq.${enc(id)}&select=id,title,meeting_date,recording_url,attendees,template,next_actions,notes,created_at&order=meeting_date.desc.nullslast,created_at.desc`)
     return (Array.isArray(data) ? data : []).map((a) => ({ ...a, next_actions: passosPublicos(a.next_actions) }))
   },
   anexos: async (id) => {

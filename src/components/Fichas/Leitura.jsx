@@ -7,15 +7,16 @@ import { corpoEditado, corpoParaEditar, doresDoCorpo, paraLeitura, paresDoCorpo,
 import MarkdownView from '../Editor/MarkdownView'
 import { Rodape } from './Respostas'
 
-function ComIndice({ titulos, seletor, children }) {
+// `--leitura-topo`: altura do que fica preso acima do texto (o portal tem cabeçalho fixo; o backoffice, não).
+export function ComIndice({ titulos, seletor, children }) {
   const { t } = useI18n()
   const ref = useRef(null)
   const ir = (i) => ref.current?.querySelectorAll(seletor)[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   return (
     <div className="grid gap-8 lg:max-xl:grid-cols-[minmax(0,1fr)_170px] min-[1400px]:grid-cols-[minmax(0,1fr)_170px] items-start">
-      <div ref={ref} className="min-w-0 max-w-[72ch] [&_h2]:scroll-mt-6 [&_h3]:scroll-mt-6">{children}</div>
+      <div ref={ref} className="min-w-0 max-w-[72ch] [&_h1]:scroll-mt-[var(--leitura-topo,1.5rem)] [&_h2]:scroll-mt-[var(--leitura-topo,1.5rem)] [&_h3]:scroll-mt-[var(--leitura-topo,1.5rem)]">{children}</div>
       {titulos.length > 1 && (
-        <nav aria-label={t('fichas.secoes')} className="hidden lg:max-xl:block min-[1400px]:block sticky top-6 border-l border-rl-border">
+        <nav aria-label={t('fichas.secoes')} className="hidden lg:max-xl:block min-[1400px]:block sticky top-[var(--leitura-topo,1.5rem)] border-l border-rl-border">
           {titulos.map((x, i) => (
             <button key={i} type="button" onClick={() => ir(i)} className="block w-full text-left text-xs text-rl-muted hover:text-rl-text pl-3 py-1.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-rl-purple">{x}</button>
           ))}
@@ -28,8 +29,10 @@ function ComIndice({ titulos, seletor, children }) {
 export function LeituraBriefing({ texto }) {
   // o emoji do título fica no texto gravado (PDF e portal); na tela os títulos vão limpos
   const limpo = texto.replace(/^(#{1,6}\s+)[^\p{L}\d\n]+/gmu, '$1')
-  const titulos = [...limpo.matchAll(/^##\s+(.+)$/gm)].map((m) => m[1].replaceAll('*', ''))
-  return <ComIndice titulos={titulos} seletor="h2"><MarkdownView content={limpo} codigo={false} /></ComIndice>
+  // o briefing é escrito com "##"; texto só com "#" (as ofertas, lidas no portal) usa esse nível no índice
+  const nivel = /^##\s/m.test(limpo) ? 2 : 1
+  const titulos = [...limpo.matchAll(nivel === 2 ? /^##\s+(.+)$/gm : /^#\s+(.+)$/gm)].map((m) => m[1].replaceAll('*', ''))
+  return <ComIndice titulos={titulos} seletor={`h${nivel}`}><MarkdownView content={limpo} codigo={false} /></ComIndice>
 }
 
 /** Sem `onSalvar` é só leitura (texto chegando da IA). `onSalvar(antes, depois)`: perfil inteiro. */
@@ -45,7 +48,7 @@ export function LeituraPerfil({ texto, onSalvar, onCopiar }) {
           const aberta = edicao?.i === s.i
           const titulo = s.titulo || t('fichas.inicio')
           return (
-            <section key={s.i} data-secao className="scroll-mt-6">
+            <section key={s.i} data-secao className="scroll-mt-[var(--leitura-topo,1.5rem)]">
               <div className="flex items-center gap-1 mb-2">
                 <h3 className="text-base font-semibold text-rl-text mr-1">{titulo}</h3>
                 {onSalvar && !aberta && (

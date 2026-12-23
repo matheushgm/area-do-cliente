@@ -925,6 +925,44 @@ mas o portal ainda só renderiza leitura, o botão fica desabilitado "em breve")
 - **`copyParaCliente` sem diferenciar maiúscula (2026-11-22):** os roteiros de 17/11 trazem
   "**Gancho:**" e o cabeçalho do time (Quem, Quando, tabela) aparecia para o cliente, também no link
   `/aprovacao-copy/:token`.
+- **Telas do Modo Apresentação no portal (2026-12-23, pedido do Matheus).** O Modo Apresentação tem três telas; a de
+  Resultados o portal já tinha (Dashboard + Resultados), então entraram as outras duas, como módulos só de leitura que
+  não são seção do ClientProfile: **`otimizacoes`** ("O que mudou nas campanhas") e **`tarefas`** ("Tarefas e entregas").
+  As telas são as mesmas do backoffice: `src/components/ModoApresentacao/Telas.jsx` (`TelaOtimizacoes`, `TelaTarefas`,
+  `usePeriodo`; sem AppContext nem supabase), montadas pelo `ModoApresentacao.jsx` com o login do time e pelo
+  `src/components/Portal/PortalApresentacao.jsx` com a sessão do portal. **Mexeu numa tela, mudou nos dois lugares.**
+  No portal não há "Outro período" (`semOutro`) nem os botões de criar tarefa.
+  - `otimizacoes` (loader `carregarOtimizacoes`): as otimizações registradas pelo time nos últimos 60 dias (sem as
+    anotações) e, por conta, o **link de leitura do dashboard** (o mesmo token de 24 h do módulo Dashboard), porque a
+    conta do que mudou roda no navegador (`otimizacoesLeigo.js` usa `src/i18n`). Liberar este módulo entrega as linhas
+    das contas mesmo sem o Dashboard. O log do Meta vem de `api/meta-activities.js`, que com `&projectId=` aceita a
+    sessão do portal (exige `otimizacoes` na chave, só lê contas visíveis do projeto e não devolve o autor da mudança).
+    Self-check: `node scripts/portal_atividades.check.mjs`.
+  - `tarefas` (loader `carregarTarefas`): tarefas de topo das pastas do cliente, abertas (até 500) e concluídas nos
+    últimos 30 dias, sem arquivadas, lista pessoal nem lista/pasta arquivada. Só saem título, datas, nomes dos
+    responsáveis e `doCliente` (`dependeDoCliente`, que mudou para `src/lib/tiposTarefa.js` porque a API também usa).
+  - `usePortalDash` (`src/hooks/usePortalDados.js`): linhas do dashboard dos últimos 95 dias, lidas por
+    `/api/dash-public` só quando o cliente abre "O que mudou" ou Resultados; mesmo formato do `dash` do backoffice.
+- **Resultados do portal = telas do backoffice (2026-12-23).** `PortalResultados.jsx` monta `B2BView` / `B2CView` com
+  `readOnly` (sem lançar, sem "Puxar da API", sem o link do formulário): funil do mês, tabela API · Lançado ·
+  Calculado, evolução, visão anual e por loja. O Plano × Realizado só aparece se a chave também tem `roi`; o Meta ×
+  Google, se tem `dashboard` ou `otimizacoes` (que trazem o link das contas) e o mês está dentro dos 95 dias
+  (`dash.desde`). **Mexeu no Resultados do backoffice, confira com `readOnly`.**
+- **Revisão do portal contra as telas redesenhadas (2026-12-23):** Dados mostra o escopo contratado
+  (`escopoDoProjeto`: grupos, quantidade e período) e "cliente desde" por `client_since`; Produto e Personas usam
+  `LeituraBriefing` / `LeituraPerfil` (`Fichas/Leitura.jsx`); atas pela data da reunião. Corrigidos: ROI desejado em %
+  (saía "100x") e o concorrente da Estratégia (saía "true" no lugar do texto de comunicação). Saíram do `PortalModule`
+  os renderizadores `Debriefing` e `Aprovacao`, que não eram mais alcançados. **Não feito:** Central de LPs (a etapa
+  nova depende do tráfego, que o portal não recebe), Kickoff (funis recomendados), wireframe das LPs geradas, Lab.
+  Meta (fases que cabem na verba), metas de 3 meses da Estratégia e resumo do NPS.
+- **Leitor dos textos longos (2026-12-23, pedido do Matheus).** Produto / Serviço, Personas, Oferta, Landing pages (IA),
+  Google Ads e Atas deixaram de ser cartões empilhados com accordion: `src/components/Portal/PortalLeitor.jsx` (`Leitor`
+  = lista de itens + um documento aberto, no modelo das fichas do backoffice; `Abas`; `Linhas` = pergunta à esquerda e
+  resposta à direita; `Secao`). O item aberto vai na URL (`?item=`). O texto usa `LeituraBriefing` / `LeituraPerfil` /
+  `ComIndice` de `Fichas/Leitura.jsx`, com o índice das seções ao lado; a variável CSS `--leitura-topo` diz a altura do
+  cabeçalho fixo (5rem no portal; sem ela, o valor do backoffice). **Texto longo novo no portal entra no `Leitor`, não
+  em `Details`** (que ficou só para anexo recolhido, como a transcrição das calls). O Meta × Google dos Resultados
+  perdeu a "proporção de ouro" e a recomendação de mover verba (o cliente vê a tela): mostra só o fato do mês.
 - **Análise de calls de vendas (módulo `calls`, 2026-12-10, em construção; plano e decisões em
   `docs/PLANO-analise-calls-portal.md`).** Porta do motor do sales-coach-ai (que continua no ar, à parte). O
   cliente manda a transcrição de uma call, a IA (`claude-sonnet-5-5`, structured outputs) dá nota 0–10 por critério

@@ -1,10 +1,13 @@
-import { getUser, idiomaDe, jsonErr, msg } from './_http.js'
+import { getUser, idiomaDe, jsonErr, msg, sb } from './_http.js'
+import { readPortalSession } from './_portal_auth.js'
 // Edge function: lê o LOG DE ATIVIDADES do Meta (o que realmente mudou na conta:
 // pausas, anúncios/campanhas criados, orçamento, público) e devolve já traduzido
 // em itens { data, cat, texto, nivel, autor }, nas mesmas categorias da aba
 // "Otimizações" do Modo Apresentação (src/lib/otimizacoesLeigo.js).
 //
 // GET ?accounts=Nome1|Nome2&since=AAAA-MM-DD&until=AAAA-MM-DD  (login obrigatório)
+// Com `&projectId=` vale a sessão do portal do cliente (módulo `otimizacoes` liberado na chave):
+// só as contas visíveis vinculadas àquele projeto são lidas, e o nome de quem fez a mudança não sai.
 // Tokens no servidor: META_TOKEN (+ META_TOKEN_CICAL / META_TOKENS_EXTRA).
 //
 // No log do Meta os níveis vêm com nome trocado: object_type CAMPAIGN_GROUP =
@@ -148,11 +151,20 @@ export default async function handler(req) {
   ].filter(Boolean)
   if (!tokens.length) return jsonErr(msg(req, { pt: 'Indisponível: META_TOKEN não configurada na Vercel.', en: 'Unavailable: META_TOKEN is not set in Vercel.' }), 503)
 
-  const auth = await getUser(req)
-  if (!auth.ok) return jsonErr(auth.message, 401)
-
   const url = new URL(req.url)
-  const names = (url.searchParams.get('accounts') || '').split('|').map((s) => s.trim()).filter(Boolean)
+  let names = (url.searchParams.get('accounts') || '').split('|').map((s) => s.trim()).filter(Boolean)
+  const projectId = url.searchParams.get('projectId')
+  if (projectId) {
+    const sess = await readPortalSession(req, projectId)
+    if (!sess.ok) return jsonErr(sess.message, sess.status)
+    if (!sess.permissions.otimizacoes) return jsonErr(msg(req, { pt: 'Sem acesso.', en: 'Access denied.' }), 403)
+    const { data } = await sb(`/dashboard_accounts?project_id=eq.${encodeURIComponent(sess.projectId)}&select=account_name,hidden`)
+    const doProjeto = new Set((Array.isArray(data) ? data : []).filter((c) => !c.hidden).map((c) => c.account_name))
+    names = names.filter((n) => doProjeto.has(n))
+  } else {
+    const auth = await getUser(req)
+    if (!auth.ok) return jsonErr(auth.message, 401)
+  }
   const since = url.searchParams.get('since') || ''
   const until = url.searchParams.get('until') || ''
   if (!names.length) return jsonErr(msg(req, { pt: 'Informe ?accounts=Nome1|Nome2.', en: 'Provide ?accounts=Name1|Name2.' }), 400)
@@ -179,7 +191,7 @@ export default async function handler(req) {
     try {
       const ev = await pullAccount(hit.actId, hit.token, since, until)
       accounts.push(name)
-      for (const i of traduzir(ev, idiomaDe(req) === 'en')) itens.push({ ...i, conta: name })
+      for (const i of traduzir(ev, idiomaDe(req) === 'en')) itens.push({ ...i, conta: name, ...(projectId ? { autor: undefined } : {}) })
     } catch (e) {
       warnings.push(`${name}: ${e.message}`)
     }

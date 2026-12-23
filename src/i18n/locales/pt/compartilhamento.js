@@ -53,6 +53,8 @@ export default {
   // Por id de PORTAL_MODULES (src/lib/portalModules.js)
   modulos: {
     dashboard: 'Dashboard de tráfego',
+    otimizacoes: 'O que mudou nas campanhas',
+    tarefas: 'Tarefas e entregas',
     solicitacoes: 'Solicitações',
     dados: 'Dados do Cliente',
     kickoff: 'Kickoff',

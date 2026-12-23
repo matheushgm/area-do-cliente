@@ -1,7 +1,9 @@
 // Dados do portal que mais de uma tela usa (o Início e o próprio módulo): a Central de
 // anúncios e as Solicitações. Ficam no Portal.jsx para trocar de aba sem buscar de novo.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { portalCentral, portalPedidos } from '../lib/portal'
+import { portalCentral, portalPedidos, portalDashLinhas } from '../lib/portal'
+import { addDays } from '../lib/dashboardData'
+import { hojeISO } from '../lib/atividadesCarga'
 import { montarCentral } from '../lib/portalCentral'
 
 export function usePortalCentral(projectId, token, ligado) {
@@ -41,4 +43,31 @@ export function usePortalPedidos(projectId, token, ligado) {
   }, [projectId, token, ligado])
   useEffect(() => { recarregar() }, [recarregar])
   return { pedidos: dados?.pedidos || [], podePedir: !!dados?.podePedir, prazos: dados?.prazos || {}, empresa: dados?.empresa || '', carregando: carregando || (ligado && !dados && !erro), erro, recarregar }
+}
+
+// Linhas do dashboard das contas do projeto, no formato do `dash` do backoffice ({ raw, accounts,
+// loading }): alimenta "O que mudou nas campanhas" e o Meta × Google dos Resultados. Só os últimos
+// DIAS_DASH dias (cobre 30 dias contra os 30 anteriores e os dois meses fechados); `desde` avisa a
+// tela de onde os dados começam. Só busca depois que uma tela pede (`ligado`), e fica na memória.
+const DIAS_DASH = 95
+export function usePortalDash(contas, projectId, ligado) {
+  const [pedido, setPedido] = useState(false)
+  useEffect(() => { if (ligado) setPedido(true) }, [ligado])
+  const [estado, setEstado] = useState({ raw: { meta: [], google: [] }, chave: '' })
+  const chave = pedido || ligado ? (contas || []).map((c) => `${c.canal}|${c.conta}`).join('\n') : ''
+  useEffect(() => {
+    if (!chave) return undefined
+    let cancel = false
+    // conta que falha não esconde as outras
+    Promise.all(contas.map((c) => portalDashLinhas(c, DIAS_DASH).catch(() => []).then((linhas) => ({ canal: c.canal, linhas }))))
+      .then((partes) => {
+        if (cancel) return
+        const raw = { meta: [], google: [] }
+        for (const p of partes) raw[p.canal]?.push(...p.linhas)
+        setEstado({ raw, chave })
+      })
+    return () => { cancel = true }
+  }, [chave]) // eslint-disable-line react-hooks/exhaustive-deps
+  const accounts = useMemo(() => Object.fromEntries((contas || []).map((c) => [c.conta, { projectId }])), [contas, projectId])
+  return { raw: estado.raw, loading: !!chave && estado.chave !== chave, accounts, desde: addDays(hojeISO(), -DIAS_DASH) }
 }

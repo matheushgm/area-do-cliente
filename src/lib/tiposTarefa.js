@@ -33,3 +33,16 @@ export function pessoaDoDepartamento(squad, departamento) {
   const asg = squad?.department_assignments || {}
   return asg[departamento] || asg[DEPARTAMENTO_ALIAS_SQUAD[departamento]] || null
 }
+
+const ehCliente = (v) => String(v || '').trim().toLowerCase() === 'cliente'
+
+/**
+ * Tarefa aguardando o cliente: responsável é o usuário "Cliente" (perfil ou
+ * usuário do ClickUp sem perfil), ou departamento "Cliente", ou tag "cliente".
+ * `nomePorId` traduz os ids de perfil em responsaveis para nomes.
+ */
+export const dependeDoCliente = (t, nomePorId = new Map()) =>
+  (t.responsaveis || []).some((id) => ehCliente(nomePorId.get(id)))
+  || (t.responsaveis_extra || []).some((x) => ehCliente(x?.nome))
+  || (t.departamento || []).some(ehCliente)
+  || (t.tags || []).some(ehCliente)
