@@ -79,7 +79,7 @@ const fmtInt = n => Number(n || 0).toLocaleString(localeAtual())
 // custos calculados. O lançamento abre numa linha logo abaixo da linha editada.
 // `cobrarLancamento`: destaca "Lançar vendas" onde já há investimento e nenhuma venda (nas
 // semanas; no diário, dia sem venda é comum e o destaque viraria ruído).
-function TabelaPeriodos({ linhas, editando, onEditar, onSalvar, onCancelar, totais, cobrarLancamento = false }) {
+function TabelaPeriodos({ linhas, editando, onEditar, onSalvar, onCancelar, totais, cobrarLancamento = false, readOnly = false }) {
   const { t } = useI18n()
   const cel = 'px-3 py-2 text-right tabular-nums'
   const per = (d, q) => (d?.investido > 0 && q > 0 ? fmtMoney(d.investido / q) : '—')
@@ -125,7 +125,7 @@ function TabelaPeriodos({ linhas, editando, onEditar, onSalvar, onCancelar, tota
                     <td colSpan={7} className="px-3 py-2 text-xs text-rl-muted">{futuro ? '' : t('resultados.semDados')}</td>
                   )}
                   <td className="px-3 py-1.5 text-right whitespace-nowrap">
-                    {futuro ? null : semLancamento ? (
+                    {futuro || readOnly ? null : semLancamento ? (
                       <button onClick={() => onEditar(key)} className="inline-flex items-center gap-1 text-xs font-semibold text-rl-purple bg-rl-purple/10 hover:bg-rl-purple/15 px-2.5 py-1 rounded-lg">
                         <Plus size={12} /> {t('resultados.acoes.lancarVendas')}
                       </button>
@@ -177,7 +177,8 @@ const normalize = data => ({
 })
 
 // ─── B2C View ─────────────────────────────────────────────────────────────────
-export default function B2CView({ resultados, onUpdate, clientShareToken, getOrCreateShareToken, companyName, roiCalc, dash, projectId }) {
+// `readOnly` e `dash` opcional: como no B2BView (portal do cliente).
+export default function B2CView({ resultados, onUpdate, clientShareToken, getOrCreateShareToken, companyName, roiCalc, dash, projectId, readOnly = false }) {
   const today = new Date()
   const [year, setYear]     = useState(today.getFullYear())
   const [month, setMonth]   = useState(today.getMonth())
@@ -354,13 +355,15 @@ export default function B2CView({ resultados, onUpdate, clientShareToken, getOrC
         <MonthNav year={year} month={month} setYear={setYear} setMonth={setMonth} />
 
         <div className="flex items-center gap-2 flex-wrap">
-          <AutofillButton
-            projectId={projectId}
-            year={year}
-            month={month}
-            onFilled={onUpdate}
-          />
-          {(clientShareToken || getOrCreateShareToken) && (
+          {!readOnly && (
+            <AutofillButton
+              projectId={projectId}
+              year={year}
+              month={month}
+              onFilled={onUpdate}
+            />
+          )}
+          {!readOnly && (clientShareToken || getOrCreateShareToken) && (
             <button
               onClick={copyLink}
               className={`btn-secondary ${copied ? 'bg-rl-green/10 border-rl-green/30 text-rl-green' : ''}`}
@@ -424,6 +427,7 @@ export default function B2CView({ resultados, onUpdate, clientShareToken, getOrC
             onSalvar={(day, data) => saveDay(day, data)}
             onCancelar={() => setEditing(null)}
             totais={dailyTotals}
+            readOnly={readOnly}
           />
         )}
 
@@ -442,6 +446,7 @@ export default function B2CView({ resultados, onUpdate, clientShareToken, getOrC
             onSalvar={(idx, data) => saveWeek(idx + 1, data)}
             onCancelar={() => setEditingWeek(null)}
             totais={weeklyTotals}
+            readOnly={readOnly}
           />
         )}
 
@@ -464,6 +469,7 @@ export default function B2CView({ resultados, onUpdate, clientShareToken, getOrC
             onSaveDay={saveUnidadesDay}
             weekData={unitWeekData}
             onSaveWeek={saveUnidadesWeek}
+            readOnly={readOnly}
           />
         )}
       </div>
@@ -512,15 +518,17 @@ export default function B2CView({ resultados, onUpdate, clientShareToken, getOrC
             receita: totaisMes.valorVendas,
           }}
         />
-        <div className="lg:col-span-2">
-          <ComparativoCanais
-            dash={dash}
-            projectId={projectId}
-            year={year}
-            month={month}
-            monthLabel={`${nomeMes(month)} ${year}`}
-          />
-        </div>
+        {dash && !(dash.desde > `${monthKey}-01`) && (
+          <div className="lg:col-span-2">
+            <ComparativoCanais
+              dash={dash}
+              projectId={projectId}
+              year={year}
+              month={month}
+              monthLabel={`${nomeMes(month)} ${year}`}
+            />
+          </div>
+        )}
       </div>
     </div>
   )

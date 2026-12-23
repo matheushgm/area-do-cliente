@@ -10,6 +10,11 @@ export const PORTAL_MODULES = [
   // `dashboard` não é seção do ClientProfile: são as contas do Dashboard de Tráfego
   // vinculadas ao projeto (dashboard_accounts.project_id).
   { id: 'dashboard',   label: 'Dashboard de tráfego' },
+  // As duas telas do Modo Apresentação que o portal não tinha (a de Resultados já é o Dashboard +
+  // Resultados). Não são seções do ClientProfile. `otimizacoes` entrega também o link de leitura
+  // das contas de anúncio do projeto (o mesmo do Dashboard): a conta do que mudou é feita no navegador.
+  { id: 'otimizacoes', label: 'O que mudou nas campanhas' },
+  { id: 'tarefas',     label: 'Tarefas e entregas' },
   // Central de anúncios: no portal junta a aprovação de roteiros, imagens e vídeos.
   // `edit` = aprova e reprova ali mesmo (a chave antiga `aprovacao: 'edit'` também vale).
   { id: 'debriefing',  label: 'Central de anúncios', levels: ['none', 'view', 'edit'], editLabel: 'Aprovar' },

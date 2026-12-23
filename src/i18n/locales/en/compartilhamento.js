@@ -51,6 +51,8 @@ export default {
   niveis: { none: 'No access', view: 'View', edit: 'Edit' },
   modulos: {
     dashboard: 'Traffic dashboard',
+    otimizacoes: 'What changed in the campaigns',
+    tarefas: 'Tasks and deliveries',
     solicitacoes: 'Requests',
     dados: 'Client Details',
     kickoff: 'Kickoff',

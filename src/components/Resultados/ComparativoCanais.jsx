@@ -8,7 +8,7 @@
 
 import { Lightbulb } from 'lucide-react'
 import { CFG, num, fmtDate, inRange } from '../../lib/dashboardData'
-import { fmtMoney, fmtMoneyShort, getDaysInMonth } from './resultadosHelpers'
+import { fmtMoney, getDaysInMonth } from './resultadosHelpers'
 import { useI18n, localeAtual } from '../../i18n'
 
 const fmtInt = n => Number(n || 0).toLocaleString(localeAtual())
@@ -108,8 +108,8 @@ function RatioBar({ label, metaPct }) {
   )
 }
 
-// Participação atual na verba — usada sozinha quando não dá pra calcular a
-// proporção de ouro (algum canal sem conversão no mês).
+// Participação atual na verba. A "proporção de ouro" (divisão ideal + quanto mover de um canal para o
+// outro) saiu em 23/12/2026: o cliente vê esta tela no portal e a conta era uma extrapolação.
 function SplitBar({ data, totalSpend }) {
   const { t } = useI18n()
   const metaPct = totalSpend > 0 ? (data.meta.spend / totalSpend) * 100 : 0
@@ -121,82 +121,7 @@ function SplitBar({ data, totalSpend }) {
   )
 }
 
-// ─── Proporção de ouro ────────────────────────────────────────────────────────
-// Divisão ideal da verba entre os canais para maximizar conversões, assumindo
-// retorno decrescente (conversões ∝ √verba — dobrar o gasto não dobra o
-// resultado). Nesse modelo, a alocação ótima é proporcional a conv²/gasto,
-// que equivale a volume (conversões) × eficiência (1/CPA).
-function GoldenSplit({ data, totalSpend }) {
-  const { t } = useI18n()
-  const m = data.meta, g = data.google
-
-  const wMeta   = (m.conv * m.conv) / m.spend
-  const wGoogle = (g.conv * g.conv) / g.spend
-  const idealMeta = wMeta / (wMeta + wGoogle)
-  const curMeta   = m.spend / totalSpend
-  const diffPp    = (idealMeta - curMeta) * 100
-
-  // Projeção de conversões na divisão ideal (mesmo modelo √).
-  const sM = idealMeta * totalSpend
-  const sG = totalSpend - sM
-  const projected = m.conv * Math.sqrt(sM / m.spend) + g.conv * Math.sqrt(sG / g.spend)
-  const gain = projected - (m.conv + g.conv)
-  const move = Math.abs(idealMeta - curMeta) * totalSpend
-
-  const nearIdeal = Math.abs(diffPp) < 5
-  const from = diffPp > 0 ? 'Google' : 'Meta'
-  const to   = diffPp > 0 ? 'Meta'   : 'Google'
-
-  // Ressalvas — recomendação é direção, não regra:
-  // (1) canal com pouca conversão no mês (amostra pequena);
-  const lows = [['Meta', m.conv], ['Google', g.conv]].filter(([, c]) => c < 10)
-  // (2) a divisão ideal levaria um canal a muito além do gasto já observado —
-  //     a curva √ é calibrada num ponto só, extrapolar 3×+ é chute (canal
-  //     pequeno de CPA ótimo, ex. busca de marca, satura bem antes disso).
-  const stretchMeta   = sM / m.spend
-  const stretchGoogle = sG / g.spend
-  const stretch = Math.max(stretchMeta, stretchGoogle)
-  const farStretch = !nearIdeal && stretch > 3
-  const stretchChannel = stretchMeta > stretchGoogle ? 'Meta' : 'Google'
-
-  // flex-1 + mt-auto na frase: barras ficam logo abaixo dos cards e a
-  // recomendação ancora no rodapé quando o card estica (h-full do grid).
-  return (
-    <div className="mt-4 flex-1 flex flex-col gap-2">
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs text-rl-muted uppercase tracking-wider">{t('resultados.canais.proporcaoOuro')}</span>
-        <span className="text-xs text-rl-muted">{t('resultados.canais.proporcaoSub')}</span>
-      </div>
-      <RatioBar label={t('resultados.canais.hoje')}  metaPct={curMeta * 100} />
-      <RatioBar label={t('resultados.canais.ideal')} metaPct={idealMeta * 100} />
-
-      <div className="flex items-start gap-2 pt-3 mt-auto border-t border-rl-border/60">
-        <Lightbulb size={14} className="text-rl-gold shrink-0 mt-0.5" />
-        <p className="text-xs text-rl-text leading-relaxed">
-          {nearIdeal ? (
-            <>{t('resultados.canais.quaseIdeal')}</>
-          ) : (
-            <>
-              {t('resultados.canais.mover')} <b>~{fmtMoneyShort(move)}</b> {t('resultados.canais.moverDe', { de: from })} <b>{to}</b> {t('resultados.canais.moverFim')}
-              {gain >= 1 && (
-                <>{t('resultados.canais.projecao')}<b>{t('resultados.canais.conversoesMes', { count: Math.round(gain) })}</b></>
-              )}.
-            </>
-          )}
-          {farStretch && (
-            <span className="text-rl-muted">{t('resultados.canais.escalar', { canal: stretchChannel, x: stretch.toFixed(0) })}</span>
-          )}
-          {lows.length > 0 && (
-            <span className="text-rl-muted">{t('resultados.canais.amostraPequena', { itens: lows.map(([n, c]) => t('resultados.canais.amostraItem', { canal: n, n: c })).join(t('resultados.canais.e')) })}</span>
-          )}
-        </p>
-      </div>
-    </div>
-  )
-}
-
-// Uma frase só com a leitura que importa pra decisão: pra onde a verba rende
-// mais. Substitui a comparação lado a lado em barras.
+// Uma frase só com a leitura do mês: qual canal converteu mais barato. Só o fato, sem recomendar verba.
 function Insight({ data }) {
   const { t } = useI18n()
   const mHas = data.meta.conv > 0
@@ -204,15 +129,14 @@ function Insight({ data }) {
 
   let text
   if (mHas && gHas) {
-    // Os dois converteram mas algum sem gasto no mês (senão o GoldenSplit teria
-    // assumido) — CPA não é comparável, melhor ficar calado que chutar.
+    // Os dois converteram mas algum sem gasto no mês: o custo não é comparável, melhor ficar calado.
     if (!(data.meta.spend > 0 && data.google.spend > 0)) return null
     const mCpa = data.meta.spend / data.meta.conv
     const gCpa = data.google.spend / data.google.conv
     const cheaperIsMeta = mCpa <= gCpa
     const cheaper   = cheaperIsMeta ? 'Meta Ads' : 'Google Ads'
     const expensive = cheaperIsMeta ? 'Google Ads' : 'Meta Ads'
-    const diff = Math.round((Math.max(mCpa, gCpa) / Math.min(mCpa, gCpa) - 1) * 100)
+    const diff = Math.round((1 - Math.min(mCpa, gCpa) / Math.max(mCpa, gCpa)) * 100)
     text = diff < 5
       ? t('resultados.canais.parecido')
       : t('resultados.canais.maisBarato', { barato: cheaper, diff, caro: expensive })
@@ -300,14 +224,8 @@ export default function ComparativoCanais({ dash, projectId, year, month, monthL
             ))}
           </div>
 
-          {data.meta.conv > 0 && data.meta.spend > 0 && data.google.conv > 0 && data.google.spend > 0 ? (
-            <GoldenSplit data={data} totalSpend={totalSpend} />
-          ) : (
-            <>
-              <SplitBar data={data} totalSpend={totalSpend} />
-              <Insight data={data} />
-            </>
-          )}
+          <SplitBar data={data} totalSpend={totalSpend} />
+          <Insight data={data} />
         </>
       )}
     </div>

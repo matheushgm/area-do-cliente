@@ -8,7 +8,7 @@ import {
   Lock, Loader2, AlertTriangle, Eye, EyeOff, LogOut, Menu, X,
   ClipboardList, Compass, Package, Users, Zap, BarChart3, CalendarDays, Megaphone,
   LayoutTemplate, Search, FlaskConical, Map, Activity, Star, NotebookPen, Link2, Paperclip,
-  CheckSquare, Sparkles, Home, LineChart, ListTodo, Mic, ListChecks, Puzzle,
+  CheckSquare, Sparkles, Home, LineChart, ListTodo, Mic, ListChecks, Puzzle, Wrench, ClipboardCheck,
 } from 'lucide-react'
 import {
   PORTAL_MODULES, portalLogin, portalData, getPortalSession, setPortalSession, centralNivel,
@@ -18,7 +18,7 @@ import PortalDashboard from '../components/Portal/PortalDashboard'
 import PortalCentral from '../components/Portal/PortalCentral'
 import PortalSolicitacoes from '../components/Portal/PortalSolicitacoes'
 import PortalInicio from '../components/Portal/PortalInicio'
-import { usePortalCentral, usePortalPedidos } from '../hooks/usePortalDados'
+import { usePortalCentral, usePortalPedidos, usePortalDash } from '../hooks/usePortalDados'
 import { useI18n } from '../i18n'
 import Modal from '../components/UI/Modal'
 
@@ -31,7 +31,7 @@ const rotuloModulo = (t, m) => {
 }
 
 const ICONS = {
-  inicio: Home, dashboard: LineChart, solicitacoes: ListTodo,
+  inicio: Home, dashboard: LineChart, otimizacoes: Wrench, tarefas: ClipboardCheck, solicitacoes: ListTodo,
   dados: ClipboardList, kickoff: Compass, produtos: Package, icp: Users, oferta: Zap,
   roi: BarChart3, campaign: CalendarDays, debriefing: Megaphone, lpcentral: LayoutTemplate,
   landingpage: LayoutTemplate, googleads: Search, metalab: FlaskConical, estrategiav2: Map,
@@ -40,7 +40,7 @@ const ICONS = {
 }
 
 // Menu em seções: o dia a dia primeiro, o material de estratégia depois.
-const DIA_A_DIA = ['inicio', 'dashboard', 'debriefing', 'solicitacoes', 'resultados', 'criativos', 'calls', 'metodologia', 'extensao']
+const DIA_A_DIA = ['inicio', 'dashboard', 'otimizacoes', 'tarefas', 'debriefing', 'solicitacoes', 'resultados', 'criativos', 'calls', 'metodologia', 'extensao']
 const TITULOS = {
   inicio: 'Início',
   dashboard: 'Dashboard de tráfego',
@@ -211,6 +211,10 @@ export default function Portal() {
 
   const central = usePortalCentral(projectId, token, !!data && !!nivelCentral)
   const pedidos = usePortalPedidos(projectId, token, !!data && !!perms.solicitacoes)
+  // Linhas do dashboard para "O que mudou" e para o Meta × Google dos Resultados: usam o link de
+  // leitura das contas, que só vem com o Dashboard ou com "O que mudou" liberados na chave.
+  const contasDash = data?.modules?.dashboard?.contas || data?.modules?.otimizacoes?.contas
+  const dash = usePortalDash(contasDash, projectId, ['otimizacoes', 'resultados'].includes(active))
   const badges = useMemo(() => ({
     debriefing: central.itens.filter((i) => i.status === 'pendente').length,
   }), [central.itens])
@@ -314,7 +318,7 @@ export default function Portal() {
               {current.id === 'solicitacoes' && <PortalSolicitacoes projectId={projectId} token={token} pedidosEstado={pedidos} />}
             </div>
           ) : (
-            <PortalModule key={current.id} moduleId={current.id} label={rotuloModulo(t, current)} data={data.modules?.[current.id]} project={data.project} projectId={projectId} token={token} level={data.permissions?.[current.id]} />
+            <PortalModule key={current.id} moduleId={current.id} label={rotuloModulo(t, current)} data={data.modules?.[current.id]} modules={data.modules} dash={contasDash?.length ? dash : null} project={data.project} projectId={projectId} token={token} level={data.permissions?.[current.id]} />
           )}
         </main>
       </div>

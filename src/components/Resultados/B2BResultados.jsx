@@ -118,7 +118,9 @@ function computeWeeklyTargets(roiCalc, numSemanas) {
 }
 
 // ─── B2B View ──────────────────────────────────────────────────────────────────
-export default function B2BView({ resultados, onUpdate, companyName, roiCalc, getOrCreateShareToken, dash, projectId }) {
+// `readOnly` (portal do cliente): sem lançar, sem puxar da API e sem o link do formulário.
+// `dash` é opcional: sem ele, ou com o mês antes de `dash.desde`, o Meta × Google não aparece.
+export default function B2BView({ resultados, onUpdate, companyName, roiCalc, getOrCreateShareToken, dash, projectId, readOnly = false }) {
   const today = new Date()
   const [year, setYear]   = useState(today.getFullYear())
   const [month, setMonth] = useState(today.getMonth())
@@ -203,13 +205,15 @@ export default function B2BView({ resultados, onUpdate, companyName, roiCalc, ge
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <MonthNav year={year} month={month} setYear={setYear} setMonth={setMonth} />
         <div className="flex items-center gap-2 flex-wrap">
-          <AutofillButton
-            projectId={projectId}
-            year={year}
-            month={month}
-            onFilled={onUpdate}
-          />
-          {getOrCreateShareToken && (
+          {!readOnly && (
+            <AutofillButton
+              projectId={projectId}
+              year={year}
+              month={month}
+              onFilled={onUpdate}
+            />
+          )}
+          {!readOnly && getOrCreateShareToken && (
             <button
               onClick={copyLink}
               className={`btn-secondary ${copied ? 'bg-rl-green/10 border-rl-green/30 text-rl-green' : ''}`}
@@ -301,7 +305,7 @@ export default function B2BView({ resultados, onUpdate, companyName, roiCalc, ge
                       <td colSpan={9} className="px-3 py-2.5 text-xs text-rl-muted">{t('resultados.tabela.semDadosSemana')}</td>
                     )}
                     <td className="px-3 py-2.5 text-right whitespace-nowrap">
-                      {semLancamento ? (
+                      {readOnly ? null : semLancamento ? (
                         <button onClick={() => setEditing(weekKey)} className="inline-flex items-center gap-1 text-xs font-semibold text-rl-purple bg-rl-purple/10 hover:bg-rl-purple/15 px-2.5 py-1 rounded-lg">
                           <Plus size={12} /> {t('resultados.acoes.lancarVendas')}
                         </button>
@@ -373,15 +377,17 @@ export default function B2BView({ resultados, onUpdate, companyName, roiCalc, ge
             receita: totals.receitaVendas,
           }}
         />
-        <div className="lg:col-span-2">
-          <ComparativoCanais
-            dash={dash}
-            projectId={projectId}
-            year={year}
-            month={month}
-            monthLabel={`${nomeMes(month)} ${year}`}
-          />
-        </div>
+        {dash && !(dash.desde > `${monthKey}-01`) && (
+          <div className="lg:col-span-2">
+            <ComparativoCanais
+              dash={dash}
+              projectId={projectId}
+              year={year}
+              month={month}
+              monthLabel={`${nomeMes(month)} ${year}`}
+            />
+          </div>
+        )}
       </div>
     </div>
   )

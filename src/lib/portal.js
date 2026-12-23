@@ -2,6 +2,7 @@
 // A lista de módulos e permissões é compartilhada com api/portal.js.
 import { apiFetch } from './api'
 import { idiomaAtual } from '../i18n'
+import { parseCSV } from './dashboardData'
 
 export { PORTAL_MODULES, PERMISSION_LEVELS, PERMISSION_LABELS, moduleLevels, centralNivel } from './portalModules.js'
 
@@ -102,4 +103,17 @@ export function portalCalls(projectId, token, action, extra = {}) {
 }
 export function portalMetodologia(projectId, token, action, extra = {}) {
   return portalFetch('/api/calls-metodologia', { token, body: { action, projectId, ...extra } })
+}
+
+// ── Telas do Modo Apresentação no portal ─────────────────────────────────────
+// Log de atividades do Meta das contas do projeto (api/meta-activities.js com a sessão do portal).
+export function portalAtividades(projectId, token, qs) {
+  return portalFetch(`/api/meta-activities?projectId=${encodeURIComponent(projectId)}&${qs}`, { token })
+}
+// Linhas de uma conta do dashboard pelo link de leitura (`conta.token`, o mesmo do viewer embutido).
+export async function portalDashLinhas({ conta, canal, token }, dias) {
+  const qs = new URLSearchParams({ cliente: conta, canal, t: token, dias: String(dias) })
+  const res = await fetch(`/api/dash-public?${qs}`, { headers: { 'X-Idioma': idiomaAtual() } })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return parseCSV(await res.text())
 }

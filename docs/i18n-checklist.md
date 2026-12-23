@@ -306,6 +306,7 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/components/ProjetoHub/ResumoHub.jsx`
 - [x] `src/components/Tarefas/TarefasDoCliente.jsx`
 - [x] `src/components/ModoApresentacao/ModoApresentacao.jsx`
+- [x] `src/components/ModoApresentacao/Telas.jsx` (novo, 23/12/2026: as telas Otimizações e Tarefas, usadas também pelo portal; namespace `apresentacao`)
 - [x] `src/components/Debriefing/PendingAdsBanner.jsx`
 - [x] `src/lib/clientSections.js`
 - [x] `src/lib/resumoProjeto.js`
@@ -498,6 +499,8 @@ páginas públicas não têm login e seguem a regra da 4.0.
 - [x] `src/components/Calls/CallsSecao.jsx` (novo: seção interna "Análise de calls", namespace `callsMetodologia`)
 - [x] `src/lib/callsMetodologiasPadrao.js` (metodologias padrão SDR e Closer; conteúdo de vendas, só em português, como os nomes de critério)
 - [x] `src/components/Portal/PortalExtensao.jsx` (novo, 10/12/2026: módulo Extensão do Chrome, namespace `portalExtensao`)
+- [x] `src/components/Portal/PortalLeitor.jsx` (novo, 23/12/2026: leitor dos textos longos do portal; textos em `portal.leitor`)
+- [x] `src/components/Portal/PortalApresentacao.jsx` (novo, 23/12/2026: módulos "O que mudou nas campanhas" e "Tarefas e entregas"; sem texto próprio, usa `apresentacao`)
 - [x] `extensao-chrome/sidepanel.js` (novo: dicionário PT/EN próprio e seletor no painel; não usa `src/i18n`)
 
 ### 4.2 Formulários do cliente

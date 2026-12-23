@@ -60,6 +60,14 @@ export default {
     pilar: 'Pilar: {nome}',
     analise: 'Análise',
   },
+  leitor: {
+    briefing: 'Briefing',
+    perfil: 'Perfil',
+    estrutura: 'Estrutura',
+    anuncios: 'Anúncios',
+    palavras: 'Palavras-chave',
+    semTexto: 'Ainda sem texto.',
+  },
   produtos: {
     vazio: 'Nenhum produto ou serviço cadastrado.',
     semNome: 'Sem nome',
