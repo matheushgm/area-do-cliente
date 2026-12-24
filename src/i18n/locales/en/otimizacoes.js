@@ -31,7 +31,7 @@ export default {
     meta_topo_gancho: 'Replace video with a weak hook',
     gravar_topo: 'Record a top-of-funnel video',
     meta_conj_remanejar: 'Move 20% of the budget to another ad set',
-    meta_conj_desligar: 'Turn off ad set and move its budget',
+    meta_conj_desligar: 'Turn off ad set',
     meta_escalar: 'Raise the budget by 20%',
     meta_ad_trocar: 'Replace creative',
     meta_ctr_baixo: 'Launch creatives: low CTR',

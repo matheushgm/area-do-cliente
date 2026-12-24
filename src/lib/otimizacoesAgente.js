@@ -6,6 +6,7 @@
 //            campanha do Google). Dentro dos guardrails (✅ PODE SOZINHO).
 //   critica  o agente não executa sem aprovação: vai para a aba Crítico. Desligar
 //            conjunto/campanha e AUMENTAR verba (o maior risco, pedido de 23/10/2026).
+//            Exceção: conjunto com um anúncio só, acima do custo de corte, é auto.
 //   manual   precisa de uma pessoa (subir criativo, investigar, criar campanha). Fica
 //            em Pendentes e o agente comenta o que falta.
 //
@@ -51,10 +52,14 @@ export function regraDaChave(chave = '') {
  */
 export function modoDoAgente(sug) {
   const regra = regraDaChave(sug?.chave)
-  const modo = MODO_POR_REGRA[regra] || 'manual'
+  let modo = MODO_POR_REGRA[regra] || 'manual'
+  // Regra do Matheus (24/12/2026): conjunto cujo único anúncio passou do custo de corte o agente
+  // desliga sozinho. Se era o único conjunto ativo, a campanha pararia: segue para aprovação.
+  if (regra === 'meta:conj_desligar' && sug.porCusto && !sug.paraCampanha) modo = 'auto'
   const c = sug?.caminho || {}
   if (modo === 'auto') {
     if (/^meta:(ad_|topo_)/.test(regra) && !c.adId) return 'manual'
+    if (regra === 'meta:conj_desligar' && !(c.adId && c.adsetId)) return 'manual'
     if (regra === 'meta:conj_remanejar' && !(sug.remanejar?.de?.adsetId && sug.remanejar?.para?.adsetId)) return 'manual'
     if (regra === 'google:camp_cpl_alto' && !(c.campaignId && c.customerId)) return 'manual'
     if (regra === 'google:negativar_termo' && !(sug.negativa?.termo && c.customerId && (c.campaignId || c.campanha))) return 'manual'

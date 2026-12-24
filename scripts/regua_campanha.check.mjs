@@ -2,6 +2,7 @@
 // Regra do Matheus (24/12/2026): a calculadora vale até a campanha converter abaixo de 2× a meta;
 // daí em diante o custo ideal é a média da campanha em 7 dias e o corte, 2× essa média.
 import assert from 'node:assert/strict'
+import { modoDoAgente } from '../src/lib/otimizacoesAgente.js'
 import { gerarSugestoesConta, reguaDeCusto } from '../public/dash-teste/vendor/playbookSugestoes.js'
 
 const regua = (...a) => { const r = reguaDeCusto(...a); return r && [r.fonte, r.valor, +(r.valor * r.fator).toFixed(2)] }
@@ -49,4 +50,19 @@ const s = rodar([...bons, ['A', 'caro', 40, 1]])[0]
 assert.match(s.titulo, /média da campanha R\$/)
 assert.match(s.contexto, /abaixo do máximo da calculadora/)
 assert.ok(!/undefined|NaN/.test(JSON.stringify(s)))
+
+// Conjunto com um anúncio só, acima do corte: desliga o conjunto (regra de 24/12/2026)
+const conjs = (ads, extra) => gerarSugestoesConta({ meta: linhas(ads, extra), metas: { cpl: 30 }, conta: 'Colégio X' })
+  .filter((x) => /^meta:(conj_desligar|ad_trocar):/.test(x.chave))
+  .map((x) => [x.chave.split(':')[1], x.caminho.conjunto, x.destino?.nome || null, modoDoAgente(x)])
+assert.deepEqual(conjs([['A', 'a', 60, 6], ['B', 'b', 60, 5], ['C', 'c', 40, 1]]), [['conj_desligar', 'C', 'A', 'auto']]) // 2x a média da campanha
+assert.deepEqual(conjs([['A', 'a', 65, 0], ['B', 'b', 40, 0]]), [['conj_desligar', 'A', null, 'auto']]) // custo máximo da calculadora, sem destino pra verba
+assert.deepEqual(conjs([['A', 'a', 65, 0]]), [['conj_desligar', 'A', null, 'critica']]) // único conjunto: a campanha pararia
+assert.deepEqual(conjs([['A', 'a', 70, 0], ['B', 'b', 65, 0]]), [['conj_desligar', 'A', null, 'auto'], ['conj_desligar', 'B', null, 'critica']])
+assert.deepEqual(conjs([['A', 'a', 60, 6], ['B', 'b', 60, 5], ['C', 'c', 25, 1]]), []) // abaixo do piso de gasto
+// CTR baixo não é custo: segue a regra antiga (troca o criativo, ou aprovação se há conjunto melhor)
+assert.deepEqual(conjs([['A', 'a', 40, 0]], { 'Número de cliques no link': '0' }), [['ad_trocar', 'A', null, 'manual']])
+assert.equal(modoDoAgente({ chave: 'meta:conj_desligar:1', caminho: { adId: '1', adsetId: '2' } }), 'critica') // cartões antigos
+const semDest = gerarSugestoesConta({ meta: linhas([['A', 'a', 65, 0], ['B', 'b', 40, 0]]), metas: { cpl: 30 }, conta: 'Colégio X' }).find((x) => x.chave.startsWith('meta:conj_desligar:'))
+assert.ok(!/undefined|NaN|"null"|null por|"\\"null/.test(JSON.stringify([semDest.titulo, semDest.acao, semDest.contexto, semDest.passos, semDest.evidencias])))
 console.log('regua_campanha: ok')

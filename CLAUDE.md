@@ -2866,6 +2866,10 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
   (`GASTO_MINIMO_SEM_RESULTADO`). Campanha em 2× a meta ou acima segue a regra anterior. Não mudam:
   `ad_ctr_baixo`, `escalar`, `conj_remanejar` (1,5× a média da campanha) e o Google. Teste:
   `node scripts/regua_campanha.check.mjs`.
+  **Conjunto de um anúncio só acima do corte (2026-12-24):** se o último anúncio ativo do conjunto cai em
+  `ad_cpl_alto` ou `ad_sem_conv`, sai `meta:conj_desligar` com `porCusto: true` mesmo sem conjunto melhor (a verba vai
+  pro melhor, se houver), e `modoDoAgente` devolve `auto`. Se era o único conjunto ativo da campanha
+  (`paraCampanha: true`), fica `critica`. CTR baixo e gancho seguem a regra do último anúncio (abaixo).
   **Último anúncio do conjunto (2026-11-14, `MIN_ADS_CONJUNTO = 1`, `separarPausaTroca`):** antes
   de sugerir pausa (`ad_sem_conv`, `ad_cpl_alto`, `ad_ctr_baixo`, `topo_gancho`), o motor conta os anúncios ativos do
   conjunto (`adset_id`, senão campanha + conjunto) e desconta do pior pro menos pior (sem conversão

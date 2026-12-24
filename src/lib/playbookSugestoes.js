@@ -533,16 +533,22 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
   }
   // Do pior pro menos pior: pausa enquanto o conjunto mantiver MIN_ADS_CONJUNTO ativos.
   // O último anúncio do conjunto: desliga o conjunto junto se houver pra onde levar a
-  // verba, senão vira troca de criativo.
-  const separarPausaTroca = (itens, notaPara) => {
+  // verba, senão vira troca de criativo. Exceção (regra do Matheus, 24/12/2026): se ele passou
+  // do custo de corte (`porCusto`), o conjunto é desligado mesmo sem destino pra verba.
+  // `paraCampanha` = era o único conjunto ativo da campanha (só com aprovação).
+  const separarPausaTroca = (itens, notaPara, porCusto = () => false) => {
     const pausar = [], desligarConj = [], trocar = []
     for (const it of itens) {
       const n = restamNoConj.get(it.cj) ?? 1
       if (n - 1 >= MIN_ADS_CONJUNTO) { restamNoConj.set(it.cj, n - 1); pausar.push(it); continue }
       const dest = destinos.has(it.cj) ? null : melhorConj(it.cj, notaPara(it))
-      if (dest) {
-        desligados.add(it.cj); destinos.add(dest.c); restamNoConj.set(it.cj, 0)
-        desligarConj.push({ ...it, orig: it, dest: dest.x, destId: dest.c.startsWith('id' + SEP) ? dest.c.slice(3) : null })
+      const custo = porCusto(it)
+      if (dest || (custo && !destinos.has(it.cj))) {
+        const camp = conjs.get(it.cj)?.camp
+        const paraCampanha = ![...conjs].some(([c, x]) => c !== it.cj && x.camp === camp && x.ativo && !desligados.has(c))
+        desligados.add(it.cj); restamNoConj.set(it.cj, 0)
+        if (dest) destinos.add(dest.c)
+        desligarConj.push({ ...it, orig: it, porCusto: custo, paraCampanha, dest: dest?.x || null, destId: dest?.c.startsWith('id' + SEP) ? dest.c.slice(3) : null })
       } else trocar.push({ ...it, ativosConj: n, orig: it })
     }
     return { pausar, desligarConj, trocar }
@@ -564,13 +570,13 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
       tipo: 'Subir Criativo', horas: 1,
     })
   }
-  // Card de desligar o conjunto: o anúncio é o último ativo e outro conjunto da
-  // campanha está melhor; a verba do conjunto vai pra ele.
+  // Card de desligar o conjunto: o anúncio é o último ativo. A verba vai pro melhor
+  // conjunto da campanha, quando existe um (`it.dest`).
   const cardDesligarConj = (base, it, prioridade, destRes) => {
     const R = T.regras.conjDesligar
     const o = conjs.get(it.cj)
     const gDia = fmtMoney(o.a.spend / Math.max(1, o.a.dias))
-    const dest = it.dest.nome
+    const dest = it.dest?.nome || null
     return sugestao({
       ...base,
       chave: trocaChave(base.chave, 'conj_desligar'),
@@ -579,16 +585,17 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
       titulo: `${pref}${R.titulo({ conj: it.conj, dest })}`,
       acao: R.acao({ nome: base.entidade, conj: it.conj, dest }),
       regra: R.regra,
-      contexto: `${base.contexto} ${R.complemento({ dest, gDia, destRes })}`,
+      contexto: `${base.contexto} ${R.complemento({ dest, gDia, destRes, paraCampanha: it.paraCampanha })}`,
       evidencias: [
         ...base.evidencias,
         { label: R.ev.gastoDia, valor: gDia },
-        { label: R.ev.destino, valor: dest },
-        { label: R.ev.destinoRes, valor: destRes },
+        ...(dest ? [{ label: R.ev.destino, valor: dest }, { label: R.ev.destinoRes, valor: destRes }] : []),
       ],
-      passos: R.passos({ dest }),
+      passos: R.passos({ dest, paraCampanha: it.paraCampanha }),
       // Pra quem for executar (pessoa ou agente): o conjunto que recebe a verba.
-      destino: { adsetId: it.destId || null, nome: dest },
+      destino: dest ? { adsetId: it.destId || null, nome: dest } : undefined,
+      // Modo do agente (otimizacoesAgente.js): por custo ele desliga sozinho, menos se a campanha parar.
+      porCusto: !!it.porCusto, paraCampanha: !!it.paraCampanha,
       tipo: 'Otimização', horas: 0.5,
     })
   }
@@ -644,7 +651,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
     const corte = it.rg ? it.rg.valor * it.rg.fator : Infinity
     const melhor = x.aConv.conv > 0 && x.aConv.cpl < corte && (it.a.conv === 0 || x.aConv.cpl < it.a.cpl)
     return melhor ? x.aConv.cpl : null
-  })
+  }, (it) => !ehCtrBaixo.has(it))
   const cardSemConv = ({ nome, camp, conj, adId, link, ids, a, ant, metrica, rg }) => {
     const h = historico(ant, rg, T.metrica[metrica])
     // Convertia na semana anterior e secou: ainda vale agir, mas não como urgência cega
@@ -731,8 +738,8 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
     out.push(cardTroca(cardDoAnuncio(it), it.ativosConj, 'alta'))
   }
   for (const it of desligarConj.slice(0, 5)) {
-    const d = it.dest.aConv
-    const destRes = T.regras.conjDesligar.resConv({ lbl: T.metrica[it.metrica], cpl: fmtMoney(d.cpl), conv: fmtInt(d.conv) })
+    const d = it.dest?.aConv
+    const destRes = d ? T.regras.conjDesligar.resConv({ lbl: T.metrica[it.metrica], cpl: fmtMoney(d.cpl), conv: fmtInt(d.conv) }) : null
     out.push(cardDesligarConj(cardDoAnuncio(it), it, 'alta', destRes))
   }
 
