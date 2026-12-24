@@ -7,7 +7,7 @@ export const CANAL_LABEL = { meta: 'Meta Ads', google: 'Google Ads' }
 // Regra do motor → ícone. O título curto da ação está em otimizacoes.acoes.<regra com _ no lugar do :>
 const ICONES = {
   'meta:ad_sem_conv': Pause, 'meta:ad_cpl_alto': Pause, 'meta:ad_ctr_baixo': Pause, 'meta:ad_pausar': Pause, 'meta:topo_gancho': Pause,
-  'meta:conj_remanejar': ArrowLeftRight, 'meta:conj_desligar': Power, 'meta:escalar': TrendingUp,
+  'meta:conj_remanejar': ArrowLeftRight, 'meta:camp_remanejar': ArrowLeftRight, 'meta:conj_desligar': Power, 'meta:escalar': TrendingUp,
   'meta:ad_trocar': Replace, 'meta:ctr_baixo': ImagePlus, 'meta:saturacao': ImagePlus, 'meta:poucos_criativos': ImagePlus,
   'meta:cpl_piorou': Search, 'meta:sem_entrega': Search, 'meta:cpl_indefinido': Target,
   'meta:sem_fundo': Megaphone, 'meta:sem_topo': Megaphone,

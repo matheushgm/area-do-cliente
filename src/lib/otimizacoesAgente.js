@@ -5,7 +5,8 @@
 //            pelo ad_id, remanejar 20% entre conjuntos ABO, reduzir 20% da verba de
 //            campanha do Google). Dentro dos guardrails (✅ PODE SOZINHO).
 //   critica  o agente não executa sem aprovação: vai para a aba Crítico. Desligar
-//            conjunto/campanha e AUMENTAR verba (o maior risco, pedido de 23/10/2026).
+//            conjunto/campanha, AUMENTAR verba (o maior risco, pedido de 23/10/2026) e mover
+//            verba entre campanhas (24/12/2026).
 //            Exceção: conjunto com um anúncio só, acima do custo de corte, é auto.
 //   manual   precisa de uma pessoa (subir criativo, investigar, criar campanha). Fica
 //            em Pendentes e o agente comenta o que falta.
@@ -30,6 +31,8 @@ export const MODO_POR_REGRA = {
   'meta:ad_pausar': 'auto',
   'meta:conj_desligar': 'critica',
   'meta:escalar': 'critica',
+  // Entre campanhas sempre com aprovação (regra do Matheus, 24/12/2026)
+  'meta:camp_remanejar': 'critica',
   'google:perda_orcamento': 'critica',
 }
 
@@ -37,6 +40,7 @@ export const MODO_POR_REGRA = {
 export const MOTIVO_CRITICA = {
   'meta:conj_desligar': 'Desliga um conjunto inteiro (o anúncio é o último ativo dele).',
   'meta:escalar': 'Aumenta a verba do conjunto em 20%.',
+  'meta:camp_remanejar': 'Move verba de uma campanha para outra: confira se as duas vendem a mesma oferta e se o cliente não fixou a verba de cada uma.',
   'google:perda_orcamento': 'Aumenta a verba diária da campanha em 20%.',
 }
 
@@ -66,6 +70,7 @@ export function modoDoAgente(sug) {
   }
   if (modo === 'critica') {
     if (regra === 'meta:conj_desligar' && !(c.adId && c.adsetId)) return 'manual'
+    if (regra === 'meta:camp_remanejar' && !(sug.remanejar?.de?.campaignId && sug.remanejar?.para?.campaignId)) return 'manual'
     if (regra === 'meta:escalar' && !(c.adsetId || c.campaignId)) return 'manual'
     if (regra === 'google:perda_orcamento' && !(c.campaignId && c.customerId)) return 'manual'
   }

@@ -156,6 +156,24 @@ const pt = {
         'Reavaliar em 3 dias; se o conjunto continuar acima do corte, tirar mais 20% ou desligar',
       ],
     },
+    campRemanejar: {
+      titulo: ({ valor, de, para }) => `Passar ${valor} por dia da campanha "${de}" para a "${para}"`,
+      acao: ({ de, para, valor, vDe, vDeNovo, vPara, vParaNovo }) => `Baixar a verba diária da campanha "${de}" de ${vDe} para ${vDeNovo} e somar os ${valor} à campanha "${para}" (de ${vPara} para ${vParaNovo}). O total da conta não muda.`,
+      regra: 'entre campanhas da mesma conta, etapa do funil e tipo de resultado, a que custa ≥ 1,5× a média do grupo nos últimos 7 dias (ou não converteu) e já gastou ≥ 2× essa média cede até 20% da verba diária para a mais barata, que precisa ter 5 ou mais conversões, custo abaixo da média também nos últimos 3 dias e, em vendas, ROAS maior; nenhuma das duas muda mais de 20%; sempre com aprovação',
+      contexto: ({ de, para, gasto, j, semConv, lbl, cpl, x, media, n, destRes }) => `A campanha "${de}" gastou ${gasto} em ${j} ${semConv ? `sem nenhuma conversão, e a média das ${n} campanhas comparáveis é de ${media}` : `com ${lbl} de ${cpl}, ${x}× a média das ${n} campanhas comparáveis (${media})`}. A que recebe é a "${para}", com ${destRes}.`,
+      ev: {
+        media: 'Média das campanhas comparáveis (conversões)', corte: 'Corte da regra (custo por resultado)', comparadas: 'Campanhas comparadas',
+        destino: 'Campanha que recebe', destinoRes: 'Resultado da campanha que recebe', destino3d: (lbl) => `Campanha que recebe, ${lbl} nos últimos 3 dias`,
+        verbaDe: 'Verba diária de quem cede', verbaPara: 'Verba diária de quem recebe',
+      },
+      passos: ({ de, para, valor, lead }) => [
+        'Conferir se as duas campanhas vendem a mesma oferta e se o cliente não fixou uma verba para cada uma (unidade, cidade ou produto)',
+        ...(lead ? ['Conferir se o lead da campanha que cede não é mais qualificado: a regra só olha o custo'] : []),
+        `Reduzir ${valor} por dia na campanha "${de}" (em ABO, dividido entre os conjuntos ativos)`,
+        `Somar ${valor} por dia na campanha "${para}"`,
+        'Reavaliar em 3 dias: se a campanha continuar acima do corte, a sugestão volta',
+      ],
+    },
     conjDesligar: {
       titulo: ({ conj, dest }) => `Desligar o conjunto "${conj}"${dest ? ` e passar a verba pro conjunto "${dest}"` : ''}`,
       acao: ({ nome, conj, dest }) => `Pausar o anúncio "${nome}" e o conjunto "${conj}", que só tem esse anúncio ativo${dest ? `, e levar a verba dele pro conjunto "${dest}", que está com resultado melhor na mesma campanha` : ''}.`,
@@ -434,6 +452,24 @@ const en = {
         `Add the same amount to the daily budget of the ad set "${dest}" (raising it more than 20% in a day needs approval)`,
         'Do not pause the ads in the ad set because of this rule: the pause rules decide ad by ad',
         'Check again in 3 days; if the ad set is still above the cut-off, move another 20% or pause it',
+      ],
+    },
+    campRemanejar: {
+      titulo: ({ valor, de, para }) => `Move ${valor} per day from the campaign "${de}" to "${para}"`,
+      acao: ({ de, para, valor, vDe, vDeNovo, vPara, vParaNovo }) => `Lower the daily budget of the campaign "${de}" from ${vDe} to ${vDeNovo} and add the ${valor} to the campaign "${para}" (from ${vPara} to ${vParaNovo}). The account total does not change.`,
+      regra: 'among campaigns in the same account, funnel stage and result type, the one that costs ≥ 1.5× the group average in the last 7 days (or had no conversions) and has already spent ≥ 2× that average gives up to 20% of its daily budget to the cheapest one, which needs 5 or more conversions, a cost below the average in the last 3 days too and, for sales, a higher ROAS; neither campaign changes by more than 20%; always needs approval',
+      contexto: ({ de, para, gasto, j, semConv, lbl, cpl, x, media, n, destRes }) => `The campaign "${de}" spent ${gasto} in ${j} ${semConv ? `with no conversions, and the average of the ${n} comparable campaigns is ${media}` : `at a ${lbl} of ${cpl}, ${x}× the average of the ${n} comparable campaigns (${media})`}. The one receiving the budget is "${para}", at ${destRes}.`,
+      ev: {
+        media: 'Average of the comparable campaigns (conversions)', corte: 'Rule cut-off (cost per result)', comparadas: 'Campaigns compared',
+        destino: 'Campaign that takes the budget', destinoRes: 'Result of the receiving campaign', destino3d: (lbl) => `Receiving campaign, ${lbl} in the last 3 days`,
+        verbaDe: 'Daily budget of the campaign giving', verbaPara: 'Daily budget of the campaign receiving',
+      },
+      passos: ({ de, para, valor, lead }) => [
+        'Check that both campaigns sell the same offer and that the client has not set a fixed budget for each one (location, city or product)',
+        ...(lead ? ['Check that the leads of the campaign giving the budget are not better qualified: the rule only looks at cost'] : []),
+        `Lower the campaign "${de}" by ${valor} per day (in ABO, split across the active ad sets)`,
+        `Add ${valor} per day to the campaign "${para}"`,
+        'Check again in 3 days: if the campaign is still above the cut-off, the suggestion comes back',
       ],
     },
     conjDesligar: {

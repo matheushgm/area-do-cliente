@@ -110,6 +110,16 @@ export const MIN_CONV_CAMPANHA = 5 // conversões mínimas da campanha em 7 dias
 export const FATOR_CORTE = 2
 // A decisão dessa regra vence: 3 dias depois, se o conjunto seguir caro, a sugestão volta.
 export const DIAS_REABRE_REMANEJAR = 3
+// Remanejar verba entre campanhas da mesma conta (regra do Matheus, 24/12/2026), sempre com
+// aprovação. Só compara campanhas equivalentes: mesma etapa do funil (remarketing à parte), mesma
+// métrica e mesmo tipo de resultado. Quem custa ≥ 1,5× a média do grupo em 7 dias e já gastou
+// ≥ 2× essa média cede 20% da verba diária.
+export const FATOR_MEDIA_GRUPO = 1.5
+export const GASTO_MIN_GRUPO = 2 // × a média do grupo
+export const PCT_REMANEJAR_CAMP = 0.2 // teto dos dois lados: quem cede e quem recebe mudam no máximo 20%
+// Contas em que a verba é definida por unidade ou por produto: não se move entre campanhas.
+const CONTAS_VERBA_FIXA = /nacional kart|tetralite/i
+const RE_REMARKETING = /(^|[^a-z])(rmkt|remarketing|retargeting)([^a-z]|$)/i
 // Anúncios que o conjunto precisa manter depois de uma pausa (regra do Matheus,
 // 14/11/2026). Pausar o último anúncio deixa o conjunto ativo e sem entrega. Nesse
 // caso: se a campanha tem outro conjunto ativo com resultado melhor, a sugestão é
@@ -833,6 +843,108 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
     }))
   }
 
+  // ─── Remanejar verba entre campanhas (pedido do Matheus, 24/12/2026) ──────────
+  // A "mesma oferta" não está nos dados: o motor garante etapa, métrica e tipo de resultado, e quem
+  // aprova confere a oferta (está nos passos do cartão). Sem o orçamento de agora dos dois lados
+  // (snapshot meta_status) ou com orçamento vitalício, não sugere. Uma troca por grupo por vez. Conta
+  // sem dado nos últimos 3 dias (parada, ou renomeada no Meta) fica fora: a janela seria antiga.
+  const roasDe = (rs) => {
+    const g = rs.reduce((s, r) => s + num(r['Valor investido']), 0)
+    return g > 0 ? rs.reduce((s, r) => s + num(r['ROAS de vendas']) * num(r['Valor investido']), 0) / g : 0
+  }
+  // { dia, conjuntos }: em ABO, só os conjuntos que rodaram na janela. O Meta também chama de ativo o
+  // conjunto sem anúncio no ar, e verba posta nele não gasta: a lista vai para quem executa.
+  const verbaDaCampanha = (camp) => {
+    const o = orcDe(orcamentos, camp)
+    if (o?.orcDia && o.orc !== 'ABO') return { dia: o.orcDia } // em ABO, a campanha traz a soma dos conjuntos
+    const ativos = [...conjs].filter(([k, x]) => x.camp === camp && x.ativo && !desligados.has(k))
+      .map(([k]) => (k.startsWith('id' + SEP) ? { id: k.slice(3), dia: orcDe(orcamentos, k.slice(3))?.orcDia } : {}))
+    return ativos.length && ativos.every((x) => x.dia) ? { dia: ativos.reduce((s, x) => s + x.dia, 0), conjuntos: ativos.map((x) => x.id) } : null
+  }
+  const grupos = new Map()
+  const foraDaTroca = CONTAS_VERBA_FIXA.test(atual[0]?.['Nome da conta'] || '') || !(w.fim >= addDays(hojeSP(), -3))
+  for (const [camp, rs] of foraDaTroca ? [] : groupRows(atualConv, chaveCamp)) {
+    const ult = maisNova(rs), nome = ult['Nome da campanha'] || ''
+    if (isPaused(ult['Status da Campanha']) || campanhaDeVaga(nome) || ![...conjs.values()].some((x) => x.camp === camp && x.ativo)) continue
+    const a = aggMeta(rs)
+    if (a.spend <= 0) continue
+    const metrica = metricaDe(rs, metas)
+    const k = [RE_REMARKETING.test(nome) ? 'rmkt' : funilDe(ult), metrica, ult['Tipo de resultado'] || ''].join(SEP)
+    if (!grupos.has(k)) grupos.set(k, [])
+    grupos.get(k).push({ camp, nome, rs, a, metrica, id: idDe(rs, 'campaign_id') })
+  }
+  for (const g of grupos.values()) {
+    const conv = g.reduce((s, x) => s + x.a.conv, 0)
+    if (g.length < 2 || conv < MIN_CONV_CAMPANHA) continue
+    const media = g.reduce((s, x) => s + x.a.spend, 0) / conv
+    const corte = media * FATOR_MEDIA_GRUPO
+    const metrica = g[0].metrica
+    for (const x of g) x.roas = metrica === 'compra' ? roasDe(x.rs) : null
+    const cedem = g.filter((x) => x.a.dias >= 3 && x.a.spend >= media * GASTO_MIN_GRUPO && (x.a.conv === 0 || x.a.cpl >= corte))
+      .sort((x, y) => (y.a.cpl ?? Infinity) - (x.a.cpl ?? Infinity) || y.a.spend - x.a.spend)
+    const recebem = g.filter((x) => {
+      if (x.a.conv < MIN_CONV_CAMPANHA || x.a.cpl >= media) return false
+      x.a3 = aggMeta(x.rs.filter((r) => r._d >= addDays(w.fim, -2)))
+      return x.a3.cpl != null && x.a3.cpl <= media // segue abaixo da média nos últimos 3 dias
+    }).sort((x, y) => x.a.cpl - y.a.cpl)
+    let troca = null
+    for (const de of cedem) {
+      const para = recebem.find((x) => metrica !== 'compra' || x.roas > de.roas)
+      de.v = verbaDaCampanha(de.camp)
+      if (para) para.v = verbaDaCampanha(para.camp)
+      const vDe = de.v?.dia, vPara = para?.v?.dia
+      const valor = vDe && vPara ? Math.floor(Math.min(vDe, vPara) * PCT_REMANEJAR_CAMP * 100) / 100 : 0
+      if (de.id && para?.id && valor >= 1) { troca = { de, para, vDe, vPara, valor }; break }
+    }
+    if (!troca) continue
+    const { de, para, vDe, vPara, valor } = troca
+    const R = T.regras.campRemanejar
+    const lbl = T.metrica[metrica], Lbl = lbl.charAt(0).toUpperCase() + lbl.slice(1)
+    const semConv = de.a.conv === 0
+    const antRows = w.anterior.filter((r) => ehConversao(r) && chaveCamp(r) === de.camp)
+    const h = historico(antRows.length ? aggMeta(antRows) : null, null, lbl)
+    const comRoas = (txt, x) => (x.roas > 0 ? `${txt}, ROAS ${fmtDec(x.roas, 1)}` : txt)
+    const destRes = comRoas(T.regras.conjDesligar.resConv({ lbl, cpl: fmtMoney(para.a.cpl), conv: fmtInt(para.a.conv) }), para)
+    out.push(sugestao({
+      chave: `meta:camp_remanejar:${de.id}`, canal, prioridade: 'alta', entidade: de.nome,
+      titulo: `${pref}${R.titulo({ valor: fmtMoney(valor), de: de.nome, para: para.nome })}`,
+      acao: R.acao({
+        de: de.nome, para: para.nome, valor: fmtMoney(valor),
+        vDe: fmtMoney(vDe), vDeNovo: fmtMoney(vDe - valor), vPara: fmtMoney(vPara), vParaNovo: fmtMoney(vPara + valor),
+      }),
+      caminho: contaCam({ campanha: de.nome, campaignId: de.id }),
+      regra: R.regra,
+      contexto: R.contexto({
+        de: de.nome, para: para.nome, gasto: fmtMoney(de.a.spend), j: janelaTxt, semConv, lbl, n: g.length,
+        cpl: semConv ? null : fmtMoney(de.a.cpl), x: semConv ? null : fmtDec(de.a.cpl / media, 1), media: fmtMoney(media), destRes,
+      }),
+      evidencias: [
+        { label: T.ev.janela, valor: janelaTxt },
+        { label: T.ev.gasto, valor: fmtMoney(de.a.spend) },
+        { label: T.ev.conversoes, valor: fmtInt(de.a.conv) },
+        ...(semConv ? [] : [{ label: Lbl, valor: fmtMoney(de.a.cpl) }]),
+        ...(metrica === 'compra' ? [{ label: 'ROAS', valor: fmtDec(de.roas, 1) }] : []),
+        { label: R.ev.media, valor: `${fmtMoney(media)} (${fmtInt(conv)})` },
+        { label: R.ev.corte, valor: fmtMoney(corte) },
+        ...h.evid,
+        { label: R.ev.destino, valor: para.nome },
+        { label: R.ev.destinoRes, valor: destRes },
+        { label: R.ev.destino3d(lbl), valor: fmtMoney(para.a3.cpl) },
+        { label: R.ev.verbaDe, valor: `${fmtMoney(vDe)} → ${fmtMoney(vDe - valor)}` },
+        { label: R.ev.verbaPara, valor: `${fmtMoney(vPara)} → ${fmtMoney(vPara + valor)}` },
+        { label: R.ev.comparadas, valor: g.map((x) => x.nome).join(', ') },
+      ],
+      passos: R.passos({ de: de.nome, para: para.nome, valor: fmtMoney(valor), lead: metrica === 'lead' }),
+      // Pra quem for executar: `valor` (por dia) é o teto aprovado.
+      remanejar: {
+        de: { campaignId: de.id, nome: de.nome, orcDia: vDe, novo: vDe - valor, conjuntos: de.v.conjuntos },
+        para: { campaignId: para.id, nome: para.nome, orcDia: vPara, novo: vPara + valor, conjuntos: para.v.conjuntos },
+        valor, pct: PCT_REMANEJAR_CAMP * 100,
+      },
+      tipo: 'Otimização', horas: 0.5,
+    }))
+  }
+
   // Por campanha
   const porCamp = groupRows(atual, (r) => r['Nome da campanha'])
   const porCampAnt = groupRows(w.anterior, (r) => r['Nome da campanha'])
@@ -1255,14 +1367,16 @@ export function gerarSugestoesConta({ meta = [], google = [], metaCpl = null, me
 // de decisão: sem registro, ou adiada (`descartada`) com a validade vencida.
 // Remanejar verba é recorrente (a janela anda e o conjunto pode seguir caro): a decisão
 // vale DIAS_REABRE_REMANEJAR dias. Não reabre o que uma PESSOA recusou (created_by; o
-// agente grava null) nem o que ainda está na fila de execução.
-const RE_REMANEJAR = /(^|\|)meta:conj_remanejar:/
+// agente grava null, e a reprovação na aba Aprovar grava aprovada_em) nem o que ainda está na fila.
+// Entre campanhas a execução pode vir dias depois da sugestão: o prazo conta do último passo.
+const RE_REMANEJAR = /(^|\|)meta:(conj|camp)_remanejar:/
 export function pendente(st, hoje) {
   if (!st) return true
   if (RE_REMANEJAR.test(st.chave || '') && st.decidida_em && (st.status === 'aceita' || st.status === 'recusada')) {
-    if (st.status === 'recusada' && st.created_by) return false
+    if (st.status === 'recusada' && (st.created_by || st.aprovada_em > st.decidida_em)) return false
     if (st.execucao_status === 'pendente') return false
-    return addDays(String(st.decidida_em).slice(0, 10), DIAS_REABRE_REMANEJAR) <= hoje
+    const ultimo = [st.decidida_em, st.aprovada_em, st.executada_em].filter(Boolean).map(String).sort().pop()
+    return addDays(ultimo.slice(0, 10), DIAS_REABRE_REMANEJAR) <= hoje
   }
   if (st.status === 'aceita' || st.status === 'recusada') return false
   return !!(st.valida_ate && st.valida_ate < hoje)
