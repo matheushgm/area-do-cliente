@@ -5,21 +5,22 @@ import { gerarSugestoesConta, pendente } from '../public/dash-teste/vendor/playb
 const somaDias = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
 const ontem = somaDias(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }), -1)
 const brl = (v) => `R$ ${v.toFixed(2).replace('.', ',')}`
-// Um anúncio por conjunto, gasto dividido em 7 dias e as conversas todas no último dia.
-const linhas = (conjs) => conjs.flatMap(([nome, gasto, conv], i) => Array.from({ length: 7 }, (_, d) => ({
-  Dia: somaDias(ontem, -d), 'Nome da conta': 'Colégio X', account_id: '1', campaign_id: '10', adset_id: `2${i}`, ad_id: `3${i}`,
-  'Nome da campanha': 'FUNDO_ABO_WhatsApp', 'Conjunto de Anúncio': nome, 'Nome do Anúncio': `ad${i}`,
+// Um anúncio por conjunto (ou a lista de [gasto, conversas] em `ads`), gasto dividido em 7 dias e as
+// conversas todas no último dia.
+const linhas = (conjs) => conjs.flatMap(([nome, total, convs, ads = [[total, convs]]], i) => ads.flatMap(([gasto, conv], j) => Array.from({ length: 7 }, (_, d) => ({
+  Dia: somaDias(ontem, -d), 'Nome da conta': 'Colégio X', account_id: '1', campaign_id: '10', adset_id: `2${i}`, ad_id: `3${i}${j}`,
+  'Nome da campanha': 'FUNDO_ABO_WhatsApp', 'Conjunto de Anúncio': nome, 'Nome do Anúncio': `ad${i}${j}`,
   'Valor investido': brl(gasto / 7), 'Impressões': '300', 'Número de cliques no link': '6', 'Tipo de resultado': 'Conversas',
   'Número de conversas iniciadas no Whatsapp': d === 0 ? String(conv) : '0',
   'Status do Aúncio': 'ACTIVE', 'Status da Campanha': 'ACTIVE', 'Status do Conjunto de Anúncio': 'ACTIVE',
-})))
+}))))
 const orc = (tipo, n) => new Map(Array.from({ length: n }, (_, i) => [`2${i}`, { orc: tipo, orcDia: 10 }]))
 const rodar = (conjs, { cpl = 29.85, tipo = 'ABO' } = {}) =>
   gerarSugestoesConta({ meta: linhas(conjs), metas: { cpl }, conta: 'Colégio X', orcamentos: orc(tipo, conjs.length) })
     .filter((s) => s.chave.startsWith('meta:conj_remanejar:'))
 
 // Colégio Cordeiro, 16 a 22/12/2026: só a Oferta passa de 1,5× a média (R$ 14,18)
-const cordeiro = [['Generico', 74.04, 9], ['Problema', 71.18, 5], ['Solucao', 73.82, 5], ['Produto', 64.62, 4], ['Oferta', 70.9, 2]]
+const cordeiro = [['Generico', 74.04, 9], ['Problema', 71.18, 5], ['Solucao', 73.82, 5], ['Produto', 64.62, 4], ['Oferta', 70.9, 2, [[49.2, 1], [21.7, 1]]]]
 // A meta da calculadora não muda o corte. (Com meta baixa, a regra do último anúncio manda desligar
 // o conjunto antes, e ele sai daqui.)
 for (const cpl of [29.85, 60, 500]) {
@@ -29,7 +30,9 @@ for (const cpl of [29.85, 60, 500]) {
 assert.equal(rodar(cordeiro, { tipo: 'CBO' }).length, 0)
 assert.equal(rodar([['A', 50, 5], ['B', 55, 5]]).length, 0) // custos parecidos
 assert.equal(rodar([['A', 10, 2], ['B', 80, 1]]).length, 0) // menos de 5 conversões na campanha
-assert.equal(rodar([['A', 50, 5], ['B', 40, 0]])[0].remanejar.de.nome, 'B') // gastou e não converteu
+assert.equal(rodar([['A', 50, 5], ['B', 30, 0]])[0].remanejar.de.nome, 'B') // gastou e não converteu
+// Conjunto de um anúncio só que passa de 2× a média: vira "desligar conjunto" (aprovação), não remanejo
+assert.equal(rodar([['A', 50, 5], ['B', 40, 0]]).length, 0)
 assert.equal(rodar([['A', 50, 5], ['B', 5, 0]]).length, 0) // sem conversão, mas gastou pouco
 
 // A decisão vence em 3 dias, só nesta regra

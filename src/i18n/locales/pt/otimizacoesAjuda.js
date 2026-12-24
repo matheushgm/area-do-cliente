@@ -40,7 +40,7 @@ export default {
   origem: {
     titulo: 'De onde vêm as sugestões?',
     p1: 'Os dados do Meta e do Google entram de hora em hora. A tela compara os últimos 7 dias completos com os 7 anteriores. O dia de hoje fica de fora porque ainda não terminou.',
-    p2: 'Cada sugestão vem de uma regra do playbook. O custo é comparado com a meta da Calculadora de ROI. Se a meta está vazia ou distante da realidade, vale a média da própria conta.',
+    p2: 'Cada sugestão vem de uma regra do playbook. O custo é comparado com a meta da Calculadora de ROI até a campanha converter por menos de 2× a meta. Daí em diante vale a média da própria campanha, e o corte é o dobro dela. Se a meta está vazia ou distante da realidade, vale a média da conta.',
     p3: 'Campanhas de topo de funil não são julgadas pelo custo por lead.',
   },
   antigos: {
@@ -77,7 +77,7 @@ export default {
       fim: 'Comece por Aprovar.',
     },
     lista: { titulo: 'Escolha um item', texto: 'Cada linha traz a mudança sugerida, onde ela é e o número que pesou. Ícone vermelho é urgente.' },
-    metrica: { titulo: 'Compare com a referência', texto: 'Este é o número que gerou a sugestão. O traço na barra marca a meta ou a média da conta. Vermelho é pior que a referência, verde é melhor.' },
+    metrica: { titulo: 'Compare com a referência', texto: 'Este é o número que gerou a sugestão. O traço na barra marca a meta, a média da campanha ou a média da conta. Vermelho é pior que a referência, verde é melhor.' },
     decisao: { titulo: 'Decida aqui', texto: 'Os botões mudam conforme a aba, e o texto junto deles diz o que acontece depois. Para recusar, a tela pede o motivo.' },
     comentarios: { titulo: 'Converse com o time e o agente', texto: 'Escreva aqui quando faltar contexto. O agente lê na próxima rodada e responde no mesmo lugar.' },
     vencidas: { titulo: 'Pedidos antigos', texto: 'Os números mudaram e a regra não sugere mais isto. Arquivar só limpa a lista, não mexe na conta de anúncios.' },

@@ -2858,6 +2858,14 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
   como régua, custo alto = ≥ 1,5× a média (`FATOR_ACIMA_MEDIA`), e o anúncio abaixo da média fica no
   ar mesmo acima da meta. Textos `adCplAltoMedia` / `gCampCplAltoMedia` e `T.regua` em
   `playbookTextos.js`; a chave da sugestão não muda. Escalar continua só pela meta.
+  **Média da campanha como régua (2026-12-24, `reguaDeCusto(meta, media, campanha)`):** nos anúncios do Meta, a
+  calculadora só vale até a campanha provar o próprio custo. Com ≥ 5 conversões em 7 dias (`MIN_CONV_CAMPANHA`) e
+  custo médio abaixo de 2× a meta (sem meta, 2× a média da conta), o custo ideal vira a média da campanha (gasto ÷
+  conversões dos conjuntos ativos, mesma métrica) e o corte, 2× essa média (`FATOR_CORTE`). Vale para `ad_cpl_alto`
+  (textos `adCplAltoCampanha`) e `ad_sem_conv`, e nos dois o anúncio só sai depois de gastar R$ 35
+  (`GASTO_MINIMO_SEM_RESULTADO`). Campanha em 2× a meta ou acima segue a regra anterior. Não mudam:
+  `ad_ctr_baixo`, `escalar`, `conj_remanejar` (1,5× a média da campanha) e o Google. Teste:
+  `node scripts/regua_campanha.check.mjs`.
   **Último anúncio do conjunto (2026-11-14, `MIN_ADS_CONJUNTO = 1`, `separarPausaTroca`):** antes
   de sugerir pausa (`ad_sem_conv`, `ad_cpl_alto`, `ad_ctr_baixo`, `topo_gancho`), o motor conta os anúncios ativos do
   conjunto (`adset_id`, senão campanha + conjunto) e desconta do pior pro menos pior (sem conversão

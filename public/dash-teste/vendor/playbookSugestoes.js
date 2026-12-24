@@ -103,6 +103,13 @@ export const MIN_CONV_MEDIA = 5 // conversões mínimas em 14 dias pra confiar n
 // ≥ 1,5× essa média cede 20% da verba.
 export const FATOR_MEDIA_CAMPANHA = 1.5
 export const MIN_CONV_CAMPANHA = 5 // conversões mínimas da campanha em 7 dias pra confiar na média
+// Régua dos anúncios (regra do Matheus, 24/12/2026): a calculadora de ROI só vale enquanto a
+// campanha não prova o próprio custo. Quando ela converte abaixo do custo máximo (2× a meta),
+// o custo ideal vira a média da própria campanha em 7 dias e o corte, 2× essa média.
+// Com campanha barata o corte fica em poucos reais, então nenhum anúncio sai por essa régua antes
+// de gastar GASTO_MINIMO_SEM_RESULTADO. A regra de CTR segue na meta (ou média da conta).
+// Ex.: Colégio Cordeiro, meta R$ 30 e corte R$ 60; a campanha faz a R$ 15,42, corte R$ 30,84.
+export const FATOR_CORTE = 2
 // A decisão dessa regra vence: 3 dias depois, se o conjunto seguir caro, a sugestão volta.
 export const DIAS_REABRE_REMANEJAR = 3
 // Anúncios que o conjunto precisa manter depois de uma pausa (regra do Matheus,
@@ -116,11 +123,16 @@ export const MIN_ADS_CONJUNTO = 1
 // entra quem não converteu: com conversão, quem decide é o custo (regra de custo alto).
 export const CTR_MIN_ANUNCIO = 0.5 // %
 
-export function reguaDeCusto(meta, media) {
+// `campanha` = custo médio da própria campanha em 7 dias (null com menos de MIN_CONV_CAMPANHA).
+export function reguaDeCusto(meta, media, campanha = null) {
+  const alvo = meta || media
+  if (campanha > 0 && (!alvo || campanha < alvo * FATOR_CORTE)) {
+    return { valor: campanha, fonte: 'campanha', fator: FATOR_CORTE, meta: meta || null, media: media ?? null }
+  }
   if (media != null && media > 0 && (!meta || media >= meta * DIVERGENCIA_MEDIA)) {
     return { valor: media, fonte: 'media', fator: FATOR_ACIMA_MEDIA, meta: meta || null, media }
   }
-  if (meta) return { valor: meta, fonte: 'meta', fator: 2, meta, media: media ?? null }
+  if (meta) return { valor: meta, fonte: 'meta', fator: FATOR_CORTE, meta, media: media ?? null }
   return null
 }
 
@@ -416,10 +428,15 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
     const ag = aggMeta(conv14.filter((r) => metricaDaLinha(r, metas) === mt))
     mediaReal[mt] = ag.conv >= MIN_CONV_MEDIA ? ag.cpl : null
   }
-  const notaRegua = (rg, lbl) => (rg?.fonte === 'media'
-    ? T.regua.nota({ lbl, media: fmtMoney(rg.media), meta: rg.meta ? fmtMoney(rg.meta) : null })
-    : '')
-  const evidMedia = (rg, lbl) => (rg?.media != null ? [{ label: T.regua.mediaLabel(lbl), valor: fmtMoney(rg.media) }] : [])
+  const notaRegua = (rg, lbl) => {
+    const meta = rg?.meta ? fmtMoney(rg.meta) : null
+    if (rg?.fonte === 'campanha') return T.regua.notaCampanha({ lbl, media: fmtMoney(rg.valor), corte: fmtMoney(rg.valor * rg.fator), meta })
+    return rg?.fonte === 'media' ? T.regua.nota({ lbl, media: fmtMoney(rg.media), meta }) : ''
+  }
+  const evidMedia = (rg, lbl) => {
+    if (rg?.fonte === 'campanha') return [{ label: T.regua.campanhaLabel(lbl), valor: fmtMoney(rg.valor) }]
+    return rg?.media != null ? [{ label: T.regua.mediaLabel(lbl), valor: fmtMoney(rg.media) }] : []
+  }
 
   // Sem entrega: gastou na semana anterior e zerou nos últimos 2 dias
   const ultimos2 = atual.filter((r) => r._d >= addDays(w.fim, -1))
@@ -494,6 +511,15 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
     })
   }
   const desligados = new Set(), destinos = new Set()
+  // Custo médio da campanha em 7 dias: gasto ÷ conversões somados dos conjuntos ativos, de mesma métrica.
+  const porConjConv = groupRows(atualConv, chaveConj)
+  for (const [c, x] of conjs) x.metrica = porConjConv.has(c) ? metricaDe(porConjConv.get(c), metas) : null
+  const mediaDaCampanha = (camp, metrica) => {
+    const xs = [...conjs].filter(([k, x]) => x.camp === camp && x.metrica === metrica && x.ativo && !desligados.has(k))
+    const gasto = xs.reduce((s, [, x]) => s + x.aConv.spend, 0)
+    const conv = xs.reduce((s, [, x]) => s + x.aConv.conv, 0)
+    return conv >= MIN_CONV_CAMPANHA ? { valor: gasto / conv, conv } : null
+  }
   // Melhor outro conjunto ativo da mesma campanha; `nota(x)` devolve número (menor =
   // melhor) ou null quando o conjunto não é melhor que o anúncio avaliado.
   const melhorConj = (cj, nota) => {
@@ -572,7 +598,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
   const janelaTxt = T.periodo(fmtDia(w.inicio), fmtDia(w.fim))
   const janelaAntTxt = T.periodo(fmtDia(addDays(w.inicio, -7)), fmtDia(addDays(w.inicio, -1)))
   // Evidência e frase do histórico (anúncio) — vazio se o anúncio não rodou na semana anterior
-  // `rg` = régua de custo (reguaDeCusto): meta da calculadora ou média real da conta
+  // `rg` = régua de custo (reguaDeCusto): média da campanha, meta da calculadora ou média da conta
   const historico = (ant, rg = null, lbl = 'CPL') => {
     const H = T.historico
     if (!ant || ant.spend <= 0) return { frase: '', evid: [{ label: H.naoRodouLabel, valor: H.naoRodou }] }
@@ -580,7 +606,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
     const ref = rg?.valor ?? null
     const bom = ref && ant.cpl != null && ant.cpl <= ref * rg.fator
     const frase = ant.conv > 0
-      ? H.converteu({ j: janelaAntTxt, conv: fmtInt(ant.conv), plural: ant.conv > 1, lbl, cpl: fmtMoney(ant.cpl), bom, x: ref ? fmtDec(ant.cpl / ref, 1) : null, media: rg?.fonte === 'media' })
+      ? H.converteu({ j: janelaAntTxt, conv: fmtInt(ant.conv), plural: ant.conv > 1, lbl, cpl: fmtMoney(ant.cpl), bom, x: ref ? fmtDec(ant.cpl / ref, 1) : null, refNome: T.regua.nome[rg?.fonte] })
       : H.naoConverteu({ j: janelaAntTxt, gasto: fmtMoney(ant.spend) })
     return { frase, evid, bom }
   }
@@ -591,8 +617,8 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
     if (a.dias < 3) continue // nunca antes de 72h
     const metrica = metricaDe(rs, metas)
     const meta = metaDe(metas, metrica)
-    const rg = reguaDeCusto(meta, mediaReal[metrica])
-    const gastoMin = rg ? Math.max(GASTO_MINIMO_SEM_RESULTADO, rg.valor * 2) : GASTO_MINIMO_SEM_RESULTADO
+    const rg = reguaDeCusto(meta, mediaReal[metrica], mediaDaCampanha(chaveCamp(maisNova(rs)), metrica)?.valor)
+    const gastoMin = rg ? Math.max(GASTO_MINIMO_SEM_RESULTADO, rg.valor * FATOR_CORTE) : GASTO_MINIMO_SEM_RESULTADO
     const ultimo = rs.reduce((b, r) => (!b || r._d > b._d ? r : b), null)
     const nome = ultimo['Nome do Anúncio']
     const camp = ultimo['Nome da campanha'] || ''
@@ -603,9 +629,11 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
     const ant = porAdAnt.has(k) ? aggMeta(porAdAnt.get(k)) : null
     const item = { nome, camp, conj, adId, link, ids, a, ant, metrica, meta, rg, cj: chaveConj(ultimo) }
     const corte = rg ? rg.valor * rg.fator : null
+    const gastoCorte = rg?.fonte === 'campanha' ? Math.max(GASTO_MINIMO_SEM_RESULTADO, corte) : corte
+    const rgCtr = reguaDeCusto(meta, mediaReal[metrica])
     if (a.conv === 0 && a.spend >= gastoMin) semConv.push(item)
-    else if (corte && a.conv > 0 && a.cpl >= corte && a.spend >= corte) cplAlto.push(item)
-    else if (rg && a.spend >= rg.valor && a.ctr != null && a.ctr <= CTR_MIN_ANUNCIO && a.conv === 0) ctrBaixo.push(item)
+    else if (corte && a.conv > 0 && a.cpl >= corte && a.spend >= gastoCorte) cplAlto.push(item)
+    else if (rgCtr && a.spend >= rgCtr.valor && a.ctr != null && a.ctr <= CTR_MIN_ANUNCIO && a.conv === 0) ctrBaixo.push({ ...item, rg: rgCtr })
   }
   // Sem conversão é pior que custo alto, que é pior que CTR baixo: ordem da trava do conjunto.
   semConv.sort((x, y) => y.a.spend - x.a.spend)
@@ -630,7 +658,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
       acao: R.acao(),
       caminho: contaCam({ campanha: camp, conjunto: conj, anuncio: nome, adId, link, ...ids }),
       regra: R.regra,
-      contexto: R.contexto({ conj, camp, gasto: fmtMoney(a.spend), dias: a.dias, j: janelaTxt, frase: h.frase }),
+      contexto: R.contexto({ conj, camp, gasto: fmtMoney(a.spend), dias: a.dias, j: janelaTxt, frase: h.frase, nota: rg?.fonte === 'campanha' ? notaRegua(rg, T.metrica[metrica]) : '' }),
       evidencias: [
         { label: T.ev.janela, valor: janelaTxt },
         { label: T.ev.gasto, valor: fmtMoney(a.spend) },
@@ -647,8 +675,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
   const cardCplAlto = ({ nome, camp, conj, adId, link, ids, a, ant, metrica, meta, rg }) => {
     const lbl = T.metrica[metrica]
     const h = historico(ant, rg, lbl)
-    const porMedia = rg.fonte === 'media'
-    const R = porMedia ? T.regras.adCplAltoMedia : T.regras.adCplAlto
+    const R = T.regras[{ campanha: 'adCplAltoCampanha', media: 'adCplAltoMedia', meta: 'adCplAlto' }[rg.fonte]]
     const x = fmtDec(a.cpl / rg.valor, 1)
     return {
       chave: `meta:ad_cpl_alto:${adId || `${camp}::${conj}::${nome}`}`, canal, prioridade: 'alta', entidade: nome,
@@ -680,7 +707,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
       acao: R.acao({ ctr: fmtPct(a.ctr) }),
       caminho: contaCam({ campanha: camp, conjunto: conj, anuncio: nome, adId, link, ...ids }),
       regra: R.regra,
-      contexto: R.contexto({ conj, camp, ctr: fmtPct(a.ctr), gasto: fmtMoney(a.spend), dias: a.dias, j: janelaTxt, lbl, ref: fmtMoney(rg.valor), media: rg.fonte === 'media', frase: h.frase, nota: notaRegua(rg, lbl) }),
+      contexto: R.contexto({ conj, camp, ctr: fmtPct(a.ctr), gasto: fmtMoney(a.spend), dias: a.dias, j: janelaTxt, lbl, ref: fmtMoney(rg.valor), refNome: T.regua.nome[rg.fonte], frase: h.frase, nota: notaRegua(rg, lbl) }),
       evidencias: [
         { label: T.ev.janela, valor: janelaTxt },
         { label: T.ev.ctrLink, valor: fmtPct(a.ctr) },
@@ -717,18 +744,9 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
   // conjunto que mais performa na mesma campanha. A meta da calculadora NÃO entra (regra
   // do Matheus, 23/12/2026): com a meta folgada, um conjunto 4× mais caro que o vizinho
   // passava batido (Colégio Cordeiro: Oferta R$ 35,44, Genérico R$ 8,23, meta R$ 29,85).
-  // Média = gasto ÷ conversões somados dos conjuntos ativos, de mesma métrica, da campanha.
   // Fora: campanha com 1 conjunto ativo ou menos de 5 conversões na janela, CBO (a verba é
   // da campanha) e conjunto que a regra do último anúncio já mandou desligar.
   const reTag = (tag) => new RegExp(`(^|[^a-z])${tag}([^a-z]|$)`, 'i')
-  const porConjConv = groupRows(atualConv, chaveConj)
-  for (const [c, x] of conjs) x.metrica = porConjConv.has(c) ? metricaDe(porConjConv.get(c), metas) : null
-  const mediaDaCampanha = (camp, metrica) => {
-    const xs = [...conjs].filter(([k, x]) => x.camp === camp && x.metrica === metrica && x.ativo && !desligados.has(k))
-    const gasto = xs.reduce((s, [, x]) => s + x.aConv.spend, 0)
-    const conv = xs.reduce((s, [, x]) => s + x.aConv.conv, 0)
-    return conv >= MIN_CONV_CAMPANHA ? { valor: gasto / conv, conv } : null
-  }
   const remanejar = []
   for (const [c, o] of conjs) {
     if (!o.ativo || desligados.has(c)) continue

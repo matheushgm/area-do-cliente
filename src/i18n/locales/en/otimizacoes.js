@@ -55,6 +55,7 @@ export default {
     igual: 'At the limit',
     meta: 'target {valor}',
     media: 'account average {valor}',
+    campanha: 'campaign average {valor}',
     anterior: 'previous week {valor}',
     minimo: 'minimum {valor}',
     maximo: 'maximum {valor}',
