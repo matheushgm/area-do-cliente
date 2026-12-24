@@ -38,7 +38,7 @@ export default {
   origem: {
     titulo: 'Where do suggestions come from?',
     p1: 'Meta and Google data arrive every hour. The screen compares the last 7 full days with the 7 before them. Today is left out because it is not over yet.',
-    p2: 'Each suggestion comes from a playbook rule. Cost is compared with the target in the ROI Calculator. If the target is empty or far from reality, the account average is used.',
+    p2: 'Each suggestion comes from a playbook rule. Cost is compared with the target in the ROI Calculator until the campaign converts for less than 2× the target. From then on its own average is used, and the cut-off is twice that. If the target is empty or far from reality, the account average is used.',
     p3: 'Top-of-funnel campaigns are not judged by cost per lead.',
   },
   antigos: {
@@ -75,7 +75,7 @@ export default {
       fim: 'Start with Approve.',
     },
     lista: { titulo: 'Pick an item', texto: 'Each row shows the suggested change, where it is and the number that mattered. A red icon means urgent.' },
-    metrica: { titulo: 'Compare with the reference', texto: 'This is the number behind the suggestion. The mark on the bar is the target or the account average. Red is worse than the reference, green is better.' },
+    metrica: { titulo: 'Compare with the reference', texto: 'This is the number behind the suggestion. The mark on the bar is the target, the campaign average or the account average. Red is worse than the reference, green is better.' },
     decisao: { titulo: 'Decide here', texto: 'The buttons change with the tab, and the note next to them says what happens next. Declining asks for a reason.' },
     comentarios: { titulo: 'Talk to the team and the agent', texto: 'Write here when context is missing. The agent reads it in the next run and replies in the same place.' },
     vencidas: { titulo: 'Old requests', texto: 'The numbers changed and the rule no longer suggests this. Archiving only clears the list and does not touch the ad account.' },

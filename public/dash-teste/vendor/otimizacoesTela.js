@@ -146,6 +146,7 @@ const rotulos = (f) => new Set(LINGUAS.flatMap((T) => f(T)))
 const CUSTO = rotulos((T) => [T.ev.cpl, ...METRICAS.map((m) => cap(T.metrica[m]))])
 const META = rotulos((T) => [T.ev.metaCpl, ...METRICAS.map((m) => T.metricaMeta[m])])
 const MEDIA = rotulos((T) => METRICAS.map((m) => T.regua.mediaLabel(T.metrica[m])))
+const CAMPANHA = rotulos((T) => METRICAS.map((m) => T.regua.campanhaLabel(T.metrica[m])))
 const CUSTO_7D = rotulos((T) => METRICAS.map((m) => T.regras.escalar.ev.sete(T.metrica[m])))
 const GANCHO = rotulos((T) => [T.regras.topoGancho.ev.gancho])
 const CTR_LINK = rotulos((T) => [T.ev.ctrLink])
@@ -166,7 +167,7 @@ export function lerNumero(texto) {
 
 /**
  * { label, texto, valor, ref, refTexto, refTipo, bom, usados } ou null.
- * refTipo: meta | media | anterior | minimo | maximo. refTexto vazio = limite fixo da regra
+ * refTipo: meta | media | campanha | anterior | minimo | maximo. refTexto vazio = limite fixo da regra
  * (a tela formata). bom: true | false | null (sem juízo). usados = rótulos já mostrados.
  */
 export function metricaPrincipal(s) {
@@ -204,7 +205,10 @@ export function metricaPrincipal(s) {
   if (gancho) return limite(gancho, 30, 'minimo')
   const custo = acha(CUSTO)
   if (custo) {
-    // Mesma régua do motor (reguaDeCusto): a média da conta vale quando a meta falta ou está fora da realidade.
+    // Mesma régua do motor (reguaDeCusto): a média da campanha só vem quando é ela a régua; a da conta
+    // vale quando a meta falta ou está fora da realidade.
+    const campanha = acha(CAMPANHA)
+    if (campanha) return monta(custo, { ref: lerNumero(campanha.valor), refTexto: campanha.valor, refTipo: 'campanha', outros: [campanha.label] })
     const meta = acha(META), media = acha(MEDIA)
     const r = media && (!meta || lerNumero(media.valor) >= lerNumero(meta.valor) * 1.5) ? media : meta
     return monta(custo, r ? { ref: lerNumero(r.valor), refTexto: r.valor, refTipo: r === media ? 'media' : 'meta', outros: [r.label] } : {})

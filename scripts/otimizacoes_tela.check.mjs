@@ -9,6 +9,7 @@ const m = (...a) => { const r = metricaPrincipal(s(...a)); return r && [r.valor,
 const janela = ['Janela analisada', '06/12 a 12/12']
 assert.deepEqual(m('meta:conj_desligar:1', [janela, ['CPL', 'R$ 180,09'], ['Meta de CPL', 'R$ 80,00'], ['CPL médio da conta (14 dias)', 'R$ 112,69']]), [180.09, 80, 'meta', false])
 assert.deepEqual(m('meta:ad_cpl_alto:1', [['CPL', 'R$ 30,00'], ['Meta de CPL', 'R$ 5,00'], ['CPL médio da conta (14 dias)', 'R$ 15,00']]), [30, 15, 'media', false])
+assert.deepEqual(m('meta:ad_cpl_alto:1', [['CPL', 'R$ 40,00'], ['Meta de CPL', 'R$ 30,00'], ['CPL médio da campanha (7 dias)', 'R$ 15,42']]), [40, 15.42, 'campanha', false])
 assert.deepEqual(m('Conta|meta:escalar:A::B', [['CPL 7 dias', 'R$ 0,61']], 'Escalar +20% o conjunto "B (x)" (CPL R$ 0,61, meta R$ 10,00)'), [0.61, 10, 'meta', true])
 assert.deepEqual(m('meta:escalar:A::B', [['CPL 7 days', 'R$ 1,200.50']], 'Scale +20% (CPL R$ 1,200.50, target R$ 2,000.00)'), [1200.5, 2000, 'meta', true])
 assert.deepEqual(m('meta:ad_trocar:1', [['Taxa de gancho', '8,2%']]), [8.2, 30, 'minimo', false])

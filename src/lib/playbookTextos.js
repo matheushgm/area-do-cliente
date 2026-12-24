@@ -57,12 +57,16 @@ const pt = {
     naoRodou: 'não rodou',
     label: (j) => `7 dias anteriores (${j})`,
     valor: ({ conv, gasto, lbl, cpl }) => `${conv} conv. por ${gasto}${cpl ? `, ${lbl} ${cpl}` : ''}`,
-    converteu: ({ j, conv, plural, lbl, cpl, bom, x, media }) =>
-      ` Na semana anterior (${j}) ele gerou ${conv} ${plural ? 'conversões' : 'conversão'} com ${lbl} ${cpl}${bom ? ', dentro do aceitável, então a queda é recente' : x ? ` (${x}× ${media ? 'a média da conta' : 'a meta'}), já acima do aceitável` : ''}.`,
+    converteu: ({ j, conv, plural, lbl, cpl, bom, x, refNome }) =>
+      ` Na semana anterior (${j}) ele gerou ${conv} ${plural ? 'conversões' : 'conversão'} com ${lbl} ${cpl}${bom ? ', dentro do aceitável, então a queda é recente' : x ? ` (${x}× ${refNome}), já acima do aceitável` : ''}.`,
     naoConverteu: ({ j, gasto }) => ` Na semana anterior (${j}) também não converteu (${gasto}).`,
   },
-  // Régua de custo: meta da calculadora ou média real da conta (reguaDeCusto)
+  // Régua de custo: média da campanha, meta da calculadora ou média real da conta (reguaDeCusto)
   regua: {
+    nome: { meta: 'a meta', media: 'a média real da conta', campanha: 'a média da campanha' },
+    campanhaLabel: (lbl) => `${lbl.charAt(0).toUpperCase() + lbl.slice(1)} médio da campanha (7 dias)`,
+    notaCampanha: ({ lbl, media, corte, meta }) =>
+      ` A campanha já converte com ${lbl} médio de ${media}${meta ? `, abaixo do máximo da calculadora (2× a meta de ${meta})` : ''}, então a régua é a média dela e o corte é ${corte}.`,
     mediaLabel: (lbl) => `${lbl.charAt(0).toUpperCase() + lbl.slice(1)} médio da conta (14 dias)`,
     nota: ({ lbl, media, meta }) => meta
       ? ` A meta da calculadora (${meta}) está muito abaixo do ${lbl} médio real da conta (${media}), então a régua usada é a média.`
@@ -88,8 +92,8 @@ const pt = {
     adSemConv: {
       titulo: ({ nome, gasto }) => `Desligar o anúncio "${nome}" (${gasto} sem conversão)`,
       acao: () => 'Pausar este anúncio e renomear com o sufixo _TESTADO.',
-      regra: 'desligar anúncio com gasto ≥ 2× o CPL ideal e zero conversão, depois de 72h; marcar _TESTADO',
-      contexto: ({ conj, camp, gasto, dias, j, frase }) => `No conjunto "${conj}" da campanha "${camp}", este anúncio gastou ${gasto} em ${dias} dias (${j}) sem nenhuma conversão.${frase}`,
+      regra: 'desligar anúncio com gasto ≥ 2× o CPL ideal (mínimo de R$ 35) e zero conversão, depois de 72h; marcar _TESTADO. O CPL ideal é a meta da calculadora e passa a ser a média da campanha quando ela já converte abaixo de 2× a meta',
+      contexto: ({ conj, camp, gasto, dias, j, frase, nota }) => `No conjunto "${conj}" da campanha "${camp}", este anúncio gastou ${gasto} em ${dias} dias (${j}) sem nenhuma conversão.${nota}${frase}`,
       ev: { diasNoAr: 'Dias no ar na janela' },
       passos: () => ['Pausar o anúncio no Gerenciador', 'Renomear com o sufixo _TESTADO', 'Registrar a otimização na Área do Cliente'],
     },
@@ -109,11 +113,19 @@ const pt = {
       ev: {},
       passos: () => ['Pausar o anúncio e marcar _TESTADO', 'Se for o único anúncio priorizado do conjunto, subir um substituto antes'],
     },
+    adCplAltoCampanha: {
+      titulo: ({ nome, lbl, cpl, media }) => `Desligar o anúncio "${nome}" (${lbl} ${cpl}, média da campanha ${media})`,
+      acao: ({ lbl, x }) => `Pausar este anúncio (${lbl} ${x}× a média da campanha) e marcar _TESTADO.`,
+      regra: 'quando a campanha já converte abaixo do custo máximo da calculadora (2× a meta), a régua passa a ser a média da própria campanha em 7 dias (com pelo menos 5 conversões): anúncio com custo ≥ 2× essa média e gasto ≥ 2× essa média (mínimo de R$ 35) é desligado e marcado _TESTADO',
+      contexto: ({ conj, camp, lbl, x, j, nota, frase }) => `No conjunto "${conj}" da campanha "${camp}", este anúncio está com ${lbl} ${x}× a média da campanha em ${j}.${nota}${frase}`,
+      ev: {},
+      passos: () => ['Pausar o anúncio e marcar _TESTADO', 'Se for o único anúncio priorizado do conjunto, subir um substituto antes'],
+    },
     adCtrBaixo: {
       titulo: ({ nome, ctr, gasto }) => `Desligar o anúncio "${nome}" (CTR de link ${ctr} com ${gasto} gastos)`,
       acao: ({ ctr }) => `Pausar este anúncio (CTR de link de ${ctr}) e renomear com o sufixo _TESTADO.`,
       regra: 'anúncio que gastou 1× o CPL alvo com CTR de link de 0,5% ou menos, depois de 72h, é desligado e marcado _TESTADO; anúncio com conversão é julgado pelo custo, não pelo CTR (sem meta que sirva de régua, vale a média real da conta)',
-      contexto: ({ conj, camp, ctr, gasto, dias, j, lbl, ref, media, frase, nota }) => `No conjunto "${conj}" da campanha "${camp}", este anúncio gastou ${gasto} em ${dias} dias (${j}) com CTR de link de ${ctr} e nenhuma conversão. O gasto já chegou a 1× ${media ? `a média real da conta (${lbl} de ${ref})` : `a meta (${lbl} de ${ref})`}.${nota}${frase}`,
+      contexto: ({ conj, camp, ctr, gasto, dias, j, lbl, ref, refNome, frase, nota }) => `No conjunto "${conj}" da campanha "${camp}", este anúncio gastou ${gasto} em ${dias} dias (${j}) com CTR de link de ${ctr} e nenhuma conversão. O gasto já chegou a 1× ${refNome} (${lbl} de ${ref}).${nota}${frase}`,
       ev: {},
       passos: () => ['Pausar o anúncio no Gerenciador', 'Renomear com o sufixo _TESTADO', 'Registrar a otimização na Área do Cliente'],
     },
@@ -145,14 +157,14 @@ const pt = {
       ],
     },
     conjDesligar: {
-      titulo: ({ conj, dest }) => `Desligar o conjunto "${conj}" e passar a verba pro conjunto "${dest}"`,
-      acao: ({ nome, conj, dest }) => `Pausar o anúncio "${nome}" e o conjunto "${conj}", que só tem esse anúncio ativo, e levar a verba dele pro conjunto "${dest}", que está com resultado melhor na mesma campanha.`,
-      regra: 'o último anúncio ativo de um conjunto não é pausado sozinho (o conjunto ficaria no ar sem entrega): se outro conjunto ativo da campanha está melhor, desliga o anúncio e o conjunto e a verba vai pra ele; senão, troca o criativo',
-      complemento: ({ dest, gDia, destRes }) => `É o único anúncio ativo do conjunto, que gastou em média ${gDia} por dia na janela. Na mesma campanha, o conjunto "${dest}" está com ${destRes}.`,
+      titulo: ({ conj, dest }) => `Desligar o conjunto "${conj}"${dest ? ` e passar a verba pro conjunto "${dest}"` : ''}`,
+      acao: ({ nome, conj, dest }) => `Pausar o anúncio "${nome}" e o conjunto "${conj}", que só tem esse anúncio ativo${dest ? `, e levar a verba dele pro conjunto "${dest}", que está com resultado melhor na mesma campanha` : ''}.`,
+      regra: 'conjunto com um anúncio ativo só, e esse anúncio acima do custo de corte (2× a média da campanha ou o custo máximo da calculadora), é desligado inteiro; a verba vai pro melhor conjunto da campanha, se houver um. Se era o único conjunto ativo da campanha, precisa de aprovação. Por CTR ou gancho baixo, o conjunto só é desligado se outro conjunto da campanha estiver melhor; senão, troca o criativo',
+      complemento: ({ dest, gDia, destRes, paraCampanha }) => `É o único anúncio ativo do conjunto, que gastou em média ${gDia} por dia na janela. ${dest ? `Na mesma campanha, o conjunto "${dest}" está com ${destRes}.` : paraCampanha ? 'É também o único conjunto ativo da campanha: desligar aqui para a campanha inteira.' : 'Nenhum outro conjunto da campanha tem resultado melhor pra receber a verba, então ela deixa de ser gasta.'}`,
       resConv: ({ lbl, cpl, conv }) => `${lbl} ${cpl} (${conv} conversões)`,
       resGancho: ({ gancho }) => `taxa de gancho de ${gancho}`,
       ev: { gastoDia: 'Gasto médio por dia do conjunto', destino: 'Conjunto que recebe a verba', destinoRes: 'Resultado do conjunto que recebe' },
-      passos: ({ dest }) => ['Pausar o anúncio e marcar _TESTADO', 'Pausar o conjunto', `Campanha CBO: o Meta redistribui sozinho. Campanha ABO: somar o orçamento diário deste conjunto ao do conjunto "${dest}" (aumento acima de 20% no dia precisa de aprovação)`],
+      passos: ({ dest, paraCampanha }) => ['Pausar o anúncio e marcar _TESTADO', 'Pausar o conjunto', !dest ? (paraCampanha ? 'Pra manter a campanha no ar, subir antes um criativo novo no conjunto' : 'Subir um criativo novo antes de religar o conjunto') : `Campanha CBO: o Meta redistribui sozinho. Campanha ABO: somar o orçamento diário deste conjunto ao do conjunto "${dest}" (aumento acima de 20% no dia precisa de aprovação)`],
     },
     ctrBaixo: {
       titulo: ({ camp, ctr }) => `Trocar criativos da campanha "${camp}" (CTR ${ctr})`,
@@ -326,11 +338,15 @@ const en = {
     naoRodou: "didn't run",
     label: (j) => `Previous 7 days (${j})`,
     valor: ({ conv, gasto, lbl, cpl }) => `${conv} conv. for ${gasto}${cpl ? `, ${lbl} ${cpl}` : ''}`,
-    converteu: ({ j, conv, plural, lbl, cpl, bom, x, media }) =>
-      ` In the previous week (${j}) it generated ${conv} ${plural ? 'conversions' : 'conversion'} at a ${lbl} of ${cpl}${bom ? ', within the acceptable range, so the drop is recent' : x ? ` (${x}× ${media ? 'the account average' : 'the target'}), already above the acceptable range` : ''}.`,
+    converteu: ({ j, conv, plural, lbl, cpl, bom, x, refNome }) =>
+      ` In the previous week (${j}) it generated ${conv} ${plural ? 'conversions' : 'conversion'} at a ${lbl} of ${cpl}${bom ? ', within the acceptable range, so the drop is recent' : x ? ` (${x}× ${refNome}), already above the acceptable range` : ''}.`,
     naoConverteu: ({ j, gasto }) => ` It didn't convert in the previous week either (${j}, ${gasto} spent).`,
   },
   regua: {
+    nome: { meta: 'the target', media: "the account's real average", campanha: 'the campaign average' },
+    campanhaLabel: (lbl) => `Campaign average ${lbl} (7 days)`,
+    notaCampanha: ({ lbl, media, corte, meta }) =>
+      ` The campaign already converts at an average ${lbl} of ${media}${meta ? `, below the calculator maximum (2× the ${meta} target)` : ''}, so its own average is the benchmark and the cut-off is ${corte}.`,
     mediaLabel: (lbl) => `Account average ${lbl} (14 days)`,
     nota: ({ lbl, media, meta }) => meta
       ? ` The ROI calculator target (${meta}) is far below the account's real average ${lbl} (${media}), so the average is used as the benchmark.`
@@ -356,8 +372,8 @@ const en = {
     adSemConv: {
       titulo: ({ nome, gasto }) => `Pause the ad "${nome}" (${gasto} with no conversions)`,
       acao: () => 'Pause this ad and rename it with the _TESTADO suffix.',
-      regra: 'pause an ad that spent ≥ 2× the ideal CPL with zero conversions, after 72h; tag it _TESTADO',
-      contexto: ({ conj, camp, gasto, dias, j, frase }) => `In the ad set "${conj}" of the campaign "${camp}", this ad spent ${gasto} over ${dias} days (${j}) without a single conversion.${frase}`,
+      regra: 'pause an ad that spent ≥ 2× the ideal CPL (at least R$ 35) with zero conversions, after 72h; tag it _TESTADO. The ideal CPL is the calculator target, and becomes the campaign average once the campaign converts below 2× the target',
+      contexto: ({ conj, camp, gasto, dias, j, frase, nota }) => `In the ad set "${conj}" of the campaign "${camp}", this ad spent ${gasto} over ${dias} days (${j}) without a single conversion.${nota}${frase}`,
       ev: { diasNoAr: 'Days live in the window' },
       passos: () => ['Pause the ad in Ads Manager', 'Rename it with the _TESTADO suffix', 'Log the optimization in the Client Area'],
     },
@@ -377,11 +393,19 @@ const en = {
       ev: {},
       passos: () => ['Pause the ad and tag it _TESTADO', 'If it is the only prioritized ad in the ad set, launch a replacement first'],
     },
+    adCplAltoCampanha: {
+      titulo: ({ nome, lbl, cpl, media }) => `Pause the ad "${nome}" (${lbl} ${cpl}, campaign average ${media})`,
+      acao: ({ lbl, x }) => `Pause this ad (${lbl} at ${x}× the campaign average) and tag it _TESTADO.`,
+      regra: 'once the campaign converts below the calculator maximum (2× the target), the benchmark becomes its own 7-day average (with at least 5 conversions): an ad costing ≥ 2× that average, with spend ≥ 2× that average (at least R$ 35), is paused and tagged _TESTADO',
+      contexto: ({ conj, camp, lbl, x, j, nota, frase }) => `In the ad set "${conj}" of the campaign "${camp}", this ad's ${lbl} is ${x}× the campaign average in ${j}.${nota}${frase}`,
+      ev: {},
+      passos: () => ['Pause the ad and tag it _TESTADO', 'If it is the only prioritized ad in the ad set, launch a replacement first'],
+    },
     adCtrBaixo: {
       titulo: ({ nome, ctr, gasto }) => `Pause the ad "${nome}" (link CTR ${ctr} after spending ${gasto})`,
       acao: ({ ctr }) => `Pause this ad (link CTR of ${ctr}) and rename it with the _TESTADO suffix.`,
       regra: "an ad that spent 1× the target CPL with a link CTR of 0.5% or less, after 72h, is paused and tagged _TESTADO; ads with conversions are judged by cost, not CTR (with no usable target, the benchmark is the account's real average)",
-      contexto: ({ conj, camp, ctr, gasto, dias, j, lbl, ref, media, frase, nota }) => `In the ad set "${conj}" of the campaign "${camp}", this ad spent ${gasto} over ${dias} days (${j}) with a link CTR of ${ctr} and no conversions. Spend has reached 1× ${media ? `the account's real average (${lbl} of ${ref})` : `the target (${lbl} of ${ref})`}.${nota}${frase}`,
+      contexto: ({ conj, camp, ctr, gasto, dias, j, lbl, ref, refNome, frase, nota }) => `In the ad set "${conj}" of the campaign "${camp}", this ad spent ${gasto} over ${dias} days (${j}) with a link CTR of ${ctr} and no conversions. Spend has reached 1× ${refNome} (${lbl} of ${ref}).${nota}${frase}`,
       ev: {},
       passos: () => ['Pause the ad in Ads Manager', 'Rename it with the _TESTADO suffix', 'Log the optimization in the Client Area'],
     },
@@ -413,14 +437,14 @@ const en = {
       ],
     },
     conjDesligar: {
-      titulo: ({ conj, dest }) => `Pause the ad set "${conj}" and move its budget to "${dest}"`,
-      acao: ({ nome, conj, dest }) => `Pause the ad "${nome}" and the ad set "${conj}", which has no other active ad, and move its budget to the ad set "${dest}", which is doing better in the same campaign.`,
-      regra: "an ad set's last active ad is never paused alone (the ad set would stay live with no delivery): if another active ad set in the campaign is doing better, pause the ad and the ad set and move the budget there; otherwise replace the creative",
-      complemento: ({ dest, gDia, destRes }) => `It is the only active ad in the ad set, which spent ${gDia} per day on average in the window. In the same campaign, the ad set "${dest}" is at ${destRes}.`,
+      titulo: ({ conj, dest }) => `Pause the ad set "${conj}"${dest ? ` and move its budget to "${dest}"` : ''}`,
+      acao: ({ nome, conj, dest }) => `Pause the ad "${nome}" and the ad set "${conj}", which has no other active ad${dest ? `, and move its budget to the ad set "${dest}", which is doing better in the same campaign` : ''}.`,
+      regra: 'an ad set with a single active ad, and that ad above the cut-off cost (2× the campaign average or the calculator maximum), is paused as a whole; its budget goes to the best ad set in the campaign, if there is one. If it was the only active ad set in the campaign, it needs approval. For low CTR or hook rate, the ad set is only paused when another ad set in the campaign is doing better; otherwise the creative is replaced',
+      complemento: ({ dest, gDia, destRes, paraCampanha }) => `It is the only active ad in the ad set, which spent ${gDia} per day on average in the window. ${dest ? `In the same campaign, the ad set "${dest}" is at ${destRes}.` : paraCampanha ? 'It is also the only active ad set in the campaign: pausing it stops the whole campaign.' : 'No other ad set in the campaign has better results to take the budget, so it stops being spent.'}`,
       resConv: ({ lbl, cpl, conv }) => `${lbl} ${cpl} (${conv} conversions)`,
       resGancho: ({ gancho }) => `a ${gancho} hook rate`,
       ev: { gastoDia: 'Ad set average daily spend', destino: 'Ad set that takes the budget', destinoRes: 'Result of the receiving ad set' },
-      passos: ({ dest }) => ['Pause the ad and tag it _TESTADO', 'Pause the ad set', `CBO campaign: Meta redistributes on its own. ABO campaign: add this ad set's daily budget to "${dest}" (raising it more than 20% in a day needs approval)`],
+      passos: ({ dest, paraCampanha }) => ['Pause the ad and tag it _TESTADO', 'Pause the ad set', !dest ? (paraCampanha ? 'To keep the campaign live, launch a new creative in the ad set first' : 'Launch a new creative before turning the ad set back on') : `CBO campaign: Meta redistributes on its own. ABO campaign: add this ad set's daily budget to "${dest}" (raising it more than 20% in a day needs approval)`],
     },
     ctrBaixo: {
       titulo: ({ camp, ctr }) => `Replace the creatives in the campaign "${camp}" (CTR ${ctr})`,
