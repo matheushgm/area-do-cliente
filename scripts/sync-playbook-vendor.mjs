@@ -67,7 +67,7 @@ function copiar(destinoRel, conteudo) {
   writeFileSync(alvo, conteudo)
   console.log(`sync-playbook-vendor: vendor/${destinoRel} atualizado`)
 }
-for (const nome of ['otimizacoesTela.js', 'otimizacoesAgente.js', 'topoSubstituto.js']) {
+for (const nome of ['otimizacoesTela.js', 'otimizacoesAgente.js', 'topoSubstituto.js', 'paceVerba.js']) {
   copiar(nome, cabecalho.replace('playbookSugestoes.js a', `${nome} a`).replace('src/lib/playbookSugestoes.js', `src/lib/${nome}`) + readFileSync(join(raiz, 'src/lib', nome), 'utf8'))
 }
 for (const ns of ['otimizacoes', 'sugestoes']) {

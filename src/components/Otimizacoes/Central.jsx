@@ -158,7 +158,7 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
     }
   }
   const recusar = ({ s }, motivo) => sg.decidir(s, 'recusada', { motivo }).then(() => { showToast(t('otimizacoes.toast.recusada')); return true }, avisarErro)
-  const aprovar = ({ id, d }) => sg.aprovarCritica(d, escolhas[id]).then(() => { showToast(t('otimizacoes.toast.aprovada')); return true }, avisarErro)
+  const aprovar = ({ id, d, s }) => sg.aprovarCritica(d, escolhas[id], undefined, s).then(() => { showToast(t('otimizacoes.toast.aprovada')); return true }, avisarErro)
   // Serve também para tirar da fila: vira recusa com motivo, senão a sugestão voltaria na próxima rodada
   const reprovar = ({ d }, motivo) => sg.reprovarCritica(d, motivo).then(() => { showToast(t('otimizacoes.toast.reprovada')); return true }, avisarErro)
   const dispensarGravacao = ({ d }) => sg.dispensarGravacao(d).then(() => { showToast(t('otimizacoes.toast.gravacaoDispensada')); return true }, avisarErro)
@@ -192,7 +192,7 @@ export default function Central({ sg, janela, onRecarregar, onMenu, projeto = nu
 
   // ── Em massa: a mesma gravação de cada item, sem abrir formulário nem avisar um a um ──
   const GRAVAR = {
-    aprovar: ({ d }, motivo) => sg.aprovarCritica(d, undefined, motivo), // troca de Reel não chega aqui: é uma por vez
+    aprovar: ({ d, s }, motivo) => sg.aprovarCritica(d, undefined, motivo, s), // troca de Reel não chega aqui: é uma por vez
     reprovar: ({ d }, motivo) => sg.reprovarCritica(d, motivo),
     recusar: ({ s }, motivo) => sg.decidir(s, 'recusada', { motivo }),
     reabrir: ({ d }) => sg.reabrir(d),

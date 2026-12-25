@@ -2707,7 +2707,7 @@ Cada cartão diz a **Otimização** (ação em uma frase), o **Onde está** (Cam
   Escritório dos Agentes roda a Central sozinho. Quem faz cada regra está em `src/lib/otimizacoesAgente.js`
   (`modoDoAgente`, arquivo puro que o Escritório importa da main): **auto** = o agente executa na rodada diária
   (pausar anúncio por `ad_id` + `_TESTADO`, `conj_remanejar`, Google `camp_cpl_alto` −20%); **critica** = vai para a
-  aba **Aprovar** (até 17/12 chamada Crítico) e só é executada depois de aprovada (`conj_desligar`, `escalar`, `camp_remanejar`, Google `perda_orcamento`: desligar
+  aba **Aprovar** (até 17/12 chamada Crítico) e só é executada depois de aprovada (`conj_desligar`, `escalar`, `camp_remanejar`, `trocar_verba`, Google `perda_orcamento`: desligar
   estrutura e aumentar verba); **manual** = precisa de pessoa (criativo, investigação, campanha nova). Status novo
   `critica` em `projeto_sugestoes` (com `critica_motivo`; não aparece entre as pendentes porque `pendente()` só devolve
   sugestão sem decisão); Aprovar = `aceita` + `execucao_status = 'pendente'` + `aprovada_por/em`; Reprovar =
@@ -2909,6 +2909,20 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
   traz na campanha a soma dos conjuntos, por isso `verbaDaCampanha` olha o tipo; `remanejar.de/para.conjuntos` = os que rodaram, e o
   agente só mexe neles. A decisão reabre 3 dias depois do último passo. O agente (`lib/otimizacoes.mjs` do Escritório) relê as verbas,
   usa o valor aprovado como teto e não move nada se o destino mudou. Teste: `node scripts/remanejar_campanha.check.mjs`.
+  **Aumento de verba só em duas condições (2026-12-25, migration 191, pedido do Matheus):** vale para `meta:escalar` e Google
+  `perda_orcamento`. (1) `condicao: 'pace'`: o +20% cabe na folga do orçamento do cliente e a chave antiga continua. (2) `condicao:
+  'troca'`: não cabe, então a verba sai de outra campanha ou conjunto da mesma conta (`meta:trocar_verba:<dono da verba>` ou
+  `google:trocar_verba:<campaign_id>`, com `remanejar`; o total não muda). Sem folga e sem de quem tirar, nada é sugerido. As duas são
+  `critica`. **Folga** (`src/lib/paceVerba.js`, usado também pela Inicial): (orçamento − gasto do período) ÷ dias que faltam − média dos
+  últimos 3 dias, no cartão (Meta com o imposto), dividida entre as contas pelo ritmo de cada uma e consumida pelos aumentos, do melhor
+  para o pior. Os números vêm da RPC `verba_pace(p_projetos)`. **Cliente com orçamento por unidade (Nacional Kart):** vale a aba, com uma
+  folga por unidade e canal (`pacePorUnidade`/`bolsaDaCampanha`): no Meta pelo nome da unidade no nome da campanha, no Google pela
+  `contaGoogle`, só a parte de anúncio e com o imposto da aba. Campanha sem unidade no nome, ou com duas, não recebe aumento. `pace` no motor: `undefined` = não carregou, nenhum aumento; `null` = sem
+  orçamento cadastrado, só troca. **Quem cede** (`repartirVerba`): mesma etapa e tipo de resultado, 3+ dias, gasto ≥ max(R$ 35, 2× o custo
+  de quem recebe), custo ≥ 1,5× o de quem recebe (mesmo dentro da meta) ou zero conversão, ROAS menor em vendas, e fica com pelo menos
+  R$ 6 por dia. O valor é 20% da menor das duas verbas. Fora: `CONTAS_VERBA_FIXA`, vaga, institucional e orçamento compartilhado no Google.
+  Aprovar grava os números que a pessoa viu (`patchAprovar(..., vista)`). O `otimizacoes_pendentes.mjs` falha sem a RPC: aplique a 191
+  antes de publicar. Teste: `node scripts/verba_pace_troca.check.mjs`.
 - **Resultados de Tráfego** (seção `trafego`, slug `resultados-de-trafego`; `TrafegoModule` em
   `src/components/ResultadosModule.jsx`): `ContasVinculadas` (vincular/desvincular contas de anúncio,
   `dashboard_accounts.project_id`, busca e aviso quando a conta está em outro cliente) e
@@ -2981,7 +2995,8 @@ boleto / Pix gerar em cada conta de anúncio no mês.
 - **Conferir:** `node scripts/testar_orcamento_unidades.mjs` (as 5 unidades, o grupo, os boletos e o texto do histórico
   contra a planilha). Sem login: `/dev/orcamento-unidades` (só em DEV, dados em memória com a planilha).
 - **Não ligado ainda:** o total do mês não conversa com o orçamento do Planejamento de Campanhas nem com a Calculadora
-  de ROI (`orcamentoSync.js`), e o pace da Inicial continua lendo os dois antigos.
+  de ROI (`orcamentoSync.js`), e o pace da Inicial continua lendo os dois antigos. As sugestões de aumento de verba da Central leem
+  esta aba desde 25/12/2026 (ver "Aumento de verba só em duas condições").
 
 ### Contratação (`/contratacao`): entrevista pontuada + banco de talentos (2026-11-12)
 

@@ -66,7 +66,7 @@ export default function OtimizacoesBridge() {
       },
 
       /** Pedido que o agente mandou para aprovação (aba Aprovar) ou item já na fila dele. */
-      async aprovar(decisao, escolha) { return { decisao: await gravarPatch(decisao.id, patchAprovar(user, decisao, escolha)) } },
+      async aprovar(decisao, escolha, vista) { return { decisao: await gravarPatch(decisao.id, patchAprovar(user, decisao, escolha, null, vista)) } },
       async dispensarGravacao(decisao) { return { decisao: await gravarPatch(decisao.id, patchDispensarGravacao(user, decisao)) } },
       async reprovar(decisao, motivo) {
         if (!String(motivo || '').trim()) throw new Error(t('ui.otimizacao.informeMotivo'))

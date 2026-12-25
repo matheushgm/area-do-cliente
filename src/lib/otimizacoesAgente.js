@@ -34,14 +34,19 @@ export const MODO_POR_REGRA = {
   // Entre campanhas sempre com aprovação (regra do Matheus, 24/12/2026)
   'meta:camp_remanejar': 'critica',
   'google:perda_orcamento': 'critica',
+  // Aumento sem folga no orçamento do cliente: a verba sai de quem está pior (25/12/2026)
+  'meta:trocar_verba': 'critica',
+  'google:trocar_verba': 'critica',
 }
 
 // Por que cada regra crítica precisa de aprovação (vai no cartão da aba Crítico).
 export const MOTIVO_CRITICA = {
   'meta:conj_desligar': 'Desliga um conjunto inteiro (o anúncio é o último ativo dele).',
-  'meta:escalar': 'Aumenta a verba do conjunto em 20%.',
+  'meta:escalar': 'Aumenta a verba em 20%, dentro da folga do orçamento do cliente.',
   'meta:camp_remanejar': 'Move verba de uma campanha para outra: confira se as duas vendem a mesma oferta e se o cliente não fixou a verba de cada uma.',
-  'google:perda_orcamento': 'Aumenta a verba diária da campanha em 20%.',
+  'google:perda_orcamento': 'Aumenta a verba diária da campanha em 20%, dentro da folga do orçamento do cliente.',
+  'meta:trocar_verba': 'Tira verba de um conjunto ou campanha e passa para outro: confira se os dois vendem a mesma oferta e se o cliente não fixou a verba de cada um.',
+  'google:trocar_verba': 'Tira verba de uma campanha e passa para outra: confira se as duas vendem a mesma oferta e se o cliente não fixou a verba de cada uma.',
 }
 
 /** "meta:ad_sem_conv" a partir da chave (com ou sem o prefixo "conta|"). */
@@ -73,6 +78,11 @@ export function modoDoAgente(sug) {
     if (regra === 'meta:camp_remanejar' && !(sug.remanejar?.de?.campaignId && sug.remanejar?.para?.campaignId)) return 'manual'
     if (regra === 'meta:escalar' && !(c.adsetId || c.campaignId)) return 'manual'
     if (regra === 'google:perda_orcamento' && !(c.campaignId && c.customerId)) return 'manual'
+    if (/:trocar_verba$/.test(regra)) {
+      const { de, para } = sug.remanejar || {}
+      const id = (x) => x?.adsetId || x?.campaignId
+      if (!id(de) || !id(para) || (regra.startsWith('google') && !c.customerId)) return 'manual'
+    }
   }
   return modo
 }

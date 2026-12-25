@@ -10,6 +10,7 @@
 
 import { num, googleImpr, classifyFunnel, CFG, addDays, maxDate, fmtDate, fmtBR } from './dashboardData'
 import { TEXTOS, idiomaPlaybook } from './playbookTextos'
+import { bolsaDaCampanha, cartaoMeta } from './paceVerba.js'
 
 const META_STATUS_AD = 'Status do Aúncio'   // o typo é da planilha original
 const GASTO_MINIMO_SEM_RESULTADO = 35        // R$, guardrail quando não há meta
@@ -117,6 +118,12 @@ export const DIAS_REABRE_REMANEJAR = 3
 export const FATOR_MEDIA_GRUPO = 1.5
 export const GASTO_MIN_GRUPO = 2 // × a média do grupo
 export const PCT_REMANEJAR_CAMP = 0.2 // teto dos dois lados: quem cede e quem recebe mudam no máximo 20%
+// Aumentar verba (regra do Matheus, 25/12/2026) só em duas condições. 1) O gasto do cliente está abaixo do
+// orçamento do período e o aumento cabe na folga (paceVerba.js): meta:escalar e google:perda_orcamento.
+// 2) Sem folga, ou sem orçamento cadastrado, a verba sai de outra campanha ou conjunto da mesma conta, com
+// custo ≥ 1,5× o de quem recebe: meta:trocar_verba e google:trocar_verba. Sem nenhuma das duas, não sugere.
+export const PCT_AUMENTO = 0.2
+const VERBA_MINIMA_DIA = 6 // R$ por dia que quem cede precisa manter (o Meta recusa abaixo de ~R$ 5,79)
 // Contas em que a verba é definida por unidade ou por produto: não se move entre campanhas.
 const CONTAS_VERBA_FIXA = /nacional kart|tetralite/i
 const RE_REMARKETING = /(^|[^a-z])(rmkt|remarketing|retargeting)([^a-z]|$)/i
@@ -407,7 +414,85 @@ function orcDe(orcamentos, id) {
   return (typeof orcamentos.get === 'function' ? orcamentos.get(String(id)) : orcamentos[id]) || null
 }
 
-function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
+// ─── Aumento de verba: folga do orçamento ou troca (25/12/2026) ──────────────
+// `verba` = campanha → bolsaDaCampanha (de qual orçamento sai o aumento). null = o orçamento ainda não carregou: nada é
+// sugerido. Bolsa com pace null = cliente sem orçamento cadastrado: só a troca.
+const RE_MARCA_GOOGLE = /institucional|(^|[^a-z])(marca|brand)([^a-z]|$)/i
+const evidFolga = (pace, aumento) => [
+  { label: T.verba.ev.orcamento, valor: `${pace.unidade ? `${pace.unidade}: ` : ''}${fmtMoney(pace.orcamento)} (${fmtDia(pace.de)} - ${fmtDia(pace.ate)})` },
+  { label: T.verba.ev.gasto, valor: fmtMoney(pace.gasto) },
+  { label: T.verba.ev.ritmo, valor: fmtMoney(pace.ritmo) },
+  { label: T.verba.ev.limite, valor: fmtMoney(pace.necessario) },
+  { label: T.verba.ev.aumento, valor: fmtMoney(aumento) },
+]
+const contextoFolga = (p) => T.verba.folga({ unidade: p.unidade, orcamento: fmtMoney(p.orcamento), ate: fmtDia(p.ate), gasto: fmtMoney(p.gasto), ritmo: fmtMoney(p.ritmo), limite: fmtMoney(p.necessario), n: p.restantes })
+const semMapa = ({ ritmoPorConta: _ritmoPorConta, ...pace }) => pace
+
+/**
+ * Reparte a folga e acha de quem tirar. `candidatos` (o melhor primeiro) = quem merece mais verba:
+ * { id, dia, base, a, grupo, roas, monta }; `unidades` = todos os donos de verba da conta, no mesmo formato.
+ * `dia` = verba diária (null = não dá para ler; aí o aumento é estimado por `base`, o gasto médio).
+ * `presos` = donos que outra sugestão de hoje já mexe. Quem está dentro da meta também cede, se custa 1,5× o de quem
+ * recebe: com o orçamento no limite, é a única forma de o melhor crescer. Devolve [{ c, aumento, pace }] ou [{ c, de, valor, aumento, pace }].
+ */
+function repartirVerba({ candidatos, unidades, verba, presos, podeTrocar }) {
+  if (!verba) return []
+  const out = [], vistos = new Set(), usados = new Set(presos) // vistos = já recebeu, já cedeu ou já foi avaliado
+  const folgas = new Map() // o que sobra de cada bolsa
+  for (const c of candidatos) {
+    if (vistos.has(c.id)) continue // dois conjuntos da mesma campanha CBO dividem a verba dela: vale o melhor
+    vistos.add(c.id)
+    const bolsa = verba(c.e.camp)
+    if (!bolsa) continue
+    const { chave, pace } = bolsa, folga = folgas.get(chave) ?? bolsa.folga
+    const aumento = cartaoMeta((c.dia || c.base) * PCT_AUMENTO, bolsa.imposto)
+    if (aumento <= folga) { folgas.set(chave, folga - aumento); usados.add(c.id); out.push({ c, aumento, pace }); continue }
+    if (!podeTrocar || !c.dia || !c.trocavel || usados.has(c.id)) continue
+    const de = unidades.filter((d) => d.id !== c.id && d.trocavel && d.dia && !vistos.has(d.id) && !usados.has(d.id) && d.grupo === c.grupo
+      && d.a.dias >= 3 && d.a.spend >= Math.max(GASTO_MINIMO_SEM_RESULTADO, c.a.cpl * GASTO_MIN_GRUPO)
+      && (d.a.conv === 0 || d.a.cpl >= c.a.cpl * FATOR_MEDIA_GRUPO)
+      && (c.roas == null || c.roas > d.roas))
+      .map((d) => ({ ...d, valor: Math.floor(Math.min(d.dia, c.dia) * PCT_AUMENTO * 100) / 100 }))
+      .filter((d) => d.valor >= 1 && d.dia - d.valor >= VERBA_MINIMA_DIA)
+      .sort((x, y) => (y.a.cpl ?? Infinity) - (x.a.cpl ?? Infinity) || y.a.spend - x.a.spend)[0]
+    if (!de) continue
+    usados.add(c.id); usados.add(de.id); vistos.add(de.id)
+    out.push({ c, de, valor: de.valor, aumento, pace })
+  }
+  return out
+}
+
+/** Sugestão de troca (condição 2), igual no Meta e no Google. */
+function sugestaoTroca({ canal, pref, c, de, valor, aumento, pace, lbl, caminho, evidencias }) {
+  const R = T.verba.troca, N = T.verba.nivel
+  const quem = (x) => `${N[x.nivel]} "${x.nome}"`
+  const res = (x) => {
+    const txt = x.a.conv > 0 ? T.regras.conjDesligar.resConv({ lbl, cpl: fmtMoney(x.a.cpl), conv: fmtInt(x.a.conv) }) : R.semConv({ gasto: fmtMoney(x.a.spend) })
+    return x.roas > 0 ? `${txt}, ROAS ${fmtDec(x.roas, 1)}` : txt
+  }
+  const lado = (x, novo) => ({ [x.nivel === 'conjunto' ? 'adsetId' : 'campaignId']: x.id, nome: x.nome, nivel: x.nivel, orcDia: x.dia, novo })
+  const nomes = { de: quem(de), para: quem(c), valor: fmtMoney(valor) }
+  return sugestao({
+    chave: `${canal}:trocar_verba:${c.id}`, canal, prioridade: 'media', entidade: c.nome,
+    titulo: `${pref}${R.titulo(nomes)}`,
+    acao: R.acao({ ...nomes, vDe: fmtMoney(de.dia), vDeNovo: fmtMoney(de.dia - valor), vPara: fmtMoney(c.dia), vParaNovo: fmtMoney(c.dia + valor) }),
+    caminho, regra: R.regra,
+    contexto: `${pace ? R.semFolga({ aumento: fmtMoney(aumento), folga: fmtMoney(pace.folga), orcamento: fmtMoney(pace.orcamento), ate: fmtDia(pace.ate) }) : R.semOrcamento} ${R.contexto({ ...nomes, resDe: res(de), resPara: res(c) })}`,
+    evidencias: [
+      ...evidencias,
+      { label: R.ev.de, valor: nomes.de }, { label: R.ev.deRes, valor: res(de) },
+      { label: R.ev.verbaDe, valor: `${fmtMoney(de.dia)} → ${fmtMoney(de.dia - valor)}` },
+      { label: R.ev.verbaPara, valor: `${fmtMoney(c.dia)} → ${fmtMoney(c.dia + valor)}` },
+      ...(pace ? evidFolga(pace, aumento).slice(0, 4) : []),
+    ],
+    passos: R.passos(nomes),
+    // Pra quem for executar: `valor` (por dia) é o teto aprovado.
+    remanejar: { de: lado(de, de.dia - valor), para: lado(c, c.dia + valor), valor, pct: PCT_AUMENTO * 100 },
+    ...(pace && { pace: semMapa(pace) }), condicao: 'troca', horas: 0.5,
+  })
+}
+
+function regrasMeta(rowsMeta, metas, conta, orcamentos = null, verba = undefined) {
   const out = []
   const metaCpl = metaDe(metas, 'lead')
   if (!rowsMeta.length) return out
@@ -862,6 +947,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
     return ativos.length && ativos.every((x) => x.dia) ? { dia: ativos.reduce((s, x) => s + x.dia, 0), conjuntos: ativos.map((x) => x.id) } : null
   }
   const grupos = new Map()
+  const grupoDe = (ult, metrica) => [RE_REMARKETING.test(ult['Nome da campanha'] || '') ? 'rmkt' : funilDe(ult), metrica, ult['Tipo de resultado'] || ''].join(SEP)
   const foraDaTroca = CONTAS_VERBA_FIXA.test(atual[0]?.['Nome da conta'] || '') || !(w.fim >= addDays(hojeSP(), -3))
   for (const [camp, rs] of foraDaTroca ? [] : groupRows(atualConv, chaveCamp)) {
     const ult = maisNova(rs), nome = ult['Nome da campanha'] || ''
@@ -869,7 +955,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
     const a = aggMeta(rs)
     if (a.spend <= 0) continue
     const metrica = metricaDe(rs, metas)
-    const k = [RE_REMARKETING.test(nome) ? 'rmkt' : funilDe(ult), metrica, ult['Tipo de resultado'] || ''].join(SEP)
+    const k = grupoDe(ult, metrica)
     if (!grupos.has(k)) grupos.set(k, [])
     grupos.get(k).push({ camp, nome, rs, a, metrica, id: idDe(rs, 'campaign_id') })
   }
@@ -949,6 +1035,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
   const porCamp = groupRows(atual, (r) => r['Nome da campanha'])
   const porCampAnt = groupRows(w.anterior, (r) => r['Nome da campanha'])
   let temFundo = false, temTopo = false
+  const escalaveis = []
   for (const [camp, rs] of porCamp) {
     const a = aggMeta(rs)
     if (a.spend <= 0) continue
@@ -1028,25 +1115,70 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
         if (!mC || c.conv < 3 || c.cpl == null || c.cpl > mC * 0.8 || c.dias < 3) continue
         const ult3 = aggMeta(crs.filter((r) => r._d >= addDays(w.fim, -2)))
         if (ult3.cpl == null || ult3.cpl > mC) continue
-        const R = T.regras.escalar
-        out.push(sugestao({
-          chave: `meta:escalar:${camp}::${conj}`, canal, prioridade: 'media', entidade: conj,
-          titulo: `${pref}${R.titulo({ conj, lbl: lC, cpl: fmtMoney(c.cpl), meta: fmtMoney(mC) })}`,
-          acao: R.acao(),
-          caminho: contaCam({ campanha: camp, conjunto: conj, campaignId: idDe(crs, 'campaign_id'), adsetId: idDe(crs, 'adset_id') }),
-          regra: R.regra,
-          contexto: R.contexto({ camp, lbl: lC, pct: Math.round((1 - c.cpl / mC) * 100), conv: fmtInt(c.conv) }),
-          evidencias: [
-            { label: R.ev.sete(lC), valor: fmtMoney(c.cpl) },
-            { label: R.ev.tres(lC), valor: fmtMoney(ult3.cpl) },
-            { label: T.ev.conversoes, valor: fmtInt(c.conv) },
-            { label: T.ev.gasto, valor: fmtMoney(c.spend) },
-          ],
-          passos: R.passos(),
-          horas: 0.5,
-        }))
+        escalaveis.push({ camp, conj, crs, c, ult3, mC, lC })
       }
     }
+  }
+
+  // Quem merece mais verba (acima) só recebe com folga no orçamento do cliente ou tirando de outro (repartirVerba).
+  // Dono da verba: o conjunto (ABO) ou a campanha (CBO).
+  const donoDaVerba = (adsetId, campaignId) => {
+    const oc = orcDe(orcamentos, adsetId), op = orcDe(orcamentos, campaignId)
+    if (oc?.orcDia) return { nivel: 'conjunto', id: adsetId, dia: oc.orcDia }
+    return op?.orcDia && op.orc !== 'ABO' ? { nivel: 'campanha', id: campaignId, dia: op.orcDia } : null
+  }
+  const unidades = new Map()
+  for (const [k, x] of conjs) {
+    const rs = porConjConv.get(k)
+    if (!x.ativo || desligados.has(k) || !rs) continue
+    const ult = maisNova(rs), camp = ult['Nome da campanha'] || ''
+    const u = donoDaVerba(idDe(rs, 'adset_id'), idDe(rs, 'campaign_id'))
+    if (!u || isPaused(ult['Status da Campanha'])) continue
+    if (!unidades.has(u.id)) unidades.set(u.id, { ...u, nome: u.nivel === 'conjunto' ? x.nome : camp, rs: [], trocavel: !campanhaDeVaga(camp) })
+    unidades.get(u.id).rs.push(...rs)
+  }
+  for (const u of unidades.values()) {
+    const metrica = metricaDe(u.rs, metas)
+    Object.assign(u, { a: aggMeta(u.rs), grupo: grupoDe(maisNova(u.rs), metrica), roas: metrica === 'compra' ? roasDe(u.rs) : null })
+  }
+  // O que as trocas acima já mexem hoje: não entra em outra troca, e quem está cedendo não recebe.
+  const cedendo = new Set(), presos = new Set([...destinos].map((k) => k.slice(3)))
+  for (const { remanejar: m } of out) {
+    if (!m) continue
+    for (const id of [m.de.adsetId, m.de.campaignId, ...(m.de.conjuntos || [])]) if (id) { cedendo.add(id); presos.add(id) }
+    for (const id of [m.para.adsetId, m.para.campaignId, ...(m.para.conjuntos || [])]) if (id) presos.add(id)
+  }
+  const candidatos = escalaveis.sort((x, y) => x.c.cpl / x.mC - y.c.cpl / y.mC).map((e) => {
+    const adsetId = idDe(e.crs, 'adset_id'), campaignId = idDe(e.crs, 'campaign_id')
+    const dono = donoDaVerba(adsetId, campaignId), u = dono && unidades.get(dono.id)
+    return { ...(u || dono || { id: adsetId || `${e.camp}::${e.conj}`, dia: null }), base: e.c.spend / 7, e, adsetId, campaignId, trocavel: !!u?.trocavel && u.a.cpl != null && u.a.cpl <= e.mC }
+  }).filter((c) => !cedendo.has(c.id))
+  for (const { c, de, valor, aumento, pace } of repartirVerba({
+    candidatos, unidades: [...unidades.values()], verba, presos, podeTrocar: !foraDaTroca,
+  })) {
+    const { camp, conj, c: a, ult3, mC, lC } = c.e
+    const R = T.regras.escalar
+    const caminho = contaCam({ campanha: camp, conjunto: conj, campaignId: c.campaignId, adsetId: c.adsetId })
+    const evidencias = [
+      { label: R.ev.sete(lC), valor: fmtMoney(a.cpl) },
+      { label: R.ev.tres(lC), valor: fmtMoney(ult3.cpl) },
+      { label: T.ev.conversoes, valor: fmtInt(a.conv) },
+      { label: T.ev.gasto, valor: fmtMoney(a.spend) },
+    ]
+    if (de) {
+      out.push(sugestaoTroca({ canal, pref, c, de, valor, aumento, pace, lbl: lC, caminho, evidencias }))
+      continue
+    }
+    out.push(sugestao({
+      chave: `meta:escalar:${camp}::${conj}`, canal, prioridade: 'media', entidade: conj,
+      titulo: `${pref}${R.titulo({ conj, lbl: lC, cpl: fmtMoney(a.cpl), meta: fmtMoney(mC) })}`,
+      acao: R.acao({ de: c.dia ? fmtMoney(c.dia) : null, para: c.dia ? fmtMoney(c.dia * (1 + PCT_AUMENTO)) : null, camp: c.nivel === 'campanha' ? camp : null }),
+      caminho, regra: R.regra,
+      contexto: `${R.contexto({ camp, lbl: lC, pct: Math.round((1 - a.cpl / mC) * 100), conv: fmtInt(a.conv) })} ${contextoFolga(pace)}`,
+      evidencias: [...evidencias, ...evidFolga(pace, aumento)],
+      passos: R.passos(),
+      pace: semMapa(pace), condicao: 'pace', horas: 0.5,
+    }))
   }
 
   // Custo das campanhas de conversão (fundo + meio) piorou vs semana anterior, uma
@@ -1173,7 +1305,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null) {
 }
 
 // ─── Google Ads ──────────────────────────────────────────────────────────────
-function regrasGoogle(rowsGoogle, metaCpl, conta) {
+function regrasGoogle(rowsGoogle, metaCpl, conta, verba = undefined) {
   const out = []
   if (!rowsGoogle.length) return out
   const w = janelas(rowsGoogle, 'Data', 7)
@@ -1190,6 +1322,7 @@ function regrasGoogle(rowsGoogle, metaCpl, conta) {
   const customerId = idDe(atual, 'customer_id')
   const contaCam = (extra = {}) => caminhoDe(canal, { customerId, ...extra })
   const porCamp = groupRows(atual, (r) => r['Campanha'])
+  const escalaveis = []
   for (const [camp, rs] of porCamp) {
     const a = aggGoogle(rs)
     if (a.spend <= 0) continue
@@ -1232,24 +1365,7 @@ function regrasGoogle(rowsGoogle, metaCpl, conta) {
         horas: 1,
       }))
     }
-    if (a.conv > 0 && a.perdaOrcamento != null && a.perdaOrcamento >= 30 && (!rg || a.cpl <= rg.valor)) {
-      const R = T.regras.gPerdaOrcamento
-      out.push(sugestao({
-        chave: `google:perda_orcamento:${camp}`, canal, prioridade: 'media', entidade: camp,
-        titulo: `${pref}${R.titulo({ camp, perda: fmtPct(a.perdaOrcamento, 0) })}`,
-        acao: R.acao(),
-        caminho: contaCam({ campanha: camp, campaignId: idDe(rs, 'campaign_id') }),
-        regra: R.regra,
-        contexto: R.contexto({ perda: fmtPct(a.perdaOrcamento, 0), cpl: fmtMoney(a.cpl) }),
-        evidencias: [
-          { label: R.ev.perda, valor: fmtPct(a.perdaOrcamento, 0) },
-          { label: T.ev.cpl, valor: fmtMoney(a.cpl) },
-          { label: T.ev.conversoes, valor: fmtInt(a.conv) },
-        ],
-        passos: R.passos(),
-        horas: 0.5,
-      }))
-    }
+    if (a.conv > 0 && a.perdaOrcamento != null && a.perdaOrcamento >= 30 && (!rg || a.cpl <= rg.valor)) escalaveis.push({ camp, rs, a })
     if (a.imps >= 500 && a.ctr != null && a.ctr < 2) {
       const R = T.regras.gCtrBaixo
       out.push(sugestao({
@@ -1268,6 +1384,51 @@ function regrasGoogle(rowsGoogle, metaCpl, conta) {
         horas: 1,
       }))
     }
+  }
+
+  // Campanha dentro da meta que perde impressão por orçamento: só recebe com folga no orçamento do cliente ou
+  // tirando de outra campanha da conta (repartirVerba). O coletor grava a verba de hoje na linha mais nova.
+  const porOrcamento = new Map()
+  const unidades = [...porCamp].map(([camp, rs]) => {
+    const u = rs.reduce((b, r) => (!b || r._d > b._d ? r : b), null)
+    const orcId = u['ID do orçamento'] || ''
+    if (orcId) porOrcamento.set(orcId, (porOrcamento.get(orcId) || 0) + 1)
+    return {
+      nivel: 'campanha', camp, nome: camp, id: idDe(rs, 'campaign_id'), orcId, a: aggGoogle(rs), roas: null, grupo: RE_REMARKETING.test(camp) ? 'rmkt' : classifyFunnel(camp),
+      dia: num(u['Orçamento diário']) || null, ativa: !!u['Veiculação da campanha'] && !isPaused(u['Veiculação da campanha']),
+    }
+  })
+  // Fora da troca: orçamento compartilhado, campanha de marca (sempre barata) e de vaga, e a que a regra de CPL alto já corta.
+  const cortadas = new Set(out.filter((s) => s.chave.startsWith('google:camp_cpl_alto:')).map((s) => s.entidade))
+  for (const u of unidades) u.trocavel = !!u.id && u.ativa && !(porOrcamento.get(u.orcId) > 1) && !RE_MARCA_GOOGLE.test(u.camp) && !campanhaDeVaga(u.camp) && !cortadas.has(u.camp)
+  const candidatos = escalaveis.sort((x, y) => x.a.cpl - y.a.cpl).map((e) => {
+    const u = unidades.find((x) => x.camp === e.camp)
+    return { ...u, id: u.id || e.camp, base: e.a.spend / 7, e }
+  })
+  const podeTrocar = !CONTAS_VERBA_FIXA.test(atual[0]?.['Nome da conta'] || '') && w.fim >= addDays(hojeSP(), -3)
+  for (const { c, de, valor, aumento, pace } of repartirVerba({ candidatos, unidades, verba, presos: [], podeTrocar })) {
+    const { camp, rs, a } = c.e
+    const R = T.regras.gPerdaOrcamento
+    const caminho = contaCam({ campanha: camp, campaignId: idDe(rs, 'campaign_id') })
+    const evidencias = [
+      { label: R.ev.perda, valor: fmtPct(a.perdaOrcamento, 0) },
+      { label: T.ev.cpl, valor: fmtMoney(a.cpl) },
+      { label: T.ev.conversoes, valor: fmtInt(a.conv) },
+    ]
+    if (de) {
+      out.push(sugestaoTroca({ canal, pref, c, de, valor, aumento, pace, lbl: 'CPL', caminho, evidencias }))
+      continue
+    }
+    out.push(sugestao({
+      chave: `google:perda_orcamento:${camp}`, canal, prioridade: 'media', entidade: camp,
+      titulo: `${pref}${R.titulo({ camp, perda: fmtPct(a.perdaOrcamento, 0) })}`,
+      acao: R.acao({ de: c.dia ? fmtMoney(c.dia) : null, para: c.dia ? fmtMoney(c.dia * (1 + PCT_AUMENTO)) : null }),
+      caminho, regra: R.regra,
+      contexto: `${R.contexto({ perda: fmtPct(a.perdaOrcamento, 0), cpl: fmtMoney(a.cpl) })} ${contextoFolga(pace)}`,
+      evidencias: [...evidencias, ...evidFolga(pace, aumento)],
+      passos: R.passos(),
+      pace: semMapa(pace), condicao: 'pace', horas: 0.5,
+    }))
   }
 
   if (tot.clicks >= 100 && tot.convRate != null && tot.convRate < 5) {
@@ -1302,11 +1463,12 @@ function regrasGoogle(rowsGoogle, metaCpl, conta) {
  * @param {string} [p.conta]     nome da conta (prefixo do título quando há várias)
  * @param {Map|object} [p.orcamentos]  orçamento de agora por ID de campanha/conjunto
  *                               (orcamentosDoStatus); sem ele, ABO/CBO sai do nome
+ * @param {object} [p.verba]     { meta, google }, campanha → bolsaDaCampanha; sem ele, nada de aumentar verba
  */
-export function gerarSugestoes({ meta = [], google = [], metaCpl = null, metas = null, conta = null, orcamentos = null }) {
+export function gerarSugestoes({ meta = [], google = [], metaCpl = null, metas = null, conta = null, orcamentos = null, verba = null }) {
   usarIdioma()
   const m = metas || { cpl: metaCpl }
-  const todas = [...regrasMeta(meta, m, conta, orcamentos), ...regrasGoogle(google, metaDe(m, 'lead'), conta)]
+  const todas = [...regrasMeta(meta, m, conta, orcamentos, verba?.meta), ...regrasGoogle(google, metaDe(m, 'lead'), conta, verba?.google)]
   return todas.sort((a, b) => PRIORIDADE_ORDEM[a.prioridade] - PRIORIDADE_ORDEM[b.prioridade])
 }
 
@@ -1326,8 +1488,9 @@ export function contaForaDaAnalise(nome) {
  * @param {Array} p.google
  * @param {object} p.accounts   mapa nome da conta → { cplTarget: {value}, cacTarget, mqlTarget, metricaFormulario }
  * @param {Array} [p.metaStatus] linhas do snapshot `meta_status` (orçamento ABO/CBO de agora)
+ * @param {object|null} [p.pace] pace do projeto (pacesDaRpc); null = sem orçamento cadastrado, undefined = não carregou
  */
-export function gerarSugestoesProjeto({ meta = [], google = [], accounts = {}, metaStatus = null }) {
+export function gerarSugestoesProjeto({ meta = [], google = [], accounts = {}, metaStatus = null, pace = undefined }) {
   const orcamentos = metaStatus ? orcamentosDoStatus(metaStatus) : null
   const contas = new Set([...meta.map((r) => r['Nome da conta']), ...google.map((r) => r['Nome da conta'])].filter(Boolean))
   const varias = contas.size > 1
@@ -1340,7 +1503,7 @@ export function gerarSugestoesProjeto({ meta = [], google = [], accounts = {}, m
       meta: meta.filter((r) => r['Nome da conta'] === conta),
       google: google.filter((r) => r['Nome da conta'] === conta),
       metas: metasDaConta(accounts[conta]),
-      conta, varias, orcamentos,
+      conta, varias, orcamentos, pace,
     }))
   }
   return out.sort((a, b) => PRIORIDADE_ORDEM[a.prioridade] - PRIORIDADE_ORDEM[b.prioridade])
@@ -1354,12 +1517,14 @@ export function gerarSugestoesProjeto({ meta = [], google = [], accounts = {}, m
  * `varias` como a Central de Otimizações calcularia, senão a mesma sugestão
  * apareceria pendente num lugar e decidida no outro.
  */
-export function gerarSugestoesConta({ meta = [], google = [], metaCpl = null, metas = null, conta, varias = false, orcamentos = null }) {
+export function gerarSugestoesConta({ meta = [], google = [], metaCpl = null, metas = null, conta, varias = false, orcamentos = null, pace = undefined }) {
   if (contaForaDaAnalise(conta)) return []
+  const doCanal = (canal) => (camp) => bolsaDaCampanha(pace, canal, String(conta || '').trim(), camp)
   return gerarSugestoes({
     meta, google,
     metas: metas || { cpl: metaCpl },
     conta: varias ? conta : null, orcamentos,
+    verba: pace === undefined ? null : { meta: doCanal('meta'), google: doCanal('google') },
   }).map((s) => ({ ...s, conta, chave: varias ? `${conta}|${s.chave}` : s.chave }))
 }
 
@@ -1369,7 +1534,7 @@ export function gerarSugestoesConta({ meta = [], google = [], metaCpl = null, me
 // vale DIAS_REABRE_REMANEJAR dias. Não reabre o que uma PESSOA recusou (created_by; o
 // agente grava null, e a reprovação na aba Aprovar grava aprovada_em) nem o que ainda está na fila.
 // Entre campanhas a execução pode vir dias depois da sugestão: o prazo conta do último passo.
-const RE_REMANEJAR = /(^|\|)meta:(conj|camp)_remanejar:/
+const RE_REMANEJAR = /(^|\|)(meta:(conj|camp)_remanejar|(meta|google):trocar_verba):/
 export function pendente(st, hoje) {
   if (!st) return true
   if (RE_REMANEJAR.test(st.chave || '') && st.decidida_em && (st.status === 'aceita' || st.status === 'recusada')) {
