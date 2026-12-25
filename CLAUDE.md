@@ -2707,7 +2707,7 @@ Cada cartão diz a **Otimização** (ação em uma frase), o **Onde está** (Cam
   Escritório dos Agentes roda a Central sozinho. Quem faz cada regra está em `src/lib/otimizacoesAgente.js`
   (`modoDoAgente`, arquivo puro que o Escritório importa da main): **auto** = o agente executa na rodada diária
   (pausar anúncio por `ad_id` + `_TESTADO`, `conj_remanejar`, Google `camp_cpl_alto` −20%); **critica** = vai para a
-  aba **Aprovar** (até 17/12 chamada Crítico) e só é executada depois de aprovada (`conj_desligar`, `escalar`, Google `perda_orcamento`: desligar
+  aba **Aprovar** (até 17/12 chamada Crítico) e só é executada depois de aprovada (`conj_desligar`, `escalar`, `camp_remanejar`, Google `perda_orcamento`: desligar
   estrutura e aumentar verba); **manual** = precisa de pessoa (criativo, investigação, campanha nova). Status novo
   `critica` em `projeto_sugestoes` (com `critica_motivo`; não aparece entre as pendentes porque `pendente()` só devolve
   sugestão sem decisão); Aprovar = `aceita` + `execucao_status = 'pendente'` + `aprovada_por/em`; Reprovar =
@@ -2899,6 +2899,16 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
   em /otimizacoes e na página do cliente) e o viewer monta o mapa do `state.statusSnap` da conta. Sem
   snapshot, só campanha com ABO no nome entra (e o cartão sai sem os valores em reais). A sugestão leva
   `remanejar: { de, para, valor, pct }` no payload; fica fora de `REGRA_AUTOMATICA` (`manual`).
+  **Verba entre campanhas (2026-12-24, `meta:camp_remanejar:<campaign_id>`, `T.regras.campRemanejar`, migration 190, pedido do
+  Matheus):** sempre `critica`. Só Meta e só dentro da mesma conta. Compara campanhas ativas da mesma etapa do funil (remarketing à parte), mesma
+  métrica e mesmo `Tipo de resultado`, com 5+ conversões somadas em 7 dias. **Cede** a que custa ≥ 1,5× a média do grupo
+  (`FATOR_MEDIA_GRUPO`), ou não converteu, com gasto ≥ 2× essa média e ≥ 3 dias; **recebe** a mais barata com 5+ conversões, custo
+  abaixo da média em 7 e em 3 dias e, em vendas, ROAS maior. Move 20% da **menor** das duas verbas (`PCT_REMANEJAR_CAMP`: nenhum lado
+  muda mais que isso), uma troca por grupo por vez. Fora: `CONTAS_VERBA_FIXA` (Nacional Kart, Tetralite), vaga, orçamento
+  vitalício ou desconhecido, conta sem dado há 3 dias. "Mesma oferta" não está nos dados: quem aprova confere. Em ABO, o snapshot
+  traz na campanha a soma dos conjuntos, por isso `verbaDaCampanha` olha o tipo; `remanejar.de/para.conjuntos` = os que rodaram, e o
+  agente só mexe neles. A decisão reabre 3 dias depois do último passo. O agente (`lib/otimizacoes.mjs` do Escritório) relê as verbas,
+  usa o valor aprovado como teto e não move nada se o destino mudou. Teste: `node scripts/remanejar_campanha.check.mjs`.
 - **Resultados de Tráfego** (seção `trafego`, slug `resultados-de-trafego`; `TrafegoModule` em
   `src/components/ResultadosModule.jsx`): `ContasVinculadas` (vincular/desvincular contas de anúncio,
   `dashboard_accounts.project_id`, busca e aviso quando a conta está em outro cliente) e

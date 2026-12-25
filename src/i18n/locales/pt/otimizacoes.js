@@ -33,6 +33,7 @@ export default {
     meta_topo_gancho: 'Trocar vídeo com gancho fraco',
     gravar_topo: 'Gravar vídeo de topo',
     meta_conj_remanejar: 'Mover 20% da verba para outro conjunto',
+    meta_camp_remanejar: 'Mover verba para outra campanha',
     meta_conj_desligar: 'Desligar conjunto',
     meta_escalar: 'Aumentar a verba em 20%',
     meta_ad_trocar: 'Trocar criativo',
