@@ -26,7 +26,7 @@ export default function DevOtimizacoes() {
     criticas: comNome.filter((d) => d.status === 'critica'), historico: comNome.filter((d) => d.status !== 'critica'),
     vigentes, projetosComDados: analisados, clientesComDados: analisados.size, comentariosPorChave: comentarios, loading: false, erro: null,
     decidir: async (s, status, { motivo, extra } = {}) => { const d = { id: crypto.randomUUID(), ...linhaDecisao(s, status, { projectId: s.projectId, user, motivo, extra }) }; setDecisoes((l) => [d, ...l]); return d },
-    aprovarCritica: (d, escolha, motivo) => mudar(d, patchAprovar(user, d, escolha, motivo)),
+    aprovarCritica: (d, escolha, motivo, vista) => mudar(d, patchAprovar(user, d, escolha, motivo, vista)),
     dispensarGravacao: (d, motivo) => mudar(d, patchDispensarGravacao(user, d, motivo)),
     reprovarCritica: (d, motivo) => mudar(d, { status: 'recusada', execucao_status: null, motivo }),
     atualizarDecisao: mudar,

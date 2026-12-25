@@ -44,6 +44,7 @@
 <link rel="modulepreload" href="./vendor/topoSubstituto.js">
 <link rel="modulepreload" href="./vendor/otimizacoesTela.js">
 <link rel="modulepreload" href="./vendor/otimizacoesAgente.js">
+<link rel="modulepreload" href="./vendor/paceVerba.js">
 <link rel="modulepreload" href="./vendor/playbookTextos.js">
 <link rel="stylesheet" href="./vendor/dashboard.css">
 <!-- Novo visual: tema "Fynix" (recolorido no azul Revenue Lab) escopado por classe.
@@ -845,6 +846,7 @@ import {
 // Motor de otimizações: o MESMO da Central de Otimizações (cópia gerada de
 // src/lib/playbookSugestoes.js por scripts/sync-playbook-vendor.mjs).
 import { gerarSugestoesConta, metasDaConta, janelaAnalise, pendente, hojeSP, tituloSemConta, linkGerenciador, fmtCid } from './vendor/playbookSugestoes.js'
+import { pacesDaRpc } from './vendor/paceVerba.js'
 // Cache local (IndexedDB) com busca incremental, o mesmo do app (cópia gerada de
 // src/lib/dashCache.js). Mesma origem: o que a home já baixou serve aqui.
 import { lerDash } from './vendor/dashCache.js'
@@ -1064,7 +1066,7 @@ function rawRows(ch, client) {
 async function loadClientRows(ch, client, silencioso, fresco) {
   // Decisões de otimização do projeto (aceitas/recusadas): lidas sempre, em
   // paralelo com as linhas, para o painel e os selos dos anúncios já saírem certos.
-  const decisoes = otmCarregarDecisoes(client)
+  const decisoes = Promise.all([otmCarregarDecisoes(client), otmCarregarPace(client)])
   // Status das entidades (só Meta): falhou, a página abre igual e as tags caem no
   // último status conhecido de cada linha, como quando o snapshot inteiro falhava.
   const status = ch === 'meta' ? ensureStatusConta(client, fresco).catch(() => {}) : null
@@ -1499,7 +1501,7 @@ const state = { raw:{meta:[],google:[]}, rows:{}, accounts:{}, channel:'', days:
                 acctSort:{key:null,dir:'desc'},
                 // painel de Otimizações da página do cliente: UI (zera ao trocar de conta),
                 // decisões por projeto (projeto_sugestoes) e o último cálculo das sugestões
-                otm:{ k:'' }, otmDec:{}, otmCom:{}, _otmMemo:null, neg:null }
+                otm:{ k:'' }, otmDec:{}, otmCom:{}, otmPace:{}, _otmMemo:null, neg:null }
 const app = document.getElementById('app')
 const esc = s => (s==null?'':String(s)).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
 
@@ -5467,6 +5469,18 @@ async function otmCarregarDecisoes(client) {
     state.otmDec[pid] = { rows: atual?.rows || [], ok: false, erro: e.message }
   }
 }
+// Folga do orçamento do cliente (RPC verba_pace): sem ela o painel não sugere aumentar verba. null = sem orçamento cadastrado.
+async function otmCarregarPace(client) {
+  const pid = otmPid(client), token = supabaseToken()
+  if (!pid || SHARED || !token) return
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/verba_pace`, {
+      method: 'POST', headers: { apikey: SB_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_projetos: [pid] }),
+    })
+    if (!r.ok) throw new Error('HTTP ' + r.status)
+    state.otmPace[pid] = pacesDaRpc(await r.json()).get(pid) ?? null
+  } catch (e) { console.warn('Orçamento do cliente não carregou:', e.message) }
+}
 const otmDecMap = client => { const m = new Map(); (state.otmDec[otmPid(client)]?.rows || []).forEach(d => { if (!m.has(d.chave)) m.set(d.chave, d) }); return m }
 function otmSetDecisao(client, d) {
   const pid = otmPid(client), cur = state.otmDec[pid] || { rows: [], ok: true }
@@ -5505,8 +5519,9 @@ function otmSugestoes(client, ch) {
   // a marca ABO/CBO do nome; o memo recalcula quando ele chega.
   const snapA = ch === 'meta' && state.statusSnap ? state.statusSnap[client] : null
   const key = [client, ch, rows.length, acc.cplTarget?.value ?? '', acc.cacTarget ?? '', acc.mqlTarget ?? '', acc.metricaFormulario || '', acc.projectId || '', snapA ? 's' : ''].join('|')
+  const pace = state.otmPace[acc.projectId]
   const m = state._otmMemo
-  if (m && m.key === key && m.rows === rows && m.snap === snapA) return m.sugs
+  if (m && m.key === key && m.rows === rows && m.snap === snapA && m.pace === pace) return m.sugs
   let orcamentos = null
   if (snapA) {
     orcamentos = new Map()
@@ -5517,10 +5532,10 @@ function otmSugestoes(client, ch) {
   try {
     sugs = gerarSugestoesConta({
       meta: ch === 'meta' ? rows : [], google: ch === 'meta' ? [] : rows,
-      metas: metasDaConta(acc), conta: client, varias: otmVarias(client), orcamentos,
+      metas: metasDaConta(acc), conta: client, varias: otmVarias(client), orcamentos, pace,
     }).map(s => ({ ...s, projectId: acc.projectId || null }))
   } catch (e) { console.error('Otimizações: falha ao calcular as sugestões', e) }
-  state._otmMemo = { key, rows, sugs, snap: snapA }
+  state._otmMemo = { key, rows, sugs, snap: snapA, pace }
   return sugs
 }
 const otmPendentes = (client, ch) => { const dec = otmDecMap(client), hoje = hojeSP()
@@ -5569,8 +5584,8 @@ otmLargura.addEventListener('change', () => otmRender())
 function otmItens(client, ch, escopo) {
   const pid = otmPid(client)
   const rows = (state.otmDec[pid]?.rows || []).filter(d => (d.conta || d.payload?.conta) === client && (d.canal || ch) === ch)
-  // Sem o status do Meta (orçamento de agora) a regra de remanejar pode não disparar: nada é dado como vencido.
-  const completo = rawRows(ch, client).length && (ch !== 'meta' || state.statusSnap?.[client])
+  // Sem o status do Meta (orçamento de agora) ou o orçamento do cliente, as regras de verba podem não disparar: nada é dado como vencido.
+  const completo = rawRows(ch, client).length && state.otmPace[pid] !== undefined && (ch !== 'meta' || state.statusSnap?.[client])
   const sep = separarItens({
     pendentes: otmPendentes(client, ch),
     criticas: rows.filter(d => d.status === 'critica'), historico: rows.filter(d => d.status !== 'critica'),
@@ -5796,7 +5811,7 @@ function otmWire() {
   const ok = (chave, extra) => ({ tipo: 'ok', texto: tt('otimizacoes.toast.' + chave), ...extra })
   const comTarefa = t => ({ tipo: 'ok', texto: otmAtividade(t) + (t.aviso ? ' ' + t.aviso : ''), url: t.url, rotulo: tt('v3.otm.abrirAtividade') })
   const ops = {
-    aprovar: async i => { otmSetDecisao(client, (await b.aprovar(i.d, u.escolhas?.[i.id])).decisao); return ok('aprovada') },
+    aprovar: async i => { otmSetDecisao(client, (await b.aprovar(i.d, u.escolhas?.[i.id], i.s)).decisao); return ok('aprovada') },
     reprovar: async (i, motivo) => { otmSetDecisao(client, (await b.reprovar(i.d, motivo)).decisao); return ok('reprovada') },
     dispensarGravacao: async i => { otmSetDecisao(client, (await b.dispensarGravacao(i.d)).decisao); return ok('gravacaoDispensada') },
     recusar: async (i, motivo) => { otmSetDecisao(client, (await b.recusar(i.s, motivo)).decisao); return ok('recusada') },

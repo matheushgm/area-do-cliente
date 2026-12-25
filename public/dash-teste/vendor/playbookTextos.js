@@ -13,6 +13,9 @@ export function idiomaPlaybook() {
   try { return globalThis.localStorage?.getItem('rl_lang') === 'en' ? 'en' : 'pt' } catch { return 'pt' }
 }
 
+// "campanha X" → "da campanha X", "no conjunto X" (pre = 'd' ou 'n'; vazio = só o artigo)
+const artigo = (quem, pre = '') => `${pre}${quem.startsWith('campanha') ? 'a' : 'o'} ${quem}`
+
 const pt = {
   prioridade: { urgente: 'Urgente', alta: 'Alta', media: 'Média' },
   metrica: { lead: 'CPL', mql: 'custo por MQL', compra: 'custo por venda' },
@@ -73,6 +76,31 @@ const pt = {
     nota: ({ lbl, media, meta }) => meta
       ? ` A meta da calculadora (${meta}) está muito abaixo do ${lbl} médio real da conta (${media}), então a régua usada é a média.`
       : ` A conta não tem meta de ${lbl} na calculadora, então a régua usada é o ${lbl} médio real da conta (${media}).`,
+  },
+  // Aumentar verba (25/12/2026): folga no orçamento do cliente ou troca com quem está pior.
+  verba: {
+    folga: ({ orcamento, ate, gasto, ritmo, limite, n }) => `Cabe no orçamento: são ${orcamento} até ${ate}, já foram ${gasto} e o ritmo é de ${ritmo} por dia, quando dá para gastar até ${limite} por dia ${n > 1 ? `nos ${n} dias que faltam` : 'no dia que falta'}.`,
+    nivel: { conjunto: 'conjunto', campanha: 'campanha' },
+    ev: {
+      orcamento: 'Orçamento do cliente (no cartão)', gasto: 'Gasto do período até ontem (no cartão)', ritmo: 'Ritmo por dia, últimos 3 dias (no cartão)',
+      limite: 'Quanto dá para gastar por dia até o fim', aumento: 'Aumento por dia (no cartão)',
+    },
+    troca: {
+      titulo: ({ valor, de, para }) => `Passar ${valor} por dia para ${artigo(para)}, tirando ${artigo(de, 'd')}`,
+      acao: ({ valor, de, para, vDe, vDeNovo, vPara, vParaNovo }) => `Tirar ${valor} por dia ${artigo(de, 'd')} (de ${vDe} para ${vDeNovo}) e somar ${artigo(para, 'n')} (de ${vPara} para ${vParaNovo}). O total da conta não muda.`,
+      regra: 'quem merece mais verba e não tem folga no orçamento do cliente recebe de outra campanha ou conjunto da mesma conta, etapa do funil e tipo de resultado, com custo ≥ 1,5× o dele (ou sem conversão) nos últimos 7 dias; ninguém muda mais de 20%; sempre com aprovação',
+      semFolga: ({ aumento, folga, orcamento, ate }) => `Aumentar 20% custaria ${aumento} por dia no cartão e não cabe: a folga do cliente é de ${folga} por dia (orçamento de ${orcamento} até ${ate}). Por isso a verba sai de quem está mais caro.`,
+      semOrcamento: 'O cliente não tem orçamento cadastrado no Planejamento nem na Calculadora de ROI, então não dá para saber se um aumento cabe. Por isso a verba sai de quem está mais caro.',
+      contexto: ({ de, para, resDe, resPara }) => `Cede: ${de}, com ${resDe}. Recebe: ${para}, com ${resPara}.`,
+      semConv: ({ gasto }) => `${gasto} gastos sem conversão`,
+      ev: { de: 'Quem cede', deRes: 'Resultado de quem cede', verbaDe: 'Verba diária de quem cede', verbaPara: 'Verba diária de quem recebe' },
+      passos: ({ valor, de, para }) => [
+        'Conferir se os dois vendem a mesma oferta e se o cliente não fixou a verba de cada um',
+        `Reduzir ${valor} por dia ${artigo(de, 'n')}`,
+        `Somar ${valor} por dia ${artigo(para, 'n')}`,
+        'Reavaliar em 3 dias',
+      ],
+    },
   },
   regras: {
     semEntrega: {
@@ -212,8 +240,9 @@ const pt = {
     },
     escalar: {
       titulo: ({ conj, lbl, cpl, meta }) => `Escalar +20% o conjunto "${conj}" (${lbl} ${cpl}, meta ${meta})`,
-      acao: () => 'Aumentar o orçamento deste conjunto em 20% (se a campanha for CBO, aumentar o orçamento da campanha em 20%).',
-      regra: 'escalar vencedor em até +20% por dia quando o custo da métrica (CPL, custo por MQL ou CAC) ≤ meta e estável há 3 dias',
+      acao: ({ de, para, camp }) => (!de ? 'Aumentar o orçamento deste conjunto em 20% (se a campanha for CBO, aumentar o orçamento da campanha em 20%).'
+        : `Aumentar em 20% a verba diária ${camp ? `da campanha "${camp}" (CBO, a verba é dela)` : 'deste conjunto'}, de ${de} para ${para}.`),
+      regra: 'escalar vencedor em até +20% por dia quando o custo da métrica (CPL, custo por MQL ou CAC) ≤ meta e estável há 3 dias, e só se o aumento couber no orçamento do cliente até o fim do período; sem folga, a verba sai de outra campanha ou conjunto',
       contexto: ({ camp, lbl, pct, conv }) => `Conjunto da campanha "${camp}" com ${lbl} ${pct}% abaixo da meta e ${conv} conversões na semana.`,
       ev: { sete: (l) => `${l} 7 dias`, tres: (l) => `${l} últimos 3 dias` },
       passos: () => ['Aumentar o orçamento em 20% (não mais, pra não resetar o aprendizado)', 'Reavaliar em 3 dias antes do próximo passo'],
@@ -281,8 +310,8 @@ const pt = {
     },
     gPerdaOrcamento: {
       titulo: ({ camp, perda }) => `Aumentar +20% o orçamento da campanha "${camp}" (perde ${perda} por orçamento)`,
-      acao: () => 'Aumentar o orçamento diário desta campanha em 20%.',
-      regra: 'campanha dentro da meta perdendo parcela de impressão por orçamento é candidata a escalar em +20%',
+      acao: ({ de, para }) => `Aumentar o orçamento diário desta campanha em 20%${de ? `, de ${de} para ${para}` : ''}.`,
+      regra: 'campanha dentro da meta perdendo parcela de impressão por orçamento é candidata a escalar em +20%, e só se o aumento couber no orçamento do cliente até o fim do período; sem folga, a verba sai de outra campanha',
       contexto: ({ perda, cpl }) => `A campanha deixa de aparecer em ${perda} das buscas por falta de orçamento, com CPL ${cpl}.`,
       ev: { perda: 'Perda por orçamento' },
       passos: () => ['Subir o orçamento diário em 20%', 'Acompanhar CPL por 3 dias antes de novo aumento'],
@@ -371,6 +400,31 @@ const en = {
     nota: ({ lbl, media, meta }) => meta
       ? ` The ROI calculator target (${meta}) is far below the account's real average ${lbl} (${media}), so the average is used as the benchmark.`
       : ` The account has no ${lbl} target in the ROI calculator, so the account's real average ${lbl} (${media}) is used as the benchmark.`,
+  },
+  // Raising budget (25/12/2026): room in the client's budget or a swap with a worse performer.
+  verba: {
+    folga: ({ orcamento, ate, gasto, ritmo, limite, n }) => `It fits the budget: ${orcamento} until ${ate}, ${gasto} already spent, and the pace is ${ritmo} per day when up to ${limite} per day can be spent ${n > 1 ? `over the ${n} days left` : 'on the day left'}.`,
+    nivel: { conjunto: 'ad set', campanha: 'campaign' },
+    ev: {
+      orcamento: "Client's budget (on the card)", gasto: 'Spent in the period up to yesterday (on the card)', ritmo: 'Daily pace, last 3 days (on the card)',
+      limite: 'What can be spent per day until the end', aumento: 'Increase per day (on the card)',
+    },
+    troca: {
+      titulo: ({ valor, de, para }) => `Move ${valor} per day to the ${para}, from the ${de}`,
+      acao: ({ valor, de, para, vDe, vDeNovo, vPara, vParaNovo }) => `Take ${valor} per day from the ${de} (from ${vDe} to ${vDeNovo}) and add it to the ${para} (from ${vPara} to ${vParaNovo}). The account total stays the same.`,
+      regra: "whoever deserves more budget and has no room in the client's budget gets it from another campaign or ad set in the same account, funnel stage and result type, with a cost ≥ 1.5× its own (or no conversions) in the last 7 days; nobody changes by more than 20%; always with approval",
+      semFolga: ({ aumento, folga, orcamento, ate }) => `A 20% raise would cost ${aumento} per day on the card and doesn't fit: the client has ${folga} per day of room (budget of ${orcamento} until ${ate}). So the money comes from the more expensive one.`,
+      semOrcamento: "The client has no budget registered in the Campaign Plan or in the ROI Calculator, so there is no way to know whether a raise fits. So the money comes from the more expensive one.",
+      contexto: ({ de, para, resDe, resPara }) => `Gives: ${de}, with ${resDe}. Gets: ${para}, with ${resPara}.`,
+      semConv: ({ gasto }) => `${gasto} spent with no conversions`,
+      ev: { de: 'Who gives', deRes: 'Result of who gives', verbaDe: 'Daily budget of who gives', verbaPara: 'Daily budget of who gets' },
+      passos: ({ valor, de, para }) => [
+        'Check that both sell the same offer and that the client has not fixed the budget of each one',
+        `Cut ${valor} per day from the ${de}`,
+        `Add ${valor} per day to the ${para}`,
+        'Re-evaluate in 3 days',
+      ],
+    },
   },
   regras: {
     semEntrega: {
@@ -510,8 +564,9 @@ const en = {
     },
     escalar: {
       titulo: ({ conj, lbl, cpl, meta }) => `Scale the ad set "${conj}" by +20% (${lbl} ${cpl}, target ${meta})`,
-      acao: () => "Raise this ad set's budget by 20% (if the campaign uses CBO, raise the campaign budget by 20%).",
-      regra: "scale a winner by up to +20% per day when the metric's cost (CPL, cost per MQL or CAC) is ≤ target and stable for 3 days",
+      acao: ({ de, para, camp }) => (!de ? "Raise this ad set's budget by 20% (if the campaign uses CBO, raise the campaign budget by 20%)."
+        : `Raise the daily budget ${camp ? `of the campaign "${camp}" (CBO, the budget is there)` : 'of this ad set'} by 20%, from ${de} to ${para}.`),
+      regra: "scale a winner by up to +20% per day when the metric's cost (CPL, cost per MQL or CAC) is ≤ target and stable for 3 days, and only if the increase fits the client's budget until the end of the period; with no room, the money comes from another campaign or ad set",
       contexto: ({ camp, lbl, pct, conv }) => `Ad set in the campaign "${camp}" with ${lbl} ${pct}% below target and ${conv} conversions this week.`,
       ev: { sete: (l) => `${l}, 7 days`, tres: (l) => `${l}, last 3 days` },
       passos: () => ["Raise the budget by 20% (no more, so the learning phase doesn't reset)", 'Re-evaluate in 3 days before the next step'],
@@ -579,8 +634,8 @@ const en = {
     },
     gPerdaOrcamento: {
       titulo: ({ camp, perda }) => `Raise the budget of the campaign "${camp}" by 20% (losing ${perda} to budget)`,
-      acao: () => "Raise this campaign's daily budget by 20%.",
-      regra: 'a campaign within target that is losing impression share to budget is a candidate to scale by +20%',
+      acao: ({ de, para }) => `Raise this campaign's daily budget by 20%${de ? `, from ${de} to ${para}` : ''}.`,
+      regra: 'a campaign within target that is losing impression share to budget is a candidate to scale by +20%, and only if the increase fits the client\'s budget until the end of the period; with no room, the money comes from another campaign',
       contexto: ({ perda, cpl }) => `The campaign misses ${perda} of searches for lack of budget, with a CPL of ${cpl}.`,
       ev: { perda: 'Lost to budget' },
       passos: () => ['Raise the daily budget by 20%', 'Monitor CPL for 3 days before another increase'],

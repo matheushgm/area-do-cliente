@@ -12,6 +12,7 @@ const ICONES = {
   'meta:cpl_piorou': Search, 'meta:sem_entrega': Search, 'meta:cpl_indefinido': Target,
   'meta:sem_fundo': Megaphone, 'meta:sem_topo': Megaphone,
   'google:camp_sem_conv': Search, 'google:camp_cpl_alto': TrendingDown, 'google:perda_orcamento': TrendingUp,
+  'meta:trocar_verba': ArrowLeftRight, 'google:trocar_verba': ArrowLeftRight,
   'google:ctr_baixo': FileText, 'google:conv_rate': FileText, 'google:negativar_termo': Ban,
 }
 export const iconeDa = (regra) => ICONES[regra] || Search

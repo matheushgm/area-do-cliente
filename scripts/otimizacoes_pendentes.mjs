@@ -15,6 +15,7 @@ import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { gerarSugestoesProjeto, pendente, janelaAnalise } from '../public/dash-teste/vendor/playbookSugestoes.js'
+import { pacesDaRpc } from '../src/lib/paceVerba.js'
 import { modoDoAgente, regraDaChave, MOTIVO_CRITICA } from '../src/lib/otimizacoesAgente.js'
 
 const DIAS = 20 // igual à /otimizacoes (ver "Janelas por tela" no CLAUDE.md)
@@ -85,7 +86,7 @@ export async function calcularOtimizacoes({ url, key }) {
   const lerCanal = async (canal) => (await emOndas(dias, 4, (dia) =>
     sb.todas(`dash_insights?channel=eq.${canal}&day=eq.${dia}&select=data&order=row_key.asc`))).flat().map((r) => r.data)
 
-  const [metaRaw, googleRaw, statusRaw, contasRows, projRows, cplRows, decisoes, projetos] = await Promise.all([
+  const [metaRaw, googleRaw, statusRaw, contasRows, projRows, cplRows, decisoes, projetos, verbaRaw] = await Promise.all([
     lerCanal('meta'),
     lerCanal('google'),
     // Só o orçamento de campanhas/conjuntos (migration 150), não o snapshot inteiro de status.
@@ -95,6 +96,8 @@ export async function calcularOtimizacoes({ url, key }) {
     sb.todas('cpl_targets_public?select=company_name,cpl_target,cac_target,mql_target,metrica_formulario'),
     sb.todas('projeto_sugestoes?select=*&order=decidida_em.desc'),
     sb.todas('projects_v2?select=id,company_name,squad,responsible_name,status'),
+    // Folga do orçamento de cada cliente (migration 191). Falhou = para o cálculo: sem ela um aumento aprovado pareceria vencido.
+    sb.rpc('verba_pace'),
   ])
   const meta = comoCSV(metaRaw)
   const google = comoCSV(googleRaw)
@@ -147,8 +150,9 @@ export async function calcularOtimizacoes({ url, key }) {
   // Toda sugestão que a regra dispara HOJE, decidida ou não (project_id|chave → sugestão):
   // o agente só executa uma decisão antiga da fila se a regra ainda valer.
   const vigentes = {}
+  const paces = pacesDaRpc(verbaRaw)
   for (const [pid, rows] of porProjeto) {
-    const sugs = gerarSugestoesProjeto({ meta: rows.meta, google: rows.google, accounts, metaStatus })
+    const sugs = gerarSugestoesProjeto({ meta: rows.meta, google: rows.google, accounts, metaStatus, pace: paces.get(pid) ?? null })
     for (const s of sugs) {
       vigentes[`${pid}|${s.chave}`] = { ...s, projectId: pid, regraId: regraDaChave(s.chave), modo: modoDoAgente(s) }
       if (!pendente(decisaoPor.get(`${pid}|${s.chave}`), hoje)) continue

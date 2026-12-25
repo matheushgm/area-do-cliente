@@ -14,6 +14,7 @@ import { hojeISO } from '../lib/atividadesCarga'
 import { useI18n } from '../i18n'
 import { modoDoAgente } from '../lib/otimizacoesAgente'
 import { patchEscolha } from '../lib/topoSubstituto'
+import { pacesDaRpc } from '../lib/paceVerba'
 
 // Só entra na fila do agente (gestor de tráfego do Escritório) o que ele sabe
 // executar: modoDoAgente 'auto' ou 'critica' (src/lib/otimizacoesAgente.js). O resto
@@ -48,7 +49,8 @@ export function linhaDecisao(sug, status, { projectId, user, motivo = null, extr
 
 const autor = (user) => user?.name || user?.email || null
 // Aba Aprovar: aprovar põe na fila do agente (motivo é opcional); reprovar vira recusa com motivo. Na troca de vídeo de topo, `escolha` = id do Reel marcado.
-export const patchAprovar = (user, d, escolha, motivo = null) => ({ ...patchEscolha(d, escolha), status: 'aceita', execucao_status: 'pendente', aprovada_por: autor(user), aprovada_em: new Date().toISOString(), ...(motivo && { motivo }) })
+// Mudança de verba: grava os números que a pessoa viu na tela (`vista`, o cálculo de hoje), não os do dia em que o pedido nasceu.
+export const patchAprovar = (user, d, escolha, motivo = null, vista = null) => ({ ...patchEscolha(d, escolha), ...((vista?.remanejar || vista?.condicao) && { payload: vista, titulo: vista.titulo, acao: vista.acao || null }), status: 'aceita', execucao_status: 'pendente', aprovada_por: autor(user), aprovada_em: new Date().toISOString(), ...(motivo && { motivo }) })
 export const patchReprovar = (user, motivo) => ({ status: 'recusada', execucao_status: null, motivo, aprovada_por: autor(user), aprovada_em: new Date().toISOString() })
 // Tarefa criada para uma decisão que já existia: sai da fila do agente e das falhas.
 export const patchTarefa = (d, r) => ({
@@ -156,6 +158,18 @@ export function useSugestoesGlobais(dash, { projectId = null } = {}) {
     return data
   }, [user])
 
+  // Folga do orçamento de cada cliente (RPC da migration 191): null até chegar, e aí nenhum aumento de verba é sugerido.
+  const [paces, setPaces] = useState(() => (devFixture() ? new Map() : null))
+  useEffect(() => {
+    if (!supabase || devFixture()) return
+    let vivo = true
+    supabase.rpc('verba_pace', { p_projetos: projectId ? [projectId] : null }).then(({ data, error }) => {
+      if (error) console.warn('Orçamento dos clientes não carregou:', error.message)
+      else if (vivo) setPaces(pacesDaRpc(data))
+    })
+    return () => { vivo = false }
+  }, [projectId, dash.lastUpdate])
+
   const projetoPorId = useMemo(() => new Map((projects || []).map((p) => [p.id, p])), [projects])
 
   // Linhas do dash por projeto (conta → projectId pelo vínculo do dashboard)
@@ -176,17 +190,17 @@ export function useSugestoesGlobais(dash, { projectId = null } = {}) {
   const todas = useMemo(() => {
     const out = []
     for (const [pid, rows] of porProjeto) {
-      const sugs = gerarSugestoesProjeto({ meta: rows.meta, google: rows.google, accounts: dash.accounts || {}, metaStatus: dash.metaStatus })
+      const sugs = gerarSugestoesProjeto({ meta: rows.meta, google: rows.google, accounts: dash.accounts || {}, metaStatus: dash.metaStatus, pace: paces ? paces.get(pid) ?? null : undefined })
       for (const s of sugs) out.push({ ...s, projectId: pid })
     }
     return out
-  }, [porProjeto, dash.accounts, dash.metaStatus, lang]) // eslint-disable-line react-hooks/exhaustive-deps -- lang: o motor lê o idioma na hora, então regera o texto na troca
+  }, [porProjeto, dash.accounts, dash.metaStatus, paces, lang]) // eslint-disable-line react-hooks/exhaustive-deps -- lang: o motor lê o idioma na hora, então regera o texto na troca
 
   // "project_id|chave" → sugestão, de tudo que as regras sugerem hoje, decidido ou não. null enquanto o dash (linhas ou
   // orçamentos) não chegou inteiro: sem isso uma leitura incompleta faria pedido válido parecer vencido.
   const vigentes = useMemo(
-    () => (dash.loading || dash.error || !dash.metaStatus ? null : new Map(todas.map((s) => [`${s.projectId}|${s.chave}`, s]))),
-    [todas, dash.loading, dash.error, dash.metaStatus],
+    () => (dash.loading || dash.error || !dash.metaStatus || !paces ? null : new Map(todas.map((s) => [`${s.projectId}|${s.chave}`, s]))),
+    [todas, dash.loading, dash.error, dash.metaStatus, paces],
   )
 
   const hoje = hojeISO()
@@ -241,7 +255,7 @@ export function useSugestoesGlobais(dash, { projectId = null } = {}) {
     return data
   }, [])
 
-  const aprovarCritica = useCallback((d, escolha, motivo) => atualizarDecisao(d, patchAprovar(user, d, escolha, motivo)), [atualizarDecisao, user])
+  const aprovarCritica = useCallback((d, escolha, motivo, vista) => atualizarDecisao(d, patchAprovar(user, d, escolha, motivo, vista)), [atualizarDecisao, user])
   const dispensarGravacao = useCallback((d, motivo) => atualizarDecisao(d, patchDispensarGravacao(user, d, motivo)), [atualizarDecisao, user])
   const reprovarCritica = useCallback((d, motivo) => atualizarDecisao(d, patchReprovar(user, motivo)), [atualizarDecisao, user])
 

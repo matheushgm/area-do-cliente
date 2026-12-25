@@ -198,6 +198,7 @@ export function metricaPrincipal(s) {
   if (regra === 'google:conv_rate') return limite(ev[0], 5, 'minimo')
   if (regra === 'google:ctr_baixo') return limite(ev[0], 2, 'minimo')
   if (regra === 'google:perda_orcamento') return monta(ev[0])
+  if (/:trocar_verba$/.test(regra || '')) return monta(acha(CUSTO_7D) || acha(CUSTO) || ev[0], { bom: true }) // o custo de quem recebe
   if (regra === 'meta:sem_entrega') return monta(ev[ev.length - 1], { bom: false })
 
   // Troca de criativo e desligar conjunto herdam a evidência da regra do anúncio: decide pelo que veio.
