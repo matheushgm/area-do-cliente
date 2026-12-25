@@ -5,7 +5,8 @@
 -- 1) verba_pace(p_projetos): o que a tela, o Escritório dos Agentes e o painel do Dashboard precisam para saber a
 --    folga do orçamento, num jsonb só: por projeto com conta visível, o plano e a Calculadora de ROI mais recentes
 --    e, por canal e conta, o gasto de mídia (sem imposto) até ontem: no mês, no período do plano e nos últimos 3
---    dias. A conta é a de paceDoProjeto (src/lib/paceVerba.js). `security definer` porque quem não é do squad abre a
+--    dias. Cliente com orçamento por unidade (Nacional Kart) leva também o plano do mês e o gasto por campanha
+--    do Meta. A conta é a de paceDoProjeto (src/lib/paceVerba.js). `security definer` porque quem não é do squad abre a
 --    conta no Dashboard e veria a sugestão errada sem o orçamento; o usuário só VertaTask recebe vazio.
 -- 2) reconciliar_fila_otimizacoes: as trocas aprovadas não viram 'manual' antes de o agente executar. O resto da
 --    função é idêntico ao da 190.
@@ -44,6 +45,26 @@ as $$
       join dash_daily d on btrim(d.account) = btrim(a.account_name) and d.channel in ('meta', 'google')
      where d.day < h.hoje and d.day >= h.hoje - 200
      group by 1, 2, 3
+  ),
+  -- Orçamento por unidade: o plano deste mês ou, sem ele, o do último mês salvo (a tela mostra a mesma cópia).
+  uni as (
+    select p.project_id, u.dados
+      from h
+      join proj p on true
+      join lateral (select x.dados from orcamento_unidades x
+                     where x.project_id = p.project_id and x.mes <= to_char(h.hoje, 'YYYY-MM') order by x.mes desc limit 1) u on true
+  ),
+  -- Só para eles: o gasto do Meta por campanha, porque a conta é uma só e a unidade está no nome da campanha.
+  camp as (
+    select u.project_id, d.campaign as campanha,
+           sum(d.spend) filter (where d.day >= date_trunc('month', h.hoje)::date) as mes,
+           sum(d.spend) filter (where d.day >= h.hoje - 3) as ult3
+      from h
+      join uni u on true
+      join dashboard_accounts a on a.project_id = u.project_id and not coalesce(a.hidden, false)
+      join dash_daily d on btrim(d.account) = btrim(a.account_name) and d.channel = 'meta'
+     where d.day < h.hoje and d.day >= least(date_trunc('month', h.hoje)::date, h.hoje - 3)
+     group by 1, 2
   )
   select jsonb_build_object(
     'hoje', (select hoje from h),
@@ -51,6 +72,9 @@ as $$
       select jsonb_agg(jsonb_build_object(
                'project_id', o.project_id,
                'roi', o.media_orcamento,
+               'unidades', (select u.dados from uni u where u.project_id = o.project_id),
+               'campanhas', (select jsonb_agg(jsonb_build_object('campanha', c.campanha, 'mes', coalesce(c.mes, 0), 'ult3', coalesce(c.ult3, 0)))
+                               from camp c where c.project_id = o.project_id and coalesce(c.mes, 0) + coalesce(c.ult3, 0) > 0),
                'plano', case when o.answers is null then null else jsonb_build_object(
                  'startDate', o.answers->'startDate', 'endDate', o.answers->'endDate',
                  'impostoMeta', o.answers->'impostoMeta', 'orcamentoTotal', o.answers->'orcamentoTotal', 'totalBudget', o.answers->'totalBudget', 'valorJaUsado', o.answers->'valorJaUsado',

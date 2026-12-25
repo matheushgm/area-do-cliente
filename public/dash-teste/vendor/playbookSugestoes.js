@@ -12,7 +12,7 @@
 
 import { num, googleImpr, classifyFunnel, CFG, addDays, maxDate, fmtDate, fmtBR } from './dashboardData.js'
 import { TEXTOS, idiomaPlaybook } from './playbookTextos.js'
-import { cartaoMeta, folgaDaConta } from './paceVerba.js'
+import { bolsaDaCampanha, cartaoMeta } from './paceVerba.js'
 
 const META_STATUS_AD = 'Status do Aúncio'   // o typo é da planilha original
 const GASTO_MINIMO_SEM_RESULTADO = 35        // R$, guardrail quando não há meta
@@ -417,17 +417,17 @@ function orcDe(orcamentos, id) {
 }
 
 // ─── Aumento de verba: folga do orçamento ou troca (25/12/2026) ──────────────
-// `verba` = { pace, folga } da conta e canal. undefined = o orçamento ainda não carregou: nada é sugerido.
-// pace null = cliente sem orçamento cadastrado: só a troca.
+// `verba` = campanha → bolsaDaCampanha (de qual orçamento sai o aumento). null = o orçamento ainda não carregou: nada é
+// sugerido. Bolsa com pace null = cliente sem orçamento cadastrado: só a troca.
 const RE_MARCA_GOOGLE = /institucional|(^|[^a-z])(marca|brand)([^a-z]|$)/i
 const evidFolga = (pace, aumento) => [
-  { label: T.verba.ev.orcamento, valor: `${fmtMoney(pace.orcamento)} (${fmtDia(pace.de)} - ${fmtDia(pace.ate)})` },
+  { label: T.verba.ev.orcamento, valor: `${pace.unidade ? `${pace.unidade}: ` : ''}${fmtMoney(pace.orcamento)} (${fmtDia(pace.de)} - ${fmtDia(pace.ate)})` },
   { label: T.verba.ev.gasto, valor: fmtMoney(pace.gasto) },
   { label: T.verba.ev.ritmo, valor: fmtMoney(pace.ritmo) },
   { label: T.verba.ev.limite, valor: fmtMoney(pace.necessario) },
   { label: T.verba.ev.aumento, valor: fmtMoney(aumento) },
 ]
-const contextoFolga = (p) => T.verba.folga({ orcamento: fmtMoney(p.orcamento), ate: fmtDia(p.ate), gasto: fmtMoney(p.gasto), ritmo: fmtMoney(p.ritmo), limite: fmtMoney(p.necessario), n: p.restantes })
+const contextoFolga = (p) => T.verba.folga({ unidade: p.unidade, orcamento: fmtMoney(p.orcamento), ate: fmtDia(p.ate), gasto: fmtMoney(p.gasto), ritmo: fmtMoney(p.ritmo), limite: fmtMoney(p.necessario), n: p.restantes })
 const semMapa = ({ ritmoPorConta: _ritmoPorConta, ...pace }) => pace
 
 /**
@@ -435,17 +435,20 @@ const semMapa = ({ ritmoPorConta: _ritmoPorConta, ...pace }) => pace
  * { id, dia, base, a, grupo, roas, monta }; `unidades` = todos os donos de verba da conta, no mesmo formato.
  * `dia` = verba diária (null = não dá para ler; aí o aumento é estimado por `base`, o gasto médio).
  * `presos` = donos que outra sugestão de hoje já mexe. Quem está dentro da meta também cede, se custa 1,5× o de quem
- * recebe: com o orçamento no limite, é a única forma de o melhor crescer. Devolve [{ c, aumento }] ou [{ c, de, valor }].
+ * recebe: com o orçamento no limite, é a única forma de o melhor crescer. Devolve [{ c, aumento, pace }] ou [{ c, de, valor, aumento, pace }].
  */
-function repartirVerba({ candidatos, unidades, verba, noCartao, presos, podeTrocar }) {
+function repartirVerba({ candidatos, unidades, verba, presos, podeTrocar }) {
   if (!verba) return []
   const out = [], vistos = new Set(), usados = new Set(presos) // vistos = já recebeu, já cedeu ou já foi avaliado
-  let folga = verba.folga
+  const folgas = new Map() // o que sobra de cada bolsa
   for (const c of candidatos) {
     if (vistos.has(c.id)) continue // dois conjuntos da mesma campanha CBO dividem a verba dela: vale o melhor
     vistos.add(c.id)
-    const aumento = noCartao((c.dia || c.base) * PCT_AUMENTO)
-    if (aumento <= folga) { folga -= aumento; usados.add(c.id); out.push({ c, aumento }); continue }
+    const bolsa = verba(c.e.camp)
+    if (!bolsa) continue
+    const { chave, pace } = bolsa, folga = folgas.get(chave) ?? bolsa.folga
+    const aumento = cartaoMeta((c.dia || c.base) * PCT_AUMENTO, bolsa.imposto)
+    if (aumento <= folga) { folgas.set(chave, folga - aumento); usados.add(c.id); out.push({ c, aumento, pace }); continue }
     if (!podeTrocar || !c.dia || !c.trocavel || usados.has(c.id)) continue
     const de = unidades.filter((d) => d.id !== c.id && d.trocavel && d.dia && !vistos.has(d.id) && !usados.has(d.id) && d.grupo === c.grupo
       && d.a.dias >= 3 && d.a.spend >= Math.max(GASTO_MINIMO_SEM_RESULTADO, c.a.cpl * GASTO_MIN_GRUPO)
@@ -456,7 +459,7 @@ function repartirVerba({ candidatos, unidades, verba, noCartao, presos, podeTroc
       .sort((x, y) => (y.a.cpl ?? Infinity) - (x.a.cpl ?? Infinity) || y.a.spend - x.a.spend)[0]
     if (!de) continue
     usados.add(c.id); usados.add(de.id); vistos.add(de.id)
-    out.push({ c, de, valor: de.valor, aumento })
+    out.push({ c, de, valor: de.valor, aumento, pace })
   }
   return out
 }
@@ -1152,9 +1155,8 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null, verba = undefined
     const dono = donoDaVerba(adsetId, campaignId), u = dono && unidades.get(dono.id)
     return { ...(u || dono || { id: adsetId || `${e.camp}::${e.conj}`, dia: null }), base: e.c.spend / 7, e, adsetId, campaignId, trocavel: !!u?.trocavel && u.a.cpl != null && u.a.cpl <= e.mC }
   }).filter((c) => !cedendo.has(c.id))
-  const imposto = verba?.pace?.imposto
-  for (const { c, de, valor, aumento } of repartirVerba({
-    candidatos, unidades: [...unidades.values()], verba, presos, podeTrocar: !foraDaTroca, noCartao: (v) => cartaoMeta(v, imposto),
+  for (const { c, de, valor, aumento, pace } of repartirVerba({
+    candidatos, unidades: [...unidades.values()], verba, presos, podeTrocar: !foraDaTroca,
   })) {
     const { camp, conj, c: a, ult3, mC, lC } = c.e
     const R = T.regras.escalar
@@ -1166,7 +1168,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null, verba = undefined
       { label: T.ev.gasto, valor: fmtMoney(a.spend) },
     ]
     if (de) {
-      out.push(sugestaoTroca({ canal, pref, c, de, valor, aumento, pace: verba.pace, lbl: lC, caminho, evidencias }))
+      out.push(sugestaoTroca({ canal, pref, c, de, valor, aumento, pace, lbl: lC, caminho, evidencias }))
       continue
     }
     out.push(sugestao({
@@ -1174,10 +1176,10 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null, verba = undefined
       titulo: `${pref}${R.titulo({ conj, lbl: lC, cpl: fmtMoney(a.cpl), meta: fmtMoney(mC) })}`,
       acao: R.acao({ de: c.dia ? fmtMoney(c.dia) : null, para: c.dia ? fmtMoney(c.dia * (1 + PCT_AUMENTO)) : null, camp: c.nivel === 'campanha' ? camp : null }),
       caminho, regra: R.regra,
-      contexto: `${R.contexto({ camp, lbl: lC, pct: Math.round((1 - a.cpl / mC) * 100), conv: fmtInt(a.conv) })} ${contextoFolga(verba.pace)}`,
-      evidencias: [...evidencias, ...evidFolga(verba.pace, aumento)],
+      contexto: `${R.contexto({ camp, lbl: lC, pct: Math.round((1 - a.cpl / mC) * 100), conv: fmtInt(a.conv) })} ${contextoFolga(pace)}`,
+      evidencias: [...evidencias, ...evidFolga(pace, aumento)],
       passos: R.passos(),
-      pace: semMapa(verba.pace), condicao: 'pace', horas: 0.5,
+      pace: semMapa(pace), condicao: 'pace', horas: 0.5,
     }))
   }
 
@@ -1406,7 +1408,7 @@ function regrasGoogle(rowsGoogle, metaCpl, conta, verba = undefined) {
     return { ...u, id: u.id || e.camp, base: e.a.spend / 7, e }
   })
   const podeTrocar = !CONTAS_VERBA_FIXA.test(atual[0]?.['Nome da conta'] || '') && w.fim >= addDays(hojeSP(), -3)
-  for (const { c, de, valor, aumento } of repartirVerba({ candidatos, unidades, verba, presos: [], podeTrocar, noCartao: (v) => v })) {
+  for (const { c, de, valor, aumento, pace } of repartirVerba({ candidatos, unidades, verba, presos: [], podeTrocar })) {
     const { camp, rs, a } = c.e
     const R = T.regras.gPerdaOrcamento
     const caminho = contaCam({ campanha: camp, campaignId: idDe(rs, 'campaign_id') })
@@ -1416,7 +1418,7 @@ function regrasGoogle(rowsGoogle, metaCpl, conta, verba = undefined) {
       { label: T.ev.conversoes, valor: fmtInt(a.conv) },
     ]
     if (de) {
-      out.push(sugestaoTroca({ canal, pref, c, de, valor, aumento, pace: verba.pace, lbl: 'CPL', caminho, evidencias }))
+      out.push(sugestaoTroca({ canal, pref, c, de, valor, aumento, pace, lbl: 'CPL', caminho, evidencias }))
       continue
     }
     out.push(sugestao({
@@ -1424,10 +1426,10 @@ function regrasGoogle(rowsGoogle, metaCpl, conta, verba = undefined) {
       titulo: `${pref}${R.titulo({ camp, perda: fmtPct(a.perdaOrcamento, 0) })}`,
       acao: R.acao({ de: c.dia ? fmtMoney(c.dia) : null, para: c.dia ? fmtMoney(c.dia * (1 + PCT_AUMENTO)) : null }),
       caminho, regra: R.regra,
-      contexto: `${R.contexto({ perda: fmtPct(a.perdaOrcamento, 0), cpl: fmtMoney(a.cpl) })} ${contextoFolga(verba.pace)}`,
-      evidencias: [...evidencias, ...evidFolga(verba.pace, aumento)],
+      contexto: `${R.contexto({ perda: fmtPct(a.perdaOrcamento, 0), cpl: fmtMoney(a.cpl) })} ${contextoFolga(pace)}`,
+      evidencias: [...evidencias, ...evidFolga(pace, aumento)],
       passos: R.passos(),
-      pace: semMapa(verba.pace), condicao: 'pace', horas: 0.5,
+      pace: semMapa(pace), condicao: 'pace', horas: 0.5,
     }))
   }
 
@@ -1463,7 +1465,7 @@ function regrasGoogle(rowsGoogle, metaCpl, conta, verba = undefined) {
  * @param {string} [p.conta]     nome da conta (prefixo do título quando há várias)
  * @param {Map|object} [p.orcamentos]  orçamento de agora por ID de campanha/conjunto
  *                               (orcamentosDoStatus); sem ele, ABO/CBO sai do nome
- * @param {object} [p.verba]     { meta, google } com { pace, folga } de cada canal; sem ele, nada de aumentar verba
+ * @param {object} [p.verba]     { meta, google }, campanha → bolsaDaCampanha; sem ele, nada de aumentar verba
  */
 export function gerarSugestoes({ meta = [], google = [], metaCpl = null, metas = null, conta = null, orcamentos = null, verba = null }) {
   usarIdioma()
@@ -1519,7 +1521,7 @@ export function gerarSugestoesProjeto({ meta = [], google = [], accounts = {}, m
  */
 export function gerarSugestoesConta({ meta = [], google = [], metaCpl = null, metas = null, conta, varias = false, orcamentos = null, pace = undefined }) {
   if (contaForaDaAnalise(conta)) return []
-  const doCanal = (canal) => ({ pace, folga: folgaDaConta(pace, canal, String(conta || '').trim()) })
+  const doCanal = (canal) => (camp) => bolsaDaCampanha(pace, canal, String(conta || '').trim(), camp)
   return gerarSugestoes({
     meta, google,
     metas: metas || { cpl: metaCpl },

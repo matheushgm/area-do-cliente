@@ -68,6 +68,7 @@ export function orcamentoVigente({ plano, roi, hoje, ref = somaDias(hoje, -1) })
  * por dia até o fim do período: o necessário para fechar no orçamento menos o ritmo dos últimos 3 dias.
  */
 export function paceDoProjeto(linha, hoje) {
+  if (linha.unidades?.unidades?.length) return pacePorUnidade(linha, hoje)
   const orc = orcamentoVigente({ plano: linha.plano ? { answers: linha.plano } : null, roi: { media_orcamento: linha.roi }, hoje, ref: hoje })
   if (!orc) return null
   const imposto = impostoMetaDe(linha.plano)
@@ -87,6 +88,57 @@ export function paceDoProjeto(linha, hoje) {
     orcamento: orc.valor, fonte: orc.fonte, de: orc.de, ate: orc.ate, restantes, imposto,
     gasto, ritmo, necessario, previsto: gasto + ritmo * restantes, folga: Math.max(0, necessario - ritmo), ritmoPorConta,
   }
+}
+
+// ─── Orçamento por unidade (aba do Planejamento; hoje só a Nacional Kart) ────
+// Cada unidade tem a verba dela, então a folga também é por unidade: no Meta, pelo nome da unidade no nome da
+// campanha (a conta é uma só); no Google, pela conta da unidade. Vale só a parte de anúncio: disparo e atendimento não
+// passam pelas contas. O imposto é o da aba, valor × % (src/lib/orcamentoUnidades.js): cartão = anúncio ÷ (1 − %).
+const semAcento = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
+const porCima = (pct) => { const p = Math.min(Math.max(n(pct), 0), 99); return (p / (100 - p)) * 100 }
+
+function pacePorUnidade(linha, hoje) {
+  const de = inicioDoMes(hoje), ate = fimDoMes(hoje), restantes = diasEntre(hoje, ate) + 1
+  const bolsas = new Map()
+  const abrir = (chave, unidade, valor, pct) => {
+    const b = bolsas.get(chave) || { unidade: '', orcamento: 0, midia: 0, gasto: 0, ritmo: 0 }
+    b.unidade = b.unidade ? `${b.unidade} + ${unidade}` : unidade
+    b.orcamento += valor; b.midia += valor / (1 + porCima(pct) / 100)
+    b.imposto = b.midia > 0 ? (b.orcamento / b.midia - 1) * 100 : porCima(pct)
+    bolsas.set(chave, b)
+  }
+  for (const u of linha.unidades.unidades) {
+    if (semAcento(u.nome)) abrir(`meta|${semAcento(u.nome)}`, u.nome.trim(), n(u.meta), u.metaImposto)
+    if (semAcento(u.contaGoogle)) abrir(`google|${semAcento(u.contaGoogle)}`, u.nome.trim(), n(u.google), u.googleImposto)
+  }
+  const somar = (b, mes, ult3) => { if (b) { b.gasto += cartaoMeta(n(mes), b.imposto); b.ritmo += cartaoMeta(n(ult3), b.imposto) / 3 } }
+  for (const c of linha.campanhas || []) somar(bolsas.get(chaveDaUnidade(bolsas, c.campanha)), c.mes, c.ult3)
+  for (const c of linha.contas || []) if (c.canal === 'google') somar(bolsas.get(`google|${semAcento(c.conta)}`), c.mes, c.ult3)
+  for (const b of bolsas.values()) {
+    delete b.midia
+    Object.assign(b, { fonte: 'unidades', de, ate, restantes, necessario: Math.max(0, b.orcamento - b.gasto) / restantes })
+    Object.assign(b, { previsto: b.gasto + b.ritmo * restantes, folga: Math.max(0, b.necessario - b.ritmo) })
+  }
+  return { fonte: 'unidades', bolsas }
+}
+// Campanha que cita duas unidades (ou nenhuma) não é de ninguém: sem saber de qual verba sai, não se sugere aumento.
+function chaveDaUnidade(bolsas, campanha) {
+  const nome = semAcento(campanha)
+  const achadas = [...bolsas.keys()].filter((k) => k.startsWith('meta|') && nome.includes(k.slice(5)))
+  return achadas.length === 1 ? achadas[0] : null
+}
+
+/**
+ * De qual verba sai o aumento de uma campanha: { chave, pace, folga, imposto }. No cliente comum é uma só por conta e
+ * canal; no orçamento por unidade, a da unidade. null = campanha sem unidade reconhecida.
+ */
+export function bolsaDaCampanha(pace, canal, conta, campanha) {
+  if (pace?.bolsas) {
+    const chave = canal === 'meta' ? chaveDaUnidade(pace.bolsas, campanha) : `google|${semAcento(conta)}`
+    const b = pace.bolsas.get(chave)
+    return b ? { chave, pace: b, folga: b.folga, imposto: b.imposto } : null
+  }
+  return { chave: '', pace, folga: folgaDaConta(pace, canal, conta), imposto: canal === 'meta' ? pace?.imposto : 0 }
 }
 
 /** Resposta da RPC → Map project_id → pace. Projeto sem orçamento fica de fora do Map. */

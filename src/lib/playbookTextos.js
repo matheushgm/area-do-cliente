@@ -77,7 +77,7 @@ const pt = {
   },
   // Aumentar verba (25/12/2026): folga no orçamento do cliente ou troca com quem está pior.
   verba: {
-    folga: ({ orcamento, ate, gasto, ritmo, limite, n }) => `Cabe no orçamento: são ${orcamento} até ${ate}, já foram ${gasto} e o ritmo é de ${ritmo} por dia, quando dá para gastar até ${limite} por dia ${n > 1 ? `nos ${n} dias que faltam` : 'no dia que falta'}.`,
+    folga: ({ unidade, orcamento, ate, gasto, ritmo, limite, n }) => `Cabe no orçamento${unidade ? ` da unidade ${unidade}` : ''}: são ${orcamento} até ${ate}, já foram ${gasto} e o ritmo é de ${ritmo} por dia, quando dá para gastar até ${limite} por dia ${n > 1 ? `nos ${n} dias que faltam` : 'no dia que falta'}.`,
     nivel: { conjunto: 'conjunto', campanha: 'campanha' },
     ev: {
       orcamento: 'Orçamento do cliente (no cartão)', gasto: 'Gasto do período até ontem (no cartão)', ritmo: 'Ritmo por dia, últimos 3 dias (no cartão)',
@@ -401,7 +401,7 @@ const en = {
   },
   // Raising budget (25/12/2026): room in the client's budget or a swap with a worse performer.
   verba: {
-    folga: ({ orcamento, ate, gasto, ritmo, limite, n }) => `It fits the budget: ${orcamento} until ${ate}, ${gasto} already spent, and the pace is ${ritmo} per day when up to ${limite} per day can be spent ${n > 1 ? `over the ${n} days left` : 'on the day left'}.`,
+    folga: ({ unidade, orcamento, ate, gasto, ritmo, limite, n }) => `It fits the budget${unidade ? ` of the ${unidade} location` : ''}: ${orcamento} until ${ate}, ${gasto} already spent, and the pace is ${ritmo} per day when up to ${limite} per day can be spent ${n > 1 ? `over the ${n} days left` : 'on the day left'}.`,
     nivel: { conjunto: 'ad set', campanha: 'campaign' },
     ev: {
       orcamento: "Client's budget (on the card)", gasto: 'Spent in the period up to yesterday (on the card)', ritmo: 'Daily pace, last 3 days (on the card)',

@@ -2915,7 +2915,9 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
   `google:trocar_verba:<campaign_id>`, com `remanejar`; o total não muda). Sem folga e sem de quem tirar, nada é sugerido. As duas são
   `critica`. **Folga** (`src/lib/paceVerba.js`, usado também pela Inicial): (orçamento − gasto do período) ÷ dias que faltam − média dos
   últimos 3 dias, no cartão (Meta com o imposto), dividida entre as contas pelo ritmo de cada uma e consumida pelos aumentos, do melhor
-  para o pior. Os números vêm da RPC `verba_pace(p_projetos)`. `pace` no motor: `undefined` = não carregou, nenhum aumento; `null` = sem
+  para o pior. Os números vêm da RPC `verba_pace(p_projetos)`. **Cliente com orçamento por unidade (Nacional Kart):** vale a aba, com uma
+  folga por unidade e canal (`pacePorUnidade`/`bolsaDaCampanha`): no Meta pelo nome da unidade no nome da campanha, no Google pela
+  `contaGoogle`, só a parte de anúncio e com o imposto da aba. Campanha sem unidade no nome, ou com duas, não recebe aumento. `pace` no motor: `undefined` = não carregou, nenhum aumento; `null` = sem
   orçamento cadastrado, só troca. **Quem cede** (`repartirVerba`): mesma etapa e tipo de resultado, 3+ dias, gasto ≥ max(R$ 35, 2× o custo
   de quem recebe), custo ≥ 1,5× o de quem recebe (mesmo dentro da meta) ou zero conversão, ROAS menor em vendas, e fica com pelo menos
   R$ 6 por dia. O valor é 20% da menor das duas verbas. Fora: `CONTAS_VERBA_FIXA`, vaga, institucional e orçamento compartilhado no Google.
@@ -2993,7 +2995,8 @@ boleto / Pix gerar em cada conta de anúncio no mês.
 - **Conferir:** `node scripts/testar_orcamento_unidades.mjs` (as 5 unidades, o grupo, os boletos e o texto do histórico
   contra a planilha). Sem login: `/dev/orcamento-unidades` (só em DEV, dados em memória com a planilha).
 - **Não ligado ainda:** o total do mês não conversa com o orçamento do Planejamento de Campanhas nem com a Calculadora
-  de ROI (`orcamentoSync.js`), e o pace da Inicial continua lendo os dois antigos.
+  de ROI (`orcamentoSync.js`), e o pace da Inicial continua lendo os dois antigos. As sugestões de aumento de verba da Central leem
+  esta aba desde 25/12/2026 (ver "Aumento de verba só em duas condições").
 
 ### Contratação (`/contratacao`): entrevista pontuada + banco de talentos (2026-11-12)
 

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { gerarSugestoesConta, pendente } from '../public/dash-teste/vendor/playbookSugestoes.js'
 import { modoDoAgente } from '../src/lib/otimizacoesAgente.js'
-import { pacesDaRpc, paceDoProjeto, folgaDaConta, orcamentoVigente } from '../src/lib/paceVerba.js'
+import { bolsaDaCampanha, pacesDaRpc, paceDoProjeto, folgaDaConta, orcamentoVigente } from '../src/lib/paceVerba.js'
 
 const somaDias = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
 const perto = (a, b) => assert.ok(Math.abs(a - b) < 0.01, `${a} != ${b}`)
@@ -90,6 +90,25 @@ assert.deepEqual(rodarG([['Pesquisa A', 210, 6]], pace(0)), [])
 assert.deepEqual(rodarG([['Pesquisa A', 210, 6, { orc: 'x' }], caraG({ orc: 'x' })], pace(0)), []) // orçamento compartilhado
 assert.deepEqual(rodarG([['Pesquisa A', 210, 6], caraG({ status: 'PAUSED' })], pace(0)), [])
 assert.deepEqual(rodarG([['Pesquisa A', 210, 6], ['Pesquisa Institucional', 210, 2]], pace(0)), [])
+
+// ─── Orçamento por unidade (Nacional Kart) ───────────────────────────────────
+const un = (nome, m, g, pct = 13) => ({ nome, meta: m, metaImposto: pct, google: g, googleImposto: 0, contaGoogle: `NK - ${nome}` })
+const nk = { project_id: 'nk', roi: 60000, plano: null, unidades: { unidades: [un('Morumbi', 6000, 2000), un('Tietê', 3000, 1000), un('Goiânia', 4000, 1000, 13.5)] },
+  campanhas: [{ campanha: 'Fundo_Morumbi', mes: 4350, ult3: 261 }, { campanha: '[TOPO][MORUMBI]', mes: 435, ult3: 0 }, { campanha: 'Fundo_ABO_Tiete', mes: 3000, ult3: 87 }, { campanha: 'Fundo_Morumbi_Goiania', mes: 999, ult3: 9 }],
+  contas: [{ canal: 'meta', conta: 'NK', mes: 8784, ult3: 357 }, { canal: 'google', conta: 'NK - Morumbi', mes: 1300, ult3: 60 }] }
+const pnk = pacesDaRpc({ hoje: H, projetos: [nk] }).get('nk')
+const bolsa = (canal, conta, camp) => bolsaDaCampanha(pnk, canal, conta, camp)
+let b = bolsa('meta', 'NK', 'Fundo_LEADS_Morumbi')
+perto(b.pace.gasto, 4785 / 0.87); perto(b.pace.ritmo, 100); assert.equal(b.folga, 0); assert.equal(b.pace.orcamento, 6000) // R$ 4.785 de anúncio = R$ 5.500 com o imposto
+assert.equal(bolsa('meta', 'NK', 'Fundo_ABO_Tiete').folga, 0) // acento não importa, e a unidade já passou da verba
+perto(bolsa('meta', 'NK', 'Fundo_Goiania_LP').folga, 4000 / 7) // imposto de 13,5%, sem gasto
+perto(bolsa('google', 'NK - Morumbi', 'x').folga, 700 / 7 - 20); assert.equal(bolsa('google', 'NK - Penha', 'x'), null)
+for (const c of ['Fundo_Geral', 'Fundo_Morumbi_Goiania']) assert.equal(bolsa('meta', 'NK', c), null) // sem unidade ou de duas
+// No motor: Goiânia tem verba e recebe; Tietê, no mesmo relatório e com o mesmo custo, não. O texto cita a unidade
+const lojas = [['go', 210, 6, { camp: 'FUNDO_Goiania' }], ['ti', 210, 6, { camp: 'FUNDO_Tiete' }], ['ge', 210, 6, { camp: 'FUNDO_Geral' }]]
+s = rodar(lojas, { pace: pnk, conta: 'Nacional Kart' })
+assert.deepEqual(resumo(s), [['pace', 'go']]); assert.match(s[0].contexto, /da unidade Goiânia/); assert.doesNotMatch(JSON.stringify(s), /undefined|NaN|\[object/)
+assert.equal(s[0].pace.orcamento, 4000)
 
 // Troca recusada pelo agente reabre depois de 3 dias, como as outras de remanejar
 const st = { chave: 'meta:trocar_verba:20', status: 'aceita', execucao_status: 'executada', decidida_em: `${somaDias(H, -4)}T12:00:00Z` }
