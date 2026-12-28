@@ -2870,6 +2870,11 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
   `ad_cpl_alto` ou `ad_sem_conv`, sai `meta:conj_desligar` com `porCusto: true` mesmo sem conjunto melhor (a verba vai
   pro melhor, se houver), e `modoDoAgente` devolve `auto`. Se era o único conjunto ativo da campanha
   (`paraCampanha: true`), fica `critica`. CTR baixo e gancho seguem a regra do último anúncio (abaixo).
+  **Conjunto só sai com a gaveta testada (2026-12-28, pedido do Matheus, fundo e meio):** o motor não enxerga a gaveta (anúncio
+  pausado que nunca gastou não tem linha no dash), então quem confere é o executor do Escritório, no Meta, na hora de executar
+  `meta:conj_desligar`: com anúncio sem teste no conjunto, ativa esse, pausa o reprovado e mantém o conjunto, também quando o modo
+  é `critica`. Se só sobrou anúncio que depende de uma pessoa, vai para a aba Aprovar (`payload.gavetaPresa` guarda os IDs que a
+  pessoa viu). Por isso uma `conj_desligar` executada pode ter deixado o conjunto no ar: vale o `execucao_log`.
   **Último anúncio do conjunto (2026-11-14, `MIN_ADS_CONJUNTO = 1`, `separarPausaTroca`):** antes
   de sugerir pausa (`ad_sem_conv`, `ad_cpl_alto`, `ad_ctr_baixo`, `topo_gancho`), o motor conta os anúncios ativos do
   conjunto (`adset_id`, senão campanha + conjunto) e desconta do pior pro menos pior (sem conversão
