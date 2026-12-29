@@ -1,5 +1,6 @@
 import { bearer, getUser, json, msg } from './_http.js'
 import { podeGerirProjeto } from './_portal_auth.js'
+import { atualizarCalculadorasEcom } from './_calculadora_ecom.js'
 // Preenchimento automático dos Resultados do Funil com os dados reais de mídia.
 //
 // Lê APENAS (dash_insights, alimentado de hora em hora pelo sync Meta/Google) e
@@ -146,6 +147,19 @@ export default async function handler(req) {
   const yearParam   = qp('year')  ? Number(qp('year'))  : null
   const monthParam  = qp('month') ? Number(qp('month')) : null   // 1-12
   const dryRun      = String(qp('dry') || '') === '1'
+
+  // Taxas da calculadora de e-commerce, toda segunda (pg_cron, migration 193). Só o cron.
+  if (String(qp('calculadora') || '') === '1') {
+    if (auth.via !== 'cron') return json({ error: msg(req, { pt: 'Não autorizado.', en: 'Unauthorized.' }) }, 401)
+    try {
+      const r = await atualizarCalculadorasEcom(sb, { dryRun })
+      console.log('[calculadora-ecom]', JSON.stringify(r))
+      return json({ ok: true, ...r })
+    } catch (e) {
+      console.error('[calculadora-ecom]', e)
+      return json({ error: String(e?.message || e) }, 500)
+    }
+  }
 
   const today = todayBR()
 

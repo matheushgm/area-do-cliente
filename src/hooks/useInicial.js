@@ -50,7 +50,7 @@ export function useInicial() {
       const hoje = hojeSP()
       const [contas, metas, planos, rois, sugestoes] = await Promise.all([
         supabase.from('dashboard_accounts_public').select('account_name,project_id,hidden'),
-        supabase.from('cpl_targets_public').select('project_id,cpl_target'),
+        supabase.from('cpl_targets_public').select('project_id,cpl_target,funil'),
         supabase.from('campaign_plans').select('project_id,answers,created_at').order('created_at', { ascending: false }),
         supabase.from('roi_calculators').select('project_id,media_orcamento,created_at').order('created_at', { ascending: false }),
         supabase.from('projeto_sugestoes')

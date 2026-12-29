@@ -15,7 +15,9 @@
 //   ?historico=listar[&dias=365] registra as reuniões antigas; ?historico=gerar faz as atas delas, sem avisar ninguém.
 //
 // Node com 300 s: a IA leva de 20 s a 1 min numa reunião de uma hora.
+import { createClient } from '@supabase/supabase-js'
 import { json, msg, idiomaDe, getUser, sb } from './_http.js'
+import { enviarNotificacoesChat } from './_notificacoes_chat.js'
 import { podeGerirProjeto } from './_portal_auth.js'
 import { gerarAta, TRANSCRICAO_MIN } from './_ata_ia.js'
 import { varrerMeet, listarHistorico, gerarHistorico } from './_meet_varrer.js'
@@ -53,6 +55,12 @@ export async function GET(req) {
   try {
     const q = new URL(req.url, 'http://x').searchParams
     const historico = q.get('historico')
+    // Este GET roda a cada 10 min: aproveita para esvaziar a fila de avisos do Google Chat. Falha aqui não para a busca.
+    if (!historico) {
+      const cliente = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
+      const avisos = await enviarNotificacoesChat(cliente).catch((e) => ({ erro: e.message }))
+      if (avisos.enviadas || avisos.erro) console.log('[avisos-chat]', JSON.stringify(avisos))
+    }
     const resumo = historico === 'listar' ? await listarHistorico(Math.min(Number(q.get('dias')) || 30, 400))
       : historico === 'gerar' ? await gerarHistorico()
         : await varrerMeet()

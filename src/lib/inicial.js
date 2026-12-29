@@ -241,8 +241,8 @@ export function alteracoes(rows = []) {
 
 // ─── Precisam de criativos ──────────────────────────────────────────────────
 // Sugestões pendentes do playbook (as mesmas da Central de Otimizações, geradas por
-// gerarSugestoesProjeto) do tipo "Subir Criativo": CTR baixo, saturação, poucos
-// criativos no fundo, gancho fraco no topo e troca do último anúncio do conjunto.
+// gerarSugestoesProjeto) do tipo "Subir Criativo": CTR baixo, saturação, conjunto
+// de fundo com menos de 3 ativos e gaveta vazia, gancho fraco no topo e troca do último anúncio do conjunto.
 // A chave é "regra:entidade", com o prefixo "conta|" quando o projeto tem várias contas.
 export const MOTIVOS_CRIATIVO = ['ctr_baixo', 'saturacao', 'poucos_criativos', 'topo_gancho', 'ad_trocar']
 export function motivoDaChave(chave) {
@@ -276,15 +276,17 @@ export function precisamDeCriativo(sugestoes = [], { churn = new Set() } = {}) {
 // destino, só nas campanhas que levam para site (com visualização de página);
 // WhatsApp, formulário instantâneo e perfil ficam de fora sozinhos. Google:
 // conversões ÷ cliques, a mesma taxa da regra de landing page do playbook. Precisa
-// de volume mínimo (MIN_VISITAS_LP visitas ou cliques) para a taxa valer.
+// de volume mínimo (MIN_VISITAS_LP visitas ou cliques) para a taxa valer. Loja virtual (`ecommerce`, projetos com
+// funil de e-commerce na Calculadora de ROI) fica fora: 5% é régua de lead, e compra converte bem menos (29/12/2026).
 export const TAXA_LP_MIN = 5
 export const MIN_VISITAS_LP = 100
 
-export function landingPagesAbaixo(linhas, { de, ate, contas }) {
+export function landingPagesAbaixo(linhas, { de, ate, contas, ecommerce = new Set() }) {
   const acc = new Map()
   for (const r of linhas) {
     if (r.day < de || r.day > ate) continue
     if (classifyFunnel(r.campaign) === 'topo') continue
+    if (ecommerce.has(contas.get(r.account?.trim())?.projectId)) continue
     const visitas = r.channel === 'meta' ? n(r.lpv) : n(r.clicks)
     if (visitas <= 0) continue
     const chave = r.channel + '|' + r.account

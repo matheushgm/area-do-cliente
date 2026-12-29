@@ -59,6 +59,7 @@ export default {
     meta: 'target {valor}',
     media: 'account average {valor}',
     campanha: 'campaign average {valor}',
+    conjunto: 'ad set average {valor}',
     anterior: 'previous week {valor}',
     minimo: 'minimum {valor}',
     maximo: 'maximum {valor}',

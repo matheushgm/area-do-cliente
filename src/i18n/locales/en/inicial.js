@@ -126,7 +126,7 @@ export default {
       mostra: 'Clients that need new ads according to the traffic playbook rules. Below, the reasons an account shows up here.',
       ctr_baixo: 'Middle or bottom-funnel campaign with link CTR below 0.5% after R$ 50 spent and 2k impressions in 7 days.',
       saturacao: 'Bottom-funnel campaign with frequency of 3.5 or more and CTR 10% lower than the previous 7 days: the audience has seen the same ads too often.',
-      poucos_criativos: 'Bottom-funnel campaign with fewer than 3 active ads and R$ 30 or more spent. The playbook asks for 3 new bottom-funnel creatives a week.',
+      poucos_criativos: 'Bottom-funnel ad set with fewer than 3 active ads and no untested ad in reserve. The card in Optimizations says how many to ask for and which creative to use as a reference.',
       topo_gancho: 'Top-funnel video with hook rate (3 s ÷ impressions) below 30%, after 3+ days, R$ 35 spent and 2k impressions.',
       ad_trocar: 'The ad should go (no conversions, high cost or weak hook) but it is the last active one in its ad set and the campaign has no better ad set to take the budget: upload a replacement first, then pause it.',
       rodape: 'These are the playbook engine rules, the same as the Optimization Hub. A suggestion accepted or declined there leaves this list.',
@@ -134,7 +134,7 @@ export default {
     motivos: {
       ctr_baixo: 'Low CTR',
       saturacao: 'Saturation',
-      poucos_criativos: 'Few bottom-funnel creatives',
+      poucos_criativos: 'Bottom-funnel ad set out of creatives',
       topo_gancho: 'Weak top-funnel hook',
       ad_trocar: 'Replace last ad',
     },

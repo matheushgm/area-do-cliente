@@ -1182,7 +1182,7 @@ async function fetchAccounts() {
     const n = r.company_name?.trim(); if (!n) return
     if (r.cpl_target != null) cplBy[n] = parseFloat(r.cpl_target)
     // Metas por métrica da Central de Otimizações (CAC e custo por MQL de mídia, migration 097)
-    mxBy[n] = { cac: r.cac_target != null ? parseFloat(r.cac_target) : null, mql: r.mql_target != null ? parseFloat(r.mql_target) : null, formulario: r.metrica_formulario || 'lead' }
+    mxBy[n] = { cac: r.cac_target != null ? parseFloat(r.cac_target) : null, mql: r.mql_target != null ? parseFloat(r.mql_target) : null, formulario: r.metrica_formulario || 'lead', funil: r.funil || 'leads' }
     // Funil de e-commerce da Calculadora de ROI (migration 166): a meta é o CPA (mídia ÷ compras)
     if (r.funil === 'ecommerce') {
       const f = v => v != null ? parseFloat(v) : null
@@ -1210,6 +1210,7 @@ async function fetchAccounts() {
       cacTarget: mxBy[nomeCia]?.cac ?? null,
       mqlTarget: mxBy[nomeCia]?.mql ?? null,
       metricaFormulario: mxBy[nomeCia]?.formulario ?? 'lead',
+      funil: mxBy[nomeCia]?.funil ?? 'leads',
       ecomMetas: mxBy[nomeCia]?.ecom ?? null,
       plan: (row.project_id && planBy[row.project_id]) || null,
       bdUrl: (row.project_id && bdBy[row.project_id]) || null,
