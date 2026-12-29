@@ -525,6 +525,9 @@
 .dt-root .cp-squad-zero{ background:rgb(var(--rl-green) / var(--dt-tint-10)); border-color:rgb(var(--rl-green) / 0.30); color:rgb(var(--rl-green)); }
 .dt-root .param-accent, .dt-root .param-link{ color:rgb(var(--rl-blue)); }
 .dt-root .param-good{ color:rgb(var(--rl-green)); }
+.dt-root .param-sub{ display:block; margin-top:2px; font-size:11px; }
+.dt-root .param-val:has(.param-sub){ text-align:right; white-space:nowrap; }
+.dt-root .param-val .param-sub{ font-size:12px; font-weight:600; }
 .sh-url{ width:100%; padding:10px 12px; font-size:12px; color:rgb(var(--dt-ink-2)); background:rgb(var(--dt-tint-3)); border:1px solid rgb(var(--rl-border)); border-radius:8px; font-family:monospace; box-sizing:border-box; }
 .wk-foot .btn-ok{ background:rgb(var(--rl-green)); border-color:rgb(var(--rl-green)); color:rgb(var(--rl-card)); }
 /* Confirmação de ocultar conta: campo em fonte normal e botão vermelho que só
@@ -6643,6 +6646,10 @@ async function renderParametros(container, client, acName) {
     const fmtM = v => v!=null ? 'R$ '+parseFloat(v).toLocaleString(localeAtual(),{minimumFractionDigits:2,maximumFractionDigits:2}) : '—'
     const fmtP = v => v!=null ? parseFloat(v).toFixed(1)+'%' : '—'
     const Row = (k,v,cls)=>`<div class="param-row"><span class="param-key">${k}</span><span class="param-val${cls?' '+cls:''}">${v}</span></div>`
+    // Etapa do funil com a quantidade e, embaixo, quanto ela pode custar (verba de mídia ÷ quantidade,
+    // a mesma conta da Calculadora de ROI e do CPL Alvo do topo da página).
+    const RowCusto = (k,v,kc,c)=>`<div class="param-row"><span class="param-key">${k}<small class="param-sub">${kc}</small></span><span class="param-val">${v}<small class="param-sub">${fmtM(c)}</small></span></div>`
+    const custo = qtd => (parseFloat(qtd) > 0 && row.media_orcamento != null) ? parseFloat(row.media_orcamento) / parseFloat(qtd) : null
     // Funil de e-commerce da Calculadora de ROI (migration 168): Clique → Checkout → Pagamento → Compra, meta = CPA
     // (sem a etapa de pagamento, migration 183: Clique → Checkout → Compra)
     const em = state.accounts[client]?.ecomMetas
@@ -6655,7 +6662,7 @@ async function renderParametros(container, client, acName) {
           ${Row(tt('v4.par.verbaMidia'), fmtM(row.media_orcamento))}${Row(tt('v4.par.custoGestao'), fmtM(row.custo_marketing))}${Row(tt('v4.par.total'), fmtM(row.total_investimento), 'param-accent')}
         </div>
         <div class="param-card"><div class="param-card-title">${ic('target','🎯')} ${tt('v4.par.funil')}</div>
-          ${Row(tt('v4.par.cliques'), fmtN(qtd(em.cpc)))}${Row(tt('v4.par.checkouts'), fmtN(qtd(em.checkout)))}${em.semPagamento ? '' : Row(tt('v4.par.pagamentos'), fmtN(qtd(em.pagamento)))}${Row(tt('v4.par.compras'), fmtN(row.vendas_necessarias))}
+          ${RowCusto(tt('v4.par.cliques'), fmtN(qtd(em.cpc)), tt('v4.par.custoClique'), em.cpc)}${RowCusto(tt('v4.par.checkouts'), fmtN(qtd(em.checkout)), tt('v4.par.custoCheckout'), em.checkout)}${em.semPagamento ? '' : RowCusto(tt('v4.par.pagamentos'), fmtN(qtd(em.pagamento)), tt('v4.par.custoPagamento'), em.pagamento)}${RowCusto(tt('v4.par.compras'), fmtN(row.vendas_necessarias), tt('v4.par.custoCompra'), em.cpa)}
         </div>
         <div class="param-card"><div class="param-card-title">${ic('chart','📊')} ${tt('v4.par.targets')}</div>
           ${Row(tt('v4.par.cpaAlvo'), fmtM(em.cpa), 'param-good')}${Row(tt('v4.par.cpcAlvo'), fmtM(em.cpc))}${Row(tt('v4.par.checkoutAlvo'), fmtM(em.checkout))}${em.semPagamento ? '' : Row(tt('v4.par.pagamentoAlvo'), fmtM(em.pagamento))}${Row(tt('v4.par.roiDesejado'), fmtP(row.roi_desejado))}${Row(tt('v4.par.margemBruta'), fmtP(row.margem_bruta))}${Row(tt('v4.par.ticketMedio'), fmtM(row.ticket_medio))}
@@ -6674,10 +6681,10 @@ async function renderParametros(container, client, acName) {
           ${Row(tt('v4.par.verbaMidia'), fmtM(row.media_orcamento))}${Row(tt('v4.par.custoGestao'), fmtM(row.custo_marketing))}${Row(tt('v4.par.total'), fmtM(row.total_investimento), 'param-accent')}
         </div>
         <div class="param-card"><div class="param-card-title">${ic('target','🎯')} ${tt('v4.par.funil')}</div>
-          ${Row(tt('v4.par.leadsNecessarios'), fmtN(row.leads_necessarios))}${Row('MQLs', fmtN(row.mqls_necessarios))}${Row('SQLs', fmtN(row.sqls_necessarios))}${Row(tt('v4.par.vendas'), fmtN(row.vendas_necessarias))}
+          ${RowCusto(tt('v4.par.leadsNecessarios'), fmtN(row.leads_necessarios), tt('v4.par.custoLead'), custo(row.leads_necessarios))}${RowCusto('MQLs', fmtN(row.mqls_necessarios), tt('v4.par.custoMql'), custo(row.mqls_necessarios))}${RowCusto(tt('v4.par.sqls'), fmtN(row.sqls_necessarios), tt('v4.par.custoAgendamento'), custo(row.sqls_necessarios))}${RowCusto(tt('v4.par.vendas'), fmtN(row.vendas_necessarias), tt('v4.par.custoCompra'), custo(row.vendas_necessarias))}
         </div>
         <div class="param-card"><div class="param-card-title">${ic('chart','📊')} ${tt('v4.par.targets')}</div>
-          ${Row(tt('v4.par.cplAlvo'), fmtM(row.cpl_target), 'param-good')}${Row('CAC', fmtM(row.cac))}${Row(tt('v4.par.roiDesejado'), fmtP(row.roi_desejado))}${Row(tt('v4.par.margemBruta'), fmtP(row.margem_bruta))}${Row(tt('v4.par.ticketMedio'), fmtM(row.ticket_medio))}
+          ${Row(tt('v4.par.cplAlvo'), fmtM(custo(row.leads_necessarios)), 'param-good')}${Row('CAC', fmtM(row.cac))}${Row(tt('v4.par.roiDesejado'), fmtP(row.roi_desejado))}${Row(tt('v4.par.margemBruta'), fmtP(row.margem_bruta))}${Row(tt('v4.par.ticketMedio'), fmtM(row.ticket_medio))}
         </div>
         <div class="param-card"><div class="param-card-title">${ic('refresh','🔄')} ${tt('v4.par.taxas')}</div>
           ${Row('Lead → MQL', fmtP(row.taxa_lead_mql))}${Row('MQL → SQL', fmtP(row.taxa_mql_sql))}${Row(tt('v4.par.sqlVenda'), fmtP(row.taxa_sql_venda))}${Row(tt('v4.par.qtdCompras'), row.qtd_compras!=null?row.qtd_compras:'—')}
