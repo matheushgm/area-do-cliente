@@ -38,7 +38,7 @@ export default {
   origem: {
     titulo: 'Where do suggestions come from?',
     p1: 'Meta and Google data arrive every hour. The screen compares the last 7 full days with the 7 before them. Today is left out because it is not over yet.',
-    p2: 'Each suggestion comes from a playbook rule. On Meta, the ROI Calculator is the ceiling: an ad above it is paused. If the ad set average (or the campaign average, when it has a single ad set) is below the calculator, that average is the cut-off. With an empty calculator, the account average is used.',
+    p2: 'Each suggestion comes from a playbook rule. On Meta, the ROI Calculator is the ceiling: an ad above it is paused. If the ad set average (or the campaign average, when it has a single ad set) is below the calculator, ads costing over 20% more than that average are paused. With an empty calculator, the account average is used.',
     p3: 'Top-of-funnel campaigns are not judged by cost per lead.',
   },
   antigos: {

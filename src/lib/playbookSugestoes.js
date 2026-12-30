@@ -90,8 +90,9 @@ function metaDe(metas, metrica) {
 
 // ─── Régua de custo do Meta (regra do Matheus, 29/12/2026) ──────────────────
 // A calculadora de ROI é o teto. Enquanto a média está abaixo dela, o corte é a média; quando a média
-// passa do teto, o corte volta a ser a calculadora. Corte em 1×: sai o anúncio que custa mais que a régua,
-// e o que gastou 1× a régua sem converter. A média é a do conjunto quando a campanha tem mais de um conjunto
+// passa do teto, o corte volta a ser a calculadora. Na calculadora o corte é exato (1×). Na média tem margem de
+// 20% (MARGEM_MEDIA, Matheus em 30/12/2026), sem nunca passar da calculadora: na média exata sempre haveria
+// anúncio para cortar. Sai quem custa mais que o corte e quem gastou o corte sem converter. A média é a do conjunto quando a campanha tem mais de um conjunto
 // ativo, e a da campanha quando tem um só (`mediaPropria` em regrasMeta). Sem calculadora, o teto é o custo
 // médio real da conta (14 dias, fundo + meio, mesma métrica).
 export const MIN_CONV_MEDIA = 5 // conversões mínimas em 14 dias pra confiar na média da conta
@@ -109,6 +110,7 @@ export const MIN_CONV_CAMPANHA = 5 // conversões mínimas da campanha em 7 dias
 // primeiro sai o anúncio. Também cede o conjunto acima da calculadora e da média da campanha.
 // Nenhum anúncio sai por custo antes de gastar GASTO_MINIMO_SEM_RESULTADO, em qualquer régua.
 export const FATOR_CORTE = 1
+export const MARGEM_MEDIA = 1.2
 // Criativos ativos que cada conjunto de fundo precisa ter; abaixo disso e sem gaveta, pedir ao cliente.
 export const ALVO_CRIATIVOS = 3
 // A decisão dessa regra vence: 3 dias depois, se o conjunto seguir caro, a sugestão volta.
@@ -144,8 +146,11 @@ export const CTR_MIN_ANUNCIO = 0.5 // %
 export function reguaDeCusto(meta, media, propria = null) {
   const teto = meta || (media > 0 ? media : null)
   const r = { fator: FATOR_CORTE, meta: meta || null, media: media ?? null, teto }
-  if (propria?.valor > 0 && (!teto || propria.valor < teto)) return { ...r, valor: propria.valor, fonte: propria.fonte }
-  return teto ? { ...r, valor: teto, fonte: meta ? 'meta' : 'media' } : null
+  if (propria?.valor > 0 && (!teto || propria.valor < teto)) {
+    const fator = meta ? Math.min(MARGEM_MEDIA, meta / propria.valor) : MARGEM_MEDIA
+    return { ...r, valor: propria.valor, fonte: propria.fonte, fator }
+  }
+  return teto ? { ...r, valor: teto, fonte: meta ? 'meta' : 'media', fator: meta ? FATOR_CORTE : MARGEM_MEDIA } : null
 }
 export function reguaDoGoogle(meta, media) {
   if (media > 0 && (!meta || media >= meta * GOOGLE_DIVERGENCIA_MEDIA)) return { valor: media, fonte: 'media', fator: GOOGLE_FATOR_MEDIA, meta: meta || null, media }
@@ -528,7 +533,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null, verba = undefined
   const ehMediaPropria = (rg) => rg?.fonte === 'campanha' || rg?.fonte === 'conjunto'
   const notaRegua = (rg, lbl) => {
     const meta = rg?.meta ? fmtMoney(rg.meta) : null
-    if (ehMediaPropria(rg)) return T.regua.notaPropria({ lbl, media: fmtMoney(rg.valor), teto: rg.teto ? fmtMoney(rg.teto) : null, meta, onde: rg.fonte })
+    if (ehMediaPropria(rg)) return T.regua.notaPropria({ lbl, media: fmtMoney(rg.valor), teto: rg.teto ? fmtMoney(rg.teto) : null, meta, onde: rg.fonte, corte: fmtMoney(rg.valor * rg.fator), noTeto: rg.fator < MARGEM_MEDIA })
     return rg?.fonte === 'media' ? T.regua.nota({ lbl, media: fmtMoney(rg.media), meta }) : ''
   }
   const evidMedia = (rg, lbl) => {
@@ -732,7 +737,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null, verba = undefined
     const metrica = metricaDe(rs, metas)
     const meta = metaDe(metas, metrica)
     const rg = reguaDeCusto(meta, mediaReal[metrica], mediaPropria(chaveConj(maisNova(rs)), metrica))
-    const gastoMin = rg ? Math.max(GASTO_MINIMO_SEM_RESULTADO, rg.valor * FATOR_CORTE) : GASTO_MINIMO_SEM_RESULTADO
+    const gastoMin = rg ? Math.max(GASTO_MINIMO_SEM_RESULTADO, rg.valor * rg.fator) : GASTO_MINIMO_SEM_RESULTADO
     const ultimo = rs.reduce((b, r) => (!b || r._d > b._d ? r : b), null)
     const nome = ultimo['Nome do Anúncio']
     const camp = ultimo['Nome da campanha'] || ''
@@ -746,7 +751,7 @@ function regrasMeta(rowsMeta, metas, conta, orcamentos = null, verba = undefined
     const gastoCorte = Math.max(GASTO_MINIMO_SEM_RESULTADO, corte || 0) // com o corte em 1×, meta baixa julgaria com gasto de 1 lead
     const rgCtr = reguaDeCusto(meta, mediaReal[metrica])
     if (a.conv === 0 && a.spend >= gastoMin) semConv.push(item)
-    else if (corte && a.conv > 0 && a.cpl > corte + 0.005 && a.spend >= gastoCorte) cplAlto.push(item) // na média, o anúncio não sai (meio centavo = arredondamento)
+    else if (corte && a.conv > 0 && a.cpl > corte + 0.005 && a.spend >= gastoCorte) cplAlto.push(item) // meio centavo = arredondamento
     else if (rgCtr && a.spend >= rgCtr.valor && a.ctr != null && a.ctr <= CTR_MIN_ANUNCIO && a.conv === 0) ctrBaixo.push({ ...item, rg: rgCtr })
   }
   // Sem conversão é pior que custo alto, que é pior que CTR baixo: ordem da trava do conjunto.

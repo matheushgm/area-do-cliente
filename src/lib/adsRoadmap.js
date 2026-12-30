@@ -32,7 +32,7 @@ export const REGRAS = [
     itens: [
       'Todos os criativos do mês ficam ativos ao mesmo tempo no conjunto (sobe 3 por semana, até 12 no mês). Deixar sempre 6 criativos de gaveta.',
       'O Meta escolhe em quais concentrar a entrega. Normalmente 1 ou 2 anúncios levam quase toda a verba; os outros ficam ativos quase sem gasto.',
-      'O gestor só olha os anúncios que estão recebendo entrega. Se um deles passa do custo de corte com o gasto mínimo atingido, é desligado e marcado como testado. O corte é a meta da Calculadora de ROI (CPL, CPA ou custo por conversa), em 1×. Quando a média do conjunto já está abaixo da meta, o corte é essa média.',
+      'O gestor só olha os anúncios que estão recebendo entrega. Se um deles passa do custo de corte com o gasto mínimo atingido, é desligado e marcado como testado. O corte é a meta da Calculadora de ROI (CPL, CPA ou custo por conversa), em 1×. Quando a média do conjunto já está abaixo da meta, o corte é essa média mais 20%, sem passar da meta.',
       'Ao desligar, o Meta redistribui a verba pros anúncios que já estavam ativos sem entrega. Eles passam a ser testados sem o gestor subir nada.',
       'Nunca desligar anúncio que o Meta não priorizou (ele não foi testado, só não teve entrega). Nunca reativar um marcado como testado no mesmo conjunto.',
     ],
@@ -42,7 +42,7 @@ export const REGRAS = [
     titulo: 'Quando desligar um anúncio',
     itens: [
       'Só anúncio que está recebendo entrega.',
-      'Condição: gasto no anúncio ≥ o corte (mínimo de R$ 35) e (0 conversões ou custo acima do corte). Corte = a meta da calculadora, ou a média do conjunto quando ela está abaixo da meta (com 5 conversões ou mais na semana).',
+      'Condição: gasto no anúncio ≥ o corte (mínimo de R$ 35) e (0 conversões ou custo acima do corte). Corte = a meta da calculadora, ou a média do conjunto mais 20% quando ela está abaixo da meta (com 5 conversões ou mais na semana).',
       'Nenhum anúncio para cortar e o conjunto está mais caro que os outros: 20% da verba dele passa para o melhor conjunto da mesma campanha.',
       'Único anúncio ativo da campanha nunca é desligado sozinho: pedir criativos novos, ou aprovar para desativar a campanha e subir outra.',
       'Nunca antes de 72h de entrega. Em B2B a janela de avaliação é de 7 a 10 dias.',

@@ -14,7 +14,7 @@ export const REGRAS = [
     itens: [
       'All of the month\'s creatives stay active at the same time in the ad set (add 3 per week, up to 12 per month). Always keep 6 creatives on standby.',
       'Meta chooses where to concentrate delivery. Usually 1 or 2 ads take almost the entire budget; the others stay active with almost no spend.',
-      'The manager only looks at ads that are getting delivery. If one of them goes over the cut-off cost with the minimum spend reached, it is turned off and tagged as tested. The cut-off is the ROI Calculator target (CPL, CPA or cost per conversation), at 1×. When the ad set average is already below the target, the cut-off is that average.',
+      'The manager only looks at ads that are getting delivery. If one of them goes over the cut-off cost with the minimum spend reached, it is turned off and tagged as tested. The cut-off is the ROI Calculator target (CPL, CPA or cost per conversation), at 1×. When the ad set average is already below the target, the cut-off is that average plus 20%, never above the target.',
       'When an ad is turned off, Meta redistributes the budget to the ads that were already active without delivery. They start being tested without the manager uploading anything.',
       'Never turn off an ad Meta didn\'t prioritize (it wasn\'t tested, it just didn\'t get delivery). Never reactivate an ad tagged as tested in the same ad set.',
     ],
@@ -24,7 +24,7 @@ export const REGRAS = [
     titulo: 'When to turn off an ad',
     itens: [
       'Only ads that are getting delivery.',
-      'Condition: ad spend ≥ the cut-off (at least R$ 35) and (0 conversions or cost above the cut-off). Cut-off = the calculator target, or the ad set average when it is below the target (with 5 or more conversions in the week).',
+      'Condition: ad spend ≥ the cut-off (at least R$ 35) and (0 conversions or cost above the cut-off). Cut-off = the calculator target, or the ad set average plus 20% when it is below the target (with 5 or more conversions in the week).',
       'No ad to cut and the ad set costs more than the others: 20% of its budget moves to the best ad set in the same campaign.',
       'The only active ad in a campaign is never turned off automatically: ask for new creatives, or approve turning the campaign off and launch another.',
       'Never before 72h of delivery. In B2B the evaluation window is 7 to 10 days.',

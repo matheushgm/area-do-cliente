@@ -2860,9 +2860,9 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
   `playbookTextos.js`; a chave da sugestão não muda. Escalar continua só pela meta.
   Desde 2026-12-29 isso vale só no Google (`reguaDoGoogle`, `GOOGLE_*`).
   **Corte em 1× com a calculadora de teto (2026-12-29, `reguaDeCusto(meta, media, propria)`, Meta, fundo e meio):** corte =
-  `FATOR_CORTE` (1) × a calculadora; se a média própria está abaixo dela, o corte é a média. `mediaPropria`: a do conjunto com 2+
+  `FATOR_CORTE` (1) × a calculadora; se a média própria está abaixo dela, o corte é a média × 1,2 (`MARGEM_MEDIA`, 2026-12-30), limitado à calculadora. `mediaPropria`: a do conjunto com 2+
   conjuntos ativos, a da campanha com 1, sempre com ≥ 5 conversões em 7 dias. A média da conta (14 dias) só é teto com a
-  calculadora vazia. Piso de R$ 35 (`GASTO_MINIMO_SEM_RESULTADO`) e 72 h em qualquer régua. Textos `adCplAltoPropria`.
+  calculadora vazia, também × 1,2. Piso de R$ 35 (`GASTO_MINIMO_SEM_RESULTADO`) e 72 h em qualquer régua. Textos `adCplAltoPropria`.
   `ad_ctr_baixo` usa calculadora ou média da conta; `escalar`, só a calculadora. Teste: `node scripts/regua_campanha.check.mjs`.
   `conj_remanejar` vem depois: conjunto com anúncio para cortar não cede verba, e cede também quem passa da calculadora e da média.
   **Pedir criativo por conjunto (2026-12-29, `meta:poucos_criativos:<adset_id>`):** conjunto de fundo com < 3 ativos

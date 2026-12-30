@@ -71,8 +71,8 @@ const pt = {
     nome: { meta: 'a meta', media: 'a média real da conta', campanha: 'a média da campanha', conjunto: 'a média do conjunto' },
     onde: { campanha: 'da campanha', conjunto: 'do conjunto' },
     propriaLabel: (lbl, onde) => `${lbl.charAt(0).toUpperCase() + lbl.slice(1)} médio ${pt.regua.onde[onde]} (7 dias)`,
-    notaPropria: ({ lbl, media, teto, meta, onde }) =>
-      ` O ${lbl} médio ${pt.regua.onde[onde]} é de ${media}${teto ? `, abaixo do teto de ${teto} (${meta ? 'calculadora de ROI' : 'média real da conta'})` : ''}, então o corte é essa média.`,
+    notaPropria: ({ lbl, media, teto, meta, onde, corte, noTeto }) =>
+      ` O ${lbl} médio ${pt.regua.onde[onde]} é de ${media}${teto ? `, abaixo do teto de ${teto} (${meta ? 'calculadora de ROI' : 'média real da conta'})` : ''}, então o corte é ${corte} (${noTeto ? 'a calculadora, porque a média mais 20% passaria dela' : 'a média mais 20%'}).`,
     mediaLabel: (lbl) => `${lbl.charAt(0).toUpperCase() + lbl.slice(1)} médio da conta (14 dias)`,
     nota: ({ lbl, media, meta }) => meta
       ? ` A meta da calculadora (${meta}) está muito abaixo do ${lbl} médio real da conta (${media}), então a régua usada é a média.`
@@ -123,7 +123,7 @@ const pt = {
     adSemConv: {
       titulo: ({ nome, gasto }) => `Desligar o anúncio "${nome}" (${gasto} sem conversão)`,
       acao: () => 'Pausar este anúncio e renomear com o sufixo _TESTADO.',
-      regra: 'desligar anúncio que gastou 1× o corte (mínimo de R$ 35) e não converteu, depois de 72h; marcar _TESTADO. O corte é a média do conjunto (ou da campanha, quando ela tem um conjunto só) enquanto essa média está abaixo da calculadora de ROI; acima dela, o corte é a calculadora',
+      regra: 'desligar anúncio que gastou o corte (mínimo de R$ 35) e não converteu, depois de 72h; marcar _TESTADO. O corte é a média do conjunto (ou da campanha, quando ela tem um conjunto só) mais 20%, sem passar da calculadora de ROI; com a média acima da calculadora, o corte é a calculadora',
       contexto: ({ conj, camp, gasto, dias, j, frase, nota }) => `No conjunto "${conj}" da campanha "${camp}", este anúncio gastou ${gasto} em ${dias} dias (${j}) sem nenhuma conversão.${nota}${frase}`,
       ev: { diasNoAr: 'Dias no ar na janela' },
       passos: () => ['Pausar o anúncio no Gerenciador', 'Renomear com o sufixo _TESTADO', 'Registrar a otimização na Área do Cliente'],
@@ -131,7 +131,7 @@ const pt = {
     adCplAlto: {
       titulo: ({ nome, lbl, cpl, meta }) => `Desligar o anúncio "${nome}" (${lbl} ${cpl}, meta ${meta})`,
       acao: ({ lbl, x }) => `Pausar este anúncio (${lbl} ${x}× a meta) e marcar _TESTADO.`,
-      regra: 'a calculadora de ROI é o teto: anúncio com custo acima da meta é desligado e marcado _TESTADO, depois de 72h (CPL pra lead, custo por MQL pra MQL, CAC pra venda). Quando a média do conjunto ou da campanha está abaixo da meta, o corte passa a ser essa média',
+      regra: 'a calculadora de ROI é o teto: anúncio com custo acima da meta é desligado e marcado _TESTADO, depois de 72h (CPL pra lead, custo por MQL pra MQL, CAC pra venda). Quando a média do conjunto ou da campanha está abaixo da meta, o corte passa a ser essa média mais 20%, sem passar da meta',
       contexto: ({ conj, camp, lbl, x, j, frase }) => `No conjunto "${conj}" da campanha "${camp}", este anúncio está com ${lbl} ${x}× a meta em ${j}.${frase}`,
       ev: {},
       passos: () => ['Pausar o anúncio e marcar _TESTADO', 'Se for o único anúncio priorizado do conjunto, subir um substituto antes'],
@@ -139,7 +139,7 @@ const pt = {
     adCplAltoMedia: {
       titulo: ({ nome, lbl, cpl, media }) => `Desligar o anúncio "${nome}" (${lbl} ${cpl}, média da conta ${media})`,
       acao: ({ lbl, x }) => `Pausar este anúncio (${lbl} ${x}× a média real da conta) e marcar _TESTADO.`,
-      regra: 'sem meta na calculadora de ROI, o teto é o custo médio real da conta em 14 dias: anúncio com custo acima dessa média é desligado e marcado _TESTADO',
+      regra: 'sem meta na calculadora de ROI, o teto é o custo médio real da conta em 14 dias: anúncio que custa mais de 20% acima dessa média é desligado e marcado _TESTADO',
       contexto: ({ conj, camp, lbl, x, j, nota, frase }) => `No conjunto "${conj}" da campanha "${camp}", este anúncio está com ${lbl} ${x}× a média real da conta em ${j}.${nota}${frase}`,
       ev: {},
       passos: () => ['Pausar o anúncio e marcar _TESTADO', 'Se for o único anúncio priorizado do conjunto, subir um substituto antes'],
@@ -147,7 +147,7 @@ const pt = {
     adCplAltoPropria: {
       titulo: ({ nome, lbl, cpl, media, onde }) => `Desligar o anúncio "${nome}" (${lbl} ${cpl}, média ${pt.regua.onde[onde]} ${media})`,
       acao: ({ lbl, x, onde }) => `Pausar este anúncio (${lbl} ${x}× a média ${pt.regua.onde[onde]}) e marcar _TESTADO.`,
-      regra: 'quando a média está abaixo da calculadora de ROI, o corte é a média em 7 dias (com pelo menos 5 conversões): a do conjunto, se a campanha tem mais de um conjunto ativo, ou a da campanha, se tem um só. Anúncio com custo acima dessa média e gasto de R$ 35 ou mais é desligado e marcado _TESTADO',
+      regra: 'quando a média está abaixo da calculadora de ROI, o corte é a média em 7 dias (com pelo menos 5 conversões) mais 20%, sem passar da calculadora. Vale a do conjunto, se a campanha tem mais de um conjunto ativo, ou a da campanha, se tem um só. Anúncio com custo acima do corte e gasto de R$ 35 ou mais é desligado e marcado _TESTADO',
       contexto: ({ conj, camp, lbl, x, j, nota, frase, onde }) => `No conjunto "${conj}" da campanha "${camp}", este anúncio está com ${lbl} ${x}× a média ${pt.regua.onde[onde]} em ${j}.${nota}${frase}`,
       ev: {},
       passos: () => ['Pausar o anúncio e marcar _TESTADO', 'Repor pela gaveta do conjunto; se ela estiver vazia, pedir criativo novo'],
@@ -396,8 +396,8 @@ const en = {
     nome: { meta: 'the target', media: "the account's real average", campanha: 'the campaign average', conjunto: 'the ad set average' },
     onde: { campanha: 'campaign', conjunto: 'ad set' },
     propriaLabel: (lbl, onde) => `${en.regua.onde[onde].charAt(0).toUpperCase() + en.regua.onde[onde].slice(1)} average ${lbl} (7 days)`,
-    notaPropria: ({ lbl, media, teto, meta, onde }) =>
-      ` The ${en.regua.onde[onde]} average ${lbl} is ${media}${teto ? `, below the ${teto} ceiling (${meta ? 'ROI calculator' : "account's real average"})` : ''}, so that average is the cut-off.`,
+    notaPropria: ({ lbl, media, teto, meta, onde, corte, noTeto }) =>
+      ` The ${en.regua.onde[onde]} average ${lbl} is ${media}${teto ? `, below the ${teto} ceiling (${meta ? 'ROI calculator' : "account's real average"})` : ''}, so the cut-off is ${corte} (${noTeto ? 'the calculator, since the average plus 20% would go over it' : 'the average plus 20%'}).`,
     mediaLabel: (lbl) => `Account average ${lbl} (14 days)`,
     nota: ({ lbl, media, meta }) => meta
       ? ` The ROI calculator target (${meta}) is far below the account's real average ${lbl} (${media}), so the average is used as the benchmark.`
@@ -448,7 +448,7 @@ const en = {
     adSemConv: {
       titulo: ({ nome, gasto }) => `Pause the ad "${nome}" (${gasto} with no conversions)`,
       acao: () => 'Pause this ad and rename it with the _TESTADO suffix.',
-      regra: 'pause an ad that spent 1× the cut-off (at least R$ 35) with zero conversions, after 72h; tag it _TESTADO. The cut-off is the ad set average (or the campaign average, when it has a single ad set) while that average is below the ROI calculator; above it, the cut-off is the calculator',
+      regra: 'pause an ad that spent the cut-off (at least R$ 35) with zero conversions, after 72h; tag it _TESTADO. The cut-off is the ad set average (or the campaign average, when it has a single ad set) plus 20%, never above the ROI calculator; when the average is above the calculator, the cut-off is the calculator',
       contexto: ({ conj, camp, gasto, dias, j, frase, nota }) => `In the ad set "${conj}" of the campaign "${camp}", this ad spent ${gasto} over ${dias} days (${j}) without a single conversion.${nota}${frase}`,
       ev: { diasNoAr: 'Days live in the window' },
       passos: () => ['Pause the ad in Ads Manager', 'Rename it with the _TESTADO suffix', 'Log the optimization in the Client Area'],
@@ -456,7 +456,7 @@ const en = {
     adCplAlto: {
       titulo: ({ nome, lbl, cpl, meta }) => `Pause the ad "${nome}" (${lbl} ${cpl}, target ${meta})`,
       acao: ({ lbl, x }) => `Pause this ad (${lbl} at ${x}× the target) and tag it _TESTADO.`,
-      regra: 'the ROI calculator is the ceiling: an ad costing more than the target is paused and tagged _TESTADO, after 72h (CPL for leads, cost per MQL for MQLs, CAC for sales). When the ad set or campaign average is below the target, that average becomes the cut-off',
+      regra: 'the ROI calculator is the ceiling: an ad costing more than the target is paused and tagged _TESTADO, after 72h (CPL for leads, cost per MQL for MQLs, CAC for sales). When the ad set or campaign average is below the target, the cut-off becomes that average plus 20%, never above the target',
       contexto: ({ conj, camp, lbl, x, j, frase }) => `In the ad set "${conj}" of the campaign "${camp}", this ad's ${lbl} is ${x}× the target in ${j}.${frase}`,
       ev: {},
       passos: () => ['Pause the ad and tag it _TESTADO', 'If it is the only prioritized ad in the ad set, launch a replacement first'],
@@ -464,7 +464,7 @@ const en = {
     adCplAltoMedia: {
       titulo: ({ nome, lbl, cpl, media }) => `Pause the ad "${nome}" (${lbl} ${cpl}, account average ${media})`,
       acao: ({ lbl, x }) => `Pause this ad (${lbl} at ${x}× the account's real average) and tag it _TESTADO.`,
-      regra: "with no target in the ROI calculator, the ceiling is the account's real average cost over 14 days: an ad costing more than that average is paused and tagged _TESTADO",
+      regra: "with no target in the ROI calculator, the ceiling is the account's real average cost over 14 days: an ad costing over 20% more than that average is paused and tagged _TESTADO",
       contexto: ({ conj, camp, lbl, x, j, nota, frase }) => `In the ad set "${conj}" of the campaign "${camp}", this ad's ${lbl} is ${x}× the account's real average in ${j}.${nota}${frase}`,
       ev: {},
       passos: () => ['Pause the ad and tag it _TESTADO', 'If it is the only prioritized ad in the ad set, launch a replacement first'],
@@ -472,7 +472,7 @@ const en = {
     adCplAltoPropria: {
       titulo: ({ nome, lbl, cpl, media, onde }) => `Pause the ad "${nome}" (${lbl} ${cpl}, ${en.regua.onde[onde]} average ${media})`,
       acao: ({ lbl, x, onde }) => `Pause this ad (${lbl} at ${x}× the ${en.regua.onde[onde]} average) and tag it _TESTADO.`,
-      regra: 'when the average is below the ROI calculator, the cut-off is the 7-day average (with at least 5 conversions): the ad set average if the campaign has more than one active ad set, or the campaign average if it has a single one. An ad costing more than that average, with R$ 35 or more spent, is paused and tagged _TESTADO',
+      regra: 'when the average is below the ROI calculator, the cut-off is the 7-day average (with at least 5 conversions) plus 20%, never above the calculator. It uses the ad set average if the campaign has more than one active ad set, or the campaign average if it has a single one. An ad costing more than the cut-off, with R$ 35 or more spent, is paused and tagged _TESTADO',
       contexto: ({ conj, camp, lbl, x, j, nota, frase, onde }) => `In the ad set "${conj}" of the campaign "${camp}", this ad's ${lbl} is ${x}× the ${en.regua.onde[onde]} average in ${j}.${nota}${frase}`,
       ev: {},
       passos: () => ['Pause the ad and tag it _TESTADO', 'Replace it from the ad set reserve; if the reserve is empty, ask for a new creative'],
