@@ -154,6 +154,38 @@ export function calcularPlano(dados) {
   return { plano, unidades, grupo }
 }
 
+// ─── Linhas da planilha ──────────────────────────────────────────────────────
+// A ordem e a origem de cada linha, usadas pela tabela da tela e pelo PDF.
+// tipo: 'secao' (linha forte do canal), 'sub' (detalhe), 'total', 'rodape'.
+// `campo` = chave editável da unidade; `calc`/`grupo` = de onde sai o valor.
+export const LINHAS = [
+  { k: 'meta', tipo: 'secao', canal: 'Meta Ads', campo: 'meta', formato: 'moeda', calc: (c) => c.meta.total, grupo: (g) => g.meta.total },
+  { k: 'plataforma', id: 'metaPlataforma', tipo: 'sub', formato: 'moeda', calc: (c) => c.meta.plataforma, grupo: (g) => g.meta.plataforma },
+  { k: 'imposto', id: 'metaImposto', tipo: 'sub', formato: 'moeda', pct: 'metaImposto', calc: (c) => c.meta.imposto, grupo: (g) => g.meta.imposto },
+  { k: 'cpl', id: 'metaCpl', tipo: 'sub', campo: 'metaCpl', formato: 'moeda', grupo: (g) => g.meta.cpl },
+  { k: 'leads', id: 'metaLeads', tipo: 'sub', formato: 'qtd', calc: (c) => c.meta.leads, grupo: (g) => g.meta.leads },
+
+  { k: 'google', tipo: 'secao', canal: 'Google Ads', campo: 'google', formato: 'moeda', calc: (c) => c.google.total, grupo: (g) => g.google.total },
+  { k: 'contaGoogle', tipo: 'sub', texto: 'contaGoogle' },
+  { k: 'plataforma', id: 'googlePlataforma', tipo: 'sub', formato: 'moeda', calc: (c) => c.google.plataforma, grupo: (g) => g.google.plataforma },
+  { k: 'imposto', id: 'googleImposto', tipo: 'sub', formato: 'moeda', pct: 'googleImposto', calc: (c) => c.google.imposto, grupo: (g) => g.google.imposto },
+  { k: 'cpl', id: 'googleCpl', tipo: 'sub', campo: 'googleCpl', formato: 'moeda', grupo: (g) => g.google.cpl },
+  { k: 'leads', id: 'googleLeads', tipo: 'sub', formato: 'qtd', calc: (c) => c.google.leads, grupo: (g) => g.google.leads },
+
+  { k: 'disparo', tipo: 'secao', formato: 'moeda', calc: (c) => c.disparo, grupo: (g) => g.disparo },
+  { k: 'disparoQtd', tipo: 'sub', auto: 'disparoQtd', formato: 'qtd', calc: (c) => c.disparoQtd, grupo: (g) => g.disparoQtd },
+  { k: 'disparoUnit', tipo: 'sub', campo: 'disparoUnit', formato: 'moeda', grupo: (g) => g.disparoUnit },
+
+  { k: 'atendimentos', tipo: 'secao', formato: 'moeda', calc: (c) => c.atendimentos, grupo: (g) => g.atendimentos },
+  { k: 'atendimentoQtd', tipo: 'sub', auto: 'atendimentoQtd', formato: 'qtd', calc: (c) => c.atendimentoQtd, grupo: (g) => g.atendimentoQtd },
+  { k: 'custoWhats', tipo: 'sub', formato: 'moeda', calc: (c) => c.custoWhats, grupo: (g) => g.custoWhats },
+  { k: 'tokenIa', tipo: 'sub', formato: 'moeda', calc: (c) => c.tokenIa, grupo: (g) => g.tokenIa },
+
+  { k: 'total', tipo: 'total', formato: 'moeda', calc: (c) => c.total, grupo: (g) => g.total },
+  { k: 'trafegoMensal', tipo: 'rodape', formato: 'moeda', calc: (c) => c.trafegoMensal, grupo: (g) => g.trafegoMensal },
+  { k: 'trafegoSemanal', tipo: 'rodape', formato: 'moeda', calc: (c) => c.trafegoSemanal, grupo: (g) => g.trafegoSemanal },
+]
+
 // ─── Boleto / Pix por conta ──────────────────────────────────────────────────
 // No Meta as unidades dividem uma conta só, então sai um boleto com a soma. No
 // Google cada unidade aponta para a conta dela (`contaGoogle`); unidades com o

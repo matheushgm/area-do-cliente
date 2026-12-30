@@ -50,7 +50,7 @@ export default function PlanejamentoSecao({ project, onSave }) {
         opcoes={ABAS.map(({ id, icone }) => ({ id, icon: icone, label: t(`orcamentoUnidades.abas.${id}`) }))}
       />
       {aba === 'unidades'
-        ? <OrcamentoUnidades projectId={project.id} />
+        ? <OrcamentoUnidades projectId={project.id} cliente={project.companyName} />
         : <CampaignPlanner project={project} onSave={onSave} />}
     </div>
   )

@@ -69,9 +69,16 @@ export function openPrintWindow(html, { width = 1000, height = 800 } = {}) {
   return true
 }
 
+const SCRIPT_IMPRIMIR = `<script>
+  window.addEventListener('load', function () {
+    document.fonts.ready.then(function () { setTimeout(function () { window.print() }, 150) })
+  })
+</script>`
+
 // Documento completo. `title` vira o nome sugerido do PDF; `head` permite
-// links extras (fontes). O botão de imprimir some na impressão.
-export function printDocument({ title, css = '', body, head = '', width = 1000, height = 800 }) {
+// links extras (fontes). O botão de imprimir some na impressão. `imprimir: true` já
+// abre a janela de salvar assim que as fontes e as imagens carregam.
+export function printDocument({ title, css = '', body, head = '', width = 1000, height = 800, imprimir = false }) {
   const html = `<!DOCTYPE html>
 <html lang="${localeAtual()}">
 <head>
@@ -84,6 +91,7 @@ export function printDocument({ title, css = '', body, head = '', width = 1000, 
 <body>
 ${body}
   <button class="print-btn" onclick="window.print()">${escapeHtml(t('pdf.doc.salvarPdf'))}</button>
+  ${imprimir ? SCRIPT_IMPRIMIR : ''}
 </body>
 </html>`
   return openPrintWindow(html, { width, height })
