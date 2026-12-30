@@ -1,7 +1,7 @@
 // Envia as notificações (tabela notifications, gravadas pelos gatilhos das tarefas) como mensagem
 // direta do app VertaTask no Google Chat. Formato e estados na migration 156.
-// Chamado no fim de /api/tarefas-push (depois de cada escrita do front), do webhook do ClickUp e da
-// rodada de /api/tarefas-sync (rede de segurança). `sb` = cliente supabase-js com a chave de serviço.
+// Chamado no fim de /api/tarefas-push (depois de cada escrita do front), a cada 10 min em GET /api/ata-ia (é o que
+// entrega o aviso de campanha, que não nasce de uma tela) e na rodada de /api/tarefas-sync. `sb` = cliente supabase-js com a chave de serviço.
 import { credencialChat, tokenChat, dmDe, enviarMensagem } from './_gchat.js'
 
 const VALIDADE_MS = 2 * 60 * 60 * 1000 // parada na fila mais que isso (Chat fora, função sem chave): não manda
@@ -12,16 +12,22 @@ const TEXTOS = {
     tarefa_mencao: (a, t) => `${a} mencionou você em “${t}”`,
     tarefa_comentario: (a, t) => `${a} comentou em “${t}”`,
     tarefa_atribuida: (a, t) => `${a} atribuiu “${t}” a você`,
+    otimizacao_campanha: (campanha) => `A campanha “${campanha}” está com um anúncio só, e ele passou do custo de corte`,
+    otimizacao_corpo: (anuncio) => `O agente não pausou “${anuncio}” para a campanha não parar. Peça criativos novos, ou aprove na Central para desativar a campanha e suba outra.`,
+    abrirCentral: 'Abrir Otimizações',
     alguem: 'Alguém', semTitulo: 'uma tarefa', vence: 'vence', abrir: 'Abrir tarefa',
   },
   en: {
     tarefa_mencao: (a, t) => `${a} mentioned you on “${t}”`,
     tarefa_comentario: (a, t) => `${a} commented on “${t}”`,
     tarefa_atribuida: (a, t) => `${a} assigned “${t}” to you`,
+    otimizacao_campanha: (campanha) => `The campaign “${campanha}” is down to one ad, and it is over the cut-off cost`,
+    otimizacao_corpo: (anuncio) => `The agent did not pause “${anuncio}”, so the campaign keeps running. Ask for new creatives, or approve it in Optimizations to turn the campaign off and launch another.`,
+    abrirCentral: 'Open Optimizations',
     alguem: 'Someone', semTitulo: 'a task', vence: 'due', abrir: 'Open task',
   },
 }
-const ICONE = { tarefa_mencao: '💬', tarefa_comentario: '💬', tarefa_atribuida: '👤' }
+const ICONE = { tarefa_mencao: '💬', tarefa_comentario: '💬', tarefa_atribuida: '👤', otimizacao_campanha: '⚠️' }
 
 const origem = () => { try { return new URL(process.env.GWORKSPACE_AUDIENCE).origin } catch { return 'https://app.revenuelab.com.br' } }
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -30,14 +36,16 @@ const ddmm = (iso, locale) => iso ? new Date(iso).toLocaleDateString(locale, { d
 /** A mensagem do Chat para uma notificação (puro, testável). */
 export function montarMensagem(n, { idioma = 'pt', autor, tarefa, cliente, vencimento } = {}) {
   const T = TEXTOS[idioma] || TEXTOS.pt
-  const frase = (T[n.type] || T.tarefa_comentario)(autor || T.alguem, tarefa || T.semTitulo)
+  // Campanha com um anúncio só (gatilho avisar_campanha_parando, migration 193): não é de tarefa, os dados vêm em n.data.
+  const campanha = n.type === 'otimizacao_campanha'
+  const frase = campanha ? T.otimizacao_campanha(n.data?.campanha || n.title) : (T[n.type] || T.tarefa_comentario)(autor || T.alguem, tarefa || T.semTitulo)
   const rodape = [cliente, vencimento && `${T.vence} ${ddmm(vencimento, idioma === 'en' ? 'en-US' : 'pt-BR')}`].filter(Boolean).join(' · ')
-  const trecho = n.type === 'tarefa_atribuida' ? null : String(n.body || '').trim().slice(0, 280)
+  const trecho = campanha ? T.otimizacao_corpo(n.data?.anuncio || '') : n.type === 'tarefa_atribuida' ? null : String(n.body || '').trim().slice(0, 280)
   const widgets = [{ decoratedText: { text: `${ICONE[n.type] || '🔔'} <b>${esc(frase)}</b>`, ...(rodape ? { bottomLabel: rodape } : {}), wrapText: true } }]
   if (trecho) widgets.push({ textParagraph: { text: esc(trecho) } })
   // só caminho do próprio app ("//outro.site" viraria outro host)
   const caminho = /^\/(?![/\\])/.test(n.link || '') ? n.link : '/tarefas'
-  widgets.push({ buttonList: { buttons: [{ text: T.abrir, onClick: { openLink: { url: `${origem()}${caminho}` } } }] } })
+  widgets.push({ buttonList: { buttons: [{ text: campanha ? T.abrirCentral : T.abrir, onClick: { openLink: { url: `${origem()}${caminho}` } } }] } })
   return { fallbackText: `${frase}${trecho ? `: ${trecho}` : ''}`, cardsV2: [{ cardId: `n-${n.id}`, card: { sections: [{ widgets }] } }] }
 }
 
@@ -78,7 +86,7 @@ export async function enviarNotificacoesChat(sb, { limite = 30 } = {}) {
       if (!dm) { resumo.sem_chat++; await marcar(n, 'sem_chat'); continue }
       const t = tarefa.get(n.data?.tarefa_id)
       const autor = c?.autor_nome || n.data?.sender_nome || perfil.get(n.data?.ator_id)?.name
-      const mensagem = montarMensagem(n, { idioma: p.idioma || 'pt', autor, tarefa: t?.titulo || n.data?.tarefa_titulo, cliente: t?.lista?.pasta?.nome, vencimento: t?.data_vencimento })
+      const mensagem = montarMensagem(n, { idioma: p.idioma || 'pt', autor, tarefa: t?.titulo || n.data?.tarefa_titulo, cliente: t?.lista?.pasta?.nome || n.data?.cliente, vencimento: t?.data_vencimento })
       // um fio por tarefa: os avisos da mesma tarefa se empilham na conversa
       await enviarMensagem(token, dm, mensagem, n.data?.tarefa_id ? `tarefa-${n.data.tarefa_id}` : null)
       resumo.enviadas++; await marcar(n, 'enviada')

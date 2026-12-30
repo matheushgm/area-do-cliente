@@ -2,7 +2,7 @@
 // mensagem direta do app VertaTask no Google Chat (api/_notificacoes_chat.js, migration 156); aqui a
 // pessoa escolhe quais tipos recebe. Grava em profiles.notificacoes; chave ausente = ligado.
 import { useEffect, useState } from 'react'
-import { Bell, AtSign, MessageSquare, UserPlus, AlertTriangle } from 'lucide-react'
+import { Bell, AtSign, MessageSquare, UserPlus, Megaphone, AlertTriangle } from 'lucide-react'
 import Modal from './UI/Modal'
 import { supabase } from '../lib/supabase'
 import { useI18n } from '../i18n'
@@ -11,6 +11,7 @@ const TIPOS = [
   { id: 'tarefa_mencao', Icon: AtSign },
   { id: 'tarefa_comentario', Icon: MessageSquare },
   { id: 'tarefa_atribuida', Icon: UserPlus },
+  { id: 'otimizacao_campanha', Icon: Megaphone },
 ]
 
 export default function NotificacoesModal({ userId, onClose }) {

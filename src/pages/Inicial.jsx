@@ -163,6 +163,7 @@ export default function Inicial() {
     const contas = mapaDeContas(dados.contas)
     const linhas = linhasValidas(dados.linhas, contas, doSquad, { restrito: filtrado })
     const metas = new Map(dados.metas.filter((m) => Number(m.cpl_target) > 0).map((m) => [m.project_id, Number(m.cpl_target)]))
+    const ecommerce = new Set(dados.metas.filter((m) => m.funil === 'ecommerce').map((m) => m.project_id))
     const orcamentos = new Map()
     for (const [id, p] of doSquad) {
       if (p.churn) continue
@@ -171,7 +172,7 @@ export default function Inicial() {
     }
     const pace = paceDosProjetos(linhas, { hoje: dados.hoje, contas, orcamentos })
     const primeiroDia = dados.linhas.reduce((m, r) => (!m || r.day < m ? r.day : m), null)
-    return { contas, linhas, metas, pace, paceDe: new Map(pace.map((p) => [p.projectId, p])), primeiroDia }
+    return { contas, linhas, metas, ecommerce, pace, paceDe: new Map(pace.map((p) => [p.projectId, p])), primeiroDia }
   }, [dados, doSquad, filtrado])
 
   const fundo = useMemo(() => base ? fundoSemConversao(base.linhas, { dias: diasFundo, hoje: dados.hoje, contas: base.contas }) : [], [base, diasFundo, dados])
@@ -182,7 +183,7 @@ export default function Inicial() {
   const tend = useMemo(() => base ? tendencia3d(base.linhas, { hoje: dados.hoje, contas: base.contas, metas: base.metas }) : [], [base, dados])
   const tendFiltrada = useMemo(() => (filtroTend === 'todas' ? tend : tend.filter((x) => x.tendencia === filtroTend)), [tend, filtroTend])
   const janLp = useMemo(() => dados ? janelaCpl(janelaLp, dados.hoje) : null, [janelaLp, dados])
-  const lps = useMemo(() => base ? landingPagesAbaixo(base.linhas, { ...janLp, contas: base.contas }) : [], [base, janLp])
+  const lps = useMemo(() => base ? landingPagesAbaixo(base.linhas, { ...janLp, contas: base.contas, ecommerce: base.ecommerce }) : [], [base, janLp])
   const churnSet = useMemo(() => new Set([...projetos].filter(([, p]) => p.churn).map(([id]) => id)), [projetos])
   const paceAbaixo = useMemo(() => base ? abaixoDoPace(base.pace) : [], [base])
   const paceAcima = useMemo(() => base ? acimaDoPace(base.pace) : [], [base])

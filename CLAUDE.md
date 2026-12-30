@@ -2858,18 +2858,31 @@ Atas) foi removida em 2026-10-26 a pedido do Matheus. Abaixo de `xl` as colunas 
   como régua, custo alto = ≥ 1,5× a média (`FATOR_ACIMA_MEDIA`), e o anúncio abaixo da média fica no
   ar mesmo acima da meta. Textos `adCplAltoMedia` / `gCampCplAltoMedia` e `T.regua` em
   `playbookTextos.js`; a chave da sugestão não muda. Escalar continua só pela meta.
-  **Média da campanha como régua (2026-12-24, `reguaDeCusto(meta, media, campanha)`):** nos anúncios do Meta, a
-  calculadora só vale até a campanha provar o próprio custo. Com ≥ 5 conversões em 7 dias (`MIN_CONV_CAMPANHA`) e
-  custo médio abaixo de 2× a meta (sem meta, 2× a média da conta), o custo ideal vira a média da campanha (gasto ÷
-  conversões dos conjuntos ativos, mesma métrica) e o corte, 2× essa média (`FATOR_CORTE`). Vale para `ad_cpl_alto`
-  (textos `adCplAltoCampanha`) e `ad_sem_conv`, e nos dois o anúncio só sai depois de gastar R$ 35
-  (`GASTO_MINIMO_SEM_RESULTADO`). Campanha em 2× a meta ou acima segue a regra anterior. Não mudam:
-  `ad_ctr_baixo`, `escalar`, `conj_remanejar` (1,5× a média da campanha) e o Google. Teste:
-  `node scripts/regua_campanha.check.mjs`.
+  Desde 2026-12-29 isso vale só no Google (`reguaDoGoogle`, `GOOGLE_*`).
+  **Corte em 1× com a calculadora de teto (2026-12-29, `reguaDeCusto(meta, media, propria)`, Meta, fundo e meio):** corte =
+  `FATOR_CORTE` (1) × a calculadora; se a média própria está abaixo dela, o corte é a média × 1,2 (`MARGEM_MEDIA`, 2026-12-30), limitado à calculadora. `mediaPropria`: a do conjunto com 2+
+  conjuntos ativos, a da campanha com 1, sempre com ≥ 5 conversões em 7 dias. A média da conta (14 dias) só é teto com a
+  calculadora vazia, também × 1,2. Piso de R$ 35 (`GASTO_MINIMO_SEM_RESULTADO`) e 72 h em qualquer régua. Textos `adCplAltoPropria`.
+  `ad_ctr_baixo` usa calculadora ou média da conta; `escalar`, só a calculadora. Teste: `node scripts/regua_campanha.check.mjs`.
+  `conj_remanejar` vem depois: conjunto com anúncio para cortar não cede verba, e cede também quem passa da calculadora e da média.
+  **Pedir criativo por conjunto (2026-12-29, `meta:poucos_criativos:<adset_id>`):** conjunto de fundo com < 3 ativos
+  (`ALVO_CRIATIVOS`, zero incluído) e gaveta vazia. A contagem vem do coletor (`dashboard-api`, `contar_gaveta`) pela
+  `dash_orcamentos_meta` (migration 192); sem ela a regra não roda.
+  **Campanha de um anúncio só:** `conj_desligar` com `paraCampanha` é `critica` e o gatilho `avisar_campanha_parando`
+  (migration 193) avisa AM, gestor e Matheus pela fila `notifications` (tipo `otimizacao_campanha`, entregue no Google Chat
+  pelo GET /api/ata-ia a cada 10 min). Aprovado, o Escritório pausa anúncio, conjunto e campanha.
+  **Calculadora de e-commerce às segundas (`api/_calculadora_ecom.js`):** pg_cron `calculadora-ecom` chama
+  `/api/resultados-autofill?calculadora=1` (`&dry=1` só mostra) e grava as taxas do funil dos últimos 7 dias; o anterior fica em
+  `result.taxasAuto`. E-commerce também fica fora de `google:conv_rate` e do bloco de landing pages da Inicial.
   **Conjunto de um anúncio só acima do corte (2026-12-24):** se o último anúncio ativo do conjunto cai em
   `ad_cpl_alto` ou `ad_sem_conv`, sai `meta:conj_desligar` com `porCusto: true` mesmo sem conjunto melhor (a verba vai
   pro melhor, se houver), e `modoDoAgente` devolve `auto`. Se era o único conjunto ativo da campanha
   (`paraCampanha: true`), fica `critica`. CTR baixo e gancho seguem a regra do último anúncio (abaixo).
+  **Conjunto só sai com a gaveta testada (2026-12-28, pedido do Matheus, fundo e meio):** o motor não enxerga a gaveta (anúncio
+  pausado que nunca gastou não tem linha no dash), então quem confere é o executor do Escritório, no Meta, na hora de executar
+  `meta:conj_desligar`: com anúncio sem teste no conjunto, ativa esse, pausa o reprovado e mantém o conjunto, também quando o modo
+  é `critica`. Se só sobrou anúncio que depende de uma pessoa, vai para a aba Aprovar (`payload.gavetaPresa` guarda os IDs que a
+  pessoa viu). Por isso uma `conj_desligar` executada pode ter deixado o conjunto no ar: vale o `execucao_log`.
   **Último anúncio do conjunto (2026-11-14, `MIN_ADS_CONJUNTO = 1`, `separarPausaTroca`):** antes
   de sugerir pausa (`ad_sem_conv`, `ad_cpl_alto`, `ad_ctr_baixo`, `topo_gancho`), o motor conta os anúncios ativos do
   conjunto (`adset_id`, senão campanha + conjunto) e desconta do pior pro menos pior (sem conversão

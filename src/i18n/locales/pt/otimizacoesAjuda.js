@@ -40,7 +40,7 @@ export default {
   origem: {
     titulo: 'De onde vêm as sugestões?',
     p1: 'Os dados do Meta e do Google entram de hora em hora. A tela compara os últimos 7 dias completos com os 7 anteriores. O dia de hoje fica de fora porque ainda não terminou.',
-    p2: 'Cada sugestão vem de uma regra do playbook. O custo é comparado com a meta da Calculadora de ROI até a campanha converter por menos de 2× a meta. Daí em diante vale a média da própria campanha, e o corte é o dobro dela. Se a meta está vazia ou distante da realidade, vale a média da conta.',
+    p2: 'Cada sugestão vem de uma regra do playbook. No Meta, a Calculadora de ROI é o teto: anúncio acima dela sai. Se a média do conjunto (ou da campanha, quando ela tem um conjunto só) está abaixo da calculadora, sai o anúncio que custa mais de 20% acima dessa média. Com a calculadora vazia, vale a média da conta.',
     p3: 'Campanhas de topo de funil não são julgadas pelo custo por lead.',
   },
   antigos: {

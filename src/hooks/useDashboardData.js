@@ -125,7 +125,7 @@ export function useDashboardData({ source = 'sheets', projectId = null, dias = n
         linhas ? loadSheets(source, { accountNames, dias }) : Promise.resolve({ meta: [], google: [] }),
         accRes ? Promise.resolve(accRes) : accQuery,
         supabase.from('dashboard_projects_public').select('id,company_name,squad_name,clickup_folder_id'),
-        supabase.from('cpl_targets_public').select('company_name,cpl_target,cac_target,mql_target,metrica_formulario'),
+        supabase.from('cpl_targets_public').select('company_name,cpl_target,cac_target,mql_target,metrica_formulario,funil'),
         supabase.from('dashboard_squads_public').select('id,name'),
         // Canais em que cada conta DO PROJETO tem dado: uma linha por conta e canal
         // no rollup, pelo índice. A view de todas as contas lia ~115 mil linhas
@@ -145,6 +145,7 @@ export function useDashboardData({ source = 'sheets', projectId = null, dias = n
           cac: r.cac_target != null ? parseFloat(r.cac_target) : null,
           mql: r.mql_target != null ? parseFloat(r.mql_target) : null,
           formulario: r.metrica_formulario || 'lead',
+          funil: r.funil || 'leads',
         }
       })
 
@@ -240,6 +241,7 @@ export function useDashboardData({ source = 'sheets', projectId = null, dias = n
         cacTarget: mx?.cac ?? null,
         mqlTarget: mx?.mql ?? null,
         metricaFormulario: mx?.formulario ?? 'lead',
+        funil: mx?.funil ?? 'leads',
       }
     })
     return out

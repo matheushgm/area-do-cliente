@@ -84,9 +84,9 @@ export default {
   verba: {
     modo: 'Onde fica a verba',
     cbo: 'Na campanha (CBO)',
-    cboDesc: 'O Meta distribui entre os conjuntos. É o padrão do playbook.',
+    cboDesc: 'O Meta distribui entre os conjuntos. Só para campanha validada, com cerca de 50 conversões em 7 dias.',
     abo: 'Em cada conjunto (ABO)',
-    aboDesc: 'Valor fixo por conjunto, dividido igualmente.',
+    aboDesc: 'Valor fixo por conjunto, dividido igualmente. É o padrão do playbook.',
     verbaDia: 'Verba por dia (anúncio, sem imposto)',
     noCartao: '{valor} por dia no cartão com o imposto do Meta ({pct}%)',
     custoIdeal: 'Custo ideal por resultado',

@@ -61,6 +61,7 @@ export default {
     meta: 'meta {valor}',
     media: 'média da conta {valor}',
     campanha: 'média da campanha {valor}',
+    conjunto: 'média do conjunto {valor}',
     anterior: 'semana anterior {valor}',
     minimo: 'mínimo {valor}',
     maximo: 'máximo {valor}',

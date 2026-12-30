@@ -45,7 +45,7 @@ function escolhasIniciais() {
   return {
     objetivo: null, etapa: 'FUNDO', descricao: '',
     actId: '', paginaId: '', instagramId: '', pixelId: '', evento: '', formularioId: '', whatsapp: '', link: '',
-    cbo: true, verbaDia: '', pisoTopo: PISO_TOPO_DIA, angulos: [], angulosTocados: false,
+    cbo: false, verbaDia: '', pisoTopo: PISO_TOPO_DIA, angulos: [], angulosTocados: false,
     publico: { modo: 'advantage', interesses: [], personalizados: [], excluidos: [] },
     posicionamento: { modo: 'advantage', ids: POSICOES_PADRAO_MANUAL },
     regiao: { paises: [], estados: [], cidades: [] },

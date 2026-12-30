@@ -84,9 +84,9 @@ export default {
   verba: {
     modo: 'Where the budget sits',
     cbo: 'On the campaign (CBO)',
-    cboDesc: "Meta splits it across ad sets. It's the playbook default.",
+    cboDesc: 'Meta splits it across ad sets. Only for a proven campaign, with about 50 conversions in 7 days.',
     abo: 'On each ad set (ABO)',
-    aboDesc: 'Fixed amount per ad set, split evenly.',
+    aboDesc: "Fixed amount per ad set, split evenly. It's the playbook default.",
     verbaDia: 'Daily budget (ads, before tax)',
     noCartao: '{valor} a day on the card with Meta tax ({pct}%)',
     custoIdeal: 'Target cost per result',
