@@ -21,6 +21,10 @@ export default {
   },
   calc: {
     video: 'Como preencher a Calculadora de ROI',
+    ultimaAtualizacao: 'Última atualização em {data} às {hora}',
+    semDataAtualizacao: 'Sem data de atualização registrada. Ela passa a aparecer aqui na próxima alteração.',
+    agora: 'agora mesmo',
+    revisar: 'vale revisar os números',
     subtitulo: 'Defina seu ROI alvo e descubra quantos leads, MQLs, SQLs e vendas você precisa gerar',
     pdfMetas: 'Exportar PDF das Metas Semanais',
     pdf: 'Exportar PDF',

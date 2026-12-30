@@ -20,6 +20,10 @@ export default {
   },
   calc: {
     video: 'How to fill out the ROI Calculator',
+    ultimaAtualizacao: 'Last updated on {data} at {hora}',
+    semDataAtualizacao: 'No update date on record yet. It will show here after the next change.',
+    agora: 'just now',
+    revisar: 'worth reviewing the numbers',
     subtitulo: 'Set your target ROI and find out how many leads, MQLs, SQLs and sales you need to generate',
     pdfMetas: 'Export Weekly Targets PDF',
     pdf: 'Export PDF',
