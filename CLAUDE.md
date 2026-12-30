@@ -1051,7 +1051,8 @@ Todo documento "Salvar como PDF" é HTML aberto com `window.print()`, montado po
 cada gerador só escreve o corpo e o CSS específico (`PAGE_CSS` para a página clássica com
 margem, `docHeader()` para o cabeçalho padrão, `markdownToHtml()` para saída da IA via
 `react-markdown`). Usam esse scaffold: `exportPDF.js`, `kickoffPDF.js`, `mecanismoUnicoPDF.js`,
-`roteiroVideoPDF.js`, `creativoPDF.js`, `metaLabPDF.js` e os PDFs do `ClientForm`. Sem jsPDF:
+`roteiroVideoPDF.js`, `creativoPDF.js`, `metaLabPDF.js`, `orcamentoUnidadesPDF.js` e os PDFs do `ClientForm`.
+`imprimir: true` abre a janela de salvar sozinha assim que o documento carrega. Sem jsPDF:
 o nome do arquivo sugerido é o `<title>` do documento. Funções exportadas por `exportPDF.js`:
 
 | Função | Usado em |
@@ -3005,6 +3006,10 @@ boleto / Pix gerar em cada conta de anúncio no mês.
   `src/hooks/useOrcamentoUnidades.js`: salva sozinho 1,2 s depois da última tecla, uma gravação por vez, e descarrega
   ao trocar de mês, esconder a aba ou sair. **Mês sem plano** mostra a cópia do mês salvo mais próximo (`mesBase`) e só
   grava na primeira edição ou em "Salvar como está".
+- **Exportar PDF (2026-12-30):** botão ao lado do mês, `src/lib/orcamentoUnidadesPDF.js`. A4 deitado: resumo e planilha
+  do mês (mais de 7 unidades continua em outra página), detalhe de cada unidade (duas por página) e quanto gerar em cada
+  conta. Sai o que está na tela, inclusive edição ainda não salva. As linhas da planilha são a constante `LINHAS` de
+  `src/lib/orcamentoUnidades.js`, a mesma da `TabelaUnidades`: linha nova entra nas duas.
 - **Conferir:** `node scripts/testar_orcamento_unidades.mjs` (as 5 unidades, o grupo, os boletos e o texto do histórico
   contra a planilha). Sem login: `/dev/orcamento-unidades` (só em DEV, dados em memória com a planilha).
 - **Não ligado ainda:** o total do mês não conversa com o orçamento do Planejamento de Campanhas nem com a Calculadora

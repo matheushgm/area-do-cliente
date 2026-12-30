@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import {
-  AlertTriangle, Building2, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Loader2,
+  AlertTriangle, Building2, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, FileDown, Loader2,
 } from 'lucide-react'
 import { useI18n } from '../../i18n'
 import { useToast } from '../../hooks/useToast'
@@ -9,6 +9,7 @@ import { fmtCurrency, fmtNum } from '../../lib/utils'
 import {
   boletosDoMes, calcularPlano, mesDe, rotuloMes, somarMes,
 } from '../../lib/orcamentoUnidades'
+import { exportarOrcamentoUnidadesPDF } from '../../lib/orcamentoUnidadesPDF'
 import { fonteSupabase, useOrcamentoUnidades } from '../../hooks/useOrcamentoUnidades'
 import { CampoNumero, CampoTexto } from './campos'
 import TabelaUnidades from './TabelaUnidades'
@@ -55,7 +56,7 @@ function Situacao({ o }) {
   )
 }
 
-export default function OrcamentoUnidades({ projectId, fonte: fonteExterna }) {
+export default function OrcamentoUnidades({ projectId, cliente = '', fonte: fonteExterna }) {
   const { t, locale } = useI18n()
   const { toast, showToast } = useToast()
   const fonte = useMemo(() => fonteExterna || fonteSupabase(projectId), [fonteExterna, projectId])
@@ -87,6 +88,11 @@ export default function OrcamentoUnidades({ projectId, fonte: fonteExterna }) {
     showToast(t('orcamentoUnidades.historico.restaurado', { data }))
   }
 
+  // Sai o que está na tela, inclusive a edição que ainda não terminou de salvar.
+  function exportar() {
+    exportarOrcamentoUnidadesPDF({ cliente, mes: o.mes, dados: o.dados, salvo: o.salvo, herdadoDe: o.herdadoDe })
+  }
+
   return (
     <div className="space-y-5">
       {/* Cabeçalho: título, mês e situação da gravação */}
@@ -99,7 +105,7 @@ export default function OrcamentoUnidades({ projectId, fonte: fonteExterna }) {
           <p className="mt-0.5 max-w-2xl text-sm text-rl-muted">{t('orcamentoUnidades.subtitulo')}</p>
         </div>
         <div className="flex flex-col items-end gap-1.5">
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center justify-end gap-1">
             {o.mes !== mesDe() && (
               <button type="button" onClick={() => o.trocarMes(mesDe())} className="mr-1 rounded-lg px-2 py-1.5 text-xs font-medium text-rl-purple hover:bg-rl-purple/10">
                 {t('orcamentoUnidades.mesAtual')}
@@ -126,6 +132,15 @@ export default function OrcamentoUnidades({ projectId, fonte: fonteExterna }) {
               className="rounded-lg border border-rl-border p-1.5 text-rl-muted hover:border-rl-purple/40 hover:text-rl-text"
             >
               <ChevronRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={exportar}
+              disabled={plano.unidades.length === 0}
+              title={t('orcamentoUnidades.pdf.exportarDica')}
+              className="btn-secondary btn-sm ml-1"
+            >
+              <FileDown className="h-3.5 w-3.5" /> {t('orcamentoUnidades.pdf.exportar')}
             </button>
           </div>
           <Situacao o={o} />
